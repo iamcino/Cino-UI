@@ -8,3 +8,4 @@
 *.png binary
 *.ico binary
 *.bin binary
+LICENSE text eol=lf

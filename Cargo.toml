@@ -4,9 +4,9 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.82"
 authors = ["Cino"]
-license = "MIT"
+license = "PolyForm-Noncommercial-1.0.0"
 description = "Cino's shared Slint UI library: Theme (dark/light + accent), widgets, sidebar, window chrome, dialogs, accent tray icon"
-include = ["src/**", "ui/**", "tools/**", "README.md", "LICENSE", "CHANGELOG.md"]
+include = ["src/**", "ui/**", "tools/**", "README.md", "LICENSE", "NOTICE.md", "CHANGELOG.md"]
 
 [features]
 # Build scripts depend on this crate with `default-features = false`: they

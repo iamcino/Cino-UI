@@ -1,39 +1,82 @@
 # Đóng góp vào cino-ui
 
-Thư viện lớn lên từ các dự án thật: khi một app (Yeager, EasyKey, app mới...) làm ra một component đẹp và dùng lại được, chuyển nó về đây để mọi app cùng hưởng.
+Thư viện lớn lên từ các app thật. Khi một app (UDM, Yeager, EasyKey, hoặc app sau này) làm ra một component dùng lại được, đưa nó về đây để app khác cùng dùng. Đó là vòng hai chiều: app ăn từ thư viện, và nuôi trở lại thư viện.
 
 ## Cái gì nên vào thư viện
 
-Nên: control, hộp thoại, bố cục, icon, hiệu ứng, phần Rust đi kèm giao diện (màu, cửa sổ, khay) mà ít nhất 2 app dùng được, hoặc chắc chắn sẽ dùng lại.
+Nên: control, hộp thoại, bố cục, icon, hiệu ứng, phần Rust đi kèm giao diện (màu, cửa sổ, khay) mà ít nhất hai app dùng được, hoặc chắc chắn sẽ dùng lại.
 
-Không nên: màn hình nghiệp vụ của một app, chữ/logic riêng (ví dụ danh sách game của Yeager), bất cứ gì liên quan engine/levi, khoá API hay bí mật.
+Không nên: màn hình nghiệp vụ của một app, chữ hoặc logic riêng của app, bất cứ gì thuộc engine, khoá API, hay bí mật.
 
-## Quy trình (từ một dự án)
+## Tổng quát hoá
 
-1. **Kiểm tra trước**: xem `CHANGELOG.md` và thư mục `ui/` có sẵn component tương tự chưa; nếu có thì mở rộng nó thay vì thêm bản thứ hai.
-2. **Tổng quát hoá** component trong app:
-   - Màu: chỉ `Theme.*`. Thiếu màu thì thêm token suy ra từ `dark`/`accent` trong `theme.slint`.
-   - Chữ: mọi chữ mặc định dùng `Lang.t("vi", "en")` và là một `in property` để app ghi đè được (xem `ListSheet`).
-   - Số "ma thuật" riêng app (kích thước, nội dung) thành `in property` có mặc định hợp lý.
-   - Không phụ thuộc file của app (ảnh, font khác). Ảnh cần thiết thì đưa vào `ui/` kèm giấy phép.
-   - Comment đầu component: dùng để làm gì, nối với Rust thế nào.
-3. **Đặt vào đúng file**: control nhỏ -> `widgets.slint`; điều hướng -> `navigation.slint`; khung cửa sổ -> `chrome.slint`; popup -> `dialogs.slint`; icon -> `icons.slint`. File mới nếu là nhóm mới. Rồi export trong `ui/index.slint`.
-4. **Phần Rust** (nếu có) vào `src/`, nhỏ, không panic với dữ liệu xấu, có test nếu thuần tính toán. Gì chỉ chạy trên Windows thì nằm sau `#[cfg(windows)]` + feature `windows`.
-5. **Gallery**: thêm component vào `examples/gallery/ui/gallery.slint` (đủ trạng thái: thường, tắt, chọn).
-6. **Ghi lại**: dòng mới trong bảng component ở `README.md`, mục trong `CHANGELOG.md`, tăng `version` trong `Cargo.toml`:
-   - thêm component/thuộc tính: tăng số cuối (0.1.0 -> 0.1.1)
-   - đổi tên/xoá/đổi ý nghĩa: tăng số giữa khi còn 0.x (0.1 -> 0.2) và viết "Cách chuyển" trong CHANGELOG.
-7. **Kiểm tra** (bắt buộc trước khi xong):
-   ```
-   cargo test --lib --no-default-features
-   cargo build -p cino-ui-gallery
-   cargo check --target x86_64-pc-windows-gnu -p cino-ui-gallery   # hoặc build thật trên Windows
-   cargo run -p cino-ui-gallery     # xem cả 2 theme, 5 màu nhấn, 2 ngôn ngữ
-   ```
-8. **Đưa app về dùng bản thư viện**: xoá bản sao trong app, import từ `@cino-ui`, build lại app.
+Trước khi chuyển một component từ app sang đây:
 
-## Nhiều dự án cùng sửa
+- Xem [CHANGELOG.md](CHANGELOG.md) và `ui/`. Đã có component cùng việc thì mở rộng nó, không thêm bản thứ hai.
+- Màu: chỉ `Theme.*`. Thiếu màu thì thêm token suy ra từ `dark` và `accent` trong `ui/theme.slint`. Không thêm một đầu vào thứ ba.
+- Chữ: chữ mặc định dùng `Lang.t("tiếng Việt", "English")` và là `in property` để app ghi đè được.
+- Số riêng của app (kích thước, nội dung) thành `in property` có mặc định hợp lý.
+- Không phụ thuộc file của app. Ảnh cần thiết thì đưa vào `ui/` kèm giấy phép.
+- Comment đầu component: dùng để làm gì, nối với Rust thế nào.
+- Đặt đúng file: control nhỏ vào `ui/widgets.slint`; điều hướng vào `ui/navigation.slint`; khung cửa sổ vào `ui/chrome.slint`; popup vào `ui/dialogs.slint`; icon vào `ui/icons.slint`. Nhóm mới thì file mới. Rồi export trong `ui/index.slint`.
+- Phần Rust (nếu có) vào `src/`, nhỏ, không panic khi dữ liệu xấu. Gì chỉ chạy trên Windows thì nằm sau `#[cfg(windows)]` và feature `windows`.
 
-- Dùng `path` thì mọi app thấy thay đổi ngay. Thay đổi phá vỡ phải sửa luôn các app đang dùng trong cùng đợt, hoặc chuyển app sang `git` + `tag` trước.
-- Agent (Claude, Antigravity...) trước khi sửa: đọc file này và `CLAUDE.md`, xem git status/branch của `slint-ui` để không giẫm lên việc đang dở. Không commit thư mục làm việc tạm.
-- Mỗi lần đóng góp là một commit rõ ràng: `feat(widgets): add Stepper (from Yeager)`.
+## Gallery và test
+
+- Mọi component mới cần một ô trong [examples/gallery/ui/gallery.slint](examples/gallery/ui/gallery.slint), đủ trạng thái thường, tắt, và chọn khi component có các trạng thái đó.
+- Logic phía Rust cần một characterization test: test khoá hành vi hiện tại trước khi sửa, rồi giữ test đó khi hành vi là chủ đích.
+- Ghi một dòng trong bảng component của [README.md](README.md) và một mục trong [CHANGELOG.md](CHANGELOG.md).
+- SemVer, như CHANGELOG: thêm component hoặc thuộc tính thì tăng số cuối; đổi tên, xoá, hoặc đổi ý nghĩa thì tăng số giữa khi còn 0.x, và viết cách chuyển.
+
+Kiểm tra trước khi xong:
+
+```
+cargo test --lib --no-default-features
+cargo check --all-features
+cargo build -p cino-ui-gallery
+cargo run -p cino-ui-gallery
+```
+
+## Vendor-sync
+
+App không sửa bản vendor trong im lặng. Hash gate phân loại lệch giữa bản vendor và cây canonical. Phần mở rộng đã ghi tài liệu thì đưa lên thư viện này (promote upstream), rồi app sync lại. Bản vendor không phải nơi sửa nguồn.
+
+Chưa có dependency Cargo (quyết định D2 hoãn). Đừng thêm cino-ui vào `[dependencies]`.
+
+## Hai máy chủ
+
+- Tạo nhánh từ `main`.
+- Push lên cả `origin` (GitHub) và `gitlab` (GitLab). Mỗi commit đi cả hai remote.
+- Quyết định merge là của chủ repo. Nhánh dừng lại để chủ repo merge. Không tự merge vào `main`.
+
+```
+git push origin HEAD
+git push gitlab HEAD
+```
+
+## Kiểu chữ trong tài liệu và UI
+
+- Dùng dấu gạch ngang thường (`-`). Không dùng gạch ngang dài (em dash) trong tài liệu và trong chữ UI.
+- Chữ UI tiếng Việt đi qua `Lang.t`, luôn kèm cặp tiếng Anh.
+
+## Agent
+
+Đọc [AGENTS.md](AGENTS.md) trước khi sửa. Claude Code đọc [CLAUDE.md](CLAUDE.md), rồi làm theo AGENTS.md. Không commit thư mục `target/`. Mỗi đóng góp là một commit rõ việc.
+
+## English
+
+cino-ui grows from real apps. A reusable component comes back here; the app does not keep a silent fork.
+
+Put shared controls, dialogs, layout, icons, and the Rust that serves the UI into this repo. Leave app-only screens, app copy, engine code, and secrets in the app.
+
+Generalize before promoting: colors from `Theme` only (`dark` and `accent`), strings through `Lang.t(vi, en)` as overridable properties, no dependency on app files, export from `ui/index.slint`.
+
+Every new component needs a gallery cell. Rust-side logic needs a characterization test. Update the README catalog and CHANGELOG. SemVer as in CHANGELOG.
+
+Vendor-sync: never edit a vendored copy silently. The drift gate classifies the difference. Promote documented extensions upstream, then sync. No Cargo dependency yet (decision D2).
+
+Dual-host: branch from `main`, push to `origin` and `gitlab`, and leave the merge to the owner.
+
+House style: plain hyphen, not an em dash, in docs and UI text. Vietnamese UI strings go through `Lang.t` with an English pair.
+
+Agents: [AGENTS.md](AGENTS.md) is the shared guide. [CLAUDE.md](CLAUDE.md) is the Claude Code entry.
