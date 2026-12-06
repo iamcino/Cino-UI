@@ -114,6 +114,16 @@ let config = slint_build::CompilerConfiguration::new()
 slint_build::compile_with_config("ui/app.slint", config).expect("slint");
 ```
 
+Biên dịch `.slint` trực tiếp vẫn là edition 1.18. Edition 1.19 là opt-in tường minh, không phải mặc định. Gallery của repo này gọi `CompilerConfiguration::with_edition((1, 19))` trên đường build của gallery. App nào muốn cùng edition thì thêm cùng lời gọi đó vào `build.rs` của mình:
+
+```rust
+let config = slint_build::CompilerConfiguration::new()
+    .with_library_paths(/* map @cino-ui */)
+    .with_edition((1, 19));
+```
+
+Bỏ `.with_edition((1, 19))` thì compiler giữ edition 1.18.
+
 ## Vòng hai chiều
 
 App nào làm ra phần dùng lại được thì đưa về thư viện này, không giữ một bản sao lệch trong im lặng. Quy tắc tổng quát hoá, gallery, và test nằm ở [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -235,6 +245,8 @@ Vendor-sync model:
 3. Import surface: `@cino-ui`. Re-export the globals so Rust can reach them: `export { Theme, Lang } from "@cino-ui";`.
 4. `library_paths()` in [src/lib.rs](src/lib.rs) is the `build.rs` map: `@cino-ui` to `ui/index.slint`. Until D2, the app `build.rs` passes that same map to `with_library_paths`, pointed at the vendored `ui/index.slint`. The snippet in the Vietnamese section is that map.
 5. Generated Rust is checked in and regenerated at merge (regen-at-merge). The checked-in file is what the consumer compiles.
+
+Direct `.slint` compilation stays on edition 1.18. Edition 1.19 is an explicit opt-in, not the default. This repo's gallery calls `CompilerConfiguration::with_edition((1, 19))` on the gallery build path. A consumer that wants the same edition adds that call in its own `build.rs`. Leaving it out keeps edition 1.18. The call is the block under the Vietnamese vendor snippet.
 
 ### Two-way loop
 
