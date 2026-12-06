@@ -337,7 +337,11 @@ fn selftest_focus() -> Result<i32, slint::PlatformError> {
         let _ = tx.send(msg);
     });
     let weak_rev = weak.clone();
-    slint::Timer::single_shot(std::time::Duration::from_millis(8000), move || {
+    // The helper can spend several seconds in EnumWindows on a busy desktop.
+    // Recv on the UI thread before that returns deadlocks SendKeys, which
+    // waits for this window to process the tabs. Wait long enough that the
+    // helper has finished.
+    slint::Timer::single_shot(std::time::Duration::from_millis(25000), move || {
         let sent = rx.recv().unwrap_or_else(|_| "no-send".into());
         println!("FOC-01 send {sent}");
         let Some(ui) = weak.upgrade() else {
@@ -360,7 +364,7 @@ fn selftest_focus() -> Result<i32, slint::PlatformError> {
             let _ = tx2.send(msg);
         });
         let status_rev = status_timer.clone();
-        slint::Timer::single_shot(std::time::Duration::from_millis(6000), move || {
+        slint::Timer::single_shot(std::time::Duration::from_millis(20000), move || {
             let sent = rx2.recv().unwrap_or_else(|_| "no-send".into());
             println!("FOC-02 send {sent}");
             let Some(ui) = weak_rev.upgrade() else {
