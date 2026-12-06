@@ -52,6 +52,7 @@ export component GalleryWindow inherits Window {
     ];
 
     WindowShell {
+        maximized: root.maximized;
         HorizontalLayout {
             Sidebar {
                 drag => { root.drag-window(); }
@@ -272,6 +273,7 @@ export component GalleryWindow inherits Window {
     ResizeFrame {
         width: 100%;
         height: 100%;
+        maximized: root.maximized;
         resize(e) => { root.resize-window(e); }
     }
 }

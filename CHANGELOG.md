@@ -10,7 +10,7 @@ Theo [SemVer](https://semver.org/lang/vi/): đổi tên/xoá component hoặc th
 - Đang làm: repo song song trên GitHub (origin) và GitLab (mirror).
 - Đang làm: vendor-sync và drift gate.
 - Đang làm: sửa label2 đạt tương phản AA.
-- Đang làm: sửa góc chrome.
+- Đang làm: sửa góc chrome. Shell clip theo cung 14px, title bar dùng WindowMoveArea, không backdrop hệ thống (DWMSBT_NONE). backdrop-blur chỉ có trên renderer Skia; bộ feature của nhà dùng femtovg và không vẽ blur đó.
 - Đang làm: bộ dialog.
 - Đang làm: đổi giấy phép từ MIT sang PolyForm Noncommercial 1.0.0, hiệu lực từ 0.2.0. Tag baseline 0.1.0 giữ nguyên văn bản MIT lịch sử. Repo đang private và chưa có phân phối ra ngoài.
 

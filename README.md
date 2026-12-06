@@ -187,7 +187,7 @@ Rust crate map:
 | `color` | [src/color.rs](src/color.rs) | `#rrggbb` and `ACCENTS`; Slint helpers behind `runtime` |
 | `tray` | [src/tray.rs](src/tray.rs) | `tray.bin` accent recolor; no feature flag |
 | `window` | [src/window.rs](src/window.rs) | Feature `winit`: drag, resize, minimize, bring to front, Win32 handle |
-| `windows` | [src/windows.rs](src/windows.rs) | Feature `windows`: Mica and corners, tray menu theme, DPI tray size, Windows dark preference |
+| `windows` | [src/windows.rs](src/windows.rs) | Feature `windows`: no system backdrop (DWMSBT_NONE) and DWM corner preference, tray menu theme, DPI tray size, Windows dark preference. The 14px curve is Slint's. backdrop-blur is Skia only; the house feature set uses femtovg and does not paint that blur |
 | `cino-ui-gallery` | [examples/gallery](examples/gallery) | Every component on one window |
 
 `tools/make_icons.py` builds the `.ico` set and `tray.bin`. Screenshots live in `docs/screenshots/`.
