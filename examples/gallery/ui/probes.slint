@@ -1,0 +1,361 @@
+// Capture pages for the gallery CLI. Coordinates used by tools/pixel_assert.py
+// are marked PX. Chrome fills the window so the corner triangles are the
+// transparent pixels outside the 14px arc.
+
+import {
+    Theme, Lang, Icons, Icon, IconData, Motion, InputModality,
+    WindowShell, ResizeFrame, TitleBar,
+    PillButton, Switch, TextField, ProgressBar, ProgressState,
+    DialogFrame, DialogHeader, DialogBody, DialogFooter,
+    NoticeKind, NoticeStrip, CountdownPill, PathPicker, ContextMenu,
+} from "@cino-ui";
+
+export component Dlg05bProbe inherits Window {
+    in-out property <int> left: 5;
+    in-out property <int> fires: 0;
+    width: 240px;
+    height: 80px;
+    background: Theme.group;
+    CountdownPill {
+        y: 24px;
+        x: 16px;
+        total-seconds: 10;
+        left-seconds: root.left;
+        label: "lease";
+        expired => { root.fires += 1; }
+    }
+}
+
+export component Dlg02bProbe inherits Window {
+    in property <string> hint: "";
+    width: 480px;
+    height: 80px;
+    background: Theme.group;
+    out property <length> button-x: btn.x;
+    out property <length> button-w: btn.width;
+    out property <length> footer-w: footer.width;
+    footer := DialogFooter {
+        x: 0px;
+        y: 24px;
+        width: 480px;
+        hint: root.hint;
+        btn := PillButton { text: "OK"; primary: true; }
+    }
+}
+
+export component ProbeWindow inherits Window {
+    title: "cino-ui-probe";
+    no-frame: true;
+    background: root.probe == "chrome" ? transparent : Theme.window-bg;
+    default-font-family: Theme.font;
+    preferred-width: 1280px;
+    preferred-height: 800px;
+    min-width: 1280px;
+    min-height: 800px;
+
+    in property <string> probe: "chrome";
+    in property <bool> close-hover: false;
+    in property <bool> show-ring: false;
+    in-out property <string> focus-log: "";
+    property <[string]> icon-names: [
+        "sliders", "shield", "bolt", "globe", "appearance", "power", "home", "refresh",
+        "info", "check", "close", "chevron-right", "plus", "minus", "chevron-down", "download",
+        "play", "pause", "stop", "trash", "file", "folder", "link", "clear",
+        "library", "grid", "all-downloads", "unfinished", "active-downloads", "failed", "documents", "music",
+        "videos", "images", "archives", "programs", "disk-images", "other", "all-categories", "custom-category",
+        "chrome", "firefox", "udm-sliders", "udm-info", "udm-check", "udm-refresh", "udm-chevron-right", "udm-plus",
+    ];
+    property <[IconData]> icon-glyphs: [
+        Icons.sliders, Icons.shield, Icons.bolt, Icons.globe, Icons.appearance, Icons.power, Icons.home, Icons.refresh,
+        Icons.info, Icons.check, Icons.close, Icons.chevron-right, Icons.plus, Icons.minus, Icons.chevron-down, Icons.download,
+        Icons.play, Icons.pause, Icons.stop, Icons.trash, Icons.file, Icons.folder, Icons.link, Icons.clear,
+        Icons.library, Icons.grid, Icons.all-downloads, Icons.unfinished, Icons.active-downloads, Icons.failed, Icons.documents, Icons.music,
+        Icons.videos, Icons.images, Icons.archives, Icons.programs, Icons.disk-images, Icons.other, Icons.all-categories, Icons.custom-category,
+        Icons.chrome, Icons.firefox, Icons.udm-sliders, Icons.udm-info, Icons.udm-check, Icons.udm-refresh, Icons.udm-chevron-right, Icons.udm-plus,
+    ];
+
+    FocusScope {
+        width: 100%;
+        height: 100%;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        capture-key-pressed(event) => {
+            if (event.text == Key.Tab) { InputModality.tab(); }
+            reject
+        }
+
+        if root.probe == "chrome": Rectangle {
+            width: 100%;
+            height: 100%;
+            WindowShell {
+                width: 100%;
+                height: 100%;
+                maximized: root.maximized;
+                VerticalLayout {
+                    TitleBar {
+                        title: "chrome";
+                        close-preview: root.close-hover;
+                        close => { }
+                        minimize => { }
+                    }
+                    Rectangle { }
+                }
+            }
+            ResizeFrame {
+                width: 100%;
+                height: 100%;
+                maximized: root.maximized;
+            }
+        }
+
+        if root.probe == "contrast": Rectangle {
+            width: 100%;
+            height: 100%;
+            // PX contrast cells: origin (40, 40), cell 280x140, gap 40, swatch inset 16 size 48.
+            Rectangle { x: 40px; y: 40px; width: 280px; height: 140px; background: Theme.window-bg; border-width: 1px; border-color: Theme.separator;
+                Rectangle { x: 16px; y: 16px; width: 48px; height: 48px; background: Theme.label2; }
+                Text { x: 80px; y: 24px; text: "window"; color: Theme.label2; font-size: Theme.fs-sub; line-height-factor: Theme.lh-sub; }
+            }
+            Rectangle { x: 360px; y: 40px; width: 280px; height: 140px; background: Theme.sidebar-bg; border-width: 1px; border-color: Theme.separator;
+                Rectangle { x: 16px; y: 16px; width: 48px; height: 48px; background: Theme.label2; }
+                Text { x: 80px; y: 24px; text: "sidebar"; color: Theme.label2; font-size: Theme.fs-sub; line-height-factor: Theme.lh-sub; }
+            }
+            Rectangle { x: 40px; y: 220px; width: 280px; height: 140px; background: Theme.group; border-width: 1px; border-color: Theme.separator;
+                Rectangle { x: 16px; y: 16px; width: 48px; height: 48px; background: Theme.label2; }
+                Text { x: 80px; y: 24px; text: "group"; color: Theme.label2; font-size: Theme.fs-sub; line-height-factor: Theme.lh-sub; }
+            }
+            Rectangle { x: 360px; y: 220px; width: 280px; height: 140px; background: Theme.group-alt; border-width: 1px; border-color: Theme.separator;
+                Rectangle { x: 16px; y: 16px; width: 48px; height: 48px; background: Theme.label2; }
+                Text { x: 80px; y: 24px; text: "group-alt"; color: Theme.label2; font-size: Theme.fs-sub; line-height-factor: Theme.lh-sub; }
+            }
+        }
+
+        if root.probe == "vi-stress": Rectangle {
+            width: 100%;
+            height: 100%;
+            // PX vi card at (40, 40) size 760x520, group fill. Tight block y=24 inside the card.
+            Rectangle {
+                x: 40px; y: 40px; width: 760px; height: 520px;
+                background: Theme.group;
+                border-radius: Theme.r-group;
+                clip: false;
+                Text {
+                    x: 24px; y: 24px; width: 700px;
+                    text: "Tiếng Việt";
+                    font-size: Theme.fs-sub;
+                    line-height-factor: Theme.lh-sub;
+                    color: Theme.label;
+                }
+                Text {
+                    x: 24px; y: 64px; width: 700px;
+                    text: "Cập nhật  Đặt lịch  Ẩn/Hiện  Tệp đã tải xuống";
+                    font-size: Theme.fs-sub;
+                    line-height-factor: Theme.lh-sub;
+                    color: Theme.label;
+                }
+                Text {
+                    x: 24px; y: 104px; width: 700px;
+                    text: "ỄỘỮẨẬ ếộữẩẫ  Nguyễn Khắc Viện";
+                    font-size: Theme.fs-sub;
+                    line-height-factor: Theme.lh-sub;
+                    font-weight: 600;
+                    color: Theme.label;
+                }
+                // Tight clip: height is the line box. Loose copy sits below with padding.
+                Rectangle {
+                    x: 24px; y: 160px; width: 700px;
+                    height: tight.preferred-height;
+                    clip: true;
+                    background: Theme.group;
+                    tight := Text {
+                        width: 700px;
+                        text: "ỄỘỮẨẬ\nỄỘỮẨẬ";
+                        font-size: Theme.fs-sub;
+                        line-height-factor: Theme.lh-sub;
+                        font-weight: 600;
+                        color: Theme.label;
+                        wrap: word-wrap;
+                    }
+                }
+                Rectangle {
+                    x: 24px; y: 280px; width: 700px;
+                    height: loose.preferred-height + 24px;
+                    clip: false;
+                    background: Theme.group;
+                    loose := Text {
+                        y: 12px;
+                        width: 700px;
+                        text: "ỄỘỮẨẬ\nỄỘỮẨẬ";
+                        font-size: Theme.fs-sub;
+                        line-height-factor: Theme.lh-sub;
+                        font-weight: 600;
+                        color: Theme.label;
+                        wrap: word-wrap;
+                    }
+                }
+                // VI-02 row: fixed 36px trailing column, subtitle at fs-sub.
+                Rectangle {
+                    x: 24px; y: 420px; width: 700px; height: 72px;
+                    background: Theme.group-alt;
+                    clip: true;
+                    Text {
+                        x: 12px; y: 8px; width: 676px;
+                        text: "ỄỘỮẨẬ";
+                        font-size: Theme.fs-sub;
+                        line-height-factor: Theme.lh-sub;
+                        font-weight: 600;
+                        color: Theme.label;
+                    }
+                    Text {
+                        x: 12px; y: 36px; width: 676px;
+                        text: "Nguyễn Khắc Viện";
+                        font-size: Theme.fs-body;
+                        line-height-factor: Theme.lh-body;
+                        color: Theme.label;
+                    }
+                }
+            }
+        }
+
+        if root.probe == "focus": VerticalLayout {
+            padding: 32px;
+            spacing: 16px;
+            alignment: start;
+            Text { text: root.show-ring ? "keyboard" : "pointer"; color: Theme.label2; font-size: Theme.fs-sub; line-height-factor: Theme.lh-sub; }
+            HorizontalLayout {
+                spacing: 16px;
+                sw := Switch {
+                    focus-noted => { root.focus-log += "switch,"; }
+                }
+                primary := PillButton {
+                    text: "Primary";
+                    primary: true;
+                    init => {
+                        if (root.show-ring) {
+                            InputModality.keyboard = true;
+                            self.take-focus();
+                        }
+                    }
+                    focus-noted => { root.focus-log += "primary,"; }
+                }
+                field := TextField {
+                    placeholder: "Tiếng Việt";
+                    focus-noted => { root.focus-log += "field,"; }
+                }
+                PillButton {
+                    text: "Secondary";
+                    focus-noted => { root.focus-log += "secondary,"; }
+                }
+            }
+            // FOC-04: ring inside a rounded clip, inset so the 4px ring is not cut.
+            Rectangle {
+                width: 180px;
+                height: 72px;
+                border-radius: 16px;
+                clip: true;
+                background: Theme.group-alt;
+                clipped := PillButton {
+                    x: 24px;
+                    y: 20px;
+                    text: "Clip";
+                    focus-noted => { root.focus-log += "clipped,"; }
+                }
+            }
+            Rectangle { vertical-stretch: 1; }
+        }
+
+        if root.probe == "components": VerticalLayout {
+            padding: 24px;
+            spacing: 12px;
+            DialogFrame {
+                content-width: 640px;
+                DialogHeader {
+                    title: Lang.t("Bắt link", "Catch link");
+                    subtitle: "ỄỘỮẨẬ  Tiếng Việt";
+                }
+                DialogBody {
+                    limit-height: 88px;
+                    Text { text: Lang.t("Dòng một. Tệp đã tải xuống.", "Line one."); color: Theme.label; font-size: Theme.fs-body; line-height-factor: Theme.lh-body; wrap: word-wrap; }
+                    Text { text: Lang.t("Dòng hai nằm trong phần cuộn.", "Line two is in the scrolling body."); color: Theme.label2; font-size: Theme.fs-sub; line-height-factor: Theme.lh-sub; wrap: word-wrap; }
+                    Text { text: Lang.t("Dòng ba.", "Line three."); color: Theme.label2; font-size: Theme.fs-sub; line-height-factor: Theme.lh-sub; }
+                }
+                DialogFooter {
+                    hint: Lang.t("Còn hạn", "Still valid");
+                    PillButton { text: Lang.t("Thêm", "Add"); }
+                    PillButton { text: "Download"; primary: true; }
+                    PillButton { text: Lang.t("Huỷ", "Cancel"); }
+                }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                NoticeStrip { kind: NoticeKind.info; text: "Info"; }
+                NoticeStrip { kind: NoticeKind.success; text: "OK"; }
+                NoticeStrip { kind: NoticeKind.warning; text: Lang.t("Cảnh báo", "Warning"); }
+                NoticeStrip { kind: NoticeKind.danger; text: Lang.t("Huỷ", "Cancel"); dismissible: true; }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                CountdownPill { label: "12s"; total-seconds: 30; left-seconds: 12; }
+                CountdownPill { label: "0"; total-seconds: 30; left-seconds: 0; }
+                CountdownPill { label: Lang.t("Tắt", "Off"); total-seconds: 30; left-seconds: 8; enabled: false; }
+                PillButton { text: Lang.t("Tải", "Load"); loading: true; }
+                PillButton { text: Lang.t("Tắt", "Off"); enabled: false; }
+                PillButton { text: "OK"; primary: true; }
+            }
+            PathPicker {
+                path: "C:\\Users\\Cino\\Downloads\\Tệp đã tải xuống.pdf";
+                placeholder: Lang.t("Thư mục", "Folder");
+                recents: ["C:\\Users\\Cino\\Downloads"];
+                recents-open: true;
+            }
+            HorizontalLayout {
+                spacing: 16px;
+                ProgressBar { width: 160px; value: 0.62; label: "62%"; }
+                ProgressBar { width: 160px; state: ProgressState.indeterminate; label: Lang.t("Chạy", "Run"); }
+                ProgressBar { width: 160px; state: ProgressState.paused; value: 0.4; label: Lang.t("Dừng", "Pause"); }
+                ProgressBar { width: 160px; state: ProgressState.error; value: 0.2; label: Lang.t("Lỗi", "Error"); enabled: false; }
+            }
+            ContextMenu {
+                width: 220px;
+                entries: [
+                    { key: "open", label: Lang.t("Mở", "Open"), enabled: true },
+                    { key: "copy", label: Lang.t("Sao chép", "Copy"), enabled: false },
+                    { key: "remove", label: Lang.t("Xoá", "Remove"), enabled: true },
+                ];
+                selected: 2;
+            }
+        }
+
+        if root.probe == "icons": VerticalLayout {
+            padding: 16px;
+            spacing: 8px;
+            for row[r] in [0, 1, 2, 3, 4, 5]: HorizontalLayout {
+                spacing: 8px;
+                for col[c] in [0, 1, 2, 3, 4, 5, 6, 7]: Rectangle {
+                    width: 148px;
+                    height: 36px;
+                    HorizontalLayout {
+                        spacing: 6px;
+                        padding-left: 4px;
+                        alignment: center;
+                        Icon { icon: root.icon-glyphs[r * 8 + c]; color: Theme.label; }
+                        Text {
+                            text: root.icon-names[r * 8 + c];
+                            color: Theme.label2;
+                            font-size: Theme.fs-sub;
+                            line-height-factor: Theme.lh-sub;
+                            overflow: elide;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+            HorizontalLayout {
+                spacing: 12px;
+                Icon { icon: Icons.download; color: Theme.label; enabled: false; }
+                Icon { icon: Icons.chrome; color: Theme.label; enabled: false; }
+                Icon { icon: Icons.sliders; color: Theme.accent; }
+            }
+        }
+    }
+}

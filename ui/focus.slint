@@ -1,0 +1,27 @@
+// Keyboard focus ring. Pointer input hides it until the next Tab.
+// The ring is an overlay: its geometry binds to the parent, so it does
+// not change the control's layout size.
+
+import { Theme } from "theme.slint";
+
+export global InputModality {
+    in-out property <bool> keyboard: false;
+    in-out property <int> serial: 0;
+
+    public function pointer() {
+        InputModality.keyboard = false;
+    }
+    public function tab() {
+        InputModality.keyboard = true;
+        InputModality.serial += 1;
+    }
+}
+
+export component FocusRing inherits Rectangle {
+    in property <bool> focused;
+    property <bool> show-ring: root.focused && InputModality.keyboard;
+    background: transparent;
+    border-width: root.show-ring ? 2px : 0px;
+    border-color: Theme.focus-ring;
+    border-radius: Theme.r-control + 2px;
+}

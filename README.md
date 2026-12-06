@@ -14,7 +14,7 @@ Hệ thiết kế Slint dùng chung cho các app của Cino (UDM, Yeager): nativ
 
 ## Trạng thái
 
-Phiên bản 0.2.0 đang làm. Đã build và thử với Slint 1.19.1. Giữ `compat-1-2`. Edition 1.18 là mặc định, edition 1.19 là opt-in đã được kiểm chứng. App tiêu thụ theo đúng phiên bản Slint của cino-ui tại lúc sync (chính sách đứng, Cino 2026-12-06).
+Phiên bản 0.2.0-rc1 đã chuẩn bị trên nhánh `feat/unit4-dialog-type-focus`. Chưa gắn tag. Đã build và thử với Slint 1.19.1. Giữ `compat-1-2`. Edition 1.18 là mặc định, edition 1.19 là opt-in đã được kiểm chứng. App tiêu thụ theo đúng phiên bản Slint của cino-ui tại lúc sync (chính sách đứng, Cino 2026-12-06).
 
 Xem [CHANGELOG.md](CHANGELOG.md).
 
@@ -52,12 +52,15 @@ Feature: `runtime` (mặc định) bật helper màu; `winit` bật khung cửa 
 
 ## Bảng component
 
-Đủ 37 export của [ui/index.slint](ui/index.slint).
+Đủ 52 export của [ui/index.slint](ui/index.slint).
 
 | Tên | File | Việc |
 |---|---|---|
 | `Theme` | ui/theme.slint | Global: hai đầu vào `dark` và `accent`, mọi màu khác suy ra |
 | `Lang` | ui/lang.slint | Global: `Lang.t(vi, en)` chọn ngôn ngữ |
+| `Motion` | ui/motion.slint | Thời lượng animation; `reduced` đưa về 0ms |
+| `InputModality` | ui/focus.slint | Bàn phím hay chuột; Tab bật vòng focus |
+| `FocusRing` | ui/focus.slint | Vòng focus chỉ khi điều hướng bằng bàn phím |
 | `Icons` | ui/icons.slint | Bộ icon vector lưới 24 |
 | `Icon` | ui/icons.slint | Vẽ một `IconData` theo màu |
 | `IconData` | ui/icons.slint | Path stroke và fill của một icon |
@@ -78,6 +81,8 @@ Feature: `runtime` (mặc định) bật helper màu; `winit` bật khung cửa 
 | `ScrollBar` | ui/widgets.slint | Thanh cuộn mảnh cho Flickable |
 | `Badge` | ui/widgets.slint | Nhãn viên nhỏ |
 | `LinkText` | ui/widgets.slint | Chữ dạng liên kết, màu nhấn |
+| `ProgressBar` | ui/widgets.slint | Thanh tiến độ xác định hoặc không xác định |
+| `ProgressState` | ui/widgets.slint | normal, paused, error, indeterminate |
 | `Sidebar` | ui/navigation.slint | Thanh bên đầy chiều cao |
 | `SidebarBrand` | ui/navigation.slint | Tên và dấu ứng dụng trên thanh bên |
 | `SidebarItem` | ui/navigation.slint | Một mục trên thanh bên |
@@ -90,6 +95,16 @@ Feature: `runtime` (mặc định) bật helper màu; `winit` bật khung cửa 
 | `Dialog` | ui/dialogs.slint | Hộp thoại trong cửa sổ; nút cuối là nút chính |
 | `ListSheet` | ui/dialogs.slint | Bảng sửa danh sách chuỗi |
 | `Flyout` | ui/dialogs.slint | Thông báo nổi; phần Rust chưa có trong thư viện |
+| `DialogFrame` | ui/dialogs.slint | Khung ba vùng: đầu, thân, chân |
+| `DialogHeader` | ui/dialogs.slint | Tiêu đề và phụ đề |
+| `DialogBody` | ui/dialogs.slint | Thân cuộn, có trần chiều cao |
+| `DialogFooter` | ui/dialogs.slint | Gợi ý giãn bên trái, nút nằm bên phải |
+| `NoticeKind` | ui/dialogs.slint | info, success, warning, danger |
+| `NoticeStrip` | ui/dialogs.slint | Dải thông báo theo token |
+| `CountdownPill` | ui/dialogs.slint | Đếm ngược trình bày; `expired` bắn một lần |
+| `PathPicker` | ui/dialogs.slint | Đường dẫn, tooltip, danh sách gần đây |
+| `ContextEntry` | ui/dialogs.slint | Một dòng menu: key, label, enabled |
+| `ContextMenu` | ui/dialogs.slint | Menu trong cửa sổ, có dòng được chọn |
 | `AccentPicker` | ui/appearance.slint | Hàng ô chọn màu nhấn |
 | `AppearanceGroup` | ui/appearance.slint | Nhóm giao diện: tối, màu nhấn, ngôn ngữ |
 | `AccentLogo` | ui/logo.slint | Logo vẽ từ path, ombre từ màu nhấn |
@@ -175,7 +190,7 @@ The badges and the screenshot strip above are the same on GitHub and GitLab. Pat
 
 ### Status
 
-Version 0.2.0 in progress. Built and tested against Slint 1.19.1. `compat-1-2` retained. Edition 1.18 by default, edition 1.19 opt-in validated. Consumers follow the cino-ui Slint version at sync time (standing policy, Cino 2026-12-06).
+Version 0.2.0-rc1 is prepared on `feat/unit4-dialog-type-focus`. The tag is not cut. Built and tested against Slint 1.19.1. `compat-1-2` retained. Edition 1.18 by default, edition 1.19 opt-in validated. Consumers follow the cino-ui Slint version at sync time (standing policy, Cino 2026-12-06).
 
 ### What is inside
 
@@ -196,12 +211,15 @@ Rust crate map:
 
 ### Component catalog
 
-The table below lists every export of [ui/index.slint](ui/index.slint): 37 names. English one-liners:
+The table below lists every export of [ui/index.slint](ui/index.slint): 52 names. English one-liners:
 
 | Name | File | Purpose |
 |---|---|---|
 | `Theme` | ui/theme.slint | Global: inputs `dark` and `accent`; every other color is derived |
 | `Lang` | ui/lang.slint | Global: `Lang.t(vi, en)` picks the language |
+| `Motion` | ui/motion.slint | Animation durations; `reduced` zeroes them |
+| `InputModality` | ui/focus.slint | Keyboard versus pointer; Tab turns the ring on |
+| `FocusRing` | ui/focus.slint | Focus ring only while navigating by keyboard |
 | `Icons` | ui/icons.slint | Vector icon set on a 24-unit grid |
 | `Icon` | ui/icons.slint | Draws one `IconData` in a given color |
 | `IconData` | ui/icons.slint | Stroke and fill paths for one icon |
@@ -222,6 +240,8 @@ The table below lists every export of [ui/index.slint](ui/index.slint): 37 names
 | `ScrollBar` | ui/widgets.slint | Thin scrollbar for a Flickable |
 | `Badge` | ui/widgets.slint | Small pill label |
 | `LinkText` | ui/widgets.slint | Accent-colored link text |
+| `ProgressBar` | ui/widgets.slint | Determinate or indeterminate progress |
+| `ProgressState` | ui/widgets.slint | normal, paused, error, indeterminate |
 | `Sidebar` | ui/navigation.slint | Full-height sidebar |
 | `SidebarBrand` | ui/navigation.slint | App name and mark at the top of the sidebar |
 | `SidebarItem` | ui/navigation.slint | One sidebar entry |
@@ -234,6 +254,16 @@ The table below lists every export of [ui/index.slint](ui/index.slint): 37 names
 | `Dialog` | ui/dialogs.slint | In-window dialog; the last button is primary |
 | `ListSheet` | ui/dialogs.slint | Sheet for editing a list of strings |
 | `Flyout` | ui/dialogs.slint | Floating notice; Rust glue is not in the library yet |
+| `DialogFrame` | ui/dialogs.slint | Three-zone frame: header, body, footer |
+| `DialogHeader` | ui/dialogs.slint | Title and subtitle |
+| `DialogBody` | ui/dialogs.slint | Scrolling body with a height cap |
+| `DialogFooter` | ui/dialogs.slint | Hint stretches on the left, buttons sit on the right |
+| `NoticeKind` | ui/dialogs.slint | info, success, warning, danger |
+| `NoticeStrip` | ui/dialogs.slint | Token-colored notice strip |
+| `CountdownPill` | ui/dialogs.slint | Presentational countdown; `expired` fires once |
+| `PathPicker` | ui/dialogs.slint | Path field, tooltip, and recents |
+| `ContextEntry` | ui/dialogs.slint | One menu row: key, label, enabled |
+| `ContextMenu` | ui/dialogs.slint | In-window menu with a selected row |
 | `AccentPicker` | ui/appearance.slint | Row of accent swatches |
 | `AppearanceGroup` | ui/appearance.slint | Appearance group: dark, accent, language |
 | `AccentLogo` | ui/logo.slint | Logo drawn from a path, ombre from the accent |

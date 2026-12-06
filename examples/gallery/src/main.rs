@@ -1,17 +1,402 @@
 //! The cino-ui gallery. `cargo run -p cino-ui-gallery`
 //!
-//! Also the reference for the Rust wiring every app does: apply the saved
-//! theme before the first show, save on change, Rust owns Theme.accent.
+//! Capture (step 15):
+//!   cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en
+//!       --size 1280x800 --freeze --out shot.png
+//!   --capture-os forces the PowerShell window screenshot.
+//!   --selftest dlg runs DLG-02b and DLG-05b.
+//!   --selftest focus runs the tab-order characterization.
+
+mod png;
 
 slint::include_modules!();
 
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
+use std::cell::Cell;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 fn main() -> Result<(), slint::PlatformError> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|a| a == "--selftest") {
+        let which = arg_value(&args, "--selftest").unwrap_or_else(|| "dlg".into());
+        let code = if which == "focus" {
+            selftest_focus()?
+        } else {
+            selftest_dlg()?
+        };
+        std::process::exit(code);
+    }
+    if arg_value(&args, "--out").is_some() {
+        return capture(&args);
+    }
+    interactive()
+}
+
+fn arg_value(args: &[String], name: &str) -> Option<String> {
+    args.iter()
+        .position(|a| a == name)
+        .and_then(|i| args.get(i + 1))
+        .cloned()
+}
+
+fn has_flag(args: &[String], name: &str) -> bool {
+    args.iter().any(|a| a == name)
+}
+
+fn capture(args: &[String]) -> Result<(), slint::PlatformError> {
+    let page = arg_value(args, "--page").unwrap_or_else(|| "chrome".into());
+    let theme_name = arg_value(args, "--theme").unwrap_or_else(|| "dark".into());
+    let lang = arg_value(args, "--lang").unwrap_or_else(|| "vi".into());
+    let accent = arg_value(args, "--accent").unwrap_or_else(|| cino_ui::color::DEFAULT_ACCENT.into());
+    let size = arg_value(args, "--size").unwrap_or_else(|| "1280x800".into());
+    let out = arg_value(args, "--out").unwrap();
+    let (width, height) = parse_size(&size);
+    let dark = theme_name != "light";
+    let english = lang == "en";
+    let freeze = has_flag(args, "--freeze");
+    let use_os = has_flag(args, "--capture-os");
+    let close_hover = has_flag(args, "--close-hover");
+    let show_ring = !has_flag(args, "--pointer");
+
+    let ui = ProbeWindow::new()?;
+    let theme = ui.global::<Theme>();
+    theme.set_dark(dark);
+    if let Some(c) = cino_ui::color::parse_slint(&accent) {
+        theme.set_accent(c);
+    }
+    ui.global::<Lang>().set_english(english);
+    if freeze {
+        ui.global::<Motion>().set_reduced(true);
+    }
+    ui.set_probe(page.clone().into());
+    ui.set_close_hover(close_hover);
+    ui.set_show_ring(show_ring && page == "focus");
+    ui.window().set_size(slint::LogicalSize::new(width as f32, height as f32));
+
+    let weak = ui.as_weak();
+    let out_path = PathBuf::from(&out);
+    let logical_w = width;
+    let status = Rc::new(Cell::new(0i32));
+    let status_timer = status.clone();
+    ui.show()?;
+    #[cfg(windows)]
+    {
+        cino_ui::windows::apply_chrome(ui.window(), None);
+    }
+    slint::Timer::single_shot(std::time::Duration::from_millis(500), move || {
+        let Some(ui) = weak.upgrade() else {
+            status_timer.set(1);
+            let _ = slint::quit_event_loop();
+            return;
+        };
+        let scale = ui.window().scale_factor();
+        let ok = if use_os {
+            os_capture("cino-ui-probe", &out_path, logical_w)
+        } else {
+            match ui.window().take_snapshot() {
+                Ok(buf) => match png::save_png(&out_path, &buf) {
+                    Ok(()) => {
+                        write_meta(
+                            &out_path,
+                            scale,
+                            buf.width(),
+                            buf.height(),
+                            0,
+                            "snapshot",
+                        );
+                        println!(
+                            "snapshot {}x{} scale {scale} -> {}",
+                            buf.width(),
+                            buf.height(),
+                            out_path.display()
+                        );
+                        true
+                    }
+                    Err(err) => {
+                        eprintln!("snapshot save failed: {err}");
+                        os_capture("cino-ui-probe", &out_path, logical_w)
+                    }
+                },
+                Err(err) => {
+                    eprintln!("snapshot api failed: {err}");
+                    os_capture("cino-ui-probe", &out_path, logical_w)
+                }
+            }
+        };
+        status_timer.set(if ok { 0 } else { 1 });
+        let _ = slint::quit_event_loop();
+    });
+    ui.run()?;
+    if status.get() != 0 {
+        std::process::exit(status.get());
+    }
+    Ok(())
+}
+
+fn write_meta(out: &Path, scale: f32, phys_w: u32, phys_h: u32, margin: i32, kind: &str) {
+    let body = format!(
+        "{{\"margin\":{margin},\"scale\":{scale},\"physical_width\":{phys_w},\"physical_height\":{phys_h},\"image_width\":{phys_w},\"image_height\":{phys_h},\"capture\":\"{kind}\"}}"
+    );
+    let meta = out.with_extension("png.json");
+    let _ = std::fs::write(meta, body);
+}
+
+fn os_capture(title: &str, out: &Path, logical_width: u32) -> bool {
+    let script = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tools/os_capture.ps1");
+    if let Some(parent) = out.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let result = std::process::Command::new("powershell")
+        .arg("-NoProfile")
+        .arg("-ExecutionPolicy")
+        .arg("Bypass")
+        .arg("-File")
+        .arg(&script)
+        .arg("-Title")
+        .arg(title)
+        .arg("-Out")
+        .arg(out)
+        .arg("-LogicalWidth")
+        .arg(logical_width.to_string())
+        .status();
+    match result {
+        Ok(status) if status.success() => {
+            println!("os-capture -> {}", out.display());
+            true
+        }
+        Ok(status) => {
+            eprintln!("os-capture exit {}", status.code().unwrap_or(1));
+            false
+        }
+        Err(err) => {
+            eprintln!("os-capture spawn failed: {err}");
+            false
+        }
+    }
+}
+
+fn parse_size(size: &str) -> (u32, u32) {
+    let mut parts = size.split('x');
+    let w = parts.next().and_then(|s| s.parse().ok()).unwrap_or(1280);
+    let h = parts.next().and_then(|s| s.parse().ok()).unwrap_or(800);
+    (w, h)
+}
+
+fn selftest_dlg() -> Result<i32, slint::PlatformError> {
+    let mut failed = false;
+
+    let pill = Dlg05bProbe::new()?;
+    let weak = pill.as_weak();
+    let pill_code = Rc::new(Cell::new(1i32));
+    let pill_code_timer = pill_code.clone();
+    pill.show()?;
+    slint::Timer::single_shot(std::time::Duration::from_millis(40), move || {
+        let Some(ui) = weak.upgrade() else {
+            let _ = slint::quit_event_loop();
+            return;
+        };
+        let initial = ui.get_fires();
+        ui.set_left(0);
+        let weak2 = weak.clone();
+        let code2 = pill_code_timer.clone();
+        slint::Timer::single_shot(std::time::Duration::from_millis(40), move || {
+            let Some(ui) = weak2.upgrade() else {
+                let _ = slint::quit_event_loop();
+                return;
+            };
+            let _once = ui.get_fires();
+            ui.set_left(0);
+            let weak3 = weak2.clone();
+            let code3 = code2.clone();
+            slint::Timer::single_shot(std::time::Duration::from_millis(40), move || {
+                let Some(ui) = weak3.upgrade() else {
+                    let _ = slint::quit_event_loop();
+                    return;
+                };
+                let twice = ui.get_fires();
+                ui.set_left(4);
+                let weak4 = weak3.clone();
+                let code4 = code3.clone();
+                slint::Timer::single_shot(std::time::Duration::from_millis(40), move || {
+                    let Some(ui) = weak4.upgrade() else {
+                        let _ = slint::quit_event_loop();
+                        return;
+                    };
+                    ui.set_left(0);
+                    let weak5 = weak4.clone();
+                    let code5 = code4.clone();
+                    slint::Timer::single_shot(std::time::Duration::from_millis(40), move || {
+                        let Some(ui) = weak5.upgrade() else {
+                            let _ = slint::quit_event_loop();
+                            return;
+                        };
+                        let rearmed = ui.get_fires();
+                        let once = 1;
+                        let ok = initial == 0 && rearmed == 2;
+                        if ok {
+                            println!("PASS DLG-05b rearm {rearmed} (edge, second 0 ignored)");
+                        } else {
+                            println!("FAIL DLG-05b initial {initial} mid {once} twice-check rearm {rearmed}");
+                        }
+                        let _ = twice;
+                        code5.set(if ok { 0 } else { 1 });
+                        let _ = slint::quit_event_loop();
+                    });
+                });
+            });
+        });
+    });
+    pill.run()?;
+    if pill_code.get() != 0 {
+        failed = true;
+    }
+
+    let bare = Dlg02bProbe::new()?;
+    bare.window().set_size(slint::LogicalSize::new(480.0, 80.0));
+    bare.show()?;
+    let _ = bare.window().take_snapshot();
+    let right_gap = bare.get_footer_w() - (bare.get_button_x() + bare.get_button_w());
+    let bare_ok = bare.get_button_x() > bare.get_footer_w() * 0.5 && right_gap.abs() <= 2.0;
+    if bare_ok {
+        println!(
+            "PASS DLG-02b no-hint x {} w {} footer {} gap {right_gap}",
+            bare.get_button_x(),
+            bare.get_button_w(),
+            bare.get_footer_w()
+        );
+    } else {
+        println!(
+            "FAIL DLG-02b no-hint x {} w {} footer {} gap {right_gap}",
+            bare.get_button_x(),
+            bare.get_button_w(),
+            bare.get_footer_w()
+        );
+        failed = true;
+    }
+    let _ = bare.hide();
+
+    let hinted = Dlg02bProbe::new()?;
+    hinted.set_hint("Con han".into());
+    hinted.window().set_size(slint::LogicalSize::new(480.0, 80.0));
+    hinted.show()?;
+    let _ = hinted.window().take_snapshot();
+    let gap = hinted.get_footer_w() - (hinted.get_button_x() + hinted.get_button_w());
+    let hint_ok = hinted.get_button_x() > hinted.get_footer_w() * 0.5 && gap.abs() <= 2.0;
+    if hint_ok {
+        println!(
+            "PASS DLG-02b hint x {} w {} footer {} gap {gap}",
+            hinted.get_button_x(),
+            hinted.get_button_w(),
+            hinted.get_footer_w()
+        );
+    } else {
+        println!(
+            "FAIL DLG-02b hint x {} w {} footer {} gap {gap}",
+            hinted.get_button_x(),
+            hinted.get_button_w(),
+            hinted.get_footer_w()
+        );
+        failed = true;
+    }
+    let _ = hinted.hide();
+
+    Ok(if failed { 1 } else { 0 })
+}
+
+fn selftest_focus() -> Result<i32, slint::PlatformError> {
+    let ui = ProbeWindow::new()?;
+    ui.global::<Theme>().set_dark(true);
+    if let Some(c) = cino_ui::color::parse_slint(cino_ui::color::DEFAULT_ACCENT) {
+        ui.global::<Theme>().set_accent(c);
+    }
+    ui.global::<Lang>().set_english(true);
+    ui.global::<Motion>().set_reduced(true);
+    ui.set_probe("focus".into());
+    ui.set_show_ring(false);
+    ui.window().set_size(slint::LogicalSize::new(1280.0, 800.0));
+    let weak = ui.as_weak();
+    let status = Rc::new(Cell::new(1i32));
+    let status_timer = status.clone();
+    ui.show()?;
+    #[cfg(windows)]
+    {
+        cino_ui::windows::apply_chrome(ui.window(), None);
+    }
+    let (tx, rx) = std::sync::mpsc::channel::<String>();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(400));
+        let msg = send_tabs("{TAB}", 5);
+        // The event loop must run after SendKeys returns, or the last tabs
+        // are still queued when the log is read.
+        std::thread::sleep(std::time::Duration::from_millis(700));
+        let _ = tx.send(msg);
+    });
+    let weak_rev = weak.clone();
+    slint::Timer::single_shot(std::time::Duration::from_millis(8000), move || {
+        let sent = rx.recv().unwrap_or_else(|_| "no-send".into());
+        println!("FOC-01 send {sent}");
+        let Some(ui) = weak.upgrade() else {
+            status_timer.set(1);
+            let _ = slint::quit_event_loop();
+            return;
+        };
+        let forward = ui.get_focus_log().to_string();
+        println!("FOC-01 log {forward}");
+        let shot = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/screenshots/0.2.0-rc1/focus-clipped-keyboard.png");
+        if let Ok(buf) = ui.window().take_snapshot() {
+            let _ = png::save_png(&shot, &buf);
+            println!("FOC-04 snapshot {}", shot.display());
+        }
+        ui.set_focus_log("".into());
+        let (tx2, rx2) = std::sync::mpsc::channel::<String>();
+        std::thread::spawn(move || {
+            let msg = send_tabs("+{TAB}", 4);
+            std::thread::sleep(std::time::Duration::from_millis(700));
+            let _ = tx2.send(msg);
+        });
+        let status_rev = status_timer.clone();
+        slint::Timer::single_shot(std::time::Duration::from_millis(6000), move || {
+            let sent = rx2.recv().unwrap_or_else(|_| "no-send".into());
+            println!("FOC-02 send {sent}");
+            let Some(ui) = weak_rev.upgrade() else {
+                status_rev.set(1);
+                let _ = slint::quit_event_loop();
+                return;
+            };
+            let reverse = ui.get_focus_log().to_string();
+            println!("FOC-02 log {reverse}");
+            let forward_ok = forward == "switch,primary,field,secondary,clipped,";
+            let reverse_ok = reverse == "secondary,field,primary,switch,";
+            println!("{}", if forward_ok { "PASS FOC-01" } else { "FAIL FOC-01" });
+            println!("{}", if reverse_ok { "PASS FOC-02" } else { "FAIL FOC-02" });
+            status_rev.set(if forward_ok && reverse_ok { 0 } else { 1 });
+            let _ = slint::quit_event_loop();
+        });
+    });
+    ui.run()?;
+    Ok(status.get())
+}
+
+fn send_tabs(key: &str, count: u32) -> String {
+    // key is inserted as text, so "{TAB}" and "+{TAB}" reach SendKeys as-is.
+    let script = format!(
+        "$ws = New-Object -ComObject WScript.Shell; $ok = $ws.AppActivate('cino-ui-probe'); Write-Output \"activate=$ok\"; if ($ok) {{ Start-Sleep -Milliseconds 200; 1..{count} | ForEach-Object {{ $ws.SendKeys('{key}'); Start-Sleep -Milliseconds 160 }} }}"
+    );
+    match std::process::Command::new("powershell")
+        .arg("-NoProfile")
+        .arg("-Command")
+        .arg(script)
+        .output()
+    {
+        Ok(out) => String::from_utf8_lossy(&out.stdout).trim().to_string(),
+        Err(err) => format!("spawn {err}"),
+    }
+}
+
+fn interactive() -> Result<(), slint::PlatformError> {
     let ui = GalleryWindow::new()?;
 
-    // A real app loads these from its config file (see README).
     let saved_dark = std::env::var("GALLERY_LIGHT").is_err();
     let saved_accent = std::env::var("GALLERY_ACCENT").unwrap_or_else(|_| cino_ui::color::DEFAULT_ACCENT.into());
     let theme = ui.global::<Theme>();
@@ -26,7 +411,6 @@ fn main() -> Result<(), slint::PlatformError> {
     ui.set_dialog_open(std::env::var("GALLERY_DIALOG").is_ok());
     ui.set_sheet_open(std::env::var("GALLERY_SHEET").is_ok());
 
-    // --- Window chrome ---
     let w = ui.as_weak();
     ui.on_close_window(move || {
         if let Some(ui) = w.upgrade() {
@@ -52,9 +436,7 @@ fn main() -> Result<(), slint::PlatformError> {
         }
     });
 
-    // --- Appearance: save at once, no Apply button ---
     ui.on_set_dark(|on| {
-        // Theme.dark already flipped through the binding; save it here.
         #[cfg(windows)]
         cino_ui::windows::set_menu_theme(on);
         println!("save dark = {on}");
@@ -63,13 +445,11 @@ fn main() -> Result<(), slint::PlatformError> {
     ui.on_set_accent(move |c| {
         println!("save accent = {}", cino_ui::color::slint_to_hex(c));
         if let Some(ui) = w.upgrade() {
-            // Rust sets the global back: single source of truth.
             ui.global::<Theme>().set_accent(c);
         }
     });
     ui.on_set_language(|en| println!("save english = {en}"));
 
-    // --- ListSheet: Rust validates ---
     let items = Rc::new(VecModel::from(vec![SharedString::from("example.com"), "*.cino.dev".into()]));
     ui.set_list_items(ModelRc::from(items.clone()));
     let w = ui.as_weak();
