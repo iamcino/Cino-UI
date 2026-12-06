@@ -25,7 +25,7 @@ Binding for the 0.2.0 pre-tag block. Option D: the kit keeps `Theme`, and the UD
 
 ## Gates
 
-G1-G5 are merge and CI checks only. Nothing in this kit invokes them from `build.rs` or from application runtime.
+G1-G5 are merge and CI checks only. The checker is `tools/gate_check.py`. Nothing in this kit invokes it from `build.rs` or from application runtime.
 
 ## KIT-VERSION
 
