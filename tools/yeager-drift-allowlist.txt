@@ -1,0 +1,6 @@
+# Yeager drift allowlist. Warn-only. These three files are local until the
+# consumption pass. Follow-up 2026-12-20: reconcile lang, theme, and widgets
+# onto cino-ui after the 0.2.0 tag (decision D3, recorded 2026-12-06).
+ui/lang.slint
+ui/theme.slint
+ui/widgets.slint
