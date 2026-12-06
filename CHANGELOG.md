@@ -4,15 +4,23 @@ Theo [SemVer](https://semver.org/lang/vi/): đổi tên/xoá component hoặc th
 
 ## Unreleased
 
-0.2.0 đang làm. Các mục dưới đây là kế hoạch, đánh dấu đang làm, và sẽ chốt khi gắn tag. Mục 0.1.0 bên dưới giữ nguyên.
+Chưa gắn tag 0.2.0. Bản chuẩn bị là 0.2.0-rc1 trên nhánh `feat/unit4-dialog-type-focus`. Tag chỉ khi Cino quyết định.
 
-- Đang làm: nâng Slint 1.19.1 (giữ compat-1-2, edition 1.18 mặc định).
-- Đang làm: repo song song trên GitHub (origin) và GitLab (mirror).
-- Đang làm: vendor-sync và drift gate.
-- Đang làm: sửa label2 đạt tương phản AA.
-- Đang làm: sửa góc chrome. Shell clip theo cung 14px, title bar dùng WindowMoveArea, không backdrop hệ thống (DWMSBT_NONE). backdrop-blur chỉ có trên renderer Skia; bộ feature của nhà dùng femtovg và không vẽ blur đó.
-- Đang làm: bộ dialog.
-- Đang làm: đổi giấy phép từ MIT sang PolyForm Noncommercial 1.0.0, hiệu lực từ 0.2.0. Tag baseline 0.1.0 giữ nguyên văn bản MIT lịch sử. Repo đang private và chưa có phân phối ra ngoài.
+## 0.2.0 - chưa gắn tag
+
+Tương thích: Slint 1.19.1, feature `compat-1-2`. Edition 1.18 là mặc định khi biên dịch `.slint` trực tiếp. Edition 1.19 là opt-in (`CompilerConfiguration::with_edition((1, 19))`), gallery của repo này đã bật. Không đổi dependency Cargo (D2 vẫn hoãn).
+
+- Giấy phép PolyForm Noncommercial 1.0.0, hiệu lực từ 0.2.0. Tag baseline 0.1.0 giữ nguyên văn bản MIT lịch sử.
+- `Motion`: mọi `duration` trong `ui/` đi qua global này. `reduced` đưa fast/base/slow về 0ms. Phần phát hiện reduced-motion của hệ điều hành là phần thay được.
+- `FocusRing` và `InputModality`: vòng focus chỉ hiện khi Tab. Chuột tắt vòng cho đến lần Tab sau.
+- Thang chữ: `fs-sub` giữ 11.5px. `lh-sub`, `lh-body`, `lh-title` là 1.21, sàn từ usWinAscent của Be Vietnam Pro (1.526em so với hhea 1.265em).
+- `focus-ring`: tối là `#ffffff`, sáng là `#000000`, để vòng đạt 3:1 trên nền accent và trên `window-bg`, `group`, `group-alt`. Accent xanh lá và cam trên theme tối thêm vòng trong `#000000`, vì một màu không đạt 3:1 với cả nền đó và bề mặt tối.
+- Dialog: `DialogFrame`, `DialogHeader`, `DialogBody`, `DialogFooter`, `NoticeStrip`, `CountdownPill`, `PathPicker`. Footer giãn hint theo chiều ngang, không dùng `alignment: end`. `expired` của CountdownPill bắn một lần khi chạm 0, và bắn lại sau khi được lên dây.
+- `LinkRow`: logo, tên, địa chỉ, vòng focus khi Tab. `BrandMark` vẫn ở phía app.
+- `PillButton` có `loading`: chấm 8px, nhóm nhãn vẫn giữa, bấm bị nuốt.
+- `ProgressBar` xác định và không xác định, màu theo `Theme`. `ContextMenu` trong cửa sổ (menu khay vẫn là menu native).
+- Chrome: `WindowShell` cắt hover nút đóng theo cung 14px. `WindowMoveArea` phủ thanh tiêu đề.
+- Gallery probe và CLI chụp: `Window::take_snapshot`, dự phòng `tools/os_capture.ps1`.
 
 ## 0.1.0 - 2026-11-04
 

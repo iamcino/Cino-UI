@@ -2,14 +2,16 @@
 // a component, show it here too.
 
 import {
-    Theme, Lang, Icons, Icon, IconData,
-    Switch, GroupBox, RowSeparator, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, PowerButton, Badge, LinkText,
+    Theme, Lang, Icons, Icon, IconData, InputModality,
+    Switch, GroupBox, RowSeparator, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, LinkRow, PowerButton, Badge, LinkText,
+    ProgressBar, ProgressState,
     Sidebar, SidebarBrand, SidebarItem, Page,
     TitleBar, WindowShell, ResizeFrame,
-    Dialog, ListSheet,
+    Dialog, ListSheet, DialogFrame, DialogHeader, DialogBody, DialogFooter, NoticeKind, NoticeStrip, CountdownPill, PathPicker, ContextMenu,
     AppearanceGroup, AccentLogo,
 } from "@cino-ui";
-export { Theme, Lang } from "@cino-ui";
+export { Theme, Lang, InputModality, Motion } from "@cino-ui";
+export { ProbeWindow, Dlg02bProbe, Dlg05bProbe } from "probes.slint";
 
 export component GalleryWindow inherits Window {
     title: "cino-ui gallery";
@@ -53,6 +55,15 @@ export component GalleryWindow inherits Window {
 
     WindowShell {
         maximized: root.maximized;
+        FocusScope {
+            width: 100%;
+            height: 100%;
+            focus-on-click: false;
+            focus-on-tab-navigation: false;
+            capture-key-pressed(event) => {
+                if (event.text == Key.Tab) { InputModality.tab(); }
+                reject
+            }
         HorizontalLayout {
             Sidebar {
                 drag => { root.drag-window(); }
@@ -147,7 +158,7 @@ export component GalleryWindow inherits Window {
                             }
                         }
                         GroupBox {
-                            title: "PillButton · Badge · LinkText · ValueRow";
+                            title: "PillButton · Badge · LinkText · ValueRow · LinkRow";
                             Row {
                                 title: Lang.t("Nút", "Buttons");
                                 PillButton { text: Lang.t("Phụ", "Secondary"); clicked => { root.status = "secondary"; } }
@@ -169,6 +180,12 @@ export component GalleryWindow inherits Window {
                             RowSeparator { }
                             ValueRow { title: Lang.t("Chế độ", "Mode"); value: Lang.t("Bật", "On"); pill: true; clicked => { root.page = 4; } }
                             ValueRow { title: Lang.t("Phiên bản", "Version"); value: "0.1.0"; clicked => { root.status = "0.1.0"; } }
+                            LinkRow {
+                                icon: @image-url("../../../ui/glyphs/link.png");
+                                title: Lang.t("Trang tài liệu", "Docs");
+                                subtitle: "example.com";
+                                clicked => { root.status = "link-row"; }
+                            }
                         }
                         GroupBox {
                             title: "RadioRow";
@@ -195,6 +212,50 @@ export component GalleryWindow inherits Window {
                                 title: Lang.t("Hộp thoại theo theme", "Themed dialog");
                                 subtitle: Lang.t("Nền mờ, thẻ theo Theme, nút cuối là nút chính.", "Scrim, card from Theme, last button is primary.");
                                 PillButton { text: Lang.t("Mở", "Open"); primary: true; clicked => { root.dialog-open = true; } }
+                            }
+                        }
+                        GroupBox {
+                            title: "DialogFrame";
+                            DialogFrame {
+                                content-width: 520px;
+                                DialogHeader {
+                                    title: Lang.t("Bắt link", "Catch link");
+                                    subtitle: Lang.t("Tệp đã tải xuống", "Downloaded file");
+                                }
+                                NoticeStrip {
+                                    kind: NoticeKind.warning;
+                                    text: Lang.t("Cancel là bỏ hẳn file này", "Cancel drops this file");
+                                    dismissible: true;
+                                }
+                                DialogFooter {
+                                    hint: Lang.t("Còn hạn", "Still valid");
+                                    PillButton { text: Lang.t("Thêm", "Add"); }
+                                    PillButton { text: "Download"; primary: true; }
+                                    PillButton { text: Lang.t("Huỷ", "Cancel"); enabled: false; }
+                                }
+                            }
+                            CountdownPill { label: Lang.t("Còn 12 giây", "12 seconds left"); total-seconds: 30; left-seconds: 12; }
+                            CountdownPill { label: Lang.t("Hết hạn", "Expired"); total-seconds: 30; left-seconds: 0; }
+                            PathPicker {
+                                path: "C:\\Users\\Cino\\Downloads\\Tệp đã tải xuống.pdf";
+                                placeholder: Lang.t("Thư mục", "Folder");
+                                recents: ["C:\\Users\\Cino\\Downloads", "D:\\Data"];
+                            }
+                            ProgressBar { value: 0.45; label: "45%"; }
+                            ProgressBar { state: ProgressState.indeterminate; label: Lang.t("Đang chạy", "Running"); }
+                            ProgressBar { state: ProgressState.paused; value: 0.4; label: Lang.t("Tạm dừng", "Paused"); enabled: false; }
+                            ContextMenu {
+                                entries: [
+                                    { key: "open", label: Lang.t("Mở", "Open"), enabled: true },
+                                    { key: "copy", label: Lang.t("Sao chép", "Copy"), enabled: false },
+                                    { key: "remove", label: Lang.t("Xoá", "Remove"), enabled: true },
+                                ];
+                                selected: 0;
+                            }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                PillButton { text: Lang.t("Tải", "Load"); loading: true; }
+                                PillButton { text: Lang.t("Chính", "Primary"); primary: true; loading: true; }
                             }
                         }
                     }
@@ -297,6 +358,7 @@ export component GalleryWindow inherits Window {
                         }
                     }
                 }
+            }
             }
         }
     }
