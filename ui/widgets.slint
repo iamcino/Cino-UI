@@ -323,7 +323,7 @@ export component Swatch inherits Rectangle {
     border-radius: 13px;
     background: root.swatch-color;
     border-width: root.selected ? 3px : 0px;
-    border-color: #ffffff;
+    border-color: Theme.label;
 
     TouchArea { clicked => { root.clicked(); } }
 }
@@ -347,6 +347,10 @@ export component TextField {
     }
     if root.text == "": Text {
         x: 10px;
+        y: 0px;
+        width: max(parent.width - 20px, 0px);
+        height: 100%;
+        overflow: elide;
         text: root.placeholder;
         color: Theme.label2;
         font-size: Theme.fs-body;
@@ -354,6 +358,8 @@ export component TextField {
     }
     input := TextInput {
         x: 10px;
+        y: 0px;
+        height: 100%;
         width: parent.width - 20px;
         text <=> root.text;
         color: Theme.label;

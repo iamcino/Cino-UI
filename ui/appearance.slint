@@ -28,6 +28,8 @@ export component AccentPicker {
 
 // The whole Appearance group: dark mode, accent and (optional) language.
 export component AppearanceGroup inherits GroupBox {
+    // Host palette override, keeping the shared Theme's two-input contract.
+    in property <[color]> accents: Theme.accents;
     in property <bool> show-language: true;
     callback dark-changed(bool);
     callback accent-picked(color);
@@ -43,6 +45,7 @@ export component AppearanceGroup inherits GroupBox {
     Row {
         title: Lang.t("Màu nhấn", "Accent colour");
         AccentPicker {
+            accents: root.accents;
             picked(c) => { root.accent-picked(c); }
         }
     }
