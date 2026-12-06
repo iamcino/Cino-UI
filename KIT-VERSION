@@ -1,0 +1,5 @@
+kit-version: 0.2.0
+commit: 9450ef545e078be3c9504a0a22f7e11f4536d2b4
+manifest-sha256: 429cae6b21c6cdea11d7873cbc83aa32296a5dc869ee26176faa96deab093293
+slint: 1.19.1
+edition: 1.18
