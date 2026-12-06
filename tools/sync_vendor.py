@@ -32,6 +32,7 @@ BASE_SNAPSHOT = [
     "ui/fonts/BeVietnamPro-Regular.ttf",
     "ui/fonts/BeVietnamPro-SemiBold.ttf",
     "ui/fonts/OFL.txt",
+    "src/windows.rs",
 ]
 
 

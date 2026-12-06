@@ -16,7 +16,7 @@ default = ["runtime"]
 runtime = ["dep:slint"]
 # Frameless window helpers (drag / resize / minimize, native handle).
 winit = ["runtime", "slint/unstable-winit-030", "slint/raw-window-handle-06", "slint/renderer-femtovg", "dep:raw-window-handle"]
-# Windows-only extras: rounded corners + Mica, dark tray menu, DPI tray size.
+# Windows-only extras: no system backdrop, DWM corner preference, dark tray menu, DPI tray size.
 windows = ["winit", "dep:windows-sys"]
 
 [dependencies]

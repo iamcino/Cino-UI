@@ -4,11 +4,16 @@ use windows_sys::Win32::Foundation::HWND;
 use windows_sys::Win32::UI::HiDpi::{GetDpiForSystem, GetDpiForWindow, GetSystemMetricsForDpi};
 use windows_sys::Win32::UI::WindowsAndMessaging::{SM_CXICON, SM_CXSMICON};
 
-/// Rounded corners + Mica backdrop for the frameless window, and (when
-/// `icon_resource` is the id of an icon embedded with a .rc file, usually 1)
-/// the title-bar/taskbar icons at the sizes Windows wants at this DPI, so they
-/// are never scaled. Call after `show()`, and again after showing it from the
-/// tray.
+/// Frameless-window chrome, and (when `icon_resource` is the id of an icon
+/// embedded with a .rc file, usually 1) the title-bar/taskbar icons at the
+/// sizes Windows wants at this DPI, so they are never scaled. Call after
+/// `show()`, and again after showing it from the tray.
+///
+/// The Slint shell owns the 14px curve. `DWMWCP_ROUND` stays as the corner
+/// preference: DWM draws no rounding on a frameless transparent window, and
+/// the preference keeps taskbar thumbnails sane. The backdrop type is
+/// `DWMSBT_NONE`. Mica would paint the corner triangles outside the Slint
+/// arc (the crescent defect).
 pub fn apply_chrome(window: &slint::Window, icon_resource: Option<u16>) {
     use windows_sys::Win32::Graphics::Dwm::{
         DwmSetWindowAttribute, DWMWCP_ROUND, DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_WINDOW_CORNER_PREFERENCE,
@@ -17,7 +22,10 @@ pub fn apply_chrome(window: &slint::Window, icon_resource: Option<u16>) {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         LoadImageW, SendMessageW, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_DEFAULTCOLOR, WM_SETICON,
     };
-    const DWMSBT_MAINWINDOW: i32 = 2; // Mica
+    // Delta A-2. A windows-sys bump that renumbers these attributes fails here.
+    const _: () = assert!(DWMWA_SYSTEMBACKDROP_TYPE == 38);
+    const _: () = assert!(DWMWA_WINDOW_CORNER_PREFERENCE == 33);
+    const DWMSBT_NONE: i32 = 1;
 
     let Some(hwnd) = crate::window::win32_handle(window) else { return };
     let hwnd = hwnd as HWND;
@@ -35,6 +43,9 @@ pub fn apply_chrome(window: &slint::Window, icon_resource: Option<u16>) {
                 }
             }
         }
+        // DWM draws no rounding on this frameless transparent window.
+        // Slint owns the curve. The preference is harmless and keeps
+        // taskbar thumbnails sane.
         let round = DWMWCP_ROUND;
         DwmSetWindowAttribute(
             hwnd,
@@ -42,7 +53,10 @@ pub fn apply_chrome(window: &slint::Window, icon_resource: Option<u16>) {
             &round as *const _ as *const _,
             std::mem::size_of_val(&round) as u32,
         );
-        let backdrop = DWMSBT_MAINWINDOW;
+        // No system backdrop. Mica paints the corner triangles outside
+        // the Slint arc (the crescent defect). DWMSBT_NONE leaves those
+        // triangles showing the desktop.
+        let backdrop = DWMSBT_NONE;
         DwmSetWindowAttribute(
             hwnd,
             DWMWA_SYSTEMBACKDROP_TYPE as u32,

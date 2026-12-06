@@ -85,6 +85,7 @@ Apps vendor a copy from this git repo. They do not take a Cargo dependency yet (
 - `library_paths()` maps that name to `ui/index.slint` for `build.rs`.
 - Checked-in generated Rust is regenerated at merge (regen-at-merge), not on every consumer build.
 - Consumers follow the cino-ui Slint version at sync time. This tree is built against Slint 1.19.1 with `compat-1-2`. Edition 1.18 is the default.
+- Direct `.slint` compilation stays on edition 1.18. Edition 1.19 is explicit: `CompilerConfiguration::with_edition((1, 19))`. The gallery build path (`examples/gallery/build.rs`) sets it. A consumer that wants 1.19 makes the same call. Omitting it keeps 1.18.
 
 ## House style
 

@@ -52,7 +52,7 @@ Feature: `runtime` (mặc định) bật helper màu; `winit` bật khung cửa 
 
 ## Bảng component
 
-Đủ 35 export của [ui/index.slint](ui/index.slint).
+Đủ 37 export của [ui/index.slint](ui/index.slint).
 
 | Tên | File | Việc |
 |---|---|---|
@@ -61,6 +61,8 @@ Feature: `runtime` (mặc định) bật helper màu; `winit` bật khung cửa 
 | `Icons` | ui/icons.slint | Bộ icon vector lưới 24 |
 | `Icon` | ui/icons.slint | Vẽ một `IconData` theo màu |
 | `IconData` | ui/icons.slint | Path stroke và fill của một icon |
+| `IconPart` | ui/icons.slint | Một lớp stroke, fill, và ink |
+| `IconPalette` | ui/icons.slint | Global mực cho glyph nhiều màu |
 | `Switch` | ui/widgets.slint | Công tắc trượt |
 | `GroupBox` | ui/widgets.slint | Thẻ nhóm kiểu System Settings |
 | `RowSeparator` | ui/widgets.slint | Vạch ngăn giữa các dòng |
@@ -113,6 +115,16 @@ let config = slint_build::CompilerConfiguration::new()
     )]));
 slint_build::compile_with_config("ui/app.slint", config).expect("slint");
 ```
+
+Biên dịch `.slint` trực tiếp vẫn là edition 1.18. Edition 1.19 là opt-in tường minh, không phải mặc định. Gallery của repo này gọi `CompilerConfiguration::with_edition((1, 19))` trên đường build của gallery. App nào muốn cùng edition thì thêm cùng lời gọi đó vào `build.rs` của mình:
+
+```rust
+let config = slint_build::CompilerConfiguration::new()
+    .with_library_paths(/* map @cino-ui */)
+    .with_edition((1, 19));
+```
+
+Bỏ `.with_edition((1, 19))` thì compiler giữ edition 1.18.
 
 ## Vòng hai chiều
 
@@ -177,14 +189,14 @@ Rust crate map:
 | `color` | [src/color.rs](src/color.rs) | `#rrggbb` and `ACCENTS`; Slint helpers behind `runtime` |
 | `tray` | [src/tray.rs](src/tray.rs) | `tray.bin` accent recolor; no feature flag |
 | `window` | [src/window.rs](src/window.rs) | Feature `winit`: drag, resize, minimize, bring to front, Win32 handle |
-| `windows` | [src/windows.rs](src/windows.rs) | Feature `windows`: Mica and corners, tray menu theme, DPI tray size, Windows dark preference |
+| `windows` | [src/windows.rs](src/windows.rs) | Feature `windows`: no system backdrop (DWMSBT_NONE) and DWM corner preference, tray menu theme, DPI tray size, Windows dark preference. The 14px curve is Slint's. backdrop-blur is Skia only; the house feature set uses femtovg and does not paint that blur |
 | `cino-ui-gallery` | [examples/gallery](examples/gallery) | Every component on one window |
 
 `tools/make_icons.py` builds the `.ico` set and `tray.bin`. Screenshots live in `docs/screenshots/`.
 
 ### Component catalog
 
-The table above lists every export of [ui/index.slint](ui/index.slint): 35 names. English one-liners:
+The table below lists every export of [ui/index.slint](ui/index.slint): 37 names. English one-liners:
 
 | Name | File | Purpose |
 |---|---|---|
@@ -193,6 +205,8 @@ The table above lists every export of [ui/index.slint](ui/index.slint): 35 names
 | `Icons` | ui/icons.slint | Vector icon set on a 24-unit grid |
 | `Icon` | ui/icons.slint | Draws one `IconData` in a given color |
 | `IconData` | ui/icons.slint | Stroke and fill paths for one icon |
+| `IconPart` | ui/icons.slint | One layer: stroke, fill, and ink |
+| `IconPalette` | ui/icons.slint | Global inks for a multicolor glyph |
 | `Switch` | ui/widgets.slint | Sliding switch |
 | `GroupBox` | ui/widgets.slint | Grouped settings card |
 | `RowSeparator` | ui/widgets.slint | Hairline between rows |
@@ -235,6 +249,8 @@ Vendor-sync model:
 3. Import surface: `@cino-ui`. Re-export the globals so Rust can reach them: `export { Theme, Lang } from "@cino-ui";`.
 4. `library_paths()` in [src/lib.rs](src/lib.rs) is the `build.rs` map: `@cino-ui` to `ui/index.slint`. Until D2, the app `build.rs` passes that same map to `with_library_paths`, pointed at the vendored `ui/index.slint`. The snippet in the Vietnamese section is that map.
 5. Generated Rust is checked in and regenerated at merge (regen-at-merge). The checked-in file is what the consumer compiles.
+
+Direct `.slint` compilation stays on edition 1.18. Edition 1.19 is an explicit opt-in, not the default. This repo's gallery calls `CompilerConfiguration::with_edition((1, 19))` on the gallery build path. A consumer that wants the same edition adds that call in its own `build.rs`. Leaving it out keeps edition 1.18. The call is the block under the Vietnamese vendor snippet.
 
 ### Two-way loop
 
