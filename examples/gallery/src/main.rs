@@ -82,7 +82,9 @@ fn capture(args: &[String]) -> Result<(), slint::PlatformError> {
     ui.show()?;
     #[cfg(windows)]
     {
-        cino_ui::windows::apply_chrome(ui.window(), None);
+        if let Err(err) = cino_ui::windows::apply_chrome(ui.window(), None) {
+            eprintln!("window chrome fail-open: {err}");
+        }
     }
     slint::Timer::single_shot(std::time::Duration::from_millis(500), move || {
         let Some(ui) = weak.upgrade() else {
@@ -321,7 +323,9 @@ fn selftest_focus() -> Result<i32, slint::PlatformError> {
     ui.show()?;
     #[cfg(windows)]
     {
-        cino_ui::windows::apply_chrome(ui.window(), None);
+        if let Err(err) = cino_ui::windows::apply_chrome(ui.window(), None) {
+            eprintln!("window chrome fail-open: {err}");
+        }
     }
     let (tx, rx) = std::sync::mpsc::channel::<String>();
     std::thread::spawn(move || {
@@ -493,7 +497,9 @@ fn interactive() -> Result<(), slint::PlatformError> {
     ui.show()?;
     #[cfg(windows)]
     {
-        cino_ui::windows::apply_chrome(ui.window(), None);
+        if let Err(err) = cino_ui::windows::apply_chrome(ui.window(), None) {
+            eprintln!("window chrome fail-open: {err}");
+        }
         cino_ui::windows::set_menu_theme(saved_dark);
     }
     ui.run()
