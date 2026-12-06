@@ -57,9 +57,11 @@ export global Theme {
     out property <float> lh-sub: 1.21;
     out property <string> font: "Be Vietnam Pro";
 
-    // Non-text focus indicator, derived from accent, >= 3:1 on the
-    // opaque window, group, and group-alt surfaces in both themes.
-    // Light uses a darker accent. Dark mixes toward white because the
-    // accent is already at full HSV value and lighter() cannot lift it.
-    out property <color> focus-ring: dark ? accent.mix(#ffffff, 70%) : accent.darker(30%);
+    // Non-text focus indicator. A tint of the accent stays near the
+    // primary fill (10, 122, 255) and fails 3:1 on that fill. Solid
+    // white on dark and solid black on light clear that fill and the
+    // dark or light window-bg, group, and group-alt surfaces. Green
+    // and orange are too light for the white band; FocusRing adds a
+    // black inner band for those two on the dark theme only.
+    out property <color> focus-ring: dark ? #ffffff : #000000;
 }

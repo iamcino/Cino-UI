@@ -379,17 +379,32 @@ fn selftest_focus() -> Result<i32, slint::PlatformError> {
 }
 
 fn send_tabs(key: &str, count: u32) -> String {
-    // key is inserted as text, so "{TAB}" and "+{TAB}" reach SendKeys as-is.
-    let script = format!(
-        "$ws = New-Object -ComObject WScript.Shell; $ok = $ws.AppActivate('cino-ui-probe'); Write-Output \"activate=$ok\"; if ($ok) {{ Start-Sleep -Milliseconds 200; 1..{count} | ForEach-Object {{ $ws.SendKeys('{key}'); Start-Sleep -Milliseconds 160 }} }}"
-    );
+    // Real Tab keys. AppActivate loses the foreground lock when another
+    // app is already in front, so the helper holds the probe on top
+    // while the keys are sent. "{TAB}" and "+{TAB}" are passed as-is.
+    let script = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tools/focus_sendkeys.ps1");
     match std::process::Command::new("powershell")
         .arg("-NoProfile")
-        .arg("-Command")
-        .arg(script)
+        .arg("-ExecutionPolicy")
+        .arg("Bypass")
+        .arg("-File")
+        .arg(&script)
+        .arg("-Title")
+        .arg("cino-ui-probe")
+        .arg("-Key")
+        .arg(key)
+        .arg("-Count")
+        .arg(count.to_string())
         .output()
     {
-        Ok(out) => String::from_utf8_lossy(&out.stdout).trim().to_string(),
+        Ok(out) => {
+            let text = String::from_utf8_lossy(&out.stdout).trim().to_string();
+            if text.is_empty() {
+                String::from_utf8_lossy(&out.stderr).trim().to_string()
+            } else {
+                text
+            }
+        }
         Err(err) => format!("spawn {err}"),
     }
 }
