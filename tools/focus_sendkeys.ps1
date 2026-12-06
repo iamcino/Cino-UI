@@ -27,6 +27,7 @@ public static class FocusSend {
     [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
     [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, System.UIntPtr dwExtraInfo);
     [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
 }
 "@
 
@@ -70,11 +71,24 @@ function Get-FgTitle {
 
 Set-ProbeFront
 Start-Sleep -Milliseconds 120
-$ws = New-Object -ComObject WScript.Shell
-1..$Count | ForEach-Object {
-    if ((Get-FgTitle) -ne $Title) { Set-ProbeFront; Start-Sleep -Milliseconds 40 }
-    $ws.SendKeys($Key)
-    Start-Sleep -Milliseconds 160
+$shift = $Key.StartsWith('+')
+if ((Get-FgTitle) -eq $Title) {
+    $ws = New-Object -ComObject WScript.Shell
+    1..$Count | ForEach-Object {
+        if ((Get-FgTitle) -ne $Title) { Set-ProbeFront; Start-Sleep -Milliseconds 40 }
+        $ws.SendKeys($Key)
+        Start-Sleep -Milliseconds 160
+    }
+} else {
+    # An elevated window can hold the foreground lock. Post the tabs to the
+    # probe HWND so they still arrive while its event loop is pumping.
+    1..$Count | ForEach-Object {
+        if ($shift) { [void][FocusSend]::PostMessage($script:found, 0x100, [IntPtr]0x10, [IntPtr]::Zero) }
+        [void][FocusSend]::PostMessage($script:found, 0x100, [IntPtr]0x09, [IntPtr]::Zero)
+        [void][FocusSend]::PostMessage($script:found, 0x101, [IntPtr]0x09, [IntPtr]::Zero)
+        if ($shift) { [void][FocusSend]::PostMessage($script:found, 0x101, [IntPtr]0x10, [IntPtr]::Zero) }
+        Start-Sleep -Milliseconds 120
+    }
 }
 # HWND_NOTOPMOST = -2.
 [void][FocusSend]::SetWindowPos($found, [IntPtr](-2), 0, 0, 0, 0, 0x0003)

@@ -6,7 +6,7 @@ Contrast probe, software renderer and femtovg, dark and light, scale 1 and 1.5. 
 cargo run -q -p cino-ui-gallery --offline --locked -- --page contrast --theme <dark|light> --lang en --size 1280x800 --freeze --out <file>
 ```
 
-`SLINT_BACKEND` is `software` or `femtovg`. `SLINT_SCALE_FACTOR` is `1` or `1.5`. Scale 1 writes 1280x800. Scale 1.5 writes 1920x1200. Each PNG has a `.png.json` sidecar: margin 0, capture `snapshot`, and the scale plus pixel size.
+`SLINT_BACKEND` is `software` or `femtovg`. `SLINT_SCALE_FACTOR` is `1` or `1.5`. Scale 1 writes 1280x800. Scale 1.5 writes 1920x1200. The scale travels through `cargo run`: it is a build-time constant in the Slint runtime (`SLINT_SCALE_FACTOR` while that crate is compiled) and the same variable is also the runtime override. A 1.5 capture needs the variable set for that build; a later scale-1 capture needs a rebuild with `SLINT_SCALE_FACTOR=1`. Each PNG has a `.png.json` sidecar: margin 0, capture `snapshot`, and the scale plus pixel size.
 
 ## Files
 

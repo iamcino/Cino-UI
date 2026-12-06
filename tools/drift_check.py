@@ -17,12 +17,15 @@ from pathlib import Path
 
 # Envelope files that sit beside the hashed ui snapshot. The two names in
 # delta C-3 are required. LICENSE is the copied upstream license (not one of
-# the 13 manifest entries). Counting it as junk would make a reconciled tree
-# exit 1. notes.txt and any other non-slint intruder still fail.
+# the 13 manifest entries). KIT-VERSION is the vendor pin (naming freeze):
+# it names the synced commit and is not a kit source file. Counting either
+# as junk would make a reconciled tree exit 1. notes.txt and any other
+# non-slint intruder still fail.
 EXCLUDED_VENDOR_NAMES = {
     "upstream-files.sha256",
     "UDM-INTEGRATION.md",
     "LICENSE",
+    "KIT-VERSION",
 }
 DRIFT_CLASSES = {
     "UPSTREAM_MOVED",
@@ -329,6 +332,7 @@ def selftest() -> int:
         _file(vendor / "notes.txt", "scratch\n")
         _file(vendor / "LICENSE", "MIT License\n")
         _file(vendor / "UDM-INTEGRATION.md", "notes\n")
+        _file(vendor / "KIT-VERSION", "kit-version: 0.2.0\n")
         _file(vendor / "upstream-files.sha256", "not the manifest the gate was given\n")
         code, lines = evaluate("udm", canonical, vendor, manifest, None)
         joined = "\n".join(lines)
@@ -337,7 +341,8 @@ def selftest() -> int:
             code == 1
             and "UNTRACKED_VENDOR_NONSLINT notes.txt" in joined
             and "LICENSE" not in joined
-            and "UDM-INTEGRATION.md" not in joined,
+            and "UDM-INTEGRATION.md" not in joined
+            and "KIT-VERSION" not in joined,
             (code, lines),
         )
 
