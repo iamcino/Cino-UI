@@ -1,0 +1,309 @@
+//! Tray icon lit in the accent (Yeager's method), as pure pixel work so it
+//! builds and tests on any OS. Hand the result to `tray_icon::Icon::from_rgba`.
+//!
+//! `tools/make_icons.py` writes `tray.bin`: the icon pre-rendered at each tray
+//! size (16, 20, 24, 32, 40, 48, 64) with two masks, so Windows never scales
+//! the bitmap and it stays crisp at every DPI. Layout (little-endian):
+//! `u32 count`, then per size `u32 size`, `size*size*4` RGBA bytes, a
+//! `size*size` rim mask and a `size*size` logo mask.
+//!
+//! ```ignore
+//! static ART: &[u8] = include_bytes!("../assets/icons/tray.bin");
+//! let art = cino_ui::tray::TrayArt::parse(ART).expect("tray.bin");
+//! let frame = art.pick(cino_ui::windows::tray_icon_size());
+//! let look = cino_ui::tray::Look {
+//!     accent: on.then_some([0x0a, 0x7a, 0xff]),
+//!     recolor: cino_ui::tray::Recolor::Flat { from: [0x2f, 0x7b, 0xff] },
+//!     badge: update_available,
+//! };
+//! let rgba = frame.render(&look);
+//! let icon = tray_icon::Icon::from_rgba(rgba, frame.size as u32, frame.size as u32)?;
+//! ```
+//!
+//! Only call `set_icon` when the look changed; if it fails (taskbar not up yet
+//! at logon) retry about once a second.
+
+/// The icon art for every tray size, read from `tray.bin`.
+pub struct TrayArt<'a> {
+    frames: Vec<Frame<'a>>,
+}
+
+/// The art at one size.
+#[derive(Clone, Copy)]
+pub struct Frame<'a> {
+    pub size: usize,
+    pub rgba: &'a [u8],
+    /// Where the accent glows along the tile edge while on (0..255).
+    pub rim: &'a [u8],
+    /// The part of the logo painted in the accent while on (0..255).
+    pub logo: &'a [u8],
+}
+
+/// How the logo part changes colour while the app is on.
+#[derive(Clone, Copy, Debug)]
+pub enum Recolor {
+    /// Leave the logo alone, only light the rim.
+    None,
+    /// The logo was drawn in one flat colour `from`; swap it for the accent.
+    Flat { from: [u8; 3] },
+    /// The logo is an ombre from `from` to `tip` along the line `start -> end`
+    /// (in the 512-unit logo grid); keep the ombre, start it at the accent.
+    /// Yeager: from #2f7bff, tip #f3f1ea, start (110, 410), end (410, 110).
+    Ombre { from: [u8; 3], tip: [u8; 3], start: (f32, f32), end: (f32, f32) },
+}
+
+/// What to draw.
+#[derive(Clone, Copy, Debug)]
+pub struct Look {
+    /// `Some(accent)` while the app is on: rim lit and logo recoloured.
+    pub accent: Option<[u8; 3]>,
+    pub recolor: Recolor,
+    /// A small green up arrow top right (an update is out).
+    pub badge: bool,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct BadArt;
+
+impl<'a> TrayArt<'a> {
+    /// Reads `tray.bin`. Fails if it is cut short or empty.
+    pub fn parse(bin: &'a [u8]) -> Result<Self, BadArt> {
+        let u32_at = |i: usize| -> Result<usize, BadArt> {
+            let b = bin.get(i..i + 4).ok_or(BadArt)?;
+            Ok(u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize)
+        };
+        let count = u32_at(0)?;
+        let mut frames = Vec::with_capacity(count);
+        let mut at = 4;
+        for _ in 0..count {
+            let size = u32_at(at)?;
+            let px = size * size;
+            let body = bin.get(at + 4..at + 4 + px * 6).ok_or(BadArt)?;
+            frames.push(Frame {
+                size,
+                rgba: &body[..px * 4],
+                rim: &body[px * 4..px * 5],
+                logo: &body[px * 5..],
+            });
+            at += 4 + px * 6;
+        }
+        if frames.is_empty() {
+            return Err(BadArt);
+        }
+        Ok(Self { frames })
+    }
+
+    pub fn sizes(&self) -> impl Iterator<Item = usize> + '_ {
+        self.frames.iter().map(|f| f.size)
+    }
+
+    /// The smallest size at least `want` px, else the biggest there is.
+    pub fn pick(&self, want: usize) -> Frame<'a> {
+        let fits = self.frames.iter().filter(|f| f.size >= want).min_by_key(|f| f.size);
+        *fits.unwrap_or_else(|| self.frames.iter().max_by_key(|f| f.size).unwrap())
+    }
+}
+
+impl Frame<'_> {
+    /// The icon as RGBA for this look.
+    pub fn render(&self, look: &Look) -> Vec<u8> {
+        let mut rgba = self.rgba.to_vec();
+        if let Some(c) = look.accent {
+            recolor_logo(&mut rgba, self.logo, self.size, c, look.recolor);
+            light_rim(&mut rgba, self.rim, c);
+        }
+        if look.badge {
+            paint_update_badge(&mut rgba, self.size);
+        }
+        rgba
+    }
+}
+
+/// Each logo pixel is `a * logo + (1 - a) * tile`, so adding `a * (new - old)`
+/// swaps the logo colour and keeps the anti-aliased edge.
+pub fn recolor_logo(rgba: &mut [u8], mask: &[u8], size: usize, accent: [u8; 3], how: Recolor) {
+    let accent = accent.map(f32::from);
+    let scale = 512.0 / size as f32;
+    for (i, (px, &m)) in rgba.chunks_exact_mut(4).zip(mask).enumerate() {
+        if m == 0 {
+            continue;
+        }
+        let (old, new) = match how {
+            Recolor::None => return,
+            Recolor::Flat { from } => (from.map(f32::from), accent),
+            Recolor::Ombre { from, tip, start, end } => {
+                let x = ((i % size) as f32 + 0.5) * scale;
+                let y = ((i / size) as f32 + 0.5) * scale;
+                let (dx, dy) = (end.0 - start.0, end.1 - start.1);
+                let t = (((x - start.0) * dx + (y - start.1) * dy) / (dx * dx + dy * dy)).clamp(0.0, 1.0);
+                let mix = |a: [f32; 3]| std::array::from_fn(|k| a[k] + (tip[k] as f32 - a[k]) * t);
+                (mix(from.map(f32::from)), mix(accent))
+            }
+        };
+        let a = m as f32 / 255.0;
+        for k in 0..3 {
+            px[k] = (px[k] as f32 + a * (new[k] - old[k])).round().clamp(0.0, 255.0) as u8;
+        }
+    }
+}
+
+/// Mixes the accent into the rim by its mask.
+pub fn light_rim(rgba: &mut [u8], mask: &[u8], accent: [u8; 3]) {
+    for (px, &m) in rgba.chunks_exact_mut(4).zip(mask) {
+        let a = m as u32;
+        let mix = |base: u8, glow: u8| ((base as u32 * (255 - a) + glow as u32 * a) / 255) as u8;
+        for k in 0..3 {
+            px[k] = mix(px[k], accent[k]);
+        }
+        px[3] = px[3].max(m);
+    }
+}
+
+/// Paints a small green up arrow with a soft glow over the top-right corner of
+/// a `size` x `size` RGBA icon, readable on light and dark taskbars. Drawn
+/// per size (4x4 supersampled) so it stays sharp at every DPI.
+pub fn paint_update_badge(rgba: &mut [u8], size: usize) {
+    const CORE: [f32; 3] = [0x5c as f32, 0xf2 as f32, 0x7e as f32];
+    const GLOW: [f32; 3] = [0x34 as f32, 0xc7 as f32, 0x59 as f32];
+    const ARROW: [(f32, f32); 7] =
+        [(0.5, 0.0), (1.0, 0.5), (0.7, 0.5), (0.7, 1.0), (0.3, 1.0), (0.3, 0.5), (0.0, 0.5)];
+    let n = size as f32;
+    // About a fifth of the icon, never under 6 px or it stops reading as an arrow.
+    let box_size = (n / 5.0).max(6.0);
+    let glow = (box_size * 0.4).max(1.5);
+    let (left, top) = (n - box_size - glow * 0.6, glow * 0.6);
+    let pts: Vec<(f32, f32)> = ARROW.iter().map(|&(x, y)| (left + x * box_size, top + y * box_size)).collect();
+
+    let inside = |x: f32, y: f32| {
+        let mut odd = false;
+        for i in 0..pts.len() {
+            let (a, b) = (pts[i], pts[(i + 1) % pts.len()]);
+            if (a.1 > y) != (b.1 > y) && x < a.0 + (y - a.1) * (b.0 - a.0) / (b.1 - a.1) {
+                odd = !odd;
+            }
+        }
+        odd
+    };
+    let distance = |x: f32, y: f32| {
+        (0..pts.len())
+            .map(|i| {
+                let (a, b) = (pts[i], pts[(i + 1) % pts.len()]);
+                let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+                let t = (((x - a.0) * dx + (y - a.1) * dy) / (dx * dx + dy * dy)).clamp(0.0, 1.0);
+                let (px, py) = (a.0 + t * dx - x, a.1 + t * dy - y);
+                (px * px + py * py).sqrt()
+            })
+            .fold(f32::MAX, f32::min)
+    };
+    let blend = |p: &mut [u8], color: [f32; 3], cover: f32| {
+        for i in 0..3 {
+            p[i] = (p[i] as f32 * (1.0 - cover) + color[i] * cover).round() as u8;
+        }
+        p[3] = (p[3] as f32 + (255.0 - p[3] as f32) * cover).round() as u8;
+    };
+    for py in 0..size {
+        for px in 0..size {
+            let (mut fill, mut halo) = (0.0f32, 0.0f32);
+            for sy in 0..4 {
+                for sx in 0..4 {
+                    let (x, y) = (px as f32 + (sx as f32 + 0.5) / 4.0, py as f32 + (sy as f32 + 0.5) / 4.0);
+                    if inside(x, y) {
+                        fill += 1.0 / 16.0;
+                    } else {
+                        let d = distance(x, y);
+                        if d < glow {
+                            halo += 0.75 * (1.0 - d / glow).powi(2) / 16.0;
+                        }
+                    }
+                }
+            }
+            if fill + halo == 0.0 {
+                continue;
+            }
+            let p = &mut rgba[(py * size + px) * 4..][..4];
+            blend(p, GLOW, halo);
+            blend(p, CORE, fill);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn bin(sizes: &[usize]) -> Vec<u8> {
+        let mut b = (sizes.len() as u32).to_le_bytes().to_vec();
+        for &s in sizes {
+            b.extend((s as u32).to_le_bytes());
+            // A grey tile, full rim mask on the first pixel, logo mask everywhere.
+            for _ in 0..s * s {
+                b.extend([100, 100, 100, 255]);
+            }
+            b.extend((0..s * s).map(|i| if i == 0 { 255 } else { 0 }));
+            b.extend(std::iter::repeat(255).take(s * s));
+        }
+        b
+    }
+
+    #[test]
+    fn picks_native_size() {
+        let b = bin(&[16, 20, 24, 32]);
+        let art = TrayArt::parse(&b).unwrap();
+        assert_eq!(art.pick(16).size, 16);
+        assert_eq!(art.pick(18).size, 20);
+        assert_eq!(art.pick(40).size, 32);
+    }
+
+    #[test]
+    fn rejects_short_file() {
+        let b = bin(&[16]);
+        assert!(TrayArt::parse(&b[..b.len() - 1]).is_err());
+        assert!(TrayArt::parse(&[0, 0, 0, 0]).is_err());
+    }
+
+    #[test]
+    fn flat_recolor_and_rim() {
+        let b = bin(&[16]);
+        let art = TrayArt::parse(&b).unwrap();
+        let look = Look { accent: Some([10, 200, 30]), recolor: Recolor::Flat { from: [100, 100, 100] }, badge: false };
+        let out = art.pick(16).render(&look);
+        assert_eq!(&out[4..8], &[10, 200, 30, 255]);
+        let off = art.pick(16).render(&Look { accent: None, ..look });
+        assert_eq!(&off[4..8], &[100, 100, 100, 255]);
+    }
+
+    /// Yeager's wing: the ombre must match Yeager's own formula
+    /// t = ((x - 110) + (410 - y)) / 600.
+    #[test]
+    fn ombre_matches_yeager() {
+        let size = 16;
+        let base = vec![50u8; size * size * 4];
+        let mask = vec![255u8; size * size];
+        let from = [0x2f, 0x7b, 0xff];
+        let tip = [0xf3, 0xf1, 0xea];
+        let accent = [0x34, 0xc7, 0x59];
+        let mut ours = base.clone();
+        recolor_logo(&mut ours, &mask, size, accent, Recolor::Ombre { from, tip, start: (110.0, 410.0), end: (410.0, 110.0) });
+        let scale = 512.0 / size as f32;
+        for i in 0..size * size {
+            let x = ((i % size) as f32 + 0.5) * scale;
+            let y = ((i / size) as f32 + 0.5) * scale;
+            let t = (((x - 110.0) + (410.0 - y)) / 600.0).clamp(0.0, 1.0);
+            for k in 0..3 {
+                let old = from[k] as f32 + (tip[k] as f32 - from[k] as f32) * t;
+                let new = accent[k] as f32 + (tip[k] as f32 - accent[k] as f32) * t;
+                let want = (50.0 + new - old).round().clamp(0.0, 255.0) as i32;
+                assert!((ours[i * 4 + k] as i32 - want).abs() <= 1, "pixel {i} channel {k}");
+            }
+        }
+    }
+
+    #[test]
+    fn badge_paints_top_right_only() {
+        let mut px = vec![0u8; 32 * 32 * 4];
+        paint_update_badge(&mut px, 32);
+        let alpha = |x: usize, y: usize| px[(y * 32 + x) * 4 + 3];
+        assert!(alpha(26, 4) > 0);
+        assert_eq!(alpha(2, 30), 0);
+    }
+}

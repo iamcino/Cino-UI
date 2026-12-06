@@ -1,0 +1,48 @@
+//! # cino-ui
+//!
+//! Cino's shared Slint UI library, distilled from Yeager and EasyKey.
+//!
+//! * `ui/` holds the Slint components. A build script registers them as the
+//!   `@cino-ui` library with [`library_paths`], and `.slint` files then
+//!   `import { Theme, Switch } from "@cino-ui";`.
+//! * The Rust modules hold what the components need on the Rust side:
+//!   [`color`] (accent `#rrggbb` <-> colour), [`tray`] (tray icon recoloured in
+//!   the accent), and with features `winit` / `windows` the frameless window
+//!   helpers and Windows chrome.
+//!
+//! See README.md for the step-by-step guide.
+
+use std::collections::HashMap;
+use std::path::PathBuf;
+
+pub mod color;
+pub mod tray;
+
+#[cfg(feature = "winit")]
+pub mod window;
+
+#[cfg(all(windows, feature = "windows"))]
+pub mod windows;
+
+/// The name `.slint` files import the library by: `"@cino-ui"`.
+pub const LIBRARY_NAME: &str = "cino-ui";
+
+/// Folder holding the library's `.slint` files and fonts.
+pub fn ui_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("ui")
+}
+
+/// Library paths for `slint_build::CompilerConfiguration::with_library_paths`:
+/// maps `@cino-ui` to `ui/index.slint`.
+///
+/// ```ignore
+/// // build.rs
+/// let config = slint_build::CompilerConfiguration::new()
+///     .with_library_paths(cino_ui::library_paths());
+/// slint_build::compile_with_config("ui/app.slint", config).unwrap();
+/// ```
+pub fn library_paths() -> HashMap<String, PathBuf> {
+    // Cargo rebuilds the app when a library file changes.
+    println!("cargo:rerun-if-changed={}", ui_dir().display());
+    HashMap::from([(LIBRARY_NAME.to_string(), ui_dir().join("index.slint"))])
+}

@@ -1,0 +1,260 @@
+// The cino-ui gallery: every component on one window. When you add or change
+// a component, show it here too.
+
+import {
+    Theme, Lang, Icons, Icon, IconData,
+    Switch, GroupBox, RowSeparator, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, PowerButton, Badge, LinkText,
+    Sidebar, SidebarBrand, SidebarItem, Page,
+    TitleBar, WindowShell, ResizeFrame,
+    Dialog, ListSheet,
+    AppearanceGroup, AccentLogo,
+} from "@cino-ui";
+export { Theme, Lang } from "@cino-ui";
+
+export component GalleryWindow inherits Window {
+    title: "cino-ui gallery";
+    no-frame: true;
+    background: transparent;
+    default-font-family: Theme.font;
+    preferred-width: 880px;
+    preferred-height: 620px;
+    min-width: 700px;
+    min-height: 500px;
+
+    callback close-window();
+    callback minimize-window();
+    callback drag-window();
+    callback resize-window(int);
+    callback set-dark(bool);
+    callback set-accent(color);
+    callback set-language(bool);
+    callback list-add(string);
+    callback list-remove(string);
+
+    in-out property <int> page: 0;
+    in-out property <bool> dialog-open;
+    in-out property <bool> sheet-open;
+    in property <[string]> list-items: ["example.com", "*.cino.dev"];
+    in property <string> list-error;
+    in property <string> list-highlight;
+    in-out property <bool> powered;
+    in-out property <int> radio: 0;
+    in-out property <int> segment: 0;
+    in-out property <bool> feature-a: true;
+    in-out property <string> status: Lang.t("Sẵn sàng", "Ready");
+
+    property <[{title: string, icon: IconData}]> pages: [
+        { title: Lang.t("Điều khiển", "Controls"), icon: Icons.sliders },
+        { title: Lang.t("Danh sách", "Lists"), icon: Icons.shield },
+        { title: Lang.t("Hộp thoại", "Dialogs"), icon: Icons.bolt },
+        { title: Lang.t("Biểu tượng", "Icons"), icon: Icons.globe },
+        { title: Lang.t("Giao diện", "Appearance"), icon: Icons.appearance },
+    ];
+
+    WindowShell {
+        HorizontalLayout {
+            Sidebar {
+                drag => { root.drag-window(); }
+                SidebarBrand {
+                    text: "cino-ui";
+                    selected: root.page == -1;
+                    clicked => { root.page = 0; }
+                    AccentLogo {
+                        width: 28px;
+                        height: 28px;
+                        accent: Theme.accent;
+                        viewbox-x: 16;
+                        viewbox-y: 16;
+                        viewbox-width: 480;
+                        viewbox-height: 480;
+                        commands: "M96 414C132 296 200 214 298 176C350 156 398 136 418 96C422 164 384 214 300 246C344 242 380 232 404 220C386 274 330 306 252 314C292 316 328 312 356 304C328 346 272 366 200 366C230 372 260 374 284 370C238 404 172 414 96 414Z";
+                    }
+                }
+                Rectangle { height: 10px; }
+                for p[i] in root.pages: SidebarItem {
+                    text: p.title;
+                    icon: p.icon;
+                    selected: root.page == i;
+                    clicked => { root.page = i; }
+                }
+                Rectangle { }
+                Text {
+                    text: root.status;
+                    font-size: Theme.fs-sub;
+                    color: Theme.label2;
+                    x: 12px;
+                    overflow: elide;
+                }
+            }
+            VerticalLayout {
+                TitleBar {
+                    title: root.pages[root.page].title;
+                    close => { root.close-window(); }
+                    minimize => { root.minimize-window(); }
+                    drag => { root.drag-window(); }
+                }
+                Rectangle {
+                    if root.page == 0: Page {
+                        HorizontalLayout {
+                            alignment: center;
+                            spacing: 20px;
+                            PowerButton {
+                                active: root.powered;
+                                clicked => { root.powered = !root.powered; }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                spacing: 4px;
+                                Text {
+                                    text: root.powered ? Lang.t("Đang bật", "On") : Lang.t("Bấm nút để kích hoạt", "Press the button to start");
+                                    font-size: Theme.fs-title;
+                                    font-weight: 600;
+                                    color: Theme.label;
+                                }
+                                Text { text: "PowerButton"; font-size: Theme.fs-sub; color: Theme.label2; }
+                            }
+                        }
+                        GroupBox {
+                            title: "Switch · ToggleRow · Segmented · TextField";
+                            ToggleRow {
+                                title: Lang.t("Tính năng A", "Feature A");
+                                subtitle: Lang.t("Một dòng có công tắc, phụ đề dài sẽ tự xuống dòng khi cửa sổ hẹp.", "A row with a switch; a long subtitle wraps when the window is narrow.");
+                                checked <=> root.feature-a;
+                            }
+                            RowSeparator { }
+                            ToggleRow {
+                                title: Lang.t("Tắt được không?", "Disabled switch");
+                                enabled: false;
+                                checked: true;
+                            }
+                            RowSeparator { }
+                            Row {
+                                title: "Segmented";
+                                Segmented {
+                                    options: [Lang.t("Tự động", "Auto"), Lang.t("Nhanh", "Fast"), Lang.t("Chắc", "Safe")];
+                                    current <=> root.segment;
+                                }
+                            }
+                            RowSeparator { }
+                            Row {
+                                title: "TextField";
+                                TextField {
+                                    width: 220px;
+                                    placeholder: Lang.t("Gõ rồi Enter", "Type, then Enter");
+                                    accepted(t) => { root.status = t; }
+                                }
+                            }
+                        }
+                        GroupBox {
+                            title: "PillButton · Badge · LinkText · ValueRow";
+                            Row {
+                                title: Lang.t("Nút", "Buttons");
+                                PillButton { text: Lang.t("Phụ", "Secondary"); clicked => { root.status = "secondary"; } }
+                                PillButton { text: Lang.t("Chính", "Primary"); primary: true; clicked => { root.status = "primary"; } }
+                                PillButton { text: Lang.t("Tắt", "Disabled"); enabled: false; }
+                            }
+                            RowSeparator { }
+                            Row {
+                                title: "Badge";
+                                Badge { text: "Beta"; }
+                                Badge { text: Lang.t("Bật", "On"); color: Theme.success; }
+                                Badge { text: Lang.t("Lỗi", "Error"); color: Theme.danger; }
+                            }
+                            RowSeparator { }
+                            Row {
+                                title: "LinkText";
+                                LinkText { text: Lang.t("Xem có gì mới", "See what's new"); clicked => { root.status = "link"; } }
+                            }
+                            RowSeparator { }
+                            ValueRow { title: Lang.t("Chế độ", "Mode"); value: Lang.t("Bật", "On"); pill: true; clicked => { root.page = 4; } }
+                            ValueRow { title: Lang.t("Phiên bản", "Version"); value: "0.1.0"; clicked => { root.status = "0.1.0"; } }
+                        }
+                        GroupBox {
+                            title: "RadioRow";
+                            RadioRow { title: "CUBIC"; subtitle: Lang.t("Mặc định của Windows", "Windows default"); selected: root.radio == 0; clicked => { root.radio = 0; } }
+                            RadioRow { title: "BBRv2"; badge: "32 ms"; selected: root.radio == 1; clicked => { root.radio = 1; } }
+                            RadioRow { title: "CTCP"; selected: root.radio == 2; clicked => { root.radio = 2; } }
+                        }
+                    }
+                    if root.page == 1: Page {
+                        GroupBox {
+                            title: "ListSheet";
+                            ValueRow {
+                                title: Lang.t("Danh sách tên miền", "Domain list");
+                                subtitle: Lang.t("Mở bảng để thêm / xoá. Enter thêm, Delete xoá, Esc đóng.", "Opens the sheet. Enter adds, Delete removes, Esc closes.");
+                                value: root.list-items.length;
+                                clicked => { root.sheet-open = true; }
+                            }
+                        }
+                    }
+                    if root.page == 2: Page {
+                        GroupBox {
+                            title: "Dialog";
+                            Row {
+                                title: Lang.t("Hộp thoại theo theme", "Themed dialog");
+                                subtitle: Lang.t("Nền mờ, thẻ theo Theme, nút cuối là nút chính.", "Scrim, card from Theme, last button is primary.");
+                                PillButton { text: Lang.t("Mở", "Open"); primary: true; clicked => { root.dialog-open = true; } }
+                            }
+                        }
+                    }
+                    if root.page == 3: Page {
+                        GroupBox {
+                            title: "Icons (24-unit Path, Theme colours)";
+                            property <[{name: string, icon: IconData}]> all: [
+                                { name: "sliders", icon: Icons.sliders }, { name: "shield", icon: Icons.shield },
+                                { name: "bolt", icon: Icons.bolt }, { name: "globe", icon: Icons.globe },
+                                { name: "appearance", icon: Icons.appearance }, { name: "power", icon: Icons.power },
+                                { name: "home", icon: Icons.home }, { name: "refresh", icon: Icons.refresh },
+                                { name: "info", icon: Icons.info }, { name: "check", icon: Icons.check },
+                                { name: "close", icon: Icons.close }, { name: "chevron-right", icon: Icons.chevron-right },
+                                { name: "plus", icon: Icons.plus }, { name: "minus", icon: Icons.minus },
+                            ];
+                            for ic in self.all: Row {
+                                title: ic.name;
+                                VerticalLayout { alignment: center; Icon { icon: ic.icon; color: Theme.label2; } }
+                                VerticalLayout { alignment: center; Icon { icon: ic.icon; color: Theme.accent; } }
+                                VerticalLayout { alignment: center; Icon { icon: ic.icon; color: Theme.accent; width: 28px; height: 28px; } }
+                            }
+                        }
+                    }
+                    if root.page == 4: Page {
+                        AppearanceGroup {
+                            dark-changed(on) => { root.set-dark(on); }
+                            accent-picked(c) => { root.set-accent(c); }
+                            language-changed(en) => { root.set-language(en); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if root.sheet-open: ListSheet {
+        title: Lang.t("Tên miền", "Domains");
+        description: Lang.t("Ví dụ một danh sách chỉnh được. Rust kiểm tra từng mục khi thêm.", "An editable list. Rust checks each entry as it is added.");
+        placeholder: "example.com";
+        items: root.list-items;
+        error: root.list-error;
+        highlight: root.list-highlight;
+        add(t) => { root.list-add(t); }
+        remove(t) => { root.list-remove(t); }
+        close => { root.sheet-open = false; }
+    }
+
+    if root.dialog-open: Dialog {
+        heading: Lang.t("Có bản mới 1.2.3", "Version 1.2.3 is out");
+        body: Lang.t("Tải và cài đặt ngay? Ứng dụng sẽ tự khởi động lại.", "Download and install now? The app restarts by itself.");
+        link: Lang.t("Xem có gì mới", "See what's new");
+        buttons: [Lang.t("Để sau", "Later"), Lang.t("Cập nhật", "Update")];
+        answered(i) => {
+            root.status = i == 1 ? "update" : "later";
+            root.dialog-open = false;
+        }
+    }
+
+    ResizeFrame {
+        width: 100%;
+        height: 100%;
+        resize(e) => { root.resize-window(e); }
+    }
+}

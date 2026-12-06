@@ -1,0 +1,17 @@
+[package]
+name = "cino-ui-gallery"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Every cino-ui component on one window: run it to see and test changes"
+
+[dependencies]
+slint = "1.18"
+cino-ui = { path = "../..", features = ["winit"] }
+
+[target.'cfg(windows)'.dependencies]
+cino-ui = { path = "../..", features = ["windows"] }
+
+[build-dependencies]
+slint-build = "1.18"
+cino-ui = { path = "../..", default-features = false }
