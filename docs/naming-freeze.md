@@ -46,3 +46,27 @@ edition: <1.18 or 1.19>
 - `edition` is the frozen default for a direct `.slint` compile. `1.18` is that default. `1.19` is opt-in through `CompilerConfiguration::with_edition((1, 19))` and is not the pin.
 
 A pin is parseable when all five lines match that grammar and there is nothing else. `python tools/kit_version.py --selftest` checks the specimen and the rejects.
+
+## Token map (U-10)
+
+No kit token is added. On `chore/cino-ui-sync-reconcile` (`26d8c65c91c750a551f50fd2c05a9f5d85ed5a18`) the adapter `crates/gui/ui/theme.slint` already reaches a kit token for every shared surface, including `bg-raised`.
+
+| UDM adapter | Kit token |
+| --- | --- |
+| `bg` | `window-bg` |
+| `bg-raised` | `sidebar-bg` |
+| `panel` | `group` |
+| `panel-hi` | `group-alt` |
+| `text` | `label` |
+| `text-dim` | `label2` |
+| `border`, `border-soft` | `separator` |
+| `row-hover`, `chip` | `sidebar-sel` |
+| `track` | `control-off` |
+| `family` | `font` |
+| `radius` | `r-group` |
+| `radius-sm` | `r-control` |
+| `shadow` | `shadow` |
+| `accent` | `accent` |
+| `ok` / `warn` / `err` | `success` / `warning` / `danger` on dark. The light hex values stay app-local. |
+
+`bg-raised` is the sidebar (`app.slint` width 220) and the status bar. `sidebar-bg` is the kit surface for that job. `app.slint` does not re-export the adapter `Theme`. It exports `I18n` and the extra windows. `text-faint`, `input-bg`, and the UI-2027 glow tokens are adapter derivations, not a missing kit colour.
