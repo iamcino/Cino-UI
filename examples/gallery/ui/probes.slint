@@ -128,6 +128,11 @@ export component ProbeWindow inherits Window {
                 Rectangle { x: 16px; y: 16px; width: 48px; height: 48px; background: Theme.label2; }
                 Text { x: 80px; y: 24px; text: "group-alt"; color: Theme.label2; font-size: Theme.fs-sub; line-height-factor: Theme.lh-sub; }
             }
+            // Scrim over the page, clear of the PX cells above.
+            Rectangle { x: 680px; y: 40px; width: 280px; height: 140px; background: Theme.window-bg; border-width: 1px; border-color: Theme.separator;
+                Rectangle { x: 16px; y: 16px; width: 48px; height: 48px; background: Theme.scrim; }
+                Text { x: 80px; y: 24px; text: "scrim"; color: Theme.label2; font-size: Theme.fs-sub; line-height-factor: Theme.lh-sub; }
+            }
         }
 
         if root.probe == "vi-stress": Rectangle {

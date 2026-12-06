@@ -70,3 +70,7 @@ No kit token is added. On `chore/cino-ui-sync-reconcile` (`26d8c65c91c750a551f50
 | `ok` / `warn` / `err` | `success` / `warning` / `danger` on dark. The light hex values stay app-local. |
 
 `bg-raised` is the sidebar (`app.slint` width 220) and the status bar. `sidebar-bg` is the kit surface for that job. `app.slint` does not re-export the adapter `Theme`. It exports `I18n` and the extra windows. `text-faint`, `input-bg`, and the UI-2027 glow tokens are adapter derivations, not a missing kit colour.
+
+## Alpha tokens
+
+`label2`, `sidebar-bg`, and `scrim` carry alpha. The two-backend gallery set and the per-token tolerance live in `docs/screenshots/0.2.0-backends/MANIFEST.md`. A later change to any of these three tokens needs owner sign-off before it lands.
