@@ -15,12 +15,12 @@ default = ["runtime"]
 # Rust helpers that use Slint types (colour <-> slint::Color, Theme wiring).
 runtime = ["dep:slint"]
 # Frameless window helpers (drag / resize / minimize, native handle).
-winit = ["runtime", "slint/unstable-winit-030", "slint/raw-window-handle-06", "dep:raw-window-handle"]
+winit = ["runtime", "slint/unstable-winit-030", "slint/raw-window-handle-06", "slint/renderer-femtovg", "dep:raw-window-handle"]
 # Windows-only extras: rounded corners + Mica, dark tray menu, DPI tray size.
 windows = ["winit", "dep:windows-sys"]
 
 [dependencies]
-slint = { version = "1.18", optional = true, default-features = false, features = ["std", "compat-1-2"] }
+slint = { version = "1.19.1", optional = true, default-features = false, features = ["std", "compat-1-2"] }
 raw-window-handle = { version = "0.6", optional = true }
 
 [target.'cfg(windows)'.dependencies]
