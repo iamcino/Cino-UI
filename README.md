@@ -52,7 +52,7 @@ Feature: `runtime` (mặc định) bật helper màu; `winit` bật khung cửa 
 
 ## Bảng component
 
-Đủ 35 export của [ui/index.slint](ui/index.slint).
+Đủ 37 export của [ui/index.slint](ui/index.slint).
 
 | Tên | File | Việc |
 |---|---|---|
@@ -61,6 +61,8 @@ Feature: `runtime` (mặc định) bật helper màu; `winit` bật khung cửa 
 | `Icons` | ui/icons.slint | Bộ icon vector lưới 24 |
 | `Icon` | ui/icons.slint | Vẽ một `IconData` theo màu |
 | `IconData` | ui/icons.slint | Path stroke và fill của một icon |
+| `IconPart` | ui/icons.slint | Một lớp stroke, fill, và ink |
+| `IconPalette` | ui/icons.slint | Global mực cho glyph nhiều màu |
 | `Switch` | ui/widgets.slint | Công tắc trượt |
 | `GroupBox` | ui/widgets.slint | Thẻ nhóm kiểu System Settings |
 | `RowSeparator` | ui/widgets.slint | Vạch ngăn giữa các dòng |
@@ -194,7 +196,7 @@ Rust crate map:
 
 ### Component catalog
 
-The table above lists every export of [ui/index.slint](ui/index.slint): 35 names. English one-liners:
+The table below lists every export of [ui/index.slint](ui/index.slint): 37 names. English one-liners:
 
 | Name | File | Purpose |
 |---|---|---|
@@ -203,6 +205,8 @@ The table above lists every export of [ui/index.slint](ui/index.slint): 35 names
 | `Icons` | ui/icons.slint | Vector icon set on a 24-unit grid |
 | `Icon` | ui/icons.slint | Draws one `IconData` in a given color |
 | `IconData` | ui/icons.slint | Stroke and fill paths for one icon |
+| `IconPart` | ui/icons.slint | One layer: stroke, fill, and ink |
+| `IconPalette` | ui/icons.slint | Global inks for a multicolor glyph |
 | `Switch` | ui/widgets.slint | Sliding switch |
 | `GroupBox` | ui/widgets.slint | Grouped settings card |
 | `RowSeparator` | ui/widgets.slint | Hairline between rows |

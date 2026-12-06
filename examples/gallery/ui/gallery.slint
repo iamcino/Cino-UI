@@ -233,6 +233,18 @@ export component GalleryWindow inherits Window {
                                 VerticalLayout { alignment: center; Icon { icon: ic.icon; color: Theme.accent; } }
                                 VerticalLayout { alignment: center; Icon { icon: ic.icon; color: Theme.accent; width: 28px; height: 28px; } }
                             }
+                            Row {
+                                title: Lang.t("Tắt", "Disabled");
+                                subtitle: Lang.t("Mờ còn 0.45. Không có bộ icon thứ hai.", "Faded to 0.45. There is no second icon set.");
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    alignment: center;
+                                    Icon { icon: Icons.download; color: Theme.label; enabled: false; }
+                                    Icon { icon: Icons.pause; color: Theme.label; enabled: false; }
+                                    Icon { icon: Icons.chrome; color: Theme.label; enabled: false; }
+                                    Icon { icon: Icons.sliders; color: Theme.label; enabled: false; }
+                                }
+                            }
                         }
                     }
                     if root.page == 4: Page {
@@ -240,6 +252,48 @@ export component GalleryWindow inherits Window {
                             dark-changed(on) => { root.set-dark(on); }
                             accent-picked(c) => { root.set-accent(c); }
                             language-changed(en) => { root.set-language(en); }
+                        }
+                        GroupBox {
+                            title: Lang.t("Bề mặt", "Surfaces");
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Rectangle {
+                                    width: 120px;
+                                    height: 48px;
+                                    border-radius: Theme.r-control;
+                                    background: Theme.window-bg;
+                                    border-width: 1px;
+                                    border-color: Theme.separator;
+                                    Text { text: "window"; color: Theme.label; width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; }
+                                }
+                                Rectangle {
+                                    width: 120px;
+                                    height: 48px;
+                                    border-radius: Theme.r-control;
+                                    background: Theme.sidebar-bg;
+                                    border-width: 1px;
+                                    border-color: Theme.separator;
+                                    Text { text: "sidebar"; color: Theme.label; width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; }
+                                }
+                                Rectangle {
+                                    width: 120px;
+                                    height: 48px;
+                                    border-radius: Theme.r-control;
+                                    background: Theme.sidebar-sel;
+                                    border-width: 1px;
+                                    border-color: Theme.separator;
+                                    Text { text: "hover"; color: Theme.label; width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; }
+                                }
+                                Rectangle {
+                                    width: 120px;
+                                    height: 48px;
+                                    border-radius: Theme.r-control;
+                                    background: Theme.accent.with-alpha(Theme.dark ? 0.25 : 0.12);
+                                    border-width: 1px;
+                                    border-color: Theme.separator;
+                                    Text { text: "selected"; color: Theme.label; width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; }
+                                }
+                            }
                         }
                     }
                 }
