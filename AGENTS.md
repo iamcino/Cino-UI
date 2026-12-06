@@ -1,0 +1,99 @@
+# AGENTS.md
+
+AGENTS.md is the only agent guide for this repo. Claude Code reads this file. House seats working in cino-ui follow it.
+
+## Claude Code
+
+Claude is an Orchestra code agent. This file is the only map. Do not add a second agent guide.
+
+Read first:
+
+1. [CONTRIBUTING.md](CONTRIBUTING.md) - two-way loop and generalization.
+2. [README.md](README.md) - what the project is, on both hosts.
+
+- Do not commit `target/`.
+- License: PolyForm Noncommercial 1.0.0, Copyright (c) 2026 Cino. Plain terms in [NOTICE.md](NOTICE.md). Do not edit the PolyForm text in [LICENSE](LICENSE).
+
+## Repo
+
+Private on both hosts. Same content.
+
+- GitHub origin: `https://github.com/iamcino/Cino-UI.git` (remote `origin`)
+- GitLab mirror: `https://gitlab.com/cino-group/cino-ui.git` (remote `gitlab`)
+- Default branch: `main`
+- Author and committer: the repo-local git identity. Do not override it per command.
+
+Every push goes to both remotes:
+
+```
+git push origin HEAD
+git push gitlab HEAD
+```
+
+Merge to `main` is the owner's decision. Land work on a branch. Do not merge it.
+
+## Map
+
+Slint library under `ui/`. Entry and export list: `ui/index.slint` (`@cino-ui`).
+
+| Path | Role |
+|---|---|
+| `ui/theme.slint` | `Theme`: inputs `dark` and `accent` only |
+| `ui/lang.slint` | `Lang.t(vi, en)` |
+| `ui/icons.slint` | `Icons`, `Icon`, `IconData` |
+| `ui/widgets.slint` | Settings controls |
+| `ui/navigation.slint` | `Sidebar`, `Page` |
+| `ui/chrome.slint` | Frameless window chrome |
+| `ui/dialogs.slint` | `Dialog`, `ListSheet`, `Flyout` |
+| `ui/appearance.slint` | Appearance group |
+| `ui/logo.slint` | `AccentLogo` |
+| `ui/fonts/` | Be Vietnam Pro, SIL OFL 1.1 |
+| `src/lib.rs` | `library_paths()` for build.rs |
+| `src/color.rs` | `#rrggbb`, `ACCENTS` |
+| `src/tray.rs` | Accent tray icon from `tray.bin` |
+| `src/window.rs` | Feature `winit` |
+| `src/windows.rs` | Feature `windows` |
+| `examples/gallery/` | Crate `cino-ui-gallery` |
+| `tools/make_icons.py` | SVG to `.ico` and `tray.bin` |
+| `docs/screenshots/` | Six gallery PNGs |
+
+Docs: [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), [LICENSE](LICENSE), [NOTICE.md](NOTICE.md).
+
+## Build and check
+
+From the repo root:
+
+```
+cargo test --lib --no-default-features
+cargo check --all-features
+cargo build -p cino-ui-gallery
+cargo run -p cino-ui-gallery
+```
+
+`cargo check --all-features` is the check that turns on `winit` and `windows`. The gallery package is `cino-ui-gallery`, not a Cargo example target named `gallery`.
+
+Do not edit `.slint` or Rust on a docs-only task.
+
+## Sync and drift
+
+Apps vendor a copy from this git repo. They do not take a Cargo dependency yet (decision D2, deferred).
+
+- Apps never edit the vendored copy silently.
+- The drift gate classifies differences against this tree.
+- Promote documented extensions upstream, then sync the app back.
+- Import surface is `@cino-ui` (`ui/index.slint`).
+- `library_paths()` maps that name to `ui/index.slint` for `build.rs`.
+- Checked-in generated Rust is regenerated at merge (regen-at-merge), not on every consumer build.
+- Consumers follow the cino-ui Slint version at sync time. This tree is built against Slint 1.19.1 with `compat-1-2`. Edition 1.18 is the default.
+
+## House style
+
+Plain hyphen (`-`) in docs and UI text. Do not use an em dash.
+
+Vietnamese UI strings go through `Lang.t` with an English pair.
+
+A new component needs a gallery cell. Rust-side logic needs a characterization test. Rules: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Checkpoint discipline
+
+Post a checkpoint at the end of each step (`gw post --to garen --kind checkpoint`). Renew the claim with `gw heartbeat` on the task id. A progress post does not renew the lease. If a step is blocked, post a BLOCKER checkpoint with the exact error text. Write the task report as you go so the heartbeat can see the work move.
