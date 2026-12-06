@@ -86,12 +86,29 @@ def parse_manifest(text: str) -> dict:
     return out
 
 
+def bytes_for_hash(path: Path):
+    """Raw bytes, with working-tree CRLF folded to LF for UTF-8 text.
+
+    Manifest hashes are the LF git blobs. A Windows checkout with autocrlf
+    stores those same blobs as CRLF on disk. Binary files (NUL, fonts, images)
+    are hashed unchanged.
+    """
+    data = path.read_bytes()
+    if b"\0" in data:
+        return data
+    if path.suffix.lower() in {".ttf", ".otf", ".png", ".ico", ".bin"}:
+        return data
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data
+    return text.replace("\r\n", "\n").replace("\r", "\n").encode("utf-8")
+
+
 def sha256_file(path: Path):
     if not path.is_file():
         return None
-    h = hashlib.sha256()
-    h.update(path.read_bytes())
-    return h.hexdigest()
+    return hashlib.sha256(bytes_for_hash(path)).hexdigest()
 
 
 def _rel_files(root: Path):
@@ -245,6 +262,14 @@ def selftest() -> int:
 
         code, lines = evaluate("udm", canonical, vendor, manifest, None)
         check("GATE-01", code == 0 and any("IN_SYNC ui/demo.slint" in ln for ln in lines), (code, lines))
+        _write(vendor / "ui" / "demo.slint", body.replace("\n", "\r\n").encode("utf-8"))
+        code, lines = evaluate("udm", canonical, vendor, manifest, None)
+        check(
+            "GATE-01",
+            code == 0 and any("IN_SYNC ui/demo.slint" in ln for ln in lines),
+            (code, lines),
+        )
+        _file(vendor / "ui" / "demo.slint", body)
 
         _file(canonical / "ui" / "demo.slint", "component Demo { width: 1px; }\n")
         code, lines = evaluate("udm", canonical, vendor, manifest, None)
