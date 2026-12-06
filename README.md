@@ -52,7 +52,7 @@ Feature: `runtime` (mặc định) bật helper màu; `winit` bật khung cửa 
 
 ## Bảng component
 
-Đủ 52 export của [ui/index.slint](ui/index.slint).
+Đủ 53 export của [ui/index.slint](ui/index.slint).
 
 | Tên | File | Việc |
 |---|---|---|
@@ -77,6 +77,7 @@ Feature: `runtime` (mặc định) bật helper màu; `winit` bật khung cửa 
 | `Swatch` | ui/widgets.slint | Ô màu trong bộ chọn nhấn |
 | `TextField` | ui/widgets.slint | Ô nhập một dòng |
 | `ValueRow` | ui/widgets.slint | Dòng giá trị bấm được |
+| `LinkRow` | ui/widgets.slint | Dòng liên kết: logo, tên, địa chỉ |
 | `PowerButton` | ui/widgets.slint | Nút nguồn tròn, sáng màu nhấn khi bật |
 | `ScrollBar` | ui/widgets.slint | Thanh cuộn mảnh cho Flickable |
 | `Badge` | ui/widgets.slint | Nhãn viên nhỏ |
@@ -211,7 +212,7 @@ Rust crate map:
 
 ### Component catalog
 
-The table below lists every export of [ui/index.slint](ui/index.slint): 52 names. English one-liners:
+The table below lists every export of [ui/index.slint](ui/index.slint): 53 names. English one-liners:
 
 | Name | File | Purpose |
 |---|---|---|
@@ -236,6 +237,7 @@ The table below lists every export of [ui/index.slint](ui/index.slint): 52 names
 | `Swatch` | ui/widgets.slint | Accent color chip |
 | `TextField` | ui/widgets.slint | Single-line text field |
 | `ValueRow` | ui/widgets.slint | Clickable value row |
+| `LinkRow` | ui/widgets.slint | Link row: logo, name, address |
 | `PowerButton` | ui/widgets.slint | Large round power button; glows in the accent when on |
 | `ScrollBar` | ui/widgets.slint | Thin scrollbar for a Flickable |
 | `Badge` | ui/widgets.slint | Small pill label |

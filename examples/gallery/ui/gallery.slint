@@ -3,7 +3,7 @@
 
 import {
     Theme, Lang, Icons, Icon, IconData, InputModality,
-    Switch, GroupBox, RowSeparator, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, PowerButton, Badge, LinkText,
+    Switch, GroupBox, RowSeparator, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, LinkRow, PowerButton, Badge, LinkText,
     ProgressBar, ProgressState,
     Sidebar, SidebarBrand, SidebarItem, Page,
     TitleBar, WindowShell, ResizeFrame,
@@ -158,7 +158,7 @@ export component GalleryWindow inherits Window {
                             }
                         }
                         GroupBox {
-                            title: "PillButton · Badge · LinkText · ValueRow";
+                            title: "PillButton · Badge · LinkText · ValueRow · LinkRow";
                             Row {
                                 title: Lang.t("Nút", "Buttons");
                                 PillButton { text: Lang.t("Phụ", "Secondary"); clicked => { root.status = "secondary"; } }
@@ -180,6 +180,12 @@ export component GalleryWindow inherits Window {
                             RowSeparator { }
                             ValueRow { title: Lang.t("Chế độ", "Mode"); value: Lang.t("Bật", "On"); pill: true; clicked => { root.page = 4; } }
                             ValueRow { title: Lang.t("Phiên bản", "Version"); value: "0.1.0"; clicked => { root.status = "0.1.0"; } }
+                            LinkRow {
+                                icon: @image-url("../../../ui/glyphs/link.png");
+                                title: Lang.t("Trang tài liệu", "Docs");
+                                subtitle: "example.com";
+                                clicked => { root.status = "link-row"; }
+                            }
                         }
                         GroupBox {
                             title: "RadioRow";

@@ -16,6 +16,7 @@ Tương thích: Slint 1.19.1, feature `compat-1-2`. Edition 1.18 là mặc đị
 - Thang chữ: `fs-sub` giữ 11.5px. `lh-sub`, `lh-body`, `lh-title` là 1.21, sàn từ usWinAscent của Be Vietnam Pro (1.526em so với hhea 1.265em).
 - `focus-ring`: tối là `#ffffff`, sáng là `#000000`, để vòng đạt 3:1 trên nền accent và trên `window-bg`, `group`, `group-alt`. Accent xanh lá và cam trên theme tối thêm vòng trong `#000000`, vì một màu không đạt 3:1 với cả nền đó và bề mặt tối.
 - Dialog: `DialogFrame`, `DialogHeader`, `DialogBody`, `DialogFooter`, `NoticeStrip`, `CountdownPill`, `PathPicker`. Footer giãn hint theo chiều ngang, không dùng `alignment: end`. `expired` của CountdownPill bắn một lần khi chạm 0, và bắn lại sau khi được lên dây.
+- `LinkRow`: logo, tên, địa chỉ, vòng focus khi Tab. `BrandMark` vẫn ở phía app.
 - `PillButton` có `loading`: chấm 8px, nhóm nhãn vẫn giữa, bấm bị nuốt.
 - `ProgressBar` xác định và không xác định, màu theo `Theme`. `ContextMenu` trong cửa sổ (menu khay vẫn là menu native).
 - Chrome: `WindowShell` cắt hover nút đóng theo cung 14px. `WindowMoveArea` phủ thanh tiêu đề.

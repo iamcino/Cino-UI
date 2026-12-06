@@ -5,7 +5,7 @@
 import {
     Theme, Lang, Icons, Icon, IconData, Motion, InputModality,
     WindowShell, ResizeFrame, TitleBar,
-    PillButton, Switch, TextField, ProgressBar, ProgressState,
+    PillButton, Switch, TextField, LinkRow, ProgressBar, ProgressState,
     DialogFrame, DialogHeader, DialogBody, DialogFooter,
     NoticeKind, NoticeStrip, CountdownPill, PathPicker, ContextMenu,
 } from "@cino-ui";
@@ -301,6 +301,11 @@ export component ProbeWindow inherits Window {
                 PillButton { text: Lang.t("Tải", "Load"); loading: true; }
                 PillButton { text: Lang.t("Tắt", "Off"); enabled: false; }
                 PillButton { text: "OK"; primary: true; }
+            }
+            LinkRow {
+                icon: @image-url("../../../ui/glyphs/link.png");
+                title: Lang.t("Trang tài liệu", "Docs");
+                subtitle: "example.com";
             }
             PathPicker {
                 path: "C:\\Users\\Cino\\Downloads\\Tệp đã tải xuống.pdf";
