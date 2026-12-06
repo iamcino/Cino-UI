@@ -1,6 +1,18 @@
 # AGENTS.md
 
-Shared guide for house seats working in cino-ui. Claude Code also reads [CLAUDE.md](CLAUDE.md) and follows this file.
+AGENTS.md is the only agent guide for this repo. Claude Code reads this file. House seats working in cino-ui follow it.
+
+## Claude Code
+
+Claude is an Orchestra code agent. This file is the only map. Do not add a second agent guide.
+
+Read first:
+
+1. [CONTRIBUTING.md](CONTRIBUTING.md) - two-way loop and generalization.
+2. [README.md](README.md) - what the project is, on both hosts.
+
+- Do not commit `target/`.
+- License: PolyForm Noncommercial 1.0.0, Copyright (c) 2026 Cino. Plain terms in [NOTICE.md](NOTICE.md). Do not edit the PolyForm text in [LICENSE](LICENSE).
 
 ## Repo
 

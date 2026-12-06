@@ -61,7 +61,7 @@ git push gitlab HEAD
 
 ## Agent
 
-Đọc [AGENTS.md](AGENTS.md) trước khi sửa. Claude Code đọc [CLAUDE.md](CLAUDE.md), rồi làm theo AGENTS.md. Không commit thư mục `target/`. Mỗi đóng góp là một commit rõ việc.
+Đọc [AGENTS.md](AGENTS.md) trước khi sửa. Claude Code đọc AGENTS.md. Không commit thư mục `target/`. Mỗi đóng góp là một commit rõ việc.
 
 ## English
 
@@ -79,4 +79,4 @@ Dual-host: branch from `main`, push to `origin` and `gitlab`, and leave the merg
 
 House style: plain hyphen, not an em dash, in docs and UI text. Vietnamese UI strings go through `Lang.t` with an English pair.
 
-Agents: [AGENTS.md](AGENTS.md) is the shared guide. [CLAUDE.md](CLAUDE.md) is the Claude Code entry.
+Agents: [AGENTS.md](AGENTS.md) is the only agent guide. Claude Code reads AGENTS.md.
