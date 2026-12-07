@@ -1,0 +1,61 @@
+# Cino-UI on GitLab (cino-group/cino-ui, mirror of github.com/iamcino/Cino-UI).
+#
+# Runs on the self-hosted Windows runner tagged "udm-windows" (build PC, shell executor,
+# PowerShell, running as LocalSystem; it builds UDM, Yeager and EasyKey). Cino-UI is the
+# shared Slint library those apps consume, so it uses the same runner and the same Rust
+# bootstrap as the UDM pipeline. Rust is installed by the job into <runner folder>\rust
+# the first time (shared with UDM/Yeager), so it does not depend on any user's profile.
+#
+# check    every push and merge request: workspace build, tests, and an all-features
+#          compile check so the winit/windows code cannot rot unbuilt.
+# There is no release job: this is a library, releases are version tags cut from a
+# developer machine, and version tags intentionally create no pipeline.
+
+stages: [test]
+
+default:
+  tags: [udm-windows]
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+variables:
+  GIT_DEPTH: "0"
+  CARGO_TERM_COLOR: never
+
+# Windows PowerShell treats anything a native tool writes to stderr (cargo's progress) as an
+# error, so failures are judged by exit codes, not by $ErrorActionPreference.
+.rust: &rust |
+  $ErrorActionPreference = 'Continue'
+  $rust = Join-Path (Split-Path $env:CI_BUILDS_DIR) 'rust'
+  $env:RUSTUP_HOME = Join-Path $rust 'rustup'
+  $env:CARGO_HOME = Join-Path $rust 'cargo'
+  $env:Path = "$env:CARGO_HOME\bin;$env:Path"
+  if (-not (Test-Path "$env:CARGO_HOME\bin\cargo.exe")) {
+    New-Item -ItemType Directory -Force $rust | Out-Null
+    $init = Join-Path $rust 'rustup-init.exe'
+    Invoke-WebRequest -UseBasicParsing https://win.rustup.rs/x86_64 -OutFile $init
+    & $init -y --no-modify-path --profile minimal --default-toolchain stable --default-host x86_64-pc-windows-msvc
+    if ($LASTEXITCODE -ne 0) { throw 'rustup-init failed' }
+  } else {
+    rustup update stable --no-self-update
+    if ($LASTEXITCODE -ne 0) { Write-Host 'rustup update failed, using the installed toolchain' }
+  }
+  rustc --version
+  if ($LASTEXITCODE -ne 0) { throw 'Rust is not available' }
+
+check:
+  stage: test
+  timeout: 60m
+  script:
+    - *rust
+    - cargo build --workspace --locked
+    - if ($LASTEXITCODE -ne 0) { exit 1 }
+    - cargo test --workspace --locked
+    - if ($LASTEXITCODE -ne 0) { exit 1 }
+    - cargo check --workspace --all-features --locked
+    - if ($LASTEXITCODE -ne 0) { exit 1 }
