@@ -1,129 +1,60 @@
+<div align="center">
+
+<img src="ui/glyphs/grid.png" width="72" alt="cino-ui">
+
 # cino-ui
 
-Hệ thiết kế Slint dùng chung cho các app của Cino (UDM, Yeager): native Windows 11, tiếng Việt và tiếng Anh.
+Hệ thiết kế Slint dùng chung cho các ứng dụng Windows 11 của Cino, hỗ trợ tiếng Việt và tiếng Anh.
 
-![version](https://img.shields.io/badge/version-0.2.0-2ea44f)
-![Slint](https://img.shields.io/badge/Slint-1.19.1-blue)
-![license](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-lightgrey)
-![platform](https://img.shields.io/badge/platform-Windows%2011-0078D4)
+**Tiếng Việt** · [English](README.en.md)
 
-| | | |
-|---|---|---|
-| ![Controls, dark](docs/screenshots/controls-dark.png) | ![Controls, light, English](docs/screenshots/controls-light-en.png) | ![Appearance, dark](docs/screenshots/appearance-dark.png) |
-| ![Dialog, dark](docs/screenshots/dialog-dark.png) | ![Icons, light](docs/screenshots/icons-light.png) | ![Sheet, light](docs/screenshots/sheet-light.png) |
+[![Phiên bản](https://img.shields.io/badge/version-v0.2.0-2ea44f)](https://github.com/iamcino/Cino-UI/releases/tag/v0.2.0)
+[![Slint](https://img.shields.io/badge/Slint-1.19.1-0a7aff)](https://slint.dev)
+[![Giấy phép: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-lightgrey)](LICENSE)
+![Nền tảng](https://img.shields.io/badge/platform-Windows%2011-0078D4)
 
-## Trạng thái
+[GitHub](https://github.com/iamcino/Cino-UI) · [GitLab](https://gitlab.com/cino-group/cino-ui) · [Có gì mới](CHANGELOG.md) · [Báo lỗi](https://github.com/iamcino/Cino-UI/issues)
 
-Phiên bản 0.2.0-rc1 đã chuẩn bị trên nhánh `feat/unit4-dialog-type-focus`. Chưa gắn tag. Đã build và thử với Slint 1.19.1. Giữ `compat-1-2`. Edition 1.18 là mặc định, edition 1.19 là opt-in đã được kiểm chứng. App tiêu thụ theo đúng phiên bản Slint của cino-ui tại lúc sync (chính sách đứng, Cino 2026-12-06).
+<img src="docs/screenshots/controls-dark.png" width="520" alt="Cửa sổ gallery của cino-ui ở chế độ tối">
 
-Xem [CHANGELOG.md](CHANGELOG.md).
+</div>
 
-## Bên trong
+---
 
-`ui/` là phần Slint. Import bằng `@cino-ui`, điểm vào là [ui/index.slint](ui/index.slint).
+## cino-ui là gì
 
-```
-ui/
-├─ index.slint          # re-export toàn bộ catalog, nạp font Be Vietnam Pro
-├─ theme.slint          # Theme: dark + accent, mọi màu khác suy ra
-├─ lang.slint           # Lang.t(vi, en)
-├─ icons.slint          # Icons, Icon, IconData
-├─ widgets.slint        # control cho cửa sổ kiểu Settings
-├─ navigation.slint     # Sidebar, Page
-├─ chrome.slint         # cửa sổ không viền
-├─ dialogs.slint        # Dialog, ListSheet, Flyout
-├─ appearance.slint     # AccentPicker, AppearanceGroup
-├─ logo.slint           # AccentLogo
-└─ fonts/               # BeVietnamPro-Regular.ttf, BeVietnamPro-SemiBold.ttf, OFL.txt (SIL OFL 1.1)
-```
+`cino-ui` là thư viện component Slint và bộ helper Rust đi kèm, được tách ra từ các ứng dụng Windows 11 thật của Cino (UDM và Yeager) để dùng chung giao diện, màu sắc, kiểu chữ, hộp thoại và khung cửa sổ không viền.
 
-Crate Rust, đối chiếu `src/` và workspace:
+Thư viện được thiết kế theo hướng **nền móng, không phải luật kiểu**: ứng dụng tự dựng màn hình và luồng nghiệp vụ của mình trên các khối có sẵn, thay vì ép mọi app phải giống hệt nhau. Mọi chuỗi giao diện mặc định đều đi qua `Lang.t(vi, en)` với cặp tiếng Việt và tiếng Anh. Không telemetry, không quảng cáo, chỉ nhắm Windows 11 native.
 
-| Module / crate | File | Việc |
-|---|---|---|
-| `cino-ui` | [src/lib.rs](src/lib.rs) | `library_paths()`, `ui_dir()`, `LIBRARY_NAME` (`cino-ui`) |
-| `color` | [src/color.rs](src/color.rs) | `#rrggbb` và `ACCENTS`; helper Slint nằm sau feature `runtime` |
-| `tray` | [src/tray.rs](src/tray.rs) | Đọc `tray.bin`, tô icon khay theo màu nhấn; không cần feature |
-| `window` | [src/window.rs](src/window.rs) | Feature `winit`: `drag`, `resize`, `minimize`, `bring_to_front`, `win32_handle` |
-| `windows` | [src/windows.rs](src/windows.rs) | Feature `windows`: `apply_chrome`, `set_menu_theme`, `tray_icon_size`, `windows_prefers_dark` |
-| `cino-ui-gallery` | [examples/gallery](examples/gallery) | Một cửa sổ gồm mọi component: `cargo run -p cino-ui-gallery` |
+## Bắt đầu
 
-Feature: `runtime` (mặc định) bật helper màu; `winit` bật khung cửa sổ không viền (kèm `renderer-femtovg`); `windows` bật chrome Windows 11 và kéo theo `winit`. `tools/make_icons.py` render `.ico` và `tray.bin` từ SVG. Ảnh gallery nằm ở `docs/screenshots/` (sáu PNG ở trên).
+Hiện tại `cino-ui` chưa phát hành lên crates.io và chưa dùng dưới dạng Cargo dependency trực tiếp. Ứng dụng tiêu thụ theo **mô hình vendor-sync**:
 
-## Bảng component
+1. Chép cây canonical (`ui/` và `src/windows.rs`) vào thư mục vendor trong repo ứng dụng kèm tệp ghim `KIT-VERSION` và bảng băm `upstream-files.sha256`.
+2. Trong `build.rs` của ứng dụng, ánh xạ khóa thư viện `@cino-ui` tới `ui/index.slint` của bản vendor qua `slint_build::CompilerConfiguration::with_library_paths`.
+3. Trong `.slint` của ứng dụng, import qua `@cino-ui` và re-export các global để Rust gọi được.
 
-Đủ 53 export của [ui/index.slint](ui/index.slint).
-
-| Tên | File | Việc |
-|---|---|---|
-| `Theme` | ui/theme.slint | Global: hai đầu vào `dark` và `accent`, mọi màu khác suy ra |
-| `Lang` | ui/lang.slint | Global: `Lang.t(vi, en)` chọn ngôn ngữ |
-| `Motion` | ui/motion.slint | Thời lượng animation; `reduced` đưa về 0ms |
-| `InputModality` | ui/focus.slint | Bàn phím hay chuột; Tab bật vòng focus |
-| `FocusRing` | ui/focus.slint | Vòng focus chỉ khi điều hướng bằng bàn phím |
-| `Icons` | ui/icons.slint | Bộ icon vector lưới 24 |
-| `Icon` | ui/icons.slint | Vẽ một `IconData` theo màu |
-| `IconData` | ui/icons.slint | Path stroke và fill của một icon |
-| `IconPart` | ui/icons.slint | Một lớp stroke, fill, và ink |
-| `IconPalette` | ui/icons.slint | Global mực cho glyph nhiều màu |
-| `Switch` | ui/widgets.slint | Công tắc trượt |
-| `GroupBox` | ui/widgets.slint | Thẻ nhóm kiểu System Settings |
-| `RowSeparator` | ui/widgets.slint | Vạch ngăn giữa các dòng |
-| `Row` | ui/widgets.slint | Dòng tiêu đề, phụ đề, và nội dung đuôi |
-| `ToggleRow` | ui/widgets.slint | Dòng có công tắc |
-| `Segmented` | ui/widgets.slint | Chọn một trong vài lựa chọn ngang |
-| `PillButton` | ui/widgets.slint | Nút viên; `primary` tô màu nhấn |
-| `RadioRow` | ui/widgets.slint | Dòng lựa chọn dọc |
-| `Swatch` | ui/widgets.slint | Ô màu trong bộ chọn nhấn |
-| `TextField` | ui/widgets.slint | Ô nhập một dòng |
-| `ValueRow` | ui/widgets.slint | Dòng giá trị bấm được |
-| `LinkRow` | ui/widgets.slint | Dòng liên kết: logo, tên, địa chỉ |
-| `PowerButton` | ui/widgets.slint | Nút nguồn tròn, sáng màu nhấn khi bật |
-| `ScrollBar` | ui/widgets.slint | Thanh cuộn mảnh cho Flickable |
-| `Badge` | ui/widgets.slint | Nhãn viên nhỏ |
-| `LinkText` | ui/widgets.slint | Chữ dạng liên kết, màu nhấn |
-| `ProgressBar` | ui/widgets.slint | Thanh tiến độ xác định hoặc không xác định |
-| `ProgressState` | ui/widgets.slint | normal, paused, error, indeterminate |
-| `Sidebar` | ui/navigation.slint | Thanh bên đầy chiều cao |
-| `SidebarBrand` | ui/navigation.slint | Tên và dấu ứng dụng trên thanh bên |
-| `SidebarItem` | ui/navigation.slint | Một mục trên thanh bên |
-| `Page` | ui/navigation.slint | Trang cài đặt tự cuộn |
-| `CaptionButton` | ui/chrome.slint | Nút thu nhỏ hoặc đóng |
-| `TitleBar` | ui/chrome.slint | Thanh tiêu đề kéo được |
-| `WindowShell` | ui/chrome.slint | Thân cửa sổ bo góc, có viền |
-| `ResizeEdge` | ui/chrome.slint | Một cạnh đổi cỡ cửa sổ không viền |
-| `ResizeFrame` | ui/chrome.slint | Đủ tám cạnh đổi cỡ |
-| `Dialog` | ui/dialogs.slint | Hộp thoại trong cửa sổ; nút cuối là nút chính |
-| `ListSheet` | ui/dialogs.slint | Bảng sửa danh sách chuỗi |
-| `Flyout` | ui/dialogs.slint | Thông báo nổi; phần Rust chưa có trong thư viện |
-| `DialogFrame` | ui/dialogs.slint | Khung ba vùng: đầu, thân, chân |
-| `DialogHeader` | ui/dialogs.slint | Tiêu đề và phụ đề |
-| `DialogBody` | ui/dialogs.slint | Thân cuộn, có trần chiều cao |
-| `DialogFooter` | ui/dialogs.slint | Gợi ý giãn bên trái, nút nằm bên phải |
-| `NoticeKind` | ui/dialogs.slint | info, success, warning, danger |
-| `NoticeStrip` | ui/dialogs.slint | Dải thông báo theo token |
-| `CountdownPill` | ui/dialogs.slint | Đếm ngược trình bày; `expired` bắn một lần |
-| `PathPicker` | ui/dialogs.slint | Đường dẫn, tooltip, danh sách gần đây |
-| `ContextEntry` | ui/dialogs.slint | Một dòng menu: key, label, enabled |
-| `ContextMenu` | ui/dialogs.slint | Menu trong cửa sổ, có dòng được chọn |
-| `AccentPicker` | ui/appearance.slint | Hàng ô chọn màu nhấn |
-| `AppearanceGroup` | ui/appearance.slint | Nhóm giao diện: tối, màu nhấn, ngôn ngữ |
-| `AccentLogo` | ui/logo.slint | Logo vẽ từ path, ombre từ màu nhấn |
-
-## App dùng thư viện thế nào
-
-Chưa có dependency Cargo. Quyết định D2 hoãn: app không thêm cino-ui vào `[dependencies]` trên crates.io hay bằng git dependency.
-
-Mô hình vendor-sync:
-
-1. App lấy bản vendor từ git repo này.
-2. Script sync chép cây canonical vào bản vendor. Hash gate phân loại lệch. App không sửa bản vendor trong im lặng. Phần mở rộng đã ghi tài liệu thì đưa lên thư viện, rồi sync lại. Xem [CONTRIBUTING.md](CONTRIBUTING.md).
-3. Bề mặt import là `@cino-ui`. File `.slint` của app: `import { Theme, Lang, Switch } from "@cino-ui";`. Cửa sổ re-export global để Rust gọi được: `export { Theme, Lang } from "@cino-ui";`.
-4. `library_paths()` trong [src/lib.rs](src/lib.rs) là ánh xạ cho `build.rs`: `@cino-ui` tới `ui/index.slint`. Vì chưa có Cargo dependency, `build.rs` của app truyền cùng ánh xạ đó vào `with_library_paths`, trỏ tới `ui/index.slint` của bản vendor. Khi D2 cho phép phụ thuộc crate, lời gọi là `cino_ui::library_paths()`.
-5. Rust sinh ra được commit trong app và chỉ tạo lại lúc merge (regen-at-merge). Bản generated đã check-in là bản được biên dịch, không phải sản phẩm của mỗi lần `cargo build` phía app.
+Ví dụ thực tế từ `examples/gallery/build.rs` (công cụ `cino_ui::library_paths()` trả về cùng ánh xạ `"cino-ui" -> ui/index.slint`):
 
 ```rust
-// Same map library_paths() returns. No Cargo dependency yet (D2).
+fn main() {
+    let config = slint_build::CompilerConfiguration::new()
+        .with_library_paths(cino_ui::library_paths())
+        .with_edition((1, 19));
+    slint_build::compile_with_config("ui/gallery.slint", config)
+        .expect("Slint UI failed to compile");
+}
+```
+
+Nếu ứng dụng chưa dùng Cargo dependency tới `cino-ui`, truyền trực tiếp `HashMap` trỏ tới bản vendor (ví dụ chưa biên dịch riêng ngoài gallery - UNTESTED):
+
+```rust
+// UNTESTED: ví dụ tối thiểu cho app dùng bản vendor, chưa biên dịch độc lập
+use std::collections::HashMap;
+use std::path::PathBuf;
+
+let vendor = PathBuf::from("vendor/cino-ui");
 let config = slint_build::CompilerConfiguration::new()
     .with_library_paths(HashMap::from([(
         "cino-ui".into(),
@@ -132,183 +63,216 @@ let config = slint_build::CompilerConfiguration::new()
 slint_build::compile_with_config("ui/app.slint", config).expect("slint");
 ```
 
-Biên dịch `.slint` trực tiếp vẫn là edition 1.18. Edition 1.19 là opt-in tường minh, không phải mặc định. Gallery của repo này gọi `CompilerConfiguration::with_edition((1, 19))` trên đường build của gallery. App nào muốn cùng edition thì thêm cùng lời gọi đó vào `build.rs` của mình:
+Lưu ý về Slint edition: biên dịch `.slint` trực tiếp mặc định dùng **edition 1.18** (như ghi trong `KIT-VERSION`). Edition **1.19** là tuỳ chọn tường minh qua `.with_edition((1, 19))`, đã được kiểm chứng trên `examples/gallery`.
 
-```rust
-let config = slint_build::CompilerConfiguration::new()
-    .with_library_paths(/* map @cino-ui */)
-    .with_edition((1, 19));
+Trong `.slint` đầu vào của ứng dụng (lấy từ `examples/gallery/ui/gallery.slint`):
+
+```slint
+import { Theme, Lang, Switch, Sidebar, Page } from "@cino-ui";
+export { Theme, Lang, InputModality, Motion } from "@cino-ui";
 ```
 
-Bỏ `.with_edition((1, 19))` thì compiler giữ edition 1.18.
+Và đặt `default-font-family: Theme.font;` trên `Window` để toàn bộ giao diện dùng font **Be Vietnam Pro**.
 
-## Vòng hai chiều
+### Ghim phiên bản (`KIT-VERSION`) và đồng bộ hai chiều (`sync_vendor.py`)
 
-App nào làm ra phần dùng lại được thì đưa về thư viện này, không giữ một bản sao lệch trong im lặng. Quy tắc tổng quát hoá, gallery, và test nằm ở [CONTRIBUTING.md](CONTRIBUTING.md).
+`KIT-VERSION` ở gốc repo có đúng 5 dòng UTF-8 (LF), ghi rõ `kit-version`, `commit`, `manifest-sha256`, `slint`, và `edition`.
 
-## Hai máy chủ
+Công cụ `tools/sync_vendor.py` đồng bộ giữa cây canonical và bản vendor theo từng chiều một, từ chối ghi đè nếu phát hiện chỉnh sửa xung đột (mã thoát `1`):
 
-Repo private trên cả hai máy chủ. Nội dung giống nhau.
+- Đẩy cập nhật từ thư viện sang ứng dụng:
 
-- GitHub (origin): `https://github.com/iamcino/Cino-UI.git`
-- GitLab (mirror, remote `gitlab`): `https://gitlab.com/cino-group/cino-ui.git`
-
-```
-git clone https://github.com/iamcino/Cino-UI.git
-git clone git@gitlab.com:cino-group/cino-ui.git
+```bash
+python tools/sync_vendor.py --to vendor --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
 ```
 
-Mọi lần push đi cả hai remote:
+- Đẩy phần mở rộng đã tổng quát hoá từ ứng dụng ngược về thư viện:
 
+```bash
+python tools/sync_vendor.py --promote --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
 ```
-git push origin HEAD
-git push gitlab HEAD
+
+- Khôi phục đúng byte từ một git tag:
+
+```bash
+python tools/sync_vendor.py --tag v0.2.0 --repo <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
 ```
 
-Quyết định merge là của chủ repo.
+Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi xuống đĩa.
 
-## Nguyên tắc thiết kế
+## Giao diện và token
 
-- Nền móng, không phải luật kiểu. App dựng màn hình của mình trên component này.
-- `Theme` chỉ nhận `dark` và `accent`. Mọi màu, bo góc, và cỡ chữ khác đều suy ra.
-- Chữ giao diện tiếng Việt đi qua `Lang.t`, kèm cặp tiếng Anh.
-- Chỉ Windows 11 native.
-- Không telemetry, không quảng cáo.
+`Theme` (trong `ui/theme.slint`) chỉ nhận **hai đầu vào**: `dark` (`bool`, mặc định `true`) và `accent` (`color`, mặc định `#0a7aff`). Mọi màu sắc, bo góc, cỡ chữ và line-height khác đều suy ra từ hai biến này. Năm màu nhấn tuyển chọn (`Theme.accents`, khớp với `cino_ui::color::ACCENTS`) gồm `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`.
 
-## Giấy phép
+| Nhóm | Token | Giá trị tối (`dark: true`) | Giá trị sáng (`dark: false`) |
+|---|---|---|---|
+| Chữ | `label` | `#f5f5f7` | `#1d1d1f` |
+| Chữ phụ | `label2` | `#ebebf5a6` | `#3c3c43c7` |
+| Chữ trên nền nhấn | `on-accent` | `#ffffff` | `#ffffff` |
+| Nền cửa sổ | `window-bg` | `#1c1c1e` | `#ececf0` |
+| Nền thanh bên | `sidebar-bg` | `#26262899` | `#f6f6f8cc` |
+| Thẻ nhóm | `group` | `#2c2c2e` | `#ffffff` |
+| Thẻ nhóm phụ | `group-alt` | `#3a3a3c` | `#f2f2f5` |
+| Đường ngăn | `separator` | `#ffffff14` | `#0000000d` |
+| Nền công tắc tắt | `control-off` | `#48484a` | `#e3e3e8` |
+| Mục thanh bên chọn | `sidebar-sel` | `#ffffff1a` | `#0000000d` |
+| Lớp phủ / bóng | `scrim` / `shadow` | `#00000080` / `#00000040` | `#00000080` / `#00000040` |
+| Trạng thái | `success` / `danger` / `warning` | `#34c759` / `#ff3b30` / `#ff9500` | `#34c759` / `#ff3b30` / `#ff9500` |
+| Nút đóng | `close-hover` / `close-pressed` | `#e81123` / `#c42b1c` | `#e81123` / `#c42b1c` |
+| Bo góc | `r-window` / `r-group` / `r-popup` / `r-control` | `14px` / `10px` / `11px` / `7px` | `14px` / `10px` / `11px` / `7px` |
+| Kiểu chữ | `fs-title` / `fs-body` / `fs-sub` | `15px` / `13px` / `11.5px` | `15px` / `13px` / `11.5px` |
+| Giãn dòng & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.21` / `"Be Vietnam Pro"` | `1.21` / `"Be Vietnam Pro"` |
+| Vòng focus | `focus-ring` | `#ffffff` | `#000000` |
 
-[PolyForm Noncommercial License 1.0.0](LICENSE), Copyright (c) 2026 Cino. Văn bản trong LICENSE không sửa. Diễn giải thường và luật điều chỉnh nằm ở [NOTICE.md](NOTICE.md).
+Độ tương phản của `label` và `label2` trên cả 4 bề mặt (`window-bg`, `sidebar-bg`, `group`, `group-alt`) được kiểm tra tự động bằng `tools/contrast.py` theo chuẩn WCAG AA (`>= 4.5`). Điểm thấp nhất của `label2` ở chế độ sáng là `5.06` trên `window-bg`.
 
-Ai cũng được dùng, sao chép, sửa và phân phối cino-ui cho mục đích phi thương mại. Dùng thương mại (bán sản phẩm hoặc dịch vụ có gắn cino-ui, hoặc đưa cino-ui vào một chào bán có thu tiền) cần phép viết trước của chủ sở hữu. Sản phẩm của chính chủ sở hữu (UDM, Yeager, EasyKey) là của chủ sở hữu và không bị hạn chế này.
+## Danh mục component
 
-Đổi giấy phép MIT sang PolyForm Noncommercial có hiệu lực từ 0.2.0. Tag baseline 0.1.0 giữ nguyên văn bản MIT lịch sử. Font Be Vietnam Pro trong `ui/fonts/` theo SIL Open Font License 1.1 ([ui/fonts/OFL.txt](ui/fonts/OFL.txt)).
+`ui/index.slint` export đầy đủ **55** thành phần, chia theo file nguồn và trang tương ứng trong `examples/gallery`:
 
-## English
+### Global nền tảng (`theme.slint`, `lang.slint`, `motion.slint`, `focus.slint`)
 
-Shared Slint design system for Cino apps (UDM, Yeager) - Windows 11 native, VI/EN.
+| Tên | File | Công dụng | Trang gallery |
+|---|---|---|---|
+| `Theme` | `ui/theme.slint` | Global giữ `dark`, `accent` và toàn bộ token suy ra | Tất cả trang |
+| `Lang` | `ui/lang.slint` | Global `Lang.t(vi, en)` chọn chuỗi theo `english` | Appearance |
+| `Motion` | `ui/motion.slint` | Thời lượng animation (`none` 0ms, `fast` 90ms, `base` 160ms, `slow` 260ms); `reduced` đưa về 0ms | Probe (`--freeze`) |
+| `InputModality` | `ui/focus.slint` | Theo dõi thao tác bàn phím hay chuột; Tab bật vòng focus | Probe `focus` |
+| `FocusRing` | `ui/focus.slint` | Vòng focus chỉ hiện khi điều hướng bằng bàn phím | Probe `focus` |
 
-The badges and the screenshot strip above are the same on GitHub and GitLab. Paths are relative.
+### Điều khiển (`ui/widgets.slint`)
 
-### Status
-
-Version 0.2.0-rc1 is prepared on `feat/unit4-dialog-type-focus`. The tag is not cut. Built and tested against Slint 1.19.1. `compat-1-2` retained. Edition 1.18 by default, edition 1.19 opt-in validated. Consumers follow the cino-ui Slint version at sync time (standing policy, Cino 2026-12-06).
-
-### What is inside
-
-`ui/` is the Slint library. The import surface is `@cino-ui`, rooted at [ui/index.slint](ui/index.slint). The tree in the Vietnamese section matches `git ls-files` for `ui/`.
-
-Rust crate map:
-
-| Module / crate | File | Role |
+| Tên | Công dụng | Trang gallery |
 |---|---|---|
-| `cino-ui` | [src/lib.rs](src/lib.rs) | `library_paths()`, `ui_dir()`, `LIBRARY_NAME` |
-| `color` | [src/color.rs](src/color.rs) | `#rrggbb` and `ACCENTS`; Slint helpers behind `runtime` |
-| `tray` | [src/tray.rs](src/tray.rs) | `tray.bin` accent recolor; no feature flag |
-| `window` | [src/window.rs](src/window.rs) | Feature `winit`: drag, resize, minimize, bring to front, Win32 handle |
-| `windows` | [src/windows.rs](src/windows.rs) | Feature `windows`: no system backdrop (DWMSBT_NONE) and DWM corner preference, tray menu theme, DPI tray size, Windows dark preference. The 14px curve is Slint's. backdrop-blur is Skia only; the house feature set uses femtovg and does not paint that blur |
-| `cino-ui-gallery` | [examples/gallery](examples/gallery) | Every component on one window |
+| `Switch` | Công tắc trượt bật/tắt | Controls |
+| `GroupBox` | Thẻ nhóm cài đặt bo góc | Controls |
+| `RowSeparator` | Vạch ngăn mảnh giữa các dòng | Controls |
+| `Row` | Dòng tiêu đề, phụ đề và nội dung đuôi | Controls |
+| `ToggleRow` | Dòng có sẵn `Switch` | Controls |
+| `Segmented` | Thanh chọn một trong nhiều lựa chọn ngang | Controls |
+| `PillButton` | Nút viên; `primary` tô màu nhấn, hỗ trợ `loading` | Controls |
+| `RadioRow` | Dòng lựa chọn dọc | Lists |
+| `Swatch` | Ô chọn màu nhấn | Appearance |
+| `TextField` | Ô nhập văn bản một dòng | Lists |
+| `ValueRow` | Dòng hiển thị giá trị bấm được | Controls |
+| `LinkRow` | Dòng liên kết gồm icon, tiêu đề, phụ đề | Controls |
+| `PowerButton` | Nút nguồn tròn cỡ lớn, sáng màu nhấn khi bật | Controls |
+| `ScrollBar` | Thanh cuộn mảnh cho `Flickable` | Lists / Page |
+| `Badge` | Nhãn viên nhỏ | Controls |
+| `LinkText` | Chữ dạng liên kết theo màu nhấn | Controls |
+| `ProgressBar` | Thanh tiến độ xác định hoặc không xác định | Probe `components` |
+| `ProgressState` | Enum trạng thái: `normal`, `paused`, `error`, `indeterminate` | Probe `components` |
 
-`tools/make_icons.py` builds the `.ico` set and `tray.bin`. Screenshots live in `docs/screenshots/`.
+### Hộp thoại và popup (`ui/dialogs.slint`)
 
-### Component catalog
-
-The table below lists every export of [ui/index.slint](ui/index.slint): 53 names. English one-liners:
-
-| Name | File | Purpose |
+| Tên | Công dụng | Trang gallery |
 |---|---|---|
-| `Theme` | ui/theme.slint | Global: inputs `dark` and `accent`; every other color is derived |
-| `Lang` | ui/lang.slint | Global: `Lang.t(vi, en)` picks the language |
-| `Motion` | ui/motion.slint | Animation durations; `reduced` zeroes them |
-| `InputModality` | ui/focus.slint | Keyboard versus pointer; Tab turns the ring on |
-| `FocusRing` | ui/focus.slint | Focus ring only while navigating by keyboard |
-| `Icons` | ui/icons.slint | Vector icon set on a 24-unit grid |
-| `Icon` | ui/icons.slint | Draws one `IconData` in a given color |
-| `IconData` | ui/icons.slint | Stroke and fill paths for one icon |
-| `IconPart` | ui/icons.slint | One layer: stroke, fill, and ink |
-| `IconPalette` | ui/icons.slint | Global inks for a multicolor glyph |
-| `Switch` | ui/widgets.slint | Sliding switch |
-| `GroupBox` | ui/widgets.slint | Grouped settings card |
-| `RowSeparator` | ui/widgets.slint | Hairline between rows |
-| `Row` | ui/widgets.slint | Title, subtitle, and trailing content |
-| `ToggleRow` | ui/widgets.slint | Row with a switch |
-| `Segmented` | ui/widgets.slint | One choice among a horizontal set |
-| `PillButton` | ui/widgets.slint | Pill button; `primary` fills with the accent |
-| `RadioRow` | ui/widgets.slint | Vertical single-choice row |
-| `Swatch` | ui/widgets.slint | Accent color chip |
-| `TextField` | ui/widgets.slint | Single-line text field |
-| `ValueRow` | ui/widgets.slint | Clickable value row |
-| `LinkRow` | ui/widgets.slint | Link row: logo, name, address |
-| `PowerButton` | ui/widgets.slint | Large round power button; glows in the accent when on |
-| `ScrollBar` | ui/widgets.slint | Thin scrollbar for a Flickable |
-| `Badge` | ui/widgets.slint | Small pill label |
-| `LinkText` | ui/widgets.slint | Accent-colored link text |
-| `ProgressBar` | ui/widgets.slint | Determinate or indeterminate progress |
-| `ProgressState` | ui/widgets.slint | normal, paused, error, indeterminate |
-| `Sidebar` | ui/navigation.slint | Full-height sidebar |
-| `SidebarBrand` | ui/navigation.slint | App name and mark at the top of the sidebar |
-| `SidebarItem` | ui/navigation.slint | One sidebar entry |
-| `Page` | ui/navigation.slint | Self-scrolling settings page |
-| `CaptionButton` | ui/chrome.slint | Minimize or close button |
-| `TitleBar` | ui/chrome.slint | Draggable title bar |
-| `WindowShell` | ui/chrome.slint | Rounded, bordered window body |
-| `ResizeEdge` | ui/chrome.slint | One edge of a frameless resize |
-| `ResizeFrame` | ui/chrome.slint | All eight resize edges |
-| `Dialog` | ui/dialogs.slint | In-window dialog; the last button is primary |
-| `ListSheet` | ui/dialogs.slint | Sheet for editing a list of strings |
-| `Flyout` | ui/dialogs.slint | Floating notice; Rust glue is not in the library yet |
-| `DialogFrame` | ui/dialogs.slint | Three-zone frame: header, body, footer |
-| `DialogHeader` | ui/dialogs.slint | Title and subtitle |
-| `DialogBody` | ui/dialogs.slint | Scrolling body with a height cap |
-| `DialogFooter` | ui/dialogs.slint | Hint stretches on the left, buttons sit on the right |
-| `NoticeKind` | ui/dialogs.slint | info, success, warning, danger |
-| `NoticeStrip` | ui/dialogs.slint | Token-colored notice strip |
-| `CountdownPill` | ui/dialogs.slint | Presentational countdown; `expired` fires once |
-| `PathPicker` | ui/dialogs.slint | Path field, tooltip, and recents |
-| `ContextEntry` | ui/dialogs.slint | One menu row: key, label, enabled |
-| `ContextMenu` | ui/dialogs.slint | In-window menu with a selected row |
-| `AccentPicker` | ui/appearance.slint | Row of accent swatches |
-| `AppearanceGroup` | ui/appearance.slint | Appearance group: dark, accent, language |
-| `AccentLogo` | ui/logo.slint | Logo drawn from a path, ombre from the accent |
+| `Dialog` | Hộp thoại modal trong cửa sổ; nút cuối là nút chính | Dialogs |
+| `ListSheet` | Bảng chỉnh sửa danh sách chuỗi | Lists / Dialogs |
+| `Flyout` | Thông báo nổi trong cửa sổ (phần Rust chưa nằm trong thư viện) | Dialogs |
+| `DialogFrame` | Khung ba vùng: đầu, thân, chân | Probe `components` |
+| `DialogHeader` | Tiêu đề và phụ đề hộp thoại | Probe `components` |
+| `DialogBody` | Thân hộp thoại tự cuộn, có trần chiều cao | Probe `components` |
+| `DialogFooter` | Chân hộp thoại: gợi ý giãn trái, nút nằm phải | Probe `components` |
+| `NoticeKind` | Enum mức thông báo: `info`, `success`, `warning`, `danger` | Probe `components` |
+| `NoticeStrip` | Dải thông báo theo token màu | Probe `components` |
+| `CountdownPill` | Nhãn đếm ngược; callback `expired` bắn một lần khi chạm 0 | Probe `components` |
+| `PathPicker` | Ô chọn đường dẫn kèm tooltip và danh sách gần đây | Probe `components` |
+| `ContextEntry` | Struct một dòng menu: `key`, `label`, `enabled` | Probe `components` |
+| `ContextMenu` | Menu ngữ cảnh trong cửa sổ | Probe `components` |
 
-### How apps consume cino-ui
+### Khung cửa sổ (`ui/chrome.slint`)
 
-There is no Cargo dependency yet (deferred decision D2). Do not add cino-ui under `[dependencies]`, on crates.io or as a git dependency.
+| Tên | Công dụng | Trang gallery |
+|---|---|---|
+| `CaptionButton` | Nút thu nhỏ hoặc đóng cửa sổ | Probe `chrome` |
+| `TitleBar` | Thanh tiêu đề kéo được qua `WindowMoveArea` | Tất cả trang / Probe `chrome` |
+| `WindowShell` | Thân cửa sổ bo cung 14px, có viền | Tất cả trang / Probe `chrome` |
+| `ResizeEdge` | Một cạnh đổi cỡ cửa sổ không viền | Probe `chrome` |
+| `ResizeFrame` | Đủ 8 cạnh đổi cỡ quanh cửa sổ | Tất cả trang / Probe `chrome` |
 
-Vendor-sync model:
+### Điều hướng, giao diện và logo (`ui/navigation.slint`, `ui/appearance.slint`, `ui/logo.slint`)
 
-1. The app vendors a copy taken from this git repo.
-2. A sync script copies the canonical tree into that copy. A hash gate classifies drift. Apps never edit the vendored copy silently. Documented extensions are promoted upstream, then synced back. See [CONTRIBUTING.md](CONTRIBUTING.md).
-3. Import surface: `@cino-ui`. Re-export the globals so Rust can reach them: `export { Theme, Lang } from "@cino-ui";`.
-4. `library_paths()` in [src/lib.rs](src/lib.rs) is the `build.rs` map: `@cino-ui` to `ui/index.slint`. Until D2, the app `build.rs` passes that same map to `with_library_paths`, pointed at the vendored `ui/index.slint`. The snippet in the Vietnamese section is that map.
-5. Generated Rust is checked in and regenerated at merge (regen-at-merge). The checked-in file is what the consumer compiles.
+| Tên | File | Công dụng | Trang gallery |
+|---|---|---|---|
+| `Sidebar` | `ui/navigation.slint` | Thanh bên đầy chiều cao | Tất cả trang |
+| `SidebarBrand` | `ui/navigation.slint` | Tên và dấu ứng dụng trên đầu thanh bên | Tất cả trang |
+| `SidebarItem` | `ui/navigation.slint` | Một mục điều hướng trên thanh bên | Tất cả trang |
+| `Page` | `ui/navigation.slint` | Trang nội dung tự cuộn | Tất cả trang |
+| `AccentPicker` | `ui/appearance.slint` | Hàng ô chọn màu nhấn | Appearance |
+| `AppearanceGroup` | `ui/appearance.slint` | Nhóm cài đặt tối/sáng, màu nhấn, ngôn ngữ | Appearance |
+| `AccentLogo` | `ui/logo.slint` | Logo vẽ từ SVG path, tô ombre từ màu nhấn | Thanh bên gallery |
 
-Direct `.slint` compilation stays on edition 1.18. Edition 1.19 is an explicit opt-in, not the default. This repo's gallery calls `CompilerConfiguration::with_edition((1, 19))` on the gallery build path. A consumer that wants the same edition adds that call in its own `build.rs`. Leaving it out keeps edition 1.18. The call is the block under the Vietnamese vendor snippet.
+## Biểu tượng
 
-### Two-way loop
+`ui/icons.slint` định nghĩa hệ thống icon trên lưới **24x24** với 5 export: `Icons`, `Icon`, `IconData`, `IconPart`, `IconPalette`.
 
-Apps feed reusable work back here. Generalization rules, the required gallery cell, and the Rust characterization test are in [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Icon vector một màu (legacy)**: dùng `stroke` và tuỳ chọn `fill` trong `IconData` (`parts` rỗng, `uses-asset: false`), vẽ bằng `Path` với `stroke-width: 1.4px` và đầu nét bo tròn, nhận màu qua `Icon.color`.
+- **Icon nhiều lớp (`IconPart`)**: để `parts` chứa danh sách `{ stroke, fill, ink }`, lấy màu từ `IconPalette` (tự thích ứng `Theme.dark`).
+- **Glyph PNG (`uses-asset: true`)**: đọc ảnh từ `ui/glyphs/` (35 tệp PNG 96x96 trong repo hiện tại). Các tên `udm-*` được giữ nguyên cho tới mốc `0.3.0` theo [tài liệu đóng băng tên](docs/naming-freeze.md).
 
-### Dual host
+Để thêm một glyph mới: vẽ trên lưới 24x24 (hoặc xuất PNG sắc nét vào `ui/glyphs/`), khai báo `out property <IconData>` trong `Icons`, và đưa vào trang `Icons` của `examples/gallery/ui/gallery.slint` (và `probes.slint` nếu cần).
 
-Both hosts are private. Content is the same.
+## Gallery
 
-- GitHub origin: `https://github.com/iamcino/Cino-UI.git`
-- GitLab mirror, remote `gitlab`: `https://gitlab.com/cino-group/cino-ui.git`
+Chạy ứng dụng gallery tương tác với 5 trang (**Điều khiển**, **Danh sách**, **Hộp thoại**, **Biểu tượng**, **Giao diện**):
 
-Clone either URL in the Vietnamese section. Every push goes to both remotes (`origin` and `gitlab`). Merge decisions are the owner's.
+```bash
+cargo run -p cino-ui-gallery
+```
 
-### Design principles
+Gallery cũng cung cấp chế độ chụp ảnh và tự kiểm tra (probe) ở `examples/gallery/src/main.rs`:
 
-- Foundation, not a style law. Apps build their own screens on these components.
-- Theme inputs are `dark` and `accent`. Everything else is derived.
-- Vietnamese UI strings go through `Lang.t` with an English pair.
-- Native Windows 11 only.
-- No telemetry, no ads.
+- Các trang probe (`--page`): `chrome`, `contrast`, `vi-stress`, `focus`, `components`, `icons`.
+- Chụp ảnh tĩnh kích thước `1280x800`, đóng băng animation (`--freeze`):
 
-### License
+```bash
+cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280x800 --freeze --out shot.png
+```
 
-[PolyForm Noncommercial License 1.0.0](LICENSE), Copyright (c) 2026 Cino. The LICENSE text is unmodified. Plain-language terms and the governing-law clause are in [NOTICE.md](NOTICE.md).
+- Thêm `--capture-os` để ép chụp cửa sổ qua `tools/os_capture.ps1` trên Windows.
+- Chạy tự kiểm tra từ CLI: `--selftest dlg` hoặc `--selftest focus`.
 
-Anyone may use, copy, modify, and distribute cino-ui for noncommercial purposes. Commercial use (selling products or services that incorporate cino-ui, or offering cino-ui as part of a paid offering) requires the owner's prior written permission. The owner's own products (UDM, Yeager, EasyKey) are the owner's and are unrestricted.
+## Câu hỏi thường gặp
 
-The MIT to PolyForm Noncommercial change is effective with 0.2.0. The 0.1.0 baseline tag keeps its historical MIT text. Be Vietnam Pro in `ui/fonts/` stays under the SIL Open Font License 1.1 ([ui/fonts/OFL.txt](ui/fonts/OFL.txt)).
+**Tại sao chưa thêm `cino-ui` vào `[dependencies]` của `Cargo.toml`?**
+Dự án đang giữ chính sách vendor-sync (chưa phát hành crate lên crates.io và chưa dùng git dependency). Ứng dụng trỏ `with_library_paths` tới `ui/index.slint` trong thư mục vendor và ghim phiên bản qua `KIT-VERSION`.
+
+**Vì sao `WindowShell` tắt Mica (`DWMSBT_NONE`) trên Windows 11?**
+Slint tự vẽ đường bo góc 14px trên cửa sổ trong suốt. Nếu bật Mica của DWM, phần nền Mica sẽ tràn ra ngoài 4 góc bo của Slint (lỗi tam giác góc). `apply_chrome` trong `src/windows.rs` đặt `DWMSBT_NONE` và giữ `DWMWCP_ROUND` để thumbnail trên thanh tác vụ vẫn đúng.
+
+**Khi nào nên bật edition 1.19?**
+Biên dịch `.slint` trực tiếp mặc định giữ edition 1.18. Chỉ thêm `.with_edition((1, 19))` vào `CompilerConfiguration` nếu ứng dụng của bạn chủ động nâng cùng gallery.
+
+## Dành cho lập trình viên
+
+Kiểm tra nhanh từ gốc repo:
+
+```bash
+cargo test --lib --no-default-features
+cargo check --all-features
+cargo build -p cino-ui-gallery
+```
+
+Các cổng kiểm tra Python (chỉ dùng thư viện chuẩn):
+
+- Cổng G1-G5 cho merge và CI: `python tools/gate_check.py --selftest`
+- Kiểm tra độ lệch 3 chiều (`udm` và `yeager`): `python tools/drift_check.py --selftest`
+- Kiểm tra độ tương phản token (`label`, `label2`): `python tools/contrast.py --theme ui/theme.slint`
+- Kiểm tra định dạng `KIT-VERSION`: `python tools/kit_version.py --selftest`
+
+Tài liệu chi tiết:
+
+- [Hướng dẫn build và kiểm tra](docs/BUILD.md)
+- [Tài liệu thiết kế](docs/DESIGN.md)
+- [Mục lục tài liệu](docs/README.md)
+- [Hướng dẫn đóng góp](CONTRIBUTING.md)
+
+## Giấy phép và ghi công
+
+Copyright (c) 2026 Cino.
+
+`cino-ui` được cấp phép theo [PolyForm Noncommercial License 1.0.0](LICENSE) (có hiệu lực từ phiên bản `0.2.0`; tag baseline `0.1.0` giữ nguyên văn bản MIT lịch sử). Bản diễn giải ngắn gọn và điều khoản luật điều chỉnh nằm tại [NOTICE.md](NOTICE.md).
+
+- Font **Be Vietnam Pro** trong `ui/fonts/`: [SIL Open Font License 1.1](ui/fonts/OFL.txt).
+- Dựng trên [Slint](https://slint.dev) `1.19.1` (`compat-1-2`).

@@ -1,0 +1,171 @@
+# Build and verification guide
+
+[Tiếng Việt](BUILD.md) · **English**
+
+This guide covers building `cino-ui`, running the gallery, running every verification gate with expected exit codes, and walking through vendor sync. Architecture details live in [DESIGN.en.md](DESIGN.en.md).
+
+## Prerequisites
+
+- **Rust**: `>= 1.82` (from `Cargo.toml`: `edition = "2021"`, `rust-version = "1.82"`).
+- **Slint**: `1.19.1` with feature `compat-1-2`. Feature `winit` enables `slint/unstable-winit-030`, `slint/raw-window-handle-06`, and `slint/renderer-femtovg`. Feature `windows` enables `winit` and `windows-sys` `0.59` on Windows targets.
+- **Python 3**: standard library only for all gate and sync scripts (`gate_check.py`, `drift_check.py`, `sync_vendor.py`, `contrast.py`, `kit_version.py`).
+- **Icon generation (`tools/make_icons.py`, optional)**: requires `Pillow`, `numpy`, and `rsvg-convert` (`librsvg2-bin` on Linux or `mingw-w64-x86_64-librsvg` on MSYS2).
+- **OS window capture (`tools/os_capture.ps1`, optional)**: Windows 11 with PowerShell.
+
+## Building the library and gallery
+
+From the repository root:
+
+```bash
+cargo test --lib --no-default-features
+cargo check --all-features
+cargo build -p cino-ui-gallery
+```
+
+- `cargo test --lib --no-default-features`: runs Rust unit tests without `runtime` / Slint.
+- `cargo check --all-features`: checks compilation with `winit` and `windows` enabled (`#[cfg(windows)]` code paths compile on Windows).
+- `cargo build -p cino-ui-gallery`: builds the gallery package (`cino-ui-gallery`, not `--example`). `examples/gallery/build.rs` opts into `.with_edition((1, 19))`.
+
+Run the interactive gallery:
+
+```bash
+cargo run -p cino-ui-gallery
+```
+
+Capture a probe page via CLI (default `1280x800`, writes PNG and `.png.json` metadata):
+
+```bash
+cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280x800 --freeze --out shot.png
+```
+
+- `--page`: `chrome`, `contrast`, `vi-stress`, `focus`, `components`, or `icons`.
+- `--theme`: `dark` or `light`.
+- `--lang`: `vi` or `en`.
+- `--accent`: hex color `#rrggbb` (default `#0a7aff`).
+- `--freeze`: sets `Motion.reduced = true` to freeze animations.
+- `--capture-os`: forces `tools/os_capture.ps1` instead of `Window::take_snapshot`.
+- Run built-in dialog and tab-order self-tests:
+
+```bash
+cargo run -p cino-ui-gallery -- --selftest dlg
+cargo run -p cino-ui-gallery -- --selftest focus
+```
+
+## Gates and exit codes
+
+All gate scripts live in `tools/` and use Python stdlib only. Nothing invokes them from `build.rs` or application runtime.
+
+### 1. Merge and CI gates G1-G5 (`tools/gate_check.py`)
+
+| Gate | Function | Check |
+|---|---|---|
+| `G1` | `gate_g1(vendor, manifest_path)` | Verifies SHA-256 digests in `upstream-files.sha256` match the vendor tree with no missing or extra files outside `SKIP_VENDOR` |
+| `G2` | `gate_g2(ui_root)` | Ensures app UI does not redeclare (`export global` / `export component`) kit globals (`Theme`, `Lang`, `Icons`, `Motion`) or the 24 checked components |
+| `G3` | `gate_g3(pin)` | Validates the 5-line UTF-8 LF `KIT-VERSION` pin |
+| `G4` | `gate_g4(root, stamp)` | Compares FNV-1a 64-bit tree digest (with CRLF folded to LF) against `stamp` |
+| `G5` | `gate_g5(build_rs, ui_root)` | Ensures `build.rs` calls `library_paths`, avoids `1.17`/`1.16` editions, and app `.slint` files do not relative-import `theme.slint`, `lang.slint`, or `widgets.slint` |
+
+Run the self-test:
+
+```bash
+python tools/gate_check.py --selftest
+```
+
+- Exit `0`: all checks pass (`PASS gate selftest`).
+- Exit `1`: one or more checks fail (`FAIL gate selftest`).
+
+### 2. Three-way drift check (`tools/drift_check.py`)
+
+Compares three states (`base` from `upstream-files.sha256`, `canonical`, and `downstream`) and classifies each file as `IN_SYNC`, `UPSTREAM_MOVED`, `DOWNSTREAM_EDITED`, `BOTH_CHANGED`, `BOTH_MISSING`, `UNTRACKED_BASELINE`, or `UNTRACKED_VENDOR_NONSLINT`.
+
+- Strict `udm` mode:
+
+```bash
+python tools/drift_check.py --mode udm --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
+```
+
+- Allowlisted `yeager` mode (warn-only for files in allowlist):
+
+```bash
+python tools/drift_check.py --mode yeager --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256 --allowlist tools/yeager-drift-allowlist.txt
+```
+
+- Run the 11-case self-test (`GATE-01`..`GATE-11`):
+
+```bash
+python tools/drift_check.py --selftest
+```
+
+Exit codes: `0` clean, `1` drift detected, `2` configuration or missing-file error.
+
+### 3. Contrast gate (`tools/contrast.py`)
+
+Parses `ui/theme.slint` and checks WCAG contrast of `label` and `label2` on all four surfaces (`window-bg`, `sidebar-bg`, `group`, `group-alt`) in light and dark modes (AA floor `4.5`):
+
+```bash
+python tools/contrast.py --theme ui/theme.slint
+python tools/contrast.py --selftest
+```
+
+Exit codes: `0` all pairs `>= 4.5` (`contrast pass`), `1` any pair below floor (`contrast fail`), `2` missing required token names or invalid CLI arguments.
+
+### 4. `KIT-VERSION` validator (`tools/kit_version.py`)
+
+Validates the 5-line pin (`kit-version`, `commit`, `manifest-sha256`, `slint`, `edition`):
+
+```bash
+python tools/kit_version.py --selftest
+python tools/kit_version.py KIT-VERSION
+```
+
+Exit codes: `0` valid, `1` selftest failure, `2` usage error.
+
+## Vendor-sync walkthrough (`sync_vendor.py`)
+
+`tools/sync_vendor.py` operates in one direction at a time and refuses to overwrite conflicting edits (exit `1`, prints `REFUSE ...`, writes nothing).
+
+1. **Generate manifest from canonical tree**:
+
+```bash
+python tools/sync_vendor.py --write-manifest --canonical <canon-root> --manifest <vendor-root>/upstream-files.sha256
+```
+
+2. **Sync upstream to vendor (`--to vendor`)**:
+
+```bash
+python tools/sync_vendor.py --to vendor --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
+```
+
+3. **Promote downstream edits upstream (`--promote`)**: copies `DOWNSTREAM_EDITED` files only; refuses `BOTH_CHANGED` and `UPSTREAM_MOVED`:
+
+```bash
+python tools/sync_vendor.py --promote --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
+```
+
+4. **Restore exact git tag bytes (`--tag`)**:
+
+```bash
+python tools/sync_vendor.py --tag v0.2.0 --repo <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
+```
+
+5. **Run sync self-test**:
+
+```bash
+python tools/sync_vendor.py --selftest
+```
+
+Exit codes: `0` success, `1` refused on drift/conflict or selftest failure, `2` missing arguments or config error.
+
+## Release checklist summary
+
+1. Run `cargo test --lib --no-default-features` and `cargo check --all-features` cleanly.
+2. Build and run `cargo run -p cino-ui-gallery`; verify interactive pages and probes (`chrome`, `contrast`, `vi-stress`, `focus`, `components`, `icons`).
+3. Run all Python gates and contrast checks:
+   - `python tools/contrast.py --theme ui/theme.slint` (exit `0`)
+   - `python tools/contrast.py --selftest` (exit `0`)
+   - `python tools/gate_check.py --selftest` (exit `0`)
+   - `python tools/drift_check.py --selftest` (exit `0`)
+   - `python tools/sync_vendor.py --selftest` (exit `0`)
+   - `python tools/kit_version.py --selftest` (exit `0`)
+4. Update `KIT-VERSION` (matching `Cargo.toml` version, `slint`, `edition`, target `commit`, and `manifest-sha256`) alongside `CHANGELOG.md`, `README.md`, and `README.en.md`.
+5. Push the branch to both remotes (`origin` and `gitlab`) for owner review, merge, and tagging.

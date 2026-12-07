@@ -1,0 +1,278 @@
+<div align="center">
+
+<img src="ui/glyphs/grid.png" width="72" alt="cino-ui">
+
+# cino-ui
+
+Shared Slint design system for Cino's Windows 11 apps, in Vietnamese and English.
+
+[Tiếng Việt](README.md) · **English**
+
+[![Version](https://img.shields.io/badge/version-v0.2.0-2ea44f)](https://github.com/iamcino/Cino-UI/releases/tag/v0.2.0)
+[![Slint](https://img.shields.io/badge/Slint-1.19.1-0a7aff)](https://slint.dev)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-lightgrey)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D4)
+
+[GitHub](https://github.com/iamcino/Cino-UI) · [GitLab](https://gitlab.com/cino-group/cino-ui) · [What's new](CHANGELOG.md) · [Issues](https://github.com/iamcino/Cino-UI/issues)
+
+<img src="docs/screenshots/controls-light-en.png" width="520" alt="cino-ui gallery window in light mode">
+
+</div>
+
+---
+
+## What cino-ui is
+
+`cino-ui` is a shared Slint component library and companion Rust crate extracted from Cino's Windows 11 applications (UDM and Yeager) to provide consistent surfaces, tokens, typography, dialogs, and frameless window chrome.
+
+It is built as a **foundation, not a style law**: apps compose their own screens and workflows on top of these primitives rather than forcing identical layouts. All default UI strings go through `Lang.t(vi, en)` with Vietnamese and English pairs. Native Windows 11 only, with no telemetry and no ads.
+
+## Getting started
+
+`cino-ui` is not published on crates.io yet and is not consumed as a Cargo dependency. Consumer apps use a **vendor-sync model**:
+
+1. Copy the canonical tree (`ui/` and `src/windows.rs`) into the app's vendor directory alongside the `KIT-VERSION` pin and `upstream-files.sha256` manifest.
+2. In the app's `build.rs`, map `@cino-ui` to the vendored `ui/index.slint` via `slint_build::CompilerConfiguration::with_library_paths`.
+3. In the app's `.slint` files, import from `@cino-ui` and re-export the globals so Rust can access them.
+
+Real example from `examples/gallery/build.rs` (`cino_ui::library_paths()` returns the `"cino-ui" -> ui/index.slint` map):
+
+```rust
+fn main() {
+    let config = slint_build::CompilerConfiguration::new()
+        .with_library_paths(cino_ui::library_paths())
+        .with_edition((1, 19));
+    slint_build::compile_with_config("ui/gallery.slint", config)
+        .expect("Slint UI failed to compile");
+}
+```
+
+When an app does not take a Cargo dependency on `cino-ui`, pass the `HashMap` pointing at the vendored copy directly (standalone snippet outside the gallery - UNTESTED):
+
+```rust
+// UNTESTED: minimal vendor-path example, not compiled standalone
+use std::collections::HashMap;
+use std::path::PathBuf;
+
+let vendor = PathBuf::from("vendor/cino-ui");
+let config = slint_build::CompilerConfiguration::new()
+    .with_library_paths(HashMap::from([(
+        "cino-ui".into(),
+        vendor.join("ui/index.slint"),
+    )]));
+slint_build::compile_with_config("ui/app.slint", config).expect("slint");
+```
+
+Note on Slint editions: direct `.slint` compilation defaults to **edition 1.18** (as pinned in `KIT-VERSION`). Edition **1.19** is an explicit opt-in via `.with_edition((1, 19))`, validated on `examples/gallery`.
+
+In the app's root `.slint` file (from `examples/gallery/ui/gallery.slint`):
+
+```slint
+import { Theme, Lang, Switch, Sidebar, Page } from "@cino-ui";
+export { Theme, Lang, InputModality, Motion } from "@cino-ui";
+```
+
+Set `default-font-family: Theme.font;` on `Window` so the UI uses **Be Vietnam Pro**.
+
+### `KIT-VERSION` pin and two-way sync (`sync_vendor.py`)
+
+`KIT-VERSION` at the repo root has five UTF-8 (LF) lines: `kit-version`, `commit`, `manifest-sha256`, `slint`, and `edition`.
+
+`tools/sync_vendor.py` copies one direction at a time and exits `1` without writing if it detects conflicting edits:
+
+- Sync upstream updates to a vendored copy:
+
+```bash
+python tools/sync_vendor.py --to vendor --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
+```
+
+- Promote generalized changes from a vendored copy back upstream:
+
+```bash
+python tools/sync_vendor.py --promote --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
+```
+
+- Restore exact bytes from a git tag:
+
+```bash
+python tools/sync_vendor.py --tag v0.2.0 --repo <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
+```
+
+Add `--dry-run` to preview copies without modifying files.
+
+## Theme and tokens
+
+`Theme` (`ui/theme.slint`) takes **two inputs only**: `dark` (`bool`, default `true`) and `accent` (`color`, default `#0a7aff`). Every other color, radius, font size, and line-height factor is derived. Five curated accents (`Theme.accents`, matching `cino_ui::color::ACCENTS`) are `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, and `#af52de`.
+
+| Group | Token | Dark (`dark: true`) | Light (`dark: false`) |
+|---|---|---|---|
+| Text | `label` | `#f5f5f7` | `#1d1d1f` |
+| Secondary text | `label2` | `#ebebf5a6` | `#3c3c43c7` |
+| Text on accent | `on-accent` | `#ffffff` | `#ffffff` |
+| Window surface | `window-bg` | `#1c1c1e` | `#ececf0` |
+| Sidebar surface | `sidebar-bg` | `#26262899` | `#f6f6f8cc` |
+| Group card | `group` | `#2c2c2e` | `#ffffff` |
+| Alternate group | `group-alt` | `#3a3a3c` | `#f2f2f5` |
+| Hairline | `separator` | `#ffffff14` | `#0000000d` |
+| Off switch track | `control-off` | `#48484a` | `#e3e3e8` |
+| Sidebar selection | `sidebar-sel` | `#ffffff1a` | `#0000000d` |
+| Scrim / shadow | `scrim` / `shadow` | `#00000080` / `#00000040` | `#00000080` / `#00000040` |
+| Status | `success` / `danger` / `warning` | `#34c759` / `#ff3b30` / `#ff9500` | `#34c759` / `#ff3b30` / `#ff9500` |
+| Close button | `close-hover` / `close-pressed` | `#e81123` / `#c42b1c` | `#e81123` / `#c42b1c` |
+| Radii | `r-window` / `r-group` / `r-popup` / `r-control` | `14px` / `10px` / `11px` / `7px` | `14px` / `10px` / `11px` / `7px` |
+| Type scale | `fs-title` / `fs-body` / `fs-sub` | `15px` / `13px` / `11.5px` | `15px` / `13px` / `11.5px` |
+| Line height & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.21` / `"Be Vietnam Pro"` | `1.21` / `"Be Vietnam Pro"` |
+| Focus ring | `focus-ring` | `#ffffff` | `#000000` |
+
+Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sidebar-bg`, `group`, `group-alt`) is verified by `tools/contrast.py` against the WCAG AA floor (`>= 4.5`). The lowest `label2` ratio in light mode is `5.06` on `window-bg`.
+
+## Component catalog
+
+`ui/index.slint` exports all **55** symbols, grouped by module and gallery page:
+
+### Foundation globals (`theme.slint`, `lang.slint`, `motion.slint`, `focus.slint`)
+
+| Name | File | Purpose | Gallery page |
+|---|---|---|---|
+| `Theme` | `ui/theme.slint` | Global holding `dark`, `accent`, and all derived tokens | All pages |
+| `Lang` | `ui/lang.slint` | Global `Lang.t(vi, en)` language selector | Appearance |
+| `Motion` | `ui/motion.slint` | Animation durations (`none` 0ms, `fast` 90ms, `base` 160ms, `slow` 260ms); `reduced` zeroes them | Probe (`--freeze`) |
+| `InputModality` | `ui/focus.slint` | Tracks keyboard vs pointer input; Tab enables focus rings | Probe `focus` |
+| `FocusRing` | `ui/focus.slint` | Focus ring shown only during keyboard navigation | Probe `focus` |
+
+### Widgets (`ui/widgets.slint`)
+
+| Name | Purpose | Gallery page |
+|---|---|---|
+| `Switch` | Sliding toggle switch | Controls |
+| `GroupBox` | Rounded settings card | Controls |
+| `RowSeparator` | Hairline divider between rows | Controls |
+| `Row` | Title, subtitle, and trailing slot | Controls |
+| `ToggleRow` | Row with a `Switch` | Controls |
+| `Segmented` | Horizontal segmented selector | Controls |
+| `PillButton` | Pill button; `primary` uses accent fill, supports `loading` | Controls |
+| `RadioRow` | Vertical single-choice row | Lists |
+| `Swatch` | Accent color chip | Appearance |
+| `TextField` | Single-line text input | Lists |
+| `ValueRow` | Clickable value row | Controls |
+| `LinkRow` | Link row with icon, title, and subtitle | Controls |
+| `PowerButton` | Large round power button, glows with accent when active | Controls |
+| `ScrollBar` | Thin scrollbar for `Flickable` | Lists / Page |
+| `Badge` | Small pill label | Controls |
+| `LinkText` | Accent-colored link text | Controls |
+| `ProgressBar` | Determinate or indeterminate progress bar | Probe `components` |
+| `ProgressState` | State enum: `normal`, `paused`, `error`, `indeterminate` | Probe `components` |
+
+### Dialogs and popups (`ui/dialogs.slint`)
+
+| Name | Purpose | Gallery page |
+|---|---|---|
+| `Dialog` | In-window modal dialog; last button is primary | Dialogs |
+| `ListSheet` | Sheet for editing a list of strings | Lists / Dialogs |
+| `Flyout` | In-window floating notice (Rust glue not yet in crate) | Dialogs |
+| `DialogFrame` | Three-zone frame: header, body, footer | Probe `components` |
+| `DialogHeader` | Dialog title and subtitle | Probe `components` |
+| `DialogBody` | Scrolling dialog body with height cap | Probe `components` |
+| `DialogFooter` | Stretching hint on the left, buttons on the right | Probe `components` |
+| `NoticeKind` | Notice enum: `info`, `success`, `warning`, `danger` | Probe `components` |
+| `NoticeStrip` | Token-colored notice strip | Probe `components` |
+| `CountdownPill` | Presentational countdown; `expired` fires once at 0 | Probe `components` |
+| `PathPicker` | Path field with tooltip and recents list | Probe `components` |
+| `ContextEntry` | Menu row struct: `key`, `label`, `enabled` | Probe `components` |
+| `ContextMenu` | In-window context menu | Probe `components` |
+
+### Window chrome (`ui/chrome.slint`)
+
+| Name | Purpose | Gallery page |
+|---|---|---|
+| `CaptionButton` | Minimize or close button | Probe `chrome` |
+| `TitleBar` | Draggable title bar via `WindowMoveArea` | All pages / Probe `chrome` |
+| `WindowShell` | Rounded 14px bordered window body | All pages / Probe `chrome` |
+| `ResizeEdge` | Single frameless resize edge | Probe `chrome` |
+| `ResizeFrame` | All eight resize edges | All pages / Probe `chrome` |
+
+### Navigation, appearance, and logo (`ui/navigation.slint`, `ui/appearance.slint`, `ui/logo.slint`)
+
+| Name | File | Purpose | Gallery page |
+|---|---|---|---|
+| `Sidebar` | `ui/navigation.slint` | Full-height navigation sidebar | All pages |
+| `SidebarBrand` | `ui/navigation.slint` | App name and mark at the top of the sidebar | All pages |
+| `SidebarItem` | `ui/navigation.slint` | Single sidebar entry | All pages |
+| `Page` | `ui/navigation.slint` | Self-scrolling content page | All pages |
+| `AccentPicker` | `ui/appearance.slint` | Row of accent swatches | Appearance |
+| `AppearanceGroup` | `ui/appearance.slint` | Dark/light, accent, and language settings group | Appearance |
+| `AccentLogo` | `ui/logo.slint` | Logo drawn from an SVG path with accent ombre | Gallery sidebar |
+
+## Icons
+
+`ui/icons.slint` provides a **24-unit grid** icon system with five exports: `Icons`, `Icon`, `IconData`, `IconPart`, and `IconPalette`.
+
+- **Single-color vector icons (legacy)**: use `stroke` and optional `fill` in `IconData` (`parts` empty, `uses-asset: false`), rendered as `Path` with `1.4px` round-cap strokes tinted by `Icon.color`.
+- **Multicolor layered icons (`IconPart`)**: populate `parts` with `{ stroke, fill, ink }` layers using `IconPalette` inks (derived from `Theme.dark`).
+- **PNG glyphs (`uses-asset: true`)**: load images from `ui/glyphs/` (35 PNGs at 96x96 in this commit). Existing `udm-*` names remain frozen until `0.3.0` per [docs/naming-freeze.md](docs/naming-freeze.md).
+
+To add a glyph: draw it on a 24x24 grid (or export a crisp PNG into `ui/glyphs/`), add an `out property <IconData>` on `Icons`, and wire it into the `Icons` page in `examples/gallery/ui/gallery.slint` (and `probes.slint` if probed).
+
+## Gallery
+
+Launch the interactive gallery with 5 pages (**Controls**, **Lists**, **Dialogs**, **Icons**, **Appearance**):
+
+```bash
+cargo run -p cino-ui-gallery
+```
+
+The gallery binary (`examples/gallery/src/main.rs`) also exposes probe capture and self-test flags:
+
+- Probe pages (`--page`): `chrome`, `contrast`, `vi-stress`, `focus`, `components`, `icons`.
+- Capture a static `1280x800` screenshot with animations frozen (`--freeze`):
+
+```bash
+cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280x800 --freeze --out shot.png
+```
+
+- Pass `--capture-os` to force the PowerShell window capture fallback (`tools/os_capture.ps1`) on Windows.
+- Run built-in CLI self-tests: `--selftest dlg` or `--selftest focus`.
+
+## FAQ
+
+**Why is `cino-ui` not in `Cargo.toml` `[dependencies]`?**
+Consumer apps currently use the vendor-sync model rather than a crates.io or git dependency. `build.rs` maps `@cino-ui` to the vendored `ui/index.slint`, and `KIT-VERSION` pins the synced commit.
+
+**Why does `WindowShell` disable Mica (`DWMSBT_NONE`) on Windows 11?**
+Slint paints the 14px rounded corner arc on a transparent frameless window. Enabling DWM Mica paints backdrop triangles outside that arc (the crescent defect). `apply_chrome` in `src/windows.rs` sets `DWMSBT_NONE` and keeps `DWMWCP_ROUND` for taskbar thumbnails.
+
+**When should an app opt into Slint edition 1.19?**
+Direct `.slint` compilation defaults to edition 1.18. Add `.with_edition((1, 19))` in `build.rs` only if the app explicitly opts in alongside the gallery.
+
+## For developers
+
+Quick checks from the repository root:
+
+```bash
+cargo test --lib --no-default-features
+cargo check --all-features
+cargo build -p cino-ui-gallery
+```
+
+Python verification gates (stdlib only):
+
+- Merge and CI gates G1-G5: `python tools/gate_check.py --selftest`
+- Three-way drift check (`udm` and `yeager` modes): `python tools/drift_check.py --selftest`
+- Token contrast gate (`label`, `label2`): `python tools/contrast.py --theme ui/theme.slint`
+- `KIT-VERSION` format check: `python tools/kit_version.py --selftest`
+
+Further reading:
+
+- [Build and verification guide](docs/BUILD.en.md)
+- [Design documentation](docs/DESIGN.en.md)
+- [Documentation index](docs/README.md)
+- [Contributing](CONTRIBUTING.md)
+
+## License and credits
+
+Copyright (c) 2026 Cino.
+
+`cino-ui` is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE) (effective `0.2.0`; the `0.1.0` baseline tag keeps its historical MIT text). Plain-language terms and governing law are in [NOTICE.md](NOTICE.md).
+
+- **Be Vietnam Pro** font in `ui/fonts/`: [SIL Open Font License 1.1](ui/fonts/OFL.txt).
+- Built on [Slint](https://slint.dev) `1.19.1` (`compat-1-2`).

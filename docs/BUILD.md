@@ -1,0 +1,173 @@
+# Hướng dẫn build và kiểm tra cino-ui
+
+**Tiếng Việt** · [English](BUILD.en.md)
+
+Tài liệu này hướng dẫn cách build thư viện, chạy gallery, chạy từng cổng kiểm tra (gate), và thực hiện quy trình đồng bộ vendor cho `cino-ui`. Kiến trúc bên trong nằm ở [tài liệu thiết kế](DESIGN.md).
+
+## Yêu cầu môi trường
+
+- **Rust**: phiên bản `>= 1.82` (khai báo trong `Cargo.toml`: `edition = "2021"`, `rust-version = "1.82"`).
+- **Slint**: `1.19.1` với feature `compat-1-2`. Feature `winit` kéo theo `slint/unstable-winit-030`, `slint/raw-window-handle-06`, `slint/renderer-femtovg`. Feature `windows` kéo theo `winit` và `windows-sys` `0.59` trên target Windows.
+- **Python 3**: chỉ cần thư viện chuẩn (stdlib) cho toàn bộ các script cổng kiểm tra (`gate_check.py`, `drift_check.py`, `sync_vendor.py`, `contrast.py`, `kit_version.py`).
+- **Tạo icon (`tools/make_icons.py`, tuỳ chọn)**: cần `Pillow`, `numpy`, và `rsvg-convert` (`librsvg2-bin` trên Linux hoặc `mingw-w64-x86_64-librsvg` trên MSYS2).
+- **Chụp cửa sổ OS (`tools/os_capture.ps1`, tuỳ chọn)**: Windows 11 với PowerShell.
+
+## Build thư viện và gallery
+
+Chạy từ gốc repo:
+
+```bash
+cargo test --lib --no-default-features
+cargo check --all-features
+cargo build -p cino-ui-gallery
+```
+
+- `cargo test --lib --no-default-features`: chạy unit test của crate mà không bật `runtime` / Slint.
+- `cargo check --all-features`: kiểm tra biên dịch với cả `winit` và `windows` (chỉ build đầy đủ phần `#[cfg(windows)]` trên Windows).
+- `cargo build -p cino-ui-gallery`: biên dịch gói gallery (tên package là `cino-ui-gallery`, không phải `--example`). `examples/gallery/build.rs` bật `.with_edition((1, 19))`.
+
+Chạy gallery tương tác:
+
+```bash
+cargo run -p cino-ui-gallery
+```
+
+Chụp ảnh trang probe bằng CLI (mặc định `1280x800`, lưu PNG kèm tệp `.png.json`):
+
+```bash
+cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280x800 --freeze --out shot.png
+```
+
+- `--page`: `chrome`, `contrast`, `vi-stress`, `focus`, `components`, hoặc `icons`.
+- `--theme`: `dark` hoặc `light`.
+- `--lang`: `vi` hoặc `en`.
+- `--accent`: mã màu `#rrggbb` (mặc định `#0a7aff`).
+- `--freeze`: bật `Motion.reduced = true` để đóng băng animation.
+- `--capture-os`: ép chụp cửa sổ qua `tools/os_capture.ps1` thay cho `Window::take_snapshot`.
+- Tự kiểm tra hộp thoại và thứ tự Tab từ CLI:
+
+```bash
+cargo run -p cino-ui-gallery -- --selftest dlg
+cargo run -p cino-ui-gallery -- --selftest focus
+```
+
+## Các cổng kiểm tra và mã thoát
+
+Tất cả các script cổng nằm trong `tools/` và chỉ dùng stdlib Python. Không script nào được gọi từ `build.rs` hay runtime của ứng dụng.
+
+### 1. Cổng G1-G5 (`tools/gate_check.py`)
+
+`tools/gate_check.py` định nghĩa 5 cổng kiểm tra cho merge và CI:
+
+| Cổng | Hàm | Mục đích |
+|---|---|---|
+| `G1` | `gate_g1(vendor, manifest_path)` | Kiểm tra hash SHA-256 từng file trong `upstream-files.sha256` khớp bản vendor, không thiếu và không dư file ngoài danh sách bỏ qua |
+| `G2` | `gate_g2(ui_root)` | Đảm bảo UI của ứng dụng không khai báo đè (`export global` / `export component`) các global (`Theme`, `Lang`, `Icons`, `Motion`) hoặc 24 component chuẩn của kit |
+| `G3` | `gate_g3(pin)` | Kiểm tra tệp `KIT-VERSION` đúng định dạng 5 dòng UTF-8 LF |
+| `G4` | `gate_g4(root, stamp)` | Đối chiếu FNV-1a 64-bit trên cây thư mục (đã gập CRLF về LF) với dấu `stamp` |
+| `G5` | `gate_g5(build_rs, ui_root)` | Đảm bảo `build.rs` gọi `library_paths`, không hạ edition về `1.17`/`1.16`, và app không import tương đối `theme.slint`, `lang.slint`, `widgets.slint` |
+
+Chạy tự kiểm tra G1-G5:
+
+```bash
+python tools/gate_check.py --selftest
+```
+
+- Mã thoát `0`: tất cả ca kiểm tra đạt (`PASS gate selftest`).
+- Mã thoát `1`: có ít nhất một cổng thất bại (`FAIL gate selftest`).
+
+### 2. Kiểm tra độ lệch 3 chiều (`tools/drift_check.py`)
+
+So sánh ba phía (`base` trong `upstream-files.sha256`, `canonical`, và `downstream`) và phân loại thành `IN_SYNC`, `UPSTREAM_MOVED`, `DOWNSTREAM_EDITED`, `BOTH_CHANGED`, `BOTH_MISSING`, `UNTRACKED_BASELINE`, `UNTRACKED_VENDOR_NONSLINT`.
+
+- Chế độ `udm` (nghiêm ngặt):
+
+```bash
+python tools/drift_check.py --mode udm --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
+```
+
+- Chế độ `yeager` (cảnh báo với file nằm trong allowlist):
+
+```bash
+python tools/drift_check.py --mode yeager --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256 --allowlist tools/yeager-drift-allowlist.txt
+```
+
+- Tự kiểm tra 11 ca (`GATE-01` đến `GATE-11`):
+
+```bash
+python tools/drift_check.py --selftest
+```
+
+Mã thoát: `0` khi sạch (`clean`), `1` khi có lệch (`drift`), `2` khi lỗi cấu hình hoặc thiếu file/manifest.
+
+### 3. Kiểm tra độ tương phản (`tools/contrast.py`)
+
+Đọc `ui/theme.slint`, tính tỉ lệ tương phản WCAG của `label` và `label2` trên 4 bề mặt (`window-bg`, `sidebar-bg`, `group`, `group-alt`) ở cả hai chế độ sáng và tối (ngưỡng AA là `4.5`):
+
+```bash
+python tools/contrast.py --theme ui/theme.slint
+python tools/contrast.py --selftest
+```
+
+Mã thoát: `0` khi mọi cặp đạt `>= 4.5` (`contrast pass`), `1` khi có cặp dưới ngưỡng (`contrast fail`), `2` khi thiếu tên token bắt buộc hoặc sai tham số.
+
+### 4. Kiểm tra `KIT-VERSION` (`tools/kit_version.py`)
+
+Kiểm tra tệp ghim 5 dòng (`kit-version`, `commit`, `manifest-sha256`, `slint`, `edition`):
+
+```bash
+python tools/kit_version.py --selftest
+python tools/kit_version.py KIT-VERSION
+```
+
+Mã thoát: `0` khi hợp lệ, `1` khi selftest lỗi, `2` khi sai cú pháp lệnh.
+
+## Quy trình đồng bộ vendor (`sync_vendor.py`)
+
+`tools/sync_vendor.py` luôn chạy một chiều tại một thời điểm và từ chối ghi nếu phát hiện phía kia đã sửa (mã thoát `1`, in `REFUSE ...`, giữ nguyên đĩa).
+
+1. **Sinh bảng băm từ cây canonical**:
+
+```bash
+python tools/sync_vendor.py --write-manifest --canonical <canon-root> --manifest <vendor-root>/upstream-files.sha256
+```
+
+2. **Đồng bộ từ thư viện xuống app (`--to vendor`)**:
+
+```bash
+python tools/sync_vendor.py --to vendor --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
+```
+
+3. **Đưa sửa đổi từ app về thư viện (`--promote`)**: chỉ chép file ở trạng thái `DOWNSTREAM_EDITED`, từ chối `BOTH_CHANGED` và `UPSTREAM_MOVED`:
+
+```bash
+python tools/sync_vendor.py --promote --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
+```
+
+4. **Khôi phục đúng byte từ một git tag (`--tag`)**:
+
+```bash
+python tools/sync_vendor.py --tag v0.2.0 --repo <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
+```
+
+5. **Kiểm tra logic sync**:
+
+```bash
+python tools/sync_vendor.py --selftest
+```
+
+Mã thoát của `sync_vendor.py`: `0` khi thành công, `1` khi từ chối do xung đột/drift hoặc selftest lỗi, `2` khi thiếu tham số hoặc sai cấu hình.
+
+## Danh sách kiểm tra trước khi phát hành
+
+1. Chạy `cargo test --lib --no-default-features` và `cargo check --all-features` không lỗi.
+2. Build và chạy `cargo run -p cino-ui-gallery`; kiểm tra các trang tương tác và probe (`chrome`, `contrast`, `vi-stress`, `focus`, `components`, `icons`).
+3. Chạy đủ 5 selftest Python và kiểm tra tương phản:
+   - `python tools/contrast.py --theme ui/theme.slint` (mã thoát `0`)
+   - `python tools/contrast.py --selftest` (mã thoát `0`)
+   - `python tools/gate_check.py --selftest` (mã thoát `0`)
+   - `python tools/drift_check.py --selftest` (mã thoát `0`)
+   - `python tools/sync_vendor.py --selftest` (mã thoát `0`)
+   - `python tools/kit_version.py --selftest` (mã thoát `0`)
+4. Cập nhật `KIT-VERSION` (trùng `version` trong `Cargo.toml`, `slint`, `edition`, `commit` và `manifest-sha256` mới nhất) cùng `CHANGELOG.md` và `README.md` / `README.en.md`.
+5. Push nhánh lên cả hai remote (`origin` và `gitlab`) để chủ repo xem xét merge và gắn tag.
