@@ -119,7 +119,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 | Lớp phủ / bóng | `scrim` / `shadow` | `#00000080` / `#00000040` | `#00000080` / `#00000040` |
 | Trạng thái | `success` / `danger` / `warning` | `#34c759` / `#ff3b30` / `#ff9500` | `#34c759` / `#ff3b30` / `#ff9500` |
 | Nút đóng | `close-hover` / `close-pressed` | `#e81123` / `#c42b1c` | `#e81123` / `#c42b1c` |
-| Bo góc | `r-window` / `r-group` / `r-popup` / `r-control` | `14px` / `10px` / `11px` / `7px` | `14px` / `10px` / `11px` / `7px` |
+| Bo góc | `r-window` / `r-group` / `r-popup` / `r-control` | `8px` / `10px` / `11px` / `7px` | `8px` / `10px` / `11px` / `7px` |
 | Kiểu chữ | `fs-title` / `fs-body` / `fs-sub` | `15px` / `13px` / `11.5px` | `15px` / `13px` / `11.5px` |
 | Giãn dòng & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.21` / `"Be Vietnam Pro"` | `1.21` / `"Be Vietnam Pro"` |
 | Vòng focus | `focus-ring` | `#ffffff` | `#000000` |
@@ -187,7 +187,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 |---|---|---|
 | `CaptionButton` | Nút thu nhỏ hoặc đóng cửa sổ | Probe `chrome` |
 | `TitleBar` | Thanh tiêu đề kéo được qua `WindowMoveArea` | Tất cả trang / Probe `chrome` |
-| `WindowShell` | Thân cửa sổ bo cung 14px, có viền | Tất cả trang / Probe `chrome` |
+| `WindowShell` | Thân cửa sổ bo cung 8px, có viền | Tất cả trang / Probe `chrome` |
 | `ResizeEdge` | Một cạnh đổi cỡ cửa sổ không viền | Probe `chrome` |
 | `ResizeFrame` | Đủ 8 cạnh đổi cỡ quanh cửa sổ | Tất cả trang / Probe `chrome` |
 
@@ -239,7 +239,7 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 Dự án đang giữ chính sách vendor-sync (chưa phát hành crate lên crates.io và chưa dùng git dependency). Ứng dụng trỏ `with_library_paths` tới `ui/index.slint` trong thư mục vendor và ghim phiên bản qua `KIT-VERSION`.
 
 **Vì sao `WindowShell` tắt Mica (`DWMSBT_NONE`) trên Windows 11?**
-Slint tự vẽ đường bo góc 14px trên cửa sổ trong suốt. Nếu bật Mica của DWM, phần nền Mica sẽ tràn ra ngoài 4 góc bo của Slint (lỗi tam giác góc). `apply_chrome` trong `src/windows.rs` đặt `DWMSBT_NONE` và giữ `DWMWCP_ROUND` để thumbnail trên thanh tác vụ vẫn đúng.
+`WindowShell` vẽ nền đặc `Theme.window-bg` với cung bo 8px, và `apply_chrome` trong `src/windows.rs` cắt góc bằng window region native (bán kính 8 DIP theo DPI). `apply_chrome` đặt `DWMSBT_NONE` và giữ `DWMWCP_ROUND` để thumbnail trên thanh tác vụ vẫn đúng; vật liệu Mica sẽ vẽ tràn sau vết cắt góc nên luôn tắt. Cửa sổ có region thì DWM không vẽ bóng đổ, và mép cắt răng cưa khoảng 1px.
 
 **Khi nào nên bật edition 1.19?**
 Biên dịch `.slint` trực tiếp mặc định giữ edition 1.18. Chỉ thêm `.with_edition((1, 19))` vào `CompilerConfiguration` nếu ứng dụng của bạn chủ động nâng cùng gallery.

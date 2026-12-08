@@ -49,8 +49,13 @@ Mọi token màu, bo góc, cỡ chữ và line-height còn lại đều là `out
 
 Cửa sổ không viền dùng `WindowShell`, `TitleBar`, `CaptionButton`, `ResizeEdge` và `ResizeFrame` trong `ui/chrome.slint`, kết hợp helper Rust trong `src/window.rs` (feature `winit`) và `src/windows.rs` (feature `windows`).
 
-- **Cung bo 14px**: `WindowShell` đặt `border-radius: root.maximized ? 0px : Theme.r-window` (`14px`) với `clip: true` để hover của nút đóng (`CaptionButton`) được cắt gọn theo cung bo và 4 tam giác góc ngoài vẫn trong suốt.
-- **Tắt Mica (`DWMSBT_NONE`)**: `cino_ui::windows::apply_chrome` giữ `DWMWCP_ROUND` (giúp thumbnail trên taskbar giữ đúng dáng) nhưng đặt `DWMWA_SYSTEMBACKDROP_TYPE = DWMSBT_NONE`. Nếu bật Mica của DWM, nền Mica sẽ vẽ tràn ra các tam giác góc ngoài cung 14px của Slint. Ngoài ra, bộ feature mặc định của house dùng renderer `femtovg`, còn `backdrop-blur` chỉ hỗ trợ trên Skia.
+- **Vùng cắt 8px native**: các góc cửa sổ được cắt bằng window region hình chữ nhật bo (`CreateRoundRectRgn` + `SetWindowRgn`), bán kính 8 DIP nhân theo DPI của cửa sổ. `WindowShell` vẽ cung 8px khớp (`border-radius: root.maximized ? 0px : Theme.r-window`) với `clip: true` để hover của nút đóng (`CaptionButton`) nằm gọn trong cung bo. Cửa sổ maximized không có region (vuông sát mép màn hình, đúng kiểu Windows). Một subclass nhỏ dựng lại region khi đổi cỡ hoặc DPI.
+- **Tắt Mica (`DWMSBT_NONE`)**: `cino_ui::windows::apply_chrome` giữ `DWMWCP_ROUND` (giúp thumbnail trên taskbar giữ đúng dáng) nhưng đặt `DWMWA_SYSTEMBACKDROP_TYPE = DWMSBT_NONE`. Vật liệu nền của DWM (Mica) sẽ vẽ tràn sau vết cắt góc nên luôn tắt. Ngoài ra, bộ feature mặc định dùng renderer `femtovg`, còn `backdrop-blur` chỉ hỗ trợ trên Skia.
+- **Không bóng DWM theo thiết kế**: cửa sổ có region thì DWM không vẽ bóng đổ. Viền shell 1px (`Theme.separator`) giữ mép cửa sổ thay cho bóng.
+- **Mép cắt răng cưa**: region GDI là nhị phân nên mép cắt bậc thang khoảng 1px. Bo góc DWM mịn hơn, nhưng DWM không bo gì trên máy thiếu GPU (máy ảo, driver hiển thị cơ bản), nơi region là thứ bo góc thật sự.
+- **Nền shell đặc**: `WindowShell` vẽ `Theme.window-bg` đặc. App dùng kit không được trông chờ nền cửa sổ trong suốt để bo góc; region lo việc cắt góc.
+- **Máy có GPU**: region lấn át bo góc DWM trên máy có GPU, nên cửa sổ nhìn giống nhau mọi nơi. Hành vi trên máy GPU/OpenGL chưa đo.
+- **Cách gắn**: gọi `cino_ui::windows::select_backend()` trước khi tạo component đầu tiên (đặt corner preference ngay khi tạo HWND), rồi `apply_chrome_when_ready` sau `show()` (và sau khi hiện lại từ tray). `apply_chrome` vẫn dùng được khi gọi trực tiếp sau `show()`.
 - **Thanh tiêu đề**: `TitleBar` dùng `WindowMoveArea` phủ toàn bộ thanh tiêu đề để kéo cửa sổ native (hỗ trợ Snap Layouts), trong khi `CaptionButton` con vẫn nhận click bình thường.
 
 ## 6. Điều hướng thời lượng chuyển động (`Motion`)

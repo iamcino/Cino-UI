@@ -1,4 +1,12 @@
 //! Windows-only extras (feature `windows`).
+//!
+//! Window corners are rounded by a round-rect window region
+//! (`CreateRoundRectRgn` + `SetWindowRgn`), radius 8 DIP scaled by the window
+//! DPI. DWM rounding is still requested at HWND creation, but the region is
+//! what rounds the corners on hosts where DWM rounds nothing (no hardware
+//! GPU: VMs, basic display adapters).
+
+use std::cell::Cell;
 
 use windows_sys::Win32::Foundation::HWND;
 use windows_sys::Win32::UI::HiDpi::{GetDpiForSystem, GetDpiForWindow, GetSystemMetricsForDpi};
@@ -27,17 +35,52 @@ impl std::fmt::Display for ChromeError {
     }
 }
 
+/// Selects the winit backend with the Windows 11 round corner preference set
+/// at HWND creation, so DWM reads `DWMWCP_ROUND` from the first frame on
+/// hosts where DWM rounds windows at all. The window region applied by
+/// `apply_chrome` is what makes the corners round everywhere, including
+/// hosts where DWM rounds nothing (no hardware GPU). `SLINT_BACKEND` still
+/// picks the renderer. Must run before the first Slint component is created;
+/// on failure Slint falls back to its default.
+pub fn select_backend() {
+    use slint::winit_030::winit::platform::windows::{CornerPreference, WindowAttributesExtWindows};
+    let _ = slint::BackendSelector::new()
+        .with_winit_window_attributes_hook(|attrs| attrs.with_corner_preference(CornerPreference::Round))
+        .select();
+}
+
+/// Applies the window chrome as soon as the winit window exists. Slint
+/// creates the HWND lazily once the event loop runs, so at the first
+/// `show()` there may be no HWND yet and a direct `apply_chrome` call is a
+/// no-op. This calls it immediately, then again once the winit window
+/// resolves. Call after `show()`, and again after showing it from the tray.
+pub fn apply_chrome_when_ready(ui: &(impl slint::ComponentHandle + 'static)) {
+    use slint::winit_030::WinitWindowAccessor;
+    let _ = apply_chrome(ui.window(), None);
+    let weak = ui.as_weak();
+    let _ = slint::spawn_local(async move {
+        let Some(ui) = weak.upgrade() else { return };
+        if ui.window().winit_window().await.is_ok() {
+            let _ = apply_chrome(ui.window(), None);
+        }
+    });
+}
+
 /// Frameless-window chrome, and (when `icon_resource` is the id of an icon
 /// embedded with a .rc file, usually 1) the title-bar/taskbar icons at the
 /// sizes Windows wants at this DPI, so they are never scaled. Call after
-/// `show()`, and again after showing it from the tray.
+/// `show()`, and again after showing it from the tray. Prefer
+/// `apply_chrome_when_ready` (plus `select_backend` before component
+/// creation) so the chrome lands even when the HWND does not exist yet.
 ///
 /// Fail-open: a missing HWND or a DWM rejection returns `Err` and logs.
-/// The window stays up. The Slint shell owns the 14px curve. `DWMWCP_ROUND`
-/// stays as the corner preference: DWM draws no rounding on a frameless
-/// transparent window, and the preference keeps taskbar thumbnails sane.
-/// The backdrop type is `DWMSBT_NONE`. Mica would paint the corner triangles
-/// outside the Slint arc (the crescent defect).
+/// The window stays up. The corners are cut by an 8px window region that
+/// follows the arc of the 1px shell border Slint draws (`Theme.r-window`).
+/// `DWMWCP_ROUND` stays as the corner preference and keeps taskbar
+/// thumbnails sane. The backdrop type is `DWMSBT_NONE`. Mica would paint
+/// behind the corner cut. The window background stays opaque
+/// (`Theme.window-bg`); do not rely on a transparent window background
+/// for the corners.
 pub fn apply_chrome(window: &slint::Window, icon_resource: Option<u16>) -> Result<(), ChromeError> {
     let Some(hwnd) = crate::window::win32_handle(window) else {
         return fail(ChromeError::NoWindow);
@@ -59,9 +102,11 @@ pub fn apply_window_chrome_with(hwnd: isize, icon_resource: Option<u16>) -> Resu
         return fail(ChromeError::NoWindow);
     }
     use windows_sys::Win32::Graphics::Dwm::{
-        DwmSetWindowAttribute, DWMWCP_ROUND, DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_WINDOW_CORNER_PREFERENCE,
+        DwmSetWindowAttribute, DWMWCP_ROUND, DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE,
+        DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_WINDOW_CORNER_PREFERENCE,
     };
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+    use windows_sys::Win32::UI::Shell::SetWindowSubclass;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         LoadImageW, SendMessageW, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_DEFAULTCOLOR, WM_SETICON,
     };
@@ -69,7 +114,6 @@ pub fn apply_window_chrome_with(hwnd: isize, icon_resource: Option<u16>) -> Resu
     // fails the build here. These are not a runtime DWM failure path.
     const _: () = assert!(DWMWA_SYSTEMBACKDROP_TYPE == 38);
     const _: () = assert!(DWMWA_WINDOW_CORNER_PREFERENCE == 33);
-    const DWMSBT_NONE: i32 = 1;
 
     let hwnd = hwnd as HWND;
     // SAFETY: `hwnd` is either the live window of this process or an explicit
@@ -89,9 +133,21 @@ pub fn apply_window_chrome_with(hwnd: isize, icon_resource: Option<u16>) -> Resu
                 }
             }
         }
-        // DWM draws no rounding on this frameless transparent window.
-        // Slint owns the curve. The preference is harmless and keeps
-        // taskbar thumbnails sane.
+        // The subclass keeps the region in step with every size and DPI
+        // change. The same id updates in place when chrome is applied again
+        // (tray show); DefSubclassProc keeps winit's proc in the chain.
+        let _ = SetWindowSubclass(hwnd, Some(corners_subclass_proc), CORNERS_SUBCLASS_ID, 0);
+
+        // Slint creates the winit window with `transparent: true`, and winit
+        // then enables blur-behind with an empty region, which makes DWM
+        // compose the window with its alpha. The background is opaque, so
+        // turn that off and let DWM treat it as a normal opaque window.
+        disable_blur_behind(hwnd);
+
+        // The round corner preference, read from the first frame on hosts
+        // where DWM rounds windows. The region below is what rounds the
+        // corners everywhere else. The preference also keeps taskbar
+        // thumbnails sane.
         let round = DWMWCP_ROUND;
         let corner = DwmSetWindowAttribute(
             hwnd,
@@ -99,9 +155,16 @@ pub fn apply_window_chrome_with(hwnd: isize, icon_resource: Option<u16>) -> Resu
             &round as *const _ as *const _,
             std::mem::size_of_val(&round) as u32,
         );
-        // No system backdrop. Mica paints the corner triangles outside
-        // the Slint arc (the crescent defect). DWMSBT_NONE leaves those
-        // triangles showing the desktop.
+        // No visible border line.
+        let border_color = DWMWA_COLOR_NONE;
+        let border = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_BORDER_COLOR as u32,
+            &border_color as *const _ as *const _,
+            std::mem::size_of_val(&border_color) as u32,
+        );
+        // No system backdrop: a backdrop material (Mica) would paint behind
+        // the corner cut. DWMSBT_NONE leaves the desktop showing there.
         let backdrop_value = DWMSBT_NONE;
         let backdrop = DwmSetWindowAttribute(
             hwnd,
@@ -112,11 +175,159 @@ pub fn apply_window_chrome_with(hwnd: isize, icon_resource: Option<u16>) -> Resu
         if corner != 0 {
             return fail(ChromeError::Corner(corner));
         }
+        if border != 0 {
+            return fail(ChromeError::Corner(border));
+        }
         if backdrop != 0 {
             return fail(ChromeError::Backdrop(backdrop));
         }
+
+        update_corner_region(hwnd, true);
     }
     Ok(())
+}
+
+/// `DWM_BLURBEHIND` flags. `DWM_BB_ENABLE` alone, with `fEnable` false, clears
+/// the blur-behind state winit installed for a transparent window.
+const DWM_BB_ENABLE: u32 = 1;
+
+#[repr(C, packed(1))]
+struct BlurBehind {
+    dw_flags: u32,
+    f_enable: i32,
+    h_rgn_blur: isize,
+    f_transition_on_maximized: i32,
+}
+
+fn blur_behind_off() -> (u32, i32) {
+    (DWM_BB_ENABLE, 0)
+}
+
+fn disable_blur_behind(hwnd: HWND) {
+    // Edition 2024 requires the extern block itself to be unsafe.
+    #[link(name = "dwmapi")]
+    unsafe extern "system" {
+        fn DwmEnableBlurBehindWindow(hwnd: HWND, blur: *const BlurBehind) -> i32;
+    }
+    let (flags, enable) = blur_behind_off();
+    let blur = BlurBehind {
+        dw_flags: flags,
+        f_enable: enable,
+        h_rgn_blur: 0,
+        f_transition_on_maximized: 0,
+    };
+    unsafe {
+        let _ = DwmEnableBlurBehindWindow(hwnd, &blur);
+    }
+}
+
+const CORNERS_SUBCLASS_ID: usize = 0x5947_1234;
+
+/// `DWM_SYSTEMBACKDROP_TYPE::DWMSBT_NONE`. Mica stays off.
+const DWMSBT_NONE: i32 = 1;
+
+/// Corner radius in device-independent pixels. Matches the Windows 11 window
+/// radius (`DWMWCP_ROUND`) and `Theme.r-window`, so the region cut follows the
+/// arc of the 1px shell border Slint draws.
+const CORNER_RADIUS_DIP: i32 = 8;
+
+/// What the current window region was built for, to rebuild it only when the
+/// window size, DPI or maximized state actually changed. `SetWindowRgn` itself
+/// sends `WM_WINDOWPOSCHANGED`, so this also stops the update re-entering.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+struct RegionKey {
+    width: i32,
+    height: i32,
+    dpi: u32,
+    zoomed: bool,
+}
+
+thread_local! {
+    static REGION_KEY: Cell<Option<RegionKey>> = const { Cell::new(None) };
+}
+
+/// The `CreateRoundRectRgn` arguments for a window of this size, or `None`
+/// when the window gets no region (maximized: square against the screen edge,
+/// like every Windows 11 window; or not a real size yet). The right/bottom
+/// bounds are exclusive in GDI regions, hence `+ 1`; the last two arguments
+/// are the corner ellipse diameter.
+fn corner_region_args(key: RegionKey) -> Option<(i32, i32, i32, i32, i32, i32)> {
+    if key.zoomed || key.width <= 0 || key.height <= 0 {
+        return None;
+    }
+    let dpi = if key.dpi == 0 { 96 } else { key.dpi };
+    let radius = (CORNER_RADIUS_DIP * dpi as i32 + 48) / 96;
+    let diameter = (radius * 2).min(key.width).min(key.height);
+    Some((0, 0, key.width + 1, key.height + 1, diameter, diameter))
+}
+
+/// Clips the window to a round rect matching its current size and DPI.
+/// The region is in window coordinates; the window has no non-client area
+/// (winit returns 0 from `WM_NCCALCSIZE`), so it equals the client area.
+/// Minimized windows keep their region untouched. `force` rebuilds even when
+/// nothing changed (chrome re-applied after a show).
+unsafe fn update_corner_region(hwnd: HWND, force: bool) {
+    use windows_sys::Win32::Foundation::RECT;
+    use windows_sys::Win32::Graphics::Gdi::{CreateRoundRectRgn, DeleteObject, SetWindowRgn};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowRect, IsIconic, IsZoomed};
+
+    unsafe {
+        if IsIconic(hwnd) != 0 {
+            return;
+        }
+        let mut rect: RECT = std::mem::zeroed();
+        if GetWindowRect(hwnd, &mut rect) == 0 {
+            return;
+        }
+        let key = RegionKey {
+            width: rect.right - rect.left,
+            height: rect.bottom - rect.top,
+            dpi: GetDpiForWindow(hwnd),
+            zoomed: IsZoomed(hwnd) != 0,
+        };
+        if !force && REGION_KEY.with(|k| k.get()) == Some(key) {
+            return;
+        }
+        // Record first: SetWindowRgn below re-enters through WM_WINDOWPOSCHANGED.
+        REGION_KEY.with(|k| k.set(Some(key)));
+        match corner_region_args(key) {
+            Some((l, t, r, b, w, h)) => {
+                let rgn = CreateRoundRectRgn(l, t, r, b, w, h);
+                if rgn.is_null() {
+                    REGION_KEY.with(|k| k.set(None));
+                    return;
+                }
+                // On success the system owns the region and frees it when
+                // it is replaced or the window is destroyed; it must not be
+                // deleted here. Only a failed call leaves it ours to free.
+                if SetWindowRgn(hwnd, rgn, 1) == 0 {
+                    DeleteObject(rgn);
+                    REGION_KEY.with(|k| k.set(None));
+                }
+            }
+            None => {
+                SetWindowRgn(hwnd, std::ptr::null_mut(), 1);
+            }
+        }
+    }
+}
+
+unsafe extern "system" fn corners_subclass_proc(
+    hwnd: HWND,
+    umsg: u32,
+    wparam: windows_sys::Win32::Foundation::WPARAM,
+    lparam: windows_sys::Win32::Foundation::LPARAM,
+    _uidsubclass: usize,
+    _dwrefdata: usize,
+) -> windows_sys::Win32::Foundation::LRESULT {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{WM_DPICHANGED, WM_WINDOWPOSCHANGED};
+    // Let winit handle the message first (it resizes on DPI change), then
+    // bring the region in line with the result.
+    let result = unsafe { windows_sys::Win32::UI::Shell::DefSubclassProc(hwnd, umsg, wparam, lparam) };
+    if umsg == WM_WINDOWPOSCHANGED || umsg == WM_DPICHANGED {
+        unsafe { update_corner_region(hwnd, false) };
+    }
+    result
 }
 
 fn fail(err: ChromeError) -> Result<(), ChromeError> {
@@ -186,6 +397,57 @@ pub fn windows_prefers_dark() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn key(width: i32, height: i32, dpi: u32, zoomed: bool) -> RegionKey {
+        RegionKey { width, height, dpi, zoomed }
+    }
+
+    #[test]
+    fn region_is_round_rect_over_whole_window_at_96_dpi() {
+        // 8px radius -> 16px ellipse; exclusive right/bottom bounds.
+        assert_eq!(corner_region_args(key(860, 600, 96, false)), Some((0, 0, 861, 601, 16, 16)));
+    }
+
+    #[test]
+    fn region_radius_scales_with_dpi() {
+        assert_eq!(corner_region_args(key(1290, 900, 144, false)).map(|a| a.4), Some(24));
+        assert_eq!(corner_region_args(key(1720, 1200, 192, false)).map(|a| a.4), Some(32));
+        // 125%: 8 * 1.25 = 10px radius.
+        assert_eq!(corner_region_args(key(1075, 750, 120, false)).map(|a| a.4), Some(20));
+    }
+
+    #[test]
+    fn region_treats_unknown_dpi_as_96() {
+        assert_eq!(corner_region_args(key(860, 600, 0, false)), corner_region_args(key(860, 600, 96, false)));
+    }
+
+    #[test]
+    fn maximized_or_empty_window_gets_no_region() {
+        assert_eq!(corner_region_args(key(1920, 1040, 96, true)), None);
+        assert_eq!(corner_region_args(key(0, 600, 96, false)), None);
+        assert_eq!(corner_region_args(key(860, -1, 96, false)), None);
+    }
+
+    #[test]
+    fn region_ellipse_never_exceeds_window() {
+        let args = corner_region_args(key(10, 6, 192, false)).unwrap();
+        assert_eq!((args.4, args.5), (6, 6));
+    }
+
+    #[test]
+    fn corner_radius_matches_windows_11_round() {
+        assert_eq!(CORNER_RADIUS_DIP, 8);
+    }
+
+    #[test]
+    fn blur_behind_disable_uses_enable_flag_cleared() {
+        // DWM_BB_ENABLE is 1. fEnable false is 0, so only that flag is named
+        // and no blur region or maximized transition is set.
+        let (flags, enable) = blur_behind_off();
+        assert_eq!(flags, DWM_BB_ENABLE);
+        assert_eq!(enable, 0);
+        assert_eq!(DWM_BB_ENABLE, 1);
+    }
 
     #[test]
     fn invalid_hwnd_returns_err() {

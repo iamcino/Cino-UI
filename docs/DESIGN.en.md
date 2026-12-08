@@ -49,8 +49,13 @@ Every other color, radius, font size, and line-height factor is a derived `out p
 
 Frameless windows use `WindowShell`, `TitleBar`, `CaptionButton`, `ResizeEdge`, and `ResizeFrame` from `ui/chrome.slint`, paired with Rust helpers in `src/window.rs` (`winit` feature) and `src/windows.rs` (`windows` feature).
 
-- **14px corner arc**: `WindowShell` sets `border-radius: root.maximized ? 0px : Theme.r-window` (`14px`) with `clip: true` so the close button hover state (`CaptionButton`) clips cleanly to the 14px arc while corner triangles outside the arc remain transparent.
-- **Mica off (`DWMSBT_NONE`)**: `cino_ui::windows::apply_chrome` keeps `DWMWCP_ROUND` (so taskbar thumbnails stay properly shaped) and sets `DWMWA_SYSTEMBACKDROP_TYPE = DWMSBT_NONE`. Enabling DWM Mica paints backdrop triangles outside Slint's 14px arc (the crescent defect). In addition, the default renderer in the `winit` feature set is `femtovg`, whereas `backdrop-blur` is Skia-only.
+- **8px native region**: window corners are cut by a round-rect window region (`CreateRoundRectRgn` + `SetWindowRgn`), radius 8 DIP scaled by the window DPI. `WindowShell` draws the matching 8px arc (`border-radius: root.maximized ? 0px : Theme.r-window`) with `clip: true` so the close button hover state (`CaptionButton`) stays inside the arc. A maximized window gets no region (square against the screen edge, as Windows does). A small subclass rebuilds the region on size and DPI change.
+- **Mica off (`DWMSBT_NONE`)**: `cino_ui::windows::apply_chrome` keeps `DWMWCP_ROUND` (so taskbar thumbnails stay properly shaped) and sets `DWMWA_SYSTEMBACKDROP_TYPE = DWMSBT_NONE`. A DWM backdrop material (Mica) would paint behind the corner cut, so it stays off. In addition, the default renderer in the `winit` feature set is `femtovg`, whereas `backdrop-blur` is Skia-only.
+- **No DWM shadow by design**: a window with a region gets no DWM drop shadow. The 1px shell border (`Theme.separator`) carries the edge instead.
+- **Aliased edge**: a GDI region is binary, so the cut edge steps about 1px. DWM rounding is anti-aliased, but DWM rounds nothing on hosts without hardware composition (VMs, basic display adapters), where the region is what rounds the corners.
+- **Opaque shell background**: `WindowShell` paints `Theme.window-bg` opaque. Consumers must not rely on a transparent window background for corners; the region does the clipping.
+- **GPU hosts**: the region takes precedence over DWM rounding on GPU hosts too, so the window looks the same everywhere. GPU/OpenGL host behavior is unmeasured.
+- **Setup**: call `cino_ui::windows::select_backend()` before creating the first component (corner preference at HWND creation), then `apply_chrome_when_ready` after `show()` (and again after tray show). `apply_chrome` keeps working for direct calls after `show()`.
 - **Title bar**: `TitleBar` uses `WindowMoveArea` across its full bounds for native dragging (including Snap Layouts), while child `CaptionButton` controls still receive clicks.
 
 ## 6. Motion routing

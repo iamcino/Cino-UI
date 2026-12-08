@@ -50,6 +50,8 @@ fn capture(args: &[String]) -> Result<(), slint::PlatformError> {
     let lang = arg_value(args, "--lang").unwrap_or_else(|| "vi".into());
     let accent = arg_value(args, "--accent").unwrap_or_else(|| cino_ui::color::DEFAULT_ACCENT.into());
     let size = arg_value(args, "--size").unwrap_or_else(|| "1280x800".into());
+    #[cfg(windows)]
+    cino_ui::windows::select_backend();
     let out = arg_value(args, "--out").unwrap();
     let (width, height) = parse_size(&size);
     let dark = theme_name != "light";
@@ -82,9 +84,7 @@ fn capture(args: &[String]) -> Result<(), slint::PlatformError> {
     ui.show()?;
     #[cfg(windows)]
     {
-        if let Err(err) = cino_ui::windows::apply_chrome(ui.window(), None) {
-            eprintln!("window chrome fail-open: {err}");
-        }
+        cino_ui::windows::apply_chrome_when_ready(&ui);
     }
     slint::Timer::single_shot(std::time::Duration::from_millis(500), move || {
         let Some(ui) = weak.upgrade() else {
@@ -307,6 +307,8 @@ fn selftest_dlg() -> Result<i32, slint::PlatformError> {
 }
 
 fn selftest_focus() -> Result<i32, slint::PlatformError> {
+    #[cfg(windows)]
+    cino_ui::windows::select_backend();
     let ui = ProbeWindow::new()?;
     ui.global::<Theme>().set_dark(true);
     if let Some(c) = cino_ui::color::parse_slint(cino_ui::color::DEFAULT_ACCENT) {
@@ -323,9 +325,7 @@ fn selftest_focus() -> Result<i32, slint::PlatformError> {
     ui.show()?;
     #[cfg(windows)]
     {
-        if let Err(err) = cino_ui::windows::apply_chrome(ui.window(), None) {
-            eprintln!("window chrome fail-open: {err}");
-        }
+        cino_ui::windows::apply_chrome_when_ready(&ui);
     }
     let (tx, rx) = std::sync::mpsc::channel::<String>();
     std::thread::spawn(move || {
@@ -418,6 +418,8 @@ fn send_tabs(key: &str, count: u32) -> String {
 }
 
 fn interactive() -> Result<(), slint::PlatformError> {
+    #[cfg(windows)]
+    cino_ui::windows::select_backend();
     let ui = GalleryWindow::new()?;
 
     let saved_dark = std::env::var("GALLERY_LIGHT").is_err();
@@ -501,9 +503,7 @@ fn interactive() -> Result<(), slint::PlatformError> {
     ui.show()?;
     #[cfg(windows)]
     {
-        if let Err(err) = cino_ui::windows::apply_chrome(ui.window(), None) {
-            eprintln!("window chrome fail-open: {err}");
-        }
+        cino_ui::windows::apply_chrome_when_ready(&ui);
         cino_ui::windows::set_menu_theme(saved_dark);
     }
     ui.run()

@@ -119,7 +119,7 @@ Add `--dry-run` to preview copies without modifying files.
 | Scrim / shadow | `scrim` / `shadow` | `#00000080` / `#00000040` | `#00000080` / `#00000040` |
 | Status | `success` / `danger` / `warning` | `#34c759` / `#ff3b30` / `#ff9500` | `#34c759` / `#ff3b30` / `#ff9500` |
 | Close button | `close-hover` / `close-pressed` | `#e81123` / `#c42b1c` | `#e81123` / `#c42b1c` |
-| Radii | `r-window` / `r-group` / `r-popup` / `r-control` | `14px` / `10px` / `11px` / `7px` | `14px` / `10px` / `11px` / `7px` |
+| Radii | `r-window` / `r-group` / `r-popup` / `r-control` | `8px` / `10px` / `11px` / `7px` | `8px` / `10px` / `11px` / `7px` |
 | Type scale | `fs-title` / `fs-body` / `fs-sub` | `15px` / `13px` / `11.5px` | `15px` / `13px` / `11.5px` |
 | Line height & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.21` / `"Be Vietnam Pro"` | `1.21` / `"Be Vietnam Pro"` |
 | Focus ring | `focus-ring` | `#ffffff` | `#000000` |
@@ -187,7 +187,7 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 |---|---|---|
 | `CaptionButton` | Minimize or close button | Probe `chrome` |
 | `TitleBar` | Draggable title bar via `WindowMoveArea` | All pages / Probe `chrome` |
-| `WindowShell` | Rounded 14px bordered window body | All pages / Probe `chrome` |
+| `WindowShell` | Rounded 8px bordered window body | All pages / Probe `chrome` |
 | `ResizeEdge` | Single frameless resize edge | Probe `chrome` |
 | `ResizeFrame` | All eight resize edges | All pages / Probe `chrome` |
 
@@ -239,7 +239,7 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 Consumer apps currently use the vendor-sync model rather than a crates.io or git dependency. `build.rs` maps `@cino-ui` to the vendored `ui/index.slint`, and `KIT-VERSION` pins the synced commit.
 
 **Why does `WindowShell` disable Mica (`DWMSBT_NONE`) on Windows 11?**
-Slint paints the 14px rounded corner arc on a transparent frameless window. Enabling DWM Mica paints backdrop triangles outside that arc (the crescent defect). `apply_chrome` in `src/windows.rs` sets `DWMSBT_NONE` and keeps `DWMWCP_ROUND` for taskbar thumbnails.
+`WindowShell` paints the opaque `Theme.window-bg` with an 8px arc, and `apply_chrome` in `src/windows.rs` cuts the corners with a native window region (radius 8 DIP scaled by DPI). `apply_chrome` sets `DWMSBT_NONE` and keeps `DWMWCP_ROUND` for taskbar thumbnails; a Mica backdrop would paint behind the corner cut, so it stays off. A region window gets no DWM drop shadow, and the cut edge steps about 1px.
 
 **When should an app opt into Slint edition 1.19?**
 Direct `.slint` compilation defaults to edition 1.18. Add `.with_edition((1, 19))` in `build.rs` only if the app explicitly opts in alongside the gallery.

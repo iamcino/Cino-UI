@@ -1,0 +1,62 @@
+
+09:19:07 start legs-dark session=1 exe=20126208B 8D09D0B4174B theme=dark
+09:19:10 STAGE occluders=8
+09:19:10 STAGE no clear spot, fallback 160,160
+09:19:13 STDERR1 window chrome fail-open: no win32 window
+09:19:13 AUDIT legs-dark-firstshow rect=156,156,1036,776 client=880x620 rgnKind=3 rgnBox=0,0,880,620 dpi=96
+09:19:13 AUDIT legs-dark-firstshow dwm ncrendering(2)=0(hr=0) cornerPref(33)=2(hr=0) backdrop(38)=1(hr=0) borderColor(34)=0(hr=-2147024809) cloaked(14)=0(hr=0)
+09:19:13 TOPMOST set for gallery=787330 (ours only)
+09:19:15 CAPTURE-BEGIN legs-dark-start
+09:19:15 SANDWICH backdrop=4851448 behind gallery=787330
+09:19:16 CAPTURE legs-dark-start rect=160,160 880x620 cornerPref=2(hr=0) fg=True
+09:19:16   CORNER legs-dark-start tl corner(1,1)=(255,255,255) inner(12,12)=(129,132,136) wallpaper(-6,-6)=(255,255,255) dW=0 dI=212.5 nearer=wallpaper wallpaperPx8x8=30/64
+09:19:16   CORNER legs-dark-start tr corner(1,1)=(255,255,255) inner(12,12)=(240,240,240) wallpaper(-6,-6)=(255,255,255) dW=0 dI=26 nearer=wallpaper wallpaperPx8x8=23/64
+09:19:16   CORNER legs-dark-start bl corner(1,1)=(255,255,255) inner(12,12)=(33,33,36) wallpaper(-6,-6)=(255,255,255) dW=0 dI=382.8 nearer=wallpaper wallpaperPx8x8=63/64
+09:19:16   CORNER legs-dark-start br corner(1,1)=(255,255,255) inner(12,12)=(28,28,30) wallpaper(-6,-6)=(255,255,255) dW=0 dI=392 nearer=wallpaper wallpaperPx8x8=62/64
+09:19:16 RESULT legs-dark-start corners nearer=wallpaper 4/4
+09:19:16 LEG corners-start PASS 4/4
+09:19:18 DRAG armed=True owner=hwnd=787330 pid=16128 proc=cino-ui-gallery cls=Window Class
+09:19:18 DRAG arrived=True target=280,230 880x620
+09:19:19 LEG drag PASS moved dx=120 dy=70 (wanted 120,70)
+09:19:19 CAPTURE-BEGIN legs-dark-afterdrag
+09:19:20 SANDWICH backdrop=4851448 behind gallery=787330
+09:19:21 CAPTURE legs-dark-afterdrag rect=280,230 880x620 cornerPref=2(hr=0) fg=True
+09:19:21   CORNER legs-dark-afterdrag tl corner(1,1)=(255,255,255) inner(12,12)=(129,132,136) wallpaper(-6,-6)=(255,255,255) dW=0 dI=212.5 nearer=wallpaper wallpaperPx8x8=30/64
+09:19:21   CORNER legs-dark-afterdrag tr corner(1,1)=(255,255,255) inner(12,12)=(240,240,240) wallpaper(-6,-6)=(255,255,255) dW=0 dI=26 nearer=wallpaper wallpaperPx8x8=23/64
+09:19:21   CORNER legs-dark-afterdrag bl corner(1,1)=(255,255,255) inner(12,12)=(33,33,36) wallpaper(-6,-6)=(255,255,255) dW=0 dI=382.8 nearer=wallpaper wallpaperPx8x8=63/64
+09:19:21   CORNER legs-dark-afterdrag br corner(1,1)=(255,255,255) inner(12,12)=(28,28,30) wallpaper(-6,-6)=(255,255,255) dW=0 dI=392 nearer=wallpaper wallpaperPx8x8=62/64
+09:19:21 RESULT legs-dark-afterdrag corners nearer=wallpaper 4/4
+09:19:21 LEG corners-after-drag PASS 4/4
+09:19:21 DRAG armed=True owner=hwnd=787330 pid=16128 proc=cino-ui-gallery cls=Window Class
+09:19:22 DRAG arrived=True target=280,230 970x620
+09:19:23 DRAG armed=True owner=hwnd=787330 pid=16128 proc=cino-ui-gallery cls=Window Class
+09:19:24 DRAG arrived=True target=280,230 970x670
+09:19:25 LEG resize PASS dw=90 dh=50 (wanted 90,50) size=970x670
+09:19:25 LEG region-follows-resize PASS rgnKind=3 rgnBox=970x670
+09:19:25 CAPTURE-BEGIN legs-dark-afterresize
+09:19:25 SANDWICH backdrop=4851448 behind gallery=787330
+09:19:27 CAPTURE legs-dark-afterresize rect=280,230 970x670 cornerPref=2(hr=0) fg=True
+09:19:27   CORNER legs-dark-afterresize tl corner(1,1)=(255,255,255) inner(12,12)=(33,33,36) wallpaper(-6,-6)=(255,255,255) dW=0 dI=382.8 nearer=wallpaper wallpaperPx8x8=19/64
+09:19:27   CORNER legs-dark-afterresize tr corner(1,1)=(255,255,255) inner(12,12)=(28,28,30) wallpaper(-6,-6)=(255,255,255) dW=0 dI=392 nearer=wallpaper wallpaperPx8x8=19/64
+09:19:27   CORNER legs-dark-afterresize bl corner(1,1)=(255,255,255) inner(12,12)=(33,33,36) wallpaper(-6,-6)=(255,255,255) dW=0 dI=382.8 nearer=wallpaper wallpaperPx8x8=19/64
+09:19:27   CORNER legs-dark-afterresize br corner(1,1)=(255,255,255) inner(12,12)=(28,28,30) wallpaper(-6,-6)=(255,255,255) dW=0 dI=392 nearer=wallpaper wallpaperPx8x8=19/64
+09:19:27 RESULT legs-dark-afterresize corners nearer=wallpaper 4/4
+09:19:27 LEG corners-after-resize PASS 4/4
+09:19:28 LEG maximize-no-region PASS rgnKind=0 (0=no region) rect=1936x1048
+09:19:29 LEG restore-region-back PASS rgnKind=3 rgnBox=970x670 rect=970x670
+09:19:31 LEG minimize-button PASS IsIconic=True
+09:19:32 LEG restore-after-minimize PASS programmatic ShowWindow(9): IsIconic=False visible=True
+09:19:32 AUDIT legs-dark-after-restore rect=280,230,1250,900 client=970x670 rgnKind=3 rgnBox=0,0,970,670 dpi=96
+09:19:32 AUDIT legs-dark-after-restore dwm ncrendering(2)=0(hr=0) cornerPref(33)=2(hr=0) backdrop(38)=1(hr=0) borderColor(34)=0(hr=-2147024809) cloaked(14)=0(hr=0)
+09:19:33 CAPTURE-BEGIN legs-dark-afterrestore
+09:19:34 SANDWICH backdrop=4851448 behind gallery=787330
+09:19:35 CAPTURE legs-dark-afterrestore rect=160,160 970x670 cornerPref=2(hr=0) fg=True
+09:19:35   CORNER legs-dark-afterrestore tl corner(1,1)=(255,255,255) inner(12,12)=(129,132,136) wallpaper(-6,-6)=(255,255,255) dW=0 dI=212.5 nearer=wallpaper wallpaperPx8x8=30/64
+09:19:35   CORNER legs-dark-afterrestore tr corner(1,1)=(255,255,255) inner(12,12)=(240,240,240) wallpaper(-6,-6)=(255,255,255) dW=0 dI=26 nearer=wallpaper wallpaperPx8x8=23/64
+09:19:35   CORNER legs-dark-afterrestore bl corner(1,1)=(255,255,255) inner(12,12)=(33,33,36) wallpaper(-6,-6)=(255,255,255) dW=0 dI=382.8 nearer=wallpaper wallpaperPx8x8=63/64
+09:19:35   CORNER legs-dark-afterrestore br corner(1,1)=(255,255,255) inner(12,12)=(28,28,30) wallpaper(-6,-6)=(255,255,255) dW=0 dI=392 nearer=wallpaper wallpaperPx8x8=62/64
+09:19:35 RESULT legs-dark-afterrestore corners nearer=wallpaper 4/4
+09:19:35 LEG corners-after-minimize-restore PASS 4/4
+09:19:37 LEG close-hides PASS visible=False exited=True exitCode=0
+09:19:37 SUMMARY failed=[]
+09:19:37 done
