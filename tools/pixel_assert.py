@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""D9 pixel asserts for the three named defects.
+"""Pixel asserts for the frameless chrome corners.
 
   python tools/pixel_assert.py --chrome shot.png --hover shot.png --contrast shot.png
 
 Corner triangles of a snapshot must be transparent. An OS capture compares
 those triangles with the desktop margin. Close-hover red must stay inside
-the 14px arc. label2 swatches on the four surfaces must composite to a
-ratio >= 5.0.
+the 8px arc (r-window; was 14px before the K2 token change). label2 swatches
+on the four surfaces must composite to a ratio >= 5.0.
 """
 from __future__ import annotations
 
@@ -96,7 +96,7 @@ def check_corners(path: Path, failures):
     meta = load_meta(path)
     margin = int(meta.get("margin", 0))
     scale = float(meta.get("scale", 1.0))
-    radius = 14.0 * scale
+    radius = 8.0 * scale
     # Window content starts after the OS margin.
     samples = [
         (margin + 1, margin + 1, "tl"),
@@ -147,7 +147,7 @@ def check_hover(path: Path, failures):
     meta = load_meta(path)
     margin = int(meta.get("margin", 0))
     scale = float(meta.get("scale", 1.0))
-    radius = 14.0 * scale
+    radius = 8.0 * scale
     inner_w = width - 2 * margin
     # Pixel in the corner triangle, outside the arc.
     ox = int(inner_w - 2)

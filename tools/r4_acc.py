@@ -16,7 +16,7 @@ CHROME = ROOT / "ui" / "chrome.slint"
 GALLERY = ROOT / "examples" / "gallery" / "ui" / "gallery.slint"
 CORNER = 8
 EDGE = 5
-RADIUS = 14
+RADIUS = 8
 CLOSE_W = 46
 CLOSE_H = 44
 
@@ -74,7 +74,7 @@ def main():
             print(f"FAIL {name} {detail}")
 
     # R4-ACC-01: the close hover occupies the top-right arc, so the shell
-    # must clip. The outer pixel of that button is outside the 14px arc.
+    # must clip. The outer pixel of that button is outside the 8px arc.
     width = 880
     outer = outside_top_right_arc(width - 1, 0, width, RADIUS)
     inner = outside_top_right_arc(width - RADIUS, RADIUS, width, RADIUS)
@@ -106,7 +106,7 @@ def main():
     # R4-ACC-03: maximized resets radius and border-width to 0.
     check(
         "R4-ACC-03",
-        shell_radius(False) == 14
+        shell_radius(False) == 8
         and shell_radius(True) == 0
         and shell_border(False) == 1
         and shell_border(True) == 0

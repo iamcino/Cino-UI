@@ -15,7 +15,7 @@ Hệ thiết kế Slint dùng chung cho các ứng dụng Windows 11 của Cino,
 
 [GitHub](https://github.com/iamcino/Cino-UI) · [GitLab](https://gitlab.com/cino-group/cino-ui) · [Có gì mới](CHANGELOG.md) · [Báo lỗi](https://github.com/iamcino/Cino-UI/issues)
 
-<img src="docs/screenshots/controls-dark.png" width="520" alt="Cửa sổ gallery của cino-ui ở chế độ tối">
+<img src="docs/screenshots/controls-dark.png" width="520" alt="Cửa sổ gallery của Cino UI ở chế độ tối">
 
 </div>
 
@@ -209,7 +209,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 
 - **Icon vector một màu (legacy)**: dùng `stroke` và tuỳ chọn `fill` trong `IconData` (`parts` rỗng, `uses-asset: false`), vẽ bằng `Path` với `stroke-width: 1.4px` và đầu nét bo tròn, nhận màu qua `Icon.color`.
 - **Icon nhiều lớp (`IconPart`)**: để `parts` chứa danh sách `{ stroke, fill, ink }`, lấy màu từ `IconPalette` (tự thích ứng `Theme.dark`).
-- **Glyph PNG (`uses-asset: true`)**: đọc ảnh từ `ui/glyphs/` (35 tệp PNG 96x96 trong repo hiện tại). Các tên `udm-*` được giữ nguyên cho tới mốc `0.3.0` theo [tài liệu đóng băng tên](docs/naming-freeze.md).
+- **Glyph PNG (`uses-asset: true`)**: đọc ảnh từ `ui/glyphs/` (39 tệp PNG 96x96 trong repo hiện tại). Các tên `udm-*` đã được đổi thành tên chuẩn (`settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`), không còn bí danh, theo [tài liệu đóng băng tên](docs/naming-freeze.md).
 
 Để thêm một glyph mới: vẽ trên lưới 24x24 (hoặc xuất PNG sắc nét vào `ui/glyphs/`), khai báo `out property <IconData>` trong `Icons`, và đưa vào trang `Icons` của `examples/gallery/ui/gallery.slint` (và `probes.slint` nếu cần).
 

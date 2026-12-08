@@ -1,0 +1,37 @@
+21:09:43.048 theme=light backdrop=Black out=C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons
+21:09:43.071 virtualscreen=1707x960 primary=1707x960
+21:09:43.697 backdrop pid=17204 hwnd=1967920 color=Black
+21:09:43.721 gallery pid=332
+21:09:44.253 gallery hwnd=5505892 pid-validated=332
+21:09:45.283 corner-preference readback pref=2 hr=0 ok=True
+21:09:48.417 WARN initial not foreground after retries
+21:11:15.024 theme=light backdrop=Black out=C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons
+21:11:15.882 virtualscreen=1920x1080 primary=1920x1080
+21:11:19.190 backdrop pid=6232 hwnd=526126 color=Black
+21:11:19.572 gallery pid=11284
+21:11:21.348 gallery hwnd=264246 pid-validated=11284
+21:11:47.269 corner-preference readback pref=0 hr=0 ok=False
+21:11:47.941 FAIL corner pref never 2
+21:16:11.355 theme=light backdrop=Black out=C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons
+21:16:11.390 virtualscreen=1920x1080 primary=1920x1080
+21:16:12.040 backdrop pid=4724 hwnd=722844 color=Black
+21:16:12.069 gallery pid=13392 page=3 lang=en
+21:16:12.661 gallery hwnd=1377580 pid-validated=13392
+21:16:13.705 corner-preference readback pref=2 hr=0 ok=True
+21:16:16.845 WARN initial not foreground after retries
+21:16:18.967 shot initial rect=520,230 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-light-initial.png
+21:16:19.991 after move region=kind=3 box=0,0,880,620
+21:16:23.137 WARN moved not foreground after retries
+21:16:24.188 shot moved rect=580,270 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-light-moved.png
+21:16:25.207 after resize region=kind=3 box=0,0,940,660
+21:16:28.362 WARN resized not foreground after retries
+21:16:29.442 shot resized rect=580,270 w=940 h=660 cornerPref=2 hr=0 region=kind=3 box=0,0,940,660 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-light-resized.png
+21:16:31.496 maximized region=kind=0 box=n/a
+21:16:34.636 WARN maximized not foreground after retries
+21:16:35.710 shot maximized rect=-8,-8 w=1936 h=1048 cornerPref=2 hr=0 region=kind=0 box=n/a -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-light-maximized.png
+21:16:36.734 restored region=kind=3 box=0,0,880,620
+21:16:43.787 min-restore region=kind=3 box=0,0,880,620
+21:16:46.933 WARN minrestored not foreground after retries
+21:16:47.979 shot minrestored rect=580,270 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-light-minrestored.png
+21:16:47.985 cleanup: stopping owned gallery + backdrop
+21:16:47.997 d1-legs done

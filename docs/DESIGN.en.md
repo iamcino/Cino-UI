@@ -37,13 +37,14 @@ Every other color, radius, font size, and line-height factor is a derived `out p
 | `fs-sub` | `11.5px` | Secondary / caption text (kept at `11.5px`) |
 | `lh-title` / `lh-body` / `lh-sub` | `1.21` | Line-height factor derived from `usWinAscent` (`1526 / 1265 = 1.21`) so stacked Vietnamese diacritics stay inside the line box |
 
-## 4. 24-unit icon grid
+## 4. 24-unit icon grid, pack primary
 
 `ui/icons.slint` standardizes icons on a **24x24** grid with five exports: `Icons`, `Icon`, `IconData`, `IconPart`, and `IconPalette`.
 
-- **Legacy single-color vector (`parts` empty, `uses-asset: false`)**: renders `stroke` (default `stroke-width: 1.4px`, round caps and joins) and optional `fill` tinted by `Icon.color`.
+- **Color pack (`uses-asset: true`)**: the primary language. 96px PNGs in `ui/glyphs/`, extracted from genuine Fluent geometry at the pinned revision (sources and sha256 in `ui/glyphs/sources/FLUENT-PROVENANCE.md`) with the two-ink glass gradient per hue; `Icon` paints them as is, `Icon.color` never tints. A selected pack icon keeps its colors; selection reads from the row background and bold label, never from recoloring the art. Kit surfaces (sidebar, toolbar-class controls, dialogs where pack fits) consume pack entries.
+- **Stroke vectors (`parts` empty, `uses-asset: false`)**: only the inline utility set remains - small inline marks (check, chevrons, plus/minus, close) rendering `stroke` (default `stroke-width: 1.4px`, round caps and joins) and optional `fill` tinted by `Icon.color`. No surface mixes both languages for the same role.
 - **Multicolor layered (`parts` non-empty)**: paints each `IconPart` back to front (`fill` then `stroke`) using `IconPalette` inks (derived from `Theme.dark`, ignoring `Icon.color`).
-- **PNG glyphs (`uses-asset: true`)**: loads images from `ui/glyphs/` (`image-fit: contain`), fading to `opacity: 0.45` when `enabled: false`. `udm-*` names stay until `0.3.0`.
+- **Adding a pack icon**: pin the Fluent source (revision + sha256), render the 96px PNG through the pack pipeline, register the asset entry, add a gallery cell. Pack icons fade to `opacity: 0.45` when `enabled: false`, like the older assets.
 
 ## 5. Chrome rules
 
@@ -54,7 +55,7 @@ Frameless windows use `WindowShell`, `TitleBar`, `CaptionButton`, `ResizeEdge`, 
 - **No DWM shadow by design**: a window with a region gets no DWM drop shadow. The 1px shell border (`Theme.separator`) carries the edge instead.
 - **Aliased edge**: a GDI region is binary, so the cut edge steps about 1px. DWM rounding is anti-aliased, but DWM rounds nothing on hosts without hardware composition (VMs, basic display adapters), where the region is what rounds the corners.
 - **Opaque shell background**: `WindowShell` paints `Theme.window-bg` opaque. Consumers must not rely on a transparent window background for corners; the region does the clipping.
-- **GPU hosts**: the region takes precedence over DWM rounding on GPU hosts too, so the window looks the same everywhere. GPU/OpenGL host behavior is unmeasured.
+- **GPU hosts**: the region is built from the visible bounds (`DWMWA_EXTENDED_FRAME_BOUNDS`, falling back to `GetWindowRect` when DWM has no data), so the arc always matches the visible corners even when DWM pads `GetWindowRect` with invisible borders. `apply_chrome_when_ready` retries on a bounded schedule after the first frame so a slow HWND never leaves the window regionless. A missing region plus no DWM rounding (seen on the field host) leaves only the scene's own rounding with the sidebar bleeding past the arc - exactly defect D1, fixed at the root.
 - **Setup**: call `cino_ui::windows::select_backend()` before creating the first component (corner preference at HWND creation), then `apply_chrome_when_ready` after `show()` (and again after tray show). `apply_chrome` keeps working for direct calls after `show()`.
 - **Title bar**: `TitleBar` uses `WindowMoveArea` across its full bounds for native dragging (including Snap Layouts), while child `CaptionButton` controls still receive clicks.
 
@@ -78,7 +79,7 @@ Full details live in [naming-freeze.md](naming-freeze.md). Key rules for `0.2.0`
 - Library import key: `@cino-ui`.
 - Kit globals keep their bare names: `Theme`, `Lang`, `Icons`, `Motion` (never aliased to `CinoTheme`).
 - Tokens use canonical kebab-case (`window-bg`, `group`, `group-alt`, `label`, `label2`, and so on).
-- Glyph names prefixed with `udm-*` remain until `0.3.0`.
+- The `udm-*` rename to canonical names arrived early from `0.3.0`, with no aliases kept: `settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`, plus `lists`, `dialogs`, `shapes`, `theme`. Apps update on their own lanes.
 - `KIT-VERSION` is a 5-line UTF-8 LF pin (`kit-version`, `commit`, `manifest-sha256`, `slint`, `edition`).
 
 ## 8. Integration convention

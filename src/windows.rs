@@ -53,7 +53,11 @@ pub fn select_backend() {
 /// creates the HWND lazily once the event loop runs, so at the first
 /// `show()` there may be no HWND yet and a direct `apply_chrome` call is a
 /// no-op. This calls it immediately, then again once the winit window
-/// resolves. Call after `show()`, and again after showing it from the tray.
+/// resolves, plus two bounded timer retries: on a slow first frame even the
+/// deferred call can land before the HWND exists, and without a retry the
+/// window would keep square corners (and backend clip bleed) with no region
+/// for the rest of its life. Call after `show()`, and again after showing
+/// it from the tray.
 pub fn apply_chrome_when_ready(ui: &(impl slint::ComponentHandle + 'static)) {
     use slint::winit_030::WinitWindowAccessor;
     let _ = apply_chrome(ui.window(), None);
@@ -62,6 +66,27 @@ pub fn apply_chrome_when_ready(ui: &(impl slint::ComponentHandle + 'static)) {
         let Some(ui) = weak.upgrade() else { return };
         if ui.window().winit_window().await.is_ok() {
             let _ = apply_chrome(ui.window(), None);
+        }
+    });
+    retry_chrome(ui.as_weak(), 2);
+}
+
+/// Bounded re-application for a slow first frame. Stops at the first success
+/// (or when the component is gone); never polls forever.
+fn retry_chrome<C>(weak: slint::Weak<C>, attempts: u8)
+where
+    C: slint::ComponentHandle + 'static,
+{
+    if attempts == 0 {
+        return;
+    }
+    slint::Timer::single_shot(std::time::Duration::from_millis(200), move || {
+        let done = weak
+            .upgrade()
+            .map(|ui| apply_chrome(ui.window(), None).is_ok())
+            .unwrap_or(true);
+        if !done {
+            retry_chrome(weak, attempts - 1);
         }
     });
 }
@@ -234,8 +259,15 @@ const CORNER_RADIUS_DIP: i32 = 8;
 /// What the current window region was built for, to rebuild it only when the
 /// window size, DPI or maximized state actually changed. `SetWindowRgn` itself
 /// sends `WM_WINDOWPOSCHANGED`, so this also stops the update re-entering.
+/// `ox`/`oy` is where the visible window starts inside the window rect and
+/// `width`/`height` is the visible size: on hosts where DWM pads
+/// `GetWindowRect` with invisible borders, the arcs must center on the
+/// visible corners, not the padded rect. Where both agree (VMs, basic
+/// display) the offsets are zero and the size is the rect size.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 struct RegionKey {
+    ox: i32,
+    oy: i32,
     width: i32,
     height: i32,
     dpi: u32,
@@ -250,7 +282,8 @@ thread_local! {
 /// when the window gets no region (maximized: square against the screen edge,
 /// like every Windows 11 window; or not a real size yet). The right/bottom
 /// bounds are exclusive in GDI regions, hence `+ 1`; the last two arguments
-/// are the corner ellipse diameter.
+/// are the corner ellipse diameter. The rect starts at the visible origin
+/// (`ox`/`oy`), so the arcs center on the visible corners.
 fn corner_region_args(key: RegionKey) -> Option<(i32, i32, i32, i32, i32, i32)> {
     if key.zoomed || key.width <= 0 || key.height <= 0 {
         return None;
@@ -258,7 +291,85 @@ fn corner_region_args(key: RegionKey) -> Option<(i32, i32, i32, i32, i32, i32)> 
     let dpi = if key.dpi == 0 { 96 } else { key.dpi };
     let radius = (CORNER_RADIUS_DIP * dpi as i32 + 48) / 96;
     let diameter = (radius * 2).min(key.width).min(key.height);
-    Some((0, 0, key.width + 1, key.height + 1, diameter, diameter))
+    Some((
+        key.ox,
+        key.oy,
+        key.ox + key.width + 1,
+        key.oy + key.height + 1,
+        diameter,
+        diameter,
+    ))
+}
+
+/// Where the visible window sits inside the window rect. Reads
+/// `DWMWA_EXTENDED_FRAME_BOUNDS` (screen coordinates) and converts to a
+/// window-relative origin plus visible size. On any failure the window rect
+/// itself is the visible rect (offsets zero), which is exactly the old
+/// behavior. Pure: unit-tested below.
+fn visible_box(
+    rect_left: i32,
+    rect_top: i32,
+    rect_w: i32,
+    rect_h: i32,
+    bounds_left: i32,
+    bounds_top: i32,
+    bounds_w: i32,
+    bounds_h: i32,
+) -> (i32, i32, i32, i32) {
+    if bounds_w <= 0 || bounds_h <= 0 {
+        return (0, 0, rect_w, rect_h);
+    }
+    let ox = (bounds_left - rect_left).max(0);
+    let oy = (bounds_top - rect_top).max(0);
+    if ox >= rect_w || oy >= rect_h {
+        // Bounds escaped the rect entirely: not a usable visible box, keep
+        // the full rect rather than collapsing the window to a nub.
+        return (0, 0, rect_w, rect_h);
+    }
+    let width = bounds_w.min(rect_w - ox).max(1);
+    let height = bounds_h.min(rect_h - oy).max(1);
+    (ox, oy, width, height)
+}
+
+/// The visible window origin and size in window coordinates. Prefers
+/// `DWMWA_EXTENDED_FRAME_BOUNDS` (what DWM actually shows) over the window
+/// rect: with caption bits set, `GetWindowRect` can include invisible DWM
+/// padding on GPU hosts, and a region built from the padded rect centers
+/// its arcs off the visible corners. Falls back to the rect itself when DWM
+/// has no bounds for the window (plain VMs), which reproduces the old
+/// geometry exactly.
+fn visible_box_for(
+    hwnd: HWND,
+    rect: &windows_sys::Win32::Foundation::RECT,
+) -> (i32, i32, i32, i32) {
+    use windows_sys::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
+    const _: () = assert!(DWMWA_EXTENDED_FRAME_BOUNDS == 9);
+    let rect_w = rect.right - rect.left;
+    let rect_h = rect.bottom - rect.top;
+    // SAFETY: plain attribute read into a stack RECT of the size given.
+    let bounds = unsafe {
+        let mut bounds: windows_sys::Win32::Foundation::RECT = std::mem::zeroed();
+        let hr = DwmGetWindowAttribute(
+            hwnd,
+            DWMWA_EXTENDED_FRAME_BOUNDS as u32,
+            &mut bounds as *mut _ as *mut _,
+            std::mem::size_of_val(&bounds) as u32,
+        );
+        if hr != 0 {
+            return (0, 0, rect_w, rect_h);
+        }
+        bounds
+    };
+    visible_box(
+        rect.left,
+        rect.top,
+        rect_w,
+        rect_h,
+        bounds.left,
+        bounds.top,
+        bounds.right - bounds.left,
+        bounds.bottom - bounds.top,
+    )
 }
 
 /// Clips the window to a round rect matching its current size and DPI.
@@ -279,9 +390,12 @@ unsafe fn update_corner_region(hwnd: HWND, force: bool) {
         if GetWindowRect(hwnd, &mut rect) == 0 {
             return;
         }
+        let (ox, oy, vw, vh) = visible_box_for(hwnd, &rect);
         let key = RegionKey {
-            width: rect.right - rect.left,
-            height: rect.bottom - rect.top,
+            ox,
+            oy,
+            width: vw,
+            height: vh,
             dpi: GetDpiForWindow(hwnd),
             zoomed: IsZoomed(hwnd) != 0,
         };
@@ -399,7 +513,7 @@ mod tests {
     use super::*;
 
     fn key(width: i32, height: i32, dpi: u32, zoomed: bool) -> RegionKey {
-        RegionKey { width, height, dpi, zoomed }
+        RegionKey { ox: 0, oy: 0, width, height, dpi, zoomed }
     }
 
     #[test]
@@ -437,6 +551,41 @@ mod tests {
     #[test]
     fn corner_radius_matches_windows_11_round() {
         assert_eq!(CORNER_RADIUS_DIP, 8);
+    }
+
+    #[test]
+    fn region_rect_follows_visible_origin() {
+        // DWM pads the rect with 7px invisible borders on the left, right
+        // and bottom: the arcs center on the visible corners, not the padded
+        // rect. The right/bottom bounds stay exclusive (+ 1).
+        let key = RegionKey { ox: 7, oy: 0, width: 866, height: 620, dpi: 96, zoomed: false };
+        assert_eq!(corner_region_args(key), Some((7, 0, 874, 621, 16, 16)));
+    }
+
+    #[test]
+    fn visible_box_matches_rect_when_dwm_agrees() {
+        // Plain VMs: extended bounds equal the rect, so the region is exactly
+        // what the old code built (offsets zero, full size).
+        assert_eq!(visible_box(104, 104, 880, 620, 104, 104, 880, 620), (0, 0, 880, 620));
+    }
+
+    #[test]
+    fn visible_box_cuts_invisible_padding() {
+        // GPU host: 7px invisible borders left/right/bottom, none on top.
+        assert_eq!(visible_box(100, 100, 894, 620, 107, 100, 880, 620), (7, 0, 880, 620));
+    }
+
+    #[test]
+    fn visible_box_falls_back_without_bounds() {
+        assert_eq!(visible_box(100, 100, 880, 620, 0, 0, 0, 0), (0, 0, 880, 620));
+        assert_eq!(visible_box(100, 100, 880, 620, 100, 100, -5, 620), (0, 0, 880, 620));
+    }
+
+    #[test]
+    fn visible_box_clamps_runaway_bounds() {
+        // Bounds must never escape the rect: clamp origin and size.
+        assert_eq!(visible_box(100, 100, 880, 620, 0, 0, 2000, 2000), (0, 0, 880, 620));
+        assert_eq!(visible_box(100, 100, 880, 620, 2000, 2000, 880, 620), (0, 0, 880, 620));
     }
 
     #[test]

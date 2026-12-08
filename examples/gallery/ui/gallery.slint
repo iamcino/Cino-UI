@@ -14,7 +14,7 @@ export { Theme, Lang, InputModality, Motion } from "@cino-ui";
 export { ProbeWindow, Dlg02bProbe, Dlg05bProbe } from "probes.slint";
 
 export component GalleryWindow inherits Window {
-    title: "cino-ui gallery";
+    title: "Cino UI gallery";
     no-frame: true;
     background: transparent;
     default-font-family: Theme.font;
@@ -46,11 +46,11 @@ export component GalleryWindow inherits Window {
     in-out property <string> status: Lang.t("Sẵn sàng", "Ready");
 
     property <[{title: string, icon: IconData}]> pages: [
-        { title: Lang.t("Điều khiển", "Controls"), icon: Icons.sliders },
-        { title: Lang.t("Danh sách", "Lists"), icon: Icons.shield },
-        { title: Lang.t("Hộp thoại", "Dialogs"), icon: Icons.bolt },
-        { title: Lang.t("Biểu tượng", "Icons"), icon: Icons.globe },
-        { title: Lang.t("Giao diện", "Appearance"), icon: Icons.appearance },
+        { title: Lang.t("Điều khiển", "Controls"), icon: Icons.settings },
+        { title: Lang.t("Danh sách", "Lists"), icon: Icons.lists },
+        { title: Lang.t("Hộp thoại", "Dialogs"), icon: Icons.dialogs },
+        { title: Lang.t("Biểu tượng", "Icons"), icon: Icons.shapes },
+        { title: Lang.t("Giao diện", "Appearance"), icon: Icons.theme },
     ];
 
     WindowShell {
@@ -68,7 +68,7 @@ export component GalleryWindow inherits Window {
             Sidebar {
                 drag => { root.drag-window(); }
                 SidebarBrand {
-                    text: "cino-ui";
+                    text: "Cino UI";
                     selected: root.page == -1;
                     clicked => { root.page = 0; }
                     AccentLogo {
@@ -261,7 +261,7 @@ export component GalleryWindow inherits Window {
                     }
                     if root.page == 3: Page {
                         GroupBox {
-                            title: "Icons (24-unit Path, Theme colours)";
+                            title: "Icons (pack primary, 24-unit grid)";
                             property <[{name: string, icon: IconData}]> all: [
                                 { name: "sliders", icon: Icons.sliders }, { name: "shield", icon: Icons.shield },
                                 { name: "bolt", icon: Icons.bolt }, { name: "globe", icon: Icons.globe },
@@ -284,9 +284,11 @@ export component GalleryWindow inherits Window {
                                 { name: "disk-images", icon: Icons.disk-images }, { name: "other", icon: Icons.other },
                                 { name: "all-categories", icon: Icons.all-categories }, { name: "custom-category", icon: Icons.custom-category },
                                 { name: "chrome", icon: Icons.chrome }, { name: "firefox", icon: Icons.firefox },
-                                { name: "udm-sliders", icon: Icons.udm-sliders }, { name: "udm-info", icon: Icons.udm-info },
-                                { name: "udm-check", icon: Icons.udm-check }, { name: "udm-refresh", icon: Icons.udm-refresh },
-                                { name: "udm-chevron-right", icon: Icons.udm-chevron-right }, { name: "udm-plus", icon: Icons.udm-plus },
+                                { name: "settings", icon: Icons.settings }, { name: "info-filled", icon: Icons.info-filled },
+                                { name: "check-circle", icon: Icons.check-circle }, { name: "sync", icon: Icons.sync },
+                                { name: "chevron-right-filled", icon: Icons.chevron-right-filled }, { name: "add-circle", icon: Icons.add-circle },
+                                { name: "lists", icon: Icons.lists }, { name: "dialogs", icon: Icons.dialogs },
+                                { name: "shapes", icon: Icons.shapes }, { name: "theme", icon: Icons.theme },
                             ];
                             for ic in self.all: Row {
                                 title: ic.name;

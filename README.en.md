@@ -15,7 +15,7 @@ Shared Slint design system for Cino's Windows 11 apps, in Vietnamese and English
 
 [GitHub](https://github.com/iamcino/Cino-UI) · [GitLab](https://gitlab.com/cino-group/cino-ui) · [What's new](CHANGELOG.md) · [Issues](https://github.com/iamcino/Cino-UI/issues)
 
-<img src="docs/screenshots/controls-light-en.png" width="520" alt="cino-ui gallery window in light mode">
+<img src="docs/screenshots/controls-light-en.png" width="520" alt="Cino UI gallery window in light mode">
 
 </div>
 
@@ -209,7 +209,7 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 
 - **Single-color vector icons (legacy)**: use `stroke` and optional `fill` in `IconData` (`parts` empty, `uses-asset: false`), rendered as `Path` with `1.4px` round-cap strokes tinted by `Icon.color`.
 - **Multicolor layered icons (`IconPart`)**: populate `parts` with `{ stroke, fill, ink }` layers using `IconPalette` inks (derived from `Theme.dark`).
-- **PNG glyphs (`uses-asset: true`)**: load images from `ui/glyphs/` (35 PNGs at 96x96 in this commit). Existing `udm-*` names remain frozen until `0.3.0` per [docs/naming-freeze.md](docs/naming-freeze.md).
+- **PNG glyphs (`uses-asset: true`)**: load images from `ui/glyphs/` (39 PNGs at 96x96 in this commit). The `udm-*` names are renamed to the canonical names (`settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`) with no aliases, per [docs/naming-freeze.md](docs/naming-freeze.md).
 
 To add a glyph: draw it on a 24x24 grid (or export a crisp PNG into `ui/glyphs/`), add an `out property <IconData>` on `Icons`, and wire it into the `Icons` page in `examples/gallery/ui/gallery.slint` (and `probes.slint` if probed).
 

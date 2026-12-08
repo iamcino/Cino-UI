@@ -1,0 +1,19 @@
+20:24:25.733 theme=light backdrop=Blue out=C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots
+20:24:25.746 virtualscreen=1920x1080 primary=1920x1080
+20:24:26.868 backdrop pid=14244 hwnd=590932 color=Blue
+20:24:26.886 gallery pid=13636
+20:24:27.411 gallery hwnd=3999322 pid-validated=13636
+20:24:28.442 corner-preference readback pref=2 hr=0 ok=True
+20:24:30.916 shot initial rect=520,230 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots\d1-light-initial.png
+20:24:31.944 after move region=kind=3 box=0,0,880,620
+20:24:33.361 shot moved rect=580,270 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots\d1-light-moved.png
+20:24:34.373 after resize region=kind=3 box=0,0,940,660
+20:24:35.780 shot resized rect=580,270 w=940 h=660 cornerPref=2 hr=0 region=kind=3 box=0,0,940,660 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots\d1-light-resized.png
+20:24:37.816 maximized region=kind=0 box=n/a
+20:24:39.261 shot maximized rect=-8,-8 w=1936 h=1048 cornerPref=2 hr=0 region=kind=0 box=n/a -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots\d1-light-maximized.png
+20:24:40.284 restored region=kind=3 box=0,0,880,620
+20:24:43.333 min-restore region=kind=3 box=0,0,880,620
+20:24:46.502 WARN minrestored not foreground after retries
+20:24:47.597 shot minrestored rect=580,270 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots\d1-light-minrestored.png
+20:24:47.603 cleanup: stopping owned gallery + backdrop
+20:24:47.613 d1-legs done

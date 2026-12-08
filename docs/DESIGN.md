@@ -37,13 +37,14 @@ Mọi token màu, bo góc, cỡ chữ và line-height còn lại đều là `out
 | `fs-sub` | `11.5px` | Chữ phụ (giữ nguyên 11.5px) |
 | `lh-title` / `lh-body` / `lh-sub` | `1.21` | Hệ số line-height tính từ `usWinAscent` (`1526 / 1265 = 1.21`) để dấu tiếng Việt chồng tầng không bị cắt mép |
 
-## 4. Lưới icon 24 đơn vị
+## 4. Lưới icon 24 đơn vị, pack là chính
 
 `ui/icons.slint` quy chuẩn icon trên lưới **24x24** với 5 export: `Icons`, `Icon`, `IconData`, `IconPart`, `IconPalette`.
 
-- **Legacy vector (`parts` rỗng, `uses-asset: false`)**: vẽ `stroke` (mặc định `stroke-width: 1.4px`, `round` cap/join) và `fill` tuỳ chọn bằng `Icon.color`.
-- **Nhiều màu (`parts` không rỗng)**: vẽ từng `IconPart` từ sau ra trước (`fill` rồi `stroke`), mỗi lớp lấy màu từ `IconPalette` (tự đổi theo `Theme.dark`, không nhận `Icon.color`).
-- **Glyph PNG (`uses-asset: true`)**: hiển thị ảnh từ `ui/glyphs/` (`image-fit: contain`), mờ `opacity: 0.45` khi `enabled: false`. Các tên `udm-*` được giữ tới `0.3.0`.
+- **Pack màu (`uses-asset: true`)**: ngôn ngữ chính. Ảnh PNG 96px trong `ui/glyphs/`, chiết xuất từ hình Fluent gốc ở đúng revision đã ghim (nguồn và sha256 trong `ui/glyphs/sources/FLUENT-PROVENANCE.md`), phủ gradient hai mực theo hue; `Icon` vẽ nguyên màu, `Icon.color` không nhuộm. Icon pack đã chọn giữ nguyên màu; trạng thái chọn đọc từ nền dòng và chữ đậm, không nhuộm lại art. Các mặt kit (sidebar, control dạng toolbar, hộp thoại chỗ hợp) dùng pack.
+- **Vector nét (`parts` rỗng, `uses-asset: false`)**: chỉ còn là bộ inline utility - nét mảnh nội tuyến (check, chevron, plus/minus, close), vẽ `stroke` (mặc định `stroke-width: 1.4px`, `round` cap/join) và `fill` tuỳ chọn, nhuộm bằng `Icon.color`. Không mặt nào dùng lẫn hai ngôn ngữ cho cùng một vai.
+- **Nhiều lớp (`parts` không rỗng)**: vẽ từng `IconPart` từ sau ra trước (`fill` rồi `stroke`), mỗi lớp lấy màu từ `IconPalette` (tự đổi theo `Theme.dark`, không nhận `Icon.color`).
+- **Thêm icon pack**: ghim nguồn Fluent (revision + sha256), render PNG 96px qua pipeline pack, đăng ký asset entry, thêm ô gallery. Icon pack mờ `opacity: 0.45` khi `enabled: false`, như asset cũ.
 
 ## 5. Quy tắc khung cửa sổ (Chrome)
 
@@ -54,7 +55,7 @@ Cửa sổ không viền dùng `WindowShell`, `TitleBar`, `CaptionButton`, `Resi
 - **Không bóng DWM theo thiết kế**: cửa sổ có region thì DWM không vẽ bóng đổ. Viền shell 1px (`Theme.separator`) giữ mép cửa sổ thay cho bóng.
 - **Mép cắt răng cưa**: region GDI là nhị phân nên mép cắt bậc thang khoảng 1px. Bo góc DWM mịn hơn, nhưng DWM không bo gì trên máy thiếu GPU (máy ảo, driver hiển thị cơ bản), nơi region là thứ bo góc thật sự.
 - **Nền shell đặc**: `WindowShell` vẽ `Theme.window-bg` đặc. App dùng kit không được trông chờ nền cửa sổ trong suốt để bo góc; region lo việc cắt góc.
-- **Máy có GPU**: region lấn át bo góc DWM trên máy có GPU, nên cửa sổ nhìn giống nhau mọi nơi. Hành vi trên máy GPU/OpenGL chưa đo.
+- **Máy có GPU**: region dựng từ visible bounds (`DWMWA_EXTENDED_FRAME_BOUNDS`, rớt về `GetWindowRect` khi DWM không có số liệu) nên cung luôn khớp góc nhìn thấy, kể cả khi DWM chêm viền vô hình quanh `GetWindowRect`. `apply_chrome_when_ready` thử lại bounded sau frame đầu để region không bao giờ mất vì HWND lên chậm. Thiếu region mà DWM cũng không bo (đã thấy trên máy field) thì góc chỉ còn nét vẽ của scene và sidebar tràn qua cung - đúng lỗi D1, đã sửa ở gốc.
 - **Cách gắn**: gọi `cino_ui::windows::select_backend()` trước khi tạo component đầu tiên (đặt corner preference ngay khi tạo HWND), rồi `apply_chrome_when_ready` sau `show()` (và sau khi hiện lại từ tray). `apply_chrome` vẫn dùng được khi gọi trực tiếp sau `show()`.
 - **Thanh tiêu đề**: `TitleBar` dùng `WindowMoveArea` phủ toàn bộ thanh tiêu đề để kéo cửa sổ native (hỗ trợ Snap Layouts), trong khi `CaptionButton` con vẫn nhận click bình thường.
 
@@ -78,7 +79,7 @@ Chi tiết đầy đủ nằm tại [naming-freeze.md](naming-freeze.md). Các �
 - Khóa thư viện: `@cino-ui`.
 - Global của kit giữ nguyên tên trần: `Theme`, `Lang`, `Icons`, `Motion` (không đổi thành `CinoTheme`).
 - Token dùng kebab-case chuẩn (`window-bg`, `group`, `group-alt`, `label`, `label2`, ...).
-- Tên glyph `udm-*` giữ nguyên cho tới `0.3.0`.
+- Đợt đổi tên `udm-*` sang tên chuẩn đã về trước từ `0.3.0`, không giữ alias: `settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`, cộng `lists`, `dialogs`, `shapes`, `theme`. App cập nhật theo trong lane của mình.
 - Tệp ghim `KIT-VERSION` gồm đúng 5 dòng UTF-8 LF (`kit-version`, `commit`, `manifest-sha256`, `slint`, `edition`).
 
 ## 8. Quy ước tích hợp phía ứng dụng

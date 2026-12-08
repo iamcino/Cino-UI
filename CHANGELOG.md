@@ -6,6 +6,19 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- Bốn icon pack mới cho sidebar (`lists`, `dialogs`, `shapes`, `theme`): hình Fluent gốc ở revision đã ghim, phủ gradient hai mực theo hue, PNG 96px.
+
+### Changed
+
+- Đổi tên `udm-*` sang tên chuẩn, không giữ alias: `settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`. Sidebar dùng pack, nét mảnh chỉ còn là bộ inline utility.
+
+- Tên hiển thị gallery: `Cino UI gallery` và `Cino UI`; ảnh chụp `controls-dark.png` và `controls-light-en.png` mới cho README.
+### Fixed
+
+- Sửa lỗi góc cửa sổ trên máy có GPU: `apply_chrome_when_ready()` thử lại bounded sau frame đầu để region không bao giờ mất vì HWND lên chậm, region dựng từ visible bounds (`DWMWA_EXTENDED_FRAME_BOUNDS`) nên cung luôn khớp góc nhìn thấy.
+
 ## [0.2.2] - 2026-12-08
 
 ### Added

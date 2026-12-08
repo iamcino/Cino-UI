@@ -12,7 +12,7 @@ Binding for the 0.2.0 pre-tag block. Option D: the kit keeps `Theme`, and the UD
 | App strings | `UdmLang`, `YeagerLang` |
 | App-local components | `DomainListSheet` (built on kit `ListSheet`), `BrandMark`, `PowerButton` |
 | Tokens | Canonical kebab-case (`window-bg`, `group`, `group-alt`, `label`, `label2`) |
-| Glyphs | `udm-*` names stay until 0.3.0 |
+| Glyphs | Canonical names (`settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`); the rename is landed, no `udm-*` aliases remain |
 | Rust crate | `cino_ui`. A path dependency is new for Yeager. UDM may stay `library_paths`-only on the first pass. |
 | Rust names | No renames. `parse_hex` stays `[u8; 3]`. `parse_hex_rgba` is not added: no consumer in this block needs an alpha parse. |
 | Resources | `vendor/cino-ui/{ui/, src/, Cargo.toml, KIT-VERSION, upstream-files.sha256}` |

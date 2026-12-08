@@ -1,0 +1,80 @@
+20:40:26.758 theme=dark backdrop=Black out=C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons
+20:40:26.769 virtualscreen=1920x1080 primary=1920x1080
+20:40:27.905 backdrop pid=10360 hwnd=5964438 color=Black
+20:40:27.926 gallery pid=3380
+20:40:28.445 gallery hwnd=2032004 pid-validated=3380
+20:40:29.492 corner-preference readback pref=2 hr=0 ok=True
+20:40:31.967 shot initial rect=520,230 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-initial.png
+20:40:32.983 after move region=kind=3 box=0,0,880,620
+20:40:34.402 shot moved rect=580,270 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-moved.png
+20:40:35.422 after resize region=kind=3 box=0,0,940,660
+20:40:36.854 shot resized rect=580,270 w=940 h=660 cornerPref=2 hr=0 region=kind=3 box=0,0,940,660 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-resized.png
+20:40:38.896 maximized region=kind=0 box=n/a
+20:40:40.337 shot maximized rect=-8,-8 w=1936 h=1048 cornerPref=2 hr=0 region=kind=0 box=n/a -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-maximized.png
+20:40:41.354 restored region=kind=3 box=0,0,880,620
+20:40:44.417 min-restore region=kind=3 box=0,0,880,620
+20:40:47.538 WARN minrestored not foreground after retries
+20:40:48.641 shot minrestored rect=580,270 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-minrestored.png
+20:40:48.646 cleanup: stopping owned gallery + backdrop
+20:40:48.655 d1-legs done
+20:42:42.010 theme=dark backdrop=Black out=C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons
+20:42:42.028 virtualscreen=1707x960 primary=1707x960
+20:42:42.640 backdrop pid=3776 hwnd=5964438 color=Black
+20:42:45.606 gallery pid=19552
+20:42:46.130 gallery hwnd=1574564 pid-validated=19552
+20:42:47.180 corner-preference readback pref=2 hr=0 ok=True
+20:42:50.329 WARN initial not foreground after retries
+20:46:38.820 theme=dark backdrop=Black out=C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons
+20:46:38.839 virtualscreen=1920x1080 primary=1920x1080
+20:46:39.457 backdrop pid=12880 hwnd=3475112 color=Black
+20:46:39.480 gallery pid=8644
+20:46:40.012 gallery hwnd=7603888 pid-validated=8644
+20:46:41.054 corner-preference readback pref=2 hr=0 ok=True
+20:46:43.471 shot initial rect=520,230 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-initial.png
+20:46:44.490 after move region=kind=3 box=0,0,880,620
+20:46:45.865 shot moved rect=580,270 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-moved.png
+20:46:46.886 after resize region=kind=3 box=0,0,940,660
+20:46:48.255 shot resized rect=580,270 w=940 h=660 cornerPref=2 hr=0 region=kind=3 box=0,0,940,660 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-resized.png
+20:46:50.293 maximized region=kind=0 box=n/a
+20:46:51.710 shot maximized rect=-8,-8 w=1936 h=1048 cornerPref=2 hr=0 region=kind=0 box=n/a -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-maximized.png
+20:46:52.730 restored region=kind=3 box=0,0,880,620
+20:46:55.792 min-restore region=kind=3 box=0,0,880,620
+20:46:57.162 shot minrestored rect=580,270 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-minrestored.png
+20:46:57.167 cleanup: stopping owned gallery + backdrop
+20:46:57.177 d1-legs done
+20:50:04.254 theme=dark backdrop=Black out=C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons
+20:50:04.271 virtualscreen=1920x1080 primary=1920x1080
+20:50:04.895 backdrop pid=18412 hwnd=918872 color=Black
+20:50:04.916 gallery pid=11276
+20:50:05.450 gallery hwnd=1705688 pid-validated=11276
+20:50:06.488 corner-preference readback pref=2 hr=0 ok=True
+20:50:08.920 shot initial rect=520,230 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-initial.png
+20:50:09.935 after move region=kind=3 box=0,0,880,620
+20:50:11.326 shot moved rect=580,270 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-moved.png
+20:50:12.344 after resize region=kind=3 box=0,0,940,660
+20:50:13.739 shot resized rect=580,270 w=940 h=660 cornerPref=2 hr=0 region=kind=3 box=0,0,940,660 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-resized.png
+20:50:15.780 maximized region=kind=0 box=n/a
+20:50:17.186 shot maximized rect=-8,-8 w=1936 h=1048 cornerPref=2 hr=0 region=kind=0 box=n/a -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-maximized.png
+20:50:18.210 restored region=kind=3 box=0,0,880,620
+20:50:21.260 min-restore region=kind=3 box=0,0,880,620
+20:50:22.639 shot minrestored rect=580,270 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-minrestored.png
+20:50:22.644 cleanup: stopping owned gallery + backdrop
+20:50:22.654 d1-legs done
+20:52:19.918 theme=dark backdrop=Black out=C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons
+20:52:19.936 virtualscreen=1920x1080 primary=1920x1080
+20:52:20.564 backdrop pid=12056 hwnd=2426722 color=Black
+20:52:20.586 gallery pid=7616
+20:52:21.108 gallery hwnd=1443710 pid-validated=7616
+20:52:22.141 corner-preference readback pref=2 hr=0 ok=True
+20:52:24.572 shot initial rect=520,230 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-initial.png
+20:52:25.590 after move region=kind=3 box=0,0,880,620
+20:52:26.981 shot moved rect=580,270 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-moved.png
+20:52:28.000 after resize region=kind=3 box=0,0,940,660
+20:52:29.382 shot resized rect=580,270 w=940 h=660 cornerPref=2 hr=0 region=kind=3 box=0,0,940,660 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-resized.png
+20:52:31.426 maximized region=kind=0 box=n/a
+20:52:32.816 shot maximized rect=-8,-8 w=1936 h=1048 cornerPref=2 hr=0 region=kind=0 box=n/a -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-maximized.png
+20:52:33.830 restored region=kind=3 box=0,0,880,620
+20:52:40.900 min-restore region=kind=3 box=0,0,880,620
+20:52:42.275 shot minrestored rect=580,270 w=880 h=620 cornerPref=2 hr=0 region=kind=3 box=0,0,880,620 -> C:\projects\cino-ui-defects-wt\docs\pkg\gallery-defects\d1-shots-icons\d1-dark-minrestored.png
+20:52:42.280 cleanup: stopping owned gallery + backdrop
+20:52:42.292 d1-legs done
