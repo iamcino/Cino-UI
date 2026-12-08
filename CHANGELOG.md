@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-08
+
 Bản tiếp theo chưa định số hiệu. 0.2.0 đã gắn tag `v0.2.0` ngày 2026-12-07.
 
 ### Added
@@ -55,6 +57,7 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/iamcino/Cino-UI/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/iamcino/Cino-UI/releases/tag/v0.2.0
 [0.1.0]: https://github.com/iamcino/Cino-UI/releases/tag/canonical-as-found-2026-12-06
