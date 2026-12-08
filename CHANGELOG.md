@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-08
+
 ### Added
 
 - Bốn icon pack mới cho sidebar (`lists`, `dialogs`, `shapes`, `theme`): hình Fluent gốc ở revision đã ghim, phủ gradient hai mực theo hue, PNG 96px.
@@ -18,6 +20,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 ### Fixed
 
 - Sửa lỗi góc cửa sổ trên máy có GPU: `apply_chrome_when_ready()` thử lại bounded sau frame đầu để region không bao giờ mất vì HWND lên chậm, region dựng từ visible bounds (`DWMWA_EXTENDED_FRAME_BOUNDS`) nên cung luôn khớp góc nhìn thấy.
+
+- Sửa khung cửa sổ frameless: Windows không còn vẽ lại thanh caption gốc lên caption tùy chỉnh, và vùng client khớp toàn bộ cửa sổ cả khi phóng to (chặn `WM_NCPAINT`, `WM_NCACTIVATE`, `WM_NCUAHDRAWCAPTION`, `WM_NCUAHDRAWFRAME`; xử lý `WM_NCCALCSIZE` khi `wparam = 0`).
 
 ## [0.2.2] - 2026-12-08
 
@@ -80,7 +84,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/iamcino/Cino-UI/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/iamcino/Cino-UI/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/iamcino/Cino-UI/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/iamcino/Cino-UI/releases/tag/v0.2.0
