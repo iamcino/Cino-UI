@@ -6,6 +6,10 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- Phát hành trên crates.io với trusted publishing qua GitHub Actions.
+
 ## [0.2.1] - 2026-12-08
 
 Bản tiếp theo chưa định số hiệu. 0.2.0 đã gắn tag `v0.2.0` ngày 2026-12-07.
