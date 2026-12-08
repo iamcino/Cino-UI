@@ -434,7 +434,64 @@ unsafe extern "system" fn corners_subclass_proc(
     _uidsubclass: usize,
     _dwrefdata: usize,
 ) -> windows_sys::Win32::Foundation::LRESULT {
-    use windows_sys::Win32::UI::WindowsAndMessaging::{WM_DPICHANGED, WM_WINDOWPOSCHANGED};
+    use windows_sys::Win32::Foundation::RECT;
+    use windows_sys::Win32::Graphics::Gdi::{
+        GetMonitorInfoW, MONITOR_DEFAULTTONULL, MONITORINFO, MonitorFromRect,
+    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        WM_DPICHANGED, WM_NCACTIVATE, WM_NCCALCSIZE, WM_NCPAINT, WM_WINDOWPOSCHANGED,
+    };
+
+    const WM_NCUAHDRAWCAPTION: u32 = 0x00AE;
+    const WM_NCUAHDRAWFRAME: u32 = 0x00AF;
+
+    // Suppress native non-client painting so the frameless window keeps its
+    // custom caption: NC paint, NC activation repaint, and the undocumented
+    // NCUAH caption/frame draw messages.
+    if umsg == WM_NCPAINT || umsg == WM_NCUAHDRAWCAPTION || umsg == WM_NCUAHDRAWFRAME {
+        return 0;
+    }
+    if umsg == WM_NCACTIVATE {
+        return 1;
+    }
+
+    // winit 0.30.13 only returns 0 for WM_NCCALCSIZE when wparam != 0;
+    // wparam == 0 falls through to DefWindowProc, which carves a native
+    // caption strip. Make the client rect equal the window rect.
+    if umsg == WM_NCCALCSIZE && wparam == 0 {
+        if lparam != 0 {
+            let rect = unsafe { &mut *(lparam as *mut RECT) };
+            let zoomed = unsafe { windows_sys::Win32::UI::WindowsAndMessaging::IsZoomed(hwnd) } != 0;
+            let work_area = if zoomed {
+                let monitor = unsafe { MonitorFromRect(rect, MONITOR_DEFAULTTONULL) };
+                if !monitor.is_null() {
+                    let mut info: MONITORINFO = unsafe { std::mem::zeroed() };
+                    info.cbSize = std::mem::size_of::<MONITORINFO>() as u32;
+                    if unsafe { GetMonitorInfoW(monitor, &mut info) } != 0 {
+                        Some(info.rcWork)
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                }
+            } else {
+                None
+            };
+            if rect.right > rect.left && rect.bottom > rect.top && zoomed {
+                if let Some(work) = work_area {
+                    if work.right > work.left && work.bottom > work.top {
+                        rect.left = rect.left.max(work.left);
+                        rect.top = rect.top.max(work.top);
+                        rect.right = rect.right.min(work.right);
+                        rect.bottom = rect.bottom.min(work.bottom);
+                    }
+                }
+            }
+        }
+        return 0;
+    }
+
     // Let winit handle the message first (it resizes on DPI change), then
     // bring the region in line with the result.
     let result = unsafe { windows_sys::Win32::UI::Shell::DefSubclassProc(hwnd, umsg, wparam, lparam) };
