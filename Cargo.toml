@@ -6,6 +6,12 @@ rust-version = "1.82"
 authors = ["Cino"]
 license = "PolyForm-Noncommercial-1.0.0"
 description = "Cino's shared Slint UI library: Theme (dark/light + accent), widgets, sidebar, window chrome, dialogs, accent tray icon"
+repository = "https://github.com/iamcino/Cino-UI"
+homepage = "https://github.com/iamcino/Cino-UI"
+documentation = "https://docs.rs/cino-ui"
+keywords = ["slint", "ui", "windows", "theme", "widgets"]
+categories = ["gui"]
+
 include = ["src/**", "ui/**", "tools/**", "README.md", "LICENSE", "NOTICE.md", "CHANGELOG.md"]
 
 [features]

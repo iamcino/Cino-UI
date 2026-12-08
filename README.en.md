@@ -8,7 +8,7 @@ Shared Slint design system for Cino's Windows 11 apps, in Vietnamese and English
 
 [Tiếng Việt](README.md) · **English**
 
-[![Version](https://img.shields.io/badge/version-v0.2.0-2ea44f)](https://github.com/iamcino/Cino-UI/releases/tag/v0.2.0)
+[![Version](https://img.shields.io/crates/v/cino-ui)](https://crates.io/crates/cino-ui)
 [![Slint](https://img.shields.io/badge/Slint-1.19.1-0a7aff)](https://slint.dev)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-lightgrey)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D4)
