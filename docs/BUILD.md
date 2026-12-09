@@ -10,7 +10,7 @@ Tài liệu này hướng dẫn cách build thư viện, chạy gallery, chạy 
 - **Slint**: `1.19.1` với feature `compat-1-2`. Feature `winit` kéo theo `slint/unstable-winit-030`, `slint/raw-window-handle-06`, `slint/renderer-femtovg`. Feature `windows` kéo theo `winit` và `windows-sys` `0.59` trên target Windows.
 - **Python 3**: chỉ cần thư viện chuẩn (stdlib) cho toàn bộ các script cổng kiểm tra (`gate_check.py`, `drift_check.py`, `sync_vendor.py`, `contrast.py`, `kit_version.py`).
 - **Tạo icon (`tools/make_icons.py`, tuỳ chọn)**: cần `Pillow`, `numpy`, và `rsvg-convert` (`librsvg2-bin` trên Linux hoặc `mingw-w64-x86_64-librsvg` trên MSYS2).
-- **Chụp cửa sổ OS (`tools/os_capture.ps1`, tuỳ chọn)**: Windows 11 với PowerShell.
+- **Chụp cửa sổ OS (`tools/os_capture.py`, tuỳ chọn)**: Windows 11 với Python 3 (chỉ dùng thư viện chuẩn).
 
 ## Build thư viện và gallery
 
@@ -43,7 +43,7 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 - `--lang`: `vi` hoặc `en`.
 - `--accent`: mã màu `#rrggbb` (mặc định `#0a7aff`).
 - `--freeze`: bật `Motion.reduced = true` để đóng băng animation.
-- `--capture-os`: ép chụp cửa sổ qua `tools/os_capture.ps1` thay cho `Window::take_snapshot`.
+- `--capture-os`: ép chụp cửa sổ qua `tools/os_capture.py` thay cho `Window::take_snapshot`.
 - Tự kiểm tra hộp thoại và thứ tự Tab từ CLI:
 
 ```bash

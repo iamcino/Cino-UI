@@ -145,15 +145,11 @@ fn write_meta(out: &Path, scale: f32, phys_w: u32, phys_h: u32, margin: i32, kin
 }
 
 fn os_capture(title: &str, out: &Path, logical_width: u32) -> bool {
-    let script = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tools/os_capture.ps1");
+    let script = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tools/os_capture.py");
     if let Some(parent) = out.parent() {
         let _ = std::fs::create_dir_all(parent);
     }
-    let result = std::process::Command::new("powershell")
-        .arg("-NoProfile")
-        .arg("-ExecutionPolicy")
-        .arg("Bypass")
-        .arg("-File")
+    let result = std::process::Command::new("python")
         .arg(&script)
         .arg("-Title")
         .arg(title)
@@ -390,12 +386,8 @@ fn send_tabs(key: &str, count: u32) -> String {
     // Real Tab keys. AppActivate loses the foreground lock when another
     // app is already in front, so the helper holds the probe on top
     // while the keys are sent. "{TAB}" and "+{TAB}" are passed as-is.
-    let script = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tools/focus_sendkeys.ps1");
-    match std::process::Command::new("powershell")
-        .arg("-NoProfile")
-        .arg("-ExecutionPolicy")
-        .arg("Bypass")
-        .arg("-File")
+    let script = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tools/focus_sendkeys.py");
+    match std::process::Command::new("python")
         .arg(&script)
         .arg("-Title")
         .arg("cino-ui-probe")

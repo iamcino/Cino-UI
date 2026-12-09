@@ -10,7 +10,7 @@ This guide covers building `cino-ui`, running the gallery, running every verific
 - **Slint**: `1.19.1` with feature `compat-1-2`. Feature `winit` enables `slint/unstable-winit-030`, `slint/raw-window-handle-06`, and `slint/renderer-femtovg`. Feature `windows` enables `winit` and `windows-sys` `0.59` on Windows targets.
 - **Python 3**: standard library only for all gate and sync scripts (`gate_check.py`, `drift_check.py`, `sync_vendor.py`, `contrast.py`, `kit_version.py`).
 - **Icon generation (`tools/make_icons.py`, optional)**: requires `Pillow`, `numpy`, and `rsvg-convert` (`librsvg2-bin` on Linux or `mingw-w64-x86_64-librsvg` on MSYS2).
-- **OS window capture (`tools/os_capture.ps1`, optional)**: Windows 11 with PowerShell.
+- **OS window capture (`tools/os_capture.py`, optional)**: Windows 11 with Python 3 (standard library only).
 
 ## Building the library and gallery
 
@@ -43,7 +43,7 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 - `--lang`: `vi` or `en`.
 - `--accent`: hex color `#rrggbb` (default `#0a7aff`).
 - `--freeze`: sets `Motion.reduced = true` to freeze animations.
-- `--capture-os`: forces `tools/os_capture.ps1` instead of `Window::take_snapshot`.
+- `--capture-os`: forces `tools/os_capture.py` instead of `Window::take_snapshot`.
 - Run built-in dialog and tab-order self-tests:
 
 ```bash

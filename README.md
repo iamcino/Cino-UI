@@ -230,7 +230,7 @@ Gallery cũng cung cấp chế độ chụp ảnh và tự kiểm tra (probe) �
 cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280x800 --freeze --out shot.png
 ```
 
-- Thêm `--capture-os` để ép chụp cửa sổ qua `tools/os_capture.ps1` trên Windows.
+- Thêm `--capture-os` để ép chụp cửa sổ qua `tools/os_capture.py` trên Windows.
 - Chạy tự kiểm tra từ CLI: `--selftest dlg` hoặc `--selftest focus`.
 
 ## Câu hỏi thường gặp
