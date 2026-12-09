@@ -12,6 +12,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 - Trang Biểu tượng của gallery hiển thị ba mục pack (`pack-shield`, `pack-bolt`, `pack-globe`) vẽ bằng icon màu, cùng định dạng hàng như các mục khác; chụp lại `icons-dark.png` và `icons-light.png` từ bản dựng mới (880x620) để thấy thay đổi 0.3.1.
 
+- Thêm hồ sơ release ưu tiên dung lượng (`opt-level = "z"`, `lto = true`, `codegen-units = 1`, `strip = true`) vào `Cargo.toml` ở gốc workspace: gallery đo được từ 20.17 MB xuống 9.80 MB exe (giảm 51%). Hồ sơ chỉ có hiệu lực ở gốc workspace nên khối này ràng buộc bản dựng gallery và là khuyến nghị cho app tiêu thụ; không đặt `panic = "abort"` (giữ unwind).
+
 ## [0.3.1] - 2026-12-09
 
 ### Added

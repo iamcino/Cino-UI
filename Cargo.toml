@@ -43,3 +43,18 @@ windows-sys = { version = "0.59", optional = true, features = [
 
 [workspace]
 members = [".", "examples/gallery"]
+
+# Recommended release profile (size-first, from the 2026-12-09 size spike:
+# gallery 20.17 MB -> 9.80 MB exe with this profile plus panic-abort; this
+# tree keeps panic unwinding, so expect slightly above the spike C number).
+# Profiles only take effect at a workspace root, so this section binds the
+# gallery build here and documents the recommendation for consumers
+# (UDM / Yeager / EasyKey-settings): copy this block into the app workspace
+# root. panic = "abort" is deliberately NOT set: abort is a semantic choice
+# each app owner must opt into (no unwinding, no catch_unwind, poisoned
+# Mutex kills the process).
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

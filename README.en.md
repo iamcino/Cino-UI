@@ -244,6 +244,9 @@ Consumer apps currently use the vendor-sync model rather than a crates.io or git
 **When should an app opt into Slint edition 1.19?**
 Direct `.slint` compilation defaults to edition 1.18. Add `.with_edition((1, 19))` in `build.rs` only if the app explicitly opts in alongside the gallery.
 
+**Which release profile shrinks binaries?**
+Use the `[profile.release]` block in the repo-root `Cargo.toml` (`opt-level = "z"`, `lto = true`, `codegen-units = 1`, `strip = true`): the gallery measures 20.17 MB (A) down to 9.80 MB exe (C, a 51% cut). Full A/B/C/D numbers and trade-offs (longer builds, `opt-z` speed-for-size, `panic` stays unwinding) live in [section 9 of the design doc](docs/DESIGN.en.md).
+
 ## For developers
 
 Quick checks from the repository root:

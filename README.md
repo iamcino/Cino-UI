@@ -244,6 +244,9 @@ Dự án đang giữ chính sách vendor-sync (chưa phát hành crate lên crat
 **Khi nào nên bật edition 1.19?**
 Biên dịch `.slint` trực tiếp mặc định giữ edition 1.18. Chỉ thêm `.with_edition((1, 19))` vào `CompilerConfiguration` nếu ứng dụng của bạn chủ động nâng cùng gallery.
 
+**Nên dùng hồ sơ release nào để giảm dung lượng?**
+Dùng khối `[profile.release]` trong `Cargo.toml` ở gốc repo (`opt-level = "z"`, `lto = true`, `codegen-units = 1`, `strip = true`): gallery đo được từ 20.17 MB (A) xuống 9.80 MB exe (C, giảm 51%). Số đo đủ bốn biến thể A/B/C/D và đánh đổi (build lâu hơn, `opt-z` đổi tốc độ lấy dung lượng, giữ `panic` unwind) nằm ở [mục 9 tài liệu thiết kế](docs/DESIGN.md).
+
 ## Dành cho lập trình viên
 
 Kiểm tra nhanh từ gốc repo:
