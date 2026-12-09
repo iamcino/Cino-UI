@@ -14,6 +14,30 @@ This document explains the design decisions behind `cino-ui`: token model, type 
 
 ## 2. Token model
 
+### Compact native surfaces - proposed contract
+
+Design proposal pending kit-owner review, citing `ui_ux_discipline` v1: UX-CONTRAST-01, UX-FOCUS-01, UX-TARGET-01, UX-NUM-01, UX-STATE-01, UX-SPACE-01 and UX-ICON-01. These are acceptance criteria, not a claim that new tokens are implemented.
+
+| Role | Token or proposed metric | Acceptance |
+|---|---|---|
+| Primary/secondary text | `label` / `label2` on `window-bg`, `group`, `group-alt`, composited `sidebar-bg` | >=4.5:1 on rendered screenshots in each theme/state, including disabled text under the house rule |
+| Primary-button text | `on-accent` on actual accent fill | >=4.5:1 for every allowed accent; derive a readable foreground/fill pair where white fails |
+| Meaningful icon / essential control edge | Semantic ink on adjacent surface | >=3:1; decorative separators do not substitute for control edges |
+| Keyboard focus | Existing `focus-ring` and `FocusRing` bands | >=3:1 against inner fill and outside surface, visible and unobscured |
+| Minimum hit region | Proposed derived `hit-target-min = 28px` | >=28x28 logical px (DIP), measured as hit bounds, not artwork |
+| Target gap | Proposed derived `target-gap-min = 8px` | >=8 DIP clear between separate hit rectangles; move excess actions to overflow |
+| Spacing scale | Proposed derived `space-unit = 4px`, `space-group = 8px` | Use 4/8 multiples, section gaps larger than within-group gaps |
+
+Keep exactly two `Theme` inputs (`dark`, `accent`). Necessary foreground/edge variants remain derived outputs; proposed metric names above await review and are not current exports. Composite alpha tokens onto the actual surface before measuring. Record RGB, coordinates, theme, state, DPI and ratio from lossless screenshots. Token calculations supplement the shot. `tools/contrast.py` currently checks only selected pairs and permits 3:1 disabled text; its green result alone does not prove this 4.5:1 text contract.
+
+Reuse keyboard-modality routing and `FocusRing`; reserve the ring envelope inside the viewport and outside clipping ancestors. Tab/Shift+Tab follows visual order; overlays never cover focus; dialogs return focus to their opener. Capture every control type, including green/orange accent focus cases, and operate the real entry point.
+
+The 28-DIP floor chooses the conservative end of the research's 24-28 desktop range to prevent crowded popup/tray misclicks while keeping mouse-first UI compact. A 16/24-unit icon may sit inside the larger hit region. Win32 converts DIP at the current monitor DPI; screenshot pixel counts are divided by scale and live edge clicks verify invisible hit bounds.
+
+Use tabular digits for speed, size, remaining time and counters. Verify equal advances in the bundled font/render path; if unavailable, a verified numeric fallback requires kit-owner review. Reserve stable numeric columns and replay 111/888 and maximum-width values. This is a typography requirement, not a newly exported tabular API.
+
+Normal/hover/pressed/selected/disabled states use semantic tokens, remain distinguishable in both themes and keep identical layout bounds. Preserve the ordered colored pack and genuine standard assets; documented inline utility marks do not replace pack icons. At minimum supported size/text scale, labels wrap or disclose full values, never silently clip. Collections wrap or use operable +n; excess secondary actions use overflow and each actionable surface retains one primary action. Verify both languages and long filenames/paths.
+
 `Theme` (`ui/theme.slint`) accepts exactly two inputs:
 
 - `in-out property <bool> dark: true;`
