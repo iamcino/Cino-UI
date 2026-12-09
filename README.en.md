@@ -241,6 +241,9 @@ Consumer apps currently use the vendor-sync model rather than a crates.io or git
 **Why does `WindowShell` disable Mica (`DWMSBT_NONE`) on Windows 11?**
 `WindowShell` paints the opaque `Theme.window-bg` with an 8px arc, and `apply_chrome` in `src/windows.rs` cuts the corners with a native window region (radius 8 DIP scaled by DPI). `apply_chrome` sets `DWMSBT_NONE` and keeps `DWMWCP_ROUND` for taskbar thumbnails; a Mica backdrop would paint behind the corner cut, so it stays off. A region window gets no DWM drop shadow, and the cut edge steps about 1px.
 
+**Which renderer draws the UI, `femtovg` or `software`?**
+The consuming app chooses: the `winit` feature pulls no renderer, and the app enables one of the kit's two passthrough features, `renderer-femtovg` or `renderer-software`. The spike measured the `femtovg` gallery at 12.52 MB with the software build 5.3% lighter. The corner cut is an OS-level window region, so it is identical under both renderers (confirmed on a real desktop host: dark and light legs 15/15 with 4/4 corner tables). This repo's gallery keeps `femtovg` rendering by enabling the kit's `renderer-femtovg` feature.
+
 **When should an app opt into Slint edition 1.19?**
 Direct `.slint` compilation defaults to edition 1.18. Add `.with_edition((1, 19))` in `build.rs` only if the app explicitly opts in alongside the gallery.
 

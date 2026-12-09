@@ -7,10 +7,10 @@ description = "Every cino-ui component on one window: run it to see and test cha
 
 [dependencies]
 slint = "1.18"
-cino-ui = { path = "../..", features = ["winit"] }
+cino-ui = { path = "../..", features = ["winit", "renderer-femtovg"] }
 
 [target.'cfg(windows)'.dependencies]
-cino-ui = { path = "../..", features = ["windows"] }
+cino-ui = { path = "../..", features = ["windows", "renderer-femtovg"] }
 
 [build-dependencies]
 slint-build = "1.18"

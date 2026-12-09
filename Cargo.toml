@@ -21,7 +21,11 @@ default = ["runtime"]
 # Rust helpers that use Slint types (colour <-> slint::Color, Theme wiring).
 runtime = ["dep:slint"]
 # Frameless window helpers (drag / resize / minimize, native handle).
-winit = ["runtime", "slint/unstable-winit-030", "slint/raw-window-handle-06", "slint/renderer-femtovg", "dep:raw-window-handle"]
+# Renderer choice belongs to the consumer: `winit` pulls no renderer.
+# Pick one via `renderer-femtovg` or `renderer-software`.
+winit = ["runtime", "slint/unstable-winit-030", "slint/raw-window-handle-06", "dep:raw-window-handle"]
+renderer-femtovg = ["slint/renderer-femtovg"]
+renderer-software = ["slint/renderer-software"]
 # Windows-only extras: no system backdrop, DWM corner preference, dark tray menu, DPI tray size.
 windows = ["winit", "dep:windows-sys"]
 

@@ -241,6 +241,9 @@ Dự án đang giữ chính sách vendor-sync (chưa phát hành crate lên crat
 **Vì sao `WindowShell` tắt Mica (`DWMSBT_NONE`) trên Windows 11?**
 `WindowShell` vẽ nền đặc `Theme.window-bg` với cung bo 8px, và `apply_chrome` trong `src/windows.rs` cắt góc bằng window region native (bán kính 8 DIP theo DPI). `apply_chrome` đặt `DWMSBT_NONE` và giữ `DWMWCP_ROUND` để thumbnail trên thanh tác vụ vẫn đúng; vật liệu Mica sẽ vẽ tràn sau vết cắt góc nên luôn tắt. Cửa sổ có region thì DWM không vẽ bóng đổ, và mép cắt răng cưa khoảng 1px.
 
+**Renderer nào dựng hình, `femtovg` hay `software`?**
+App tiêu thụ tự chọn: feature `winit` không kéo theo renderer nào, app bật một trong hai feature passthrough của kit là `renderer-femtovg` hoặc `renderer-software`. Đợt spike đo gallery `femtovg` 12.52 MB, bản software nhẹ hơn 5.3%. Vết cắt góc là window region ở tầng OS nên giống hệt trên cả hai renderer (đã xác nhận trên máy desktop thật: legs tối+sáng 15/15, bảng góc 4/4). Gallery của repo giữ dựng hình `femtovg` bằng cách bật `renderer-femtovg` của kit.
+
 **Khi nào nên bật edition 1.19?**
 Biên dịch `.slint` trực tiếp mặc định giữ edition 1.18. Chỉ thêm `.with_edition((1, 19))` vào `CompilerConfiguration` nếu ứng dụng của bạn chủ động nâng cùng gallery.
 
