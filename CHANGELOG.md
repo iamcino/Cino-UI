@@ -6,6 +6,12 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-09
+
+### Added
+
+- Ba biểu tượng màu mới cho thanh điều hướng: `pack-shield` (Engine), `pack-bolt` (TCP), `pack-globe` (DNS); hình lấy từ Fluent gốc đã ghim, tô gradient hai màu theo bảng màu sẵn có (xanh lá, hổ phách, xanh dương). Các biểu tượng nét `shield`, `bolt`, `globe` giữ nguyên cho chỗ dùng nội tuyến.
+
 ## [0.3.0] - 2026-12-08
 
 ### Added
@@ -84,7 +90,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/iamcino/Cino-UI/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/iamcino/Cino-UI/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/iamcino/Cino-UI/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/iamcino/Cino-UI/compare/v0.2.0...v0.2.1
