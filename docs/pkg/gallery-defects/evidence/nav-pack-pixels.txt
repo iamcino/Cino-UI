@@ -1,0 +1,4 @@
+# Navigation pack pixel evidence (96px RGBA, transparent corners)
+pack-shield: size=96x96 mode=RGBA opaque_px=4283 corner_alpha=[0, 0, 0, 0] avg_rgb=(47, 175, 95) dist_to_hue=63.5
+pack-bolt: size=96x96 mode=RGBA opaque_px=2859 corner_alpha=[0, 0, 0, 0] avg_rgb=(211, 150, 23) dist_to_hue=58.7
+pack-globe: size=96x96 mode=RGBA opaque_px=3154 corner_alpha=[0, 0, 0, 0] avg_rgb=(66, 132, 242) dist_to_hue=45.3

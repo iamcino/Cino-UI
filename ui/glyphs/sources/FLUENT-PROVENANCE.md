@@ -25,6 +25,31 @@ gradient (same substitution as the UDM pack: `fill="#212121"` becomes the
 in Pillow, then the shared edge-matte clean rule). Output: 96x96 RGBA PNGs
 with zero-RGBA transparent texels, like every entry in this folder.
 
+## Navigation pack added for 0.3.1 (feat/pack-nav-icons, 2026-12-09)
+
+Three asset-backed nav entries at the same pinned revision. Qualified names
+(`pack-shield`, `pack-bolt`, `pack-globe`): the stroke utilities `shield`,
+`bolt` and `globe` already own the bare names, so the stroke entries stay
+untouched and no `IconData` member is duplicated.
+
+| kit glyph | Fluent source (at that revision) | sha256 of the SVG | style | hue |
+|---|---|---|---|---|
+| pack-shield.png | assets/Shield/SVG/ic_fluent_shield_24_filled.svg | 5fd6245c1c2f26f980b374026e0857bab2efad73b7768285a8a99df191ea53dc | filled | green |
+| pack-bolt.png | assets/Flash/SVG/ic_fluent_flash_24_filled.svg | 156770c8a3ee840b7a5a1dd447dee15245d263a39727ba1966b3abe73524de36 | filled | amber |
+| pack-globe.png | assets/Globe/SVG/ic_fluent_globe_24_filled.svg | 96336c8708ce83e1b1c14d49fa4ec345cd925d7f76d1602aeadc9a68dc8d0097 | filled | blue |
+
+Ink choice: each gradient uses the two hexes the `icons.slint` `IconPalette`
+declares for that hue - green (`#4ade80` dark / `#15803d` light), amber
+(`#fbbf24` / `#a16207`), blue (`#60a5fa` / `#2563eb`) - so the nav pack draws
+only palette inks, no new hue.
+
+Raster for these three: `docs/pkg/gallery-defects/render-nav-pack.py`
+(Playwright driving headless Edge with `omit_background`, true 96px RGBA).
+Edge 158 no longer writes a file from `--headless --screenshot` on this box,
+so the difference-matte recovery in `render-pack.py` is not used here; the
+geometry, two-ink gradient and 96px size are identical to the settings/theme
+entries.
+
 License: the Fluent icons are MIT, Microsoft Corporation; the notice sits in
 LICENSE-Fluent.txt next to these sources (same file as the UDM pack's).
 Browser marks are not involved here (no chrome/firefox equivalents added).
