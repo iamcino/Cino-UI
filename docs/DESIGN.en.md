@@ -91,3 +91,31 @@ Full details live in [naming-freeze.md](naming-freeze.md). Key rules for `0.2.0`
   - Never redeclare `export global Theme` or kit components (enforced by gate `G2`).
   - Set `default-font-family: Theme.font;` on `Window`.
 - Direct `.slint` compilation stays on **edition 1.18** by default; **edition 1.19** is an explicit opt-in via `.with_edition((1, 19))`.
+
+## 9. Recommended release profile (smaller binaries)
+
+The workspace-root `Cargo.toml` keeps a size-first release profile, measured 2026-12-09 on the gallery:
+
+```toml
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+```
+
+Profiles only take effect at a workspace root, so this block binds the gallery build here and is the recommendation for consumer apps (UDM / Yeager / EasyKey-settings): copy it into the app workspace root. `panic = "abort"` is deliberately not set: that is a semantic choice for each app (no unwinding, `catch_unwind` stops working, a poisoned `Mutex` kills the process instead of staying recoverable).
+
+| Variant | exe | vs A | build | run/render |
+|---|---|---|---|---|
+| A baseline (as-is) | 20.17 MB | - | 227 s | PASS dark+light |
+| B software renderer | 19.10 MB | -5.3% | 164 s | PASS dark+light |
+| C size profile, femtovg | 9.80 MB | -51.4% | 190 s | PASS dark+light |
+| D B+C combined | 9.28 MB | -54.0% | 202 s | PASS dark+light |
+
+Trade-offs:
+
+- Build time grows: `lto = true` and `codegen-units = 1` lengthen linking on bigger trees (single cold runs here: C 190 s vs A 227 s; larger app trees pay more).
+- `opt-level = "z"` trades speed for size in code that is rarely hot in a settings window.
+- Keeping `panic` unwinding means no semantic change. Keep an unstripped copy at release time, or crash backtraces lose symbols.
+- Do not take B for size alone (about 1 MB saved). Take B only for robustness (no OpenGL driver dependency) or when hitting GPU driver issues; all rasterization moves to the CPU, so scrolling and animation cost CPU time and battery.

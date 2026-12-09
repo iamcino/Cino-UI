@@ -91,3 +91,31 @@ Chi tiết đầy đủ nằm tại [naming-freeze.md](naming-freeze.md). Các �
   - Không khai báo đè `export global Theme` hay các component chuẩn của kit (bị cổng `G2` chặn).
   - Đặt `default-font-family: Theme.font;` trên `Window`.
 - Biên dịch `.slint` trực tiếp giữ mặc định **edition 1.18**; chỉ bật **edition 1.19** khi app chủ động gọi `.with_edition((1, 19))`.
+
+## 9. Hồ sơ release khuyến nghị (giảm dung lượng)
+
+`Cargo.toml` ở gốc workspace giữ hồ sơ release ưu tiên dung lượng, đo ngày 2026-12-09 trên gallery:
+
+```toml
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+```
+
+Hồ sơ chỉ có hiệu lực ở gốc workspace, nên khối trên ràng buộc bản dựng gallery tại đây và là khuyến nghị cho app tiêu thụ (UDM / Yeager / EasyKey-settings): chép khối này vào gốc workspace của app. Không đặt `panic = "abort"`: đó là lựa chọn ngữ nghĩa của từng app (không unwind, `catch_unwind` mất tác dụng, `Mutex` nhiễm độc giết tiến trình thay vì phục hồi được).
+
+| Biến thể | exe | so với A | build | chạy/dựng hình |
+|---|---|---|---|---|
+| A gốc (như hiện tại) | 20.17 MB | - | 227 s | PASS tối+sáng |
+| B renderer software | 19.10 MB | -5.3% | 164 s | PASS tối+sáng |
+| C hồ sơ size, femtovg | 9.80 MB | -51.4% | 190 s | PASS tối+sáng |
+| D B+C kết hợp | 9.28 MB | -54.0% | 202 s | PASS tối+sáng |
+
+Đánh đổi:
+
+- Thời gian build tăng: `lto = true` và `codegen-units = 1` kéo dài khâu liên kết trên cây lớn (lần đo đơn ở đây C 190 s so với A 227 s; cây app lớn hơn trả nhiều hơn).
+- `opt-level = "z"` đổi tốc độ lấy dung lượng trong code hiếm khi nóng ở cửa sổ cài đặt.
+- Giữ `panic` unwind nên không đổi ngữ nghĩa. Giữ lại một bản không strip lúc phát hành, nếu không backtrace khi crash mất ký hiệu.
+- Không lấy B chỉ vì dung lượng (tiết kiệm khoảng 1 MB). Chỉ lấy B khi cần chắc chắn (không phụ thuộc driver OpenGL) hoặc khi gặp lỗi driver GPU; raster toàn bộ về CPU nên tốn CPU và pin khi cuộn và animation.
