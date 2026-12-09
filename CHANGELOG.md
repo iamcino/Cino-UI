@@ -14,6 +14,16 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 - Thêm hồ sơ release ưu tiên dung lượng (`opt-level = "z"`, `lto = true`, `codegen-units = 1`, `strip = true`) vào `Cargo.toml` ở gốc workspace: gallery đo được từ 20.17 MB xuống 9.80 MB exe (giảm 51%). Hồ sơ chỉ có hiệu lực ở gốc workspace nên khối này ràng buộc bản dựng gallery và là khuyến nghị cho app tiêu thụ; không đặt `panic = "abort"` (giữ unwind).
 
+## [0.3.2] - 2026-12-09
+
+### Fixed
+
+- Feature `winit` không còn ép `slint/renderer-femtovg`: app tiêu thụ (gói SIZE của Yeager) đổi được sang renderer software. Renderer là lựa chọn của app.
+
+### Added
+
+- Hai feature passthrough chọn renderer: `renderer-femtovg` (`slint/renderer-femtovg`) và `renderer-software` (`slint/renderer-software`). Gallery giữ nguyên dựng hình `femtovg` bằng cách bật `renderer-femtovg` của kit.
+
 ## [0.3.1] - 2026-12-09
 
 ### Added
@@ -98,7 +108,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/iamcino/Cino-UI/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/iamcino/Cino-UI/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/iamcino/Cino-UI/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/iamcino/Cino-UI/compare/v0.2.1...v0.2.2
