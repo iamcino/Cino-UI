@@ -1,20 +1,20 @@
 {
   "margin": 8,
-  "scale": 1.0,
-  "physical_width": 880,
-  "physical_height": 620,
-  "image_width": 896,
-  "image_height": 636,
+  "scale": 1.5,
+  "physical_width": 1320,
+  "physical_height": 930,
+  "image_width": 1336,
+  "image_height": 946,
   "capture": "os",
   "radius_dip": 8,
   "backdrop_rgb": [
-    12,
-    12,
-    12
+    51,
+    51,
+    51
   ],
-  "dpi": 96,
-  "commit": "493873c760b3d17a39f21fce38fc0cabdb8c3f9c",
+  "dpi": 144,
+  "commit": "51465d2313b7f39e04aacecfa37e975b0fa9424f",
   "kit_version": "0.3.2",
-  "timestamp": "2026-12-10T10:18:37.283408+00:00",
-  "png_sha256": "7a5f6b4aecc325174065b20508bda3e9f81b7c4c5b93de28f8bb10b422600199"
+  "timestamp": "2026-12-10T12:51:52.274616+00:00",
+  "png_sha256": "f63652a43e8406909c6630999b7ec4fde54a1b0a2c8ab57905df4372c1992d22"
 }

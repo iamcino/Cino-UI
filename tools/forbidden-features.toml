@@ -1,0 +1,4 @@
+# Add package names and forbidden Cargo feature names here. Dependency aliases
+# are resolved to package names by feature_check.py.
+[forbidden]
+slint = ["system-tray"]

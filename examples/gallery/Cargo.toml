@@ -6,7 +6,9 @@ publish = false
 description = "Every cino-ui component on one window: run it to see and test changes"
 
 [dependencies]
-slint = "1.18"
+# Slint defaults include system-tray. Keep the gallery's previous backend,
+# renderers and accessibility explicitly, without the forbidden tray feature.
+slint = { version = "1.18", default-features = false, features = ["std", "backend-default", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2"] }
 cino-ui = { path = "../..", features = ["winit", "renderer-femtovg"] }
 
 [target.'cfg(windows)'.dependencies]
