@@ -1,3 +1,8 @@
+---
+name: window-frame-verification
+description: Verify native HWND lifetime, hit testing, clipping and real gallery evidence.
+---
+
 # Window frame verification discipline
 
 Defect class: a shared cache skipped clipping a second HWND, and a rejected
@@ -36,3 +41,6 @@ gallery is the foreground HWND immediately before capture. Inspect captured
 images before accepting provenance. The interactive rig uses pythonw and
 CREATE_NO_WINDOW for its gallery launches. A hidden desktop cannot prove
 visible pixels even when its HWND carries WS_VISIBLE.
+Scheduled launches may lack foreground permission. Activate through winit's
+normal focus_window route before the helper checks foreground ownership.
+The fail-closed check is retained; do not remove it to make a capture pass.

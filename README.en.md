@@ -283,4 +283,4 @@ Copyright (c) 2026 Cino.
 - **Be Vietnam Pro** font in `ui/fonts/`: [SIL Open Font License 1.1](ui/fonts/OFL.txt).
 - Built on [Slint](https://slint.dev) `1.19.1` (`compat-1-2`).
 
-Native Windows frame: windows::apply_frame_when_ready installs retained-style native hit testing with FrameConfig. Match TitleBar.show-maximize, button flags, caption exclusions and WindowShell.radius; pass the radius from Theme.r-window (8 DIP) or Theme.r-window-small (4 DIP). GDI clipping is authoritative; DWM hints are best-effort. See [verification discipline](docs/tooling/window-frame-skill.md).
+Native Windows frame: windows::apply_frame_when_ready installs retained-style native hit testing with FrameConfig. Match TitleBar.show-maximize, button flags, caption exclusions and WindowShell.radius; pass the radius from Theme.r-window (8 DIP) or Theme.r-window-small (4 DIP). GDI clipping is authoritative; DWM hints are best-effort. See [verification discipline](docs/tooling/window-frame/SKILL.md).
