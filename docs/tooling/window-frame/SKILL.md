@@ -19,6 +19,14 @@ press. A numeric hit-test test alone cannot sign off UX-NATIVE-01. Snap flyout
 appearance requires a visible Windows 11 shell observation; mark it UNVERIFIED
 when only message routing has been tested (UX-STATE-01).
 
+Capture work-area defect class (11/12/2026): a foreground gallery can extend
+under the taskbar on a small desktop, so a valid PNG/sidecar can still show
+occluded bottom rows. Mechanism: requested capture size exceeded the monitor's
+work area. Countermeasure: read SPI_GETWORKAREA before capture, fit the entire
+window and margin, and inspect every PNG for taskbar overlap. Use an owned
+plain backdrop behind the gallery to keep unrelated desktop content out of
+the margin. Foreground ownership alone does not establish unobstructed pixels.
+
 Binding defect class (10/12/2026): Slint caption/resize surfaces can keep
 independent maximized state and client hover while Windows handles their
 non-client messages. Mechanism: native frame configuration is installed once
