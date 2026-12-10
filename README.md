@@ -286,3 +286,5 @@ Copyright (c) 2026 Cino.
 ### Native window frame
 
 On Windows, opt in with windows::apply_frame_when_ready(&ui, FrameConfig { radius: ui.global::<Theme>().get_r_window() as i32, ..Default::default() }) after show(). Match TitleBar.show-maximize and the minimize/maximize flags; register interactive caption rectangles in xclusions (logical pixels). This retains WS_OVERLAPPEDWINDOW and returns native caption, button and resize hit tests. WindowShell.radius and FrameConfig.radius must agree; use Theme.r-window-small for the 4 DIP variant. DWM hints are best-effort; GDI clipping remains authoritative, with no backdrop or DWM shadow. See [frame verification discipline](docs/tooling/window-frame/SKILL.md).
+
+`WindowFrame` is the shared per-window chrome state. See the kit window adoption contract in [AGENTS.md](AGENTS.md) and `windows::bind_frame`; native caption hover and maximized/active state feed the same Slint surfaces.
