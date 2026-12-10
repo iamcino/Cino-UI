@@ -218,7 +218,7 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
     #[cfg(windows)]
     apply_gallery_frame(&ui);
     let out = PathBuf::from(arg_value(args, "--out").unwrap());
-    let status = Rc::new(Cell::new(false));
+    let status = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let result = status.clone();
     let weak = ui.as_weak();
     let activate = ui.as_weak();
@@ -228,16 +228,20 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
         }
     });
     slint::Timer::single_shot(std::time::Duration::from_millis(700), move || {
-        if let Some(ui) = weak.upgrade() {
-            // Activation runs in an earlier timer so the event loop can paint
-            // before this synchronous OS helper waits for capture completion.
-            result.set(os_capture("Cino UI gallery", &out, width));
-            let _ = ui.hide();
+        if weak.upgrade().is_some() {
+            // Keep the UI event loop running while foreground activation and
+            // DWM composition settle. A blocking helper can capture the prior
+            // desktop contents even when GetForegroundWindow is correct.
+            std::thread::spawn(move || {
+                result.store(os_capture("Cino UI gallery", &out, width), std::sync::atomic::Ordering::Relaxed);
+                let _ = slint::invoke_from_event_loop(|| { let _ = slint::quit_event_loop(); });
+            });
+        } else {
+            let _ = slint::quit_event_loop();
         }
-        let _ = slint::quit_event_loop();
     });
     ui.run()?;
-    if !status.get() {
+    if !status.load(std::sync::atomic::Ordering::Relaxed) {
         std::process::exit(1);
     }
     Ok(())

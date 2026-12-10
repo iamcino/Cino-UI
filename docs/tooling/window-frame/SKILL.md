@@ -48,3 +48,5 @@ Activation must return to the event loop before waiting on the synchronous
 capture helper, or the foreground HWND can be correct while the desktop still
 shows its previous contents. Use a separate earlier activation timer and
 inspect the resulting pixels; foreground ownership alone is insufficient.
+Keep the helper wait off the UI thread, using invoke_from_event_loop for
+completion, so WM_PAINT and compositor redraw remain live during capture.
