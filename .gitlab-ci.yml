@@ -48,6 +48,13 @@ variables:
   rustc --version
   if ($LASTEXITCODE -ne 0) { throw 'Rust is not available' }
 
+shots-fresh:
+  stage: test
+  timeout: 5m
+  script:
+    - python tools/shots_fresh.py --release-commit $env:CI_COMMIT_SHA
+    - if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
 kit-selftests:
   stage: test
   timeout: 5m

@@ -1,7 +1,7 @@
 ---
 name: kit-gates
 description: Maintain fail-closed kit tool CI and vendor drift checks.
-version: 1
+version: 2
 ---
 
 # Kit gate regression discipline
@@ -30,3 +30,29 @@ Defect classes fixed by P1-KIT-GATES-CI (2026-12-10):
 Run all five selftests from the committed tree before pushing. Bind local
 failure-injection evidence to the actual host job scripts and identify local
 execution separately from hosted pipeline results.
+
+## Screenshot provenance (P7, 2026-12-10)
+
+Defect class: stale screenshots can survive UI changes because PNG bytes
+carry no revision or kit pin. Mechanism: geometry-only sidecars and absent
+freshness jobs let old captures look like current evidence. Countermeasure:
+capture emits commit, root kit version, method, radius DIP, sampled desktop
+RGB, window DPI, UTC timestamp and PNG hash; shots_fresh checks every current
+gallery PNG against the release revision and pin in dedicated jobs on both
+hosts. Missing sidecars, unknown commits, changed UI inputs, mismatched pins,
+malformed metadata and replaced PNG bytes fail with exit 1.
+
+Capture from committed inputs with a binary built from that revision. The
+gallery passes its build-time commit/version to the capture helper, which
+rejects dirty or changed source inputs. Never backfill provenance for old
+images. Regenerate current docs/screenshots/*.png; historical probe folders
+remain archives and require an explicit --recursive check. The canonical
+version pin is the release Cargo.toml, since the root KIT-VERSION was removed
+in P1; consumer checks can pass their actual KIT-VERSION via --pin.
+
+Run python tools/test_shots_fresh.py locally for G1-G3 and malformed/stale
+fixtures. Never push deliberate GitHub red. Run the positive freshness gate
+on the final committed tree and verify both hosts on the same tree. A screenshot
+establishes appearance only: UX-NATIVE-01 records native OS capture and DPI;
+UX-FOCUS-01, UX-IME-01 and other behavioral rules remain UNVERIFIED unless
+separately exercised.
