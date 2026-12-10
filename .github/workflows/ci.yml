@@ -6,6 +6,18 @@ on:
   pull_request:
 
 jobs:
+  forbidden-features:
+    name: Forbidden dependency features
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check manifests and resolved workspace feature graph
+        run: python tools/feature_check.py
+
   shots-fresh:
     name: Gallery screenshot freshness
     runs-on: ubuntu-latest
@@ -31,7 +43,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for tool in drift_check sync_vendor kit_version gate_check contrast; do
+          for tool in drift_check sync_vendor kit_version gate_check contrast feature_check shadow_check; do
             python "tools/$tool.py" --selftest
           done
 
