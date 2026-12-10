@@ -81,6 +81,8 @@ The first real run found gallery -> slint/default -> system-tray. Keep the
 gallery's Slint defaults disabled and preserve its allowed backend, renderers,
 accessibility and compatibility through an explicit feature list. The live
 workspace graph is the regression guard for default-feature leakage.
+Commit Cargo's regenerated lockfile with a feature removal and verify with
+`--locked` so dependency pruning cannot turn committed-tree evidence dirty.
 
 Extend `tools/forbidden-features.toml` with package names and feature arrays.
 Aliases resolve to their package names; optional `alias?/feature` forwarding
