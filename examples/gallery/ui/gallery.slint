@@ -100,6 +100,9 @@ export component GalleryWindow inherits Window {
             }
             VerticalLayout {
                 TitleBar {
+                    show-maximize: true;
+                    maximized: root.maximized;
+                    maximize => { root.maximized = !root.maximized; }
                     title: root.pages[root.page].title;
                     close => { root.close-window(); }
                     minimize => { root.minimize-window(); }

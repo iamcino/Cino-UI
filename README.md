@@ -282,3 +282,7 @@ Copyright (c) 2026 Cino.
 
 - Font **Be Vietnam Pro** trong `ui/fonts/`: [SIL Open Font License 1.1](ui/fonts/OFL.txt).
 - Dựng trên [Slint](https://slint.dev) `1.19.1` (`compat-1-2`).
+
+### Native window frame
+
+On Windows, opt in with windows::apply_frame_when_ready(&ui, FrameConfig { radius: ui.global::<Theme>().get_r_window() as i32, ..Default::default() }) after show(). Match TitleBar.show-maximize and the minimize/maximize flags; register interactive caption rectangles in xclusions (logical pixels). This retains WS_OVERLAPPEDWINDOW and returns native caption, button and resize hit tests. WindowShell.radius and FrameConfig.radius must agree; use Theme.r-window-small for the 4 DIP variant. DWM hints are best-effort; GDI clipping remains authoritative, with no backdrop or DWM shadow. See [frame verification discipline](docs/tooling/window-frame-skill.md).

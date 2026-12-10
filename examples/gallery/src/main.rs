@@ -211,7 +211,7 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
         .set_size(slint::LogicalSize::new(width as f32, height as f32));
     ui.show()?;
     #[cfg(windows)]
-    cino_ui::windows::apply_chrome_when_ready(&ui);
+    apply_gallery_frame(&ui);
     let out = PathBuf::from(arg_value(args, "--out").unwrap());
     let status = Rc::new(Cell::new(false));
     let result = status.clone();
@@ -239,6 +239,18 @@ fn gallery_capture_state(page: &str) -> (i32, bool, bool) {
         _ => 0,
     };
     (index, page == "dialog", page == "sheet")
+}
+
+#[cfg(windows)]
+fn apply_gallery_frame(ui: &GalleryWindow) {
+    let config = cino_ui::windows::FrameConfig {
+        // Theme owns the radius token; Rust receives the very same value.
+        radius: ui.global::<Theme>().get_r_window() as i32,
+        // SidebarBrand is an action, not part of the title drag strip.
+        exclusions: vec![[0, 0, 240, 44]],
+        ..Default::default()
+    };
+    cino_ui::windows::apply_frame_when_ready(ui, config);
 }
 
 #[cfg(test)]
@@ -607,7 +619,7 @@ fn interactive() -> Result<(), slint::PlatformError> {
     ui.show()?;
     #[cfg(windows)]
     {
-        cino_ui::windows::apply_chrome_when_ready(&ui);
+        apply_gallery_frame(&ui);
         cino_ui::windows::set_menu_theme(saved_dark);
     }
     ui.run()

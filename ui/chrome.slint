@@ -76,9 +76,12 @@ export component CaptionButton {
 export component TitleBar {
     in property <string> title;
     in property <bool> show-minimize: true;
+    in property <bool> show-maximize: false;
+    in property <bool> maximized: false;
     in property <bool> close-preview: false;
     callback close();
     callback minimize();
+    callback maximize();
     callback drag();
     height: 44px;
 
@@ -100,6 +103,10 @@ export component TitleBar {
                 commands: "M 0 5 L 10 5";
                 clicked => { root.minimize(); }
             }
+            if root.show-maximize: CaptionButton {
+                commands: root.maximized ? "M 2 0 L 10 0 L 10 8 M 0 2 L 8 2 L 8 10 L 0 10 Z" : "M 0 0 L 10 0 L 10 10 L 0 10 Z";
+                clicked => { root.maximize(); }
+            }
             CaptionButton {
                 danger: true;
                 preview-hover: root.close-preview;
@@ -119,7 +126,9 @@ export component TitleBar {
 // the desktop, not transparency artifacts.
 export component WindowShell inherits Rectangle {
     in property <bool> maximized: false;
-    border-radius: root.maximized ? 0px : Theme.r-window;
+    // Use the same radius in FrameConfig for small/custom native frames.
+    in property <length> radius: Theme.r-window;
+    border-radius: root.maximized ? 0px : root.radius;
     background: Theme.window-bg;
     border-width: root.maximized ? 0px : 1px;
     border-color: Theme.separator;
