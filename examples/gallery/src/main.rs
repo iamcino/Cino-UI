@@ -160,8 +160,13 @@ fn os_capture(title: &str, out: &Path, logical_width: u32) -> bool {
     if let Some(parent) = out.parent() {
         let _ = std::fs::create_dir_all(parent);
     }
-    let result = std::process::Command::new("python")
-        .arg(&script)
+    let mut command = std::process::Command::new("python");
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000); // CREATE_NO_WINDOW: no capture-console occlusion
+    }
+    let result = command.arg(&script)
         .arg("-Title")
         .arg(title)
         .arg("-Out")
@@ -211,20 +216,32 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
         .set_size(slint::LogicalSize::new(width as f32, height as f32));
     ui.show()?;
     #[cfg(windows)]
-    cino_ui::windows::apply_chrome_when_ready(&ui);
+    apply_gallery_frame(&ui);
     let out = PathBuf::from(arg_value(args, "--out").unwrap());
-    let status = Rc::new(Cell::new(false));
+    let status = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let result = status.clone();
     let weak = ui.as_weak();
-    slint::Timer::single_shot(std::time::Duration::from_millis(700), move || {
-        if let Some(ui) = weak.upgrade() {
-            result.set(os_capture("Cino UI gallery", &out, width));
-            let _ = ui.hide();
+    let activate = ui.as_weak();
+    slint::Timer::single_shot(std::time::Duration::from_millis(300), move || {
+        if let Some(ui) = activate.upgrade() {
+            cino_ui::window::bring_to_front(ui.window());
         }
-        let _ = slint::quit_event_loop();
+    });
+    slint::Timer::single_shot(std::time::Duration::from_millis(700), move || {
+        if weak.upgrade().is_some() {
+            // Keep the UI event loop running while foreground activation and
+            // DWM composition settle. A blocking helper can capture the prior
+            // desktop contents even when GetForegroundWindow is correct.
+            std::thread::spawn(move || {
+                result.store(os_capture("Cino UI gallery", &out, width), std::sync::atomic::Ordering::Relaxed);
+                let _ = slint::invoke_from_event_loop(|| { let _ = slint::quit_event_loop(); });
+            });
+        } else {
+            let _ = slint::quit_event_loop();
+        }
     });
     ui.run()?;
-    if !status.get() {
+    if !status.load(std::sync::atomic::Ordering::Relaxed) {
         std::process::exit(1);
     }
     Ok(())
@@ -239,6 +256,18 @@ fn gallery_capture_state(page: &str) -> (i32, bool, bool) {
         _ => 0,
     };
     (index, page == "dialog", page == "sheet")
+}
+
+#[cfg(windows)]
+fn apply_gallery_frame(ui: &GalleryWindow) {
+    let config = cino_ui::windows::FrameConfig {
+        // Theme owns the radius token; Rust receives the very same value.
+        radius: ui.global::<Theme>().get_r_window() as i32,
+        // SidebarBrand is an action, not part of the title drag strip.
+        exclusions: vec![[0, 0, 240, 44]],
+        ..Default::default()
+    };
+    cino_ui::windows::apply_frame_when_ready(ui, config);
 }
 
 #[cfg(test)]
@@ -607,7 +636,7 @@ fn interactive() -> Result<(), slint::PlatformError> {
     ui.show()?;
     #[cfg(windows)]
     {
-        cino_ui::windows::apply_chrome_when_ready(&ui);
+        apply_gallery_frame(&ui);
         cino_ui::windows::set_menu_theme(saved_dark);
     }
     ui.run()

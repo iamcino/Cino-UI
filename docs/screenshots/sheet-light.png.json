@@ -8,13 +8,13 @@
   "capture": "os",
   "radius_dip": 8,
   "backdrop_rgb": [
-    12,
-    12,
-    12
+    243,
+    243,
+    243
   ],
   "dpi": 144,
-  "commit": "51465d2313b7f39e04aacecfa37e975b0fa9424f",
+  "commit": "3b087c2b4e228dc2bb62049249263ee558440ec2",
   "kit_version": "0.3.2",
-  "timestamp": "2026-12-10T12:52:05.809272+00:00",
-  "png_sha256": "2b4d6a60228f8d218f05968af30c200e9253526e2a8fbbcbb8b05d0d236bf128"
+  "timestamp": "2026-12-10T13:29:18.327809+00:00",
+  "png_sha256": "5f73225bcab96322ee7b62318c261a51fab6ea851125bc6d6d6560c1bc6f9200"
 }

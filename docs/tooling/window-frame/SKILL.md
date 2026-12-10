@@ -1,0 +1,52 @@
+---
+name: window-frame-verification
+description: Verify native HWND lifetime, hit testing, clipping and real gallery evidence.
+---
+
+# Window frame verification discipline
+
+Defect class: a shared cache skipped clipping a second HWND, and a rejected
+DWM attribute prevented the required GDI corner region from being applied.
+Mechanism: thread-local geometry stood in for window ownership, while an
+optional compositor hint gated the mandatory clip.
+Countermeasure: subclass dwRefData owns each window's region cache and frame
+configuration. Keep a strong reference across reentrant Win32 calls, release
+the subclass reference at WM_NCDESTROY, and apply the GDI region regardless of
+DWM HRESULTs. Failed region operations clear the cache for a later retry.
+
+Native frame checks use UX-NATIVE-01 and UX-COLOR-01. Return real HT* codes,
+retain WS_OVERLAPPEDWINDOW, and handle both WM_NCCALCSIZE forms. Interactive
+caption content needs explicit client exclusions. Match TitleBar's optional
+button slots and Theme's radius in the native configuration. The 4 DIP small
+variant requests ROUNDSMALL; custom radii request DONOTROUND.
+
+Capture the real GalleryWindow in both themes. Record logical size, physical
+size, actual GetDpiForWindow and screenshot pixel samples separately. Renderer
+scaling alone is not evidence of monitor DPI. Region coverage is binary; do
+not describe a region corner as smooth without arc samples. Missing DPI,
+GPU-host, focus, accessibility or Snap flyout observations are UNVERIFIED.
+
+Loader defect class (10/12/2026): statically importing GetWindowSubclass
+prevents a manifest-free test/consumer executable from starting because the
+comctl32 v5 named export is absent (0xc0000139). Python's v6 activation context
+can hide this when probing exports. Use an HWND property to locate the same
+dwRefData allocation, remove it during WM_NCDESTROY, and exercise a real pair
+of HWNDs in the manifest-free Rust test harness. Compile success alone cannot
+verify loader compatibility. Evidence: W1 build.log and imports.txt.
+
+Capture defect class (10/12/2026): a console-subsystem Python helper can
+occlude the gallery, producing a valid PNG and provenance for the wrong
+surface. Spawn OS capture with CREATE_NO_WINDOW; fail closed unless the
+gallery is the foreground HWND immediately before capture. Inspect captured
+images before accepting provenance. The interactive rig uses pythonw and
+CREATE_NO_WINDOW for its gallery launches. A hidden desktop cannot prove
+visible pixels even when its HWND carries WS_VISIBLE.
+Scheduled launches may lack foreground permission. Activate through winit's
+normal focus_window route before the helper checks foreground ownership.
+The fail-closed check is retained; do not remove it to make a capture pass.
+Activation must return to the event loop before waiting on the synchronous
+capture helper, or the foreground HWND can be correct while the desktop still
+shows its previous contents. Use a separate earlier activation timer and
+inspect the resulting pixels; foreground ownership alone is insufficient.
+Keep the helper wait off the UI thread, using invoke_from_event_loop for
+completion, so WM_PAINT and compositor redraw remain live during capture.

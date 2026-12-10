@@ -6,7 +6,129 @@
 //! what rounds the corners on hosts where DWM rounds nothing (no hardware
 //! GPU: VMs, basic display adapters).
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
+/// Native frame geometry, in logical pixels. Keep caption geometry in sync
+/// with TitleBar; exclusions are interactive rectangles inside the drag strip.
+#[derive(Clone, Debug)]
+pub struct FrameConfig {
+    pub radius: i32,
+    pub caption_height: i32,
+    pub button_width: i32,
+    pub minimize: bool,
+    pub maximize: bool,
+    pub resizable: bool,
+    pub exclusions: Vec<[i32; 4]>,
+}
+
+impl Default for FrameConfig {
+    fn default() -> Self {
+        Self {
+            radius: CORNER_RADIUS_DIP,
+            caption_height: 44,
+            button_width: 46,
+            minimize: true,
+            maximize: true,
+            resizable: true,
+            exclusions: Vec::new(),
+        }
+    }
+}
+
+/// Install native caption, Snap Layouts and resize semantics on the HWND's
+/// owning UI thread. Repeated calls update the layout without adding a subclass.
+/// Close commands follow winit's existing close-request route.
+pub fn apply_window_frame(hwnd: isize, config: FrameConfig) -> Result<(), ChromeError> {
+    apply_frame_core(hwnd, None, Some(config))
+}
+
+/// Apply an opt-in native frame after Slint has resolved its lazy HWND.
+pub fn apply_frame_when_ready<C: slint::ComponentHandle + 'static>(ui: &C, config: FrameConfig) {
+    use slint::winit_030::WinitWindowAccessor;
+    let weak = ui.as_weak();
+    let _ = slint::spawn_local(async move {
+        let Some(ui) = weak.upgrade() else { return };
+        if ui.window().winit_window().await.is_ok() {
+            if let Some(hwnd) = crate::window::win32_handle(ui.window()) {
+                let _ = apply_window_frame(hwnd, config);
+            }
+        }
+    });
+}
+
+// Numeric values are the Win32 HT* contract. Corners/edges take precedence,
+// as in UDM; caption exclusions preserve menus and other interactive content.
+fn frame_hit_test(c: &FrameConfig, w: i32, h: i32, x: i32, y: i32, zoomed: bool) -> isize {
+    if x < 0 || y < 0 || x >= w || y >= h {
+        return 1;
+    }
+    if c.resizable && !zoomed {
+        let l = x < 16;
+        let r = x >= w - 16;
+        let t = y < 16;
+        let b = y >= h - 16;
+        if t && l {
+            return 13;
+        }
+        if t && r {
+            return 14;
+        }
+        if b && l {
+            return 16;
+        }
+        if b && r {
+            return 17;
+        }
+        if y < 8 {
+            return 12;
+        }
+        if y >= h - 8 {
+            return 15;
+        }
+        if x < 8 {
+            return 10;
+        }
+        if x >= w - 8 {
+            return 11;
+        }
+    }
+    if y >= c.caption_height {
+        return 1;
+    }
+    let bw = c.button_width.max(0);
+    if x >= w - bw {
+        return 20;
+    }
+    let mut slots = 1;
+    if c.maximize {
+        slots += 1;
+        if x >= w - slots * bw {
+            return 9;
+        }
+    }
+    if c.minimize {
+        slots += 1;
+        if x >= w - slots * bw {
+            return 8;
+        }
+    }
+    if c.exclusions
+        .iter()
+        .any(|r| x >= r[0] && x < r[2] && y >= r[1] && y < r[3])
+    {
+        return 1;
+    }
+    2
+}
+
+fn corner_preference(radius: i32) -> i32 {
+    match radius {
+        8 => 2,
+        4 => 3,
+        _ => 1,
+    } // ROUND, ROUNDSMALL, DONOTROUND
+}
 
 use windows_sys::Win32::Foundation::HWND;
 use windows_sys::Win32::UI::HiDpi::{GetDpiForSystem, GetDpiForWindow, GetSystemMetricsForDpi};
@@ -23,6 +145,8 @@ pub enum ChromeError {
     Corner(i32),
     /// `DwmSetWindowAttribute` rejected the backdrop type.
     Backdrop(i32),
+    /// The required native operation failed; the existing window stays usable.
+    Native(&'static str),
 }
 
 impl std::fmt::Display for ChromeError {
@@ -31,6 +155,7 @@ impl std::fmt::Display for ChromeError {
             ChromeError::NoWindow => write!(f, "no win32 window"),
             ChromeError::Corner(code) => write!(f, "dwm corner HRESULT {code}"),
             ChromeError::Backdrop(code) => write!(f, "dwm backdrop HRESULT {code}"),
+            ChromeError::Native(op) => write!(f, "win32 {op} failed"),
         }
     }
 }
@@ -43,9 +168,13 @@ impl std::fmt::Display for ChromeError {
 /// picks the renderer. Must run before the first Slint component is created;
 /// on failure Slint falls back to its default.
 pub fn select_backend() {
-    use slint::winit_030::winit::platform::windows::{CornerPreference, WindowAttributesExtWindows};
+    use slint::winit_030::winit::platform::windows::{
+        CornerPreference, WindowAttributesExtWindows,
+    };
     let _ = slint::BackendSelector::new()
-        .with_winit_window_attributes_hook(|attrs| attrs.with_corner_preference(CornerPreference::Round))
+        .with_winit_window_attributes_hook(|attrs| {
+            attrs.with_corner_preference(CornerPreference::Round)
+        })
         .select();
 }
 
@@ -98,7 +227,8 @@ where
 /// `apply_chrome_when_ready` (plus `select_backend` before component
 /// creation) so the chrome lands even when the HWND does not exist yet.
 ///
-/// Fail-open: a missing HWND or a DWM rejection returns `Err` and logs.
+/// Fail-open: a missing HWND or required Win32 setup failure returns `Err`.
+/// Rejected DWM hints are logged and never prevent GDI clipping.
 /// The window stays up. The corners are cut by an 8px window region that
 /// follows the arc of the 1px shell border Slint draws (`Theme.r-window`).
 /// `DWMWCP_ROUND` stays as the corner preference and keeps taskbar
@@ -120,15 +250,28 @@ pub fn apply_window_chrome(hwnd: isize) -> Result<(), ChromeError> {
 }
 
 /// `apply_window_chrome` plus the optional title-bar icon resource.
-/// A missing icon is logged and skipped. A DWM rejection returns `Err`
-/// after the attempt. The process is not aborted.
-pub fn apply_window_chrome_with(hwnd: isize, icon_resource: Option<u16>) -> Result<(), ChromeError> {
-    if hwnd == 0 {
+/// A missing icon or rejected DWM hint is logged and skipped. Required
+/// Win32 setup failures return `Err`; the existing window stays usable.
+pub fn apply_window_chrome_with(
+    hwnd: isize,
+    icon_resource: Option<u16>,
+) -> Result<(), ChromeError> {
+    apply_frame_core(hwnd, icon_resource, None)
+}
+
+fn apply_frame_core(
+    hwnd: isize,
+    icon_resource: Option<u16>,
+    config: Option<FrameConfig>,
+) -> Result<(), ChromeError> {
+    if hwnd == 0
+        || unsafe { windows_sys::Win32::UI::WindowsAndMessaging::IsWindow(hwnd as HWND) } == 0
+    {
         return fail(ChromeError::NoWindow);
     }
     use windows_sys::Win32::Graphics::Dwm::{
-        DwmSetWindowAttribute, DWMWCP_ROUND, DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE,
-        DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_WINDOW_CORNER_PREFERENCE,
+        DwmSetWindowAttribute, DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE, DWMWA_SYSTEMBACKDROP_TYPE,
+        DWMWA_WINDOW_CORNER_PREFERENCE,
     };
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
     use windows_sys::Win32::UI::Shell::SetWindowSubclass;
@@ -150,7 +293,14 @@ pub fn apply_window_chrome_with(hwnd: isize, icon_resource: Option<u16>) -> Resu
             let module = GetModuleHandleW(std::ptr::null());
             for (kind, metric) in [(ICON_SMALL, SM_CXSMICON), (ICON_BIG, SM_CXICON)] {
                 let size = GetSystemMetricsForDpi(metric, dpi);
-                let icon = LoadImageW(module, id as usize as *const u16, IMAGE_ICON, size, size, LR_DEFAULTCOLOR);
+                let icon = LoadImageW(
+                    module,
+                    id as usize as *const u16,
+                    IMAGE_ICON,
+                    size,
+                    size,
+                    LR_DEFAULTCOLOR,
+                );
                 if icon.is_null() {
                     eprintln!("window chrome fail-open: icon {id} kind {kind} not loaded");
                 } else {
@@ -161,7 +311,55 @@ pub fn apply_window_chrome_with(hwnd: isize, icon_resource: Option<u16>) -> Resu
         // The subclass keeps the region in step with every size and DPI
         // change. The same id updates in place when chrome is applied again
         // (tray show); DefSubclassProc keeps winit's proc in the chain.
-        let _ = SetWindowSubclass(hwnd, Some(corners_subclass_proc), CORNERS_SUBCLASS_ID, 0);
+        use windows_sys::Win32::UI::WindowsAndMessaging::{GetPropW, SetPropW};
+        let mut data = GetPropW(hwnd, FRAME_STATE_PROPERTY.as_ptr()) as usize;
+        if data == 0 {
+            data = Rc::into_raw(Rc::new(FrameState {
+                region_key: Cell::new(None),
+                config: RefCell::new(None),
+                radius: Cell::new(CORNER_RADIUS_DIP),
+            })) as usize;
+            // GetWindowSubclass is absent as a named export in comctl32 v5.
+            // A window property locates the same dwRefData allocation without
+            // requiring every consumer/test harness to embed a v6 manifest.
+            if SetPropW(hwnd, FRAME_STATE_PROPERTY.as_ptr(), data as *mut _) == 0 {
+                drop(Rc::from_raw(data as *const FrameState));
+                return fail(ChromeError::Native("SetPropW"));
+            }
+            if SetWindowSubclass(hwnd, Some(corners_subclass_proc), CORNERS_SUBCLASS_ID, data) == 0
+            {
+                drop(Rc::from_raw(data as *const FrameState));
+                windows_sys::Win32::UI::WindowsAndMessaging::RemovePropW(
+                    hwnd,
+                    FRAME_STATE_PROPERTY.as_ptr(),
+                );
+                return fail(ChromeError::Native("SetWindowSubclass"));
+            }
+        }
+        Rc::increment_strong_count(data as *const FrameState);
+        let state = Rc::from_raw(data as *const FrameState);
+        if let Some(config) = config {
+            state.radius.set(config.radius.clamp(0, 32767));
+            *state.config.borrow_mut() = Some(config);
+            use windows_sys::Win32::Foundation::{GetLastError, SetLastError};
+            use windows_sys::Win32::UI::WindowsAndMessaging::*;
+            let style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+            SetLastError(0);
+            let previous = SetWindowLongPtrW(hwnd, GWL_STYLE, style | WS_OVERLAPPEDWINDOW as isize);
+            if previous == 0 && GetLastError() != 0 {
+                state.config.replace(None);
+                return fail(ChromeError::Native("SetWindowLongPtrW"));
+            }
+            let _ = SetWindowPos(
+                hwnd,
+                std::ptr::null_mut(),
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
+            );
+        }
 
         // Slint creates the winit window with `transparent: true`, and winit
         // then enables blur-behind with an empty region, which makes DWM
@@ -173,7 +371,7 @@ pub fn apply_window_chrome_with(hwnd: isize, icon_resource: Option<u16>) -> Resu
         // where DWM rounds windows. The region below is what rounds the
         // corners everywhere else. The preference also keeps taskbar
         // thumbnails sane.
-        let round = DWMWCP_ROUND;
+        let round = corner_preference(state.radius.get());
         let corner = DwmSetWindowAttribute(
             hwnd,
             DWMWA_WINDOW_CORNER_PREFERENCE as u32,
@@ -197,17 +395,17 @@ pub fn apply_window_chrome_with(hwnd: isize, icon_resource: Option<u16>) -> Resu
             &backdrop_value as *const _ as *const _,
             std::mem::size_of_val(&backdrop_value) as u32,
         );
-        if corner != 0 {
-            return fail(ChromeError::Corner(corner));
+        // GDI clipping must never be gated by a best-effort DWM attribute.
+        update_corner_region(hwnd, &state, true);
+        for (attribute, result) in [
+            ("corner", corner),
+            ("border", border),
+            ("backdrop", backdrop),
+        ] {
+            if result != 0 {
+                eprintln!("window chrome fail-open: dwm {attribute} HRESULT {result}");
+            }
         }
-        if border != 0 {
-            return fail(ChromeError::Corner(border));
-        }
-        if backdrop != 0 {
-            return fail(ChromeError::Backdrop(backdrop));
-        }
-
-        update_corner_region(hwnd, true);
     }
     Ok(())
 }
@@ -247,6 +445,9 @@ fn disable_blur_behind(hwnd: HWND) {
 }
 
 const CORNERS_SUBCLASS_ID: usize = 0x5947_1234;
+const FRAME_STATE_PROPERTY: &[u16] = &[
+    67, 105, 110, 111, 85, 73, 46, 70, 114, 97, 109, 101, 46, 83, 116, 97, 116, 101, 0,
+];
 
 /// `DWM_SYSTEMBACKDROP_TYPE::DWMSBT_NONE`. Mica stays off.
 const DWMSBT_NONE: i32 = 1;
@@ -274,8 +475,10 @@ struct RegionKey {
     zoomed: bool,
 }
 
-thread_local! {
-    static REGION_KEY: Cell<Option<RegionKey>> = const { Cell::new(None) };
+struct FrameState {
+    region_key: Cell<Option<RegionKey>>,
+    config: RefCell<Option<FrameConfig>>,
+    radius: Cell<i32>,
 }
 
 /// The `CreateRoundRectRgn` arguments for a window of this size, or `None`
@@ -284,12 +487,21 @@ thread_local! {
 /// bounds are exclusive in GDI regions, hence `+ 1`; the last two arguments
 /// are the corner ellipse diameter. The rect starts at the visible origin
 /// (`ox`/`oy`), so the arcs center on the visible corners.
+#[cfg(test)]
 fn corner_region_args(key: RegionKey) -> Option<(i32, i32, i32, i32, i32, i32)> {
+    corner_region_args_with_radius(key, CORNER_RADIUS_DIP)
+}
+
+fn corner_region_args_with_radius(
+    key: RegionKey,
+    radius: i32,
+) -> Option<(i32, i32, i32, i32, i32, i32)> {
     if key.zoomed || key.width <= 0 || key.height <= 0 {
         return None;
     }
     let dpi = if key.dpi == 0 { 96 } else { key.dpi };
-    let radius = (CORNER_RADIUS_DIP * dpi as i32 + 48) / 96;
+    let radius =
+        ((radius.clamp(0, 32767) as i64 * dpi as i64 + 48) / 96).min(i32::MAX as i64 / 2) as i32;
     let diameter = (radius * 2).min(key.width).min(key.height);
     Some((
         key.ox,
@@ -377,7 +589,7 @@ fn visible_box_for(
 /// (winit returns 0 from `WM_NCCALCSIZE`), so it equals the client area.
 /// Minimized windows keep their region untouched. `force` rebuilds even when
 /// nothing changed (chrome re-applied after a show).
-unsafe fn update_corner_region(hwnd: HWND, force: bool) {
+unsafe fn update_corner_region(hwnd: HWND, state: &FrameState, force: bool) {
     use windows_sys::Win32::Foundation::RECT;
     use windows_sys::Win32::Graphics::Gdi::{CreateRoundRectRgn, DeleteObject, SetWindowRgn};
     use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowRect, IsIconic, IsZoomed};
@@ -399,16 +611,16 @@ unsafe fn update_corner_region(hwnd: HWND, force: bool) {
             dpi: GetDpiForWindow(hwnd),
             zoomed: IsZoomed(hwnd) != 0,
         };
-        if !force && REGION_KEY.with(|k| k.get()) == Some(key) {
+        if !force && state.region_key.get() == Some(key) {
             return;
         }
         // Record first: SetWindowRgn below re-enters through WM_WINDOWPOSCHANGED.
-        REGION_KEY.with(|k| k.set(Some(key)));
-        match corner_region_args(key) {
+        state.region_key.set(Some(key));
+        match corner_region_args_with_radius(key, state.radius.get()) {
             Some((l, t, r, b, w, h)) => {
                 let rgn = CreateRoundRectRgn(l, t, r, b, w, h);
                 if rgn.is_null() {
-                    REGION_KEY.with(|k| k.set(None));
+                    state.region_key.set(None);
                     return;
                 }
                 // On success the system owns the region and frees it when
@@ -416,11 +628,13 @@ unsafe fn update_corner_region(hwnd: HWND, force: bool) {
                 // deleted here. Only a failed call leaves it ours to free.
                 if SetWindowRgn(hwnd, rgn, 1) == 0 {
                     DeleteObject(rgn);
-                    REGION_KEY.with(|k| k.set(None));
+                    state.region_key.set(None);
                 }
             }
             None => {
-                SetWindowRgn(hwnd, std::ptr::null_mut(), 1);
+                if SetWindowRgn(hwnd, std::ptr::null_mut(), 1) == 0 {
+                    state.region_key.set(None);
+                }
             }
         }
     }
@@ -432,11 +646,11 @@ unsafe extern "system" fn corners_subclass_proc(
     wparam: windows_sys::Win32::Foundation::WPARAM,
     lparam: windows_sys::Win32::Foundation::LPARAM,
     _uidsubclass: usize,
-    _dwrefdata: usize,
+    dwrefdata: usize,
 ) -> windows_sys::Win32::Foundation::LRESULT {
     use windows_sys::Win32::Foundation::RECT;
     use windows_sys::Win32::Graphics::Gdi::{
-        GetMonitorInfoW, MONITOR_DEFAULTTONULL, MONITORINFO, MonitorFromRect,
+        GetMonitorInfoW, MonitorFromRect, MONITORINFO, MONITOR_DEFAULTTONULL,
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         WM_DPICHANGED, WM_NCACTIVATE, WM_NCCALCSIZE, WM_NCPAINT, WM_WINDOWPOSCHANGED,
@@ -444,6 +658,65 @@ unsafe extern "system" fn corners_subclass_proc(
 
     const WM_NCUAHDRAWCAPTION: u32 = 0x00AE;
     const WM_NCUAHDRAWFRAME: u32 = 0x00AF;
+
+    use windows_sys::Win32::UI::WindowsAndMessaging::{WM_NCDESTROY, WM_NCHITTEST};
+    if umsg == WM_NCDESTROY {
+        // Remove first, then run the remaining chain; nested destruction cannot
+        // reclaim the same allocation twice. State is never shared across HWNDs.
+        unsafe {
+            windows_sys::Win32::UI::WindowsAndMessaging::RemovePropW(
+                hwnd,
+                FRAME_STATE_PROPERTY.as_ptr(),
+            );
+            windows_sys::Win32::UI::Shell::RemoveWindowSubclass(
+                hwnd,
+                Some(corners_subclass_proc),
+                CORNERS_SUBCLASS_ID,
+            );
+            let result = windows_sys::Win32::UI::Shell::DefSubclassProc(hwnd, umsg, wparam, lparam);
+            if dwrefdata != 0 {
+                drop(Rc::from_raw(dwrefdata as *const FrameState));
+            }
+            return result;
+        }
+    }
+    if dwrefdata == 0 {
+        return unsafe {
+            windows_sys::Win32::UI::Shell::DefSubclassProc(hwnd, umsg, wparam, lparam)
+        };
+    }
+    // Hold a callback-local strong reference across reentrant Win32 calls.
+    let state = unsafe {
+        Rc::increment_strong_count(dwrefdata as *const FrameState);
+        Rc::from_raw(dwrefdata as *const FrameState)
+    };
+    if umsg == WM_NCHITTEST {
+        let config = state.config.borrow().clone();
+        if let Some(config) = config {
+            use windows_sys::Win32::Foundation::POINT;
+            use windows_sys::Win32::Graphics::Gdi::ScreenToClient;
+            use windows_sys::Win32::UI::WindowsAndMessaging::{GetClientRect, IsZoomed};
+            let mut p = POINT {
+                x: lparam as i16 as i32,
+                y: (lparam >> 16) as i16 as i32,
+            };
+            let mut rect: RECT = unsafe { std::mem::zeroed() };
+            if unsafe { ScreenToClient(hwnd, &mut p) } != 0
+                && unsafe { GetClientRect(hwnd, &mut rect) } != 0
+            {
+                let dpi = unsafe { GetDpiForWindow(hwnd) }.max(96) as i64;
+                let logical = |v: i32| ((v as i64 * 96).div_euclid(dpi)) as i32;
+                return frame_hit_test(
+                    &config,
+                    logical(rect.right),
+                    logical(rect.bottom),
+                    logical(p.x),
+                    logical(p.y),
+                    unsafe { IsZoomed(hwnd) } != 0,
+                );
+            }
+        }
+    }
 
     // Suppress native non-client painting so the frameless window keeps its
     // custom caption: NC paint, NC activation repaint, and the undocumented
@@ -458,10 +731,11 @@ unsafe extern "system" fn corners_subclass_proc(
     // winit 0.30.13 only returns 0 for WM_NCCALCSIZE when wparam != 0;
     // wparam == 0 falls through to DefWindowProc, which carves a native
     // caption strip. Make the client rect equal the window rect.
-    if umsg == WM_NCCALCSIZE && wparam == 0 {
+    if umsg == WM_NCCALCSIZE && (wparam == 0 || state.config.borrow().is_some()) {
         if lparam != 0 {
             let rect = unsafe { &mut *(lparam as *mut RECT) };
-            let zoomed = unsafe { windows_sys::Win32::UI::WindowsAndMessaging::IsZoomed(hwnd) } != 0;
+            let zoomed =
+                unsafe { windows_sys::Win32::UI::WindowsAndMessaging::IsZoomed(hwnd) } != 0;
             let work_area = if zoomed {
                 let monitor = unsafe { MonitorFromRect(rect, MONITOR_DEFAULTTONULL) };
                 if !monitor.is_null() {
@@ -494,9 +768,10 @@ unsafe extern "system" fn corners_subclass_proc(
 
     // Let winit handle the message first (it resizes on DPI change), then
     // bring the region in line with the result.
-    let result = unsafe { windows_sys::Win32::UI::Shell::DefSubclassProc(hwnd, umsg, wparam, lparam) };
+    let result =
+        unsafe { windows_sys::Win32::UI::Shell::DefSubclassProc(hwnd, umsg, wparam, lparam) };
     if umsg == WM_WINDOWPOSCHANGED || umsg == WM_DPICHANGED {
-        unsafe { update_corner_region(hwnd, false) };
+        unsafe { update_corner_region(hwnd, &state, false) };
     }
     result
 }
@@ -546,7 +821,9 @@ pub fn set_menu_theme(dark: bool) {
 /// ("ImmersiveColorSet") or every few seconds in an existing timer.
 pub fn windows_prefers_dark() -> bool {
     use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_DWORD};
-    let key: Vec<u16> = "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\0".encode_utf16().collect();
+    let key: Vec<u16> = "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\0"
+        .encode_utf16()
+        .collect();
     let name: Vec<u16> = "AppsUseLightTheme\0".encode_utf16().collect();
     let mut value: u32 = 1;
     let mut size = std::mem::size_of::<u32>() as u32;
@@ -570,26 +847,48 @@ mod tests {
     use super::*;
 
     fn key(width: i32, height: i32, dpi: u32, zoomed: bool) -> RegionKey {
-        RegionKey { ox: 0, oy: 0, width, height, dpi, zoomed }
+        RegionKey {
+            ox: 0,
+            oy: 0,
+            width,
+            height,
+            dpi,
+            zoomed,
+        }
     }
 
     #[test]
     fn region_is_round_rect_over_whole_window_at_96_dpi() {
         // 8px radius -> 16px ellipse; exclusive right/bottom bounds.
-        assert_eq!(corner_region_args(key(860, 600, 96, false)), Some((0, 0, 861, 601, 16, 16)));
+        assert_eq!(
+            corner_region_args(key(860, 600, 96, false)),
+            Some((0, 0, 861, 601, 16, 16))
+        );
     }
 
     #[test]
     fn region_radius_scales_with_dpi() {
-        assert_eq!(corner_region_args(key(1290, 900, 144, false)).map(|a| a.4), Some(24));
-        assert_eq!(corner_region_args(key(1720, 1200, 192, false)).map(|a| a.4), Some(32));
+        assert_eq!(
+            corner_region_args(key(1290, 900, 144, false)).map(|a| a.4),
+            Some(24)
+        );
+        assert_eq!(
+            corner_region_args(key(1720, 1200, 192, false)).map(|a| a.4),
+            Some(32)
+        );
         // 125%: 8 * 1.25 = 10px radius.
-        assert_eq!(corner_region_args(key(1075, 750, 120, false)).map(|a| a.4), Some(20));
+        assert_eq!(
+            corner_region_args(key(1075, 750, 120, false)).map(|a| a.4),
+            Some(20)
+        );
     }
 
     #[test]
     fn region_treats_unknown_dpi_as_96() {
-        assert_eq!(corner_region_args(key(860, 600, 0, false)), corner_region_args(key(860, 600, 96, false)));
+        assert_eq!(
+            corner_region_args(key(860, 600, 0, false)),
+            corner_region_args(key(860, 600, 96, false))
+        );
     }
 
     #[test]
@@ -608,6 +907,137 @@ mod tests {
     #[test]
     fn corner_radius_matches_windows_11_round() {
         assert_eq!(CORNER_RADIUS_DIP, 8);
+        assert!(include_str!("../ui/theme.slint").contains("r-window: 8px;"));
+        assert!(include_str!("../ui/theme.slint").contains("r-window-small: 4px;"));
+    }
+
+    #[test]
+    fn standard_small_and_custom_dwm_preferences() {
+        assert_eq!(corner_preference(8), 2);
+        assert_eq!(corner_preference(4), 3);
+        for r in [0, 1, 7, 9, 20] {
+            assert_eq!(corner_preference(r), 1);
+        }
+        assert_eq!(
+            corner_region_args_with_radius(key(800, 600, 144, false), 4)
+                .unwrap()
+                .4,
+            12
+        );
+    }
+
+    #[test]
+    fn native_frame_hit_contract() {
+        let mut c = FrameConfig::default();
+        for (x, y, expected) in [
+            (2, 2, 13),
+            (898, 2, 14),
+            (2, 598, 16),
+            (898, 598, 17),
+            (450, 2, 12),
+            (450, 598, 15),
+            (2, 300, 10),
+            (898, 300, 11),
+            (880, 22, 20),
+            (830, 22, 9),
+            (780, 22, 8),
+            (300, 22, 2),
+            (300, 44, 1),
+            (-1, 20, 1),
+        ] {
+            assert_eq!(
+                frame_hit_test(&c, 900, 600, x, y, false),
+                expected,
+                "{x},{y}"
+            );
+        }
+        c.exclusions.push([80, 0, 200, 44]);
+        assert_eq!(frame_hit_test(&c, 900, 600, 100, 22, false), 1);
+        assert_eq!(frame_hit_test(&c, 900, 600, 2, 2, true), 2);
+        c.maximize = false;
+        assert_eq!(frame_hit_test(&c, 900, 600, 830, 22, false), 8);
+        c.resizable = false;
+        assert_eq!(frame_hit_test(&c, 900, 600, 2, 2, false), 2);
+    }
+
+    #[test]
+    fn region_cache_is_per_window() {
+        let a = FrameState {
+            region_key: Cell::new(None),
+            config: RefCell::new(None),
+            radius: Cell::new(8),
+        };
+        let b = FrameState {
+            region_key: Cell::new(None),
+            config: RefCell::new(None),
+            radius: Cell::new(4),
+        };
+        a.region_key.set(Some(key(800, 600, 96, false)));
+        assert_eq!(b.region_key.get(), None);
+        b.region_key.set(Some(key(800, 600, 192, false)));
+        assert_eq!(a.region_key.get().unwrap().dpi, 96);
+    }
+
+    #[test]
+    fn real_hwnds_resize_independently_and_reapply_without_v6_manifest() {
+        use windows_sys::Win32::Foundation::RECT;
+        use windows_sys::Win32::Graphics::Gdi::{
+            CreateRectRgn, DeleteObject, GetRgnBox, GetWindowRgn,
+        };
+        use windows_sys::Win32::UI::WindowsAndMessaging::*;
+        let class: Vec<u16> = "STATIC\0".encode_utf16().collect();
+        unsafe {
+            let make = || {
+                CreateWindowExW(
+                    0,
+                    class.as_ptr(),
+                    std::ptr::null(),
+                    WS_OVERLAPPEDWINDOW,
+                    50,
+                    50,
+                    800,
+                    600,
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null(),
+                )
+            };
+            let a = make();
+            let b = make();
+            assert!(!a.is_null() && !b.is_null());
+            for hwnd in [a, b] {
+                apply_window_frame(hwnd as isize, FrameConfig::default()).unwrap();
+            }
+            let state = GetPropW(a, FRAME_STATE_PROPERTY.as_ptr());
+            apply_window_frame(a as isize, FrameConfig::default()).unwrap();
+            assert_eq!(GetPropW(a, FRAME_STATE_PROPERTY.as_ptr()), state);
+            assert_ne!(GetPropW(b, FRAME_STATE_PROPERTY.as_ptr()), state);
+            for hwnd in [a, b] {
+                assert_ne!(
+                    SetWindowPos(
+                        hwnd,
+                        std::ptr::null_mut(),
+                        0,
+                        0,
+                        900,
+                        650,
+                        SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE
+                    ),
+                    0
+                );
+                let region = CreateRectRgn(0, 0, 0, 0);
+                assert_ne!(GetWindowRgn(hwnd, region), 0);
+                let mut bounds: RECT = std::mem::zeroed();
+                GetRgnBox(region, &mut bounds);
+                assert_eq!(bounds.right - bounds.left, 900);
+                assert_eq!(bounds.bottom - bounds.top, 650);
+                DeleteObject(region);
+            }
+            for hwnd in [a, b] {
+                assert_ne!(DestroyWindow(hwnd), 0);
+            }
+        }
     }
 
     #[test]
@@ -615,7 +1045,14 @@ mod tests {
         // DWM pads the rect with 7px invisible borders on the left, right
         // and bottom: the arcs center on the visible corners, not the padded
         // rect. The right/bottom bounds stay exclusive (+ 1).
-        let key = RegionKey { ox: 7, oy: 0, width: 866, height: 620, dpi: 96, zoomed: false };
+        let key = RegionKey {
+            ox: 7,
+            oy: 0,
+            width: 866,
+            height: 620,
+            dpi: 96,
+            zoomed: false,
+        };
         assert_eq!(corner_region_args(key), Some((7, 0, 874, 621, 16, 16)));
     }
 
@@ -623,26 +1060,44 @@ mod tests {
     fn visible_box_matches_rect_when_dwm_agrees() {
         // Plain VMs: extended bounds equal the rect, so the region is exactly
         // what the old code built (offsets zero, full size).
-        assert_eq!(visible_box(104, 104, 880, 620, 104, 104, 880, 620), (0, 0, 880, 620));
+        assert_eq!(
+            visible_box(104, 104, 880, 620, 104, 104, 880, 620),
+            (0, 0, 880, 620)
+        );
     }
 
     #[test]
     fn visible_box_cuts_invisible_padding() {
         // GPU host: 7px invisible borders left/right/bottom, none on top.
-        assert_eq!(visible_box(100, 100, 894, 620, 107, 100, 880, 620), (7, 0, 880, 620));
+        assert_eq!(
+            visible_box(100, 100, 894, 620, 107, 100, 880, 620),
+            (7, 0, 880, 620)
+        );
     }
 
     #[test]
     fn visible_box_falls_back_without_bounds() {
-        assert_eq!(visible_box(100, 100, 880, 620, 0, 0, 0, 0), (0, 0, 880, 620));
-        assert_eq!(visible_box(100, 100, 880, 620, 100, 100, -5, 620), (0, 0, 880, 620));
+        assert_eq!(
+            visible_box(100, 100, 880, 620, 0, 0, 0, 0),
+            (0, 0, 880, 620)
+        );
+        assert_eq!(
+            visible_box(100, 100, 880, 620, 100, 100, -5, 620),
+            (0, 0, 880, 620)
+        );
     }
 
     #[test]
     fn visible_box_clamps_runaway_bounds() {
         // Bounds must never escape the rect: clamp origin and size.
-        assert_eq!(visible_box(100, 100, 880, 620, 0, 0, 2000, 2000), (0, 0, 880, 620));
-        assert_eq!(visible_box(100, 100, 880, 620, 2000, 2000, 880, 620), (0, 0, 880, 620));
+        assert_eq!(
+            visible_box(100, 100, 880, 620, 0, 0, 2000, 2000),
+            (0, 0, 880, 620)
+        );
+        assert_eq!(
+            visible_box(100, 100, 880, 620, 2000, 2000, 880, 620),
+            (0, 0, 880, 620)
+        );
     }
 
     #[test]

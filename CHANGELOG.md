@@ -6,6 +6,10 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- Khung cửa sổ Windows dùng hit-test native cho kéo, đổi cỡ và các nút tiêu đề; gallery có nút phóng to hỗ trợ Snap Layouts. Hỗ trợ bán kính nhỏ 4 DIP và bán kính tùy chọn; trạng thái bo góc tách riêng cho từng cửa sổ, không phụ thuộc kết quả thiết lập DWM.
+
 ### Changed
 
 - Chụp lại toàn bộ ảnh mẫu trong `docs/screenshots/` từ bản dựng gallery 0.3.1 (sáng + tối cho mọi trang, giữ nguyên kích thước 880x620): thêm `controls-light.png`, `appearance-light.png`, `dialog-light.png`, `icons-dark.png`, `sheet-dark.png`; làm mới `appearance-dark.png`, `dialog-dark.png`, `icons-light.png`, `sheet-light.png` theo giao diện 0.3.0.
