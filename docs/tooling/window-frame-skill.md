@@ -20,3 +20,11 @@ size, actual GetDpiForWindow and screenshot pixel samples separately. Renderer
 scaling alone is not evidence of monitor DPI. Region coverage is binary; do
 not describe a region corner as smooth without arc samples. Missing DPI,
 GPU-host, focus, accessibility or Snap flyout observations are UNVERIFIED.
+
+Loader defect class (10/12/2026): statically importing GetWindowSubclass
+prevents a manifest-free test/consumer executable from starting because the
+comctl32 v5 named export is absent (0xc0000139). Python's v6 activation context
+can hide this when probing exports. Use an HWND property to locate the same
+dwRefData allocation, remove it during WM_NCDESTROY, and exercise a real pair
+of HWNDs in the manifest-free Rust test harness. Compile success alone cannot
+verify loader compatibility. Evidence: W1 build.log and imports.txt.

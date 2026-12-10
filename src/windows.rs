@@ -273,7 +273,7 @@ fn apply_frame_core(
         DWMWA_WINDOW_CORNER_PREFERENCE,
     };
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
-    use windows_sys::Win32::UI::Shell::{GetWindowSubclass, SetWindowSubclass};
+    use windows_sys::Win32::UI::Shell::SetWindowSubclass;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         LoadImageW, SendMessageW, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_DEFAULTCOLOR, WM_SETICON,
     };
@@ -310,22 +310,28 @@ fn apply_frame_core(
         // The subclass keeps the region in step with every size and DPI
         // change. The same id updates in place when chrome is applied again
         // (tray show); DefSubclassProc keeps winit's proc in the chain.
-        let mut data = 0;
-        if GetWindowSubclass(
-            hwnd,
-            Some(corners_subclass_proc),
-            CORNERS_SUBCLASS_ID,
-            &mut data,
-        ) == 0
-        {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{GetPropW, SetPropW};
+        let mut data = GetPropW(hwnd, FRAME_STATE_PROPERTY.as_ptr()) as usize;
+        if data == 0 {
             data = Rc::into_raw(Rc::new(FrameState {
                 region_key: Cell::new(None),
                 config: RefCell::new(None),
                 radius: Cell::new(CORNER_RADIUS_DIP),
             })) as usize;
+            // GetWindowSubclass is absent as a named export in comctl32 v5.
+            // A window property locates the same dwRefData allocation without
+            // requiring every consumer/test harness to embed a v6 manifest.
+            if SetPropW(hwnd, FRAME_STATE_PROPERTY.as_ptr(), data as *mut _) == 0 {
+                drop(Rc::from_raw(data as *const FrameState));
+                return fail(ChromeError::Native("SetPropW"));
+            }
             if SetWindowSubclass(hwnd, Some(corners_subclass_proc), CORNERS_SUBCLASS_ID, data) == 0
             {
                 drop(Rc::from_raw(data as *const FrameState));
+                windows_sys::Win32::UI::WindowsAndMessaging::RemovePropW(
+                    hwnd,
+                    FRAME_STATE_PROPERTY.as_ptr(),
+                );
                 return fail(ChromeError::Native("SetWindowSubclass"));
             }
         }
@@ -438,6 +444,9 @@ fn disable_blur_behind(hwnd: HWND) {
 }
 
 const CORNERS_SUBCLASS_ID: usize = 0x5947_1234;
+const FRAME_STATE_PROPERTY: &[u16] = &[
+    67, 105, 110, 111, 85, 73, 46, 70, 114, 97, 109, 101, 46, 83, 116, 97, 116, 101, 0,
+];
 
 /// `DWM_SYSTEMBACKDROP_TYPE::DWMSBT_NONE`. Mica stays off.
 const DWMSBT_NONE: i32 = 1;
@@ -477,6 +486,7 @@ struct FrameState {
 /// bounds are exclusive in GDI regions, hence `+ 1`; the last two arguments
 /// are the corner ellipse diameter. The rect starts at the visible origin
 /// (`ox`/`oy`), so the arcs center on the visible corners.
+#[cfg(test)]
 fn corner_region_args(key: RegionKey) -> Option<(i32, i32, i32, i32, i32, i32)> {
     corner_region_args_with_radius(key, CORNER_RADIUS_DIP)
 }
@@ -653,6 +663,10 @@ unsafe extern "system" fn corners_subclass_proc(
         // Remove first, then run the remaining chain; nested destruction cannot
         // reclaim the same allocation twice. State is never shared across HWNDs.
         unsafe {
+            windows_sys::Win32::UI::WindowsAndMessaging::RemovePropW(
+                hwnd,
+                FRAME_STATE_PROPERTY.as_ptr(),
+            );
             windows_sys::Win32::UI::Shell::RemoveWindowSubclass(
                 hwnd,
                 Some(corners_subclass_proc),
@@ -961,6 +975,68 @@ mod tests {
         assert_eq!(b.region_key.get(), None);
         b.region_key.set(Some(key(800, 600, 192, false)));
         assert_eq!(a.region_key.get().unwrap().dpi, 96);
+    }
+
+    #[test]
+    fn real_hwnds_resize_independently_and_reapply_without_v6_manifest() {
+        use windows_sys::Win32::Foundation::RECT;
+        use windows_sys::Win32::Graphics::Gdi::{
+            CreateRectRgn, DeleteObject, GetRgnBox, GetWindowRgn,
+        };
+        use windows_sys::Win32::UI::WindowsAndMessaging::*;
+        let class: Vec<u16> = "STATIC\0".encode_utf16().collect();
+        unsafe {
+            let make = || {
+                CreateWindowExW(
+                    0,
+                    class.as_ptr(),
+                    std::ptr::null(),
+                    WS_OVERLAPPEDWINDOW,
+                    50,
+                    50,
+                    800,
+                    600,
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null(),
+                )
+            };
+            let a = make();
+            let b = make();
+            assert!(!a.is_null() && !b.is_null());
+            for hwnd in [a, b] {
+                apply_window_frame(hwnd as isize, FrameConfig::default()).unwrap();
+            }
+            let state = GetPropW(a, FRAME_STATE_PROPERTY.as_ptr());
+            apply_window_frame(a as isize, FrameConfig::default()).unwrap();
+            assert_eq!(GetPropW(a, FRAME_STATE_PROPERTY.as_ptr()), state);
+            assert_ne!(GetPropW(b, FRAME_STATE_PROPERTY.as_ptr()), state);
+            for hwnd in [a, b] {
+                assert_ne!(
+                    SetWindowPos(
+                        hwnd,
+                        std::ptr::null_mut(),
+                        0,
+                        0,
+                        900,
+                        650,
+                        SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE
+                    ),
+                    0
+                );
+                let region = CreateRectRgn(0, 0, 0, 0);
+                assert_ne!(GetWindowRgn(hwnd, region), 0);
+                let mut bounds: RECT = std::mem::zeroed();
+                GetRgnBox(region, &mut bounds);
+                assert_eq!(bounds.right - bounds.left, 900);
+                assert_eq!(bounds.bottom - bounds.top, 650);
+                DeleteObject(region);
+            }
+            for hwnd in [a, b] {
+                assert_ne!(DestroyWindow(hwnd), 0);
+            }
+        }
     }
 
     #[test]
