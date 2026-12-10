@@ -5,6 +5,20 @@ description: Verify native HWND lifetime, hit testing, clipping and real gallery
 
 # Window frame verification discipline
 
+Maximize click defect class (11/12/2026): returning HTMAXBUTTON for a custom
+caption rectangle does not prove DefWindowProc will activate that button.
+Mechanism: the kit replaces the non-client area and disables Slint pointer
+callbacks, leaving no custom press/release path. Countermeasure: native kit
+tracking captures a maximize press, re-hit-tests the release, cancels on lost
+capture/cancel mode, then posts SC_MAXIMIZE or SC_RESTORE through the existing
+window procedure. Keep HTMAXBUTTON and pass native hover/leave to
+DwmDefWindowProc for the shell. A real HWND regression must demonstrate
+IsZoomed toggling twice and must fail against the previous kit. Verify client
+release after capture, release outside, lost capture, cancellation, and no
+press. A numeric hit-test test alone cannot sign off UX-NATIVE-01. Snap flyout
+appearance requires a visible Windows 11 shell observation; mark it UNVERIFIED
+when only message routing has been tested (UX-STATE-01).
+
 Binding defect class (10/12/2026): Slint caption/resize surfaces can keep
 independent maximized state and client hover while Windows handles their
 non-client messages. Mechanism: native frame configuration is installed once

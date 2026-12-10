@@ -11,13 +11,28 @@ use windows_sys::Win32::UI::WindowsAndMessaging::*;
 fn maximize_caption_click_zooms_and_restores() {
     unsafe {
         let class: Vec<u16> = "STATIC\0".encode_utf16().collect();
-        let hwnd = CreateWindowExW(0, class.as_ptr(), std::ptr::null(), WS_OVERLAPPEDWINDOW,
-            100, 100, 800, 600, std::ptr::null_mut(), std::ptr::null_mut(),
-            std::ptr::null_mut(), std::ptr::null());
+        let hwnd = CreateWindowExW(
+            0,
+            class.as_ptr(),
+            std::ptr::null(),
+            WS_OVERLAPPEDWINDOW,
+            100,
+            100,
+            800,
+            600,
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            std::ptr::null(),
+        );
         assert!(!hwnd.is_null());
         struct Owned(HWND);
         impl Drop for Owned {
-            fn drop(&mut self) { unsafe { DestroyWindow(self.0); } }
+            fn drop(&mut self) {
+                unsafe {
+                    DestroyWindow(self.0);
+                }
+            }
         }
         let _owned = Owned(hwnd);
         apply_window_frame(hwnd as isize, FrameConfig::default()).unwrap();
@@ -32,7 +47,10 @@ fn maximize_caption_click_zooms_and_restores() {
             let mut rect = std::mem::zeroed();
             assert_ne!(GetClientRect(hwnd, &mut rect), 0);
             let dpi = windows_sys::Win32::UI::HiDpi::GetDpiForWindow(hwnd).max(96) as i32;
-            let mut p = POINT { x: rect.right - 69 * dpi / 96, y: 22 * dpi / 96 };
+            let mut p = POINT {
+                x: rect.right - 69 * dpi / 96,
+                y: 22 * dpi / 96,
+            };
             assert_ne!(ClientToScreen(hwnd, &mut p), 0);
             let pos = ((p.y as u32 & 0xffff) << 16 | (p.x as u32 & 0xffff)) as isize;
             let hit = SendMessageW(hwnd, WM_NCHITTEST, 0, pos);
