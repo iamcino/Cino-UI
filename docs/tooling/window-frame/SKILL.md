@@ -15,6 +15,9 @@ the installed WM_NCHITTEST route, and disable Slint pointer handling in native
 mode. Test restored/maximized, active/inactive and pressed/released projection;
 exercise the real gallery and retain native hit-test evidence (UX-NATIVE-01,
 UX-STATE-01). Screenshots cannot prove Snap flyouts or resize behavior.
+For active/inactive title text, switch between semantic Theme.label and
+Theme.label2; do not multiply label alpha by an arbitrary inactive opacity.
+That compounds the secondary-label alpha and can violate UX-CONTRAST-01.
 
 Defect class: a shared cache skipped clipping a second HWND, and a rejected
 DWM attribute prevented the required GDI corner region from being applied.
