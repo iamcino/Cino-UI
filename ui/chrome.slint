@@ -2,7 +2,7 @@
 // right, a title bar that moves the window natively, a rounded shell and
 // resize edges.
 //
-// Rust side: cino_ui::window::{drag, resize, minimize} (feature "winit") and,
+// Legacy Rust side: cino_ui::window::{drag, resize, minimize} (feature "winit") and,
 // on Windows, cino_ui::windows::apply_chrome. The shell owns the 8px curve.
 // apply_chrome asks for no system backdrop (DWMSBT_NONE): Mica would paint
 // the corner triangles outside that arc (the crescent defect). backdrop-blur
@@ -13,19 +13,37 @@ import { Theme } from "theme.slint";
 import { Motion } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
 
+// One value per Window, supplied by windows::bind_frame. Native HT codes come
+// from the HWND hit-test, never from Slint pointer-coordinate guesses.
+export struct WindowFrame {
+    native: bool, active: bool, maximized: bool, resizable: bool,
+    minimize: bool, maximize: bool, radius: length,
+    caption-height: length, button-width: length,
+    hover-hit: int, pressed-hit: int,
+}
+global FrameDefaults {
+    out property <WindowFrame> state: {
+        active: true, resizable: true, minimize: true,
+        radius: Theme.r-window, caption-height: 44px, button-width: 46px,
+    };
+}
+
 // Minimize / close button. `danger` makes it go red on hover (close).
 export component CaptionButton {
+    in property <WindowFrame> frame: FrameDefaults.state;
+    in property <int> hit-code: 20;
     in property <bool> danger;
     in property <string> commands;
     // Gallery probe only. Real hover still comes from the pointer.
     in property <bool> preview-hover: false;
     callback clicked();
-    width: 46px;
+    width: root.frame.button-width;
 
-    property <bool> hot: ta.has-hover || root.preview-hover;
+    property <bool> hot: (root.frame.native ? root.frame.hover-hit == root.hit-code : ta.has-hover) || root.preview-hover;
+    property <bool> down: root.frame.native ? root.frame.pressed-hit == root.hit-code : ta.pressed;
 
     Rectangle {
-        background: ta.pressed
+        background: root.down
             ? (root.danger ? Theme.close-pressed : Theme.sidebar-sel.darker(20%))
             : root.hot ? (root.danger ? Theme.close-hover : Theme.sidebar-sel) : transparent;
         animate background { duration: Motion.fast; }
@@ -58,6 +76,7 @@ export component CaptionButton {
     }
     FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
     ta := TouchArea {
+        enabled: !root.frame.native;
         pointer-event(event) => {
             if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
         }
@@ -74,6 +93,7 @@ export component CaptionButton {
 // TouchArea, including CaptionButton, still receives the click.
 // `drag` stays in the API for callers. This component does not emit it.
 export component TitleBar {
+    in property <WindowFrame> frame: FrameDefaults.state;
     in property <string> title;
     in property <bool> show-minimize: true;
     in property <bool> show-maximize: false;
@@ -83,31 +103,37 @@ export component TitleBar {
     callback minimize();
     callback maximize();
     callback drag();
-    height: 44px;
+    height: root.frame.caption-height;
 
     WindowMoveArea {
+        enabled: !root.frame.native;
         width: 100%;
         height: 100%;
         Text {
             text: root.title;
             font-size: Theme.fs-body;
             font-weight: 600;
-            color: Theme.label2;
+            color: root.frame.active ? Theme.label : Theme.label2;
             horizontal-alignment: center;
             vertical-alignment: center;
         }
         HorizontalLayout {
             x: parent.width - self.width;
             width: self.preferred-width;
-            if root.show-minimize: CaptionButton {
+            if (root.frame.native ? root.frame.minimize : root.show-minimize): CaptionButton {
+                frame: root.frame;
+                hit-code: 8;
                 commands: "M 0 5 L 10 5";
                 clicked => { root.minimize(); }
             }
-            if root.show-maximize: CaptionButton {
-                commands: root.maximized ? "M 2 0 L 10 0 L 10 8 M 0 2 L 8 2 L 8 10 L 0 10 Z" : "M 0 0 L 10 0 L 10 10 L 0 10 Z";
+            if (root.frame.native ? root.frame.maximize : root.show-maximize): CaptionButton {
+                frame: root.frame;
+                hit-code: 9;
+                commands: (root.frame.native ? root.frame.maximized : root.maximized) ? "M 2 0 L 10 0 L 10 8 M 0 2 L 8 2 L 8 10 L 0 10 Z" : "M 0 0 L 10 0 L 10 10 L 0 10 Z";
                 clicked => { root.maximize(); }
             }
             CaptionButton {
+                frame: root.frame;
                 danger: true;
                 preview-hover: root.close-preview;
                 commands: "M 0 0 L 10 10 M 10 0 L 0 10";
@@ -125,12 +151,14 @@ export component TitleBar {
 // the shell background stays opaque Theme.window-bg so the cut shows
 // the desktop, not transparency artifacts.
 export component WindowShell inherits Rectangle {
+    in property <WindowFrame> frame: FrameDefaults.state;
     in property <bool> maximized: false;
     // Use the same radius in FrameConfig for small/custom native frames.
     in property <length> radius: Theme.r-window;
-    border-radius: root.maximized ? 0px : root.radius;
+    property <bool> zoomed: root.frame.native ? root.frame.maximized : root.maximized;
+    border-radius: root.zoomed ? 0px : (root.frame.native ? root.frame.radius : root.radius);
     background: Theme.window-bg;
-    border-width: root.maximized ? 0px : 1px;
+    border-width: root.zoomed ? 0px : 1px;
     border-color: Theme.separator;
     clip: true;
 }
@@ -139,6 +167,8 @@ export component WindowShell inherits Rectangle {
 // Edge codes: 0 top, 1 bottom, 2 left, 3 right, 4 top-left, 5 top-right,
 // 6 bottom-left, 7 bottom-right (cino_ui::window::resize uses the same).
 export component ResizeEdge inherits TouchArea {
+    in property <WindowFrame> frame: FrameDefaults.state;
+    enabled: !root.frame.native && root.frame.resizable && !root.frame.maximized;
     in property <int> edge;
     callback resize(int);
     pointer-event(e) => {
@@ -156,6 +186,7 @@ export component ResizeEdge inherits TouchArea {
 // four corners and all four edges (delta A-1). Pass the same `maximized` the
 // shell uses so the inset drops when the border does.
 export component ResizeFrame {
+    in property <WindowFrame> frame: FrameDefaults.state;
     in property <length> border-width: 1px;
     in property <bool> maximized: false;
     callback resize(int);
@@ -165,12 +196,12 @@ export component ResizeFrame {
     property <length> corner: 8px;
     property <length> edge: 5px;
 
-    ResizeEdge { edge: 0; x: root.inset + root.corner; y: root.inset; width: root.width - 2 * root.inset - 2 * root.corner; height: root.edge; mouse-cursor: ns-resize; resize(e) => { root.resize(e); } }
-    ResizeEdge { edge: 1; x: root.inset + root.corner; y: root.height - root.inset - root.edge; width: root.width - 2 * root.inset - 2 * root.corner; height: root.edge; mouse-cursor: ns-resize; resize(e) => { root.resize(e); } }
-    ResizeEdge { edge: 2; x: root.inset; y: root.inset + root.corner; width: root.edge; height: root.height - 2 * root.inset - 2 * root.corner; mouse-cursor: ew-resize; resize(e) => { root.resize(e); } }
-    ResizeEdge { edge: 3; x: root.width - root.inset - root.edge; y: root.inset + root.corner; width: root.edge; height: root.height - 2 * root.inset - 2 * root.corner; mouse-cursor: ew-resize; resize(e) => { root.resize(e); } }
-    ResizeEdge { edge: 4; x: root.inset; y: root.inset; width: root.corner; height: root.corner; mouse-cursor: nwse-resize; resize(e) => { root.resize(e); } }
-    ResizeEdge { edge: 5; x: root.width - root.inset - root.corner; y: root.inset; width: root.corner; height: root.corner; mouse-cursor: nesw-resize; resize(e) => { root.resize(e); } }
-    ResizeEdge { edge: 6; x: root.inset; y: root.height - root.inset - root.corner; width: root.corner; height: root.corner; mouse-cursor: nesw-resize; resize(e) => { root.resize(e); } }
-    ResizeEdge { edge: 7; x: root.width - root.inset - root.corner; y: root.height - root.inset - root.corner; width: root.corner; height: root.corner; mouse-cursor: nwse-resize; resize(e) => { root.resize(e); } }
+    ResizeEdge { frame: root.frame; edge: 0; x: root.inset + root.corner; y: root.inset; width: root.width - 2 * root.inset - 2 * root.corner; height: root.edge; mouse-cursor: ns-resize; resize(e) => { root.resize(e); } }
+    ResizeEdge { frame: root.frame; edge: 1; x: root.inset + root.corner; y: root.height - root.inset - root.edge; width: root.width - 2 * root.inset - 2 * root.corner; height: root.edge; mouse-cursor: ns-resize; resize(e) => { root.resize(e); } }
+    ResizeEdge { frame: root.frame; edge: 2; x: root.inset; y: root.inset + root.corner; width: root.edge; height: root.height - 2 * root.inset - 2 * root.corner; mouse-cursor: ew-resize; resize(e) => { root.resize(e); } }
+    ResizeEdge { frame: root.frame; edge: 3; x: root.width - root.inset - root.edge; y: root.inset + root.corner; width: root.edge; height: root.height - 2 * root.inset - 2 * root.corner; mouse-cursor: ew-resize; resize(e) => { root.resize(e); } }
+    ResizeEdge { frame: root.frame; edge: 4; x: root.inset; y: root.inset; width: root.corner; height: root.corner; mouse-cursor: nwse-resize; resize(e) => { root.resize(e); } }
+    ResizeEdge { frame: root.frame; edge: 5; x: root.width - root.inset - root.corner; y: root.inset; width: root.corner; height: root.corner; mouse-cursor: nesw-resize; resize(e) => { root.resize(e); } }
+    ResizeEdge { frame: root.frame; edge: 6; x: root.inset; y: root.height - root.inset - root.corner; width: root.corner; height: root.corner; mouse-cursor: nesw-resize; resize(e) => { root.resize(e); } }
+    ResizeEdge { frame: root.frame; edge: 7; x: root.width - root.inset - root.corner; y: root.height - root.inset - root.corner; width: root.corner; height: root.corner; mouse-cursor: nwse-resize; resize(e) => { root.resize(e); } }
 }

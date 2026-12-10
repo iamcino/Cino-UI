@@ -57,6 +57,102 @@ pub fn apply_frame_when_ready<C: slint::ComponentHandle + 'static>(ui: &C, confi
     });
 }
 
+/// Per-window presentation state for `WindowFrame` in chrome.slint.
+/// Hit codes are from the installed native hit-test, including caption exclusions.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FrameVisualState {
+    pub native: bool,
+    pub active: bool,
+    pub maximized: bool,
+    pub hover_hit: i32,
+    pub pressed_hit: i32,
+}
+
+impl FrameVisualState {
+    fn observed(active: bool, maximized: bool, hit: i32, down: bool) -> Self {
+        Self {
+            native: true,
+            active,
+            maximized,
+            hover_hit: hit,
+            pressed_hit: if down { hit } else { 0 },
+        }
+    }
+}
+
+/// Bind one Slint window to the native frame and its presentation state.
+/// Keep the returned timer alive until the window closes. The callback maps
+/// config + state to the generated Slint `WindowFrame` property. Configuration
+/// is fixed for this binding; drop/rebind to change caption geometry or flags.
+/// A lazy HWND is retried; native failures are logged and leave Slint callbacks
+/// usable (`native == false`). DWM hint failures never disable required clipping.
+#[must_use = "keep the binding timer alive for the lifetime of the window"]
+pub fn bind_frame<C: slint::ComponentHandle + 'static>(
+    ui: &C,
+    config: FrameConfig,
+    mut changed: impl FnMut(&C, &FrameConfig, FrameVisualState) + 'static,
+) -> slint::Timer {
+    use windows_sys::Win32::Foundation::POINT;
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+        GetActiveWindow, GetAsyncKeyState, VK_LBUTTON,
+    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GetCursorPos, IsZoomed, SendMessageW, WindowFromPoint, WM_NCHITTEST,
+    };
+    let weak = ui.as_weak();
+    let timer = slint::Timer::default();
+    let mut installed = false;
+    let mut failed = false;
+    let mut previous = None;
+    changed(
+        ui,
+        &config,
+        FrameVisualState {
+            active: true,
+            ..Default::default()
+        },
+    );
+    timer.start(
+        slint::TimerMode::Repeated,
+        std::time::Duration::from_millis(16),
+        move || {
+            let Some(ui) = weak.upgrade() else { return };
+            let Some(raw) = crate::window::win32_handle(ui.window()) else {
+                return;
+            };
+            if !installed && !failed {
+                installed = apply_window_frame(raw, config.clone()).is_ok();
+                failed = !installed;
+            }
+            if !installed {
+                return;
+            }
+            let hwnd = raw as HWND;
+            // Ask the same WM_NCHITTEST route Windows uses. No duplicated geometry.
+            let state = unsafe {
+                let mut point = POINT { x: 0, y: 0 };
+                let hit = if GetCursorPos(&mut point) != 0 && WindowFromPoint(point) == hwnd {
+                    let position = ((point.y as u32 & 0xffff) << 16) | (point.x as u32 & 0xffff);
+                    SendMessageW(hwnd, WM_NCHITTEST, 0, position as isize) as i32
+                } else {
+                    0
+                };
+                FrameVisualState::observed(
+                    GetActiveWindow() == hwnd,
+                    IsZoomed(hwnd) != 0,
+                    hit,
+                    GetAsyncKeyState(VK_LBUTTON as i32) < 0,
+                )
+            };
+            if previous != Some(state) {
+                changed(&ui, &config, state);
+                previous = Some(state);
+            }
+        },
+    );
+    timer
+}
+
 // Numeric values are the Win32 HT* contract. Corners/edges take precedence,
 // as in UDM; caption exclusions preserve menus and other interactive content.
 fn frame_hit_test(c: &FrameConfig, w: i32, h: i32, x: i32, y: i32, zoomed: bool) -> isize {
@@ -855,6 +951,21 @@ mod tests {
             dpi,
             zoomed,
         }
+    }
+
+    #[test]
+    fn frame_presentation_preserves_native_state_and_hits() {
+        let state = FrameVisualState::observed(false, true, 9, true);
+        assert!(state.native && state.maximized);
+        assert!(!state.active);
+        assert_eq!((state.hover_hit, state.pressed_hit), (9, 9));
+        let restored = FrameVisualState::observed(true, false, 20, false);
+        assert!(restored.active && !restored.maximized);
+        assert_eq!((restored.hover_hit, restored.pressed_hit), (20, 0));
+        assert_eq!(
+            FrameVisualState::observed(true, false, 0, true).pressed_hit,
+            0
+        );
     }
 
     #[test]

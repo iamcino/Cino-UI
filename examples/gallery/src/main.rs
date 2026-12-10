@@ -166,7 +166,8 @@ fn os_capture(title: &str, out: &Path, logical_width: u32) -> bool {
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x08000000); // CREATE_NO_WINDOW: no capture-console occlusion
     }
-    let result = command.arg(&script)
+    let result = command
+        .arg(&script)
         .arg("-Title")
         .arg(title)
         .arg("-Out")
@@ -216,7 +217,7 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
         .set_size(slint::LogicalSize::new(width as f32, height as f32));
     ui.show()?;
     #[cfg(windows)]
-    apply_gallery_frame(&ui);
+    let _frame_binding = apply_gallery_frame(&ui);
     let out = PathBuf::from(arg_value(args, "--out").unwrap());
     let status = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let result = status.clone();
@@ -233,8 +234,13 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
             // DWM composition settle. A blocking helper can capture the prior
             // desktop contents even when GetForegroundWindow is correct.
             std::thread::spawn(move || {
-                result.store(os_capture("Cino UI gallery", &out, width), std::sync::atomic::Ordering::Relaxed);
-                let _ = slint::invoke_from_event_loop(|| { let _ = slint::quit_event_loop(); });
+                result.store(
+                    os_capture("Cino UI gallery", &out, width),
+                    std::sync::atomic::Ordering::Relaxed,
+                );
+                let _ = slint::invoke_from_event_loop(|| {
+                    let _ = slint::quit_event_loop();
+                });
             });
         } else {
             let _ = slint::quit_event_loop();
@@ -259,7 +265,7 @@ fn gallery_capture_state(page: &str) -> (i32, bool, bool) {
 }
 
 #[cfg(windows)]
-fn apply_gallery_frame(ui: &GalleryWindow) {
+fn apply_gallery_frame(ui: &GalleryWindow) -> slint::Timer {
     let config = cino_ui::windows::FrameConfig {
         // Theme owns the radius token; Rust receives the very same value.
         radius: ui.global::<Theme>().get_r_window() as i32,
@@ -267,7 +273,21 @@ fn apply_gallery_frame(ui: &GalleryWindow) {
         exclusions: vec![[0, 0, 240, 44]],
         ..Default::default()
     };
-    cino_ui::windows::apply_frame_when_ready(ui, config);
+    cino_ui::windows::bind_frame(ui, config, |ui, config, state| {
+        ui.set_frame(WindowFrame {
+            native: state.native,
+            active: state.active,
+            maximized: state.maximized,
+            resizable: config.resizable,
+            minimize: config.minimize,
+            maximize: config.maximize,
+            radius: config.radius as f32,
+            caption_height: config.caption_height as f32,
+            button_width: config.button_width as f32,
+            hover_hit: state.hover_hit,
+            pressed_hit: state.pressed_hit,
+        });
+    })
 }
 
 #[cfg(test)]
@@ -635,9 +655,8 @@ fn interactive() -> Result<(), slint::PlatformError> {
 
     ui.show()?;
     #[cfg(windows)]
-    {
-        apply_gallery_frame(&ui);
-        cino_ui::windows::set_menu_theme(saved_dark);
-    }
+    let _frame_binding = apply_gallery_frame(&ui);
+    #[cfg(windows)]
+    cino_ui::windows::set_menu_theme(saved_dark);
     ui.run()
 }
