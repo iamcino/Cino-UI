@@ -6,6 +6,19 @@ on:
   pull_request:
 
 jobs:
+  shots-fresh:
+    name: Gallery screenshot freshness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Check release gallery provenance
+        run: python tools/shots_fresh.py --release-commit HEAD
+
   kit-selftests:
     name: Kit tool selftests
     runs-on: ubuntu-latest

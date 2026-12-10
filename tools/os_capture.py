@@ -2,13 +2,13 @@
 import binascii
 import ctypes as c
 from ctypes import wintypes as w
-import json
 from pathlib import Path
 import struct
 import sys
 import time
 import zlib
 from win32_helpers import Parser, api, find_window, user32
+from shot_metadata import provenance, write_sidecar
 
 
 def capture(user, left, top, width, height):
@@ -40,7 +40,8 @@ def capture(user, left, top, width, height):
             rows.extend(rgb)
         def chunk(kind, data):
             return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', binascii.crc32(kind + data) & 0xffffffff)
-        return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b'')
+        image = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b'')
+        return image, [bgra[2], bgra[1], bgra[0]]
     finally:
         if previous:
             api(gdi, 'SelectObject', w.HGDIOBJ, w.HDC, w.HGDIOBJ)(dc, previous)
@@ -57,8 +58,12 @@ def main():
     parser.add_argument('-Title', required=True)
     parser.add_argument('-Out', required=True)
     parser.add_argument('-LogicalWidth', type=int, default=1280)
+    parser.add_argument('-Commit')
+    parser.add_argument('-KitVersion')
     args = parser.parse_args()
+    source = provenance(args.Commit, args.KitVersion)
     user = user32()
+    api(user, 'SetProcessDpiAwarenessContext', w.BOOL, c.c_void_p)(c.c_void_p(-4))
     found = find_window(user, args.Title)
     if not found:
         print(f'window not found: {args.Title}', file=sys.stderr)
@@ -71,12 +76,16 @@ def main():
     inner_w, inner_h = rect.right - rect.left, rect.bottom - rect.top
     width, height = inner_w + 16, inner_h + 16
     out = Path(args.Out)
-    image = capture(user, rect.left - 8, rect.top - 8, width, height)
+    image, backdrop = capture(user, rect.left - 8, rect.top - 8, width, height)
+    dpi = api(user, 'GetDpiForWindow', w.UINT, w.HWND)(found)
+    if not dpi:
+        raise ValueError('GetDpiForWindow returned zero')
+    # Backdrop is the first pixel of the same captured desktop margin.
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(image)
     meta = dict(margin=8, scale=inner_w / args.LogicalWidth if args.LogicalWidth > 0 else 1.0, physical_width=inner_w, physical_height=inner_h, image_width=width, image_height=height, capture='os')
-    meta_path = str(out) + '.json'
-    Path(meta_path).write_text(json.dumps(meta, separators=(',', ':')) + '\n', encoding='utf-8')
+    meta.update(radius_dip=8, backdrop_rgb=backdrop, dpi=dpi)
+    meta_path = write_sidecar(out, meta, source)
     print(meta_path)
     return 0
 

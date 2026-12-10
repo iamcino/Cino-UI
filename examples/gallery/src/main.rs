@@ -28,6 +28,9 @@ fn main() -> Result<(), slint::PlatformError> {
         std::process::exit(code);
     }
     if arg_value(&args, "--out").is_some() {
+        if has_flag(&args, "--gallery") {
+            return capture_gallery(&args);
+        }
         return capture(&args);
     }
     interactive()
@@ -48,7 +51,8 @@ fn capture(args: &[String]) -> Result<(), slint::PlatformError> {
     let page = arg_value(args, "--page").unwrap_or_else(|| "chrome".into());
     let theme_name = arg_value(args, "--theme").unwrap_or_else(|| "dark".into());
     let lang = arg_value(args, "--lang").unwrap_or_else(|| "vi".into());
-    let accent = arg_value(args, "--accent").unwrap_or_else(|| cino_ui::color::DEFAULT_ACCENT.into());
+    let accent =
+        arg_value(args, "--accent").unwrap_or_else(|| cino_ui::color::DEFAULT_ACCENT.into());
     let size = arg_value(args, "--size").unwrap_or_else(|| "1280x800".into());
     #[cfg(windows)]
     cino_ui::windows::select_backend();
@@ -57,7 +61,7 @@ fn capture(args: &[String]) -> Result<(), slint::PlatformError> {
     let dark = theme_name != "light";
     let english = lang == "en";
     let freeze = has_flag(args, "--freeze");
-    let use_os = has_flag(args, "--capture-os");
+    let use_os = has_flag(args, "--capture-os") || (cfg!(windows) && !has_flag(args, "--snapshot"));
     let close_hover = has_flag(args, "--close-hover");
     let show_ring = !has_flag(args, "--pointer");
 
@@ -74,7 +78,8 @@ fn capture(args: &[String]) -> Result<(), slint::PlatformError> {
     ui.set_probe(page.clone().into());
     ui.set_close_hover(close_hover);
     ui.set_show_ring(show_ring && page == "focus");
-    ui.window().set_size(slint::LogicalSize::new(width as f32, height as f32));
+    ui.window()
+        .set_size(slint::LogicalSize::new(width as f32, height as f32));
 
     let weak = ui.as_weak();
     let out_path = PathBuf::from(&out);
@@ -99,21 +104,15 @@ fn capture(args: &[String]) -> Result<(), slint::PlatformError> {
             match ui.window().take_snapshot() {
                 Ok(buf) => match png::save_png(&out_path, &buf) {
                     Ok(()) => {
-                        write_meta(
-                            &out_path,
-                            scale,
-                            buf.width(),
-                            buf.height(),
-                            0,
-                            "snapshot",
-                        );
+                        let metadata_ok =
+                            write_meta(&out_path, scale, buf.width(), buf.height(), 0, "snapshot");
                         println!(
                             "snapshot {}x{} scale {scale} -> {}",
                             buf.width(),
                             buf.height(),
                             out_path.display()
                         );
-                        true
+                        metadata_ok
                     }
                     Err(err) => {
                         eprintln!("snapshot save failed: {err}");
@@ -136,12 +135,24 @@ fn capture(args: &[String]) -> Result<(), slint::PlatformError> {
     Ok(())
 }
 
-fn write_meta(out: &Path, scale: f32, phys_w: u32, phys_h: u32, margin: i32, kind: &str) {
-    let body = format!(
-        "{{\"margin\":{margin},\"scale\":{scale},\"physical_width\":{phys_w},\"physical_height\":{phys_h},\"image_width\":{phys_w},\"image_height\":{phys_h},\"capture\":\"{kind}\"}}"
-    );
-    let meta = out.with_extension("png.json");
-    let _ = std::fs::write(meta, body);
+fn write_meta(out: &Path, scale: f32, phys_w: u32, phys_h: u32, _margin: i32, _kind: &str) -> bool {
+    let script = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tools/shot_metadata.py");
+    std::process::Command::new("python")
+        .arg(script)
+        .arg("--out")
+        .arg(out)
+        .arg("--commit")
+        .arg(env!("CINO_UI_CAPTURE_COMMIT"))
+        .arg("--kit-version")
+        .arg(env!("CINO_UI_CAPTURE_VERSION"))
+        .arg("--width")
+        .arg(phys_w.to_string())
+        .arg("--height")
+        .arg(phys_h.to_string())
+        .arg("--scale")
+        .arg(scale.to_string())
+        .status()
+        .is_ok_and(|status| status.success())
 }
 
 fn os_capture(title: &str, out: &Path, logical_width: u32) -> bool {
@@ -157,6 +168,10 @@ fn os_capture(title: &str, out: &Path, logical_width: u32) -> bool {
         .arg(out)
         .arg("-LogicalWidth")
         .arg(logical_width.to_string())
+        .arg("-Commit")
+        .arg(env!("CINO_UI_CAPTURE_COMMIT"))
+        .arg("-KitVersion")
+        .arg(env!("CINO_UI_CAPTURE_VERSION"))
         .status();
     match result {
         Ok(status) if status.success() => {
@@ -171,6 +186,74 @@ fn os_capture(title: &str, out: &Path, logical_width: u32) -> bool {
             eprintln!("os-capture spawn failed: {err}");
             false
         }
+    }
+}
+
+// Capture the same GalleryWindow used by the interactive entry point.
+fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
+    #[cfg(windows)]
+    cino_ui::windows::select_backend();
+    let ui = GalleryWindow::new()?;
+    ui.global::<Theme>()
+        .set_dark(arg_value(args, "--theme").as_deref() != Some("light"));
+    ui.global::<Lang>()
+        .set_english(arg_value(args, "--lang").as_deref() == Some("en"));
+    ui.global::<Motion>()
+        .set_reduced(has_flag(args, "--freeze"));
+    let page = arg_value(args, "--page").unwrap_or_else(|| "controls".into());
+    let (page_index, dialog, sheet) = gallery_capture_state(&page);
+    ui.set_page(page_index);
+    ui.set_dialog_open(dialog);
+    ui.set_sheet_open(sheet);
+    let (width, height) =
+        parse_size(&arg_value(args, "--size").unwrap_or_else(|| "880x620".into()));
+    ui.window()
+        .set_size(slint::LogicalSize::new(width as f32, height as f32));
+    ui.show()?;
+    #[cfg(windows)]
+    cino_ui::windows::apply_chrome_when_ready(&ui);
+    let out = PathBuf::from(arg_value(args, "--out").unwrap());
+    let status = Rc::new(Cell::new(false));
+    let result = status.clone();
+    let weak = ui.as_weak();
+    slint::Timer::single_shot(std::time::Duration::from_millis(700), move || {
+        if let Some(ui) = weak.upgrade() {
+            result.set(os_capture("Cino UI gallery", &out, width));
+            let _ = ui.hide();
+        }
+        let _ = slint::quit_event_loop();
+    });
+    ui.run()?;
+    if !status.get() {
+        std::process::exit(1);
+    }
+    Ok(())
+}
+
+fn gallery_capture_state(page: &str) -> (i32, bool, bool) {
+    let index = match page {
+        "lists" | "sheet" => 1,
+        "dialog" | "dialogs" => 2,
+        "icons" => 3,
+        "appearance" => 4,
+        _ => 0,
+    };
+    (index, page == "dialog", page == "sheet")
+}
+
+#[cfg(test)]
+mod capture_tests {
+    use super::gallery_capture_state;
+
+    #[test]
+    fn gallery_capture_opens_the_requested_overlay_only() {
+        assert_eq!(gallery_capture_state("dialog"), (2, true, false));
+        assert_eq!(gallery_capture_state("dialogs"), (2, false, false));
+        assert_eq!(gallery_capture_state("sheet"), (1, false, true));
+        assert_eq!(gallery_capture_state("lists"), (1, false, false));
+        assert_eq!(gallery_capture_state("controls"), (0, false, false));
+        assert_eq!(gallery_capture_state("appearance"), (4, false, false));
+        assert_eq!(gallery_capture_state("icons"), (3, false, false));
     }
 }
 
@@ -276,7 +359,9 @@ fn selftest_dlg() -> Result<i32, slint::PlatformError> {
 
     let hinted = Dlg02bProbe::new()?;
     hinted.set_hint("Con han".into());
-    hinted.window().set_size(slint::LogicalSize::new(480.0, 80.0));
+    hinted
+        .window()
+        .set_size(slint::LogicalSize::new(480.0, 80.0));
     hinted.show()?;
     let _ = hinted.window().take_snapshot();
     let gap = hinted.get_footer_w() - (hinted.get_button_x() + hinted.get_button_w());
@@ -347,7 +432,8 @@ fn selftest_focus() -> Result<i32, slint::PlatformError> {
         };
         let forward = ui.get_focus_log().to_string();
         println!("FOC-01 log {forward}");
-        let shot = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/screenshots/0.2.0-rc1/focus-clipped-keyboard.png");
+        let shot = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../docs/screenshots/0.2.0-rc1/focus-clipped-keyboard.png");
         if let Ok(buf) = ui.window().take_snapshot() {
             let _ = png::save_png(&shot, &buf);
             println!("FOC-04 snapshot {}", shot.display());
@@ -372,8 +458,22 @@ fn selftest_focus() -> Result<i32, slint::PlatformError> {
             println!("FOC-02 log {reverse}");
             let forward_ok = forward == "switch,primary,field,secondary,clipped,";
             let reverse_ok = reverse == "secondary,field,primary,switch,";
-            println!("{}", if forward_ok { "PASS FOC-01" } else { "FAIL FOC-01" });
-            println!("{}", if reverse_ok { "PASS FOC-02" } else { "FAIL FOC-02" });
+            println!(
+                "{}",
+                if forward_ok {
+                    "PASS FOC-01"
+                } else {
+                    "FAIL FOC-01"
+                }
+            );
+            println!(
+                "{}",
+                if reverse_ok {
+                    "PASS FOC-02"
+                } else {
+                    "FAIL FOC-02"
+                }
+            );
             status_rev.set(if forward_ok && reverse_ok { 0 } else { 1 });
             let _ = slint::quit_event_loop();
         });
@@ -415,13 +515,15 @@ fn interactive() -> Result<(), slint::PlatformError> {
     let ui = GalleryWindow::new()?;
 
     let saved_dark = std::env::var("GALLERY_LIGHT").is_err();
-    let saved_accent = std::env::var("GALLERY_ACCENT").unwrap_or_else(|_| cino_ui::color::DEFAULT_ACCENT.into());
+    let saved_accent =
+        std::env::var("GALLERY_ACCENT").unwrap_or_else(|_| cino_ui::color::DEFAULT_ACCENT.into());
     let theme = ui.global::<Theme>();
     theme.set_dark(saved_dark);
     if let Some(c) = cino_ui::color::parse_slint(&saved_accent) {
         theme.set_accent(c);
     }
-    ui.global::<Lang>().set_english(std::env::var("GALLERY_EN").is_ok());
+    ui.global::<Lang>()
+        .set_english(std::env::var("GALLERY_EN").is_ok());
     if let Ok(p) = std::env::var("GALLERY_PAGE") {
         ui.set_page(p.parse().unwrap_or(0));
     }
@@ -467,7 +569,10 @@ fn interactive() -> Result<(), slint::PlatformError> {
     });
     ui.on_set_language(|en| println!("save english = {en}"));
 
-    let items = Rc::new(VecModel::from(vec![SharedString::from("example.com"), "*.cino.dev".into()]));
+    let items = Rc::new(VecModel::from(vec![
+        SharedString::from("example.com"),
+        "*.cino.dev".into(),
+    ]));
     ui.set_list_items(ModelRc::from(items.clone()));
     let w = ui.as_weak();
     let model = items.clone();
@@ -476,7 +581,14 @@ fn interactive() -> Result<(), slint::PlatformError> {
         let t = text.trim().to_lowercase();
         let en = ui.global::<Lang>().get_english();
         if t.is_empty() || t.contains(' ') || !t.contains('.') {
-            ui.set_list_error(if en { "Not a domain name" } else { "Không phải tên miền" }.into());
+            ui.set_list_error(
+                if en {
+                    "Not a domain name"
+                } else {
+                    "Không phải tên miền"
+                }
+                .into(),
+            );
             return;
         }
         ui.set_list_error("".into());
