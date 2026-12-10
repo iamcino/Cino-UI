@@ -67,5 +67,51 @@ fn maximize_caption_click_zooms_and_restores() {
         assert_ne!(IsZoomed(hwnd), 0, "maximize caption click must zoom");
         click();
         assert_eq!(IsZoomed(hwnd), 0, "second caption click must restore");
+
+        // Physical input becomes WM_LBUTTONUP after SetCapture. Exercise that
+        // route too, plus the cases that must not issue a system command.
+        let dpi = windows_sys::Win32::UI::HiDpi::GetDpiForWindow(hwnd).max(96) as i32;
+        let mut rect = std::mem::zeroed();
+        GetClientRect(hwnd, &mut rect);
+        let client = POINT {
+            x: rect.right - 69 * dpi / 96,
+            y: 22 * dpi / 96,
+        };
+        let pack = |p: POINT| ((p.y as u32 & 0xffff) << 16 | (p.x as u32 & 0xffff)) as isize;
+        let mut screen = client;
+        ClientToScreen(hwnd, &mut screen);
+        let down = || {
+            SendMessageW(hwnd, WM_NCLBUTTONDOWN, HTMAXBUTTON as usize, pack(screen));
+        };
+        let up = |p| {
+            SendMessageW(hwnd, WM_LBUTTONUP, 0, pack(p));
+        };
+        let drain = || {
+            let mut msg = std::mem::zeroed();
+            while PeekMessageW(&mut msg, hwnd, 0, 0, PM_REMOVE) != 0 {
+                DispatchMessageW(&msg);
+            }
+        };
+        up(client);
+        drain();
+        assert_eq!(IsZoomed(hwnd), 0, "release without a press");
+        down();
+        up(POINT { x: -20, y: -20 });
+        drain();
+        assert_eq!(IsZoomed(hwnd), 0, "release outside cancels");
+        down();
+        SendMessageW(hwnd, WM_CANCELMODE, 0, 0);
+        up(client);
+        drain();
+        assert_eq!(IsZoomed(hwnd), 0, "cancel mode cancels");
+        down();
+        windows_sys::Win32::UI::Input::KeyboardAndMouse::ReleaseCapture();
+        up(client);
+        drain();
+        assert_eq!(IsZoomed(hwnd), 0, "lost capture cancels");
+        down();
+        up(client);
+        drain();
+        assert_ne!(IsZoomed(hwnd), 0, "client release after capture zooms");
     }
 }
