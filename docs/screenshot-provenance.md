@@ -33,8 +33,14 @@ SHA không có trong git, cấu hình lỗi hoặc thư mục ảnh rỗng đề
 
 Pin mặc định là phiên bản package gốc trong `Cargo.toml` tại commit release.
 Repo không có `KIT-VERSION` hiện hành; specimen không phải pin. Ứng dụng
-tiêu thụ dùng `--pin <đường-dẫn-KIT-VERSION>`. Cả hai host có job
+tiêu thụ dùng `--pin <đường-dẫn-KIT-VERSION>`. GitHub có job
 `shots-fresh` riêng, tải đầy đủ lịch sử commit trước khi kiểm tra.
+Theo quyết định ngày 2026-12-10, GitHub chạy toàn bộ build và kiểm thử;
+GitLab chỉ có job `mirror-integrity` so sánh SHA của nhánh `main` trên
+hai host bằng `git ls-remote`, giới hạn pipeline dưới 2 phút. Runner
+cần quyền đọc repo GitHub riêng tư qua credential helper hoặc biến CI
+masked `GITHUB_MIRROR_READ_TOKEN`. Không log token. SHA không đọc được
+hoặc không khớp làm job thất bại.
 
 Các thư mục probe lịch sử dưới `docs/screenshots/` giữ bằng chứng của đợt
 kiểm tra cũ, không thuộc bộ ảnh gallery hiện hành. Dùng `--recursive` khi
