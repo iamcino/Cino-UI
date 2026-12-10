@@ -44,3 +44,7 @@ visible pixels even when its HWND carries WS_VISIBLE.
 Scheduled launches may lack foreground permission. Activate through winit's
 normal focus_window route before the helper checks foreground ownership.
 The fail-closed check is retained; do not remove it to make a capture pass.
+Activation must return to the event loop before waiting on the synchronous
+capture helper, or the foreground HWND can be correct while the desktop still
+shows its previous contents. Use a separate earlier activation timer and
+inspect the resulting pixels; foreground ownership alone is insufficient.

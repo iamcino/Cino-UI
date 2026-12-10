@@ -221,12 +221,16 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
     let status = Rc::new(Cell::new(false));
     let result = status.clone();
     let weak = ui.as_weak();
+    let activate = ui.as_weak();
+    slint::Timer::single_shot(std::time::Duration::from_millis(300), move || {
+        if let Some(ui) = activate.upgrade() {
+            cino_ui::window::bring_to_front(ui.window());
+        }
+    });
     slint::Timer::single_shot(std::time::Duration::from_millis(700), move || {
         if let Some(ui) = weak.upgrade() {
-            // Scheduled capture launches do not inherit foreground permission.
-            // Use the backend's normal activation route before the OS capture
-            // helper verifies foreground ownership and reads the desktop.
-            cino_ui::window::bring_to_front(ui.window());
+            // Activation runs in an earlier timer so the event loop can paint
+            // before this synchronous OS helper waits for capture completion.
             result.set(os_capture("Cino UI gallery", &out, width));
             let _ = ui.hide();
         }
