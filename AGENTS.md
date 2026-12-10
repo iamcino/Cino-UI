@@ -55,7 +55,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint` (`@cino-ui`).
 | `src/windows.rs` | Feature `windows` |
 | `examples/gallery/` | Crate `cino-ui-gallery` |
 | `tools/make_icons.py` | SVG to `.ico` and `tray.bin` |
-| `docs/screenshots/` | Six gallery PNGs |
+| `docs/screenshots/` | 11 gallery PNGs at top level; 53 PNGs including probe subdirectories |
 
 Docs: [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), [LICENSE](LICENSE), [NOTICE.md](NOTICE.md).
 

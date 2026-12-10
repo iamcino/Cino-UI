@@ -51,7 +51,8 @@ def parse(text: str) -> dict:
 
 def _selftest() -> int:
     root = Path(__file__).resolve().parents[1]
-    specimen = parse((root / "KIT-VERSION").read_text(encoding="utf-8"))
+    sample = (root / "tools/testdata/KIT-VERSION.specimen").read_bytes().decode("utf-8")
+    specimen = parse(sample)
     assert specimen["kit-version"] == "0.2.0"
     assert specimen["slint"] == "1.19.1"
     assert specimen["edition"] == "1.18"
@@ -59,9 +60,9 @@ def _selftest() -> int:
     bad = [
         "kit-version: 0.2\n",
         "commit: abc\nkit-version: 0.2.0\n",
-        (root / "KIT-VERSION").read_text(encoding="utf-8").replace("1.18", "1.17"),
-        (root / "KIT-VERSION").read_text(encoding="utf-8") + "extra: 1\n",
-        (root / "KIT-VERSION").read_text(encoding="utf-8").replace("\n", "\r\n"),
+        sample.replace("1.18", "1.17"),
+        sample + "extra: 1\n",
+        sample.replace("\n", "\r\n"),
     ]
     for sample in bad:
         try:

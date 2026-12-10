@@ -48,6 +48,16 @@ variables:
   rustc --version
   if ($LASTEXITCODE -ne 0) { throw 'Rust is not available' }
 
+kit-selftests:
+  stage: test
+  timeout: 5m
+  script:
+    - |
+      foreach ($tool in @('drift_check', 'sync_vendor', 'kit_version', 'gate_check', 'contrast')) {
+        python "tools/$tool.py" --selftest
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      }
+
 check:
   stage: test
   timeout: 60m

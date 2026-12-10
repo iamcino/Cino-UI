@@ -194,7 +194,7 @@ def _selftest() -> int:
             print("PASS G2 shadow")
 
         pin = root / "KIT-VERSION"
-        good = (Path(__file__).resolve().parents[1] / "KIT-VERSION").read_text(encoding="utf-8")
+        good = (Path(__file__).resolve().parent / "testdata/KIT-VERSION.specimen").read_bytes().decode("utf-8")
         _write(pin, good)
         if gate_g3(pin):
             print("FAIL G3 pin")

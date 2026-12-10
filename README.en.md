@@ -76,7 +76,7 @@ Set `default-font-family: Theme.font;` on `Window` so the UI uses **Be Vietnam P
 
 ### `KIT-VERSION` pin and two-way sync (`sync_vendor.py`)
 
-`KIT-VERSION` at the repo root has five UTF-8 (LF) lines: `kit-version`, `commit`, `manifest-sha256`, `slint`, and `edition`.
+The consumer's `KIT-VERSION` has five UTF-8 (LF) lines: `kit-version`, `commit`, `manifest-sha256`, `slint`, and `edition`. The kit keeps only a test specimen at `tools/testdata/KIT-VERSION.specimen`; it is not a live version pin.
 
 `tools/sync_vendor.py` copies one direction at a time and exits `1` without writing if it detects conflicting edits:
 

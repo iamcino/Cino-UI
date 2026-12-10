@@ -117,7 +117,7 @@ Kiểm tra tệp ghim 5 dòng (`kit-version`, `commit`, `manifest-sha256`, `slin
 
 ```bash
 python tools/kit_version.py --selftest
-python tools/kit_version.py KIT-VERSION
+python tools/kit_version.py tools/testdata/KIT-VERSION.specimen
 ```
 
 Mã thoát: `0` khi hợp lệ, `1` khi selftest lỗi, `2` khi sai cú pháp lệnh.
@@ -169,5 +169,5 @@ Mã thoát của `sync_vendor.py`: `0` khi thành công, `1` khi từ chối do 
    - `python tools/drift_check.py --selftest` (mã thoát `0`)
    - `python tools/sync_vendor.py --selftest` (mã thoát `0`)
    - `python tools/kit_version.py --selftest` (mã thoát `0`)
-4. Cập nhật `KIT-VERSION` (trùng `version` trong `Cargo.toml`, `slint`, `edition`, `commit` và `manifest-sha256` mới nhất) cùng `CHANGELOG.md` và `README.md` / `README.en.md`.
+4. Cập nhật `KIT-VERSION` ở ứng dụng tiêu thụ (trùng `version` trong `Cargo.toml`, `slint`, `edition`, `commit` và `manifest-sha256` mới nhất) cùng `CHANGELOG.md` và `README.md` / `README.en.md`. Tệp `tools/testdata/KIT-VERSION.specimen` của thư viện chỉ là mẫu kiểm thử.
 5. Push nhánh lên cả hai remote (`origin` và `gitlab`) để chủ repo xem xét merge và gắn tag.
