@@ -6,6 +6,22 @@ on:
   pull_request:
 
 jobs:
+  kit-selftests:
+    name: Kit tool selftests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Run kit tool selftests
+        shell: bash
+        run: |
+          set -euo pipefail
+          for tool in drift_check sync_vendor kit_version gate_check contrast; do
+            python "tools/$tool.py" --selftest
+          done
+
   build-test:
     name: build + test (${{ matrix.os }})
     strategy:

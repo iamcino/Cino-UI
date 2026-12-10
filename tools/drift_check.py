@@ -11,16 +11,20 @@ Stdlib only. Exit 0 clean, 1 drift, 2 config error. Never treats a broken
 comparison as clean.
 
   python tools/drift_check.py --selftest
-  python tools/drift_check.py --mode udm --canonical ROOT --downstream ROOT --manifest FILE
+  CINO_UI_ROOT=ROOT python tools/drift_check.py --mode udm --downstream ROOT --manifest FILE
   python tools/drift_check.py --mode yeager --canonical ROOT --downstream ROOT --manifest FILE
 """
 from __future__ import annotations
 
 import hashlib
+import os
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+import kit_version
 
 # Envelope files that sit beside the hashed ui snapshot. The two names in
 # delta C-3 are required. LICENSE is the copied upstream license (not one of
@@ -40,6 +44,7 @@ DRIFT_CLASSES = {
     "BOTH_CHANGED",
     "BOTH_MISSING",
     "UNTRACKED_VENDOR_NONSLINT",
+    "UNTRACKED_VENDOR_SLINT",
 }
 # Kit globals and components an app must consume, never redeclare locally in
 # its shadow copy. A downstream .slint that exports one of these by definition
@@ -262,6 +267,20 @@ def evaluate(mode, canonical: Path, downstream: Path, manifest_path: Path):
     if mode == "yeager":
         return _evaluate_yeager(canonical, downstream, manifest)
 
+    try:
+        pin = kit_version.parse((downstream / "KIT-VERSION").read_bytes().decode("utf-8"))
+        result = subprocess.run(
+            ["git", "-C", str(canonical), "rev-parse", "HEAD"],
+            capture_output=True, timeout=30,
+        )
+        if result.returncode:
+            return 2, ["config: canonical git HEAD unavailable"]
+        head = result.stdout.decode("utf-8").strip()
+        if head != pin["commit"]:
+            return 2, [f"config: canonical HEAD {head} differs from KIT-VERSION commit {pin['commit']}"]
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        return 2, [f"config: {exc}"]
+
     rows = []
     for rel in manifest:
         base = manifest.get(rel)
@@ -275,8 +294,8 @@ def evaluate(mode, canonical: Path, downstream: Path, manifest_path: Path):
             continue
         if rel in manifest:
             continue
-        if not rel.endswith(".slint"):
-            rows.append((rel, "UNTRACKED_VENDOR_NONSLINT"))
+        cls = "UNTRACKED_VENDOR_SLINT" if Path(rel).suffix.lower() == ".slint" else "UNTRACKED_VENDOR_NONSLINT"
+        rows.append((rel, cls))
 
     failures = []
     lines = []
@@ -307,7 +326,7 @@ def _digest(text: str) -> str:
 
 
 def selftest() -> int:
-    """GATE-01..12. Returns 0 when every assert holds, 1 otherwise."""
+    """Hash, pin, and CLI regressions. Returns 0 when every assert holds."""
     failures = []
 
     def check(gate, cond, detail):
@@ -346,6 +365,32 @@ def selftest() -> int:
         _file(manifest, f"{digest}  ui/demo.slint\n")
         _file(canonical / "ui" / "demo.slint", body)
         _file(vendor / "ui" / "demo.slint", body)
+
+        # Construct the canonical revision and vendor pin, never depend on
+        # the developer's checkout or global git identity.
+        def git(*args):
+            return subprocess.run(
+                ["git", "-C", str(canonical), *args],
+                input=b"", check=True, capture_output=True,
+            ).stdout.decode("utf-8").strip()
+
+        git("init")
+        tree = git("mktree")
+        # A fixture commit object needs no config or per-command identity override.
+        commit_bytes = (
+            f"tree {tree}\nauthor Cino <duongtheson@proton.me> 0 +0000\n"
+            "committer Cino <duongtheson@proton.me> 0 +0000\n\nfixture\n"
+        ).encode("utf-8")
+        head = subprocess.run(
+            ["git", "-C", str(canonical), "hash-object", "-t", "commit", "-w", "--stdin"],
+            input=commit_bytes, check=True, capture_output=True,
+        ).stdout.decode("utf-8").strip()
+        git("update-ref", "HEAD", head)
+        pin = (
+            f"kit-version: 0.2.0\ncommit: {head}\nmanifest-sha256: {'0' * 64}\n"
+            "slint: 1.19.1\nedition: 1.18\n"
+        )
+        _file(vendor / "KIT-VERSION", pin)
 
         code, lines = evaluate("udm", canonical, vendor, manifest)
         check("GATE-01", code == 0 and any("IN_SYNC ui/demo.slint" in ln for ln in lines), (code, lines))
@@ -423,7 +468,6 @@ def selftest() -> int:
         _file(vendor / "notes.txt", "scratch\n")
         _file(vendor / "LICENSE", "MIT License\n")
         _file(vendor / "UDM-INTEGRATION.md", "notes\n")
-        _file(vendor / "KIT-VERSION", "kit-version: 0.2.0\n")
         _file(vendor / "upstream-files.sha256", "not the manifest the gate was given\n")
         code, lines = evaluate("udm", canonical, vendor, manifest)
         joined = "\n".join(lines)
@@ -437,10 +481,45 @@ def selftest() -> int:
             (code, lines),
         )
 
+        (vendor / "notes.txt").unlink()
+        _file(vendor / "foo.slint", "component Extra {}\n")
+        code, lines = evaluate("udm", canonical, vendor, manifest)
+        check("GATE-13", code == 1 and "DRIFT UNTRACKED_VENDOR_SLINT foo.slint" in lines, (code, lines))
+        (vendor / "foo.slint").unlink()
+        _file(vendor / "KIT-VERSION", pin.replace(head, "f" * 40))
+        code, lines = evaluate("udm", canonical, vendor, manifest)
+        check("GATE-14", code == 2 and any("differs from KIT-VERSION" in ln for ln in lines), (code, lines))
+        _file(vendor / "KIT-VERSION", pin)
+        (vendor / "KIT-VERSION").unlink()
+        code, lines = evaluate("udm", canonical, vendor, manifest)
+        check("GATE-15", code == 2, (code, lines))
+
+        _file(vendor / "KIT-VERSION", pin)
+        env = dict(os.environ)
+        env.pop("CINO_UI_ROOT", None)
+        command = [sys.executable, str(Path(__file__).resolve()), "--mode", "udm",
+                   "--downstream", str(vendor), "--manifest", str(manifest)]
+        result = subprocess.run(command, env=env, capture_output=True)
+        check("GATE-16", result.returncode == 2 and b"CINO_UI_ROOT" in result.stderr, result.stderr)
+        result = subprocess.run(command + ["--canonical", str(canonical)], env=env, capture_output=True)
+        check("GATE-16B", result.returncode == 2 and b"CINO_UI_ROOT" in result.stderr, result.stderr)
+        env["CINO_UI_ROOT"] = str(canonical)
+        result = subprocess.run(command, env=env, capture_output=True)
+        check("GATE-17", result.returncode == 0, result.stderr)
+        result = subprocess.run(command + ["--canonical", str(vendor)], env=env, capture_output=True)
+        check("GATE-17B", result.returncode == 2 and b"conflicts" in result.stderr, result.stderr)
+        _file(vendor / "foo.slint", "component Extra {}\n")
+        result = subprocess.run(command, env=env, capture_output=True)
+        check("GATE-18", result.returncode == 1 and b"UNTRACKED_VENDOR_SLINT foo.slint" in result.stdout, result.stdout)
+        (vendor / "foo.slint").unlink()
+        _file(vendor / "KIT-VERSION", pin.replace(head, "f" * 40))
+        result = subprocess.run(command, env=env, capture_output=True)
+        check("GATE-19", result.returncode == 2 and b"differs from KIT-VERSION" in result.stderr, result.stderr)
+
     if failures:
         print("selftest failed: " + ", ".join(failures))
         return 1
-    print("selftest passed 12")
+    print("selftest passed")
     return 0
 
 
@@ -459,11 +538,20 @@ def main(argv=None) -> int:
         return selftest()
     mode = _arg(argv, "--mode")
     canonical = _arg(argv, "--canonical")
+    if mode == "udm":
+        root = os.environ.get("CINO_UI_ROOT")
+        if not root or not root.strip():
+            print("config: CINO_UI_ROOT is required in udm mode", file=sys.stderr)
+            return 2
+        if canonical and Path(canonical).resolve() != Path(root).resolve():
+            print("config: --canonical conflicts with CINO_UI_ROOT", file=sys.stderr)
+            return 2
+        canonical = root
     downstream = _arg(argv, "--downstream")
     manifest = _arg(argv, "--manifest")
     if not mode or not canonical or not downstream or not manifest:
         print(
-            "config: need --mode, --canonical, --downstream, and --manifest",
+            "config: need --mode, --downstream, --manifest, and CINO_UI_ROOT (udm) or --canonical (yeager)",
             file=sys.stderr,
         )
         return 2

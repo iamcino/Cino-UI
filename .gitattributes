@@ -9,3 +9,4 @@
 *.ico binary
 *.bin binary
 LICENSE text eol=lf
+tools/testdata/KIT-VERSION.specimen text eol=lf

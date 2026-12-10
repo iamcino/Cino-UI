@@ -76,7 +76,7 @@ Và đặt `default-font-family: Theme.font;` trên `Window` để toàn bộ gi
 
 ### Ghim phiên bản (`KIT-VERSION`) và đồng bộ hai chiều (`sync_vendor.py`)
 
-`KIT-VERSION` ở gốc repo có đúng 5 dòng UTF-8 (LF), ghi rõ `kit-version`, `commit`, `manifest-sha256`, `slint`, và `edition`.
+`KIT-VERSION` trong ứng dụng tiêu thụ có đúng 5 dòng UTF-8 (LF), ghi rõ `kit-version`, `commit`, `manifest-sha256`, `slint`, và `edition`. Thư viện chỉ giữ mẫu kiểm thử tại `tools/testdata/KIT-VERSION.specimen`, không phải tệp ghim phiên bản hiện hành.
 
 Công cụ `tools/sync_vendor.py` đồng bộ giữa cây canonical và bản vendor theo từng chiều một, từ chối ghi đè nếu phát hiện chỉnh sửa xung đột (mã thoát `1`):
 
