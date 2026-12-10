@@ -1,16 +1,23 @@
 # -*- coding: utf-8 -*-
-"""3-way drift gate for a vendored cino-ui tree.
+"""Drift gate for a cino-ui consumer.
+
+`udm` mode is the 3-way hash gate for a vendored tree. `yeager` mode is the
+blocking consumption gate: a downstream copy of a kit file must either be
+byte-identical to canonical or a pure `@cino-ui` re-export adapter; any local
+shadow definition of a kit global/component is drift. There is no allowlist
+and no warn-only path - both modes exit 1 on drift.
 
 Stdlib only. Exit 0 clean, 1 drift, 2 config error. Never treats a broken
 comparison as clean.
 
   python tools/drift_check.py --selftest
   python tools/drift_check.py --mode udm --canonical ROOT --downstream ROOT --manifest FILE
-  python tools/drift_check.py --mode yeager --canonical ROOT --downstream ROOT --manifest FILE --allowlist FILE
+  python tools/drift_check.py --mode yeager --canonical ROOT --downstream ROOT --manifest FILE
 """
 from __future__ import annotations
 
 import hashlib
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -34,6 +41,42 @@ DRIFT_CLASSES = {
     "BOTH_MISSING",
     "UNTRACKED_VENDOR_NONSLINT",
 }
+# Kit globals and components an app must consume, never redeclare locally in
+# its shadow copy. A downstream .slint that exports one of these by definition
+# is a shadow, not an adapter, and is drift in `yeager` mode.
+KIT_SHADOW_NAMES = frozenset(
+    {
+        "Theme",
+        "Lang",
+        "Icons",
+        "Motion",
+        "Switch",
+        "GroupBox",
+        "RowSeparator",
+        "Row",
+        "ToggleRow",
+        "Segmented",
+        "PillButton",
+        "RadioRow",
+        "Swatch",
+        "TextField",
+        "ValueRow",
+        "LinkRow",
+        "PowerButton",
+        "ScrollBar",
+        "Badge",
+        "LinkText",
+        "ProgressBar",
+        "Sidebar",
+        "SidebarBrand",
+        "SidebarItem",
+        "Page",
+        "Dialog",
+        "ListSheet",
+        "Flyout",
+    }
+)
+_SHADOW_RE_CACHE = {}
 
 
 def classify(base, upstream, downstream):
@@ -126,20 +169,82 @@ def _rel_files(root: Path):
     return files
 
 
-def load_allowlist(path: Path) -> set:
-    text = path.read_bytes().decode("utf-8")
-    names = set()
-    for raw in text.splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#"):
+def _shadow_pattern(name):
+    rx = _SHADOW_RE_CACHE.get(name)
+    if rx is None:
+        rx = re.compile(rf"\bexport\s+(?:global|component)\s+{re.escape(name)}\b")
+        _SHADOW_RE_CACHE[name] = rx
+    return rx
+
+
+def _is_adapter(text: str) -> bool:
+    """True when a downstream shadow file is a pure @cino-ui re-export.
+
+    It must import from the kit and must not export a kit global or component
+    itself. App-local exports (e.g. Yeager's BrandMark) are allowed.
+    """
+    if "@cino-ui" not in text:
+        return False
+    return not any(_shadow_pattern(name).search(text) for name in KIT_SHADOW_NAMES)
+
+
+def _shadow_definitions(root: Path):
+    """Relative (.slint path, name) pairs that redeclare a kit symbol."""
+    hits = []
+    if not root.is_dir():
+        return hits
+    for path in root.rglob("*.slint"):
+        rel_parts = path.relative_to(root).parts
+        if any(part.startswith(".git") for part in rel_parts):
             continue
-        names.add(parse_manifest_name(line).replace("\\", "/"))
-    if not names:
-        raise ValueError("allowlist has no paths")
-    return names
+        try:
+            text = path.read_bytes().decode("utf-8", "replace")
+        except OSError:
+            continue
+        for name in KIT_SHADOW_NAMES:
+            if _shadow_pattern(name).search(text):
+                hits.append((path.relative_to(root).as_posix(), name))
+    return hits
 
 
-def evaluate(mode, canonical: Path, downstream: Path, manifest_path: Path, allowlist_path: Path | None):
+def _evaluate_yeager(canonical: Path, downstream: Path, manifest: dict):
+    """Blocking consumption gate: adapters are fine, shadows are drift."""
+    rows = []
+    for rel in manifest:
+        up = sha256_file(canonical / rel)
+        down_path = downstream / rel
+        down = sha256_file(down_path)
+        if down is None:
+            rows.append((rel, "CONSUMED"))
+            continue
+        if up is not None and down == up:
+            rows.append((rel, "IN_SYNC"))
+            continue
+        try:
+            text = down_path.read_bytes().decode("utf-8", "replace")
+        except OSError:
+            rows.append((rel, "UNREADABLE"))
+            continue
+        rows.append((rel, "ADAPTER" if _is_adapter(text) else "SHADOW_DRIFT"))
+    for rel, name in _shadow_definitions(downstream):
+        rows.append((rel, f"SHADOW_DEFINITION {name}"))
+
+    failures = set()
+    lines = []
+    for rel, cls in rows:
+        if cls in ("ADAPTER", "CONSUMED", "IN_SYNC"):
+            lines.append(f"OK {cls} {rel}")
+        else:
+            failures.add(rel)
+            lines.append(f"DRIFT {cls} {rel}")
+    if failures:
+        lines.append(f"drift {len(failures)}")
+        return 1, lines
+    lines.append("clean")
+    return 0, lines
+
+
+def evaluate(mode, canonical: Path, downstream: Path, manifest_path: Path):
     """Return (exit_code, lines). Exit 2 is a config error and lines explain it."""
     if mode not in ("udm", "yeager"):
         return 2, ["config: mode must be udm or yeager"]
@@ -154,54 +259,33 @@ def evaluate(mode, canonical: Path, downstream: Path, manifest_path: Path, allow
     except ValueError as exc:
         return 2, [f"config: {exc}"]
 
-    allow = set()
     if mode == "yeager":
-        if allowlist_path is None or not allowlist_path.is_file():
-            return 2, ["config: yeager mode needs an allowlist file"]
-        try:
-            allow = load_allowlist(allowlist_path)
-        except ValueError as exc:
-            return 2, [f"config: {exc}"]
+        return _evaluate_yeager(canonical, downstream, manifest)
 
     rows = []
-    if mode == "udm":
-        keys = list(manifest)
-    else:
-        keys = list(allow)
-
-    for rel in keys:
+    for rel in manifest:
         base = manifest.get(rel)
-        if mode == "yeager" and base is None:
-            return 2, [f"config: allowlist path not in manifest: {rel}"]
         up = sha256_file(canonical / rel)
         down = sha256_file(downstream / rel)
         rows.append((rel, classify(base, up, down)))
 
-    if mode == "udm":
-        for rel in _rel_files(downstream):
-            name = Path(rel).name
-            if name in EXCLUDED_VENDOR_NAMES:
-                continue
-            if rel in manifest:
-                continue
-            if not rel.endswith(".slint"):
-                rows.append((rel, "UNTRACKED_VENDOR_NONSLINT"))
+    for rel in _rel_files(downstream):
+        name = Path(rel).name
+        if name in EXCLUDED_VENDOR_NAMES:
+            continue
+        if rel in manifest:
+            continue
+        if not rel.endswith(".slint"):
+            rows.append((rel, "UNTRACKED_VENDOR_NONSLINT"))
 
     failures = []
-    warnings = []
     lines = []
     for rel, cls in rows:
         if cls in DRIFT_CLASSES:
-            if mode == "yeager" and rel in allow:
-                warnings.append((rel, cls))
-                lines.append(f"WARN {cls} {rel}")
-            else:
-                failures.append((rel, cls))
-                lines.append(f"DRIFT {cls} {rel}")
+            failures.append((rel, cls))
+            lines.append(f"DRIFT {cls} {rel}")
         else:
             lines.append(f"OK {cls} {rel}")
-    if mode == "yeager":
-        lines.append(f"yeager warn-only listing {len(warnings)}")
     if failures:
         lines.append(f"drift {len(failures)}")
         return 1, lines
@@ -223,7 +307,7 @@ def _digest(text: str) -> str:
 
 
 def selftest() -> int:
-    """GATE-01..11. Returns 0 when every assert holds, 1 otherwise."""
+    """GATE-01..12. Returns 0 when every assert holds, 1 otherwise."""
     failures = []
 
     def check(gate, cond, detail):
@@ -263,10 +347,10 @@ def selftest() -> int:
         _file(canonical / "ui" / "demo.slint", body)
         _file(vendor / "ui" / "demo.slint", body)
 
-        code, lines = evaluate("udm", canonical, vendor, manifest, None)
+        code, lines = evaluate("udm", canonical, vendor, manifest)
         check("GATE-01", code == 0 and any("IN_SYNC ui/demo.slint" in ln for ln in lines), (code, lines))
         _write(vendor / "ui" / "demo.slint", body.replace("\n", "\r\n").encode("utf-8"))
-        code, lines = evaluate("udm", canonical, vendor, manifest, None)
+        code, lines = evaluate("udm", canonical, vendor, manifest)
         check(
             "GATE-01",
             code == 0 and any("IN_SYNC ui/demo.slint" in ln for ln in lines),
@@ -275,7 +359,7 @@ def selftest() -> int:
         _file(vendor / "ui" / "demo.slint", body)
 
         _file(canonical / "ui" / "demo.slint", "component Demo { width: 1px; }\n")
-        code, lines = evaluate("udm", canonical, vendor, manifest, None)
+        code, lines = evaluate("udm", canonical, vendor, manifest)
         check(
             "GATE-02",
             code == 1 and any("UPSTREAM_MOVED ui/demo.slint" in ln for ln in lines),
@@ -284,7 +368,7 @@ def selftest() -> int:
 
         _file(canonical / "ui" / "demo.slint", body)
         _file(vendor / "ui" / "demo.slint", "component Demo { height: 2px; }\n")
-        code, lines = evaluate("udm", canonical, vendor, manifest, None)
+        code, lines = evaluate("udm", canonical, vendor, manifest)
         check(
             "GATE-03",
             code == 1 and any("DOWNSTREAM_EDITED ui/demo.slint" in ln for ln in lines),
@@ -292,7 +376,7 @@ def selftest() -> int:
         )
 
         _file(canonical / "ui" / "demo.slint", "component Demo { width: 3px; }\n")
-        code, lines = evaluate("udm", canonical, vendor, manifest, None)
+        code, lines = evaluate("udm", canonical, vendor, manifest)
         check(
             "GATE-04",
             code == 1 and any("BOTH_CHANGED ui/demo.slint" in ln for ln in lines),
@@ -309,22 +393,29 @@ def selftest() -> int:
         parsed = parse_manifest(star_line.read_text(encoding="utf-8"))
         check("GATE-07", "foo.slint" in parsed and "*foo.slint" not in parsed, parsed)
 
-        allow = root / "allow.txt"
-        _file(
-            allow,
-            "# Follow-up 2026-12-20: reconcile after the 0.2.0 tag.\nui/demo.slint\n",
-        )
-        _file(canonical / "ui" / "demo.slint", body)
-        _file(vendor / "ui" / "demo.slint", "component Demo { height: 2px; }\n")
-        code, lines = evaluate("yeager", canonical, vendor, manifest, allow)
+        # GATE-08: yeager mode is blocking and allowlist-free. A pure @cino-ui
+        # re-export adapter is clean; a local shadow definition of a kit symbol
+        # is drift. There is no warn-only outcome.
+        shadow = "export global Theme {}\n"
+        _file(canonical / "ui" / "demo.slint", shadow)
+        _file(vendor / "ui" / "demo.slint", 'export { Theme } from "@cino-ui";\n')
+        code, lines = evaluate("yeager", canonical, vendor, manifest)
         check(
             "GATE-08",
-            code == 0 and any("WARN DOWNSTREAM_EDITED ui/demo.slint" in ln for ln in lines),
+            code == 0 and any("OK ADAPTER ui/demo.slint" in ln for ln in lines),
+            (code, lines),
+        )
+        _file(vendor / "ui" / "demo.slint", "export global Lang {}\n")
+        code, lines = evaluate("yeager", canonical, vendor, manifest)
+        check(
+            "GATE-08B",
+            code == 1
+            and any("DRIFT SHADOW_DEFINITION Lang ui/demo.slint" in ln for ln in lines),
             (code, lines),
         )
 
         missing = root / "no-such-manifest.txt"
-        code, lines = evaluate("udm", canonical, vendor, missing, None)
+        code, lines = evaluate("udm", canonical, vendor, missing)
         check("GATE-09", code == 2 and any(ln.startswith("config:") for ln in lines), (code, lines))
 
         _file(canonical / "ui" / "demo.slint", body)
@@ -334,7 +425,7 @@ def selftest() -> int:
         _file(vendor / "UDM-INTEGRATION.md", "notes\n")
         _file(vendor / "KIT-VERSION", "kit-version: 0.2.0\n")
         _file(vendor / "upstream-files.sha256", "not the manifest the gate was given\n")
-        code, lines = evaluate("udm", canonical, vendor, manifest, None)
+        code, lines = evaluate("udm", canonical, vendor, manifest)
         joined = "\n".join(lines)
         check(
             "GATE-11",
@@ -349,7 +440,7 @@ def selftest() -> int:
     if failures:
         print("selftest failed: " + ", ".join(failures))
         return 1
-    print("selftest passed 11")
+    print("selftest passed 12")
     return 0
 
 
@@ -370,7 +461,6 @@ def main(argv=None) -> int:
     canonical = _arg(argv, "--canonical")
     downstream = _arg(argv, "--downstream")
     manifest = _arg(argv, "--manifest")
-    allow = _arg(argv, "--allowlist")
     if not mode or not canonical or not downstream or not manifest:
         print(
             "config: need --mode, --canonical, --downstream, and --manifest",
@@ -382,7 +472,6 @@ def main(argv=None) -> int:
         Path(canonical),
         Path(downstream),
         Path(manifest),
-        Path(allow) if allow else None,
     )
     out = sys.stdout if code != 2 else sys.stderr
     for line in lines:

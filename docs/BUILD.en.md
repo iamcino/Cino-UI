@@ -74,23 +74,23 @@ python tools/gate_check.py --selftest
 - Exit `0`: all checks pass (`PASS gate selftest`).
 - Exit `1`: one or more checks fail (`FAIL gate selftest`).
 
-### 2. Three-way drift check (`tools/drift_check.py`)
+### 2. Drift check (`tools/drift_check.py`)
 
-Compares three states (`base` from `upstream-files.sha256`, `canonical`, and `downstream`) and classifies each file as `IN_SYNC`, `UPSTREAM_MOVED`, `DOWNSTREAM_EDITED`, `BOTH_CHANGED`, `BOTH_MISSING`, `UNTRACKED_BASELINE`, or `UNTRACKED_VENDOR_NONSLINT`.
+Both modes are blocking: any drift exits `1`. There is no allowlist and no warn-only path.
 
-- Strict `udm` mode:
+- `udm` mode is the 3-way hash gate for a vendored tree. It compares `base` from `upstream-files.sha256`, `canonical`, and `downstream`, and classifies each file as `IN_SYNC`, `UPSTREAM_MOVED`, `DOWNSTREAM_EDITED`, `BOTH_CHANGED`, `BOTH_MISSING`, `UNTRACKED_BASELINE`, or `UNTRACKED_VENDOR_NONSLINT`.
 
 ```bash
 python tools/drift_check.py --mode udm --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
 ```
 
-- Allowlisted `yeager` mode (warn-only for files in allowlist):
+- `yeager` mode enforces the consumption contract. A downstream copy of a kit file must be byte-identical to canonical (`IN_SYNC`) or a pure `@cino-ui` re-export (`ADAPTER`); a file the app does not copy is `CONSUMED`. A local `export global`/`export component` of a kit symbol anywhere in the downstream tree is `SHADOW_DEFINITION` drift.
 
 ```bash
-python tools/drift_check.py --mode yeager --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256 --allowlist tools/yeager-drift-allowlist.txt
+python tools/drift_check.py --mode yeager --canonical <canon-root> --downstream <app-root> --manifest <kit-manifest>
 ```
 
-- Run the 11-case self-test (`GATE-01`..`GATE-11`):
+- Run the 12-case self-test (`GATE-01`..`GATE-11`, `GATE-08B`):
 
 ```bash
 python tools/drift_check.py --selftest

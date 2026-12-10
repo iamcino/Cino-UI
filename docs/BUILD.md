@@ -76,23 +76,23 @@ python tools/gate_check.py --selftest
 - Mã thoát `0`: tất cả ca kiểm tra đạt (`PASS gate selftest`).
 - Mã thoát `1`: có ít nhất một cổng thất bại (`FAIL gate selftest`).
 
-### 2. Kiểm tra độ lệch 3 chiều (`tools/drift_check.py`)
+### 2. Kiểm tra độ lệch (`tools/drift_check.py`)
 
-So sánh ba phía (`base` trong `upstream-files.sha256`, `canonical`, và `downstream`) và phân loại thành `IN_SYNC`, `UPSTREAM_MOVED`, `DOWNSTREAM_EDITED`, `BOTH_CHANGED`, `BOTH_MISSING`, `UNTRACKED_BASELINE`, `UNTRACKED_VENDOR_NONSLINT`.
+Cả hai chế độ đều chặn: mọi lệch thoát `1`. Không còn allowlist và không còn đường chỉ cảnh báo.
 
-- Chế độ `udm` (nghiêm ngặt):
+- Chế độ `udm` là cổng băm 3 chiều cho cây vendor. So sánh ba phía (`base` trong `upstream-files.sha256`, `canonical`, `downstream`) và phân loại thành `IN_SYNC`, `UPSTREAM_MOVED`, `DOWNSTREAM_EDITED`, `BOTH_CHANGED`, `BOTH_MISSING`, `UNTRACKED_BASELINE`, `UNTRACKED_VENDOR_NONSLINT`.
 
 ```bash
 python tools/drift_check.py --mode udm --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256
 ```
 
-- Chế độ `yeager` (cảnh báo với file nằm trong allowlist):
+- Chế độ `yeager` thực thi hợp đồng tiêu thụ. Bản sao downstream của một file kit phải trùng byte với canonical (`IN_SYNC`) hoặc là re-export thuần `@cino-ui` (`ADAPTER`); file ứng dụng không sao chép là `CONSUMED`. Một `export global`/`export component` cục bộ của ký hiệu kit ở bất kỳ đâu trong cây downstream là lệch `SHADOW_DEFINITION`.
 
 ```bash
-python tools/drift_check.py --mode yeager --canonical <canon-root> --downstream <vendor-root> --manifest <vendor-root>/upstream-files.sha256 --allowlist tools/yeager-drift-allowlist.txt
+python tools/drift_check.py --mode yeager --canonical <canon-root> --downstream <app-root> --manifest <kit-manifest>
 ```
 
-- Tự kiểm tra 11 ca (`GATE-01` đến `GATE-11`):
+- Tự kiểm tra 12 ca (`GATE-01` đến `GATE-11`, `GATE-08B`):
 
 ```bash
 python tools/drift_check.py --selftest
