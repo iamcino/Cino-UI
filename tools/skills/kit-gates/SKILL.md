@@ -77,6 +77,10 @@ workspace tree, then runs `cargo tree --locked --workspace --all-features
 inactive forbidden declaration. The dedicated GitHub job checks the resolved
 graph; the kit selftest job exercises scratch manifests and a real local
 transitive Cargo graph without changing the kit's manifest.
+The first real run found gallery -> slint/default -> system-tray. Keep the
+gallery's Slint defaults disabled and preserve its allowed backend, renderers,
+accessibility and compatibility through an explicit feature list. The live
+workspace graph is the regression guard for default-feature leakage.
 
 Extend `tools/forbidden-features.toml` with package names and feature arrays.
 Aliases resolve to their package names; optional `alias?/feature` forwarding
