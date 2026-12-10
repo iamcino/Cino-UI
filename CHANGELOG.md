@@ -4,7 +4,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Theo [SemVer](https://semver.org/lang/vi/): đổi tên/xóa component hoặc thuộc tính, đổi ý nghĩa token = tăng số giữa khi còn 0.x (0.1 -> 0.2), số đầu từ 1.0 trở đi. Thêm mới = tăng số cuối.
 
-## [Unreleased]
+## [0.4.0] - 2026-12-10
 
 ### Added
 
