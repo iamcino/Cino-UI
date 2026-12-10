@@ -70,6 +70,8 @@ def main():
         return 2
     api(user, 'SetForegroundWindow', w.BOOL, w.HWND)(found)
     time.sleep(.200)
+    if api(user, 'GetForegroundWindow', w.HWND)() != found:
+        raise ValueError('gallery did not become foreground; refusing occluded capture')
     rect = w.RECT()
     if not api(user, 'GetWindowRect', w.BOOL, w.HWND, c.POINTER(w.RECT))(found, c.byref(rect)):
         raise c.WinError(c.get_last_error())

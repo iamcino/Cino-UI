@@ -160,8 +160,13 @@ fn os_capture(title: &str, out: &Path, logical_width: u32) -> bool {
     if let Some(parent) = out.parent() {
         let _ = std::fs::create_dir_all(parent);
     }
-    let result = std::process::Command::new("python")
-        .arg(&script)
+    let mut command = std::process::Command::new("python");
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000); // CREATE_NO_WINDOW: no capture-console occlusion
+    }
+    let result = command.arg(&script)
         .arg("-Title")
         .arg(title)
         .arg("-Out")

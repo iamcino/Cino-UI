@@ -28,3 +28,11 @@ can hide this when probing exports. Use an HWND property to locate the same
 dwRefData allocation, remove it during WM_NCDESTROY, and exercise a real pair
 of HWNDs in the manifest-free Rust test harness. Compile success alone cannot
 verify loader compatibility. Evidence: W1 build.log and imports.txt.
+
+Capture defect class (10/12/2026): a console-subsystem Python helper can
+occlude the gallery, producing a valid PNG and provenance for the wrong
+surface. Spawn OS capture with CREATE_NO_WINDOW; fail closed unless the
+gallery is the foreground HWND immediately before capture. Inspect captured
+images before accepting provenance. The interactive rig uses pythonw and
+CREATE_NO_WINDOW for its gallery launches. A hidden desktop cannot prove
+visible pixels even when its HWND carries WS_VISIBLE.

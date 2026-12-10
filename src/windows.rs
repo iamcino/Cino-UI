@@ -227,7 +227,8 @@ where
 /// `apply_chrome_when_ready` (plus `select_backend` before component
 /// creation) so the chrome lands even when the HWND does not exist yet.
 ///
-/// Fail-open: a missing HWND or a DWM rejection returns `Err` and logs.
+/// Fail-open: a missing HWND or required Win32 setup failure returns `Err`.
+/// Rejected DWM hints are logged and never prevent GDI clipping.
 /// The window stays up. The corners are cut by an 8px window region that
 /// follows the arc of the 1px shell border Slint draws (`Theme.r-window`).
 /// `DWMWCP_ROUND` stays as the corner preference and keeps taskbar
@@ -249,8 +250,8 @@ pub fn apply_window_chrome(hwnd: isize) -> Result<(), ChromeError> {
 }
 
 /// `apply_window_chrome` plus the optional title-bar icon resource.
-/// A missing icon is logged and skipped. A DWM rejection returns `Err`
-/// after the attempt. The process is not aborted.
+/// A missing icon or rejected DWM hint is logged and skipped. Required
+/// Win32 setup failures return `Err`; the existing window stays usable.
 pub fn apply_window_chrome_with(
     hwnd: isize,
     icon_resource: Option<u16>,
