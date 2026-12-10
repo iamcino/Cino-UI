@@ -65,6 +65,19 @@ A screenshot establishes appearance only: UX-NATIVE-01 records native OS capture
 UX-FOCUS-01, UX-IME-01 and other behavioral rules remain UNVERIFIED unless
 separately exercised.
 
+Capture follow-up (P3): a readable desktop and successful helper exit do not
+prove the gallery was painted. A synchronous helper invoked from a UI timer
+can leave the event loop blocked during capture, while a console or another
+window occupies the captured rectangle. Reject duplicate/blank batches and
+inspect the images before committing. The verified fallback is to launch the
+normal interactive gallery with its GALLERY_PAGE/LIGHT/EN/DIALOG/SHEET inputs,
+keep its event loop running, raise only that gallery above helper consoles,
+and run os_capture.py externally with the built source commit and kit version.
+Use the software renderer when testing an RDP desktop without reliable GPU
+rendering. Record the actual renderer, DPI and source commit; never backfill
+sidecars on old images. The built-in synchronous capture path remains a
+separate follow-up; do not claim it passed from external-capture evidence.
+
 ## Forbidden features and consumer shadows (P3, 2026-12-10)
 
 Defect class: forbidden dependency capabilities can return through a direct
