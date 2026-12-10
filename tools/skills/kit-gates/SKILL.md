@@ -77,6 +77,9 @@ Use the software renderer when testing an RDP desktop without reliable GPU
 rendering. Record the actual renderer, DPI and source commit; never backfill
 sidecars on old images. The built-in synchronous capture path remains a
 separate follow-up; do not claim it passed from external-capture evidence.
+Pin screenshot JSON to LF in .gitattributes: Windows text writers may emit
+CRLF, which otherwise enters blobs as trailing whitespace when JSON has no
+text attribute. Normalize line endings without changing provenance values.
 
 ## Forbidden features and consumer shadows (P3, 2026-12-10)
 

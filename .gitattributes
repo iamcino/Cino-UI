@@ -10,3 +10,4 @@
 *.bin binary
 LICENSE text eol=lf
 tools/testdata/KIT-VERSION.specimen text eol=lf
+docs/screenshots/*.png.json text eol=lf
