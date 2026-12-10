@@ -112,8 +112,7 @@ export component TitleBar {
             text: root.title;
             font-size: Theme.fs-body;
             font-weight: 600;
-            color: Theme.label2;
-            opacity: root.frame.active ? 1 : 0.65;
+            color: root.frame.active ? Theme.label : Theme.label2;
             horizontal-alignment: center;
             vertical-alignment: center;
         }
