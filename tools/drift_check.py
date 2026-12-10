@@ -11,7 +11,7 @@ Stdlib only. Exit 0 clean, 1 drift, 2 config error. Never treats a broken
 comparison as clean.
 
   python tools/drift_check.py --selftest
-  python tools/drift_check.py --mode udm --canonical ROOT --downstream ROOT --manifest FILE
+  CINO_UI_ROOT=ROOT python tools/drift_check.py --mode udm --downstream ROOT --manifest FILE
   python tools/drift_check.py --mode yeager --canonical ROOT --downstream ROOT --manifest FILE
 """
 from __future__ import annotations
@@ -501,9 +501,13 @@ def selftest() -> int:
                    "--downstream", str(vendor), "--manifest", str(manifest)]
         result = subprocess.run(command, env=env, capture_output=True)
         check("GATE-16", result.returncode == 2 and b"CINO_UI_ROOT" in result.stderr, result.stderr)
+        result = subprocess.run(command + ["--canonical", str(canonical)], env=env, capture_output=True)
+        check("GATE-16B", result.returncode == 2 and b"CINO_UI_ROOT" in result.stderr, result.stderr)
         env["CINO_UI_ROOT"] = str(canonical)
         result = subprocess.run(command, env=env, capture_output=True)
         check("GATE-17", result.returncode == 0, result.stderr)
+        result = subprocess.run(command + ["--canonical", str(vendor)], env=env, capture_output=True)
+        check("GATE-17B", result.returncode == 2 and b"conflicts" in result.stderr, result.stderr)
         _file(vendor / "foo.slint", "component Extra {}\n")
         result = subprocess.run(command, env=env, capture_output=True)
         check("GATE-18", result.returncode == 1 and b"UNTRACKED_VENDOR_SLINT foo.slint" in result.stdout, result.stdout)
@@ -533,12 +537,21 @@ def main(argv=None) -> int:
     if "--selftest" in argv:
         return selftest()
     mode = _arg(argv, "--mode")
-    canonical = _arg(argv, "--canonical") or os.environ.get("CINO_UI_ROOT")
+    canonical = _arg(argv, "--canonical")
+    if mode == "udm":
+        root = os.environ.get("CINO_UI_ROOT")
+        if not root or not root.strip():
+            print("config: CINO_UI_ROOT is required in udm mode", file=sys.stderr)
+            return 2
+        if canonical and Path(canonical).resolve() != Path(root).resolve():
+            print("config: --canonical conflicts with CINO_UI_ROOT", file=sys.stderr)
+            return 2
+        canonical = root
     downstream = _arg(argv, "--downstream")
     manifest = _arg(argv, "--manifest")
     if not mode or not canonical or not downstream or not manifest:
         print(
-            "config: need --mode, --canonical (or CINO_UI_ROOT), --downstream, and --manifest",
+            "config: need --mode, --downstream, --manifest, and CINO_UI_ROOT (udm) or --canonical (yeager)",
             file=sys.stderr,
         )
         return 2
