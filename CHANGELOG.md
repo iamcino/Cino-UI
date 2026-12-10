@@ -8,6 +8,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ### Added
 
+- Các thành phần khung cửa sổ dùng chung trạng thái native để đồng bộ nút phóng to, màu tiêu đề khi mất focus và bán kính bo góc; ứng dụng nối một thuộc tính `WindowFrame` với `windows::bind_frame`.
+
 - Khung cửa sổ Windows dùng hit-test native cho kéo, đổi cỡ và các nút tiêu đề; gallery có nút phóng to hỗ trợ Snap Layouts. Hỗ trợ bán kính nhỏ 4 DIP và bán kính tùy chọn; trạng thái bo góc tách riêng cho từng cửa sổ, không phụ thuộc kết quả thiết lập DWM.
 
 ### Changed
