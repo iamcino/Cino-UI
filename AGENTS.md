@@ -55,7 +55,8 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint` (`@cino-ui`).
 | `src/windows.rs` | Feature `windows` |
 | `examples/gallery/` | Crate `cino-ui-gallery` |
 | `tools/make_icons.py` | SVG to `.ico` and `tray.bin` |
-| `docs/screenshots/` | 11 gallery PNGs at top level; 53 PNGs including probe subdirectories |
+| `tools/lock_check.py` | Release-bump lock guard: fails when `Cargo.toml` and `Cargo.lock` disagree |
+| `docs/screenshots/` | 13 gallery PNGs at top level; 55 PNGs including probe subdirectories |
 
 Docs: [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), [LICENSE](LICENSE), [NOTICE.md](NOTICE.md).
 
@@ -73,6 +74,10 @@ cargo run -p cino-ui-gallery
 `cargo check --all-features` is the check that turns on `winit` and `windows`. The gallery package is `cino-ui-gallery`, not a Cargo example target named `gallery`.
 
 Do not edit `.slint` or Rust on a docs-only task.
+
+## Release order
+
+Bump through cargo, never by editing the version string alone. Order: bump + lock refresh (`cargo update -p cino-ui`, then `python tools/lock_check.py`) -> changelog derivation -> shot retake on the bumped tree -> CI green -> tag -> publish. Tag only after CI is green at the bump commit; the freshness gate then compares against the true release tree by construction.
 
 ## Sync and drift
 

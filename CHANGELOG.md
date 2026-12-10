@@ -12,13 +12,19 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 - Khung cửa sổ Windows dùng hit-test native cho kéo, đổi cỡ và các nút tiêu đề; gallery có nút phóng to hỗ trợ Snap Layouts. Hỗ trợ bán kính nhỏ 4 DIP và bán kính tùy chọn; trạng thái bo góc tách riêng cho từng cửa sổ, không phụ thuộc kết quả thiết lập DWM.
 
+- CI chạy selftest cho mọi công cụ cổng của kit trước khi kiểm tra: công cụ hỏng thì cổng báo đỏ thay vì cho qua.
+
+- Cổng kiểm tra tính năng phụ thuộc bị cấm (`tools/feature_check.py` + `tools/forbidden-features.toml`) chạy trong CI: bản dựng của kit không còn kéo theo feature bị cấm của thư viện phụ thuộc.
+
+- Bộ phát hiện shadow (`tools/shadow_check.py`): bắt các bản sao Slint cục bộ trong app tiêu thụ khi chúng lệch khỏi kit.
+
+- Ảnh mẫu trong `docs/screenshots/` có tệp provenance đi kèm (`*.png.json`) ghi commit, phiên bản kit và hash của ảnh; cổng độ tươi trong CI đỏ khi giao diện đã đổi mà ảnh chưa chụp lại.
+
 ### Changed
 
-- Chụp lại toàn bộ ảnh mẫu trong `docs/screenshots/` từ bản dựng gallery 0.3.1 (sáng + tối cho mọi trang, giữ nguyên kích thước 880x620): thêm `controls-light.png`, `appearance-light.png`, `dialog-light.png`, `icons-dark.png`, `sheet-dark.png`; làm mới `appearance-dark.png`, `dialog-dark.png`, `icons-light.png`, `sheet-light.png` theo giao diện 0.3.0.
+- Cổng drift của kit tự kiểm chứng trong CI và fail-closed: drift không còn qua được khi cổng tự hỏng. Danh sách ngoại lệ drift của Yeager đã gỡ bỏ, chế độ kiểm tra Yeager chuyển sang chặn cứng.
 
-- Trang Biểu tượng của gallery hiển thị ba mục pack (`pack-shield`, `pack-bolt`, `pack-globe`) vẽ bằng icon màu, cùng định dạng hàng như các mục khác; chụp lại `icons-dark.png` và `icons-light.png` từ bản dựng mới (880x620) để thấy thay đổi 0.3.1.
-
-- Thêm hồ sơ release ưu tiên dung lượng (`opt-level = "z"`, `lto = true`, `codegen-units = 1`, `strip = true`) vào `Cargo.toml` ở gốc workspace: gallery đo được từ 20.17 MB xuống 9.80 MB exe (giảm 51%). Hồ sơ chỉ có hiệu lực ở gốc workspace nên khối này ràng buộc bản dựng gallery và là khuyến nghị cho app tiêu thụ; không đặt `panic = "abort"` (giữ unwind).
+- Chụp lại toàn bộ 13 ảnh mẫu từ bản dựng gallery 0.4.0 (sáng + tối, khung 880x620, riêng ảnh cửa sổ nhỏ giữ 700x500); provenance của từng ảnh ghi phiên bản 0.4.0 và commit phát hành.
 
 ## [0.3.2] - 2026-12-09
 
@@ -114,7 +120,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/iamcino/Cino-UI/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/iamcino/Cino-UI/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/iamcino/Cino-UI/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/iamcino/Cino-UI/compare/v0.2.2...v0.3.0

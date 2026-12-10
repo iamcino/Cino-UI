@@ -44,9 +44,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for tool in drift_check sync_vendor kit_version gate_check contrast feature_check shadow_check; do
+          for tool in drift_check sync_vendor kit_version gate_check contrast feature_check shadow_check lock_check; do
             python "tools/$tool.py" --selftest
           done
+
+  release-lock:
+    name: Release bump lock guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Fail when Cargo.toml and Cargo.lock versions disagree
+        run: python tools/lock_check.py
 
   build-test:
     name: build + test (${{ matrix.os }})
