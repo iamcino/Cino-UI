@@ -13,6 +13,8 @@ one per-window WindowFrame value maps FrameConfig plus FrameVisualState to
 every chrome surface; retain bind_frame's timer, derive hover HT codes through
 the installed WM_NCHITTEST route, and disable Slint pointer handling in native
 mode. Test restored/maximized, active/inactive and pressed/released projection;
+Bind WindowMoveArea.enabled to !frame.native too: native client exclusions
+must never fall back to a second Slint drag handler; children remain interactive.
 exercise the real gallery and retain native hit-test evidence (UX-NATIVE-01,
 UX-STATE-01). Screenshots cannot prove Snap flyouts or resize behavior.
 For active/inactive title text, switch between semantic Theme.label and
