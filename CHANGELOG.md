@@ -4,6 +4,14 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Theo [SemVer](https://semver.org/lang/vi/): đổi tên/xóa component hoặc thuộc tính, đổi ý nghĩa token = tăng số giữa khi còn 0.x (0.1 -> 0.2), số đầu từ 1.0 trở đi. Thêm mới = tăng số cuối.
 
+## [Unreleased]
+
+## [0.4.1] - 2026-12-11
+
+### Fixed
+
+- Nút phóng to trên thanh tiêu đề tùy chỉnh nay nhận click đúng: bấm nút phóng to sẽ phóng to hoặc khôi phục cửa sổ như mong đợi.
+
 ## [0.4.0] - 2026-12-10
 
 ### Added
@@ -27,14 +35,13 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 - Chụp lại toàn bộ 13 ảnh mẫu từ bản dựng gallery 0.4.0 (sáng + tối, khung 880x620, riêng ảnh cửa sổ nhỏ giữ 700x500); provenance của từng ảnh ghi phiên bản 0.4.0 và commit phát hành.
 
 ## [0.3.2] - 2026-12-09
+### Added
+
+- Hai feature passthrough chọn renderer: `renderer-femtovg` (`slint/renderer-femtovg`) và `renderer-software` (`slint/renderer-software`). Gallery giữ nguyên dựng hình `femtovg` bằng cách bật `renderer-femtovg` của kit.
 
 ### Fixed
 
 - Feature `winit` không còn ép `slint/renderer-femtovg`: app tiêu thụ (gói SIZE của Yeager) đổi được sang renderer software. Renderer là lựa chọn của app.
-
-### Added
-
-- Hai feature passthrough chọn renderer: `renderer-femtovg` (`slint/renderer-femtovg`) và `renderer-software` (`slint/renderer-software`). Gallery giữ nguyên dựng hình `femtovg` bằng cách bật `renderer-femtovg` của kit.
 
 ## [0.3.1] - 2026-12-09
 
@@ -120,7 +127,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/iamcino/Cino-UI/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/iamcino/Cino-UI/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/iamcino/Cino-UI/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/iamcino/Cino-UI/compare/v0.3.0...v0.3.1
