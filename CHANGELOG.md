@@ -6,6 +6,12 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-11
+
+### Fixed
+
+- Khôi phục DWM non-client rendering (`DWMNCRP_ENABLED`): bản 0.4.2 tắt NC rendering để bỏ bóng ngoài, nhưng đó là nghi phạm chính khiến kéo cạnh và phóng to cửa sổ không hoạt động; phép đo bóng trước đó không hợp lệ nên bóng ngoài có thể quay lại cho tới khi có phép đo đúng.
+
 ## [0.4.1] - 2026-12-11
 
 ### Fixed

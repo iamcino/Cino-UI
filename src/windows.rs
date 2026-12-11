@@ -257,10 +257,14 @@ fn frame_hit_test(c: &FrameConfig, w: i32, h: i32, x: i32, y: i32, zoomed: bool)
     2
 }
 
-/// DWMNCRP_DISABLED: DWM does not render the non-client area, so no
-/// exterior drop shadow is painted around the kit frame.
+/// DWMNCRP_ENABLED: DWM renders the non-client area. Disabling it
+/// (788d323, for the L8 shadow) is the prime suspect for dead edge-drag
+/// and maximize in Jayce run21 (L4/L5), and the L8 shadow measurement
+/// was METHOD-invalid (control also 999), so the shadow was never proven
+/// a blocker. Tradeoff: the exterior DWM shadow may return; that is
+/// accepted until a valid measurement says otherwise.
 fn nc_rendering_policy() -> i32 {
-    1
+    2
 }
 
 fn corner_preference(radius: i32) -> i32 {
@@ -521,11 +525,11 @@ fn apply_frame_core(
             &round as *const _ as *const _,
             std::mem::size_of_val(&round) as u32,
         );
-        // No DWM non-client rendering: WS_OVERLAPPEDWINDOW otherwise makes
-        // DWM paint its standard exterior drop shadow (strongest at the
-        // bottom edge) around the frameless window. The caption is already
-        // suppressed by WM_NCCALCSIZE, so disabling NC rendering removes
-        // only the shadow; system menu, Snap and resize borders stay.
+        // DWM non-client rendering stays ENABLED: disabling it to remove
+        // the exterior shadow is the prime suspect for dead edge-drag and
+        // maximize (L4/L5), and the L8 shadow measurement was invalid.
+        // The shadow may return; system menu, Snap and resize borders
+        // need DWM NC handling alive.
         let nc_policy = nc_rendering_policy();
         let nc = DwmSetWindowAttribute(
             hwnd,
@@ -1182,11 +1186,12 @@ mod tests {
     }
 
     #[test]
-    fn nc_rendering_disabled_removes_dwm_shadow() {
-        // Negative case for the L8 shadow leg: any value other than
-        // DWMNCRP_DISABLED (1) re-enables DWM NC rendering and the
-        // bottom exterior shadow returns.
-        assert_eq!(nc_rendering_policy(), 1);
+    fn nc_rendering_not_disabled() {
+        // Negative test: policy must never be DWMNCRP_DISABLED (1) again;
+        // that value is the prime suspect for dead edge-drag/maximize
+        // (L4/L5). DWMNCRP_ENABLED is 2.
+        assert_ne!(nc_rendering_policy(), 1);
+        assert_eq!(nc_rendering_policy(), 2);
     }
 
     #[test]
