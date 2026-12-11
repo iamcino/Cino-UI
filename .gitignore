@@ -1,3 +1,9 @@
 /target
 __pycache__/
 *.pyc
+
+# Junk-guard generated-mass patterns (rollout 2026-12-11)
+*.log
+*-artifacts/
+dist/
+review-artifacts/
