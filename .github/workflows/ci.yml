@@ -40,6 +40,8 @@ jobs:
         with:
           python-version: '3.x'
       - uses: dtolnay/rust-toolchain@stable
+      - name: Author guard fixture tests
+        run: python tools/test_assert_main_authors.py
       - name: Run kit tool selftests
         shell: bash
         run: |
@@ -79,3 +81,30 @@ jobs:
         run: cargo build --workspace
       - name: cargo test
         run: cargo test --workspace
+
+  author-guard:
+    name: Author guard (main pushes)
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Author guard fixture tests
+        run: python tools/test_assert_main_authors.py
+      - name: Assert the pushed range is Cino-authored
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test -f tools/assert_main_authors.py || { echo "tools/assert_main_authors.py is missing"; exit 2; }
+          test -f tools/author_guard_anchor.txt || { echo "tools/author_guard_anchor.txt is missing"; exit 2; }
+          if [ -n "$BEFORE" ] && ! printf '%s' "$BEFORE" | grep -Eq '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            python tools/assert_main_authors.py "$BEFORE..$AFTER"
+          else
+            python tools/assert_main_authors.py "$AFTER"
+          fi
