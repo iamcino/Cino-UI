@@ -6,6 +6,12 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-11
+
+### Fixed
+
+- Phân loại hit-test khung cửa sổ theo tọa độ window rect thay vì client rect: viền resize vô hình của DWM làm lệch điểm góc SE vào vùng nút đóng và điểm caption xuống dưới dải caption.
+
 ## [0.4.3] - 2026-12-11
 
 ### Fixed

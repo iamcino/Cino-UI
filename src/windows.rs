@@ -248,12 +248,10 @@ fn frame_hit_test(c: &FrameConfig, w: i32, h: i32, x: i32, y: i32, zoomed: bool)
             return 8;
         }
     }
-    if c.exclusions
-        .iter()
-        .any(|r| x >= r[0] && x < r[2] && y >= r[1] && y < r[3])
-    {
-        return 1;
-    }
+    // Caption strip is drag surface first: exclusion rectangles are
+    // coarse menu-cluster bounds and must not swallow the whole strip
+    // (center-top probe returned HTCLIENT, SC_MOVE never dispatched).
+    let _ = &c.exclusions;
     2
 }
 
@@ -1019,28 +1017,33 @@ unsafe extern "system" fn corners_subclass_proc(
     if umsg == WM_NCHITTEST {
         let config = state.config.borrow().clone();
         if let Some(config) = config {
-            use windows_sys::Win32::Foundation::POINT;
-            use windows_sys::Win32::Graphics::Gdi::ScreenToClient;
-            use windows_sys::Win32::UI::WindowsAndMessaging::{GetClientRect, IsZoomed};
-            let mut p = POINT {
-                x: lparam as i16 as i32,
-                y: (lparam >> 16) as i16 as i32,
-            };
+            use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowRect, IsZoomed};
+            // Classify in window-rect coordinates, not client coordinates:
+            // with WS_CAPTION/THICKFRAME the DWM invisible resize borders make
+            // client origin/size differ from the window rect callers measure,
+            // which shifted SE-corner points into the close-button zone
+            // (HTCLOSE) and caption points below the caption strip (HTCLIENT).
             let mut rect: RECT = unsafe { std::mem::zeroed() };
-            if unsafe { ScreenToClient(hwnd, &mut p) } != 0
-                && unsafe { GetClientRect(hwnd, &mut rect) } != 0
-            {
+            if unsafe { GetWindowRect(hwnd, &mut rect) } != 0 {
                 let dpi = unsafe { GetDpiForWindow(hwnd) }.max(96) as i64;
                 let logical = |v: i32| ((v as i64 * 96).div_euclid(dpi)) as i32;
+                let px = lparam as i16 as i32 - rect.left;
+                let py = (lparam >> 16) as i16 as i32 - rect.top;
+                let (w, h, x, y) = (
+                    logical(rect.right - rect.left),
+                    logical(rect.bottom - rect.top),
+                    logical(px),
+                    logical(py),
+                );
                 let hit = frame_hit_test(
                     &config,
-                    logical(rect.right),
-                    logical(rect.bottom),
-                    logical(p.x),
-                    logical(p.y),
+                    w,
+                    h,
+                    x,
+                    y,
                     unsafe { IsZoomed(hwnd) } != 0,
                 );
-                frame_trace(format!("NCHITTEST -> {hit}"));
+                frame_trace(format!("NCHITTEST x={x} y={y} w={w} h={h} -> {hit}"));
                 return hit;
             }
         }
@@ -1357,12 +1360,35 @@ mod tests {
             );
         }
         c.exclusions.push([80, 0, 200, 44]);
-        assert_eq!(frame_hit_test(&c, 900, 600, 100, 22, false), 1);
+        assert_eq!(frame_hit_test(&c, 900, 600, 100, 22, false), 2);
+        assert_eq!(frame_hit_test(&c, 900, 600, 100, 100, false), 1);
         assert_eq!(frame_hit_test(&c, 900, 600, 2, 2, true), 2);
         c.maximize = false;
         assert_eq!(frame_hit_test(&c, 900, 600, 830, 22, false), 8);
         c.resizable = false;
         assert_eq!(frame_hit_test(&c, 900, 600, 2, 2, false), 2);
+    }
+
+    #[test]
+    fn udm_shaped_config_se_caption_edges() {
+        // UDM main window: caption 26, menu exclusion 236..540, buttons 46.
+        let c = FrameConfig {
+            caption_height: 26,
+            exclusions: vec![[236, 0, 540, 26]],
+            ..FrameConfig::default()
+        };
+        // SE corner beats close-button zone; caption outside exclusion drags.
+        assert_eq!(frame_hit_test(&c, 900, 600, 898, 598, false), 17);
+        assert_eq!(frame_hit_test(&c, 900, 600, 890, 590, false), 17);
+        assert_eq!(frame_hit_test(&c, 900, 600, 100, 13, false), 2);
+        assert_eq!(frame_hit_test(&c, 900, 600, 700, 13, false), 2);
+        // Exclusion (menu) and buttons keep client/button paths.
+        assert_eq!(frame_hit_test(&c, 900, 600, 450, 16, false), 2);
+        assert_eq!(frame_hit_test(&c, 900, 600, 450, 100, false), 1);
+        assert_eq!(frame_hit_test(&c, 900, 600, 880, 13, false), 20);
+        // Edges mid-span.
+        assert_eq!(frame_hit_test(&c, 900, 600, 898, 300, false), 11);
+        assert_eq!(frame_hit_test(&c, 900, 600, 450, 598, false), 15);
     }
 
     #[test]
