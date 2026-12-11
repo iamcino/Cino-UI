@@ -49,6 +49,19 @@ pub fn kit_window_style(style: isize) -> isize {
 /// Show the native system menu at a screen point and dispatch the chosen
 /// command. Returns false when the window has no system menu (no
 /// WS_SYSMENU), so callers can fall through to default handling.
+/// Map a WM_SYSCOMMAND state command to its ShowWindow verb. winit does
+/// not forward SC_RESTORE/SC_MAXIMIZE/SC_MINIMIZE to DefWindowProc, so a
+/// posted sysmenu command would otherwise never change window state.
+pub fn syscommand_show_verb(command: usize) -> Option<i32> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::*;
+    match command & 0xFFF0 {
+        c if c == SC_RESTORE as usize => Some(SW_RESTORE),
+        c if c == SC_MAXIMIZE as usize => Some(SW_MAXIMIZE),
+        c if c == SC_MINIMIZE as usize => Some(SW_MINIMIZE),
+        _ => None,
+    }
+}
+
 fn show_system_menu(hwnd: windows_sys::Win32::Foundation::HWND, x: i32, y: i32) -> bool {
     use windows_sys::Win32::UI::WindowsAndMessaging::*;
     unsafe {
@@ -996,6 +1009,15 @@ unsafe extern "system" fn corners_subclass_proc(
         use windows_sys::Win32::UI::WindowsAndMessaging::{
             GetWindowRect, SC_KEYMENU, WM_NCRBUTTONUP, WM_SYSCOMMAND,
         };
+        if umsg == WM_SYSCOMMAND {
+            if let Some(verb) = syscommand_show_verb(wparam) {
+                frame_trace(format!("SYSCOMMAND wparam={wparam:#x} -> ShowWindow {verb}"));
+                unsafe {
+                    windows_sys::Win32::UI::WindowsAndMessaging::ShowWindow(hwnd, verb)
+                };
+                return 0;
+            }
+        }
         if umsg == WM_SYSCOMMAND && (wparam & 0xFFF0) == SC_KEYMENU as usize {
             let mut rect: RECT = unsafe { std::mem::zeroed() };
             if unsafe { GetWindowRect(hwnd, &mut rect) } != 0
@@ -1227,6 +1249,17 @@ mod tests {
             corner_region_args(key(1075, 750, 120, false)).map(|a| a.4),
             Some(20)
         );
+    }
+
+    #[test]
+    fn syscommand_state_verbs_map_and_others_pass() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::*;
+        assert_eq!(syscommand_show_verb(SC_RESTORE as usize), Some(SW_RESTORE));
+        assert_eq!(syscommand_show_verb(SC_MAXIMIZE as usize), Some(SW_MAXIMIZE));
+        assert_eq!(syscommand_show_verb(SC_MINIMIZE as usize), Some(SW_MINIMIZE));
+        assert_eq!(syscommand_show_verb(SC_CLOSE as usize), None);
+        assert_eq!(syscommand_show_verb(SC_KEYMENU as usize), None);
+        assert_eq!(syscommand_show_verb(SC_MOVE as usize), None);
     }
 
     #[test]
