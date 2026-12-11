@@ -40,6 +40,8 @@ jobs:
         with:
           python-version: '3.x'
       - uses: dtolnay/rust-toolchain@stable
+      - name: Author guard fixture tests
+        run: python tools/test_assert_main_authors.py
       - name: Run kit tool selftests
         shell: bash
         run: |
