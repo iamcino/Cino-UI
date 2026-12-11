@@ -257,6 +257,12 @@ fn frame_hit_test(c: &FrameConfig, w: i32, h: i32, x: i32, y: i32, zoomed: bool)
     2
 }
 
+/// DWMNCRP_DISABLED: DWM does not render the non-client area, so no
+/// exterior drop shadow is painted around the kit frame.
+fn nc_rendering_policy() -> i32 {
+    1
+}
+
 fn corner_preference(radius: i32) -> i32 {
     match radius {
         8 => 2,
@@ -405,7 +411,8 @@ fn apply_frame_core(
         return fail(ChromeError::NoWindow);
     }
     use windows_sys::Win32::Graphics::Dwm::{
-        DwmSetWindowAttribute, DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE, DWMWA_SYSTEMBACKDROP_TYPE,
+        DwmSetWindowAttribute, DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE, DWMWA_NCRENDERING_POLICY,
+        DWMWA_SYSTEMBACKDROP_TYPE,
         DWMWA_WINDOW_CORNER_PREFERENCE,
     };
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -514,6 +521,18 @@ fn apply_frame_core(
             &round as *const _ as *const _,
             std::mem::size_of_val(&round) as u32,
         );
+        // No DWM non-client rendering: WS_OVERLAPPEDWINDOW otherwise makes
+        // DWM paint its standard exterior drop shadow (strongest at the
+        // bottom edge) around the frameless window. The caption is already
+        // suppressed by WM_NCCALCSIZE, so disabling NC rendering removes
+        // only the shadow; system menu, Snap and resize borders stay.
+        let nc_policy = nc_rendering_policy();
+        let nc = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_NCRENDERING_POLICY as u32,
+            &nc_policy as *const _ as *const _,
+            std::mem::size_of_val(&nc_policy) as u32,
+        );
         // No visible border line.
         let border_color = DWMWA_COLOR_NONE;
         let border = DwmSetWindowAttribute(
@@ -537,6 +556,7 @@ fn apply_frame_core(
             ("corner", corner),
             ("border", border),
             ("backdrop", backdrop),
+            ("nc-rendering", nc),
         ] {
             if result != 0 {
                 eprintln!("window chrome fail-open: dwm {attribute} HRESULT {result}");
@@ -1159,6 +1179,14 @@ mod tests {
         assert_eq!(CORNER_RADIUS_DIP, 8);
         assert!(include_str!("../ui/theme.slint").contains("r-window: 8px;"));
         assert!(include_str!("../ui/theme.slint").contains("r-window-small: 4px;"));
+    }
+
+    #[test]
+    fn nc_rendering_disabled_removes_dwm_shadow() {
+        // Negative case for the L8 shadow leg: any value other than
+        // DWMNCRP_DISABLED (1) re-enables DWM NC rendering and the
+        // bottom exterior shadow returns.
+        assert_eq!(nc_rendering_policy(), 1);
     }
 
     #[test]
