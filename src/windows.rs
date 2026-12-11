@@ -49,6 +49,35 @@ pub fn kit_window_style(style: isize) -> isize {
 /// Show the native system menu at a screen point and dispatch the chosen
 /// command. Returns false when the window has no system menu (no
 /// WS_SYSMENU), so callers can fall through to default handling.
+/// Map a WM_SYSCOMMAND state command to its ShowWindow verb. winit does
+/// not forward SC_RESTORE/SC_MAXIMIZE/SC_MINIMIZE to DefWindowProc, so a
+/// posted sysmenu command would otherwise never change window state.
+pub fn syscommand_show_verb(command: usize) -> Option<i32> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::*;
+    match command & 0xFFF0 {
+        c if c == SC_RESTORE as usize => Some(SW_RESTORE),
+        c if c == SC_MAXIMIZE as usize => Some(SW_MAXIMIZE),
+        c if c == SC_MINIMIZE as usize => Some(SW_MINIMIZE),
+        _ => None,
+    }
+}
+
+/// System-menu item enablement for a window state. GetSystemMenu returns
+/// a copy whose item states are only refreshed by DefWindowProc on
+/// WM_INITMENUPOPUP, which winit does not forward; without this the copy
+/// keeps its initial (normal-window) state forever, Restore stays greyed
+/// after maximize, and its mnemonic is inert.
+pub fn sysmenu_item_enabled(command: u32, zoomed: bool, iconic: bool) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::*;
+    match command {
+        c if c == SC_RESTORE => zoomed || iconic,
+        c if c == SC_MAXIMIZE => !zoomed,
+        c if c == SC_MINIMIZE => !iconic,
+        c if c == SC_MOVE || c == SC_SIZE => !zoomed && !iconic,
+        _ => true,
+    }
+}
+
 fn show_system_menu(hwnd: windows_sys::Win32::Foundation::HWND, x: i32, y: i32) -> bool {
     use windows_sys::Win32::UI::WindowsAndMessaging::*;
     unsafe {
@@ -56,8 +85,20 @@ fn show_system_menu(hwnd: windows_sys::Win32::Foundation::HWND, x: i32, y: i32) 
         if menu.is_null() {
             return false;
         }
-        // Menu item enable state (Restore/Minimize/Maximize) is maintained
-        // by Windows from the window state; refresh before tracking.
+        let zoomed = IsZoomed(hwnd) != 0;
+        let iconic = IsIconic(hwnd) != 0;
+        for command in [SC_RESTORE, SC_MOVE, SC_SIZE, SC_MINIMIZE, SC_MAXIMIZE] {
+            let flags = if sysmenu_item_enabled(command, zoomed, iconic) {
+                MF_BYCOMMAND | MF_ENABLED
+            } else {
+                MF_BYCOMMAND | MF_GRAYED
+            };
+            let _ = EnableMenuItem(menu, command, flags);
+        }
+        frame_trace(format!(
+            "SYSMENU zoomed={zoomed} iconic={iconic} restore_enabled={}",
+            sysmenu_item_enabled(SC_RESTORE, zoomed, iconic)
+        ));
         let _ = SetForegroundWindow(hwnd);
         let command = TrackPopupMenu(
             menu,
@@ -68,6 +109,7 @@ fn show_system_menu(hwnd: windows_sys::Win32::Foundation::HWND, x: i32, y: i32) 
             hwnd,
             std::ptr::null(),
         );
+        frame_trace(format!("SYSMENU TrackPopupMenu -> {command:#x}"));
         if command != 0 {
             PostMessageW(hwnd, WM_SYSCOMMAND, command as usize, 0);
         }
@@ -996,6 +1038,15 @@ unsafe extern "system" fn corners_subclass_proc(
         use windows_sys::Win32::UI::WindowsAndMessaging::{
             GetWindowRect, SC_KEYMENU, WM_NCRBUTTONUP, WM_SYSCOMMAND,
         };
+        if umsg == WM_SYSCOMMAND {
+            if let Some(verb) = syscommand_show_verb(wparam) {
+                frame_trace(format!("SYSCOMMAND wparam={wparam:#x} -> ShowWindow {verb}"));
+                unsafe {
+                    windows_sys::Win32::UI::WindowsAndMessaging::ShowWindow(hwnd, verb)
+                };
+                return 0;
+            }
+        }
         if umsg == WM_SYSCOMMAND && (wparam & 0xFFF0) == SC_KEYMENU as usize {
             let mut rect: RECT = unsafe { std::mem::zeroed() };
             if unsafe { GetWindowRect(hwnd, &mut rect) } != 0
@@ -1227,6 +1278,36 @@ mod tests {
             corner_region_args(key(1075, 750, 120, false)).map(|a| a.4),
             Some(20)
         );
+    }
+
+    #[test]
+    fn syscommand_state_verbs_map_and_others_pass() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::*;
+        assert_eq!(syscommand_show_verb(SC_RESTORE as usize), Some(SW_RESTORE));
+        assert_eq!(syscommand_show_verb(SC_MAXIMIZE as usize), Some(SW_MAXIMIZE));
+        assert_eq!(syscommand_show_verb(SC_MINIMIZE as usize), Some(SW_MINIMIZE));
+        assert_eq!(syscommand_show_verb(SC_CLOSE as usize), None);
+        assert_eq!(syscommand_show_verb(SC_KEYMENU as usize), None);
+        assert_eq!(syscommand_show_verb(SC_MOVE as usize), None);
+    }
+
+    #[test]
+    fn sysmenu_restore_enabled_only_when_zoomed_or_iconic() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::*;
+        // Maximized: Restore mnemonic must be live, Maximize/Move/Size not.
+        assert!(sysmenu_item_enabled(SC_RESTORE, true, false));
+        assert!(!sysmenu_item_enabled(SC_MAXIMIZE, true, false));
+        assert!(!sysmenu_item_enabled(SC_MOVE, true, false));
+        assert!(!sysmenu_item_enabled(SC_SIZE, true, false));
+        assert!(sysmenu_item_enabled(SC_MINIMIZE, true, false));
+        // Normal: negative case, Restore greyed, others live.
+        assert!(!sysmenu_item_enabled(SC_RESTORE, false, false));
+        assert!(sysmenu_item_enabled(SC_MAXIMIZE, false, false));
+        assert!(sysmenu_item_enabled(SC_MOVE, false, false));
+        // Iconic: Restore live, Minimize not.
+        assert!(sysmenu_item_enabled(SC_RESTORE, false, true));
+        assert!(!sysmenu_item_enabled(SC_MINIMIZE, false, true));
+        assert!(sysmenu_item_enabled(SC_CLOSE, true, false));
     }
 
     #[test]
