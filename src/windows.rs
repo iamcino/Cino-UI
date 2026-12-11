@@ -36,6 +36,45 @@ impl Default for FrameConfig {
     }
 }
 
+/// Style bits every kit frame window carries: the full overlapped set
+/// (caption, system menu, thick frame, minimize/maximize boxes). The
+/// frameless look comes from WM_NCCALCSIZE/NCPAINT suppression in the
+/// subclass, not from stripping style bits, so Snap, resize borders and
+/// the native system menu all stay available.
+pub fn kit_window_style(style: isize) -> isize {
+    use windows_sys::Win32::UI::WindowsAndMessaging::WS_OVERLAPPEDWINDOW;
+    style | WS_OVERLAPPEDWINDOW as isize
+}
+
+/// Show the native system menu at a screen point and dispatch the chosen
+/// command. Returns false when the window has no system menu (no
+/// WS_SYSMENU), so callers can fall through to default handling.
+fn show_system_menu(hwnd: windows_sys::Win32::Foundation::HWND, x: i32, y: i32) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::*;
+    unsafe {
+        let menu = GetSystemMenu(hwnd, 0);
+        if menu.is_null() {
+            return false;
+        }
+        // Menu item enable state (Restore/Minimize/Maximize) is maintained
+        // by Windows from the window state; refresh before tracking.
+        let _ = SetForegroundWindow(hwnd);
+        let command = TrackPopupMenu(
+            menu,
+            TPM_RETURNCMD | TPM_LEFTALIGN | TPM_TOPALIGN,
+            x,
+            y,
+            0,
+            hwnd,
+            std::ptr::null(),
+        );
+        if command != 0 {
+            PostMessageW(hwnd, WM_SYSCOMMAND, command as usize, 0);
+        }
+        true
+    }
+}
+
 /// Install native caption, Snap Layouts and resize semantics on the HWND's
 /// owning UI thread. Repeated calls update the layout without adding a subclass.
 /// Close commands follow winit's existing close-request route.
@@ -442,7 +481,7 @@ fn apply_frame_core(
             use windows_sys::Win32::UI::WindowsAndMessaging::*;
             let style = GetWindowLongPtrW(hwnd, GWL_STYLE);
             SetLastError(0);
-            let previous = SetWindowLongPtrW(hwnd, GWL_STYLE, style | WS_OVERLAPPEDWINDOW as isize);
+            let previous = SetWindowLongPtrW(hwnd, GWL_STYLE, kit_window_style(style));
             if previous == 0 && GetLastError() != 0 {
                 state.config.replace(None);
                 return fail(ChromeError::Native("SetWindowLongPtrW"));
@@ -856,6 +895,33 @@ unsafe extern "system" fn corners_subclass_proc(
             } != 0
             {
                 return result;
+            }
+        }
+    }
+    // Native system menu: Alt+Space arrives as WM_SYSCOMMAND/SC_KEYMENU
+    // and title-bar right-click as WM_NCRBUTTONUP on HTCAPTION. winit does
+    // not route either to DefWindowProc's menu, so show it here. Move/
+    // Size/Close and state-correct Restore/Minimize/Maximize come from
+    // the system menu itself.
+    if state.config.borrow().is_some() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            GetWindowRect, SC_KEYMENU, WM_NCRBUTTONUP, WM_SYSCOMMAND,
+        };
+        if umsg == WM_SYSCOMMAND && (wparam & 0xFFF0) == SC_KEYMENU as usize {
+            let mut rect: RECT = unsafe { std::mem::zeroed() };
+            if unsafe { GetWindowRect(hwnd, &mut rect) } != 0
+                && show_system_menu(hwnd, rect.left, rect.top)
+            {
+                return 0;
+            }
+        }
+        if umsg == WM_NCRBUTTONUP
+            && wparam == windows_sys::Win32::UI::WindowsAndMessaging::HTCAPTION as usize
+        {
+            let x = lparam as i16 as i32;
+            let y = (lparam >> 16) as i16 as i32;
+            if show_system_menu(hwnd, x, y) {
+                return 0;
             }
         }
     }
