@@ -6,6 +6,13 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.4.6] - 2026-12-12
+
+### Fixed
+
+- Nút thu nhỏ trên thanh tiêu đề tùy chỉnh nay thu nhỏ cửa sổ xuống thanh tác vụ; thả chuột ngoài nút hoặc hủy thao tác sẽ không thu nhỏ cửa sổ.
+- The minimize button on custom title bars now minimizes the window to the taskbar; releasing outside the button or cancelling the press leaves the window unchanged.
+
 ## [0.4.4] - 2026-12-11
 
 ### Fixed
@@ -139,7 +146,10 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.4.6...HEAD
+[0.4.6]: https://github.com/iamcino/Cino-UI/compare/v0.4.5...v0.4.6
+[0.4.4]: https://github.com/iamcino/Cino-UI/compare/v0.4.3...v0.4.4
+[0.4.3]: https://github.com/iamcino/Cino-UI/compare/v0.4.2...v0.4.3
 [0.4.1]: https://github.com/iamcino/Cino-UI/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/iamcino/Cino-UI/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/iamcino/Cino-UI/compare/v0.3.1...v0.3.2
