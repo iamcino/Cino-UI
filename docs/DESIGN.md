@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](DESIGN.en.md)
 
-> `Cargo.toml`: `cino-ui` `0.2.0` (`v0.2.0`). Slint `1.19.1` (`compat-1-2`). Windows 11 native.
+> `Cargo.toml`: `cino-ui` `0.4.0` (`v0.4.0`). Slint `1.19.1` (`compat-1-2`). Windows 11 native.
 
 Tài liệu này giải thích các quyết định thiết kế của `cino-ui`: mô hình token, thang chữ, lưới icon, quy tắc khung cửa sổ, điều hướng thời lượng animation, đóng băng tên, và quy ước tích hợp. Cách dùng nằm ở [README](../README.md), cách build và chạy cổng kiểm tra nằm ở [BUILD](BUILD.md).
 
@@ -58,8 +58,11 @@ Cửa sổ không viền dùng `WindowShell`, `TitleBar`, `CaptionButton`, `Resi
 - **Mép cắt răng cưa**: region GDI là nhị phân nên mép cắt bậc thang khoảng 1px. Bo góc DWM mịn hơn, nhưng DWM không bo gì trên máy thiếu GPU (máy ảo, driver hiển thị cơ bản), nơi region là thứ bo góc thật sự.
 - **Nền shell đặc**: `WindowShell` vẽ `Theme.window-bg` đặc. App dùng kit không được trông chờ nền cửa sổ trong suốt để bo góc; region lo việc cắt góc.
 - **Máy có GPU**: region dựng từ visible bounds (`DWMWA_EXTENDED_FRAME_BOUNDS`, rớt về `GetWindowRect` khi DWM không có số liệu) nên cung luôn khớp góc nhìn thấy, kể cả khi DWM chêm viền vô hình quanh `GetWindowRect`. `apply_chrome_when_ready` thử lại bounded sau frame đầu để region không bao giờ mất vì HWND lên chậm. Thiếu region mà DWM cũng không bo (đã thấy trên máy field) thì góc chỉ còn nét vẽ của scene và sidebar tràn qua cung - đúng lỗi D1, đã sửa ở gốc.
-- **Cách gắn**: gọi `cino_ui::windows::select_backend()` trước khi tạo component đầu tiên (đặt corner preference ngay khi tạo HWND), rồi `apply_chrome_when_ready` sau `show()` (và sau khi hiện lại từ tray). `apply_chrome` vẫn dùng được khi gọi trực tiếp sau `show()`.
-- **Thanh tiêu đề**: `TitleBar` dùng `WindowMoveArea` phủ toàn bộ thanh tiêu đề để kéo cửa sổ native (hỗ trợ Snap Layouts), trong khi `CaptionButton` con vẫn nhận click bình thường.
+- **Khung cửa sổ do kit định nghĩa (từ 0.4.0, theo mô hình Yeager)**: không dùng khung cửa sổ gốc của Windows. `windows::apply_frame_when_ready` / `windows::apply_window_frame` giữ `WS_OVERLAPPEDWINDOW`, thu hồi cả hai dạng `WM_NCCALCSIZE` để toàn bộ cửa sổ là vùng client, và trả về mã hit-test native (`WM_NCHITTEST`: tiêu đề `2`, thu nhỏ `8`, phóng to `9`, đóng `20`, client/loại trừ `1`, cạnh `10`/`11`/`12`/`15`, góc `13`/`14`/`16`/`17`). Nhờ đó **Snap** và **Snap Layouts** trên nút phóng to vẫn hoạt động tự nhiên. `FrameConfig` nhận `radius` (`8` DIP từ `Theme.r-window`, `4` DIP từ `Theme.r-window-small`, hoặc tuỳ chỉnh), `caption_height`, `button_width`, cờ `minimize`/`maximize`/`resizable`, và danh sách `exclusions` (pixel logic) cho các nút tương tác trên thanh tiêu đề.
+- **Trạng thái `WindowFrame` và `bind_frame`**: `windows::bind_frame` gắn khung native và đồng bộ `FrameVisualState` (`native`, `active`, `maximized`, `hover_hit`, `pressed_hit`) vào `WindowFrame` của Slint, giữ đồng bộ hover nút caption, màu tiêu đề khi mất focus và bán kính bo góc trên một nguồn thật duy nhất.
+- **Khay hệ thống giữ nguyên**: `cino_ui::tray::TrayArt` đọc `tray.bin` và tô lại viền/logo theo màu nhấn; `windows::tray_icon_size()` và `windows::set_menu_theme()` lo cỡ icon theo DPI và chủ đề tối/sáng cho menu khay.
+- **Cách gắn**: gọi `cino_ui::windows::select_backend()` trước khi tạo component đầu tiên, rồi `apply_frame_when_ready` hoặc `bind_frame` sau `show()` (giữ timer trả về suốt vòng đời cửa sổ). Các caller cũ vẫn dùng được `apply_chrome_when_ready` hoặc `apply_chrome` sau `show()`.
+- **Thanh tiêu đề**: khi `WindowFrame.native` tắt, `TitleBar` dùng `WindowMoveArea` phủ thanh tiêu đề; khi `WindowFrame.native` bật, `WM_NCHITTEST` phụ trách kéo cửa sổ và các nút caption native.
 
 ## 6. Điều hướng thời lượng chuyển động (`Motion`)
 

@@ -2,7 +2,7 @@
 
 [Tiếng Việt](DESIGN.md) · **English**
 
-> `Cargo.toml`: `cino-ui` `0.2.0` (`v0.2.0`). Slint `1.19.1` (`compat-1-2`). Windows 11 native.
+> `Cargo.toml`: `cino-ui` `0.4.0` (`v0.4.0`). Slint `1.19.1` (`compat-1-2`). Windows 11 native.
 
 This document explains the design decisions behind `cino-ui`: token model, type scale, icon grid, window chrome rules, motion routing, naming freeze, and integration conventions. Usage lives in [README.en.md](../README.en.md); build and gate commands live in [BUILD.en.md](BUILD.en.md).
 
@@ -58,8 +58,11 @@ Frameless windows use `WindowShell`, `TitleBar`, `CaptionButton`, `ResizeEdge`, 
 - **Aliased edge**: a GDI region is binary, so the cut edge steps about 1px. DWM rounding is anti-aliased, but DWM rounds nothing on hosts without hardware composition (VMs, basic display adapters), where the region is what rounds the corners.
 - **Opaque shell background**: `WindowShell` paints `Theme.window-bg` opaque. Consumers must not rely on a transparent window background for corners; the region does the clipping.
 - **GPU hosts**: the region is built from the visible bounds (`DWMWA_EXTENDED_FRAME_BOUNDS`, falling back to `GetWindowRect` when DWM has no data), so the arc always matches the visible corners even when DWM pads `GetWindowRect` with invisible borders. `apply_chrome_when_ready` retries on a bounded schedule after the first frame so a slow HWND never leaves the window regionless. A missing region plus no DWM rounding (seen on the field host) leaves only the scene's own rounding with the sidebar bleeding past the arc - exactly defect D1, fixed at the root.
-- **Setup**: call `cino_ui::windows::select_backend()` before creating the first component (corner preference at HWND creation), then `apply_chrome_when_ready` after `show()` (and again after tray show). `apply_chrome` keeps working for direct calls after `show()`.
-- **Title bar**: `TitleBar` uses `WindowMoveArea` across its full bounds for native dragging (including Snap Layouts), while child `CaptionButton` controls still receive clicks.
+- **Kit-defined window program (0.4.0, based on Yeager)**: no native Windows-drawn frame. `windows::apply_frame_when_ready` / `windows::apply_window_frame` retains `WS_OVERLAPPEDWINDOW`, reclaims both `WM_NCCALCSIZE` forms so the full window is client area, and returns real native `WM_NCHITTEST` codes (caption `2`, minimize `8`, maximize `9`, close `20`, client/exclusion `1`, edges `10`/`11`/`12`/`15`, corners `13`/`14`/`16`/`17`). This keeps **Snap** and **Snap Layouts** over the maximize button native. `FrameConfig` accepts `radius` (`8` DIP from `Theme.r-window`, `4` DIP from `Theme.r-window-small`, or custom), `caption_height`, `button_width`, `minimize`/`maximize`/`resizable` flags, and `exclusions` (logical pixels) for interactive title-bar regions.
+- **`WindowFrame` state and `bind_frame`**: `windows::bind_frame` installs the native frame and feeds `FrameVisualState` (`native`, `active`, `maximized`, `hover_hit`, `pressed_hit`) into Slint's `WindowFrame`, keeping caption hover, unfocused title color, and corner radius driven by one source of truth.
+- **Custom tray kept**: `cino_ui::tray::TrayArt` parses `tray.bin` and recolors the rim and logo in the accent; `windows::tray_icon_size()` and `windows::set_menu_theme()` handle DPI sizing and dark/light tray menu theming.
+- **Setup**: call `cino_ui::windows::select_backend()` before creating the first component, then `apply_frame_when_ready` or `bind_frame` after `show()` (keep the returned timer alive for the window lifetime). Existing callers can continue using `apply_chrome_when_ready` or `apply_chrome` after `show()`.
+- **Title bar**: when `WindowFrame.native` is false, `TitleBar` uses `WindowMoveArea`; when `WindowFrame.native` is true, `WM_NCHITTEST` handles native dragging and caption buttons.
 
 ## 6. Motion routing
 

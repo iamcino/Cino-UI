@@ -128,7 +128,7 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 
 ## Component catalog
 
-`ui/index.slint` exports all **55** symbols, grouped by module and gallery page:
+`ui/index.slint` exports all **56** symbols, grouped by module and gallery page:
 
 ### Foundation globals (`theme.slint`, `lang.slint`, `motion.slint`, `focus.slint`)
 
@@ -185,7 +185,8 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 
 | Name | Purpose | Gallery page |
 |---|---|---|
-| `CaptionButton` | Minimize or close button | Probe `chrome` |
+| `WindowFrame` | Shared per-window native frame state (`active`, `maximized`, `hover-hit`, `pressed-hit`, caption/button geometry) | All pages / `bind_frame` |
+| `CaptionButton` | Minimize, maximize, or close button | Probe `chrome` |
 | `TitleBar` | Draggable title bar via `WindowMoveArea` | All pages / Probe `chrome` |
 | `WindowShell` | Rounded 8px bordered window body | All pages / Probe `chrome` |
 | `ResizeEdge` | Single frameless resize edge | Probe `chrome` |
@@ -238,8 +239,8 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 **Why is `cino-ui` not in `Cargo.toml` `[dependencies]`?**
 Consumer apps currently use the vendor-sync model rather than a crates.io or git dependency. `build.rs` maps `@cino-ui` to the vendored `ui/index.slint`, and `KIT-VERSION` pins the synced commit.
 
-**Why does `WindowShell` disable Mica (`DWMSBT_NONE`) on Windows 11?**
-`WindowShell` paints the opaque `Theme.window-bg` with an 8px arc, and `apply_chrome` in `src/windows.rs` cuts the corners with a native window region (radius 8 DIP scaled by DPI). `apply_chrome` sets `DWMSBT_NONE` and keeps `DWMWCP_ROUND` for taskbar thumbnails; a Mica backdrop would paint behind the corner cut, so it stays off. A region window gets no DWM drop shadow, and the cut edge steps about 1px.
+**How do the window frame and tray work in 0.4.0?**
+The kit owns the window frame based on Yeager (no native Windows-drawn caption or border): `src/windows.rs` retains `WS_OVERLAPPEDWINDOW` and reclaims `WM_NCCALCSIZE` so the whole window is client area, while `WindowShell`, `TitleBar`, and `CaptionButton` paint the opaque `Theme.window-bg` with an 8px arc (`Theme.r-window`, or `Theme.r-window-small` 4px). Corners are clipped by a native window region (`CreateRoundRectRgn` + `SetWindowRgn`, 8 DIP scaled by DPI) with real `WM_NCHITTEST` hit-testing (caption drag, minimize, maximize, close, resize edges/corners, and `exclusions`), so **Snap** and **Snap Layouts** over the maximize button stay native. Because the window uses a region, there is no DWM drop shadow (the 1px `Theme.separator` border defines the edge) and `DWMSBT_NONE` keeps Mica off so it never paints behind the corner cut. The custom tray stays as before (`cino_ui::tray::TrayArt` recoloring `tray.bin` with the accent, `windows::tray_icon_size`, `windows::set_menu_theme`).
 
 **Which renderer draws the UI, `femtovg` or `software`?**
 The consuming app chooses: the `winit` feature pulls no renderer, and the app enables one of the kit's two passthrough features, `renderer-femtovg` or `renderer-software`. The spike measured the `femtovg` gallery at 12.52 MB with the software build 5.3% lighter. The corner cut is an OS-level window region, so it is identical under both renderers (confirmed on a real desktop host: dark and light legs 15/15 with 4/4 corner tables). This repo's gallery keeps `femtovg` rendering by enabling the kit's `renderer-femtovg` feature.
@@ -251,6 +252,11 @@ Direct `.slint` compilation defaults to edition 1.18. Add `.with_edition((1, 19)
 Use the `[profile.release]` block in the repo-root `Cargo.toml` (`opt-level = "z"`, `lto = true`, `codegen-units = 1`, `strip = true`): the gallery measures 20.17 MB (A) down to 9.80 MB exe (C, a 51% cut). Full A/B/C/D numbers and trade-offs (longer builds, `opt-z` speed-for-size, `panic` stays unwinding) live in [section 9 of the design doc](docs/DESIGN.en.md).
 
 ## For developers
+
+Kit window frame integration on Windows (`src/windows.rs`):
+
+- Call `windows::apply_frame_when_ready(&ui, FrameConfig { radius: ui.global::<Theme>().get_r_window() as i32, ..Default::default() })` after `show()`, or use `windows::bind_frame(&ui, config, ...)` to feed `WindowFrame` (`active`, `maximized`, `hover-hit`, `pressed-hit`).
+- Match `TitleBar.show-maximize`, `minimize`/`maximize` flags, `WindowShell.radius` (8 DIP from `Theme.r-window` or 4 DIP from `Theme.r-window-small`), and list interactive title-bar rectangles in `FrameConfig.exclusions` (logical pixels).
 
 Quick checks from the repository root:
 
@@ -283,4 +289,3 @@ Copyright (c) 2026 Cino.
 - **Be Vietnam Pro** font in `ui/fonts/`: [SIL Open Font License 1.1](ui/fonts/OFL.txt).
 - Built on [Slint](https://slint.dev) `1.19.1` (`compat-1-2`).
 
-Native Windows frame: windows::apply_frame_when_ready installs retained-style native hit testing with FrameConfig. Match TitleBar.show-maximize, button flags, caption exclusions and WindowShell.radius; pass the radius from Theme.r-window (8 DIP) or Theme.r-window-small (4 DIP). GDI clipping is authoritative; DWM hints are best-effort. See [verification discipline](docs/tooling/window-frame/SKILL.md).

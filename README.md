@@ -128,7 +128,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 
 ## Danh mục component
 
-`ui/index.slint` export đầy đủ **55** thành phần, chia theo file nguồn và trang tương ứng trong `examples/gallery`:
+`ui/index.slint` export đầy đủ **56** thành phần, chia theo file nguồn và trang tương ứng trong `examples/gallery`:
 
 ### Global nền tảng (`theme.slint`, `lang.slint`, `motion.slint`, `focus.slint`)
 
@@ -185,7 +185,8 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 
 | Tên | Công dụng | Trang gallery |
 |---|---|---|
-| `CaptionButton` | Nút thu nhỏ hoặc đóng cửa sổ | Probe `chrome` |
+| `WindowFrame` | Struct trạng thái native dùng chung cho một cửa sổ (`active`, `maximized`, `hover-hit`, `pressed-hit`, kích thước tiêu đề/nút) | Tất cả trang / `bind_frame` |
+| `CaptionButton` | Nút thu nhỏ, phóng to hoặc đóng cửa sổ | Probe `chrome` |
 | `TitleBar` | Thanh tiêu đề kéo được qua `WindowMoveArea` | Tất cả trang / Probe `chrome` |
 | `WindowShell` | Thân cửa sổ bo cung 8px, có viền | Tất cả trang / Probe `chrome` |
 | `ResizeEdge` | Một cạnh đổi cỡ cửa sổ không viền | Probe `chrome` |
@@ -238,8 +239,8 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 **Tại sao chưa thêm `cino-ui` vào `[dependencies]` của `Cargo.toml`?**
 Dự án đang giữ chính sách vendor-sync (chưa phát hành crate lên crates.io và chưa dùng git dependency). Ứng dụng trỏ `with_library_paths` tới `ui/index.slint` trong thư mục vendor và ghim phiên bản qua `KIT-VERSION`.
 
-**Vì sao `WindowShell` tắt Mica (`DWMSBT_NONE`) trên Windows 11?**
-`WindowShell` vẽ nền đặc `Theme.window-bg` với cung bo 8px, và `apply_chrome` trong `src/windows.rs` cắt góc bằng window region native (bán kính 8 DIP theo DPI). `apply_chrome` đặt `DWMSBT_NONE` và giữ `DWMWCP_ROUND` để thumbnail trên thanh tác vụ vẫn đúng; vật liệu Mica sẽ vẽ tràn sau vết cắt góc nên luôn tắt. Cửa sổ có region thì DWM không vẽ bóng đổ, và mép cắt răng cưa khoảng 1px.
+**Khung cửa sổ và khay hệ thống hoạt động thế nào ở bản 0.4.0?**
+Kit tự vẽ toàn bộ khung cửa sổ theo hướng Yeager (không dùng khung cửa sổ gốc của Windows): `src/windows.rs` giữ `WS_OVERLAPPEDWINDOW` và thu hồi toàn bộ `WM_NCCALCSIZE` làm vùng client, còn `WindowShell`, `TitleBar` và `CaptionButton` vẽ nền đặc `Theme.window-bg` với cung bo 8px (`Theme.r-window`, hoặc `Theme.r-window-small` 4px). Các góc được cắt bằng window region native (`CreateRoundRectRgn` + `SetWindowRgn`, bán kính 8 DIP theo DPI) kèm hit-test thật (`WM_NCHITTEST`: kéo tiêu đề, thu nhỏ, phóng to, đóng, cạnh/góc đổi cỡ và vùng loại trừ `exclusions`) nên **Snap** và **Snap Layouts** trên nút phóng to vẫn hoạt động tự nhiên như cửa sổ Windows gốc. Do dùng window region, cửa sổ không có bóng đổ DWM (viền 1px `Theme.separator` giữ mép) và `DWMSBT_NONE` tắt Mica để không tràn qua vết cắt góc. Khay hệ thống vẫn dùng icon vẽ riêng (`cino_ui::tray::TrayArt` tô `tray.bin` theo màu nhấn, `windows::tray_icon_size`, `windows::set_menu_theme`).
 
 **Renderer nào dựng hình, `femtovg` hay `software`?**
 App tiêu thụ tự chọn: feature `winit` không kéo theo renderer nào, app bật một trong hai feature passthrough của kit là `renderer-femtovg` hoặc `renderer-software`. Đợt spike đo gallery `femtovg` 12.52 MB, bản software nhẹ hơn 5.3%. Vết cắt góc là window region ở tầng OS nên giống hệt trên cả hai renderer (đã xác nhận trên máy desktop thật: legs tối+sáng 15/15, bảng góc 4/4). Gallery của repo giữ dựng hình `femtovg` bằng cách bật `renderer-femtovg` của kit.
@@ -251,6 +252,11 @@ Biên dịch `.slint` trực tiếp mặc định giữ edition 1.18. Chỉ thê
 Dùng khối `[profile.release]` trong `Cargo.toml` ở gốc repo (`opt-level = "z"`, `lto = true`, `codegen-units = 1`, `strip = true`): gallery đo được từ 20.17 MB (A) xuống 9.80 MB exe (C, giảm 51%). Số đo đủ bốn biến thể A/B/C/D và đánh đổi (build lâu hơn, `opt-z` đổi tốc độ lấy dung lượng, giữ `panic` unwind) nằm ở [mục 9 tài liệu thiết kế](docs/DESIGN.md).
 
 ## Dành cho lập trình viên
+
+Tích hợp khung cửa sổ kit trên Windows (`src/windows.rs`):
+
+- Gọi `windows::apply_frame_when_ready(&ui, FrameConfig { radius: ui.global::<Theme>().get_r_window() as i32, ..Default::default() })` sau `show()`, hoặc dùng `windows::bind_frame(&ui, config, ...)` để đồng bộ `WindowFrame` (trạng thái `active`, `maximized`, `hover-hit`, `pressed-hit`).
+- Giữ khớp `TitleBar.show-maximize`, cờ `minimize`/`maximize`, `WindowShell.radius` (8 DIP từ `Theme.r-window` hoặc 4 DIP từ `Theme.r-window-small`), và khai báo các vùng tương tác trên thanh tiêu đề vào `FrameConfig.exclusions` (pixel logic).
 
 Kiểm tra nhanh từ gốc repo:
 
@@ -283,8 +289,3 @@ Copyright (c) 2026 Cino.
 - Font **Be Vietnam Pro** trong `ui/fonts/`: [SIL Open Font License 1.1](ui/fonts/OFL.txt).
 - Dựng trên [Slint](https://slint.dev) `1.19.1` (`compat-1-2`).
 
-### Native window frame
-
-On Windows, opt in with windows::apply_frame_when_ready(&ui, FrameConfig { radius: ui.global::<Theme>().get_r_window() as i32, ..Default::default() }) after show(). Match TitleBar.show-maximize and the minimize/maximize flags; register interactive caption rectangles in xclusions (logical pixels). This retains WS_OVERLAPPEDWINDOW and returns native caption, button and resize hit tests. WindowShell.radius and FrameConfig.radius must agree; use Theme.r-window-small for the 4 DIP variant. DWM hints are best-effort; GDI clipping remains authoritative, with no backdrop or DWM shadow. See [frame verification discipline](docs/tooling/window-frame/SKILL.md).
-
-`WindowFrame` is the shared per-window chrome state. See the kit window adoption contract in [AGENTS.md](AGENTS.md) and `windows::bind_frame`; native caption hover and maximized/active state feed the same Slint surfaces.
