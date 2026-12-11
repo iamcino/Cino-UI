@@ -18,18 +18,9 @@ jobs:
       - name: Check manifests and resolved workspace feature graph
         run: python tools/feature_check.py
 
-  shots-fresh:
-    name: Gallery screenshot freshness
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.x'
-      - name: Check release gallery provenance
-        run: python tools/shots_fresh.py --release-commit HEAD
+  # Gallery screenshot freshness removed from PR CI (Cino 2026-12-11).
+  # Gallery recapture remains mandatory at release close-out after each
+  # major release via the proven PrintWindow lane (13/13).
 
   kit-selftests:
     name: Kit tool selftests
