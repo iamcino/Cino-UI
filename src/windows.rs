@@ -412,6 +412,7 @@ fn apply_frame_core(
         if data == 0 {
             data = Rc::into_raw(Rc::new(FrameState {
                 region_key: Cell::new(None),
+                maximize_pressed: Cell::new(false),
                 config: RefCell::new(None),
                 radius: Cell::new(CORNER_RADIUS_DIP),
             })) as usize;
@@ -572,6 +573,7 @@ struct RegionKey {
 }
 
 struct FrameState {
+    maximize_pressed: Cell<bool>,
     region_key: Cell<Option<RegionKey>>,
     config: RefCell<Option<FrameConfig>>,
     radius: Cell<i32>,
@@ -786,6 +788,77 @@ unsafe extern "system" fn corners_subclass_proc(
         Rc::increment_strong_count(dwrefdata as *const FrameState);
         Rc::from_raw(dwrefdata as *const FrameState)
     };
+    // HTMAXBUTTON describes our custom rectangle, not DWM's caption button.
+    // DefWindowProc's built-in button tracker does not activate it after we
+    // replace the entire non-client area. Own the click, retain the native hit
+    // code for Snap Layouts, and send the normal system command on release.
+    if state.config.borrow().is_some() {
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+            GetCapture, ReleaseCapture, SetCapture,
+        };
+        use windows_sys::Win32::UI::WindowsAndMessaging::*;
+        if (umsg == WM_NCLBUTTONDOWN || umsg == WM_NCLBUTTONDBLCLK)
+            && wparam == HTMAXBUTTON as usize
+        {
+            state.maximize_pressed.set(true);
+            unsafe { SetCapture(hwnd) };
+            return 0;
+        }
+        if (umsg == WM_LBUTTONUP || umsg == WM_NCLBUTTONUP) && state.maximize_pressed.replace(false)
+        {
+            use windows_sys::Win32::Foundation::POINT;
+            use windows_sys::Win32::Graphics::Gdi::ClientToScreen;
+            let mut point = POINT {
+                x: lparam as i16 as i32,
+                y: (lparam >> 16) as i16 as i32,
+            };
+            // Capture converts the physical release to a client mouse message.
+            let mapped = umsg == WM_NCLBUTTONUP || unsafe { ClientToScreen(hwnd, &mut point) } != 0;
+            let position = (((point.y as u32 & 0xffff) << 16) | (point.x as u32 & 0xffff)) as isize;
+            let hit = if mapped {
+                unsafe { SendMessageW(hwnd, WM_NCHITTEST, 0, position) }
+            } else {
+                HTNOWHERE as isize
+            };
+            // Clear before ReleaseCapture, which reenters through CAPTURECHANGED.
+            let captured = unsafe { GetCapture() } == hwnd;
+            if captured {
+                unsafe { ReleaseCapture() };
+            }
+            if captured && hit == HTMAXBUTTON as isize {
+                let command = if unsafe { IsZoomed(hwnd) } != 0 {
+                    SC_RESTORE
+                } else {
+                    SC_MAXIMIZE
+                };
+                unsafe { PostMessageW(hwnd, WM_SYSCOMMAND, command as usize, position) };
+            }
+            return 0;
+        }
+        if umsg == WM_CANCELMODE || umsg == WM_CAPTURECHANGED {
+            state.maximize_pressed.set(false);
+            if umsg == WM_CANCELMODE && unsafe { GetCapture() } == hwnd {
+                unsafe { ReleaseCapture() };
+            }
+        }
+        // Keep the shell's non-client hover/leave path available to Snap
+        // Layouts. Custom geometry above remains authoritative for hit tests.
+        if umsg == WM_NCMOUSEMOVE || umsg == WM_NCMOUSELEAVE {
+            let mut result = 0;
+            if unsafe {
+                windows_sys::Win32::Graphics::Dwm::DwmDefWindowProc(
+                    hwnd,
+                    umsg,
+                    wparam,
+                    lparam,
+                    &mut result,
+                )
+            } != 0
+            {
+                return result;
+            }
+        }
+    }
     if umsg == WM_NCHITTEST {
         let config = state.config.borrow().clone();
         if let Some(config) = config {
@@ -1075,11 +1148,13 @@ mod tests {
     fn region_cache_is_per_window() {
         let a = FrameState {
             region_key: Cell::new(None),
+            maximize_pressed: Cell::new(false),
             config: RefCell::new(None),
             radius: Cell::new(8),
         };
         let b = FrameState {
             region_key: Cell::new(None),
+            maximize_pressed: Cell::new(false),
             config: RefCell::new(None),
             radius: Cell::new(4),
         };
