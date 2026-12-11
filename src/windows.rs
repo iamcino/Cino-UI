@@ -267,6 +267,39 @@ fn nc_rendering_policy() -> i32 {
     2
 }
 
+/// Kit-owned NC dispatch: map a frame hit code to the WM_SYSCOMMAND
+/// wparam that starts the native modal size/move loop. Edge/caption
+/// WM_NCLBUTTONDOWN otherwise falls through winit, which never posts
+/// SC_SIZE/SC_MOVE, so synthetic and real drags die when DWM NC
+/// routing is not driving them (L4/L5 dispatch-not-reached).
+/// SC_SIZE low nibble is WMSZ_* (1=left..8=bottomright); SC_MOVE
+/// carries HTCAPTION in the low nibble (0xF012 drag trick).
+fn nc_dispatch_command(hit: usize) -> Option<usize> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::*;
+    Some(match hit {
+        x if x == HTLEFT as usize => SC_SIZE as usize | 1,
+        x if x == HTRIGHT as usize => SC_SIZE as usize | 2,
+        x if x == HTTOP as usize => SC_SIZE as usize | 3,
+        x if x == HTTOPLEFT as usize => SC_SIZE as usize | 4,
+        x if x == HTTOPRIGHT as usize => SC_SIZE as usize | 5,
+        x if x == HTBOTTOM as usize => SC_SIZE as usize | 6,
+        x if x == HTBOTTOMLEFT as usize => SC_SIZE as usize | 7,
+        x if x == HTBOTTOMRIGHT as usize => SC_SIZE as usize | 8,
+        x if x == HTCAPTION as usize => SC_MOVE as usize | HTCAPTION as usize,
+        _ => return None,
+    })
+}
+
+fn frame_trace_enabled() -> bool {
+    std::env::var_os("CINO_UI_FRAME_TRACE").is_some()
+}
+
+fn frame_trace(msg: String) {
+    if frame_trace_enabled() {
+        eprintln!("[cino-ui frame] {msg}");
+    }
+}
+
 fn corner_preference(radius: i32) -> i32 {
     match radius {
         8 => 2,
@@ -860,6 +893,40 @@ unsafe extern "system" fn corners_subclass_proc(
             GetCapture, ReleaseCapture, SetCapture,
         };
         use windows_sys::Win32::UI::WindowsAndMessaging::*;
+        if umsg == WM_NCLBUTTONDOWN || umsg == WM_NCLBUTTONDBLCLK {
+            frame_trace(format!(
+                "NCLBUTTON{} hit={wparam} fg={:?}",
+                if umsg == WM_NCLBUTTONDBLCLK {
+                    "DBLCLK"
+                } else {
+                    "DOWN"
+                },
+                unsafe { GetForegroundWindow() }
+            ));
+        }
+        // Kit-own edge/caption dispatch: post SC_SIZE/SC_MOVE so the
+        // native modal loop runs even when winit/DWM NC routing does
+        // not forward the press. Caption double-click toggles zoom.
+        if umsg == WM_NCLBUTTONDBLCLK && wparam == HTCAPTION as usize {
+            let command = if unsafe { IsZoomed(hwnd) } != 0 {
+                SC_RESTORE
+            } else {
+                SC_MAXIMIZE
+            };
+            frame_trace(format!("caption dblclk -> SC {command:#x}"));
+            unsafe { PostMessageW(hwnd, WM_SYSCOMMAND, command as usize, lparam) };
+            return 0;
+        }
+        if umsg == WM_NCLBUTTONDOWN {
+            if let Some(command) = nc_dispatch_command(wparam) {
+                if unsafe { GetCapture() } == hwnd {
+                    unsafe { ReleaseCapture() };
+                }
+                frame_trace(format!("hit={wparam} -> SC {command:#x}"));
+                unsafe { PostMessageW(hwnd, WM_SYSCOMMAND, command, lparam) };
+                return 0;
+            }
+        }
         if (umsg == WM_NCLBUTTONDOWN || umsg == WM_NCLBUTTONDBLCLK)
             && wparam == HTMAXBUTTON as usize
         {
@@ -965,7 +1032,7 @@ unsafe extern "system" fn corners_subclass_proc(
             {
                 let dpi = unsafe { GetDpiForWindow(hwnd) }.max(96) as i64;
                 let logical = |v: i32| ((v as i64 * 96).div_euclid(dpi)) as i32;
-                return frame_hit_test(
+                let hit = frame_hit_test(
                     &config,
                     logical(rect.right),
                     logical(rect.bottom),
@@ -973,6 +1040,8 @@ unsafe extern "system" fn corners_subclass_proc(
                     logical(p.y),
                     unsafe { IsZoomed(hwnd) } != 0,
                 );
+                frame_trace(format!("NCHITTEST -> {hit}"));
+                return hit;
             }
         }
     }
@@ -1192,6 +1261,59 @@ mod tests {
         // (L4/L5). DWMNCRP_ENABLED is 2.
         assert_ne!(nc_rendering_policy(), 1);
         assert_eq!(nc_rendering_policy(), 2);
+    }
+
+    #[test]
+    fn nc_dispatch_maps_edges_caption() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::*;
+        assert_eq!(
+            nc_dispatch_command(HTLEFT as usize),
+            Some(SC_SIZE as usize | 1)
+        );
+        assert_eq!(
+            nc_dispatch_command(HTRIGHT as usize),
+            Some(SC_SIZE as usize | 2)
+        );
+        assert_eq!(
+            nc_dispatch_command(HTTOP as usize),
+            Some(SC_SIZE as usize | 3)
+        );
+        assert_eq!(
+            nc_dispatch_command(HTTOPLEFT as usize),
+            Some(SC_SIZE as usize | 4)
+        );
+        assert_eq!(
+            nc_dispatch_command(HTTOPRIGHT as usize),
+            Some(SC_SIZE as usize | 5)
+        );
+        assert_eq!(
+            nc_dispatch_command(HTBOTTOM as usize),
+            Some(SC_SIZE as usize | 6)
+        );
+        assert_eq!(
+            nc_dispatch_command(HTBOTTOMLEFT as usize),
+            Some(SC_SIZE as usize | 7)
+        );
+        assert_eq!(
+            nc_dispatch_command(HTBOTTOMRIGHT as usize),
+            Some(SC_SIZE as usize | 8)
+        );
+        assert_eq!(
+            nc_dispatch_command(HTCAPTION as usize),
+            Some(SC_MOVE as usize | HTCAPTION as usize)
+        );
+    }
+
+    #[test]
+    fn nc_dispatch_ignores_client_and_buttons() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::*;
+        // Negative: client area and caption buttons keep their own paths
+        // (maximize button is owned separately, close/minimize native).
+        assert_eq!(nc_dispatch_command(HTCLIENT as usize), None);
+        assert_eq!(nc_dispatch_command(HTMAXBUTTON as usize), None);
+        assert_eq!(nc_dispatch_command(HTMINBUTTON as usize), None);
+        assert_eq!(nc_dispatch_command(HTCLOSE as usize), None);
+        assert_eq!(nc_dispatch_command(HTNOWHERE as usize), None);
     }
 
     #[test]
