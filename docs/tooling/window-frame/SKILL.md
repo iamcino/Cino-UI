@@ -5,6 +5,24 @@ description: Verify native HWND lifetime, hit testing, clipping and real gallery
 
 # Window frame verification discipline
 
+Minimize click defect class (12/12/2026): a correct HTMINBUTTON and working
+Slint minimize API do not prove that a custom caption click minimizes.
+Mechanism: only HTMAXBUTTON had kit-owned press/release tracking after the
+kit replaced the non-client area and disabled Slint pointer callbacks.
+Countermeasure: track the pressed caption hit code for minimize and maximize,
+capture the pointer, require release on the same hit code, and post the native
+system command. Clear before releasing capture and on cancellation or lost
+capture. Keep close on its existing route. A real HWND regression must fail
+before the fix, prove IsIconic after minimize, restore, and cover release
+outside, crossing to another button, no press, cancel mode and capture loss.
+Keep the existing IsZoomed toggle regression (UX-NATIVE-01, UX-STATE-01).
+Discriminate API, SC_MINIMIZE and caption input before changing window::minimize;
+a passing API rules out replacing it with an app-specific workaround.
+For physical input, prove the executor and target share the active input
+desktop, foreground == HWND, WindowFromPoint == HWND and WM_NCHITTEST == 8.
+An Active console alone does not prove that an update prompt permits focus;
+retain the foreground assertion and mark blocked physical evidence UNVERIFIED.
+
 Maximize click defect class (11/12/2026): returning HTMAXBUTTON for a custom
 caption rectangle does not prove DefWindowProc will activate that button.
 Mechanism: the kit replaces the non-client area and disables Slint pointer
