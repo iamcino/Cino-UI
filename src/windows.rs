@@ -535,7 +535,7 @@ fn apply_frame_core(
         if data == 0 {
             data = Rc::into_raw(Rc::new(FrameState {
                 region_key: Cell::new(None),
-                maximize_pressed: Cell::new(false),
+                caption_pressed: Cell::new(0),
                 config: RefCell::new(None),
                 radius: Cell::new(CORNER_RADIUS_DIP),
             })) as usize;
@@ -709,7 +709,7 @@ struct RegionKey {
 }
 
 struct FrameState {
-    maximize_pressed: Cell<bool>,
+    caption_pressed: Cell<usize>,
     region_key: Cell<Option<RegionKey>>,
     config: RefCell<Option<FrameConfig>>,
     radius: Cell<i32>,
@@ -924,7 +924,7 @@ unsafe extern "system" fn corners_subclass_proc(
         Rc::increment_strong_count(dwrefdata as *const FrameState);
         Rc::from_raw(dwrefdata as *const FrameState)
     };
-    // HTMAXBUTTON describes our custom rectangle, not DWM's caption button.
+    // Caption hit codes describe our custom rectangles, not DWM's buttons.
     // DefWindowProc's built-in button tracker does not activate it after we
     // replace the entire non-client area. Own the click, retain the native hit
     // code for Snap Layouts, and send the normal system command on release.
@@ -968,14 +968,18 @@ unsafe extern "system" fn corners_subclass_proc(
             }
         }
         if (umsg == WM_NCLBUTTONDOWN || umsg == WM_NCLBUTTONDBLCLK)
-            && wparam == HTMAXBUTTON as usize
+            && (wparam == HTMAXBUTTON as usize || wparam == HTMINBUTTON as usize)
         {
-            state.maximize_pressed.set(true);
+            state.caption_pressed.set(wparam);
             unsafe { SetCapture(hwnd) };
             return 0;
         }
-        if (umsg == WM_LBUTTONUP || umsg == WM_NCLBUTTONUP) && state.maximize_pressed.replace(false)
-        {
+        let pressed = if umsg == WM_LBUTTONUP || umsg == WM_NCLBUTTONUP {
+            state.caption_pressed.replace(0)
+        } else {
+            0
+        };
+        if pressed != 0 {
             use windows_sys::Win32::Foundation::POINT;
             use windows_sys::Win32::Graphics::Gdi::ClientToScreen;
             let mut point = POINT {
@@ -995,18 +999,21 @@ unsafe extern "system" fn corners_subclass_proc(
             if captured {
                 unsafe { ReleaseCapture() };
             }
-            if captured && hit == HTMAXBUTTON as isize {
-                let command = if unsafe { IsZoomed(hwnd) } != 0 {
+            if captured && hit == pressed as isize {
+                let command = if pressed == HTMINBUTTON as usize {
+                    SC_MINIMIZE
+                } else if unsafe { IsZoomed(hwnd) } != 0 {
                     SC_RESTORE
                 } else {
                     SC_MAXIMIZE
                 };
+                frame_trace(format!("caption release hit={hit} -> SC {command:#x}"));
                 unsafe { PostMessageW(hwnd, WM_SYSCOMMAND, command as usize, position) };
             }
             return 0;
         }
         if umsg == WM_CANCELMODE || umsg == WM_CAPTURECHANGED {
-            state.maximize_pressed.set(false);
+            state.caption_pressed.set(0);
             if umsg == WM_CANCELMODE && unsafe { GetCapture() } == hwnd {
                 unsafe { ReleaseCapture() };
             }
@@ -1476,13 +1483,13 @@ mod tests {
     fn region_cache_is_per_window() {
         let a = FrameState {
             region_key: Cell::new(None),
-            maximize_pressed: Cell::new(false),
+            caption_pressed: Cell::new(0),
             config: RefCell::new(None),
             radius: Cell::new(8),
         };
         let b = FrameState {
             region_key: Cell::new(None),
-            maximize_pressed: Cell::new(false),
+            caption_pressed: Cell::new(0),
             config: RefCell::new(None),
             radius: Cell::new(4),
         };
