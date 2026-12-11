@@ -5,7 +5,7 @@
   "physical_height": 620,
   "image_width": 896,
   "image_height": 636,
-  "capture": "os",
+  "capture": "os-printwindow",
   "radius_dip": 8,
   "backdrop_rgb": [
     12,
@@ -13,8 +13,8 @@
     12
   ],
   "dpi": 96,
-  "commit": "b79c76538a04fefe44b0dd6b1b1e3c6c19a88885",
-  "kit_version": "0.4.1",
-  "timestamp": "2026-12-11T01:02:34.562561+00:00",
-  "png_sha256": "47b121317f8258a5231890b9348627fb23529802771a6640fc5230450fed1821"
+  "commit": "788d32342b0aff16c8e41201972bf2ad2403cac4",
+  "kit_version": "0.4.2",
+  "timestamp": "2026-12-11T12:16:02.384124+00:00",
+  "png_sha256": "ac8dd4fdde3ce93068de62a3f50bcba3ce6541fdb09eb6f6c25391041ffb8c69"
 }

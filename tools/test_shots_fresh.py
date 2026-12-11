@@ -72,6 +72,10 @@ class FreshnessCLI(unittest.TestCase):
         self.commit('UI changed')
         self.run_gate(1, contains='UI differs')
 
+    def test_printwindow_capture_accepted(self):
+        self.edit_meta(capture='os-printwindow')
+        self.run_gate(0)
+
     def test_g3_version_mismatch(self):
         self.edit_meta(kit_version='0.0.0')
         self.run_gate(1, contains='!= pin')

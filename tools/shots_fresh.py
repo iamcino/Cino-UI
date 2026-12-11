@@ -35,8 +35,8 @@ def check_shot(repo, png, release, version):
         raise ValueError('UI differs from release commit: ' + ', '.join(diff.splitlines()))
     if meta.get('kit_version') != version:
         raise ValueError(f'kit_version {meta.get("kit_version")!r} != pin {version!r}')
-    if meta.get('capture') != 'os':
-        raise ValueError('capture must be os for release gallery evidence')
+    if meta.get('capture') not in ('os', 'os-printwindow'):
+        raise ValueError('capture must be os or os-printwindow for release gallery evidence')
     for key in ('radius_dip', 'dpi'):
         value = meta.get(key)
         if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
