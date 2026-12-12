@@ -15,11 +15,11 @@ Shared Slint design system for Cino's Windows 11 apps, in Vietnamese and English
 
 [GitHub](https://github.com/iamcino/Cino-UI) · [GitLab](https://gitlab.com/cino-group/cino-ui) · [What's new](CHANGELOG.md) · [Issues](https://github.com/iamcino/Cino-UI/issues)
 
-<img src="docs/screenshots/yeager-dark.png" width="520" alt="Yeager - VPN app built on cino-ui, dark mode">
+<img src="docs/screenshots/yeager-dark.png" width="520" alt="Yeager - network app built on cino-ui, dark mode">
 <br>
 <img src="docs/screenshots/udm-dark.png" width="520" alt="UDM - download manager built on cino-ui, dark mode">
 <br>
-<img src="docs/screenshots/yeager-light.png" width="520" alt="Yeager - VPN app built on cino-ui, light mode">
+<img src="docs/screenshots/yeager-light.png" width="520" alt="Yeager - network app built on cino-ui, light mode">
 <br>
 <img src="docs/screenshots/udm-light.png" width="520" alt="UDM - download manager built on cino-ui, light mode">
 

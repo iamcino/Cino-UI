@@ -33,8 +33,8 @@ SHA không có trong git, cấu hình lỗi hoặc thư mục ảnh rỗng đề
 
 Ảnh mặt tiền repo là ảnh ứng dụng thật (`yeager-dark.png`,
 `yeager-light.png`, `udm-dark.png`, `udm-light.png`), chụp bằng PrintWindow
-`PW_RENDERFULLCONTENT` theo kỷ luật settle-until-hash-stable, mỗi khung có
-cặp chụp ổn định byte-identical và SHA-256 ghi trong báo cáo. Sidecar của
+`PW_RENDERFULLCONTENT` theo kỷ luật settle-until-hash-stable, mỗi khung chờ
+ổn định theo hash và ghi SHA-256 của khung cùng của tệp PNG trong sidecar. Sidecar của
 ảnh ứng dụng giữ nguyên mọi kiểm tra của ảnh gallery (commit, kit_version,
 capture `os-printwindow`, radius, dpi, backdrop, timestamp, SHA, kích thước)
 và bắt buộc thêm khối `app` ghi `name`, `commit` (SHA đầy đủ của ứng dụng),
