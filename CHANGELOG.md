@@ -6,6 +6,13 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.4.8] - 2026-12-13
+
+### Added
+
+- Ba biểu tượng màu mới cho nút Settings: `check-updates` (Check for Updates), `drop-target` (Open Drop Target), `instruction` (Instruction); hình Fluent gốc ở revision đã ghim, gradient hai mực theo bảng màu sẵn có (xanh dương, tím, hổ phách), PNG 96px, dùng chung cho cả bản tối và bản sáng.
+- Three new colored icons for the Settings buttons: `check-updates` (Check for Updates), `drop-target` (Open Drop Target), `instruction` (Instruction), drawn from genuine Fluent geometry at the pinned revision with two-ink palette gradients (blue, violet, amber) as 96px PNGs shared by the dark and light themes.
+
 ## [0.4.7] - 2026-12-12
 
 ### Fixed
@@ -152,7 +159,9 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.4.6...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.4.8...HEAD
+[0.4.8]: https://github.com/iamcino/Cino-UI/compare/v0.4.7...v0.4.8
+[0.4.7]: https://github.com/iamcino/Cino-UI/compare/v0.4.6...v0.4.7
 [0.4.6]: https://github.com/iamcino/Cino-UI/compare/v0.4.5...v0.4.6
 [0.4.4]: https://github.com/iamcino/Cino-UI/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/iamcino/Cino-UI/compare/v0.4.2...v0.4.3
