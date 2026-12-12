@@ -143,6 +143,47 @@ export component TitleBar {
     }
 }
 
+// App window layout: caption strip on top, content below.
+//
+// The TitleBar row spans the full window width and reserves the caption
+// strip (`frame.caption-height`). Every interactive region - menu bar, left
+// navigation column, toolbars - belongs to the content row below the strip,
+// never inside or beside it: a sidebar here starts at the top of the content
+// row, not at the top edge of the window, so it never sits beside the
+// caption buttons. Forwards the TitleBar callbacks; put the content's own
+// layout (e.g. a HorizontalLayout of Sidebar + pages) inside.
+export component AppLayout {
+    in property <WindowFrame> frame: FrameDefaults.state;
+    in property <string> title;
+    in property <bool> show-minimize: true;
+    in property <bool> show-maximize: false;
+    in property <bool> maximized: false;
+    in property <bool> close-preview: false;
+    callback close();
+    callback minimize();
+    callback maximize();
+    callback drag();
+
+    VerticalLayout {
+        TitleBar {
+            frame: root.frame;
+            title: root.title;
+            show-minimize: root.show-minimize;
+            show-maximize: root.show-maximize;
+            maximized: root.maximized;
+            close-preview: root.close-preview;
+            close => { root.close(); }
+            minimize => { root.minimize(); }
+            maximize => { root.maximize(); }
+            drag => { root.drag(); }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            @children
+        }
+    }
+}
+
 // The rounded, bordered window body. Use as the first child of a frameless,
 // transparent Window and put everything inside. Bind `maximized` to the
 // Window's `maximized` so a maximized window drops the curve and the border.
