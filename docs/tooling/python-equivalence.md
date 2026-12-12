@@ -11,4 +11,8 @@ The gallery launches Python 3 directly. The helpers use only the Python standard
 
 Shared win32_helpers.py also passes compile and planted syntax checks. PNG compression and JSON property order are serialization details; dimensions, RGB pixels and metadata values are the output contract.
 
-Evidence package: C:/projects/zed-ps1py-b5/cinoui-evidence/verification.json, throwaway.png and throwaway.png.json. Repeatable journey: C:/projects/zed-ps1py-b5/verify_cinoui.py. No release or signing scripts exist in this repo's live conversion set.
+Local-run artifacts from the 2026-12-09 conversion session (host-local paths, not repository paths): evidence package C:/projects/zed-ps1py-b5/cinoui-evidence/verification.json, throwaway.png and throwaway.png.json. Repeatable journey from that local session: C:/projects/zed-ps1py-b5/verify_cinoui.py. No release or signing scripts exist in this repo's live conversion set.
+
+## Python-porting skill amendment - documentation review
+
+Defect class: conversion documentation residue. Mechanism: renaming helpers leaves stale interpreter wording and makes host-local verification paths look repository-relative. Countermeasure: review every README language variant after a conversion, match the interpreter description to the live helper, and explicitly label preserved local-run evidence paths as conversion-session artifacts.

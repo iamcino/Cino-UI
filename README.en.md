@@ -231,7 +231,7 @@ The gallery binary (`examples/gallery/src/main.rs`) also exposes probe capture a
 cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280x800 --freeze --out shot.png
 ```
 
-- Pass `--capture-os` to force the PowerShell window capture fallback (`tools/os_capture.py`) on Windows.
+- Pass `--capture-os` to force the Python window capture fallback (`tools/os_capture.py`) on Windows.
 - Run built-in CLI self-tests: `--selftest dlg` or `--selftest focus`.
 
 ## FAQ
