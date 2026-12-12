@@ -1,0 +1,27 @@
+{
+  "capture": "os-printwindow",
+  "radius_dip": 8,
+  "backdrop_rgb": [
+    0,
+    0,
+    0
+  ],
+  "dpi": 96,
+  "margin": 0,
+  "scale": 1.0,
+  "physical_width": 960,
+  "physical_height": 1032,
+  "image_width": 960,
+  "image_height": 1032,
+  "app": {
+    "name": "yeager",
+    "theme": "dark",
+    "commit": "678aba3f3f693972962a5ec437092307fe9b51e2",
+    "exe_sha256": "8499bf622bc5828deb1aa14cfe8e510b772c9259991e33d2054af84019aeada0"
+  },
+  "window_title": "Yeager",
+  "commit": "73834c48d728dc2418d7c471a2530d5afca57d8c",
+  "kit_version": "0.4.7",
+  "timestamp": "2026-12-12T16:47:34.185346+00:00",
+  "png_sha256": "2cafdcb876143e009912cc140d86a8bfdcb1f1049c9303e1f3ab829aa281a8d5"
+}

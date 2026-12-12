@@ -1,0 +1,27 @@
+{
+  "capture": "os-printwindow",
+  "radius_dip": 8,
+  "backdrop_rgb": [
+    0,
+    0,
+    0
+  ],
+  "dpi": 96,
+  "margin": 0,
+  "scale": 1.0,
+  "physical_width": 1040,
+  "physical_height": 640,
+  "image_width": 1040,
+  "image_height": 640,
+  "app": {
+    "name": "udm",
+    "theme": "dark",
+    "commit": "783e3fde2cb15ec539b9281567c72c3a9ded8f18",
+    "exe_sha256": "615cc7d88a36d2d4f3a97df47512e005280e1913bba63e8e57926104ad6358ac"
+  },
+  "window_title": "Universal Download Manager",
+  "commit": "73834c48d728dc2418d7c471a2530d5afca57d8c",
+  "kit_version": "0.4.7",
+  "timestamp": "2026-12-12T16:47:34.170512+00:00",
+  "png_sha256": "3ce45534ce15318b25254486878af2cd6fa347a475fc6e2e1143f9131d0ff50c"
+}
