@@ -505,6 +505,8 @@ export component TextField {
         font-size: Theme.fs-body;
         vertical-alignment: center;
         single-line: true;
+        accessible-role: text-input;
+        accessible-label: root.accessible-label != "" ? root.accessible-label : root.placeholder;
         enabled: root.enabled;
         line-height-factor: Theme.lh-body;
         accepted => { root.accepted(self.text); }

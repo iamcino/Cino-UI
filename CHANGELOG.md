@@ -6,6 +6,12 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.4.7] - 2026-12-12
+
+### Fixed
+
+- TextField forwards accessible-label to inner text input (placeholder fallback), so UIA/AccessKit names the editable element instead of leaving it unnamed.
+
 ## [0.4.6] - 2026-12-12
 
 ### Fixed
