@@ -1,0 +1,8 @@
+
+02:58:42 session=1 psSessionId=1
+02:58:46 notepad hwnd=0 rect=False 0,0,0,0
+02:58:51 gallery hwnd=0 alive=True
+PROBE-DONE 02:58:51
+03:25:39 PROBE START
+notepad pid=19644 exited=False windows=Untitled - Notepad:True; *scratch3.txt - Notepad:True; GDI+ Window (Notepad.exe):False
+03:25:45 PROBE END

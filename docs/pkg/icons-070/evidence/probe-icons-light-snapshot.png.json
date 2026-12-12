@@ -1,0 +1,16 @@
+{
+  "capture": "snapshot",
+  "radius_dip": 8,
+  "backdrop_rgb": null,
+  "dpi": 96.0,
+  "scale": 1.0,
+  "margin": 0,
+  "physical_width": 1272,
+  "physical_height": 620,
+  "image_width": 1272,
+  "image_height": 620,
+  "commit": "b14b72749b6078b69581b95661e13a26acc61eac",
+  "kit_version": "0.4.8",
+  "timestamp": "2026-12-12T20:31:17.462464+00:00",
+  "png_sha256": "5019aa777cff2cb67e74ceddf9ce101ad22c2d7d2fa2348c43111059c0a4f2c8"
+}
