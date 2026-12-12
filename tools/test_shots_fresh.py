@@ -115,6 +115,36 @@ class FreshnessCLI(unittest.TestCase):
         self.run_gate(0)
         self.run_gate(1, '--recursive', contains='missing sidecar')
 
+    def test_app_shot_provenance_accepted(self):
+        app_png = self.shots / 'yeager-dark.png'
+        app_png.write_bytes(self.png.read_bytes())
+        meta = json.loads(self.sidecar.read_text())
+        meta['app'] = {'name': 'yeager', 'theme': 'dark',
+                       'commit': 'e' * 40, 'exe_sha256': 'f' * 64}
+        (self.shots / 'yeager-dark.png.json').write_text(json.dumps(meta))
+        self.run_gate(0)
+
+    def test_app_shot_provenance_rejected(self):
+        bad_metas = [
+            {'name': 'udm', 'theme': 'dark',
+             'commit': 'e' * 40, 'exe_sha256': 'f' * 64},
+            {'name': 'yeager', 'theme': 'light',
+             'commit': 'e' * 40, 'exe_sha256': 'f' * 64},
+            {'name': 'yeager', 'theme': 'dark',
+             'commit': 'short', 'exe_sha256': 'f' * 64},
+            {'name': 'yeager', 'theme': 'dark',
+             'commit': 'e' * 40, 'exe_sha256': 'short'},
+            'not-a-dict',
+        ]
+        for bad in bad_metas:
+            with self.subTest(bad=bad):
+                app_png = self.shots / 'yeager-dark.png'
+                app_png.write_bytes(self.png.read_bytes())
+                meta = json.loads(self.sidecar.read_text())
+                meta['app'] = bad
+                (self.shots / 'yeager-dark.png.json').write_text(json.dumps(meta))
+                self.run_gate(1)
+
     def test_capture_rejects_dirty_or_obsolete_binary(self):
         with patch('shot_metadata.ROOT', self.repo):
             self.assertEqual(provenance(self.base, '0.3.2')['commit'], self.base)

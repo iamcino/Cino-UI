@@ -15,7 +15,15 @@ Hệ thiết kế Slint dùng chung cho các ứng dụng Windows 11 của Cino,
 
 [GitHub](https://github.com/iamcino/Cino-UI) · [GitLab](https://gitlab.com/cino-group/cino-ui) · [Có gì mới](CHANGELOG.md) · [Báo lỗi](https://github.com/iamcino/Cino-UI/issues)
 
-<img src="docs/screenshots/controls-dark.png" width="520" alt="Cửa sổ gallery của Cino UI ở chế độ tối">
+<img src="docs/screenshots/yeager-dark.png" width="520" alt="Yeager - ứng dụng VPN chạy trên cino-ui, chế độ tối">
+<br>
+<img src="docs/screenshots/udm-dark.png" width="520" alt="UDM - ứng dụng tải xuống chạy trên cino-ui, chế độ tối">
+<br>
+<img src="docs/screenshots/yeager-light.png" width="520" alt="Yeager - ứng dụng VPN chạy trên cino-ui, chế độ sáng">
+<br>
+<img src="docs/screenshots/udm-light.png" width="520" alt="UDM - ứng dụng tải xuống chạy trên cino-ui, chế độ sáng">
+
+Các sản phẩm thật xây dựng trên cino-ui: Yeager và UDM, chế độ tối và sáng. Ảnh gallery của bộ kit vẫn nằm ở `docs/screenshots/` cho các trang tài liệu component.
 
 </div>
 
