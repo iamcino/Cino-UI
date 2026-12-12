@@ -2,7 +2,7 @@
 
 [Tiếng Việt](DESIGN.md) · **English**
 
-> `Cargo.toml`: `cino-ui` `0.4.0` (`v0.4.0`). Slint `1.19.1` (`compat-1-2`). Windows 11 native.
+> `Cargo.toml`: `cino-ui` `0.4.7` (`v0.4.7`). Slint `1.19.1` (`compat-1-2`). Windows 11 native.
 
 This document explains the design decisions behind `cino-ui`: token model, type scale, icon grid, window chrome rules, motion routing, naming freeze, and integration conventions. Usage lives in [README.en.md](../README.en.md); build and gate commands live in [BUILD.en.md](BUILD.en.md).
 
@@ -63,6 +63,7 @@ Frameless windows use `WindowShell`, `TitleBar`, `CaptionButton`, `ResizeEdge`, 
 - **Custom tray kept**: `cino_ui::tray::TrayArt` parses `tray.bin` and recolors the rim and logo in the accent; `windows::tray_icon_size()` and `windows::set_menu_theme()` handle DPI sizing and dark/light tray menu theming.
 - **Setup**: call `cino_ui::windows::select_backend()` before creating the first component, then `apply_frame_when_ready` or `bind_frame` after `show()` (keep the returned timer alive for the window lifetime). Existing callers can continue using `apply_chrome_when_ready` or `apply_chrome` after `show()`.
 - **Title bar**: when `WindowFrame.native` is false, `TitleBar` uses `WindowMoveArea`; when `WindowFrame.native` is true, `WM_NCHITTEST` handles native dragging and caption buttons.
+- **Caption strip**: the titlebar row holds the full app/window name centered plus the caption buttons only; menu, brand, and other interactive regions sit below the strip, never inside it.
 
 ## 6. Motion routing
 
