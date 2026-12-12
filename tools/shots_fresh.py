@@ -19,6 +19,38 @@ from kit_version import parse as parse_pin
 from shot_metadata import ROOT, UI_PATHS, git, package_version
 
 
+def check_app_provenance(png, meta):
+    """Additive provenance for real-application shots (Yeager, UDM).
+
+    Gallery sidecars carry no 'app' key and skip this entirely. An app
+    shot must record the exact application build it was captured from;
+    every field is required and format-checked, same strength as the
+    kit commit pin above. The filename convention is <app>-<theme>.png
+    and the recorded theme must match it.
+    """
+    app = meta.get('app')
+    if app is None:
+        return
+    if not isinstance(app, dict):
+        raise ValueError('invalid app provenance block')
+    stem = png.stem
+    if '-' not in stem:
+        raise ValueError('app shot filename must be <app>-<theme>.png')
+    prefix, theme = stem.rsplit('-', 1)
+    if theme not in ('dark', 'light'):
+        raise ValueError('app shot filename must end in -dark or -light')
+    if app.get('name') != prefix:
+        raise ValueError('app name does not match filename')
+    if app.get('theme') != theme:
+        raise ValueError('app theme does not match filename')
+    app_commit = app.get('commit')
+    if not isinstance(app_commit, str) or not re.fullmatch(r'[0-9a-f]{40}', app_commit):
+        raise ValueError('missing/invalid app commit')
+    exe_sha = app.get('exe_sha256')
+    if not isinstance(exe_sha, str) or not re.fullmatch(r'[0-9a-f]{64}', exe_sha):
+        raise ValueError('missing/invalid app exe_sha256')
+
+
 def check_shot(repo, png, release, version):
     sidecar = Path(str(png) + '.json')
     if not sidecar.is_file():
@@ -30,6 +62,7 @@ def check_shot(repo, png, release, version):
     if not isinstance(commit, str) or not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise ValueError('missing/invalid commit')
     git(repo, 'cat-file', '-e', commit + '^{commit}')
+    check_app_provenance(png, meta)
     diff = git(repo, 'diff', '--name-only', commit, release, '--', *UI_PATHS)
     if diff:
         raise ValueError('UI differs from release commit: ' + ', '.join(diff.splitlines()))

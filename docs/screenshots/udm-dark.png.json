@@ -1,0 +1,28 @@
+{
+  "app": {
+    "name": "udm",
+    "theme": "dark",
+    "commit": "783e3fde2cb15ec539b9281567c72c3a9ded8f18",
+    "exe_sha256": "a9e6a44f3675bb62a505e12d3b9b8ada2c9184795e2d79134db29cde2ef5edf0"
+  },
+  "theme": "dark",
+  "exe": "C:\\Users\\Viktor\\AppData\\Local\\Programs\\UDM\\UDM.exe",
+  "window_title": "Universal Download Manager",
+  "capture": "os-printwindow",
+  "radius_dip": 8,
+  "dpi": 96,
+  "backdrop_rgb": [
+    33,
+    33,
+    36
+  ],
+  "image_width": 1040,
+  "image_height": 640,
+  "commit": "26d412b3dd19befbf231d3233836bb51ee7a88c6",
+  "kit_version": "0.4.7",
+  "timestamp": "2026-12-12T16:48:14.726066+00:00",
+  "frame_sha256": "0fe88a21d93f9eb8dc26272678a93b3cdba800fe87a350f6f0785d99cc2d6ca2",
+  "png_sha256": "d148f05ea9f5a56074e6358ec173b355ac54ad441b4a73fb2cc11eee4fb9c02d",
+  "printwindow_ok": true,
+  "pre_existing_pids": []
+}

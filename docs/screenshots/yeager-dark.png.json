@@ -1,0 +1,28 @@
+{
+  "app": {
+    "name": "yeager",
+    "theme": "dark",
+    "commit": "678aba3f3f693972962a5ec437092307fe9b51e2",
+    "exe_sha256": "8499bf622bc5828deb1aa14cfe8e510b772c9259991e33d2054af84019aeada0"
+  },
+  "theme": "dark",
+  "exe": "C:\\projects\\Yeager\\target\\debug\\yeager.exe",
+  "window_title": "Yeager",
+  "capture": "os-printwindow",
+  "radius_dip": 8,
+  "dpi": 96,
+  "backdrop_rgb": [
+    0,
+    0,
+    0
+  ],
+  "image_width": 960,
+  "image_height": 720,
+  "commit": "26d412b3dd19befbf231d3233836bb51ee7a88c6",
+  "kit_version": "0.4.7",
+  "timestamp": "2026-12-12T16:48:22.001093+00:00",
+  "frame_sha256": "271079dceb666ad2d2e4cf8a61d2a9ccff7a358b9341af7404304804c35b8bec",
+  "png_sha256": "72fb69102a4d0d210c25a2c074c6e31a07e02b4d5b9b80b940cc58768d5072a0",
+  "printwindow_ok": true,
+  "pre_existing_pids": []
+}

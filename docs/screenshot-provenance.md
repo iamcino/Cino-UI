@@ -31,6 +31,19 @@ khớp pin. Phạm vi UI gồm `ui/`, `src/`, `examples/gallery/`, Cargo manifes
 lockfile và các công cụ chụp. Commit chỉ sửa tài liệu vẫn dùng được ảnh cũ.
 SHA không có trong git, cấu hình lỗi hoặc thư mục ảnh rỗng đều trả mã 1.
 
+Ảnh mặt tiền repo là ảnh ứng dụng thật (`yeager-dark.png`,
+`yeager-light.png`, `udm-dark.png`, `udm-light.png`), chụp bằng PrintWindow
+`PW_RENDERFULLCONTENT` theo kỷ luật settle-until-hash-stable, mỗi khung chờ
+ổn định theo hash và ghi SHA-256 của khung cùng của tệp PNG trong sidecar. Sidecar của
+ảnh ứng dụng giữ nguyên mọi kiểm tra của ảnh gallery (commit, kit_version,
+capture `os-printwindow`, radius, dpi, backdrop, timestamp, SHA, kích thước)
+và bắt buộc thêm khối `app` ghi `name`, `commit` (SHA đầy đủ của ứng dụng),
+`exe_sha256` của binary đã chụp và `theme`; tên tệp `<app>-<theme>.png`
+phải khớp khối `app`. Cổng kiểm tra khối `app` khi có mặt: sai tên,
+sai theme, commit hoặc SHA sai định dạng đều trả mã 1, giống mọi sidecar
+gallery hỏng. Sidecar gallery cũ không có khối `app` nên giữ nguyên verdict,
+không bị đổi trạng thái bởi mở rộng này.
+
 Pin mặc định là phiên bản package gốc trong `Cargo.toml` tại commit release.
 Repo không có `KIT-VERSION` hiện hành; specimen không phải pin. Ứng dụng
 tiêu thụ dùng `--pin <đường-dẫn-KIT-VERSION>`. GitHub có job
