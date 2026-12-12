@@ -1,0 +1,66 @@
+02:49:16 CAPTURE START
+02:49:18 dark: C:\projects\yumi-icons-070\kit\docs\pkg\icons-070\evidence\gallery-icons-dark.png.json
+02:49:18 dark: os-capture -> C:\projects\yumi-icons-070\kit\docs\pkg\icons-070\evidence\gallery-icons-dark.png
+02:49:18 dark rc=0
+02:49:20 light: C:\projects\yumi-icons-070\kit\docs\pkg\icons-070\evidence\gallery-icons-light.png.json
+02:49:20 light: os-capture -> C:\projects\yumi-icons-070\kit\docs\pkg\icons-070\evidence\gallery-icons-light.png
+02:49:21 light rc=0
+02:49:21 FILE gallery-icons-dark.png bytes=43857 sha256=694EED04753E41592636C1C7531EDEB59F2CF7609C22647C19621AED9331C466
+02:49:21 FILE gallery-icons-light.png bytes=42457 sha256=A8691FB498AFF8A6F96BB232A20930CA6C65166EC3361F574184891DC9E41C99
+02:49:21 CAPTURE DONE
+02:49:51 CAPTURE START
+02:49:53 dark: C:\projects\yumi-icons-070\kit\docs\pkg\icons-070\evidence\gallery-icons-dark.png.json
+02:49:53 dark: os-capture -> C:\projects\yumi-icons-070\kit\docs\pkg\icons-070\evidence\gallery-icons-dark.png
+02:49:53 dark rc=0
+02:49:55 light: C:\projects\yumi-icons-070\kit\docs\pkg\icons-070\evidence\gallery-icons-light.png.json
+02:49:55 light: os-capture -> C:\projects\yumi-icons-070\kit\docs\pkg\icons-070\evidence\gallery-icons-light.png
+02:49:55 light rc=0
+02:49:55 FILE gallery-icons-dark.png bytes=64256 sha256=AFB19D3C7B6DEBB2A9E4C359978E7D732CBEF015814C9EC68F7A2A6BED1EFD95
+02:49:56 FILE gallery-icons-light.png bytes=58387 sha256=BFA0184F8C1008EC84B2F1EDBBF6246F0EF8CD727497355C152AC68133EBFD21
+02:49:56 CAPTURE DONE
+02:51:11 CAPTURE START v3 (interactive show, wheel scroll-to-bottom, os_capture)
+02:51:21 cap: C:\projects\yumi-icons-070\kit\docs\pkg\icons-070\evidence\gallery-icons-dark-bottom.png.json
+02:51:21 leg gallery-icons-dark-bottom.png rc=0 scrolled-at 0,0
+02:51:30 cap: C:\projects\yumi-icons-070\kit\docs\pkg\icons-070\evidence\gallery-icons-light-bottom.png.json
+02:51:30 leg gallery-icons-light-bottom.png rc=0 scrolled-at 0,0
+02:51:32 FILE gallery-icons-dark-bottom.png bytes=45793 sha256=250B2446535BA00D2EFCE1D3BA03BDA5C7FD12ED49C5FE3C993D290A1BBF7D71
+02:51:32 FILE gallery-icons-light-bottom.png bytes=44683 sha256=69D22F2D72F464D89262A18646D74DA023CA8742C55B63E1888858A034E1FCE0
+02:51:32 CAPTURE DONE
+02:52:21 CAPTURE START v4 (env page 3, own HWND, wheel, os_capture)
+02:52:23 win gallery-icons-dark-bottom.png hwnd=4654522 ok= rect=,,,
+02:52:26 cap: C:\projects\yumi-icons-070\kit\docs\pkg\icons-070\evidence\gallery-icons-dark-bottom.png.json
+02:52:26 leg gallery-icons-dark-bottom.png rc=0
+02:52:29 win gallery-icons-light-bottom.png hwnd=5571962 ok= rect=,,,
+02:52:33 cap: C:\projects\yumi-icons-070\kit\docs\pkg\icons-070\evidence\gallery-icons-light-bottom.png.json
+02:52:33 leg gallery-icons-light-bottom.png rc=0
+02:52:34 FILE gallery-icons-dark-bottom.png bytes=45793 sha256=250B2446535BA00D2EFCE1D3BA03BDA5C7FD12ED49C5FE3C993D290A1BBF7D71
+02:52:34 FILE gallery-icons-light-bottom.png bytes=44683 sha256=69D22F2D72F464D89262A18646D74DA023CA8742C55B63E1888858A034E1FCE0
+02:52:34 CAPTURE DONE
+02:53:59 CAPTURE START v4 (env page 3, own HWND, wheel, os_capture)
+02:54:01 win gallery-icons-dark-bottom.png hwnd=4851130 ok=True rect=26,26,906,646
+02:54:05 cap: C:\projects\yumi-icons-070\kit\docs\pkg\icons-070\evidence\gallery-icons-dark-bottom.png.json
+02:54:05 leg gallery-icons-dark-bottom.png rc=0
+02:54:07 win gallery-icons-light-bottom.png hwnd=5703034 ok=True rect=0,0,16,16
+02:54:11 cap: C:\projects\yumi-icons-070\kit\docs\pkg\icons-070\evidence\gallery-icons-light-bottom.png.json
+02:54:11 leg gallery-icons-light-bottom.png rc=0
+02:54:12 FILE gallery-icons-dark-bottom.png bytes=45153 sha256=3AF672B4BDC56174ECBA6C42CF27D2911CD4670243ADAA909556AAFDB03974B9
+02:54:12 FILE gallery-icons-light-bottom.png bytes=43358 sha256=080E8BE5339431EAB1E39374183377A65E95030502C621916162DF66E4D1AA10
+02:54:12 CAPTURE DONE
+02:54:39 CAPTURE START v4 (env page 3, own HWND, wheel, os_capture)
+02:54:49 NOHWND gallery-icons-dark-bottom.png
+02:55:00 NOHWND gallery-icons-light-bottom.png
+02:55:00 FILE gallery-icons-dark-bottom.png bytes=45153 sha256=3AF672B4BDC56174ECBA6C42CF27D2911CD4670243ADAA909556AAFDB03974B9
+02:55:00 FILE gallery-icons-light-bottom.png bytes=43358 sha256=080E8BE5339431EAB1E39374183377A65E95030502C621916162DF66E4D1AA10
+02:55:00 CAPTURE DONE
+02:55:34 CAPTURE START v4 (env page 3, own HWND, wheel, os_capture)
+02:55:37 poll gallery-icons-dark-bottom.png i=5 exited=False hwnd=0
+02:55:40 poll gallery-icons-dark-bottom.png i=11 exited=False hwnd=0
+02:55:43 poll gallery-icons-dark-bottom.png i=17 exited=False hwnd=0
+02:55:44 NOHWND gallery-icons-dark-bottom.png
+02:55:47 poll gallery-icons-light-bottom.png i=5 exited=False hwnd=0
+02:55:50 poll gallery-icons-light-bottom.png i=11 exited=False hwnd=0
+02:55:53 poll gallery-icons-light-bottom.png i=17 exited=False hwnd=0
+02:55:54 NOHWND gallery-icons-light-bottom.png
+02:55:54 FILE gallery-icons-dark-bottom.png bytes=45153 sha256=3AF672B4BDC56174ECBA6C42CF27D2911CD4670243ADAA909556AAFDB03974B9
+02:55:54 FILE gallery-icons-light-bottom.png bytes=43358 sha256=080E8BE5339431EAB1E39374183377A65E95030502C621916162DF66E4D1AA10
+02:55:54 CAPTURE DONE
