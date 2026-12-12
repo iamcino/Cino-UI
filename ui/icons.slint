@@ -201,6 +201,15 @@ export global Icons {
     // Globe (DNS / network). Qualified name: the stroke `globe` above keeps
     // the inline utility use. Hue blue.
     out property <IconData> pack-globe: { asset: @image-url("glyphs/pack-globe.png"), uses-asset: true };
+    // Dashed circular arrow (Check for Updates). Hue blue. Distinct from
+    // `sync` (paired arrows, retry) and the stroke `refresh` utility.
+    out property <IconData> check-updates: { asset: @image-url("glyphs/check-updates.png"), uses-asset: true };
+    // Bullseye (Open Drop Target). Hue violet. Distinct from `other`
+    // (dotted ring) and `all-categories` (tiles in a ring).
+    out property <IconData> drop-target: { asset: @image-url("glyphs/drop-target.png"), uses-asset: true };
+    // Book with an i (Instruction / guide). Hue amber. Distinct from
+    // `documents` (page with rules) and `info-filled` (circle-i).
+    out property <IconData> instruction: { asset: @image-url("glyphs/instruction.png"), uses-asset: true };
 }
 
 // Legacy icons (parts empty) draw the stroke in `color`, then the optional
