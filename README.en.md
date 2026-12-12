@@ -29,11 +29,13 @@ It is built as a **foundation, not a style law**: apps compose their own screens
 
 ## Getting started
 
-`cino-ui` is not published on crates.io yet and is not consumed as a Cargo dependency. Consumer apps use a **vendor-sync model**:
+`cino-ui` is published on crates.io (current version 0.4.7). Consumer apps declare a Cargo dependency on the crate instead of vendoring source. UDM uses an exact registry pin (`=0.4.6`) and never vendors; Yeager uses a similar registry pin and keeps an optional `[patch.crates-io]` to a tested main commit when needed. Current integration:
 
-1. Copy the canonical tree (`ui/` and `src/windows.rs`) into the app's vendor directory alongside the `KIT-VERSION` pin and `upstream-files.sha256` manifest.
-2. In the app's `build.rs`, map `@cino-ui` to the vendored `ui/index.slint` via `slint_build::CompilerConfiguration::with_library_paths`.
+1. Add `cino-ui` to `[dependencies]` in the app's `Cargo.toml` (with the Windows-side features it needs).
+2. In the app's `build.rs`, map `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()` and `slint_build::CompilerConfiguration::with_library_paths`.
 3. In the app's `.slint` files, import from `@cino-ui` and re-export the globals so Rust can access them.
+
+The older vendor-sync model (copy the canonical tree alongside `KIT-VERSION` and `upstream-files.sha256`) remains as the legacy workflow for vendored copies; new apps should use crates.io.
 
 Real example from `examples/gallery/build.rs` (`cino_ui::library_paths()` returns the `"cino-ui" -> ui/index.slint` map):
 
@@ -47,7 +49,7 @@ fn main() {
 }
 ```
 
-When an app does not take a Cargo dependency on `cino-ui`, pass the `HashMap` pointing at the vendored copy directly (standalone snippet outside the gallery - UNTESTED):
+For a legacy vendored copy (an app that does not take a direct Cargo dependency on `cino-ui`), pass the `HashMap` pointing at the vendored copy directly (standalone snippet outside the gallery - UNTESTED):
 
 ```rust
 // UNTESTED: minimal vendor-path example, not compiled standalone
@@ -236,10 +238,10 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 
 ## FAQ
 
-**Why is `cino-ui` not in `Cargo.toml` `[dependencies]`?**
-Consumer apps currently use the vendor-sync model rather than a crates.io or git dependency. `build.rs` maps `@cino-ui` to the vendored `ui/index.slint`, and `KIT-VERSION` pins the synced commit.
+**How is `cino-ui` distributed?**
+The crate is published on crates.io (current version 0.4.7), and the consumer apps UDM and Yeager both declare a Cargo dependency there: UDM pins exactly `=0.4.6` and never vendors, Yeager pins similarly with an optional `[patch.crates-io]` to a tested main commit. `build.rs` maps `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()`. Vendor-sync with `KIT-VERSION` is the legacy workflow for vendored copies.
 
-**How do the window frame and tray work in 0.4.0?**
+**How do the window frame and tray work in 0.4.7?**
 The kit owns the window frame based on Yeager (no native Windows-drawn caption or border): `src/windows.rs` retains `WS_OVERLAPPEDWINDOW` and reclaims `WM_NCCALCSIZE` so the whole window is client area, while `WindowShell`, `TitleBar`, and `CaptionButton` paint the opaque `Theme.window-bg` with an 8px arc (`Theme.r-window`, or `Theme.r-window-small` 4px). Corners are clipped by a native window region (`CreateRoundRectRgn` + `SetWindowRgn`, 8 DIP scaled by DPI) with real `WM_NCHITTEST` hit-testing (caption drag, minimize, maximize, close, resize edges/corners, and `exclusions`), so **Snap** and **Snap Layouts** over the maximize button stay native. Because the window uses a region, there is no DWM drop shadow (the 1px `Theme.separator` border defines the edge) and `DWMSBT_NONE` keeps Mica off so it never paints behind the corner cut. The custom tray stays as before (`cino_ui::tray::TrayArt` recoloring `tray.bin` with the accent, `windows::tray_icon_size`, `windows::set_menu_theme`).
 
 **Which renderer draws the UI, `femtovg` or `software`?**

@@ -29,11 +29,13 @@ Thư viện được thiết kế theo hướng **nền móng, không phải lu�
 
 ## Bắt đầu
 
-Hiện tại `cino-ui` chưa phát hành lên crates.io và chưa dùng dưới dạng Cargo dependency trực tiếp. Ứng dụng tiêu thụ theo **mô hình vendor-sync**:
+`cino-ui` đã phát hành trên crates.io (phiên bản hiện hành 0.4.7). Ứng dụng tiêu thụ khai báo dependency Cargo tới crate thay vì vendor code nguồn. UDM dùng ghim registry chính xác (`=0.4.6`) và không bao giờ vendor; Yeager dùng ghim registry tương tự và giữ một `[patch.crates-io]` tùy chọn tới commit đã kiểm thử trên main khi cần. Cách tích hợp hiện hành:
 
-1. Chép cây canonical (`ui/` và `src/windows.rs`) vào thư mục vendor trong repo ứng dụng kèm tệp ghim `KIT-VERSION` và bảng băm `upstream-files.sha256`.
-2. Trong `build.rs` của ứng dụng, ánh xạ khóa thư viện `@cino-ui` tới `ui/index.slint` của bản vendor qua `slint_build::CompilerConfiguration::with_library_paths`.
+1. Thêm `cino-ui` vào `[dependencies]` trong `Cargo.toml` của ứng dụng (kèm feature phía Windows cần thiết).
+2. Trong `build.rs` của ứng dụng, ánh xạ khóa thư viện `@cino-ui` tới `ui/index.slint` của crate qua `cino_ui::library_paths()` và `slint_build::CompilerConfiguration::with_library_paths`.
 3. Trong `.slint` của ứng dụng, import qua `@cino-ui` và re-export các global để Rust gọi được.
+
+Mô hình vendor-sync cũ (chép cây canonical kèm `KIT-VERSION` và `upstream-files.sha256`) vẫn giữ làm quy trình legacy cho bản sao được vendor hóa; ứng dụng mới nên dùng crates.io.
 
 Ví dụ thực tế từ `examples/gallery/build.rs` (công cụ `cino_ui::library_paths()` trả về cùng ánh xạ `"cino-ui" -> ui/index.slint`):
 
@@ -47,7 +49,7 @@ fn main() {
 }
 ```
 
-Nếu ứng dụng chưa dùng Cargo dependency tới `cino-ui`, truyền trực tiếp `HashMap` trỏ tới bản vendor (ví dụ chưa biên dịch riêng ngoài gallery - UNTESTED):
+Với bản sao vendor legacy (ứng dụng không dùng Cargo dependency trực tiếp), truyền trực tiếp `HashMap` trỏ tới bản vendor (ví dụ chưa biên dịch riêng ngoài gallery - UNTESTED):
 
 ```rust
 // UNTESTED: ví dụ tối thiểu cho app dùng bản vendor, chưa biên dịch độc lập
@@ -236,10 +238,10 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 
 ## Câu hỏi thường gặp
 
-**Tại sao chưa thêm `cino-ui` vào `[dependencies]` của `Cargo.toml`?**
-Dự án đang giữ chính sách vendor-sync (chưa phát hành crate lên crates.io và chưa dùng git dependency). Ứng dụng trỏ `with_library_paths` tới `ui/index.slint` trong thư mục vendor và ghim phiên bản qua `KIT-VERSION`.
+**`cino-ui` được phân phối thế nào?**
+Crate đã phát hành trên crates.io (phiên bản hiện hành 0.4.7) và ứng dụng tiêu thụ UDM, Yeager đều khai báo dependency Cargo ở đó: UDM ghim chính xác `=0.4.6` và không vendor, Yeager ghim tương tự kèm một `[patch.crates-io]` tùy chọn tới commit main đã kiểm thử. `build.rs` trỏ `with_library_paths` tới `ui/index.slint` của crate qua `cino_ui::library_paths()`. Vendor-sync với `KIT-VERSION` là quy trình legacy cho bản sao được vendor hóa.
 
-**Khung cửa sổ và khay hệ thống hoạt động thế nào ở bản 0.4.0?**
+**Khung cửa sổ và khay hệ thống hoạt động thế nào ở bản 0.4.7?**
 Kit tự vẽ toàn bộ khung cửa sổ theo hướng Yeager (không dùng khung cửa sổ gốc của Windows): `src/windows.rs` giữ `WS_OVERLAPPEDWINDOW` và thu hồi toàn bộ `WM_NCCALCSIZE` làm vùng client, còn `WindowShell`, `TitleBar` và `CaptionButton` vẽ nền đặc `Theme.window-bg` với cung bo 8px (`Theme.r-window`, hoặc `Theme.r-window-small` 4px). Các góc được cắt bằng window region native (`CreateRoundRectRgn` + `SetWindowRgn`, bán kính 8 DIP theo DPI) kèm hit-test thật (`WM_NCHITTEST`: kéo tiêu đề, thu nhỏ, phóng to, đóng, cạnh/góc đổi cỡ và vùng loại trừ `exclusions`) nên **Snap** và **Snap Layouts** trên nút phóng to vẫn hoạt động tự nhiên như cửa sổ Windows gốc. Do dùng window region, cửa sổ không có bóng đổ DWM (viền 1px `Theme.separator` giữ mép) và `DWMSBT_NONE` tắt Mica để không tràn qua vết cắt góc. Khay hệ thống vẫn dùng icon vẽ riêng (`cino_ui::tray::TrayArt` tô `tray.bin` theo màu nhấn, `windows::tray_icon_size`, `windows::set_menu_theme`).
 
 **Renderer nào dựng hình, `femtovg` hay `software`?**

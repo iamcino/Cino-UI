@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](DESIGN.en.md)
 
-> `Cargo.toml`: `cino-ui` `0.4.0` (`v0.4.0`). Slint `1.19.1` (`compat-1-2`). Windows 11 native.
+> `Cargo.toml`: `cino-ui` `0.4.7` (`v0.4.7`). Slint `1.19.1` (`compat-1-2`). Windows 11 native.
 
 Tài liệu này giải thích các quyết định thiết kế của `cino-ui`: mô hình token, thang chữ, lưới icon, quy tắc khung cửa sổ, điều hướng thời lượng animation, đóng băng tên, và quy ước tích hợp. Cách dùng nằm ở [README](../README.md), cách build và chạy cổng kiểm tra nằm ở [BUILD](BUILD.md).
 
@@ -63,6 +63,7 @@ Cửa sổ không viền dùng `WindowShell`, `TitleBar`, `CaptionButton`, `Resi
 - **Khay hệ thống giữ nguyên**: `cino_ui::tray::TrayArt` đọc `tray.bin` và tô lại viền/logo theo màu nhấn; `windows::tray_icon_size()` và `windows::set_menu_theme()` lo cỡ icon theo DPI và chủ đề tối/sáng cho menu khay.
 - **Cách gắn**: gọi `cino_ui::windows::select_backend()` trước khi tạo component đầu tiên, rồi `apply_frame_when_ready` hoặc `bind_frame` sau `show()` (giữ timer trả về suốt vòng đời cửa sổ). Các caller cũ vẫn dùng được `apply_chrome_when_ready` hoặc `apply_chrome` sau `show()`.
 - **Thanh tiêu đề**: khi `WindowFrame.native` tắt, `TitleBar` dùng `WindowMoveArea` phủ thanh tiêu đề; khi `WindowFrame.native` bật, `WM_NCHITTEST` phụ trách kéo cửa sổ và các nút caption native.
+- **Caption-strip**: hàng thanh tiêu đề chỉ gồm tên đầy đủ của ứng dụng/cửa sổ đặt giữa và các nút caption; menu, thương hiệu và vùng tương tác khác nằm dưới dải này, không nằm trong dải.
 
 ## 6. Điều hướng thời lượng chuyển động (`Motion`)
 
