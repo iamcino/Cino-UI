@@ -198,6 +198,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 | `WindowFrame` | Struct trạng thái native dùng chung cho một cửa sổ (`active`, `maximized`, `hover-hit`, `pressed-hit`, kích thước tiêu đề/nút) | Tất cả trang / `bind_frame` |
 | `CaptionButton` | Nút thu nhỏ, phóng to hoặc đóng cửa sổ | Probe `chrome` |
 | `TitleBar` | Thanh tiêu đề kéo được qua `WindowMoveArea` | Tất cả trang / Probe `chrome` |
+| `AppLayout` | Bố cục cửa sổ: dải caption full-width trên cùng, nội dung bên dưới | Tất cả trang |
 | `WindowShell` | Thân cửa sổ bo cung 8px, có viền | Tất cả trang / Probe `chrome` |
 | `ResizeEdge` | Một cạnh đổi cỡ cửa sổ không viền | Probe `chrome` |
 | `ResizeFrame` | Đủ 8 cạnh đổi cỡ quanh cửa sổ | Tất cả trang / Probe `chrome` |

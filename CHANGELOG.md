@@ -6,6 +6,13 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.4.9] - 2026-12-14
+
+### Added
+
+- Bố cục cửa sổ `AppLayout`: dải caption (`TitleBar`) chiếm toàn bộ chiều ngang trên cùng, vùng nội dung (menu, thanh bên, thanh công cụ) nằm bên dưới dải caption, kèm hằng hợp đồng `cino_ui::layout::CAPTION_STRIP_HEIGHT` (44) và kiểm tra bố cục gallery.
+- `AppLayout` window layout: the caption strip (`TitleBar`) spans the full width on top and the content row (menu, sidebar, toolbars) sits below the strip, with the `cino_ui::layout::CAPTION_STRIP_HEIGHT` (44) contract constant and a gallery layout test.
+
 ## [0.4.8] - 2026-12-13
 
 ### Added
@@ -159,7 +166,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.4.8...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.4.9...HEAD
+[0.4.9]: https://github.com/iamcino/Cino-UI/compare/v0.4.8...v0.4.9
 [0.4.8]: https://github.com/iamcino/Cino-UI/compare/v0.4.7...v0.4.8
 [0.4.7]: https://github.com/iamcino/Cino-UI/compare/v0.4.6...v0.4.7
 [0.4.6]: https://github.com/iamcino/Cino-UI/compare/v0.4.5...v0.4.6

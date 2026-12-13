@@ -16,6 +16,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 pub mod color;
+pub mod layout;
 pub mod tray;
 
 #[cfg(feature = "winit")]

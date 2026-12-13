@@ -6,7 +6,7 @@ import {
     Switch, GroupBox, RowSeparator, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, LinkRow, PowerButton, Badge, LinkText,
     ProgressBar, ProgressState,
     Sidebar, SidebarBrand, SidebarItem, Page,
-    WindowFrame, TitleBar, WindowShell, ResizeFrame,
+    WindowFrame, AppLayout, WindowShell, ResizeFrame,
     Dialog, ListSheet, DialogFrame, DialogHeader, DialogBody, DialogFooter, NoticeKind, NoticeStrip, CountdownPill, PathPicker, ContextMenu,
     AppearanceGroup, AccentLogo,
 } from "@cino-ui";
@@ -69,7 +69,16 @@ export component GalleryWindow inherits Window {
                 if (event.text == Key.Tab) { InputModality.tab(); }
                 reject
             }
-        HorizontalLayout {
+        AppLayout {
+            frame: root.frame;
+            title: root.pages[root.page].title;
+            show-maximize: true;
+            maximized: root.maximized;
+            maximize => { root.maximized = !root.maximized; }
+            close => { root.close-window(); }
+            minimize => { root.minimize-window(); }
+            drag => { root.drag-window(); }
+            HorizontalLayout {
             Sidebar {
                 drag => { root.drag-window(); }
                 SidebarBrand {
@@ -103,18 +112,7 @@ export component GalleryWindow inherits Window {
                     overflow: elide;
                 }
             }
-            VerticalLayout {
-                TitleBar {
-        frame: root.frame;
-                    show-maximize: true;
-                    maximized: root.maximized;
-                    maximize => { root.maximized = !root.maximized; }
-                    title: root.pages[root.page].title;
-                    close => { root.close-window(); }
-                    minimize => { root.minimize-window(); }
-                    drag => { root.drag-window(); }
-                }
-                Rectangle {
+            Rectangle {
                     if root.page == 0: Page {
                         HorizontalLayout {
                             alignment: center;
