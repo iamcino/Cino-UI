@@ -53,3 +53,33 @@ entries.
 License: the Fluent icons are MIT, Microsoft Corporation; the notice sits in
 LICENSE-Fluent.txt next to these sources (same file as the UDM pack's).
 Browser marks are not involved here (no chrome/firefox equivalents added).
+
+## Settings-action pack added for 0.4.8 (yumi/icons-070, 2026-12-13)
+
+Three asset-backed entries for the UDM 0.7.0 Settings buttons, same pinned
+revision a3de63245b4fa49c30e20d9838593a105affe774, ordered target verbatim:
+Check for Updates, Open Drop Target, Instruction.
+
+| kit glyph | Fluent source (at that revision) | sha256 of the SVG | style | hue |
+|---|---|---|---|---|
+| check-updates.png | assets/Arrow Clockwise Dashes/SVG/ic_fluent_arrow_clockwise_dashes_24_filled.svg | c96a815c79d24c9dc9a8211bcf3185000e9ebfee641c4eeb7a78fcbdde48f0f8 | filled | blue |
+| drop-target.png | assets/Target/SVG/ic_fluent_target_24_filled.svg | f11f981d3a233120fe51b9e33b9383ce4165c809b072f75ffc18c4d64dbf2e6d | filled | violet |
+| instruction.png | assets/Book Information/SVG/ic_fluent_book_information_24_filled.svg | 11292788ac878a4ee13d867ca655e61ac19d49b255f2edf619c02310ac5150f3 | filled | amber |
+
+Concept separation: the dashed circular arrow is the standard
+check-for-updates mark and stays distinct from `sync` (paired arrows, retry)
+and the stroke `refresh`; the bullseye is the standard target mark, distinct
+from `other` (dotted ring) and `all-categories` (tiles in a ring); the book
+with an i is the standard guide mark, distinct from `documents` and
+`info-filled`.
+
+Ink choice: gradients reuse existing palette pairs only - blue
+(`#60a5fa` / `#2563eb`), violet (`#a78bfa` / `#7c3aed`), amber
+(`#fbbf24` / `#a16207`) - no new hue. One PNG per icon serves both themes,
+like every other pack entry.
+
+Raster: `docs/pkg/icons-070/render-icons-pack.py` (same Playwright + Edge
+`omit_background` mechanism as `render-nav-pack.py`, 96px RGBA, zero-RGBA
+transparent texels). Source SVGs sit next to this file under their short
+names (arrow-clockwise-dashes.svg, target.svg, book-information.svg).
+License unchanged: MIT, Microsoft Corporation (LICENSE-Fluent.txt).

@@ -1,0 +1,4 @@
+# icons-070 pack pixel evidence (96px RGBA, transparent corners, palette hue)
+check-updates: size=96x96 mode=RGBA opaque_px=1018 corner_alpha=[0, 0, 0, 0] avg_rgb=(67, 133, 242) dist_to_hue=43.9 sha256=173b6c042340879a18114297c575c240aed08f99b1ef9eb7deba06b76c179566
+drop-target: size=96x96 mode=RGBA opaque_px=2849 corner_alpha=[0, 0, 0, 0] avg_rgb=(145, 98, 243) dist_to_hue=47.1 sha256=b17a232441141f7e24af032dbaf91fc488f1a08b77f5995e88fa8bd64f6e2af9
+instruction: size=96x96 mode=RGBA opaque_px=4755 corner_alpha=[0, 0, 0, 0] avg_rgb=(206, 145, 21) dist_to_hue=66.1 sha256=0efe8cb8ea2af6fde6cf9e84a473a4a2236b9ddb37a58ca6dc3d12925dd6d4f8

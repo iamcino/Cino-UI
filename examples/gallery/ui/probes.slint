@@ -58,22 +58,24 @@ export component ProbeWindow inherits Window {
     in property <bool> show-ring: false;
     in-out property <string> focus-log: "";
     property <[string]> icon-names: [
-        "sliders", "shield", "bolt", "globe", "appearance", "power", "home", "refresh",
-        "info", "check", "close", "chevron-right", "plus", "minus", "chevron-down", "download",
-        "play", "pause", "stop", "trash", "file", "folder", "link", "clear",
-        "library", "grid", "all-downloads", "unfinished", "active-downloads", "failed", "documents", "music",
-        "videos", "images", "archives", "programs", "disk-images", "other", "all-categories", "custom-category",
-        "chrome", "firefox", "settings", "info-filled", "check-circle", "sync", "chevron-right-filled", "add-circle",
+        "check-updates", "drop-target", "instruction", "sliders", "shield", "bolt", "globe", "appearance",
+        "power", "home", "refresh", "info", "check", "close", "chevron-right", "plus",
+        "minus", "chevron-down", "download", "play", "pause", "stop", "trash", "file",
+        "folder", "link", "clear", "library", "grid", "all-downloads", "unfinished", "active-downloads",
+        "failed", "documents", "music", "videos", "images", "archives", "programs", "disk-images",
+        "other", "all-categories", "custom-category", "chrome", "firefox", "settings", "info-filled", "check-circle",
         "lists", "dialogs", "shapes", "theme", "pack-shield", "pack-bolt", "pack-globe",
+        "sync", "chevron-right-filled", "add-circle",
     ];
     property <[IconData]> icon-glyphs: [
-        Icons.sliders, Icons.shield, Icons.bolt, Icons.globe, Icons.appearance, Icons.power, Icons.home, Icons.refresh,
-        Icons.info, Icons.check, Icons.close, Icons.chevron-right, Icons.plus, Icons.minus, Icons.chevron-down, Icons.download,
-        Icons.play, Icons.pause, Icons.stop, Icons.trash, Icons.file, Icons.folder, Icons.link, Icons.clear,
-        Icons.library, Icons.grid, Icons.all-downloads, Icons.unfinished, Icons.active-downloads, Icons.failed, Icons.documents, Icons.music,
-        Icons.videos, Icons.images, Icons.archives, Icons.programs, Icons.disk-images, Icons.other, Icons.all-categories, Icons.custom-category,
-        Icons.chrome, Icons.firefox, Icons.settings, Icons.info-filled, Icons.check-circle, Icons.sync, Icons.chevron-right-filled, Icons.add-circle,
+        Icons.check-updates, Icons.drop-target, Icons.instruction, Icons.sliders, Icons.shield, Icons.bolt, Icons.globe, Icons.appearance,
+        Icons.power, Icons.home, Icons.refresh, Icons.info, Icons.check, Icons.close, Icons.chevron-right, Icons.plus,
+        Icons.minus, Icons.chevron-down, Icons.download, Icons.play, Icons.pause, Icons.stop, Icons.trash, Icons.file,
+        Icons.folder, Icons.link, Icons.clear, Icons.library, Icons.grid, Icons.all-downloads, Icons.unfinished, Icons.active-downloads,
+        Icons.failed, Icons.documents, Icons.music, Icons.videos, Icons.images, Icons.archives, Icons.programs, Icons.disk-images,
+        Icons.other, Icons.all-categories, Icons.custom-category, Icons.chrome, Icons.firefox, Icons.settings, Icons.info-filled, Icons.check-circle,
         Icons.lists, Icons.dialogs, Icons.shapes, Icons.theme, Icons.pack-shield, Icons.pack-bolt, Icons.pack-globe,
+        Icons.sync, Icons.chevron-right-filled, Icons.add-circle,
     ];
 
     FocusScope {
