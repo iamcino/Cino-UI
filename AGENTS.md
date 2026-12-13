@@ -56,7 +56,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint` (`@cino-ui`).
 | `examples/gallery/` | Crate `cino-ui-gallery` |
 | `tools/make_icons.py` | SVG to `.ico` and `tray.bin` |
 | `tools/lock_check.py` | Release-bump lock guard: fails when `Cargo.toml` and `Cargo.lock` disagree |
-| `docs/screenshots/` | 13 gallery PNGs at top level; 55 PNGs including probe subdirectories |
+| `docs/screenshots/` | 17 PNGs at top level (13 gallery + 4 real app shots); 59 PNGs including probe subdirectories |
 
 Docs: [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), [LICENSE](LICENSE), [NOTICE.md](NOTICE.md).
 
@@ -81,7 +81,7 @@ Bump through cargo, never by editing the version string alone. Order: bump + loc
 
 ## Sync and drift
 
-Apps vendor a copy from this git repo. They do not take a Cargo dependency yet (decision D2, deferred).
+Consumer apps (UDM, Yeager) take a Cargo dependency on the published crates.io crate (current version 0.4.7, exact pins such as `=0.4.6`; UDM never vendors, Yeager keeps an optional `[patch.crates-io]` to a tested main commit). Vendored copies with `KIT-VERSION` pinning are the legacy workflow, still governed by the drift rules below.
 
 - Apps never edit the vendored copy silently.
 - The drift gate classifies differences against this tree.
@@ -112,3 +112,4 @@ Post a checkpoint at the end of each step (`gw post --to garen --kind checkpoint
 - Use `Theme.r-window` (8 DIP) or `Theme.r-window-small` (4 DIP) for the config radius; WindowShell consumes the same value from `frame.radius`. Maximized shells have no radius or border. GDI clipping is authoritative, no system backdrop or DWM shadow. No shadow-enabling fallback is permitted.
 - Missing HWNDs retry while the binding lives. Native installation errors log and leave `frame.native == false`, preserving Slint callbacks. DWM hint failures log and continue through GDI clipping. No helper aborts the app.
 - App-side: backend/renderer selection, title text, content, business actions, close/minimize/maximize callbacks, interactive caption exclusions, persistence, and retaining/dropping the binding timer. Call `windows::select_backend()` before constructing the Window. Do not also install an app frame subclass or a second kit binding.
+- Caption-strip rule: the titlebar row holds the full app or window name centered plus the caption buttons only. Menu, brand, and other interactive regions sit below the strip, never inside it.
