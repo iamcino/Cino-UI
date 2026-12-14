@@ -2,11 +2,11 @@
   "app": {
     "name": "yeager",
     "theme": "light",
-    "commit": "678aba3f3f693972962a5ec437092307fe9b51e2",
-    "exe_sha256": "8499bf622bc5828deb1aa14cfe8e510b772c9259991e33d2054af84019aeada0"
+    "commit": "8dc316a92d93e1b3e06f9b39035c95aea9902c92",
+    "exe_sha256": "d10e21dd9fe90300630f37065f65db33ddaf211f010dc9fcbb49845aef60f6a1"
   },
   "theme": "light",
-  "exe": "C:\\projects\\Yeager\\target\\debug\\yeager.exe",
+  "exe": "C:\\projects\\viktor-work\\automation-repo-shots\\yeager\\target\\debug\\yeager.exe",
   "window_title": "Yeager",
   "capture": "os-printwindow",
   "radius_dip": 8,
@@ -18,11 +18,11 @@
   ],
   "image_width": 960,
   "image_height": 720,
-  "commit": "26d412b3dd19befbf231d3233836bb51ee7a88c6",
-  "kit_version": "0.4.7",
-  "timestamp": "2026-12-12T16:48:35.290455+00:00",
-  "frame_sha256": "3718a6a3ea155e0a52b627807ca56387a8c109ef9e01fa78c1d99d33fe588946",
-  "png_sha256": "45abdb340ee7ff20a9150e0a808abf68c8235afe276de31bd4dbf1009640e60e",
+  "commit": "256824aedc2a6b00c098ee0112611fbff692ea62",
+  "kit_version": "0.4.9",
+  "timestamp": "2026-12-14T19:36:33.461929+00:00",
+  "frame_sha256": "0bcaaf5df52aba1b49df25ffc18b0627eebb462c4951d286719a6cd008beb987",
+  "png_sha256": "61af67131619c677ef062b083dd0368d2ba15ab40b6f0d59c60eaf15b860bb4b",
   "printwindow_ok": true,
   "pre_existing_pids": []
 }
