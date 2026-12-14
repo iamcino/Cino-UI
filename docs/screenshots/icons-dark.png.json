@@ -13,8 +13,8 @@
     12
   ],
   "dpi": 96,
-  "commit": "788d32342b0aff16c8e41201972bf2ad2403cac4",
-  "kit_version": "0.4.2",
-  "timestamp": "2026-12-11T12:15:56.482755+00:00",
-  "png_sha256": "4768ed5401c11385634009b3d4b9c6f6911bc8b4d6df9a2508b688e11380ac7a"
+  "commit": "256824aedc2a6b00c098ee0112611fbff692ea62",
+  "kit_version": "0.4.9",
+  "timestamp": "2026-12-14T19:36:08.101007+00:00",
+  "png_sha256": "6fbfa2f2e65277c82f0bd875da55088a223d8bea22ae5a5993844b879f0dec0f"
 }
