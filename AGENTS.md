@@ -56,7 +56,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint` (`@cino-ui`).
 | `examples/gallery/` | Crate `cino-ui-gallery` |
 | `tools/make_icons.py` | SVG to `.ico` and `tray.bin` |
 | `tools/lock_check.py` | Release-bump lock guard: fails when `Cargo.toml` and `Cargo.lock` disagree |
-| `docs/screenshots/` | 13 gallery PNGs at top level; 55 PNGs including probe subdirectories |
+| `docs/screenshots/` | 17 PNGs at top level (13 gallery + 4 real app shots); 59 PNGs including probe subdirectories |
 
 Docs: [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), [LICENSE](LICENSE), [NOTICE.md](NOTICE.md).
 
