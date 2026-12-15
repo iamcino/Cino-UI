@@ -37,6 +37,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 - Dark surfaces separate more clearly (`window-bg` #131315, `group` #28282c, opaque `sidebar-bg` #1c1c1f), stronger `separator`; radii `r-group` 10 -> 12px, `r-control` 7 -> 8px, `r-popup` 11 -> 12px; the close button uses the Windows 11 red (#c42b1c).
 - `Switch` tắt có viền 1px để đạt tương phản 3:1; `PowerButton` 80px có quầng sáng khi bật; tiêu đề `GroupBox` 13px đậm màu chữ chính; `ValueRow` dạng nhãn dùng màu chữ trạng thái.
 - The off `Switch` gets a 1px ring for 3:1 contrast; `PowerButton` is 80px with a halo when on; `GroupBox` headings are 13px semibold in the primary label color; pill `ValueRow` uses the status text color.
+- Phụ thuộc được làm mới hằng ngày: workflow `deps.yml` nâng mọi crate, kể cả slint, lên bản tương thích mới nhất rồi mở một pull request để duyệt; CI thêm bước kiểm tra lỗ hổng RustSec. `rust-version` nâng từ 1.82 lên 1.95, mức tối thiểu mà slint 1.19 cần. Cargo.lock vượt qua RUSTSEC-2026-0649, -0650, -0659 (serde_json) và thay các bản serde đã bị gỡ.
+- Dependencies refresh daily: the `deps.yml` workflow moves every crate, slint included, to its newest compatible release and opens one pull request for review; CI adds a RustSec vulnerability check. `rust-version` rises from 1.82 to 1.95, the minimum slint 1.19 needs. Cargo.lock clears RUSTSEC-2026-0649, -0650, -0659 (serde_json) and replaces the yanked serde releases.
 
 ## [0.4.9] - 2026-12-14
 
