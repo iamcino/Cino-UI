@@ -206,7 +206,7 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 |---|---|---|
 | `WindowFrame` | Shared per-window native frame state (`active`, `maximized`, `hover-hit`, `pressed-hit`, caption/button geometry) | All pages / `bind_frame` |
 | `CaptionButton` | Minimize, maximize, or close button | Probe `chrome` |
-| `TitleBar` | Draggable title bar via `WindowMoveArea` | All pages / Probe `chrome` |
+| `TitleBar` | Draggable title bar via `WindowMoveArea`; `title-parent` shows a sub-page title as "General › License" | All pages, Dialogs / Probe `chrome` |
 | `WindowShell` | Rounded 8px bordered window body | All pages / Probe `chrome` |
 | `ResizeEdge` | Single frameless resize edge | Probe `chrome` |
 | `ResizeFrame` | All eight resize edges | All pages / Probe `chrome` |

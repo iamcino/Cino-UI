@@ -6,7 +6,7 @@ import {
     Switch, GroupBox, RowSeparator, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, LinkRow, PowerButton, Badge, BadgeTone, StatTile, SummaryCard, LinkText,
     ProgressBar, ProgressState,
     Sidebar, SidebarBrand, SidebarSection, SidebarItem, Page,
-    WindowFrame, AppLayout, WindowShell, ResizeFrame,
+    WindowFrame, AppLayout, TitleBar, WindowShell, ResizeFrame,
     Dialog, ListSheet, DialogFrame, DialogHeader, DialogBody, DialogFooter, NoticeKind, NoticeStrip, Toast, CountdownPill, PathPicker, ContextMenu,
     AppearanceGroup, AccentLogo,
 } from "@cino-ui";
@@ -249,6 +249,28 @@ export component GalleryWindow inherits Window {
                                 title: Lang.t("Hộp thoại theo theme", "Themed dialog");
                                 subtitle: Lang.t("Nền mờ, thẻ theo Theme, nút cuối là nút chính.", "Scrim, card from Theme, last button is primary.");
                                 PillButton { text: Lang.t("Mở", "Open"); primary: true; clicked => { root.dialog-open = true; } }
+                            }
+                        }
+                        GroupBox {
+                            title: "TitleBar · title-parent";
+                            Rectangle {
+                                height: 52px;
+                                background: Theme.window-bg;
+                                border-radius: Theme.r-control;
+                                clip: true;
+                                TitleBar {
+                                    width: parent.width;
+                                    show-maximize: true;
+                                    title: Lang.t("Giấy phép", "License");
+                                    title-parent: Lang.t("Chung", "General");
+                                    title-alignment: TextHorizontalAlignment.left;
+                                    title-inset: Theme.sp-4;
+                                    title-size: Theme.fs-title;
+                                    title-weight: 700;
+                                    close => { }
+                                    minimize => { }
+                                    maximize => { }
+                                }
                             }
                         }
                         GroupBox {

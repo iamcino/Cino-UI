@@ -20,6 +20,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 - `FrameConfig.corners` (`CornerMode`: `Classic` default, `Smooth`, `Auto`): `Smooth` lets DWM draw anti-aliased corners with the Windows 11 shadow instead of the GDI region; `Auto` picks `Smooth` only on Windows 11 with a hardware display adapter (not a VM or the basic display driver) and keeps the region elsewhere.
 - Glyph mới `Icons.pack-block` (bát giác có thanh ngang, màu đỏ của bảng màu) cho trang chặn quảng cáo hoặc chặn nội dung; hình vẽ riêng của kit, nguồn `ui/glyphs/sources/block.svg`.
 - New glyph `Icons.pack-block` (an octagon with a bar, in the palette red) for ad-blocking or content-blocking pages; original kit artwork, source `ui/glyphs/sources/block.svg`.
+- `TitleBar.title-parent`: tiêu đề trang con dạng "Chung › Giấy phép" như breadcrumb của Windows 11 Settings, tên trang cha màu `label2`. Chỉ là chữ, dải tiêu đề vẫn kéo được.
+- `TitleBar.title-parent`: a sub-page title that reads "General › License", like the Windows 11 Settings breadcrumb, with the parent in `label2`. Text only, so the strip still drags.
 
 ### Changed
 

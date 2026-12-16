@@ -104,6 +104,11 @@ export component CaptionButton {
 // WindowMoveArea is the native drag (Snap Layouts included). A child
 // TouchArea, including CaptionButton, still receives the click.
 // `drag` stays in the API for callers. This component does not emit it.
+//
+// Sub-page title: set `title-parent` to the parent page's name and the bar
+// reads "Parent › Title" like the Windows 11 Settings breadcrumb, the parent
+// in `label2`. It is text only, like the title, so the strip still drags:
+// take the user back from the content or the sidebar, not from the caption.
 export component TitleBar {
     in property <WindowFrame> frame: FrameDefaults.state;
     in property <string> title;
@@ -115,6 +120,7 @@ export component TitleBar {
     in property <length> title-inset: 0px;
     in property <length> title-size: Theme.fs-body;
     in property <int> title-weight: 600;
+    in property <string> title-parent;
     callback close();
     callback minimize();
     callback maximize();
@@ -125,7 +131,7 @@ export component TitleBar {
         enabled: !root.frame.native;
         width: 100%;
         height: 100%;
-        Text {
+        if root.title-parent == "": Text {
             x: root.title-inset;
             width: parent.width - root.title-inset - (root.title-alignment == TextHorizontalAlignment.center ? root.title-inset : buttons.width + Theme.sp-3);
             text: root.title;
@@ -135,6 +141,35 @@ export component TitleBar {
             horizontal-alignment: root.title-alignment;
             vertical-alignment: center;
             overflow: elide;
+        }
+        if root.title-parent != "": HorizontalLayout {
+            x: root.title-inset;
+            width: parent.width - root.title-inset - (root.title-alignment == TextHorizontalAlignment.center ? root.title-inset : buttons.width + Theme.sp-3);
+            alignment: root.title-alignment == TextHorizontalAlignment.center ? center : root.title-alignment == TextHorizontalAlignment.right ? end : start;
+            spacing: Theme.sp-2;
+            Text {
+                text: root.title-parent;
+                font-size: root.title-size;
+                font-weight: root.title-weight;
+                color: root.frame.active ? Theme.label2 : Theme.label3;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            Text {
+                text: "›";
+                font-size: root.title-size;
+                font-weight: root.title-weight;
+                color: Theme.label3;
+                vertical-alignment: center;
+            }
+            Text {
+                text: root.title;
+                font-size: root.title-size;
+                font-weight: root.title-weight;
+                color: root.frame.active ? Theme.label : Theme.label2;
+                vertical-alignment: center;
+                overflow: elide;
+            }
         }
         buttons := HorizontalLayout {
             x: parent.width - self.width;
