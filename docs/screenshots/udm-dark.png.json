@@ -2,11 +2,11 @@
   "app": {
     "name": "udm",
     "theme": "dark",
-    "commit": "eb69f348e53d2d605524beb31c8942df20e26c29",
-    "exe_sha256": "f383c92800fa14bfc4e83099ac2cf1a6288e49e3556cbbc2765729a204f9daac"
+    "commit": "bc1ac9b70e4f1f0f7369353bb99fb8dfb3eac150",
+    "exe_sha256": "83549737a1370bd30bb0e560c14ae192ca7b38d727b0dd77310e6c2c67eaca8a"
   },
   "theme": "dark",
-  "exe": "C:\\projects\\viktor-work\\automation-repo-shots\\udm\\target\\debug\\UDM.exe",
+  "exe": "C:\\projects\\viktor-work\\rel050-apps\\udm\\target\\debug\\UDM.exe",
   "window_title": "Universal Download Manager",
   "capture": "os-printwindow",
   "radius_dip": 8,
@@ -18,13 +18,11 @@
   ],
   "image_width": 1040,
   "image_height": 640,
-  "commit": "e96b073f4b7fd21af954cd9d84e2c31aa4b30014",
-  "kit_version": "0.4.9",
-  "timestamp": "2026-12-14T19:35:25.442938+00:00",
-  "frame_sha256": "099b0cf0f1a71bd938c43fd1fd7fecb6e7e88553b8fef5b39efca4162f6b9839",
-  "png_sha256": "2147410fde03df0326b9e7e7efd7a6b83120af43321287f21c06fb7be46cdbcd",
+  "commit": "decde34cd8f33aeddf5ff98c8ebb797bc7af77b9",
+  "kit_version": "0.5.0",
+  "timestamp": "2026-12-16T11:58:54.419496+00:00",
+  "frame_sha256": "e59ebcff52cba94d6b1f70bd4a95673cf0d0f333e0458982212f36ae73984398",
+  "png_sha256": "db51a038f8ccd9c3808461aafe7521d7eb1dae653333c9ea944167bd4923cf56",
   "printwindow_ok": true,
-  "pre_existing_pids": [
-    19572
-  ]
+  "pre_existing_pids": []
 }
