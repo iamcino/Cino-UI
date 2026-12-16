@@ -82,7 +82,7 @@ import { Theme, Lang, Switch, Sidebar, Page } from "@cino-ui";
 export { Theme, Lang, InputModality, Motion } from "@cino-ui";
 ```
 
-Và đặt `default-font-family: Theme.font;` trên `Window` để toàn bộ giao diện dùng font **Be Vietnam Pro**.
+Và đặt `default-font-family: Theme.font;` trên `Window` để toàn bộ giao diện dùng font **Inter** (4 trọng lượng 400/500/600/700, đã cắt gọn còn chữ Latin và tiếng Việt).
 
 ### Ghim phiên bản (`KIT-VERSION`) và đồng bộ hai chiều (`sync_vendor.py`)
 
@@ -118,27 +118,31 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 |---|---|---|---|
 | Chữ | `label` | `#f5f5f7` | `#1d1d1f` |
 | Chữ phụ | `label2` | `#ebebf5a6` | `#3c3c43c7` |
+| Chữ cấp ba (chevron, số chưa có, nhãn nhóm thanh bên) | `label3` | `#ebebf580` | `#3c3c4399` |
 | Chữ trên nền nhấn | `on-accent` | `#ffffff` | `#ffffff` |
-| Nền cửa sổ | `window-bg` | `#1c1c1e` | `#ececf0` |
-| Nền thanh bên | `sidebar-bg` | `#26262899` | `#f6f6f8cc` |
-| Thẻ nhóm | `group` | `#2c2c2e` | `#ffffff` |
-| Thẻ nhóm phụ | `group-alt` | `#3a3a3c` | `#f2f2f5` |
-| Đường ngăn | `separator` | `#ffffff14` | `#0000000d` |
-| Nền công tắc tắt | `control-off` | `#48484a` | `#e3e3e8` |
+| Nền cửa sổ | `window-bg` | `#131315` | `#ececf0` |
+| Nền thanh bên | `sidebar-bg` | `#1c1c1f` | `#fbfbfd` |
+| Thẻ nhóm | `group` | `#28282c` | `#ffffff` |
+| Thẻ nhóm phụ | `group-alt` | `#333338` | `#f0f0f3` |
+| Đường ngăn | `separator` | `#ffffff1a` | `#0000001a` |
+| Nền công tắc tắt / viền | `control-off` / `control-off-ring` | `#48484a` / `#8e8e93` | `#e3e3e8` / `#8e8e93` |
 | Mục thanh bên chọn | `sidebar-sel` | `#ffffff1a` | `#0000000d` |
 | Lớp phủ / bóng | `scrim` / `shadow` | `#00000080` / `#00000040` | `#00000080` / `#00000040` |
-| Trạng thái | `success` / `danger` / `warning` | `#34c759` / `#ff3b30` / `#ff9500` | `#34c759` / `#ff3b30` / `#ff9500` |
-| Nút đóng | `close-hover` / `close-pressed` | `#e81123` / `#c42b1c` | `#e81123` / `#c42b1c` |
-| Bo góc | `r-window` / `r-group` / `r-popup` / `r-control` | `8px` / `10px` / `11px` / `7px` | `8px` / `10px` / `11px` / `7px` |
-| Kiểu chữ | `fs-title` / `fs-body` / `fs-sub` | `15px` / `13px` / `11.5px` | `15px` / `13px` / `11.5px` |
-| Giãn dòng & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.21` / `"Be Vietnam Pro"` | `1.21` / `"Be Vietnam Pro"` |
+| Trạng thái (nền) | `success` / `danger` / `warning` | `#34c759` / `#ff3b30` / `#ff9500` | `#34c759` / `#ff3b30` / `#ff9500` |
+| Trạng thái (chữ, nhãn) | `success-text` / `danger-text` / `warning-text` | `#30d158` / `#ff453a` / `#ff9f0a` | `#248a3d` / `#d70015` / `#b25000` |
+| Nút đóng | `close-hover` / `close-pressed` | `#c42b1c` / `#c83c31` | `#c42b1c` / `#c83c31` |
+| Bo góc | `r-window` / `r-group` / `r-hero` / `r-popup` / `r-control` | `8px` / `12px` / `14px` / `12px` / `8px` | như bản tối |
+| Khoảng cách (lưới 4px) | `sp-1` / `sp-2` / `sp-3` / `sp-4` / `sp-6` / `sp-8` | `4` / `8` / `12` / `16` / `24` / `32px` | như bản tối |
+| Cột nội dung tối đa | `content-max` | `760px` | `760px` |
+| Kiểu chữ | `fs-display` / `fs-page` / `fs-title` / `fs-body` / `fs-heading` / `fs-sub` / `fs-caption` | `26` / `22` / `18` / `14` / `13` / `12.5` / `12px` | như bản tối |
+| Giãn dòng & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.25` / `1.3` / `1.36` / `"Inter"` | như bản tối |
 | Vòng focus | `focus-ring` | `#ffffff` | `#000000` |
 
-Độ tương phản của `label` và `label2` trên cả 4 bề mặt (`window-bg`, `sidebar-bg`, `group`, `group-alt`) được kiểm tra tự động bằng `tools/contrast.py` theo chuẩn WCAG AA (`>= 4.5`). Điểm thấp nhất của `label2` ở chế độ sáng là `5.06` trên `window-bg`.
+Độ tương phản của `label` và `label2` trên cả 4 bề mặt (`window-bg`, `sidebar-bg`, `group`, `group-alt`) được kiểm tra tự động bằng `tools/contrast.py` theo chuẩn WCAG AA (`>= 4.5`). Điểm thấp nhất của `label2` ở chế độ sáng là `5.06` trên `window-bg`. `label3` cố ý dưới ngưỡng 4.5 (khoảng 4:1 trên `group` tối, 3.4:1 trên `group` sáng), nên chỉ dùng cho chữ phụ trợ, không dùng cho nội dung đọc. Màu `success`/`warning` dạng nền quá nhạt để làm chữ trên nền sáng (xanh 2.2:1, cam 2.1:1 trên trắng); chữ và nhãn trạng thái dùng `*-text`.
 
 ## Danh mục component
 
-`ui/index.slint` export đầy đủ **56** thành phần, chia theo file nguồn và trang tương ứng trong `examples/gallery`:
+`ui/index.slint` export đầy đủ **61** thành phần, chia theo file nguồn và trang tương ứng trong `examples/gallery`:
 
 ### Global nền tảng (`theme.slint`, `lang.slint`, `motion.slint`, `focus.slint`)
 
@@ -168,7 +172,10 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 | `LinkRow` | Dòng liên kết gồm icon, tiêu đề, phụ đề | Controls |
 | `PowerButton` | Nút nguồn tròn cỡ lớn, sáng màu nhấn khi bật | Controls |
 | `ScrollBar` | Thanh cuộn mảnh cho `Flickable` | Lists / Page |
-| `Badge` | Nhãn viên nhỏ | Controls |
+| `Badge` | Nhãn viên nhỏ; `tone` chọn màu theo token trạng thái | Controls |
+| `BadgeTone` | Enum tông nhãn: `accent`, `success`, `warning`, `danger`, `neutral` | Controls |
+| `StatTile` | Ô số liệu: một con số lớn và nhãn; `idle` làm mờ khi chưa có số | Controls |
+| `SummaryCard` | Thẻ tóm tắt bấm được: icon, tiêu đề, mô tả, nhãn trạng thái, mũi tên | Controls |
 | `LinkText` | Chữ dạng liên kết theo màu nhấn | Controls |
 | `ProgressBar` | Thanh tiến độ xác định hoặc không xác định | Probe `components` |
 | `ProgressState` | Enum trạng thái: `normal`, `paused`, `error`, `indeterminate` | Probe `components` |
@@ -190,6 +197,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 | `PathPicker` | Ô chọn đường dẫn kèm tooltip và danh sách gần đây | Probe `components` |
 | `ContextEntry` | Struct một dòng menu: `key`, `label`, `enabled` | Probe `components` |
 | `ContextMenu` | Menu ngữ cảnh trong cửa sổ | Probe `components` |
+| `Toast` | Báo ngắn nổi, tự ẩn sau `duration` (mặc định 3 giây) | Dialogs |
 
 ### Khung cửa sổ (`ui/chrome.slint`)
 
@@ -209,8 +217,9 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 |---|---|---|---|
 | `Sidebar` | `ui/navigation.slint` | Thanh bên đầy chiều cao | Tất cả trang |
 | `SidebarBrand` | `ui/navigation.slint` | Tên và dấu ứng dụng trên đầu thanh bên | Tất cả trang |
-| `SidebarItem` | `ui/navigation.slint` | Một mục điều hướng trên thanh bên | Tất cả trang |
-| `Page` | `ui/navigation.slint` | Trang nội dung tự cuộn | Tất cả trang |
+| `SidebarSection` | `ui/navigation.slint` | Nhãn nhóm nhỏ chia các mục thanh bên | Tất cả trang |
+| `SidebarItem` | `ui/navigation.slint` | Một mục điều hướng trên thanh bên; `dot` hiện chấm trạng thái | Tất cả trang |
+| `Page` | `ui/navigation.slint` | Trang nội dung tự cuộn; `description` đặt câu mô tả đầu trang, cột rộng tối đa `content-max` và canh giữa | Tất cả trang |
 | `AccentPicker` | `ui/appearance.slint` | Hàng ô chọn màu nhấn | Appearance |
 | `AppearanceGroup` | `ui/appearance.slint` | Nhóm cài đặt tối/sáng, màu nhấn, ngôn ngữ | Appearance |
 | `AccentLogo` | `ui/logo.slint` | Logo vẽ từ SVG path, tô ombre từ màu nhấn | Thanh bên gallery |
@@ -297,6 +306,6 @@ Copyright (c) 2026 Cino.
 
 `cino-ui` được cấp phép theo [PolyForm Noncommercial License 1.0.0](LICENSE) (có hiệu lực từ phiên bản `0.2.0`; tag baseline `0.1.0` giữ nguyên văn bản MIT lịch sử). Bản diễn giải ngắn gọn và điều khoản luật điều chỉnh nằm tại [NOTICE.md](NOTICE.md).
 
-- Font **Be Vietnam Pro** trong `ui/fonts/`: [SIL Open Font License 1.1](ui/fonts/OFL.txt).
+- Font **Inter** trong `ui/fonts/`: [SIL Open Font License 1.1](ui/fonts/OFL.txt).
 - Dựng trên [Slint](https://slint.dev) `1.19.1` (`compat-1-2`).
 

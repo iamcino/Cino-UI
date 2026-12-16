@@ -14,7 +14,7 @@ The license and any dispute arising from it are governed by the laws of Vietnam.
 
 The change from MIT to PolyForm Noncommercial is effective with 0.2.0. The 0.1.0 baseline (tag `canonical-as-found-2026-12-06`) keeps its historical MIT text. The repositories are private and no external distribution occurred under that MIT text.
 
-Be Vietnam Pro in `ui/fonts/` is under the SIL Open Font License 1.1. See [ui/fonts/OFL.txt](ui/fonts/OFL.txt). That license is separate from PolyForm.
+Inter in `ui/fonts/` is under the SIL Open Font License 1.1. See [ui/fonts/OFL.txt](ui/fonts/OFL.txt). That license is separate from PolyForm.
 
 ## Tiếng Việt
 

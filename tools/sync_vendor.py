@@ -31,8 +31,10 @@ BASE_SNAPSHOT = [
     "ui/navigation.slint",
     "ui/theme.slint",
     "ui/widgets.slint",
-    "ui/fonts/BeVietnamPro-Regular.ttf",
-    "ui/fonts/BeVietnamPro-SemiBold.ttf",
+    "ui/fonts/Inter-Regular.ttf",
+    "ui/fonts/Inter-Medium.ttf",
+    "ui/fonts/Inter-SemiBold.ttf",
+    "ui/fonts/Inter-Bold.ttf",
     "ui/fonts/OFL.txt",
     "src/windows.rs",
 ]

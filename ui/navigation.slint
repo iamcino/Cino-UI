@@ -88,10 +88,28 @@ export component SidebarBrand {
 // the same x, whatever the glyph. Pack icons keep their colors when selected;
 // selection reads from the row background and the bold label, never from
 // recoloring the art. Selected: tinted utility glyph, bold label.
+// A small heading that groups the SidebarItems after it ("Protection",
+// "App"). Not interactive.
+export component SidebarSection {
+    in property <string> text;
+    Text {
+        x: Theme.sp-3;
+        text: root.text;
+        font-size: Theme.fs-caption;
+        font-weight: 600;
+        color: Theme.label3;
+        vertical-alignment: bottom;
+    }
+    height: 28px;
+}
+
 export component SidebarItem {
     in property <string> text;
     in property <IconData> icon;
     in property <bool> selected;
+    // Optional status dot at the trailing edge (e.g. green while a service
+    // runs). Transparent hides it.
+    in property <color> dot: transparent;
     callback clicked();
     height: 36px;
     accessible-role: button;
@@ -118,6 +136,15 @@ export component SidebarItem {
                 vertical-alignment: center;
                 color: Theme.label;
                 horizontal-stretch: 1;
+            }
+            if root.dot != transparent: VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 4px;
+                    background: root.dot;
+                }
             }
         }
         fs := FocusScope {
@@ -155,17 +182,36 @@ export component SidebarItem {
 // Rectangle; a Page fills its parent. Each page gets its own
 // Flickable because a layout inside an `if` would not follow the width, so
 // wrapped rows would be cut off at the bottom of the scroll range.
+//
+// The column stops growing at `column-max` (Theme.content-max) and centres in
+// wider windows. `description` is an optional one-line lead under the page
+// title (the title itself sits in the unified TitleBar). `top-inset` is the
+// space above the first child; under a unified title row 4px is enough.
 export component Page {
+    in property <string> description;
+    in property <length> column-max: Theme.content-max;
+    in property <length> top-inset: Theme.sp-6;
     width: 100%;
     height: 100%;
+    property <length> side: max(Theme.sp-6, (root.width - root.column-max) / 2);
     content := Flickable {
         width: parent.width;
         height: parent.height;
         content-width: self.width;
         VerticalLayout {
-            padding: 24px;
-            spacing: 18px;
+            padding-left: root.side;
+            padding-right: root.side;
+            padding-top: root.top-inset;
+            padding-bottom: Theme.sp-6;
+            spacing: Theme.sp-4;
             alignment: start;
+            if root.description != "": Text {
+                text: root.description;
+                font-size: Theme.fs-body;
+                line-height-factor: Theme.lh-body;
+                color: Theme.label2;
+                wrap: word-wrap;
+            }
             @children
         }
     }

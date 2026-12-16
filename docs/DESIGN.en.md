@@ -27,15 +27,21 @@ Every other color, radius, font size, and line-height factor is a derived `out p
 
 ## 3. Type scale
 
-`ui/index.slint` bundles two weights of **Be Vietnam Pro** (`BeVietnamPro-Regular.ttf` and `BeVietnamPro-SemiBold.ttf`, SIL OFL 1.1).
+`ui/index.slint` bundles four weights of **Inter** (`Inter-Regular.ttf` 400, `Inter-Medium.ttf` 500, `Inter-SemiBold.ttf` 600, `Inter-Bold.ttf` 700; SIL OFL 1.1), subset to Latin and Vietnamese (about 89 KB per file). Inter has tabular figures and stays crisp at small sizes on Windows; stacked Vietnamese diacritics stay inside the line box.
 
-| Token | Value | Notes |
+| Token | Value | Used for |
 |---|---|---|
-| `font` | `"Be Vietnam Pro"` | Set `default-font-family: Theme.font;` on `Window` |
-| `fs-title` | `15px` | Dialog and section headings |
-| `fs-body` | `13px` | Standard body copy |
-| `fs-sub` | `11.5px` | Secondary / caption text (kept at `11.5px`) |
-| `lh-title` / `lh-body` / `lh-sub` | `1.21` | Line-height factor derived from `usWinAscent` (`1526 / 1265 = 1.21`) so stacked Vietnamese diacritics stay inside the line box |
+| `font` | `"Inter"` | Set `default-font-family: Theme.font;` on `Window` |
+| `fs-display` | `26px` | Large figures (`StatTile`), the main status headline |
+| `fs-page` | `22px` | Page titles |
+| `fs-title` | `18px` | Title bar title, dialog titles |
+| `fs-body` | `14px` | Body copy, row titles |
+| `fs-heading` | `13px` | Group headings (`GroupBox`), weight 600, `label` color |
+| `fs-sub` | `12.5px` | Row subtitles, descriptions |
+| `fs-caption` | `12px` | Badges, captions. Nothing is smaller than 12px |
+| `lh-title` / `lh-body` / `lh-sub` | `1.25` / `1.3` / `1.36` | Inter's line box is (1984 + 494) / 2048 = 1.21em; `lh-sub` is roomier so a wrapping subtitle never clips diacritics |
+
+Weights: 400 for body, 500 for values, 600 for headings and buttons, 700 for page titles. Spacing follows a 4px grid (`sp-1` 4 to `sp-8` 32); `Page` caps its column at `content-max` 760px and centers it in wider windows.
 
 ## 4. 24-unit icon grid, pack primary
 
@@ -54,7 +60,8 @@ Frameless windows use `WindowShell`, `TitleBar`, `CaptionButton`, `ResizeEdge`, 
 - **Mica off (`DWMSBT_NONE`)**: `cino_ui::windows::apply_chrome` keeps `DWMWCP_ROUND` (so taskbar thumbnails stay properly shaped) and sets `DWMWA_SYSTEMBACKDROP_TYPE = DWMSBT_NONE`. A DWM backdrop material (Mica) would paint behind the corner cut, so it stays off. `backdrop-blur` remains Skia-only.
 - **Renderer is the consumer's choice**: the `winit` feature pulls no renderer. The app picks one of the kit's two passthrough features: `renderer-femtovg` (`slint/renderer-femtovg`) or `renderer-software` (`slint/renderer-software`). The spike measured the `femtovg` gallery at 12.52 MB with the software build 5.3% lighter (variants A/B in section 9: 20.17 MB vs 19.10 MB on this tree). This repo's gallery keeps `femtovg` rendering by enabling the kit's `renderer-femtovg` feature.
 - **Corner chrome is renderer-independent**: the corner cut is an OS-level window region (`CreateRoundRectRgn` + `SetWindowRgn`), identical under `femtovg` and `software`. Confirmed on a real desktop host (Viktor-PC, DWM composition on, basic display with no 3D): dark and light legs both 15/15 with 4/4 corner tables on all 8 captures.
-- **No DWM shadow by design**: a window with a region gets no DWM drop shadow. The 1px shell border (`Theme.separator`) carries the edge instead.
+- **Optional smooth corners (`FrameConfig.smooth_corners`, default off)**: with this flag the kit installs no region and lets DWM round the corners (`DWMWCP_ROUND`): anti-aliased edges, plus the Windows 11 system shadow and border. The trade: on hosts without a hardware GPU (VMs, basic display drivers) DWM rounds nothing and the corners stay square. The default keeps the region contract below; an app opts in when it accepts that trade.
+- **No DWM shadow by design** (default, with the region): a window with a region gets no DWM drop shadow. The 1px shell border (`Theme.separator`) carries the edge instead.
 - **Aliased edge**: a GDI region is binary, so the cut edge steps about 1px. DWM rounding is anti-aliased, but DWM rounds nothing on hosts without hardware composition (VMs, basic display adapters), where the region is what rounds the corners.
 - **Opaque shell background**: `WindowShell` paints `Theme.window-bg` opaque. Consumers must not rely on a transparent window background for corners; the region does the clipping.
 - **GPU hosts**: the region is built from the visible bounds (`DWMWA_EXTENDED_FRAME_BOUNDS`, falling back to `GetWindowRect` when DWM has no data), so the arc always matches the visible corners even when DWM pads `GetWindowRect` with invisible borders. `apply_chrome_when_ready` retries on a bounded schedule after the first frame so a slow HWND never leaves the window regionless. A missing region plus no DWM rounding (seen on the field host) leaves only the scene's own rounding with the sidebar bleeding past the arc - exactly defect D1, fixed at the root.
@@ -64,6 +71,7 @@ Frameless windows use `WindowShell`, `TitleBar`, `CaptionButton`, `ResizeEdge`, 
 - **Setup**: call `cino_ui::windows::select_backend()` before creating the first component, then `apply_frame_when_ready` or `bind_frame` after `show()` (keep the returned timer alive for the window lifetime). Existing callers can continue using `apply_chrome_when_ready` or `apply_chrome` after `show()`.
 - **Title bar**: when `WindowFrame.native` is false, `TitleBar` uses `WindowMoveArea`; when `WindowFrame.native` is true, `WM_NCHITTEST` handles native dragging and caption buttons.
 - **Caption strip**: the titlebar row holds the full app/window name centered plus the caption buttons only; menu, brand, and other interactive regions sit below the strip, never inside it.
+- **Unified title row (opt-in, current macOS style)**: `TitleBar` takes `title-alignment: left`, `title-inset`, `title-size` and `title-weight` so the page title sits left above the content column, and `WindowFrame.button-height` gives 36px caption buttons in a 52px row. The sidebar may run to the top edge, but the part inside the caption strip is drag surface only: every clickable entry starts below `caption-height`. Caption buttons stay standard Windows (minimize, maximize with Snap Layouts, close in `#c42b1c`), on the right. `FrameConfig.button_height` (default `0` = full `caption_height`) matches it natively: below the buttons the strip still drags (`2`), so a miss under the close glyph never closes the window.
 
 ## 6. Motion routing
 

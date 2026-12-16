@@ -82,7 +82,7 @@ import { Theme, Lang, Switch, Sidebar, Page } from "@cino-ui";
 export { Theme, Lang, InputModality, Motion } from "@cino-ui";
 ```
 
-Set `default-font-family: Theme.font;` on `Window` so the UI uses **Be Vietnam Pro**.
+Set `default-font-family: Theme.font;` on `Window` so the UI uses **Inter** (four weights 400/500/600/700, subset to Latin and Vietnamese).
 
 ### `KIT-VERSION` pin and two-way sync (`sync_vendor.py`)
 
@@ -118,27 +118,31 @@ Add `--dry-run` to preview copies without modifying files.
 |---|---|---|---|
 | Text | `label` | `#f5f5f7` | `#1d1d1f` |
 | Secondary text | `label2` | `#ebebf5a6` | `#3c3c43c7` |
+| Tertiary text (chevrons, idle figures, sidebar group labels) | `label3` | `#ebebf580` | `#3c3c4399` |
 | Text on accent | `on-accent` | `#ffffff` | `#ffffff` |
-| Window surface | `window-bg` | `#1c1c1e` | `#ececf0` |
-| Sidebar surface | `sidebar-bg` | `#26262899` | `#f6f6f8cc` |
-| Group card | `group` | `#2c2c2e` | `#ffffff` |
-| Alternate group | `group-alt` | `#3a3a3c` | `#f2f2f5` |
-| Hairline | `separator` | `#ffffff14` | `#0000000d` |
-| Off switch track | `control-off` | `#48484a` | `#e3e3e8` |
+| Window surface | `window-bg` | `#131315` | `#ececf0` |
+| Sidebar surface | `sidebar-bg` | `#1c1c1f` | `#fbfbfd` |
+| Group card | `group` | `#28282c` | `#ffffff` |
+| Alternate group | `group-alt` | `#333338` | `#f0f0f3` |
+| Hairline | `separator` | `#ffffff1a` | `#0000001a` |
+| Off switch track / ring | `control-off` / `control-off-ring` | `#48484a` / `#8e8e93` | `#e3e3e8` / `#8e8e93` |
 | Sidebar selection | `sidebar-sel` | `#ffffff1a` | `#0000000d` |
 | Scrim / shadow | `scrim` / `shadow` | `#00000080` / `#00000040` | `#00000080` / `#00000040` |
-| Status | `success` / `danger` / `warning` | `#34c759` / `#ff3b30` / `#ff9500` | `#34c759` / `#ff3b30` / `#ff9500` |
-| Close button | `close-hover` / `close-pressed` | `#e81123` / `#c42b1c` | `#e81123` / `#c42b1c` |
-| Radii | `r-window` / `r-group` / `r-popup` / `r-control` | `8px` / `10px` / `11px` / `7px` | `8px` / `10px` / `11px` / `7px` |
-| Type scale | `fs-title` / `fs-body` / `fs-sub` | `15px` / `13px` / `11.5px` | `15px` / `13px` / `11.5px` |
-| Line height & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.21` / `"Be Vietnam Pro"` | `1.21` / `"Be Vietnam Pro"` |
+| Status (fills) | `success` / `danger` / `warning` | `#34c759` / `#ff3b30` / `#ff9500` | `#34c759` / `#ff3b30` / `#ff9500` |
+| Status (text, badges) | `success-text` / `danger-text` / `warning-text` | `#30d158` / `#ff453a` / `#ff9f0a` | `#248a3d` / `#d70015` / `#b25000` |
+| Close button | `close-hover` / `close-pressed` | `#c42b1c` / `#c83c31` | `#c42b1c` / `#c83c31` |
+| Radii | `r-window` / `r-group` / `r-hero` / `r-popup` / `r-control` | `8px` / `12px` / `14px` / `12px` / `8px` | same as dark |
+| Spacing (4px grid) | `sp-1` / `sp-2` / `sp-3` / `sp-4` / `sp-6` / `sp-8` | `4` / `8` / `12` / `16` / `24` / `32px` | same as dark |
+| Content column max | `content-max` | `760px` | `760px` |
+| Type scale | `fs-display` / `fs-page` / `fs-title` / `fs-body` / `fs-heading` / `fs-sub` / `fs-caption` | `26` / `22` / `18` / `14` / `13` / `12.5` / `12px` | same as dark |
+| Line height & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.25` / `1.3` / `1.36` / `"Inter"` | same as dark |
 | Focus ring | `focus-ring` | `#ffffff` | `#000000` |
 
-Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sidebar-bg`, `group`, `group-alt`) is verified by `tools/contrast.py` against the WCAG AA floor (`>= 4.5`). The lowest `label2` ratio in light mode is `5.06` on `window-bg`.
+Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sidebar-bg`, `group`, `group-alt`) is verified by `tools/contrast.py` against the WCAG AA floor (`>= 4.5`). The lowest `label2` ratio in light mode is `5.06` on `window-bg`. `label3` sits below 4.5 on purpose (about 4:1 on dark `group`, 3.4:1 on light `group`), so it is for supporting text only, never reading copy. The `success`/`warning` fills are too light for text on a light surface (green 2.2:1, orange 2.1:1 on white); status text and badges use the `*-text` tokens.
 
 ## Component catalog
 
-`ui/index.slint` exports all **56** symbols, grouped by module and gallery page:
+`ui/index.slint` exports all **61** symbols, grouped by module and gallery page:
 
 ### Foundation globals (`theme.slint`, `lang.slint`, `motion.slint`, `focus.slint`)
 
@@ -168,7 +172,10 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 | `LinkRow` | Link row with icon, title, and subtitle | Controls |
 | `PowerButton` | Large round power button, glows with accent when active | Controls |
 | `ScrollBar` | Thin scrollbar for `Flickable` | Lists / Page |
-| `Badge` | Small pill label | Controls |
+| `Badge` | Small pill label; `tone` picks a status token color | Controls |
+| `BadgeTone` | Badge tone enum: `accent`, `success`, `warning`, `danger`, `neutral` | Controls |
+| `StatTile` | Figure tile: one large value and a label; `idle` dims it until a value exists | Controls |
+| `SummaryCard` | Clickable summary card: icon, title, detail, status badge, chevron | Controls |
 | `LinkText` | Accent-colored link text | Controls |
 | `ProgressBar` | Determinate or indeterminate progress bar | Probe `components` |
 | `ProgressState` | State enum: `normal`, `paused`, `error`, `indeterminate` | Probe `components` |
@@ -190,6 +197,7 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 | `PathPicker` | Path field with tooltip and recents list | Probe `components` |
 | `ContextEntry` | Menu row struct: `key`, `label`, `enabled` | Probe `components` |
 | `ContextMenu` | In-window context menu | Probe `components` |
+| `Toast` | Short floating notice that hides itself after `duration` (default 3 seconds) | Dialogs |
 
 ### Window chrome (`ui/chrome.slint`)
 
@@ -208,8 +216,9 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 |---|---|---|---|
 | `Sidebar` | `ui/navigation.slint` | Full-height navigation sidebar | All pages |
 | `SidebarBrand` | `ui/navigation.slint` | App name and mark at the top of the sidebar | All pages |
-| `SidebarItem` | `ui/navigation.slint` | Single sidebar entry | All pages |
-| `Page` | `ui/navigation.slint` | Self-scrolling content page | All pages |
+| `SidebarSection` | `ui/navigation.slint` | Small group label between sidebar entries | All pages |
+| `SidebarItem` | `ui/navigation.slint` | Single sidebar entry; `dot` shows a status dot | All pages |
+| `Page` | `ui/navigation.slint` | Self-scrolling content page; `description` sets a lead sentence, the column is capped at `content-max` and centered | All pages |
 | `AccentPicker` | `ui/appearance.slint` | Row of accent swatches | Appearance |
 | `AppearanceGroup` | `ui/appearance.slint` | Dark/light, accent, and language settings group | Appearance |
 | `AccentLogo` | `ui/logo.slint` | Logo drawn from an SVG path with accent ombre | Gallery sidebar |
@@ -296,6 +305,6 @@ Copyright (c) 2026 Cino.
 
 `cino-ui` is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE) (effective `0.2.0`; the `0.1.0` baseline tag keeps its historical MIT text). Plain-language terms and governing law are in [NOTICE.md](NOTICE.md).
 
-- **Be Vietnam Pro** font in `ui/fonts/`: [SIL Open Font License 1.1](ui/fonts/OFL.txt).
+- **Inter** font in `ui/fonts/`: [SIL Open Font License 1.1](ui/fonts/OFL.txt).
 - Built on [Slint](https://slint.dev) `1.19.1` (`compat-1-2`).
 

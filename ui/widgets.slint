@@ -4,6 +4,7 @@
 import { Theme } from "theme.slint";
 import { Motion } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
+import { Icon, IconData } from "icons.slint";
 
 // Apple-style sliding switch.
 export component Switch {
@@ -25,6 +26,9 @@ export component Switch {
     Rectangle {
         border-radius: self.height / 2;
         background: root.checked ? Theme.accent : Theme.control-off;
+        // Off: the ring carries the 3:1 edge the fill cannot (WCAG 1.4.11).
+        border-width: root.checked ? 0px : 1px;
+        border-color: Theme.control-off-ring;
         opacity: root.enabled ? 1.0 : 0.5;
         animate background { duration: Motion.base; easing: ease-in-out; }
 
@@ -81,13 +85,15 @@ export component Switch {
 export component GroupBox {
     in property <string> title;
     VerticalLayout {
-        spacing: 8px;
+        spacing: Theme.sp-2;
+        // Group heading: 13px semibold in the primary label colour, so a
+        // group reads as a section, not as a footnote.
         if root.title != "": Text {
             text: root.title;
-            font-size: Theme.fs-sub;
+            font-size: Theme.fs-heading;
             font-weight: 600;
-            color: Theme.label2;
-            x: 6px;
+            color: Theme.label;
+            x: Theme.sp-1;
         }
         Rectangle {
             background: Theme.group;
@@ -106,8 +112,8 @@ export component GroupBox {
 export component RowSeparator {
     height: 1px;
     HorizontalLayout {
-        padding-left: 14px;
-        padding-right: 14px;
+        padding-left: Theme.sp-4;
+        padding-right: Theme.sp-4;
         Rectangle { background: Theme.separator; }
     }
 }
@@ -116,18 +122,20 @@ export component RowSeparator {
 export component Row {
     in property <string> title;
     in property <string> subtitle;
+    // Extra left inset for a child row under a parent switch.
+    in property <length> indent: 0px;
     HorizontalLayout {
-        padding-left: 14px;
-        padding-right: 14px;
-        padding-top: 6px;
-        padding-bottom: 6px;
-        spacing: 16px;
+        padding-left: Theme.sp-4 + root.indent;
+        padding-right: Theme.sp-4;
+        padding-top: Theme.sp-2;
+        padding-bottom: Theme.sp-2;
+        spacing: Theme.sp-4;
         // Text column takes the free width so labels stay flush left and the
         // trailing control stays flush right on every row.
         VerticalLayout {
             alignment: center;
             horizontal-stretch: 1;
-            spacing: 3px;
+            spacing: 2px;
             Text {
                 text: root.title;
                 color: Theme.label;
@@ -540,7 +548,7 @@ export component ValueRow {
                 alignment: center;
                 Rectangle {
                     background: Theme.success.with-alpha(0.15);
-                    border-radius: 10px;
+                    border-radius: self.height / 2;
                     HorizontalLayout {
                         padding-left: 10px;
                         padding-right: 10px;
@@ -548,8 +556,8 @@ export component ValueRow {
                         padding-bottom: 3px;
                         Text {
                             text: root.value;
-                            color: Theme.success;
-                            font-size: Theme.fs-sub;
+                            color: Theme.success-text;
+                            font-size: Theme.fs-caption;
                             font-weight: 600;
                         }
                     }
@@ -568,8 +576,8 @@ export component ValueRow {
             }
             Text {
                 text: "›";
-                color: Theme.label2;
-                font-size: 16px;
+                color: Theme.label3;
+                font-size: Theme.fs-title;
                 vertical-alignment: center;
             }
         }
@@ -632,7 +640,7 @@ export component LinkRow {
         VerticalLayout {
             alignment: center;
             horizontal-stretch: 1;
-            spacing: 3px;
+            spacing: 2px;
             Text {
                 text: root.title;
                 color: Theme.label;
@@ -653,8 +661,8 @@ export component LinkRow {
             min-height: 36px;
             Text {
                 text: "›";
-                color: Theme.label2;
-                font-size: 16px;
+                color: Theme.label3;
+                font-size: Theme.fs-title;
                 vertical-alignment: center;
             }
         }
@@ -689,17 +697,33 @@ export component LinkRow {
     }
 }
 
-// Large round on/off button (home page). Glows in the accent while on.
+// Large round on/off button (home page). Glows in the accent while on; off
+// it is an outlined ring (control-off-ring, 3:1 on group) so it never sinks
+// into the card. Set width/height to resize; the glyph stays 28px.
 export component PowerButton {
     in property <bool> active;
     callback clicked();
-    width: 72px;
-    height: 72px;
+    width: 80px;
+    height: 80px;
+    accessible-role: button;
+    accessible-checkable: true;
+    accessible-checked: root.active;
 
+    // Soft halo ring while on.
+    Rectangle {
+        width: parent.width + 14px;
+        height: parent.height + 14px;
+        border-radius: self.width / 2;
+        background: root.active ? Theme.accent.with-alpha(0.18) : transparent;
+        animate background { duration: Motion.base; easing: ease-in-out; }
+    }
     Rectangle {
         border-radius: self.width / 2;
-        background: root.active ? Theme.accent : Theme.control-off;
-        drop-shadow-blur: root.active ? 18px : 0px;
+        background: root.active ? Theme.accent : Theme.group;
+        border-width: root.active ? 0px : 2px;
+        border-color: Theme.control-off-ring;
+        drop-shadow-blur: root.active ? 24px : 0px;
+        drop-shadow-offset-y: root.active ? 8px : 0px;
         drop-shadow-color: Theme.accent.with-alpha(0.45);
         animate background, drop-shadow-blur { duration: Motion.base; easing: ease-in-out; }
     }
@@ -783,24 +807,34 @@ export component ScrollBar {
 }
 
 
-// A small coloured pill, e.g. "On", "Beta", "3 new". Defaults to the accent.
+// Badge colour role. `neutral` is grey for "not found" / "off" states.
+export enum BadgeTone { accent, success, warning, danger, neutral }
+
+// A small coloured pill, e.g. "On", "Beta", "3 new". Pick a `tone`; the text
+// uses the readable *-text token, the fill a 15% tint. `color` still
+// overrides the tone for a custom hue.
 export component Badge {
     in property <string> text;
-    in property <color> color: Theme.accent;
+    in property <BadgeTone> tone: BadgeTone.accent;
+    in property <color> color: root.tone == BadgeTone.success ? Theme.success-text
+        : root.tone == BadgeTone.warning ? Theme.warning-text
+        : root.tone == BadgeTone.danger ? Theme.danger-text
+        : root.tone == BadgeTone.neutral ? Theme.label2
+        : Theme.accent;
     horizontal-stretch: 0;
     Rectangle {
-        background: root.color.with-alpha(0.15);
+        background: root.tone == BadgeTone.neutral ? Theme.group-alt : root.color.with-alpha(0.15);
         border-radius: self.height / 2;
     }
     HorizontalLayout {
-        padding-left: 10px;
-        padding-right: 10px;
-        padding-top: 3px;
-        padding-bottom: 3px;
+        padding-left: Theme.sp-2;
+        padding-right: Theme.sp-2;
+        padding-top: 2px;
+        padding-bottom: 2px;
         Text {
             text: root.text;
             color: root.color;
-            font-size: Theme.fs-sub;
+            font-size: Theme.fs-caption;
             font-weight: 600;
             vertical-alignment: center;
         }
@@ -890,5 +924,134 @@ export component ProgressBar inherits Rectangle {
         interval: Motion.base;
         running: !Motion.reduced && root.indeterminate && root.enabled;
         triggered => { root.phase = !root.phase; }
+    }
+}
+
+// One figure for a dashboard row: a big tabular number over a short label.
+// `idle` greys the number (e.g. "-" while the feature is off). Lay out three
+// or four in a HorizontalLayout with Theme.sp-3 spacing.
+export component StatTile inherits Rectangle {
+    in property <string> value;
+    in property <string> label;
+    in property <bool> idle: false;
+    background: Theme.group;
+    border-radius: Theme.r-group;
+    border-width: 1px;
+    border-color: Theme.separator;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.value + " " + root.label;
+    VerticalLayout {
+        padding-left: Theme.sp-4;
+        padding-right: Theme.sp-4;
+        padding-top: Theme.sp-3;
+        padding-bottom: Theme.sp-3;
+        spacing: 2px;
+        Text {
+            text: root.value;
+            font-size: Theme.fs-display - 2px;
+            font-weight: 600;
+            color: root.idle ? Theme.label3 : Theme.label;
+            overflow: elide;
+        }
+        Text {
+            text: root.label;
+            font-size: Theme.fs-sub;
+            line-height-factor: Theme.lh-sub;
+            color: Theme.label2;
+            wrap: word-wrap;
+        }
+    }
+}
+
+// A clickable summary card: icon, title, one or two lines of detail, an
+// optional badge and a trailing glyph ("›" opens a page, "↻" refreshes).
+// Pack icons keep their own colours; `icon-color` tints stroke icons.
+export component SummaryCard {
+    in property <IconData> icon;
+    in property <color> icon-color: Theme.accent;
+    in property <string> title;
+    in property <string> detail;
+    in property <string> badge;
+    in property <BadgeTone> badge-tone: BadgeTone.neutral;
+    in property <string> trailing: "›";
+    callback clicked();
+    accessible-role: button;
+    accessible-label: root.title;
+    accessible-description: root.detail;
+
+    Rectangle {
+        background: ta.has-hover ? Theme.group-alt : Theme.group;
+        border-radius: Theme.r-group;
+        border-width: 1px;
+        border-color: Theme.separator;
+        animate background { duration: Motion.fast; }
+    }
+    HorizontalLayout {
+        padding-left: Theme.sp-4;
+        padding-right: Theme.sp-4;
+        padding-top: Theme.sp-3;
+        padding-bottom: Theme.sp-3;
+        spacing: Theme.sp-3;
+        VerticalLayout {
+            alignment: start;
+            padding-top: 1px;
+            Icon { icon: root.icon; color: root.icon-color; width: 20px; height: 20px; }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: start;
+            spacing: 2px;
+            Text {
+                text: root.title;
+                font-size: Theme.fs-body;
+                font-weight: 600;
+                color: Theme.label;
+            }
+            if root.detail != "": Text {
+                text: root.detail;
+                font-size: Theme.fs-sub;
+                line-height-factor: Theme.lh-sub;
+                color: Theme.label2;
+                wrap: word-wrap;
+            }
+            if root.badge != "": HorizontalLayout {
+                alignment: start;
+                padding-top: Theme.sp-1;
+                Badge { text: root.badge; tone: root.badge-tone; }
+            }
+        }
+        if root.trailing != "": Text {
+            text: root.trailing;
+            font-size: Theme.fs-title;
+            color: Theme.label3;
+            vertical-alignment: top;
+        }
+    }
+    fs := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+    ta := TouchArea {
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+        }
+        clicked => {
+            fs.focus();
+            root.clicked();
+        }
     }
 }

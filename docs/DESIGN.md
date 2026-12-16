@@ -27,15 +27,21 @@ Mọi token màu, bo góc, cỡ chữ và line-height còn lại đều là `out
 
 ## 3. Thang chữ
 
-`ui/index.slint` nạp sẵn hai trọng lượng của **Be Vietnam Pro** (`BeVietnamPro-Regular.ttf` và `BeVietnamPro-SemiBold.ttf`, giấy phép SIL OFL 1.1).
+`ui/index.slint` nạp sẵn bốn trọng lượng của **Inter** (`Inter-Regular.ttf` 400, `Inter-Medium.ttf` 500, `Inter-SemiBold.ttf` 600, `Inter-Bold.ttf` 700; giấy phép SIL OFL 1.1), đã cắt gọn còn chữ Latin và tiếng Việt (khoảng 89 KB mỗi tệp). Inter có chữ số đều độ rộng và nét rõ ở cỡ nhỏ trên màn hình Windows; dấu tiếng Việt chồng tầng vẫn nằm gọn trong dòng.
 
-| Token | Giá trị | Ghi chú |
+| Token | Giá trị | Dùng cho |
 |---|---|---|
-| `font` | `"Be Vietnam Pro"` | Đặt `default-font-family: Theme.font;` ở `Window` |
-| `fs-title` | `15px` | Tiêu đề hộp thoại / mục lớn |
-| `fs-body` | `13px` | Chữ nội dung chuẩn |
-| `fs-sub` | `11.5px` | Chữ phụ (giữ nguyên 11.5px) |
-| `lh-title` / `lh-body` / `lh-sub` | `1.21` | Hệ số line-height tính từ `usWinAscent` (`1526 / 1265 = 1.21`) để dấu tiếng Việt chồng tầng không bị cắt mép |
+| `font` | `"Inter"` | Đặt `default-font-family: Theme.font;` ở `Window` |
+| `fs-display` | `26px` | Con số lớn (`StatTile`), tiêu đề trạng thái chính |
+| `fs-page` | `22px` | Tiêu đề trang |
+| `fs-title` | `18px` | Tiêu đề trên thanh tiêu đề, tiêu đề hộp thoại |
+| `fs-body` | `14px` | Chữ nội dung, tiêu đề dòng |
+| `fs-heading` | `13px` | Tiêu đề nhóm (`GroupBox`), đậm 600, màu `label` |
+| `fs-sub` | `12.5px` | Phụ đề dòng, mô tả |
+| `fs-caption` | `12px` | Nhãn (`Badge`), chú thích. Không chữ nào nhỏ hơn 12px |
+| `lh-title` / `lh-body` / `lh-sub` | `1.25` / `1.3` / `1.36` | Hộp dòng của Inter là (1984 + 494) / 2048 = 1.21em; `lh-sub` rộng hơn để phụ đề xuống dòng không đè dấu |
+
+Trọng lượng: 400 cho nội dung, 500 cho giá trị, 600 cho tiêu đề và nút, 700 cho tiêu đề trang. Khoảng cách theo lưới 4px (`sp-1` 4 đến `sp-8` 32); `Page` giới hạn cột ở `content-max` 760px và canh giữa khi cửa sổ rộng hơn.
 
 ## 4. Lưới icon 24 đơn vị, pack là chính
 
@@ -54,16 +60,18 @@ Cửa sổ không viền dùng `WindowShell`, `TitleBar`, `CaptionButton`, `Resi
 - **Tắt Mica (`DWMSBT_NONE`)**: `cino_ui::windows::apply_chrome` giữ `DWMWCP_ROUND` (giúp thumbnail trên taskbar giữ đúng dáng) nhưng đặt `DWMWA_SYSTEMBACKDROP_TYPE = DWMSBT_NONE`. Vật liệu nền của DWM (Mica) sẽ vẽ tràn sau vết cắt góc nên luôn tắt. Còn `backdrop-blur` chỉ hỗ trợ trên Skia.
 - **Renderer do app tiêu thụ chọn**: feature `winit` không kéo theo renderer nào. App chọn một trong hai feature passthrough của kit: `renderer-femtovg` (`slint/renderer-femtovg`) hoặc `renderer-software` (`slint/renderer-software`). Đợt spike đo gallery `femtovg` 12.52 MB, bản software nhẹ hơn 5.3% (bảng biến thể A/B ở mục 9: 20.17 MB so với 19.10 MB trên cây này). Gallery của repo giữ dựng hình `femtovg` bằng cách bật `renderer-femtovg` của kit.
 - **Góc cửa sổ không phụ thuộc renderer**: vết cắt góc là window region ở tầng OS (`CreateRoundRectRgn` + `SetWindowRgn`), giống hệt trên cả `femtovg` và `software`. Đã xác nhận trên máy desktop thật (Viktor-PC, DWM composition bật, màn hình cơ bản không 3D): legs tối+sáng đều 15/15, bảng góc 4/4 trên cả 8 ảnh chụp.
-- **Không bóng DWM theo thiết kế**: cửa sổ có region thì DWM không vẽ bóng đổ. Viền shell 1px (`Theme.separator`) giữ mép cửa sổ thay cho bóng.
+- **Góc mịn tuỳ chọn (`FrameConfig.smooth_corners`, mặc định tắt)**: bật cờ này thì kit không đặt region mà để DWM bo góc (`DWMWCP_ROUND`): mép mịn khử răng cưa, có lại bóng đổ và viền hệ thống của Windows 11. Đổi lại, trên máy không có GPU phần cứng (máy ảo, driver cơ bản) DWM không bo nên góc vuông. Mặc định giữ hợp đồng region bên dưới; app tự chọn bật khi chấp nhận đánh đổi đó.
+- **Không bóng DWM theo thiết kế** (mặc định, khi có region): cửa sổ có region thì DWM không vẽ bóng đổ. Viền shell 1px (`Theme.separator`) giữ mép cửa sổ thay cho bóng.
 - **Mép cắt răng cưa**: region GDI là nhị phân nên mép cắt bậc thang khoảng 1px. Bo góc DWM mịn hơn, nhưng DWM không bo gì trên máy thiếu GPU (máy ảo, driver hiển thị cơ bản), nơi region là thứ bo góc thật sự.
 - **Nền shell đặc**: `WindowShell` vẽ `Theme.window-bg` đặc. App dùng kit không được trông chờ nền cửa sổ trong suốt để bo góc; region lo việc cắt góc.
 - **Máy có GPU**: region dựng từ visible bounds (`DWMWA_EXTENDED_FRAME_BOUNDS`, rớt về `GetWindowRect` khi DWM không có số liệu) nên cung luôn khớp góc nhìn thấy, kể cả khi DWM chêm viền vô hình quanh `GetWindowRect`. `apply_chrome_when_ready` thử lại bounded sau frame đầu để region không bao giờ mất vì HWND lên chậm. Thiếu region mà DWM cũng không bo (đã thấy trên máy field) thì góc chỉ còn nét vẽ của scene và sidebar tràn qua cung - đúng lỗi D1, đã sửa ở gốc.
-- **Khung cửa sổ do kit định nghĩa (từ 0.4.0, theo mô hình Yeager)**: không dùng khung cửa sổ gốc của Windows. `windows::apply_frame_when_ready` / `windows::apply_window_frame` giữ `WS_OVERLAPPEDWINDOW`, thu hồi cả hai dạng `WM_NCCALCSIZE` để toàn bộ cửa sổ là vùng client, và trả về mã hit-test native (`WM_NCHITTEST`: tiêu đề `2`, thu nhỏ `8`, phóng to `9`, đóng `20`, client/loại trừ `1`, cạnh `10`/`11`/`12`/`15`, góc `13`/`14`/`16`/`17`). Nhờ đó **Snap** và **Snap Layouts** trên nút phóng to vẫn hoạt động tự nhiên. `FrameConfig` nhận `radius` (`8` DIP từ `Theme.r-window`, `4` DIP từ `Theme.r-window-small`, hoặc tuỳ chỉnh), `caption_height`, `button_width`, cờ `minimize`/`maximize`/`resizable`, và danh sách `exclusions` (pixel logic) cho các nút tương tác trên thanh tiêu đề.
+- **Khung cửa sổ do kit định nghĩa (từ 0.4.0, theo mô hình Yeager)**: không dùng khung cửa sổ gốc của Windows. `windows::apply_frame_when_ready` / `windows::apply_window_frame` giữ `WS_OVERLAPPEDWINDOW`, thu hồi cả hai dạng `WM_NCCALCSIZE` để toàn bộ cửa sổ là vùng client, và trả về mã hit-test native (`WM_NCHITTEST`: tiêu đề `2`, thu nhỏ `8`, phóng to `9`, đóng `20`, client/loại trừ `1`, cạnh `10`/`11`/`12`/`15`, góc `13`/`14`/`16`/`17`). Nhờ đó **Snap** và **Snap Layouts** trên nút phóng to vẫn hoạt động tự nhiên. `FrameConfig` nhận `radius` (`8` DIP từ `Theme.r-window`, `4` DIP từ `Theme.r-window-small`, hoặc tuỳ chỉnh), `caption_height`, `button_width`, cờ `minimize`/`maximize`/`resizable`, và danh sách `exclusions` (pixel logic) cho các nút tương tác trên thanh tiêu đề. `button_height` (mặc định `0` = cao bằng `caption_height`) cho phép nút caption thấp hơn dải tiêu đề: với hàng tiêu đề 52px và nút 36px, phần dưới nút vẫn là vùng kéo (`2`), nên bấm hụt dưới nút đóng không đóng cửa sổ.
 - **Trạng thái `WindowFrame` và `bind_frame`**: `windows::bind_frame` gắn khung native và đồng bộ `FrameVisualState` (`native`, `active`, `maximized`, `hover_hit`, `pressed_hit`) vào `WindowFrame` của Slint, giữ đồng bộ hover nút caption, màu tiêu đề khi mất focus và bán kính bo góc trên một nguồn thật duy nhất.
 - **Khay hệ thống giữ nguyên**: `cino_ui::tray::TrayArt` đọc `tray.bin` và tô lại viền/logo theo màu nhấn; `windows::tray_icon_size()` và `windows::set_menu_theme()` lo cỡ icon theo DPI và chủ đề tối/sáng cho menu khay.
 - **Cách gắn**: gọi `cino_ui::windows::select_backend()` trước khi tạo component đầu tiên, rồi `apply_frame_when_ready` hoặc `bind_frame` sau `show()` (giữ timer trả về suốt vòng đời cửa sổ). Các caller cũ vẫn dùng được `apply_chrome_when_ready` hoặc `apply_chrome` sau `show()`.
 - **Thanh tiêu đề**: khi `WindowFrame.native` tắt, `TitleBar` dùng `WindowMoveArea` phủ thanh tiêu đề; khi `WindowFrame.native` bật, `WM_NCHITTEST` phụ trách kéo cửa sổ và các nút caption native.
 - **Caption-strip**: hàng thanh tiêu đề chỉ gồm tên đầy đủ của ứng dụng/cửa sổ đặt giữa và các nút caption; menu, thương hiệu và vùng tương tác khác nằm dưới dải này, không nằm trong dải.
+- **Hàng tiêu đề hợp nhất (tuỳ chọn, kiểu macOS mới)**: `TitleBar` nhận `title-alignment: left`, `title-inset`, `title-size`, `title-weight` để tiêu đề trang nằm trái ngay trên cột nội dung, và `WindowFrame.button-height` để nút caption cao 36px trong hàng 52px. Thanh bên có thể chạy lên tận đỉnh cửa sổ, nhưng phần nằm trong dải tiêu đề chỉ là vùng kéo: mọi mục bấm được phải bắt đầu dưới `caption-height`. Nút caption vẫn đúng chuẩn Windows (thu nhỏ, phóng to có Snap Layouts, đóng màu `#c42b1c`), nằm phải.
 
 ## 6. Điều hướng thời lượng chuyển động (`Motion`)
 

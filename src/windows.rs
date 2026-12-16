@@ -5,6 +5,11 @@
 //! DPI. DWM rounding is still requested at HWND creation, but the region is
 //! what rounds the corners on hosts where DWM rounds nothing (no hardware
 //! GPU: VMs, basic display adapters).
+//!
+//! `FrameConfig::smooth_corners` (opt-in, default off) hands the corners to
+//! DWM instead: anti-aliased rounding plus the Windows 11 shadow and border,
+//! no region. It trades the square corners on GPU-less hosts for smooth
+//! ones everywhere else; the default keeps the region contract.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -16,6 +21,17 @@ pub struct FrameConfig {
     pub radius: i32,
     pub caption_height: i32,
     pub button_width: i32,
+    /// Height of the caption buttons, pinned to the top edge. `0` (default)
+    /// means the full `caption_height`, the 0.4 behavior. A unified title
+    /// row (52) uses 36: below the buttons the strip stays a drag surface,
+    /// so a click under the close glyph never closes the window.
+    pub button_height: i32,
+    /// Opt-in anti-aliased corners: leave the corners to DWM
+    /// (`DWMWCP_ROUND`, which also restores the system shadow and border on
+    /// Windows 11) and install no GDI region. Off by default because DWM
+    /// rounds nothing on hosts without a hardware GPU (VMs, basic display
+    /// adapter; the D1 field defect); there the corners stay square.
+    pub smooth_corners: bool,
     pub minimize: bool,
     pub maximize: bool,
     pub resizable: bool,
@@ -28,6 +44,8 @@ impl Default for FrameConfig {
             radius: CORNER_RADIUS_DIP,
             caption_height: 44,
             button_width: 46,
+            button_height: 0,
+            smooth_corners: false,
             minimize: true,
             maximize: true,
             resizable: true,
@@ -272,6 +290,14 @@ fn frame_hit_test(c: &FrameConfig, w: i32, h: i32, x: i32, y: i32, zoomed: bool)
     }
     if y >= c.caption_height {
         return 1;
+    }
+    let button_height = if c.button_height > 0 {
+        c.button_height.min(c.caption_height)
+    } else {
+        c.caption_height
+    };
+    if y >= button_height {
+        return 2;
     }
     let bw = c.button_width.max(0);
     if x >= w - bw {
@@ -538,6 +564,7 @@ fn apply_frame_core(
                 caption_pressed: Cell::new(0),
                 config: RefCell::new(None),
                 radius: Cell::new(CORNER_RADIUS_DIP),
+                smooth: Cell::new(false),
             })) as usize;
             // GetWindowSubclass is absent as a named export in comctl32 v5.
             // A window property locates the same dwRefData allocation without
@@ -560,6 +587,7 @@ fn apply_frame_core(
         let state = Rc::from_raw(data as *const FrameState);
         if let Some(config) = config {
             state.radius.set(config.radius.clamp(0, 32767));
+            state.smooth.set(config.smooth_corners);
             *state.config.borrow_mut() = Some(config);
             use windows_sys::Win32::Foundation::{GetLastError, SetLastError};
             use windows_sys::Win32::UI::WindowsAndMessaging::*;
@@ -591,7 +619,11 @@ fn apply_frame_core(
         // where DWM rounds windows. The region below is what rounds the
         // corners everywhere else. The preference also keeps taskbar
         // thumbnails sane.
-        let round = corner_preference(state.radius.get());
+        let round = if state.smooth.get() {
+            2 // DWMWCP_ROUND: smooth corners are DWM's alone.
+        } else {
+            corner_preference(state.radius.get())
+        };
         let corner = DwmSetWindowAttribute(
             hwnd,
             DWMWA_WINDOW_CORNER_PREFERENCE as u32,
@@ -713,6 +745,8 @@ struct FrameState {
     region_key: Cell<Option<RegionKey>>,
     config: RefCell<Option<FrameConfig>>,
     radius: Cell<i32>,
+    /// `FrameConfig::smooth_corners`: DWM rounds, no GDI region.
+    smooth: Cell<bool>,
 }
 
 /// The `CreateRoundRectRgn` arguments for a window of this size, or `None`
@@ -850,7 +884,13 @@ unsafe fn update_corner_region(hwnd: HWND, state: &FrameState, force: bool) {
         }
         // Record first: SetWindowRgn below re-enters through WM_WINDOWPOSCHANGED.
         state.region_key.set(Some(key));
-        match corner_region_args_with_radius(key, state.radius.get()) {
+        let args = if state.smooth.get() {
+            // DWM owns the (anti-aliased) corners; clear any old region.
+            None
+        } else {
+            corner_region_args_with_radius(key, state.radius.get())
+        };
+        match args {
             Some((l, t, r, b, w, h)) => {
                 let rgn = CreateRoundRectRgn(l, t, r, b, w, h);
                 if rgn.is_null() {
@@ -1477,6 +1517,18 @@ mod tests {
         // Edges mid-span.
         assert_eq!(frame_hit_test(&c, 900, 600, 898, 300, false), 11);
         assert_eq!(frame_hit_test(&c, 900, 600, 450, 598, false), 15);
+        // Unified title row: 52px caption, 36px buttons. Under the close
+        // glyph the strip drags; inside it the button hits.
+        let unified = FrameConfig {
+            caption_height: 52,
+            button_height: 36,
+            ..Default::default()
+        };
+        assert_eq!(frame_hit_test(&unified, 900, 600, 880, 20, false), 20);
+        assert_eq!(frame_hit_test(&unified, 900, 600, 880, 44, false), 2);
+        assert_eq!(frame_hit_test(&unified, 900, 600, 830, 20, false), 9);
+        assert_eq!(frame_hit_test(&unified, 900, 600, 830, 40, false), 2);
+        assert_eq!(frame_hit_test(&unified, 900, 600, 400, 60, false), 1);
     }
 
     #[test]
