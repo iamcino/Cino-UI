@@ -208,9 +208,17 @@ export component TitleBar {
 // row, not at the top edge of the window, so it never sits beside the
 // caption buttons. Forwards the TitleBar callbacks; put the content's own
 // layout (e.g. a HorizontalLayout of Sidebar + pages) inside.
+//
+// `sidebar-width`: paint only. When set, the left part of the caption strip
+// takes `Theme.sidebar-bg` for that width, so the sidebar colour runs to the
+// top edge with no notch under the strip. The band is not a sidebar: it holds
+// nothing, takes no clicks, and the whole strip still drags. Match it to the
+// Sidebar's width (220px). With a band, leave `title` empty or keep it short,
+// since a centred title would sit across the colour edge.
 export component AppLayout {
     in property <WindowFrame> frame: FrameDefaults.state;
     in property <string> title;
+    in property <length> sidebar-width: 0px;
     in property <bool> show-minimize: true;
     in property <bool> show-maximize: false;
     in property <bool> maximized: false;
@@ -220,6 +228,13 @@ export component AppLayout {
     callback maximize();
     callback drag();
 
+    if root.sidebar-width > 0px: Rectangle {
+        x: 0px;
+        y: 0px;
+        width: min(root.sidebar-width, root.width);
+        height: root.frame.caption-height;
+        background: Theme.sidebar-bg;
+    }
     VerticalLayout {
         TitleBar {
             frame: root.frame;

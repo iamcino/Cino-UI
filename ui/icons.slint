@@ -54,6 +54,10 @@ export global IconPalette {
     out property <color> red: Theme.dark ? #f87171 : #dc2626;
     out property <color> violet: Theme.dark ? #a78bfa : #7c3aed;
     out property <color> pink: Theme.dark ? #f472b6 : #be185d;
+    // Neutral slate for generic or utility glyphs (other, extension,
+    // settings) so a page full of icons is not all hue. Keep violet for the
+    // brand mark and the few icons that need it.
+    out property <color> slate: Theme.dark ? #94a3b8 : #475569;
     out property <color> ink: Theme.dark ? #f5f5f7 : #1d1d1f;
     // Brand white (the Chrome ring): theme-invariant on purpose.
     out property <color> paper: #ffffff;

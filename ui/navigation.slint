@@ -110,6 +110,11 @@ export component SidebarItem {
     // Optional status dot at the trailing edge (e.g. green while a service
     // runs). Transparent hides it.
     in property <color> dot: transparent;
+    // Optional short accent bar inside the left edge of the selected row,
+    // like Windows 11 Settings. Off by default; turn it on for a page rail
+    // (set `height: 32px` there for a denser list). The row clips so the bar
+    // sits inside the rounded corner instead of poking out of it.
+    in property <bool> indicator: false;
     callback clicked();
     height: 36px;
     accessible-role: button;
@@ -117,7 +122,16 @@ export component SidebarItem {
     Rectangle {
         background: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
         border-radius: Theme.r-control;
+        clip: root.indicator;
         animate background { duration: Motion.fast; }
+        if root.indicator && root.selected: Rectangle {
+            x: 3px;
+            y: max(6px, (parent.height - 16px) / 2);
+            width: 3px;
+            height: min(16px, parent.height - 12px);
+            border-radius: 1.5px;
+            background: Theme.accent;
+        }
         HorizontalLayout {
             padding-left: 12px;
             padding-right: 12px;
@@ -188,6 +202,9 @@ export component SidebarItem {
 // title (the title itself sits in the unified TitleBar). `top-inset` is the
 // space above the first child; under a unified title row 4px is enough.
 export component Page {
+    // Optional page heading for windows without a unified title row; leave
+    // empty when the TitleBar already shows the page name. Sentence case.
+    in property <string> title;
     in property <string> description;
     in property <length> column-max: Theme.content-max;
     in property <length> top-inset: Theme.sp-6;
@@ -205,6 +222,14 @@ export component Page {
             padding-bottom: Theme.sp-6;
             spacing: Theme.sp-4;
             alignment: start;
+            if root.title != "": Text {
+                text: root.title;
+                font-size: Theme.fs-page;
+                font-weight: 600;
+                line-height-factor: Theme.lh-title;
+                color: Theme.label;
+                wrap: word-wrap;
+            }
             if root.description != "": Text {
                 text: root.description;
                 font-size: Theme.fs-body;

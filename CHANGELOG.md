@@ -6,6 +6,24 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- `ListRow`: một dòng của danh sách phẳng (lượt tải, tệp, lịch sử), không thẻ riêng cho từng dòng mà có vạch mảnh giữa các dòng; rê chuột hoặc chọn thì nền nhạt và vạch ẩn đi, dòng đang chọn có vạch nhấn ngắn ở mép trái (`indicator`), `last` bỏ vạch ở dòng cuối. Đưa về từ UDM.
+- `ListRow`: one row of a flat list (downloads, files, history), with a hairline between rows instead of a card per row; hover or selection shows a soft fill and hides the line, the selected row gets a short accent bar inside its left edge (`indicator`), and `last` drops the line under the final row. Promoted from UDM.
+- `SidebarItem.indicator` (tắt mặc định): vạch nhấn ngắn nằm trong mép trái mục đang chọn, như Windows 11 Settings; mục được cắt theo góc bo để vạch không lòi ra ngoài. Đặt `height: 32px` cho thanh trang Cài đặt gọn hơn.
+- `SidebarItem.indicator` (off by default): a short accent bar inside the selected entry's left edge, like Windows 11 Settings; the entry clips to its rounded corner so the bar never pokes out. Set `height: 32px` for a denser Settings page rail.
+- `AppLayout.sidebar-width` (mặc định 0): tô `Theme.sidebar-bg` ở phần trái của dải caption, để màu thanh bên chạy liền tới mép trên, không còn góc khuyết dưới dải. Chỉ là màu: không chứa gì, không nhận click, cả dải vẫn kéo được, nên vẫn đúng quy tắc dải caption.
+- `AppLayout.sidebar-width` (0 by default): paints `Theme.sidebar-bg` on the left part of the caption strip, so the sidebar color runs up to the top edge with no notch under the strip. Paint only: it holds nothing and takes no clicks, and the whole strip still drags, so the caption-strip rule holds.
+- `Page.title`: tiêu đề trang (cỡ `fs-page`) cho cửa sổ không có hàng tiêu đề hợp nhất; để trống khi `TitleBar` đã hiện tên trang.
+- `Page.title`: a page heading (`fs-page`) for windows without a unified title row; leave it empty when the `TitleBar` already shows the page name.
+- `IconPalette.slate`: màu xám xanh trung tính cho icon tiện ích hoặc chung chung, để tím dành cho logo.
+- `IconPalette.slate`: a neutral blue-grey for utility or generic glyphs, leaving violet for the brand mark.
+
+### Changed
+
+- Bảng màu theo Windows 11: nền tối chuyển từ gần đen pha xanh lạnh (#131315) sang xám than của WinUI (`window-bg` #202020, `group` #2b2b2b, `sidebar-bg` #1c1c1c); nền sáng #f3f3f3; chữ theo độ mờ chữ chính/phụ của WinUI. `tools/contrast.py` vẫn đạt (thấp nhất: `label2` nền sáng 6.0:1).
+- Windows 11 palette: dark surfaces move from a cool near-black (#131315) to the WinUI charcoal greys (`window-bg` #202020, `group` #2b2b2b, `sidebar-bg` #1c1c1c); light mode uses the WinUI #f3f3f3 base; text uses the WinUI primary/secondary alphas. `tools/contrast.py` still passes (worst: light `label2` 6.0:1).
+
 ## [0.5.0] - 2026-12-16
 
 ### Added
