@@ -32,6 +32,7 @@ export component GalleryWindow inherits Window {
     callback drag-window();
     callback resize-window(int);
     callback set-family(int);
+    callback set-glass-style(int);
     callback set-glass-opacity(float);
     callback set-dark(bool);
     callback set-accent(color);
@@ -439,6 +440,7 @@ export component GalleryWindow inherits Window {
                     if root.page == 4: Page {
                         AppearanceGroup {
                             family-changed(i) => { root.set-family(i); }
+                            glass-style-changed(i) => { root.set-glass-style(i); }
                             glass-opacity-changed(v) => { root.set-glass-opacity(v); }
                             dark-changed(on) => { root.set-dark(on); }
                             accent-picked(c) => { root.set-accent(c); }
@@ -487,7 +489,7 @@ export component GalleryWindow inherits Window {
                             }
                         }
                         if Theme.glass: GroupBox {
-                            title: Lang.t("Thấu kính quang học · Liquid Glass (SDF + Tán sắc)", "Optical Lens · Liquid Glass (SDF + Dispersion)");
+                            title: Lang.t("Thấu kính quang học · Liquid Glass (Snell + Tán sắc 9 bước sóng)", "Optical Lens · Liquid Glass (Snell + 9-Wavelength Dispersion)");
                             VerticalLayout {
                                 padding: 8px;
                                 spacing: 8px;
@@ -505,7 +507,7 @@ export component GalleryWindow inherits Window {
                                     }
                                 }
                                 Text {
-                                    text: Lang.t("Khúc xạ Rounded-Box SDF, tán sắc R/G/B tại mép kính, tăng độ rực màu và viền phản xạ Fresnel 135° dựng trực tiếp bằng cino_ui::glass.", "Rounded-Box SDF refraction, R/G/B edge dispersion, vibrancy boost, and 135° Fresnel specular rim rendered by cino_ui::glass.");
+                                    text: Lang.t("Superellipse SDF (n=3.25), hòa tan giọt kính smin, khúc xạ Snell theo gờ vát squircle, tán sắc 9 bước sóng và phản xạ Schlick Fresnel (Regular / Clear / Crystal) dựng bằng cino_ui::glass.", "Superellipse SDF (n=3.25), smin liquid merging, Snell refraction over a squircle bevel, 9-wavelength dispersion, and Schlick Fresnel rim (Regular / Clear / Crystal) rendered by cino_ui::glass.");
                                     font-size: Theme.fs-sub;
                                     line-height-factor: Theme.lh-sub;
                                     color: Theme.label2;

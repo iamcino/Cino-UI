@@ -27,6 +27,9 @@ export global Theme {
     out property <bool> glass: family == 1;
     // Surface frost opacity multiplier for Liquid Glass (0.0 = crystal clear, 1.0 = frosted).
     in-out property <float> glass-opacity: 0.35;
+    // Apple Liquid Glass material preset: 0 = Regular, 1 = Clear, 2 = Crystal.
+    in-out property <int> glass-style: 0;
+    out property <[string]> glass-styles: ["Regular", "Clear", "Crystal"];
 
     // Curated accents: each is tested for contrast with white text on both
     // themes. Blue, green, orange, pink, purple.
@@ -41,24 +44,41 @@ export global Theme {
     out property <color> on-accent: #ffffff;
 
     // --- Liquid Glass tokens ---
-    out property <length> glass-blur: glass ? 6px : 0px;
-    out property <length> glass-blur-heavy: glass ? 12px : 0px;
-    out property <color> glass-rim-top: dark ? #ffffffc8 : #ffffffff;
+    out property <length> glass-blur: glass
+        ? (glass-style == 2 ? 2px : (glass-style == 1 ? 5px : 8px))
+        : 0px;
+    out property <length> glass-blur-heavy: glass
+        ? (glass-style == 2 ? 6px : (glass-style == 1 ? 10px : 14px))
+        : 0px;
+    out property <color> glass-rim-top: glass-style == 2
+        ? (dark ? #ffffffea : #ffffffff)
+        : (glass-style == 1 ? (dark ? #ffffffd8 : #ffffffff) : (dark ? #ffffffbe : #fffffff2));
     out property <color> glass-rim-mid: dark ? #ffffff18 : #ffffff48;
-    out property <color> glass-rim-bottom: dark ? #ffffff78 : #ffffffe6;
+    out property <color> glass-rim-bottom: glass-style == 2
+        ? (dark ? #ffffffa0 : #ffffffff)
+        : (dark ? #ffffff78 : #ffffffe6);
     out property <brush> glass-border: glass
         ? @linear-gradient(135deg, glass-rim-top 0%, glass-rim-mid 34%, #ffffff0a 66%, glass-rim-bottom 100%)
         : separator;
     out property <brush> glass-inner-rim: glass
         ? @linear-gradient(135deg, (dark ? #ffffff36 : #ffffffaa) 0%, #ffffff00 45%, (dark ? #ffffff22 : #ffffff70) 100%)
         : transparent;
+    // Ambient contact-shadow hairline so glass cards keep physical thickness
+    // even against bright or pure-white Light-mode backgrounds.
+    out property <color> glass-ambient-ring: glass
+        ? (dark ? #00000038 : #0000001a)
+        : transparent;
     out property <brush> glass-pill-border: glass
         ? @linear-gradient(135deg, (dark ? #ffffffd8 : #ffffffff) 0%, (dark ? #ffffff22 : #ffffff68) 38%, (dark ? #ffffff12 : #ffffff28) 68%, (dark ? #ffffff8c : #ffffffea) 100%)
         : transparent;
     out property <brush> glass-sheen: glass
         ? (dark
-            ? @linear-gradient(145deg, #ffffff34 0%, #ffffff0c 26%, #ffffff00 56%, #ffffff18 100%)
-            : @linear-gradient(145deg, #ffffffdc 0%, #ffffff42 30%, #ffffff00 58%, #ffffff66 100%))
+            ? (glass-style == 2
+                ? @linear-gradient(145deg, #ffffff40 0%, #ffffff10 24%, #ffffff00 54%, #ffffff22 100%)
+                : @linear-gradient(145deg, #ffffff30 0%, #ffffff0a 26%, #ffffff00 56%, #ffffff16 100%))
+            : (glass-style == 2
+                ? @linear-gradient(145deg, #fffffff0 0%, #ffffff48 26%, #ffffff00 56%, #ffffff78 100%)
+                : @linear-gradient(145deg, #ffffffd4 0%, #ffffff3c 30%, #ffffff00 58%, #ffffff5e 100%)))
         : transparent;
     out property <color> glass-shadow: dark ? #00000066 : #00000022;
 
