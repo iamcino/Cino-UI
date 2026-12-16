@@ -102,14 +102,18 @@ Mã thoát: `0` khi sạch (`clean`), `1` khi có lệch (`drift`), `2` khi lỗ
 
 ### 3. Kiểm tra độ tương phản (`tools/contrast.py`)
 
-Đọc `ui/theme.slint`, tính tỉ lệ tương phản WCAG của `label` và `label2` trên 4 bề mặt (`window-bg`, `sidebar-bg`, `group`, `group-alt`) ở cả hai chế độ sáng và tối (ngưỡng AA là `4.5`):
+Đọc `ui/theme.slint`, tính token của `Theme` đúng như Slint tính (nhánh `family`, `dark`, `glass-opacity`, `frosted`, `with-alpha`), rồi đo tỉ lệ tương phản WCAG cho cả hai theme. CI chạy lệnh này trên theme thật ở mỗi PR.
 
 ```bash
 python tools/contrast.py --theme ui/theme.slint
 python tools/contrast.py --selftest
 ```
 
-Mã thoát: `0` khi mọi cặp đạt `>= 4.5` (`contrast pass`), `1` khi có cặp dưới ngưỡng (`contrast fail`), `2` khi thiếu tên token bắt buộc hoặc sai tham số.
+- Cinder, nền đặc và nền Mica: `label` và `label2` trên 4 bề mặt (`window-bg`, `sidebar-bg`, `group`, `group-alt`) và `label` trên `glass-popup` đạt `4.5`; viền công tắc tắt (`switch-off-border`) trên `group` đạt `3.0`. Nền Mica được ước bằng màu nền Cinder.
+- Liquid Glass, mỗi kiểu kính (Regular, Clear, Crystal) đặt trên 5 nền giả định (đen, tối, xám, sáng, trắng): `label` trên `group`, `sidebar-bg`, `glass-popup` đạt `4.5`; `label2` trên `group` đạt `4.5` (Crystal chỉ khi bật `frosted`); chữ tiêu đề trên `window-bg` đạt `3.0` khi bật `frosted`. Chế độ giảm trong suốt dùng lại các cặp của Cinder. Nền thật sau kính là hình nền đã làm mờ, nên đây là ước lượng.
+- Dòng bắt đầu bằng `--` (đường kẻ, ô chọn ở thanh bên, cặp kính không chặn) chỉ để xem.
+
+Mã thoát: `0` khi mọi ngưỡng đạt (`contrast pass`), `1` khi có cặp dưới ngưỡng (`contrast fail`), `2` khi thiếu tên token bắt buộc, không đọc được theme hoặc sai tham số.
 
 ### 4. Kiểm tra `KIT-VERSION` (`tools/kit_version.py`)
 

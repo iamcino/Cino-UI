@@ -35,6 +35,7 @@ export component GalleryWindow inherits Window {
     callback set-glass-style(int);
     callback set-glass-opacity(float);
     callback set-dark(bool);
+    callback set-frosted(bool);
     callback set-accent(color);
     callback set-language(bool);
     callback list-add(string);
@@ -439,6 +440,10 @@ export component GalleryWindow inherits Window {
                     }
                     if root.page == 4: Page {
                         AppearanceGroup {
+                            show-frosted: true;
+                            // Mica needs DWM to own the corners (Windows 11, Smooth).
+                            mica-available: root.frame.native && root.frame.smooth;
+                            frosted-changed(on) => { root.set-frosted(on); }
                             family-changed(i) => { root.set-family(i); }
                             glass-style-changed(i) => { root.set-glass-style(i); }
                             glass-opacity-changed(v) => { root.set-glass-opacity(v); }

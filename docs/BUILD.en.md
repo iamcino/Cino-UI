@@ -100,14 +100,18 @@ Exit codes: `0` clean, `1` drift detected, `2` configuration or missing-file err
 
 ### 3. Contrast gate (`tools/contrast.py`)
 
-Parses `ui/theme.slint` and checks WCAG contrast of `label` and `label2` on all four surfaces (`window-bg`, `sidebar-bg`, `group`, `group-alt`) in light and dark modes (AA floor `4.5`):
+Parses `ui/theme.slint`, evaluates the `Theme` tokens the way Slint does (the `family`, `dark`, `glass-opacity` and `frosted` branches, `with-alpha`), and checks WCAG contrast for both themes. CI runs it on the real theme on every PR.
 
 ```bash
 python tools/contrast.py --theme ui/theme.slint
 python tools/contrast.py --selftest
 ```
 
-Exit codes: `0` all pairs `>= 4.5` (`contrast pass`), `1` any pair below floor (`contrast fail`), `2` missing required token names or invalid CLI arguments.
+- Cinder, solid and over Mica: `label` and `label2` on the four surfaces (`window-bg`, `sidebar-bg`, `group`, `group-alt`) and `label` on `glass-popup` reach `4.5`; the off-switch edge (`switch-off-border`) on `group` reaches `3.0`. Mica is estimated by the Cinder base colour.
+- Liquid Glass, each style (Regular, Clear, Crystal) over five reference backdrops (black, dark, neutral, light, white): `label` on `group`, `sidebar-bg` and `glass-popup` reaches `4.5`; `label2` on `group` reaches `4.5` (Crystal only with `frosted` on); title text on `window-bg` reaches `3.0` with `frosted` on. Reduced transparency reuses the Cinder pairs. The real backdrop is a blurred wallpaper, so these are estimates.
+- Lines starting with `--` (hairlines, the sidebar selection, ungated glass pairs) are for review only.
+
+Exit codes: `0` every gate passes (`contrast pass`), `1` a pair is below its floor (`contrast fail`), `2` missing required token names, an unreadable theme or invalid CLI arguments.
 
 ### 4. `KIT-VERSION` validator (`tools/kit_version.py`)
 

@@ -43,6 +43,8 @@ jobs:
           for tool in drift_check sync_vendor kit_version gate_check contrast feature_check shadow_check lock_check deps_update; do
             python "tools/$tool.py" --selftest
           done
+      - name: Contrast gate on the real theme (both families)
+        run: python tools/contrast.py --theme ui/theme.slint
 
   release-lock:
     name: Release bump lock guard

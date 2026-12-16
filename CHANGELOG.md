@@ -6,6 +6,24 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- Tuỳ chọn **Nền mờ** `Theme.frosted` (mặc định tắt), dùng chung cho hai theme. Liquid Glass: kính cửa sổ và thẻ đục hơn ở mọi kiểu kính để chữ đọc được trên hình nền sáng. Cinder: nền cửa sổ và thanh bên trong suốt để Mica hiện ra, thẻ theo màu thẻ WinUI trên Mica, popup vẫn đặc. Cinder chỉ trong suốt khi app đặt thêm `Theme.mica-active` sau khi áp Mica thành công trên khung DWM bo góc, nên Windows 10 và góc `Classic` vẫn đặc. `AppearanceGroup` có hàng "Nền mờ" khi `show-frosted: true` (`mica-available`, `frosted-changed(bool)`). Hướng dẫn: [docs/liquid-glass.md](docs/liquid-glass.md).
+- **Frosted background** option `Theme.frosted` (off by default), shared by both themes. Liquid Glass: denser window and card glass in every style, so text reads on bright wallpapers. Cinder: transparent window and sidebar so Mica shows through, cards use the WinUI card fill over Mica, popups stay solid. Cinder only turns transparent when the app also sets `Theme.mica-active` after Mica applied on a DWM-rounded frame, so Windows 10 and `Classic` corners stay solid. `AppearanceGroup` shows a "Frosted background" row with `show-frosted: true` (`mica-available`, `frosted-changed(bool)`). Guide: [docs/liquid-glass.md](docs/liquid-glass.md).
+- Token mới thay cho màu viết cứng trong component: `card-border` (viền thẻ), `switch-off-border`, `knob`, `knob-pressed`, `knob-shadow`, `knob-ring`, `segment-shadow`, `toast-bg`, `toast-border`, `toast-shadow`, `toast-badge`. `widgets.slint`, `glass.slint` và `dialogs.slint` không còn mã màu hex.
+- New tokens replacing colours hard-coded in components: `card-border` (card edge), `switch-off-border`, `knob`, `knob-pressed`, `knob-shadow`, `knob-ring`, `segment-shadow`, `toast-bg`, `toast-border`, `toast-shadow`, `toast-badge`. `widgets.slint`, `glass.slint` and `dialogs.slint` no longer hold hex colours.
+
+### Changed
+
+- Cinder: viền thẻ (`GroupBox`, `GlassSurface`) sáng hơn ở mép trên như thẻ WinUI (`card-border`). Bảng màu Cinder viết bằng màu gốc có tên và độ trong (`separator`, `sidebar-sel`, `sidebar-hover` theo mức WinUI), giá trị gần như không đổi.
+- Cinder: card edges (`GroupBox`, `GlassSurface`) are lighter along the top, like WinUI cards (`card-border`). The Cinder palette is written as named base colours with alpha (`separator`, `sidebar-sel`, `sidebar-hover` follow WinUI's levels); the values barely change.
+- Liquid Glass: chữ đủ tương phản trên mọi hình nền. Độ đục tối thiểu của thẻ, thanh bên và cửa sổ cao hơn, nên `label` trên thẻ đạt 4.5:1 ở mọi kiểu kính kể cả trên nền trắng. Ở nền sáng, đường ngăn và ô chọn thanh bên chuyển sang màu tối để thấy được; viền công tắc tắt đậm hơn (`#6e6e73`).
+- Liquid Glass: text holds its contrast over any wallpaper. Cards, the sidebar and the window have a higher minimum opacity, so `label` on a card reaches 4.5:1 in every style, even over white. In light mode, separators and the sidebar selection turn dark so they show; the off-switch edge is darker (`#6e6e73`).
+- Liquid Glass: bo góc giống Cinder (`r-group` 12px, `r-hero` 14px, `r-control` 8px, `r-popup` 12px); nút dạng viên thuốc giữ nguyên.
+- Liquid Glass: radii match Cinder (`r-group` 12px, `r-hero` 14px, `r-control` 8px, `r-popup` 12px); pill-shaped controls stay pills.
+- `tools/contrast.py` đọc được theme hiện tại và kiểm tra cả hai theme (Cinder đặc và trên Mica, Liquid Glass ở ba kiểu kính trên năm nền giả định). CI chạy nó trên `ui/theme.slint` ở mỗi PR. Xem [docs/BUILD.md](docs/BUILD.md).
+- `tools/contrast.py` reads the current theme and checks both themes (Cinder solid and over Mica, Liquid Glass in all three styles over five reference backdrops). CI runs it on `ui/theme.slint` on every PR. See [docs/BUILD.en.md](docs/BUILD.en.md).
+
 ## [0.7.0] - 2026-12-17
 
 ### Added
