@@ -232,12 +232,13 @@ export component AppLayout {
     callback maximize();
     callback drag();
 
-    if root.sidebar-width > 0px: Rectangle {
+    if root.sidebar-width > 0px && !Theme.glass: Rectangle {
         x: 0px;
         y: 0px;
         width: min(root.sidebar-width, root.width);
         height: root.frame.caption-height;
         background: Theme.sidebar-bg;
+        animate background { duration: Motion.base; easing: ease-out; }
     }
     VerticalLayout {
         TitleBar {
@@ -276,11 +277,27 @@ export component WindowShell inherits Rectangle {
     // Square under DWM's anti-aliased corners, so nothing dark shows between
     // DWM's arc and ours; the straight 1px border stays.
     property <bool> square: root.zoomed || (root.frame.native && root.frame.smooth);
+    // In Liquid Glass under DWM-rounded corners, keep the background fill
+    // square (zero crescent artifacts) and paint a 1px rounded specular rim
+    // that follows DWM's 8px corner arc instead of getting clipped off.
+    property <bool> glass-rim: Theme.glass && !root.zoomed && root.square;
     border-radius: root.square ? 0px : (root.frame.native ? root.frame.radius : root.radius);
     background: Theme.window-bg;
-    border-width: root.zoomed ? 0px : 1px;
-    border-color: Theme.separator;
+    border-width: (root.zoomed || root.glass-rim) ? 0px : 1px;
+    border-color: Theme.glass-border;
     clip: true;
+    animate background { duration: Motion.base; easing: ease-out; }
+    @children
+    if root.glass-rim: Rectangle {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        border-radius: root.frame.native ? root.frame.radius : root.radius;
+        background: transparent;
+        border-width: 1px;
+        border-color: Theme.glass-border;
+    }
 }
 
 // A strip along an edge of the frameless window that starts a resize.

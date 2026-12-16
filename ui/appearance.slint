@@ -7,7 +7,7 @@
 
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
-import { Swatch, GroupBox, ToggleRow, Row, RowSeparator, Segmented } from "widgets.slint";
+import { Swatch, Slider, GroupBox, ToggleRow, Row, RowSeparator, Segmented } from "widgets.slint";
 
 // A row of accent swatches; the ring marks the current Theme.accent.
 export component AccentPicker {
@@ -35,6 +35,7 @@ export component AppearanceGroup inherits GroupBox {
     in property <bool> show-family: true;
     in property <bool> show-language: true;
     callback family-changed(int);      // index into Theme.families
+    callback glass-opacity-changed(float);
     callback dark-changed(bool);
     callback accent-picked(color);
     callback language-changed(bool);   // true = English
@@ -48,6 +49,28 @@ export component AppearanceGroup inherits GroupBox {
             selected(i) => {
                 Theme.family = i;
                 root.family-changed(i);
+            }
+        }
+    }
+    if root.show-family && Theme.glass: RowSeparator { }
+    if root.show-family && Theme.glass: Row {
+        title: Lang.t("Độ đục kính", "Glass opacity");
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: center;
+            Text {
+                text: Math.round(Theme.glass-opacity * 100) + "%";
+                font-size: Theme.fs-sub;
+                color: Theme.label2;
+                width: 36px;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+            }
+            Slider {
+                value <=> Theme.glass-opacity;
+                minimum: 0.0;
+                maximum: 1.0;
+                changed(v) => { root.glass-opacity-changed(v); }
             }
         }
     }

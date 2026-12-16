@@ -31,9 +31,10 @@ export component Dialog inherits Rectangle {
         width: min(root.card-width, root.width - 48px);
         height: content.preferred-height;
         background: Theme.group;
+        backdrop-blur: Theme.glass-blur-heavy;
         border-radius: Theme.r-group;
         border-width: 1px;
-        border-color: Theme.separator;
+        border-color: Theme.glass-border;
         drop-shadow-blur: 24px;
         drop-shadow-color: Theme.shadow;
         drop-shadow-offset-y: 8px;
@@ -171,9 +172,10 @@ export component ListSheet {
             width: min(480px, root.width - 48px);
             height: min(560px, root.height - 48px);
             background: Theme.group;
+            backdrop-blur: Theme.glass-blur-heavy;
             border-radius: Theme.r-group;
             border-width: 1px;
-            border-color: Theme.separator;
+            border-color: Theme.glass-border;
             drop-shadow-blur: 24px;
             drop-shadow-color: Theme.shadow;
 
@@ -331,9 +333,10 @@ export component Flyout inherits Window {
         height: 64px;
         width: 12px + 40px + 14px + max(t.preferred-width, d.preferred-width) + 22px;
         border-radius: self.height / 2;
-        background: Theme.dark ? #2c2c2cf5 : #f9f9f9f7;
+        background: Theme.glass ? Theme.group : (Theme.dark ? #2c2c2cf5 : #f9f9f9f7);
+        backdrop-blur: Theme.glass-blur-heavy;
         border-width: 1px;
-        border-color: Theme.dark ? #ffffff1a : #0000001a;
+        border-color: Theme.glass ? Theme.glass-border : (Theme.dark ? #ffffff1a : #0000001a);
         drop-shadow-blur: 16px;
         drop-shadow-offset-y: 4px;
         drop-shadow-color: Theme.dark ? #00000070 : #00000040;
@@ -381,9 +384,10 @@ export component DialogFrame inherits Rectangle {
     width: root.content-width;
     height: content.preferred-height;
     background: Theme.group;
+    backdrop-blur: Theme.glass-blur-heavy;
     border-radius: Theme.r-group;
     border-width: 1px;
-    border-color: Theme.separator;
+    border-color: Theme.glass-border;
     content := VerticalLayout {
         padding: 20px;
         spacing: 16px;
@@ -660,8 +664,9 @@ export component ContextMenu inherits Rectangle {
     visible: root.open;
     height: menu.preferred-height;
     background: Theme.group;
+    backdrop-blur: Theme.glass-blur-heavy;
     border-width: 1px;
-    border-color: Theme.separator;
+    border-color: Theme.glass-border;
     border-radius: Theme.r-popup;
     drop-shadow-blur: 16px;
     drop-shadow-color: Theme.shadow;
@@ -755,9 +760,10 @@ export component Toast inherits Rectangle {
     visible: self.opacity > 0;
     animate opacity { duration: Motion.base; }
     background: Theme.group-alt;
-    border-radius: Theme.r-control + 2px;
+    backdrop-blur: Theme.glass-blur;
+    border-radius: Theme.glass ? self.height / 2 : Theme.r-control + 2px;
     border-width: 1px;
-    border-color: Theme.separator;
+    border-color: Theme.glass-border;
     drop-shadow-blur: 20px;
     drop-shadow-offset-y: 6px;
     drop-shadow-color: Theme.shadow;

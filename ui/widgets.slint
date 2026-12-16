@@ -28,7 +28,7 @@ export component Switch {
         background: root.checked ? Theme.accent : Theme.control-off;
         // Off: the ring carries the 3:1 edge the fill cannot (WCAG 1.4.11).
         border-width: root.checked ? 0px : 1px;
-        border-color: Theme.control-off-ring;
+        border-color: Theme.glass ? Theme.glass-pill-border : Theme.control-off-ring;
         opacity: root.enabled ? 1.0 : 0.5;
         animate background { duration: Motion.base; easing: ease-in-out; }
 
@@ -101,7 +101,22 @@ export component GroupBox {
             background: Theme.group;
             border-radius: Theme.r-group;
             border-width: 1px;
-            border-color: Theme.separator;
+            border-color: Theme.glass-border;
+            backdrop-blur: Theme.glass-blur;
+            drop-shadow-blur: Theme.glass ? 18px : 0px;
+            drop-shadow-offset-y: Theme.glass ? 6px : 0px;
+            drop-shadow-color: Theme.shadow;
+            animate background, border-radius, drop-shadow-blur { duration: Motion.base; easing: ease-out; }
+            if Theme.glass: Rectangle {
+                x: 1px;
+                y: 1px;
+                width: parent.width - 2px;
+                height: parent.height - 2px;
+                border-radius: Theme.r-group - 1px;
+                background: Theme.glass-sheen;
+                border-width: 1px;
+                border-color: Theme.glass-inner-rim;
+            }
             VerticalLayout {
                 padding: 4px;
                 @children
@@ -268,17 +283,22 @@ export component Segmented {
     height: 30px;
     Rectangle {
         background: Theme.control-off;
-        border-radius: Theme.r-control;
+        border-radius: Theme.glass ? self.height / 2 : Theme.r-control;
+        border-width: Theme.glass ? 1px : 0px;
+        border-color: Theme.glass-border;
         opacity: root.enabled ? 1.0 : 0.6;
+        animate background, border-radius { duration: Motion.base; easing: ease-out; }
         HorizontalLayout {
             padding: 2px;
             spacing: 2px;
             for opt[i] in root.options: Rectangle {
-                background: i == root.current ? Theme.group : transparent;
-                border-radius: Theme.r-control - 2px;
-                drop-shadow-blur: i == root.current ? 2px : 0px;
-                drop-shadow-color: #00000026;
-                animate background { duration: Motion.fast; }
+                background: i == root.current ? (Theme.glass ? Theme.sidebar-sel : Theme.group) : transparent;
+                border-radius: Theme.glass ? self.height / 2 : Theme.r-control - 2px;
+                border-width: i == root.current && Theme.glass ? 1px : 0px;
+                border-color: Theme.glass-pill-border;
+                drop-shadow-blur: i == root.current ? (Theme.glass ? 6px : 2px) : 0px;
+                drop-shadow-color: Theme.glass ? Theme.shadow : #00000026;
+                animate background, border-radius, drop-shadow-blur { duration: Motion.fast; easing: ease-out; }
                 HorizontalLayout {
                     alignment: center;
                     padding-left: 14px;
@@ -352,8 +372,22 @@ export component PillButton {
         background: root.primary
             ? (ta.pressed ? Theme.accent.darker(15%) : Theme.accent)
             : (ta.pressed ? Theme.group-alt.darker(10%) : Theme.group-alt);
-        border-radius: Theme.r-control;
+        border-radius: Theme.glass ? self.height / 2 : Theme.r-control;
+        border-width: Theme.glass ? 1px : 0px;
+        border-color: Theme.glass-pill-border;
+        drop-shadow-blur: Theme.glass ? 8px : 0px;
+        drop-shadow-offset-y: Theme.glass ? 2px : 0px;
+        drop-shadow-color: Theme.shadow;
         opacity: root.enabled ? 1.0 : 0.5;
+        animate background, border-radius, drop-shadow-blur { duration: Motion.fast; easing: ease-out; }
+        if Theme.glass && !root.primary: Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            border-radius: self.height / 2;
+            background: Theme.glass-sheen;
+        }
         HorizontalLayout {
             padding-left: 16px;
             padding-right: 16px;
@@ -813,12 +847,21 @@ export component PowerButton {
     Rectangle {
         border-radius: self.width / 2;
         background: root.active ? Theme.accent : Theme.group;
-        border-width: root.active ? 0px : 2px;
-        border-color: Theme.control-off-ring;
-        drop-shadow-blur: root.active ? 24px : 0px;
-        drop-shadow-offset-y: root.active ? 8px : 0px;
-        drop-shadow-color: Theme.accent.with-alpha(0.45);
+        backdrop-blur: Theme.glass-blur;
+        border-width: root.active ? (Theme.glass ? 1px : 0px) : (Theme.glass ? 1.5px : 2px);
+        border-color: Theme.glass ? Theme.glass-pill-border : Theme.control-off-ring;
+        drop-shadow-blur: root.active ? 24px : (Theme.glass ? 16px : 0px);
+        drop-shadow-offset-y: root.active ? 8px : (Theme.glass ? 4px : 0px);
+        drop-shadow-color: root.active ? Theme.accent.with-alpha(0.45) : Theme.shadow;
         animate background, drop-shadow-blur { duration: Motion.base; easing: ease-in-out; }
+        if Theme.glass: Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            border-radius: self.width / 2;
+            background: Theme.glass-sheen;
+        }
     }
     Path {
         width: 28px;
@@ -1147,4 +1190,117 @@ export component SummaryCard {
             root.clicked();
         }
     }
+}
+
+// Horizontal slider for continuous values (0.0..1.0 by default).
+export component Slider {
+    in-out property <float> value: 0.5;
+    in property <float> minimum: 0.0;
+    in property <float> maximum: 1.0;
+    in property <float> step: 0.05;
+    in property <bool> enabled: true;
+    callback changed(float);
+    callback focus-noted();
+    out property <bool> has-focus: fs.has-focus;
+    changed has-focus => {
+        if (root.has-focus) { root.focus-noted(); }
+    }
+
+    property <float> span: max(0.0001, root.maximum - root.minimum);
+    property <float> ratio: clamp((root.value - root.minimum) / root.span, 0.0, 1.0);
+
+    width: 148px;
+    height: 24px;
+    accessible-role: slider;
+    accessible-value-minimum: root.minimum;
+    accessible-value-maximum: root.maximum;
+    accessible-value: root.value;
+
+    function set-from-x(px: length) {
+        let usable = max(1px, root.width - 18px);
+        let r = clamp((px - 9px) / usable, 0.0, 1.0);
+        let v = root.minimum + r * root.span;
+        root.value = v;
+        root.changed(v);
+    }
+
+    Rectangle {
+        y: (parent.height - self.height) / 2;
+        width: parent.width;
+        height: 6px;
+        border-radius: 3px;
+        background: Theme.control-off;
+        border-width: Theme.glass ? 1px : 0px;
+        border-color: Theme.glass-border;
+        opacity: root.enabled ? 1.0 : 0.5;
+
+        Rectangle {
+            x: 0px;
+            y: 0px;
+            width: 9px + (parent.width - 18px) * root.ratio;
+            height: parent.height;
+            border-radius: 3px;
+            background: Theme.accent;
+        }
+    }
+
+    Rectangle {
+        x: (parent.width - self.width) * root.ratio;
+        y: (parent.height - self.height) / 2;
+        width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        background: #ffffff;
+        border-width: 1px;
+        border-color: Theme.glass ? Theme.glass-pill-border : #00000022;
+        drop-shadow-blur: 4px;
+        drop-shadow-offset-y: 1px;
+        drop-shadow-color: #00000038;
+        opacity: root.enabled ? 1.0 : 0.6;
+    }
+
+    fs := FocusScope {
+        enabled: root.enabled;
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.LeftArrow || event.text == Key.DownArrow) {
+                let v = clamp(root.value - root.step, root.minimum, root.maximum);
+                root.value = v;
+                root.changed(v);
+                return accept;
+            }
+            if (event.text == Key.RightArrow || event.text == Key.UpArrow) {
+                let v = clamp(root.value + root.step, root.minimum, root.maximum);
+                root.value = v;
+                root.changed(v);
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+    ta := TouchArea {
+        enabled: root.enabled;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                InputModality.pointer();
+                fs.focus();
+                root.set-from-x(self.mouse-x);
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                root.set-from-x(self.mouse-x);
+            }
+        }
+    }
+
+    public function take-focus() { fs.focus(); }
 }

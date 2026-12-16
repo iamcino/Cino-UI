@@ -31,11 +31,14 @@ export component GalleryWindow inherits Window {
     callback minimize-window();
     callback drag-window();
     callback resize-window(int);
+    callback set-family(int);
+    callback set-glass-opacity(float);
     callback set-dark(bool);
     callback set-accent(color);
     callback set-language(bool);
     callback list-add(string);
     callback list-remove(string);
+    in property <image> glass-showcase;
 
     in-out property <int> page: 0;
     in-out property <bool> dialog-open;
@@ -112,12 +115,15 @@ export component GalleryWindow inherits Window {
                     clicked => { root.page = i; }
                 }
                 Rectangle { }
-                Text {
-                    text: root.status;
-                    font-size: Theme.fs-sub;
-                    color: Theme.label2;
-                    x: 12px;
-                    overflow: elide;
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    Text {
+                        text: root.status;
+                        font-size: Theme.fs-sub;
+                        color: Theme.label2;
+                        overflow: elide;
+                    }
                 }
             }
             Rectangle {
@@ -432,6 +438,8 @@ export component GalleryWindow inherits Window {
                     }
                     if root.page == 4: Page {
                         AppearanceGroup {
+                            family-changed(i) => { root.set-family(i); }
+                            glass-opacity-changed(v) => { root.set-glass-opacity(v); }
                             dark-changed(on) => { root.set-dark(on); }
                             accent-picked(c) => { root.set-accent(c); }
                             language-changed(en) => { root.set-language(en); }
@@ -475,6 +483,33 @@ export component GalleryWindow inherits Window {
                                     border-width: 1px;
                                     border-color: Theme.separator;
                                     Text { text: "selected"; color: Theme.label; width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; }
+                                }
+                            }
+                        }
+                        if Theme.glass: GroupBox {
+                            title: Lang.t("Thấu kính quang học · Liquid Glass (SDF + Tán sắc)", "Optical Lens · Liquid Glass (SDF + Dispersion)");
+                            VerticalLayout {
+                                padding: 8px;
+                                spacing: 8px;
+                                Rectangle {
+                                    height: 192px;
+                                    border-radius: 14px;
+                                    border-width: 1px;
+                                    border-color: Theme.glass-border;
+                                    clip: true;
+                                    Image {
+                                        width: 100%;
+                                        height: 100%;
+                                        source: root.glass-showcase;
+                                        image-fit: cover;
+                                    }
+                                }
+                                Text {
+                                    text: Lang.t("Khúc xạ Rounded-Box SDF, tán sắc R/G/B tại mép kính, tăng độ rực màu và viền phản xạ Fresnel 135° dựng trực tiếp bằng cino_ui::glass.", "Rounded-Box SDF refraction, R/G/B edge dispersion, vibrancy boost, and 135° Fresnel specular rim rendered by cino_ui::glass.");
+                                    font-size: Theme.fs-sub;
+                                    line-height-factor: Theme.lh-sub;
+                                    color: Theme.label2;
+                                    wrap: word-wrap;
                                 }
                             }
                         }

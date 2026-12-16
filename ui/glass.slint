@@ -1,0 +1,37 @@
+// cino-ui: reusable Liquid Glass surface primitive.
+//
+// Combines Slint 1.19 `backdrop-blur` (active on Skia), a translucent fill
+// from `Theme`, a 135-degree specular rim border, an inner meniscus rim, and
+// a subtle diagonal highlight sheen. Falls back cleanly to a solid Cinder card
+// when `Theme.glass` is false (`Theme.family == 0`).
+
+import { Theme } from "theme.slint";
+
+export component GlassSurface inherits Rectangle {
+    in property <brush> fill: Theme.group;
+    in property <length> radius: Theme.r-group;
+    in property <length> blur: Theme.glass-blur;
+    in property <bool> elevated: false;
+
+    backdrop-blur: Theme.glass ? root.blur : 0px;
+    background: root.fill;
+    border-radius: root.radius;
+    border-width: 1px;
+    border-color: Theme.glass-border;
+    drop-shadow-blur: root.elevated ? (Theme.glass ? 28px : 20px) : (Theme.glass ? 12px : 0px);
+    drop-shadow-offset-y: root.elevated ? 8px : (Theme.glass ? 4px : 0px);
+    drop-shadow-color: root.elevated || Theme.glass ? Theme.shadow : transparent;
+
+    if Theme.glass: Rectangle {
+        x: 1px;
+        y: 1px;
+        width: max(0px, parent.width - 2px);
+        height: max(0px, parent.height - 2px);
+        border-radius: max(0px, root.radius - 1px);
+        border-width: 1px;
+        border-color: Theme.glass-inner-rim;
+        background: Theme.glass-sheen;
+    }
+
+    @children
+}

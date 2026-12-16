@@ -12,19 +12,54 @@ import { ScrollBar } from "widgets.slint";
 export component Sidebar inherits Rectangle {
     callback drag();
     width: 220px;
-    background: Theme.sidebar-bg;
-    TouchArea {
-        pointer-event(e) => {
-            if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
-                root.drag();
+    background: Theme.glass ? transparent : Theme.sidebar-bg;
+    // Compensate inset with inner padding so items stay at the exact same
+    // pixel coordinates when switching between Cinder and Liquid Glass.
+    property <length> inset-x: Theme.glass ? 8px : 0px;
+    property <length> inset-top: Theme.glass ? 2px : 0px;
+    property <length> inset-bottom: Theme.glass ? 8px : 0px;
+    Rectangle {
+        x: root.inset-x;
+        y: root.inset-top;
+        width: parent.width - root.inset-x * 2;
+        height: parent.height - root.inset-top - root.inset-bottom;
+        background: Theme.sidebar-bg;
+        border-radius: Theme.glass ? Theme.r-group : 0px;
+        border-width: Theme.glass ? 1px : 0px;
+        border-color: Theme.glass-border;
+        backdrop-blur: Theme.glass-blur;
+        drop-shadow-blur: Theme.glass ? 20px : 0px;
+        drop-shadow-offset-y: Theme.glass ? 8px : 0px;
+        drop-shadow-color: Theme.shadow;
+        animate x, y, width, height, border-radius, background, drop-shadow-blur {
+            duration: Motion.base;
+            easing: ease-out;
+        }
+        if Theme.glass: Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            border-radius: Theme.r-group - 1px;
+            background: Theme.glass-sheen;
+            border-width: 1px;
+            border-color: Theme.glass-inner-rim;
+        }
+        TouchArea {
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                    root.drag();
+                }
             }
         }
-    }
-    VerticalLayout {
-        padding: 12px;
-        padding-top: 14px;
-        spacing: 4px;
-        @children
+        VerticalLayout {
+            padding-left: Theme.glass ? 4px : 12px;
+            padding-right: Theme.glass ? 4px : 12px;
+            padding-top: Theme.glass ? 12px : 14px;
+            padding-bottom: Theme.glass ? 4px : 12px;
+            spacing: 4px;
+            @children
+        }
     }
 }
 
@@ -121,9 +156,14 @@ export component SidebarItem {
     accessible-label: root.text;
     Rectangle {
         background: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
-        border-radius: Theme.r-control;
+        border-radius: Theme.glass ? self.height / 2 : Theme.r-control;
+        border-width: Theme.glass && (root.selected || ta.pressed) ? 1px : 0px;
+        border-color: Theme.glass-pill-border;
+        drop-shadow-blur: Theme.glass && root.selected ? 8px : 0px;
+        drop-shadow-offset-y: Theme.glass && root.selected ? 2px : 0px;
+        drop-shadow-color: Theme.shadow;
         clip: root.indicator;
-        animate background { duration: Motion.fast; }
+        animate background, border-radius, drop-shadow-blur { duration: Motion.fast; easing: ease-out; }
         if root.indicator && root.selected: Rectangle {
             x: 3px;
             y: max(6px, (parent.height - 16px) / 2);
