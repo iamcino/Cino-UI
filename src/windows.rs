@@ -6,10 +6,10 @@
 //! what rounds the corners on hosts where DWM rounds nothing (no hardware
 //! GPU: VMs, basic display adapters).
 //!
-//! `FrameConfig::smooth_corners` (opt-in, default off) hands the corners to
-//! DWM instead: anti-aliased rounding plus the Windows 11 shadow and border,
-//! no region. It trades the square corners on GPU-less hosts for smooth
-//! ones everywhere else; the default keeps the region contract.
+//! `FrameConfig::corners` (default `Classic`) can hand the corners to DWM
+//! instead: `Smooth` always, `Auto` on Windows 11 with a hardware display
+//! adapter. DWM then draws anti-aliased corners plus the Windows 11 shadow
+//! and border, with no region.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -26,16 +26,67 @@ pub struct FrameConfig {
     /// row (52) uses 36: below the buttons the strip stays a drag surface,
     /// so a click under the close glyph never closes the window.
     pub button_height: i32,
-    /// Opt-in anti-aliased corners: leave the corners to DWM
-    /// (`DWMWCP_ROUND`, which also restores the system shadow and border on
-    /// Windows 11) and install no GDI region. Off by default because DWM
-    /// rounds nothing on hosts without a hardware GPU (VMs, basic display
-    /// adapter; the D1 field defect); there the corners stay square.
-    pub smooth_corners: bool,
+    /// Who rounds the corners. `Classic` (default) is the GDI region
+    /// contract. `Smooth` hands them to DWM. `Auto` picks `Smooth` only
+    /// where DWM can round: Windows 11 and a hardware display adapter.
+    pub corners: CornerMode,
     pub minimize: bool,
     pub maximize: bool,
     pub resizable: bool,
     pub exclusions: Vec<[i32; 4]>,
+}
+
+/// Corner strategy for a kit frame window.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CornerMode {
+    /// GDI round-rect region: aliased edge, no DWM shadow, works on every
+    /// host including VMs and the basic display adapter.
+    #[default]
+    Classic,
+    /// No region: DWM draws anti-aliased corners plus the Windows 11 shadow
+    /// and border. Square corners where DWM rounds nothing (no GPU, Win10).
+    Smooth,
+    /// `Smooth` on Windows 11 with a hardware display adapter, else
+    /// `Classic`. Decided once per window when the chrome is applied.
+    Auto,
+}
+
+/// PCI vendors of virtual or fallback display adapters, where DWM does not
+/// round windows: Microsoft (basic display, Hyper-V), VMware, VirtualBox,
+/// Parallels, QEMU std VGA, Red Hat virtio-gpu.
+const VIRTUAL_DISPLAY_VENDORS: [&str; 6] = ["1414", "15AD", "80EE", "1AB8", "1234", "1AF4"];
+
+/// True when a display `DeviceID` (`PCI\VEN_10DE&DEV_...`) names a
+/// hardware adapter. Non-PCI ids (remote sessions, indirect displays) and
+/// the virtual vendors above count as no hardware GPU.
+fn is_hardware_display(device_id: &str) -> bool {
+    let id = device_id.to_ascii_uppercase();
+    let Some(rest) = id.strip_prefix("PCI\\VEN_") else {
+        return false;
+    };
+    let vendor = rest.get(..4).unwrap_or("");
+    vendor.len() == 4 && !VIRTUAL_DISPLAY_VENDORS.contains(&vendor)
+}
+
+/// The primary display adapter is a hardware GPU (see `is_hardware_display`).
+fn primary_display_is_hardware() -> bool {
+    use windows_sys::Win32::Graphics::Gdi::{
+        DISPLAY_DEVICE_PRIMARY_DEVICE, DISPLAY_DEVICEW, EnumDisplayDevicesW,
+    };
+    let mut index = 0;
+    loop {
+        // SAFETY: plain out-struct with its size set, as the API requires.
+        let mut device: DISPLAY_DEVICEW = unsafe { std::mem::zeroed() };
+        device.cb = std::mem::size_of::<DISPLAY_DEVICEW>() as u32;
+        if unsafe { EnumDisplayDevicesW(std::ptr::null(), index, &mut device, 0) } == 0 {
+            return false;
+        }
+        if device.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE != 0 {
+            let len = device.DeviceID.iter().position(|&c| c == 0).unwrap_or(device.DeviceID.len());
+            return is_hardware_display(&String::from_utf16_lossy(&device.DeviceID[..len]));
+        }
+        index += 1;
+    }
 }
 
 impl Default for FrameConfig {
@@ -45,7 +96,7 @@ impl Default for FrameConfig {
             caption_height: 44,
             button_width: 46,
             button_height: 0,
-            smooth_corners: false,
+            corners: CornerMode::Classic,
             minimize: true,
             maximize: true,
             resizable: true,
@@ -366,6 +417,16 @@ fn frame_trace(msg: String) {
     }
 }
 
+/// `CornerMode` to "DWM rounds, no region". The GPU probe runs only for
+/// `Auto` on Windows 11.
+fn resolve_smooth(mode: CornerMode, windows11: bool, hardware_gpu: impl FnOnce() -> bool) -> bool {
+    match mode {
+        CornerMode::Classic => false,
+        CornerMode::Smooth => true,
+        CornerMode::Auto => windows11 && hardware_gpu(),
+    }
+}
+
 fn corner_preference(radius: i32) -> i32 {
     match radius {
         8 => 2,
@@ -564,6 +625,7 @@ fn apply_frame_core(
                 caption_pressed: Cell::new(0),
                 config: RefCell::new(None),
                 radius: Cell::new(CORNER_RADIUS_DIP),
+                corners: Cell::new(CornerMode::Classic),
                 smooth: Cell::new(false),
             })) as usize;
             // GetWindowSubclass is absent as a named export in comctl32 v5.
@@ -587,7 +649,7 @@ fn apply_frame_core(
         let state = Rc::from_raw(data as *const FrameState);
         if let Some(config) = config {
             state.radius.set(config.radius.clamp(0, 32767));
-            state.smooth.set(config.smooth_corners);
+            state.corners.set(config.corners);
             *state.config.borrow_mut() = Some(config);
             use windows_sys::Win32::Foundation::{GetLastError, SetLastError};
             use windows_sys::Win32::UI::WindowsAndMessaging::*;
@@ -619,10 +681,11 @@ fn apply_frame_core(
         // where DWM rounds windows. The region below is what rounds the
         // corners everywhere else. The preference also keeps taskbar
         // thumbnails sane.
-        let round = if state.smooth.get() {
-            2 // DWMWCP_ROUND: smooth corners are DWM's alone.
-        } else {
+        let mode = state.corners.get();
+        let round = if mode == CornerMode::Classic {
             corner_preference(state.radius.get())
+        } else {
+            2 // DWMWCP_ROUND: smooth corners are DWM's alone.
         };
         let corner = DwmSetWindowAttribute(
             hwnd,
@@ -630,6 +693,9 @@ fn apply_frame_core(
             &round as *const _ as *const _,
             std::mem::size_of_val(&round) as u32,
         );
+        // The corner preference only exists on Windows 11, so its HRESULT
+        // doubles as the OS check for `Auto`.
+        state.smooth.set(resolve_smooth(mode, corner == 0, primary_display_is_hardware));
         // DWM non-client rendering stays ENABLED: disabling it to remove
         // the exterior shadow is the prime suspect for dead edge-drag and
         // maximize (L4/L5), and the L8 shadow measurement was invalid.
@@ -745,7 +811,9 @@ struct FrameState {
     region_key: Cell<Option<RegionKey>>,
     config: RefCell<Option<FrameConfig>>,
     radius: Cell<i32>,
-    /// `FrameConfig::smooth_corners`: DWM rounds, no GDI region.
+    /// `FrameConfig::corners` as requested.
+    corners: Cell<CornerMode>,
+    /// Resolved: DWM rounds, no GDI region.
     smooth: Cell<bool>,
 }
 
@@ -1463,6 +1531,40 @@ mod tests {
     }
 
     #[test]
+    fn corner_mode_resolution() {
+        assert!(!resolve_smooth(CornerMode::Classic, true, || true));
+        assert!(resolve_smooth(CornerMode::Smooth, false, || false));
+        assert!(resolve_smooth(CornerMode::Auto, true, || true));
+        assert!(!resolve_smooth(CornerMode::Auto, false, || panic!("no probe on Windows 10")));
+        assert!(!resolve_smooth(CornerMode::Auto, true, || false));
+        assert_eq!(FrameConfig::default().corners, CornerMode::Classic);
+    }
+
+    #[test]
+    fn hardware_display_ids() {
+        for id in [
+            "PCI\\VEN_10DE&DEV_2684&SUBSYS_16F310DE",
+            "PCI\\VEN_8086&DEV_A7A0",
+            "pci\\ven_1002&dev_744c",
+        ] {
+            assert!(is_hardware_display(id), "{id}");
+        }
+        for id in [
+            "PCI\\VEN_1414&DEV_008C",
+            "PCI\\VEN_15AD&DEV_0405",
+            "PCI\\VEN_80EE&DEV_BEEF",
+            "PCI\\VEN_1234&DEV_1111",
+            "PCI\\VEN_1AF4&DEV_1050",
+            "RdpIdd_IndirectDisplay",
+            "ROOT\\BasicDisplay",
+            "PCI\\VEN_",
+            "",
+        ] {
+            assert!(!is_hardware_display(id), "{id}");
+        }
+    }
+
+    #[test]
     fn native_frame_hit_contract() {
         let mut c = FrameConfig::default();
         for (x, y, expected) in [
@@ -1538,12 +1640,16 @@ mod tests {
             caption_pressed: Cell::new(0),
             config: RefCell::new(None),
             radius: Cell::new(8),
+            corners: Cell::new(CornerMode::Classic),
+            smooth: Cell::new(false),
         };
         let b = FrameState {
             region_key: Cell::new(None),
             caption_pressed: Cell::new(0),
             config: RefCell::new(None),
             radius: Cell::new(4),
+            corners: Cell::new(CornerMode::Classic),
+            smooth: Cell::new(false),
         };
         a.region_key.set(Some(key(800, 600, 96, false)));
         assert_eq!(b.region_key.get(), None);
