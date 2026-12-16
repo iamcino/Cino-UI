@@ -341,6 +341,10 @@ export component RadioRow {
     // A brand logo shown in place of the title text (e.g. DNS providers).
     in property <image> logo;
     in property <length> logo-height: 22px;
+    // A small square icon before the title text, e.g. a provider's mark,
+    // so a list of brands keeps one font. Ignored while `logo` is set.
+    in property <image> icon;
+    in property <length> icon-size: 20px;
     // Short trailing note before the radio, e.g. "HTTP/3 · 32 ms".
     in property <string> badge;
     callback clicked();
@@ -369,13 +373,24 @@ export component RadioRow {
                     image-fit: contain;
                     horizontal-alignment: left;
                 }
-                Text {
+                HorizontalLayout {
                     visible: root.logo.width == 0;
                     height: root.logo.width == 0 ? self.preferred-height : 0px;
-                    text: root.title;
-                    color: Theme.label;
-                    font-size: Theme.fs-body;
-                    font-weight: root.selected ? 600 : 500;
+                    spacing: 8px;
+                    alignment: start;
+                    if root.icon.width > 0: Image {
+                        width: root.icon-size;
+                        height: root.icon-size;
+                        source: root.icon;
+                        image-fit: contain;
+                    }
+                    Text {
+                        text: root.title;
+                        color: Theme.label;
+                        font-size: Theme.fs-body;
+                        font-weight: root.selected ? 600 : 500;
+                        vertical-alignment: center;
+                    }
                 }
                 if root.subtitle != "": Text {
                     text: root.subtitle;

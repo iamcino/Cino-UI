@@ -230,6 +230,11 @@ export component GalleryWindow inherits Window {
                             RadioRow { title: "BBRv2"; badge: "32 ms"; selected: root.radio == 1; clicked => { root.radio = 1; } }
                             RadioRow { title: "CTCP"; selected: root.radio == 2; clicked => { root.radio = 2; } }
                         }
+                        GroupBox {
+                            title: "RadioRow · icon";
+                            RadioRow { icon: Icons.pack-globe.asset; title: Lang.t("Máy chủ DNS", "DNS server"); subtitle: Lang.t("Biểu tượng 20px trước tên", "A 20px icon before the name"); badge: "14 ms"; selected: root.radio == 3; clicked => { root.radio = 3; } }
+                            RadioRow { icon: Icons.pack-shield.asset; title: Lang.t("Lọc độc hại", "Malware filter"); selected: root.radio == 4; clicked => { root.radio = 4; } }
+                        }
                     }
                     if root.page == 1: Page {
                         GroupBox {

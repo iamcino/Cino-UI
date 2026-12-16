@@ -24,6 +24,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 - `TitleBar.title-parent`: a sub-page title that reads "General › License", like the Windows 11 Settings breadcrumb, with the parent in `label2`. Text only, so the strip still drags.
 - Glyph mới `Icons.pack-home` (ngôi nhà, tím), `Icons.pack-network` (bộ định tuyến, cam), `Icons.pack-license` (tài liệu có ruy băng, xanh dương), hình Fluent filled cùng kiểu với các icon thanh bên.
 - New glyphs `Icons.pack-home` (house, violet), `Icons.pack-network` (router, orange), `Icons.pack-license` (document with a ribbon, blue), Fluent filled shapes in the same style as the other sidebar icons.
+- `RadioRow.icon` / `icon-size` (mặc định 20px): biểu tượng vuông đặt trước tên, tên vẫn dùng font và độ đậm của kit (đậm khi đang chọn). Dùng cho danh sách thương hiệu như nhà cung cấp DNS để mọi dòng cùng một kiểu; bỏ qua khi có `logo`.
+- `RadioRow.icon` / `icon-size` (20px by default): a square icon before the name, which keeps the kit's font and weight (bold when selected). For lists of brands such as DNS providers, so every row reads the same; ignored while `logo` is set.
 
 ### Changed
 

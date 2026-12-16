@@ -166,7 +166,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 | `ToggleRow` | Dòng có sẵn `Switch` | Controls |
 | `Segmented` | Thanh chọn một trong nhiều lựa chọn ngang | Controls |
 | `PillButton` | Nút viên; `primary` tô màu nhấn, hỗ trợ `loading` | Controls |
-| `RadioRow` | Dòng lựa chọn dọc | Lists |
+| `RadioRow` | Dòng lựa chọn dọc; `logo` thay tên bằng logo, `icon` đặt biểu tượng vuông trước tên | Lists |
 | `Swatch` | Ô chọn màu nhấn | Appearance |
 | `TextField` | Ô nhập văn bản một dòng | Lists |
 | `ValueRow` | Dòng hiển thị giá trị bấm được | Controls |

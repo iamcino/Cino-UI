@@ -166,7 +166,7 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 | `ToggleRow` | Row with a `Switch` | Controls |
 | `Segmented` | Horizontal segmented selector | Controls |
 | `PillButton` | Pill button; `primary` uses accent fill, supports `loading` | Controls |
-| `RadioRow` | Vertical single-choice row | Lists |
+| `RadioRow` | Vertical single-choice row; `logo` replaces the name with a logo, `icon` puts a square icon before the name | Lists |
 | `Swatch` | Accent color chip | Appearance |
 | `TextField` | Single-line text input | Lists |
 | `ValueRow` | Clickable value row | Controls |
