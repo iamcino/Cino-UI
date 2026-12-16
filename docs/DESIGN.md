@@ -14,6 +14,30 @@ Tài liệu này giải thích các quyết định thiết kế của `cino-ui`
 
 ## 2. Mô hình token
 
+### Bề mặt native gọn - hợp đồng đề xuất
+
+Đề xuất thiết kế chờ chủ kit đọc, tham chiếu `ui_ux_discipline` v1: UX-CONTRAST-01, UX-FOCUS-01, UX-TARGET-01, UX-NUM-01, UX-STATE-01, UX-SPACE-01, UX-ICON-01. Đây là tiêu chí nghiệm thu, không khẳng định đã triển khai token mới.
+
+| Vai trò | Token hoặc metric đề xuất | Điều kiện |
+|---|---|---|
+| Chữ chính/phụ | `label` / `label2` trên `window-bg`, `group`, `group-alt`, `sidebar-bg` đã ghép alpha | >=4,5:1 đo ảnh ở từng theme/trạng thái, kể cả chữ disabled theo luật nhà |
+| Chữ nút chính | `on-accent` trên nền accent thật | >=4,5:1 với mọi accent cho phép; suy ra cặp chữ/nền dễ đọc khi trắng không đạt |
+| Icon có nghĩa / biên control thiết yếu | Mực ngữ nghĩa trên nền kề | >=3:1; đường phân cách trang trí không thay biên control |
+| Focus bàn phím | `focus-ring` và các dải `FocusRing` hiện có | >=3:1 với nền trong/ngoài, nhìn thấy và không bị che |
+| Vùng bấm tối thiểu | Đề xuất output suy ra `hit-target-min = 28px` | >=28x28 pixel logic (DIP), đo biên bấm thay vì hình icon |
+| Khoảng giữa đích bấm | Đề xuất `target-gap-min = 8px` | >=8 DIP trống giữa hai vùng bấm; thao tác vượt chỗ vào menu tràn |
+| Thang khoảng cách | Đề xuất `space-unit = 4px`, `space-group = 8px` | Bội số 4/8; khoảng giữa section lớn hơn khoảng trong nhóm |
+
+Giữ đúng hai input `Theme` (`dark`, `accent`). Biến thể chữ/biên cần thêm là output suy ra. Tên metric trên chờ duyệt, chưa phải export hiện có. Ghép alpha lên nền thật trước khi đo. Ghi RGB, tọa độ, theme, trạng thái, DPI, tỷ lệ từ ảnh lossless; phép tính token chỉ bổ sung cho ảnh. `tools/contrast.py` hiện chỉ kiểm một số cặp và cho chữ disabled 3:1; tool xanh chưa chứng minh hợp đồng chữ 4,5:1 này.
+
+Dùng định tuyến modality bàn phím và `FocusRing` hiện có; chừa vùng vòng focus trong viewport, tránh ancestor cắt hình. Tab/Shift+Tab theo thứ tự thị giác; overlay không che focus; dialog đóng trả focus về điểm mở. Chụp từng loại control, gồm focus trên accent xanh lá/cam, và thao tác entry point thật.
+
+Ngưỡng 28 DIP chọn đầu bảo thủ của khoảng desktop 24-28 để giảm bấm nhầm trong popup/tray mà vẫn gọn cho chuột. Icon 16/24 có thể nằm trong vùng bấm lớn hơn. Win32 đổi DIP theo DPI màn hình; chia pixel ảnh cho hệ số scale và bấm cạnh trên rig thật để kiểm vùng bấm vô hình.
+
+Dùng chữ số tabular cho tốc độ, dung lượng, thời gian còn lại, bộ đếm. Kiểm độ rộng bằng nhau trên font/render path thật; nếu thiếu, font số dự phòng đã kiểm cần chủ kit đọc. Chừa cột số ổn định, thử 111/888 và giá trị rộng nhất. Đây là yêu cầu typography, chưa phải API tabular mới.
+
+Normal/hover/pressed/selected/disabled dùng token ngữ nghĩa, phân biệt được ở hai theme, giữ nguyên biên bố cục. Giữ bộ icon màu đã đặt hàng và asset chuẩn thật; dấu tiện ích inline không thay icon màu. Ở kích thước/mức phóng chữ nhỏ nhất hỗ trợ, nhãn wrap hoặc có đường xem đủ, không cắt im lặng. Bộ sưu tập wrap hoặc +n thao tác được; thao tác phụ vượt chỗ vào menu tràn, mỗi bề mặt có thao tác giữ một hành động chính. Kiểm hai ngôn ngữ, tên tệp/đường dẫn dài.
+
 `Theme` (`ui/theme.slint`) chỉ nhận đúng hai đầu vào:
 
 - `in-out property <bool> dark: true;`
