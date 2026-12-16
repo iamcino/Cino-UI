@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-16
+
 ### Added
 
 - `ListRow`: một dòng của danh sách phẳng (lượt tải, tệp, lịch sử), không thẻ riêng cho từng dòng mà có vạch mảnh giữa các dòng; rê chuột hoặc chọn thì nền nhạt và vạch ẩn đi, dòng đang chọn có vạch nhấn ngắn ở mép trái (`indicator`), `last` bỏ vạch ở dòng cuối. Đưa về từ UDM.
@@ -222,7 +224,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/iamcino/Cino-UI/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/iamcino/Cino-UI/compare/v0.4.9...v0.5.0
 [0.4.9]: https://github.com/iamcino/Cino-UI/compare/v0.4.8...v0.4.9
 [0.4.8]: https://github.com/iamcino/Cino-UI/compare/v0.4.7...v0.4.8
