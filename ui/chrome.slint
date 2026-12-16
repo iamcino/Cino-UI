@@ -24,6 +24,10 @@ export struct WindowFrame {
     // 36px buttons, as Windows 11 apps with a tall title area do.
     button-height: length,
     hover-hit: int, pressed-hit: int,
+    // DWM rounds the corners (FrameVisualState::smooth). WindowShell then
+    // draws a square body: a second, self-drawn curve inside DWM's left dark
+    // pixels between the two arcs.
+    smooth: bool,
 }
 global FrameDefaults {
     out property <WindowFrame> state: {
@@ -259,7 +263,8 @@ export component AppLayout {
 // transparent Window and put everything inside. Bind `maximized` to the
 // Window's `maximized` so a maximized window drops the curve and the border.
 // clip follows the rounded rect: the close-button hover is cut to the 8px
-// arc. Corners are cut by the native window region (see apply_chrome);
+// arc. Corners are cut by the native window region (see apply_chrome), or
+// by DWM when `frame.smooth` (then the body is square under DWM's curve);
 // the shell background stays opaque Theme.window-bg so the cut shows
 // the desktop, not transparency artifacts.
 export component WindowShell inherits Rectangle {
@@ -268,7 +273,10 @@ export component WindowShell inherits Rectangle {
     // Use the same radius in FrameConfig for small/custom native frames.
     in property <length> radius: Theme.r-window;
     property <bool> zoomed: root.frame.native ? root.frame.maximized : root.maximized;
-    border-radius: root.zoomed ? 0px : (root.frame.native ? root.frame.radius : root.radius);
+    // Square under DWM's anti-aliased corners, so nothing dark shows between
+    // DWM's arc and ours; the straight 1px border stays.
+    property <bool> square: root.zoomed || (root.frame.native && root.frame.smooth);
+    border-radius: root.square ? 0px : (root.frame.native ? root.frame.radius : root.radius);
     background: Theme.window-bg;
     border-width: root.zoomed ? 0px : 1px;
     border-color: Theme.separator;

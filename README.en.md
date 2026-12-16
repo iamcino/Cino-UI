@@ -205,7 +205,7 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 
 | Name | Purpose | Gallery page |
 |---|---|---|
-| `WindowFrame` | Shared per-window native frame state (`active`, `maximized`, `hover-hit`, `pressed-hit`, caption/button geometry) | All pages / `bind_frame` |
+| `WindowFrame` | Shared per-window native frame state (`active`, `maximized`, `hover-hit`, `pressed-hit`, `smooth`, caption/button geometry) | All pages / `bind_frame` |
 | `CaptionButton` | Minimize, maximize, or close button | Probe `chrome` |
 | `TitleBar` | Draggable title bar via `WindowMoveArea`; `title-parent` shows a sub-page title as "General › License" | All pages, Dialogs / Probe `chrome` |
 | `WindowShell` | Rounded 8px bordered window body | All pages / Probe `chrome` |
@@ -276,7 +276,7 @@ Use the `[profile.release]` block in the repo-root `Cargo.toml` (`opt-level = "z
 
 Kit window frame integration on Windows (`src/windows.rs`):
 
-- Call `windows::apply_frame_when_ready(&ui, FrameConfig { radius: ui.global::<Theme>().get_r_window() as i32, ..Default::default() })` after `show()`, or use `windows::bind_frame(&ui, config, ...)` to feed `WindowFrame` (`active`, `maximized`, `hover-hit`, `pressed-hit`).
+- Call `windows::apply_frame_when_ready(&ui, FrameConfig { radius: ui.global::<Theme>().get_r_window() as i32, ..Default::default() })` after `show()`, or use `windows::bind_frame(&ui, config, ...)` to feed `WindowFrame` (`active`, `maximized`, `hover-hit`, `pressed-hit`, `smooth`).
 - Match `TitleBar.show-maximize`, `minimize`/`maximize` flags, `WindowShell.radius` (8 DIP from `Theme.r-window` or 4 DIP from `Theme.r-window-small`), and list interactive title-bar rectangles in `FrameConfig.exclusions` (logical pixels).
 
 Quick checks from the repository root:

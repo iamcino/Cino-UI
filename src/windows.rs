@@ -216,17 +216,34 @@ pub struct FrameVisualState {
     pub maximized: bool,
     pub hover_hit: i32,
     pub pressed_hit: i32,
+    /// DWM rounds this window's corners (`CornerMode::Smooth`, or `Auto` on
+    /// Windows 11 with a hardware display). Map it to `WindowFrame.smooth` so
+    /// `WindowShell` draws a square body and leaves the curve to DWM.
+    pub smooth: bool,
 }
 
 impl FrameVisualState {
-    fn observed(active: bool, maximized: bool, hit: i32, down: bool) -> Self {
+    fn observed(active: bool, maximized: bool, hit: i32, down: bool, smooth: bool) -> Self {
         Self {
             native: true,
             active,
             maximized,
             hover_hit: hit,
             pressed_hit: if down { hit } else { 0 },
+            smooth,
         }
+    }
+}
+
+/// Whether the frame applied to `hwnd` resolved to DWM-drawn corners.
+fn frame_is_smooth(hwnd: HWND) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::GetPropW;
+    // SAFETY: the property holds the FrameState Rc installed by
+    // apply_window_chrome_with; the subclass keeps one strong count for the
+    // window's lifetime, so a shared borrow on this thread is valid here.
+    unsafe {
+        let data = GetPropW(hwnd, FRAME_STATE_PROPERTY.as_ptr()) as *const FrameState;
+        !data.is_null() && (*data).smooth.get()
     }
 }
 
@@ -292,6 +309,7 @@ pub fn bind_frame<C: slint::ComponentHandle + 'static>(
                     IsZoomed(hwnd) != 0,
                     hit,
                     GetAsyncKeyState(VK_LBUTTON as i32) < 0,
+                    frame_is_smooth(hwnd),
                 )
             };
             if previous != Some(state) {
@@ -1356,15 +1374,16 @@ mod tests {
 
     #[test]
     fn frame_presentation_preserves_native_state_and_hits() {
-        let state = FrameVisualState::observed(false, true, 9, true);
-        assert!(state.native && state.maximized);
+        let state = FrameVisualState::observed(false, true, 9, true, false);
+        assert!(state.native && state.maximized && !state.smooth);
         assert!(!state.active);
         assert_eq!((state.hover_hit, state.pressed_hit), (9, 9));
-        let restored = FrameVisualState::observed(true, false, 20, false);
+        let restored = FrameVisualState::observed(true, false, 20, false, true);
+        assert!(restored.smooth);
         assert!(restored.active && !restored.maximized);
         assert_eq!((restored.hover_hit, restored.pressed_hit), (20, 0));
         assert_eq!(
-            FrameVisualState::observed(true, false, 0, true).pressed_hit,
+            FrameVisualState::observed(true, false, 0, true, false).pressed_hit,
             0
         );
     }
