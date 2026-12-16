@@ -217,7 +217,7 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
         .set_size(slint::LogicalSize::new(width as f32, height as f32));
     ui.show()?;
     #[cfg(windows)]
-    let _frame_binding = apply_gallery_frame(&ui);
+    let _frame_binding = apply_gallery_frame(&ui, false);
     let out = PathBuf::from(arg_value(args, "--out").unwrap());
     let status = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let result = status.clone();
@@ -265,10 +265,17 @@ fn gallery_capture_state(page: &str) -> (i32, bool, bool) {
 }
 
 #[cfg(windows)]
-fn apply_gallery_frame(ui: &GalleryWindow) -> slint::Timer {
+fn apply_gallery_frame(ui: &GalleryWindow, start_glass: bool) -> slint::Timer {
+    let backdrop = if start_glass && cino_ui::windows::is_transparency_enabled() {
+        cino_ui::windows::BackdropMode::ClearGlass
+    } else {
+        cino_ui::windows::BackdropMode::None
+    };
     let config = cino_ui::windows::FrameConfig {
         // Theme owns the radius token; Rust receives the very same value.
         radius: ui.global::<Theme>().get_r_window() as i32,
+        corners: cino_ui::windows::CornerMode::Auto,
+        backdrop,
         // SidebarBrand is an action, not part of the title drag strip.
         exclusions: vec![[0, 0, 240, 44]],
         ..Default::default()
@@ -566,13 +573,29 @@ fn interactive() -> Result<(), slint::PlatformError> {
     let ui = GalleryWindow::new()?;
 
     let saved_dark = std::env::var("GALLERY_LIGHT").is_err();
+    let start_glass = std::env::var("GALLERY_GLASS").is_ok();
     let saved_accent =
         std::env::var("GALLERY_ACCENT").unwrap_or_else(|_| cino_ui::color::DEFAULT_ACCENT.into());
     let theme = ui.global::<Theme>();
     theme.set_dark(saved_dark);
+    if start_glass {
+        theme.set_family(1);
+    }
+    if let Ok(op) = std::env::var("GALLERY_GLASS_OPACITY") {
+        if let Ok(v) = op.parse::<f32>() {
+            theme.set_glass_opacity(v.clamp(0.0, 1.0));
+        }
+    }
     if let Some(c) = cino_ui::color::parse_slint(&saved_accent) {
         theme.set_accent(c);
     }
+    let glass_dark = cino_ui::glass::render_showcase_scene(640, 240, true);
+    let glass_light = cino_ui::glass::render_showcase_scene(640, 240, false);
+    ui.set_glass_showcase(if saved_dark {
+        glass_dark.clone()
+    } else {
+        glass_light.clone()
+    });
     ui.global::<Lang>()
         .set_english(std::env::var("GALLERY_EN").is_ok());
     if let Ok(p) = std::env::var("GALLERY_PAGE") {
@@ -606,9 +629,34 @@ fn interactive() -> Result<(), slint::PlatformError> {
         }
     });
 
-    ui.on_set_dark(|on| {
+    let w = ui.as_weak();
+    ui.on_set_family(move |idx| {
+        if let Some(ui) = w.upgrade() {
+            #[cfg(windows)]
+            {
+                let dark = ui.global::<Theme>().get_dark();
+                let mode = if idx == 1 && cino_ui::windows::is_transparency_enabled() {
+                    cino_ui::windows::BackdropMode::ClearGlass
+                } else {
+                    cino_ui::windows::BackdropMode::None
+                };
+                let _ = cino_ui::windows::set_window_backdrop(ui.window(), mode, dark);
+            }
+        }
+        println!("save family = {idx}");
+    });
+    ui.on_set_glass_opacity(|v| println!("save glass_opacity = {v:.2}"));
+    let w = ui.as_weak();
+    ui.on_set_dark(move |on| {
         #[cfg(windows)]
         cino_ui::windows::set_menu_theme(on);
+        if let Some(ui) = w.upgrade() {
+            ui.set_glass_showcase(if on {
+                glass_dark.clone()
+            } else {
+                glass_light.clone()
+            });
+        }
         println!("save dark = {on}");
     });
     let w = ui.as_weak();
@@ -657,8 +705,22 @@ fn interactive() -> Result<(), slint::PlatformError> {
 
     ui.show()?;
     #[cfg(windows)]
-    let _frame_binding = apply_gallery_frame(&ui);
+    let _frame_binding = apply_gallery_frame(&ui, start_glass);
     #[cfg(windows)]
-    cino_ui::windows::set_menu_theme(saved_dark);
+    {
+        cino_ui::windows::set_menu_theme(saved_dark);
+        if start_glass && cino_ui::windows::is_transparency_enabled() {
+            let w = ui.as_weak();
+            slint::Timer::single_shot(std::time::Duration::from_millis(120), move || {
+                if let Some(ui) = w.upgrade() {
+                    let _ = cino_ui::windows::set_window_backdrop(
+                        ui.window(),
+                        cino_ui::windows::BackdropMode::ClearGlass,
+                        saved_dark,
+                    );
+                }
+            });
+        }
+    }
     ui.run()
 }

@@ -30,10 +30,46 @@ pub struct FrameConfig {
     /// contract. `Smooth` hands them to DWM. `Auto` picks `Smooth` only
     /// where DWM can round: Windows 11 and a hardware display adapter.
     pub corners: CornerMode,
+    /// Windows 11 DWM system backdrop (`None` for opaque Cinder, `Acrylic` or
+    /// `Mica` for Liquid Glass). Requires `CornerMode::Smooth` or `Auto` so
+    /// DWM owns the rounded frame.
+    pub backdrop: BackdropMode,
     pub minimize: bool,
     pub maximize: bool,
     pub resizable: bool,
     pub exclusions: Vec<[i32; 4]>,
+}
+
+/// Windows 11 DWM backdrop material.
+///
+/// `ClearGlass` and `CrystalAcrylic` use `SetWindowCompositionAttribute` so
+/// the window stays truly see-through without Windows 11's ~80%-opaque
+/// `DWMSBT_TRANSIENTWINDOW` luminosity coat.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BackdropMode {
+    #[default]
+    None,
+    Mica,
+    Acrylic,
+    Tabbed,
+    /// Real-time clear glass blur (`ACCENT_ENABLE_BLURBEHIND`): see-through,
+    /// zero grey luminosity fog, smooth during drag.
+    ClearGlass,
+    /// Custom low-alpha acrylic (`ACCENT_ENABLE_ACRYLICBLURBEHIND`).
+    CrystalAcrylic,
+}
+
+impl BackdropMode {
+    pub fn dwm_value(self) -> i32 {
+        match self {
+            BackdropMode::None | BackdropMode::ClearGlass | BackdropMode::CrystalAcrylic => {
+                DWMSBT_NONE
+            }
+            BackdropMode::Mica => DWMSBT_MAINWINDOW,
+            BackdropMode::Acrylic => DWMSBT_TRANSIENTWINDOW,
+            BackdropMode::Tabbed => DWMSBT_TABBEDWINDOW,
+        }
+    }
 }
 
 /// Corner strategy for a kit frame window.
@@ -97,6 +133,7 @@ impl Default for FrameConfig {
             button_width: 46,
             button_height: 0,
             corners: CornerMode::Classic,
+            backdrop: BackdropMode::None,
             minimize: true,
             maximize: true,
             resizable: true,
@@ -644,6 +681,7 @@ fn apply_frame_core(
                 config: RefCell::new(None),
                 radius: Cell::new(CORNER_RADIUS_DIP),
                 corners: Cell::new(CornerMode::Classic),
+                backdrop: Cell::new(BackdropMode::None),
                 smooth: Cell::new(false),
             })) as usize;
             // GetWindowSubclass is absent as a named export in comctl32 v5.
@@ -668,6 +706,7 @@ fn apply_frame_core(
         if let Some(config) = config {
             state.radius.set(config.radius.clamp(0, 32767));
             state.corners.set(config.corners);
+            state.backdrop.set(config.backdrop);
             *state.config.borrow_mut() = Some(config);
             use windows_sys::Win32::Foundation::{GetLastError, SetLastError};
             use windows_sys::Win32::UI::WindowsAndMessaging::*;
@@ -690,16 +729,24 @@ fn apply_frame_core(
         }
 
         // Slint creates the winit window with `transparent: true`, and winit
-        // then enables blur-behind with an empty region, which makes DWM
-        // compose the window with its alpha. The background is opaque, so
-        // turn that off and let DWM treat it as a normal opaque window.
-        disable_blur_behind(hwnd);
+        // enables blur-behind with an empty region. For Classic GDI-clipped
+        // opaque windows, disable blur-behind; for Smooth/Auto windows keep
+        // DWM composition intact and use DwmExtendFrameIntoClientArea so
+        // runtime switching between Cinder and Liquid Glass never turns black.
+        let backdrop_mode = state.backdrop.get();
+        let mode = state.corners.get();
+        if backdrop_mode != BackdropMode::None {
+            extend_frame_into_client_area(hwnd, true);
+        } else if mode == CornerMode::Classic {
+            disable_blur_behind(hwnd);
+        } else {
+            extend_frame_into_client_area(hwnd, false);
+        }
 
         // The round corner preference, read from the first frame on hosts
         // where DWM rounds windows. The region below is what rounds the
         // corners everywhere else. The preference also keeps taskbar
         // thumbnails sane.
-        let mode = state.corners.get();
         let round = if mode == CornerMode::Classic {
             corner_preference(state.radius.get())
         } else {
@@ -734,15 +781,14 @@ fn apply_frame_core(
             &border_color as *const _ as *const _,
             std::mem::size_of_val(&border_color) as u32,
         );
-        // No system backdrop: a backdrop material (Mica) would paint behind
-        // the corner cut. DWMSBT_NONE leaves the desktop showing there.
-        let backdrop_value = DWMSBT_NONE;
+        let backdrop_value = backdrop_mode.dwm_value();
         let backdrop = DwmSetWindowAttribute(
             hwnd,
             DWMWA_SYSTEMBACKDROP_TYPE as u32,
             &backdrop_value as *const _ as *const _,
             std::mem::size_of_val(&backdrop_value) as u32,
         );
+        apply_accent_policy_for_mode(hwnd, backdrop_mode, true);
         // GDI clipping must never be gated by a best-effort DWM attribute.
         update_corner_region(hwnd, &state, true);
         for (attribute, result) in [
@@ -793,13 +839,162 @@ fn disable_blur_behind(hwnd: HWND) {
     }
 }
 
+#[repr(C)]
+struct Margins {
+    left: i32,
+    right: i32,
+    top: i32,
+    bottom: i32,
+}
+
+fn extend_frame_into_client_area(hwnd: HWND, all: bool) {
+    #[link(name = "dwmapi")]
+    unsafe extern "system" {
+        fn DwmExtendFrameIntoClientArea(hwnd: HWND, pmar_inset: *const Margins) -> i32;
+    }
+    let v = if all { -1 } else { 0 };
+    let margins = Margins { left: v, right: v, top: v, bottom: v };
+    unsafe {
+        let _ = DwmExtendFrameIntoClientArea(hwnd, &margins);
+    }
+}
+
+#[repr(C)]
+struct AccentPolicy {
+    accent_state: i32,
+    accent_flags: i32,
+    gradient_color: u32,
+    animation_id: i32,
+}
+
+#[repr(C)]
+struct WindowCompositionAttribData {
+    attrib: u32,
+    pv_data: *mut std::ffi::c_void,
+    cb_data: usize,
+}
+
+const WCA_ACCENT_POLICY: u32 = 19;
+const ACCENT_DISABLED: i32 = 0;
+const ACCENT_ENABLE_BLURBEHIND: i32 = 3;
+const ACCENT_ENABLE_ACRYLICBLURBEHIND: i32 = 4;
+
+fn set_accent_policy(hwnd: HWND, accent_state: i32, accent_flags: i32, gradient_color: u32) {
+    use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+    let lib: Vec<u16> = "user32.dll\0".encode_utf16().collect();
+    unsafe {
+        let user32 = LoadLibraryW(lib.as_ptr());
+        if user32.is_null() {
+            return;
+        }
+        let proc = GetProcAddress(user32, c"SetWindowCompositionAttribute".as_ptr() as *const u8);
+        let Some(proc) = proc else { return };
+        let set_wca: unsafe extern "system" fn(HWND, *mut WindowCompositionAttribData) -> i32 =
+            std::mem::transmute(proc);
+        let mut policy = AccentPolicy {
+            accent_state,
+            accent_flags,
+            gradient_color,
+            animation_id: 0,
+        };
+        let mut data = WindowCompositionAttribData {
+            attrib: WCA_ACCENT_POLICY,
+            pv_data: (&mut policy as *mut AccentPolicy).cast(),
+            cb_data: std::mem::size_of::<AccentPolicy>(),
+        };
+        let _ = set_wca(hwnd, &mut data);
+    }
+}
+
+fn apply_accent_policy_for_mode(hwnd: HWND, mode: BackdropMode, dark: bool) {
+    match mode {
+        BackdropMode::ClearGlass => {
+            set_accent_policy(hwnd, ACCENT_ENABLE_BLURBEHIND, 0, 0);
+        }
+        BackdropMode::CrystalAcrylic => {
+            // 0xAABBGGRR: ultra-low alpha so desktop/windows behind remain clearly visible.
+            let tint = if dark { 0x10_140e0a } else { 0x1a_ffffff };
+            set_accent_policy(hwnd, ACCENT_ENABLE_ACRYLICBLURBEHIND, 2, tint);
+        }
+        _ => {
+            set_accent_policy(hwnd, ACCENT_DISABLED, 0, 0);
+        }
+    }
+}
+
+/// Updates the Windows 11 DWM backdrop (`ClearGlass` / `CrystalAcrylic` /
+/// `Acrylic` / `Mica` / `None`) and dark-mode hint at runtime without
+/// disabling DWM alpha composition.
+pub fn set_window_backdrop(
+    window: &slint::Window,
+    mode: BackdropMode,
+    dark: bool,
+) -> Result<(), ChromeError> {
+    let Some(hwnd) = crate::window::win32_handle(window) else {
+        return fail(ChromeError::NoWindow);
+    };
+    let hwnd = hwnd as HWND;
+    if unsafe { windows_sys::Win32::UI::WindowsAndMessaging::IsWindow(hwnd) } == 0 {
+        return fail(ChromeError::NoWindow);
+    }
+    use windows_sys::Win32::Graphics::Dwm::{
+        DwmSetWindowAttribute, DWMWA_SYSTEMBACKDROP_TYPE,
+    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GetPropW, SetWindowPos, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+        SWP_NOZORDER,
+    };
+    const DWMWA_USE_IMMERSIVE_DARK_MODE_ATTR: u32 = 20;
+    unsafe {
+        let data = GetPropW(hwnd, FRAME_STATE_PROPERTY.as_ptr()) as *const FrameState;
+        if !data.is_null() {
+            (*data).backdrop.set(mode);
+        }
+        // Never call disable_blur_behind during runtime toggles: use
+        // DwmExtendFrameIntoClientArea + SWP_FRAMECHANGED instead so switching
+        // back to glass never turns the surface opaque black.
+        extend_frame_into_client_area(hwnd, mode != BackdropMode::None);
+        let dark_val: i32 = if dark { 1 } else { 0 };
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_USE_IMMERSIVE_DARK_MODE_ATTR,
+            &dark_val as *const _ as *const _,
+            std::mem::size_of_val(&dark_val) as u32,
+        );
+        let backdrop_value = mode.dwm_value();
+        let hr = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_SYSTEMBACKDROP_TYPE as u32,
+            &backdrop_value as *const _ as *const _,
+            std::mem::size_of_val(&backdrop_value) as u32,
+        );
+        apply_accent_policy_for_mode(hwnd, mode, dark);
+        let _ = SetWindowPos(
+            hwnd,
+            std::ptr::null_mut(),
+            0,
+            0,
+            0,
+            0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
+        );
+        if hr != 0 {
+            return fail(ChromeError::Backdrop(hr));
+        }
+    }
+    Ok(())
+}
+
 const CORNERS_SUBCLASS_ID: usize = 0x5947_1234;
 const FRAME_STATE_PROPERTY: &[u16] = &[
     67, 105, 110, 111, 85, 73, 46, 70, 114, 97, 109, 101, 46, 83, 116, 97, 116, 101, 0,
 ];
 
-/// `DWM_SYSTEMBACKDROP_TYPE::DWMSBT_NONE`. Mica stays off.
+/// `DWM_SYSTEMBACKDROP_TYPE` constants.
 const DWMSBT_NONE: i32 = 1;
+const DWMSBT_MAINWINDOW: i32 = 2;
+const DWMSBT_TRANSIENTWINDOW: i32 = 3;
+const DWMSBT_TABBEDWINDOW: i32 = 4;
 
 /// Corner radius in device-independent pixels. Matches the Windows 11 window
 /// radius (`DWMWCP_ROUND`) and `Theme.r-window`, so the region cut follows the
@@ -831,6 +1026,8 @@ struct FrameState {
     radius: Cell<i32>,
     /// `FrameConfig::corners` as requested.
     corners: Cell<CornerMode>,
+    /// Active Windows 11 DWM backdrop mode.
+    backdrop: Cell<BackdropMode>,
     /// Resolved: DWM rounds, no GDI region.
     smooth: Cell<bool>,
 }
@@ -1355,6 +1552,30 @@ pub fn windows_prefers_dark() -> bool {
         )
     };
     rc == 0 && value == 0
+}
+
+/// Whether Windows transparency effects (`EnableTransparency`) are enabled.
+/// Defaults to `true` when the registry value is absent.
+pub fn is_transparency_enabled() -> bool {
+    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_DWORD};
+    let key: Vec<u16> = "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\0"
+        .encode_utf16()
+        .collect();
+    let name: Vec<u16> = "EnableTransparency\0".encode_utf16().collect();
+    let mut value: u32 = 1;
+    let mut size = std::mem::size_of::<u32>() as u32;
+    let rc = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            key.as_ptr(),
+            name.as_ptr(),
+            RRF_RT_REG_DWORD,
+            std::ptr::null_mut(),
+            &mut value as *mut _ as *mut _,
+            &mut size,
+        )
+    };
+    rc != 0 || value != 0
 }
 
 #[cfg(test)]

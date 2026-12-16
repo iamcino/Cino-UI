@@ -16,6 +16,8 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 pub mod color;
+#[cfg(feature = "runtime")]
+pub mod glass;
 pub mod layout;
 pub mod tray;
 
