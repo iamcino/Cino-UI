@@ -4,16 +4,17 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   forbidden-features:
     name: Forbidden dependency features
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Junk guard
         run: python tools/junk-guard.py
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
       - uses: dtolnay/rust-toolchain@stable
@@ -28,8 +29,8 @@ jobs:
     name: Kit tool selftests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
       - uses: dtolnay/rust-toolchain@stable
@@ -39,7 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for tool in drift_check sync_vendor kit_version gate_check contrast feature_check shadow_check lock_check; do
+          for tool in drift_check sync_vendor kit_version gate_check contrast feature_check shadow_check lock_check deps_update; do
             python "tools/$tool.py" --selftest
           done
 
@@ -47,8 +48,8 @@ jobs:
     name: Release bump lock guard
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
       - name: Fail when Cargo.toml and Cargo.lock versions disagree
@@ -62,7 +63,7 @@ jobs:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Compile Python gallery helpers
@@ -80,10 +81,10 @@ jobs:
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
       - name: Author guard fixture tests
@@ -101,3 +102,17 @@ jobs:
           else
             python tools/assert_main_authors.py "$AFTER"
           fi
+
+  # RustSec advisories against Cargo.lock (Cino 2026-12-16). Fails on known
+  # vulnerabilities; unmaintained and yanked notices stay warnings because
+  # they sit in Slint's own tree. Runs on the daily deps PR too.
+  audit:
+    name: RustSec audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - name: cargo audit
+        run: cargo-audit audit
