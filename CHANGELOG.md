@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-17
+
 ### Added
 
 - Theme có tên: bảng màu hiện tại (bề mặt xám trung tính Windows 11, nền tối màu than) tên là **Cinder**. Đầu vào thứ ba `Theme.family` (chỉ số trong `Theme.families`, mặc định `0` = Cinder) để thêm theme sau này; `Theme.family-name` cho tên đang chọn. App không đặt `family` vẫn là Cinder, màu không đổi.
@@ -254,7 +256,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/iamcino/Cino-UI/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/iamcino/Cino-UI/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/iamcino/Cino-UI/compare/v0.4.9...v0.5.0
 [0.4.9]: https://github.com/iamcino/Cino-UI/compare/v0.4.8...v0.4.9
