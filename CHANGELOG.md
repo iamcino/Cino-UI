@@ -14,8 +14,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 - New components: `StatTile`, `SummaryCard`, `BadgeTone` (the `Badge.tone` property), `Toast`, `SidebarSection`; `SidebarItem.dot`; `Page.description`.
 - Hàng tiêu đề hợp nhất (tuỳ chọn): `TitleBar.title-alignment` / `title-inset` / `title-size` / `title-weight`, `WindowFrame.button-height`, và `FrameConfig.button_height` cho hit-test native (nút caption thấp hơn dải tiêu đề, phần dưới nút vẫn kéo được).
 - Unified title row (opt-in): `TitleBar.title-alignment` / `title-inset` / `title-size` / `title-weight`, `WindowFrame.button-height`, and `FrameConfig.button_height` for native hit-testing (caption buttons shorter than the strip, the strip below them still drags).
-- `FrameConfig.smooth_corners` (mặc định tắt): để DWM bo góc mịn có bóng đổ trên Windows 11 thay cho region GDI; máy không có GPU thì góc vuông.
-- `FrameConfig.smooth_corners` (default off): DWM draws anti-aliased corners with the Windows 11 shadow instead of the GDI region; GPU-less hosts get square corners.
+- `FrameConfig.corners` (`CornerMode`: `Classic` mặc định, `Smooth`, `Auto`): `Smooth` để DWM bo góc mịn có bóng đổ trên Windows 11 thay cho region GDI; `Auto` chỉ chọn `Smooth` khi máy chạy Windows 11 và có card đồ hoạ thật (không phải máy ảo hay driver hiển thị cơ bản), còn lại giữ region.
+- `FrameConfig.corners` (`CornerMode`: `Classic` default, `Smooth`, `Auto`): `Smooth` lets DWM draw anti-aliased corners with the Windows 11 shadow instead of the GDI region; `Auto` picks `Smooth` only on Windows 11 with a hardware display adapter (not a VM or the basic display driver) and keeps the region elsewhere.
 
 ### Changed
 
