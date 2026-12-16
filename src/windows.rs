@@ -1881,6 +1881,7 @@ mod tests {
             config: RefCell::new(None),
             radius: Cell::new(8),
             corners: Cell::new(CornerMode::Classic),
+            backdrop: Cell::new(BackdropMode::None),
             smooth: Cell::new(false),
         };
         let b = FrameState {
@@ -1889,6 +1890,7 @@ mod tests {
             config: RefCell::new(None),
             radius: Cell::new(4),
             corners: Cell::new(CornerMode::Classic),
+            backdrop: Cell::new(BackdropMode::None),
             smooth: Cell::new(false),
         };
         a.region_key.set(Some(key(800, 600, 96, false)));

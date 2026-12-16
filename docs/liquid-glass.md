@@ -41,10 +41,14 @@ cargo run -p cino-ui-gallery
 `Theme` cung cấp 2 chủ đề trong `Theme.families`: `["Cinder", "Liquid Glass"]`:
 
 - `Theme.family`: `0` = `Cinder`, `1` = `Liquid Glass`.
-- `Theme.glass`: thuộc tính dẫn xuất (`family == 1`), tự động kích hoạt bề mặt kính, viền phản xạ Fresnel 135° (`Theme.glass-border`), bo góc kính và đảo `Sidebar` nổi trên mọi component chuẩn (`WindowShell`, `Sidebar`, `GroupBox`, `Segmented`, `PillButton`, `Switch`, `PowerButton`, `Dialog`, `ListSheet`, `ContextMenu`, `Toast`).
-- `Theme.glass-opacity`: hệ số độ đục kính (`0.0` = kính trong tối đa, `1.0` = lớp sương mờ dày, mặc định `0.35`).
+- `Theme.glass`: thuộc tính dẫn xuất (`family == 1`), tự động kích hoạt bề mặt kính, viền phản xạ Fresnel 135° (`Theme.glass-border`), viền bóng tiếp xúc cho nền sáng (`Theme.glass-ambient-ring`), bo góc kính, đảo `Sidebar` nổi và hiệu ứng **núm thấu kính trong suốt khi nhấn/kéo** trên `Switch` và `Slider`.
+- `Theme.glass-style`: 3 preset vật liệu chuẩn Apple (`Theme.glass-styles: ["Regular", "Clear", "Crystal"]`):
+  - `0` (`Regular`): blur dày hơn (`8px` / `14px`), độ đục mặc định `0.45`, dễ đọc chữ trên nền phức tạp.
+  - `1` (`Clear`): blur vừa (`5px` / `10px`), độ đục mặc định `0.20`, cân bằng trong trẻo trên desktop/ảnh.
+  - `2` (`Crystal`): blur rất nhẹ (`2px` / `6px`), độ đục mặc định `0.05`, viền sáng sắc nét kiểu pha lê.
+- `Theme.glass-opacity`: hệ số độ đục kính (`0.0` = kính trong tối đa, `1.0` = lớp sương mờ dày), có thể tinh chỉnh thủ công sau khi chọn preset.
 
-`AppearanceGroup` đã tích hợp sẵn bộ chọn **Chủ đề** và thanh trượt **Độ đục kính** (chỉ hiện khi chọn `Liquid Glass`):
+`AppearanceGroup` đã tích hợp sẵn **Chủ đề**, **Kiểu kính** và thanh trượt **Độ đục kính** (chỉ hiện khi chọn `Liquid Glass`):
 
 ```slint
 import { Theme, AppearanceGroup } from "@cino-ui";
@@ -52,6 +56,7 @@ export { Theme } from "@cino-ui";
 
 AppearanceGroup {
     family-changed(i) => { root.set-family(i); }
+    glass-style-changed(i) => { root.set-glass-style(i); }
     glass-opacity-changed(v) => { root.set-glass-opacity(v); }
     dark-changed(on) => { root.set-dark(on); }
     accent-picked(c) => { root.set-accent(c); }
@@ -67,7 +72,7 @@ Khi cần tự dựng một thẻ kính ngoài `GroupBox`, dùng component `Glas
 import { GlassSurface } from "@cino-ui";
 
 GlassSurface {
-    heavy: false; // true dùng Theme.glass-blur-heavy (12px) cho popup/overlay
+    heavy: false; // true dùng Theme.glass-blur-heavy cho popup/overlay
     // nội dung bên trong
 }
 ```
@@ -149,15 +154,21 @@ Các chế độ `BackdropMode` có sẵn:
 
 ---
 
-## 4. Thấu kính quang học SDF (`cino_ui::glass`)
+## 4. Thấu kính quang học vật lý (`cino_ui::glass`)
 
-Nếu cần hiệu ứng khúc xạ quang học thật (Rounded-Box SDF refraction, tán sắc R/G/B tại mép kính, tăng độ rực màu và viền phản xạ Fresnel 135°) trên một ảnh nền cụ thể, dùng module `cino_ui::glass`:
+Module `cino_ui::glass` dựng hiệu ứng khúc xạ quang học vật lý trực tiếp vào `slint::Image`:
+
+- **Superellipse SDF ($n = 3.25$)** cho bo góc liên tục kiểu Apple + **hòa tan giọt kính (`smin`)** khi ghép nhiều lens cùng nhóm qua `Backdrop::composite_group`.
+- **Khúc xạ định luật Snell** qua mặt cong squircle $h(x) = (1 - (1 - x)^4)^{1/4}$.
+- **Tán sắc 9 bước sóng chuẩn hoá** (màu trắng giữ nguyên trung tính, không bị ám màu).
+- **Vòng bóng tiếp xúc khúc xạ vào mép** + **phản xạ Schlick Fresnel** + **glare nhuộm màu nền** thay vì phủ trắng bệt.
+- Hỗ trợ đủ 3 vật liệu qua `GlassMaterial::{Regular, Clear, Crystal}`:
 
 ```rust
-// Render sẵn cảnh minh hoạ (hoặc tự tạo Backdrop + LensSpec rồi gọi composite_lens)
-let showcase_dark = cino_ui::glass::render_showcase_scene(640, 240, true);
-let showcase_light = cino_ui::glass::render_showcase_scene(640, 240, false);
-ui.set_glass_showcase(showcase_dark);
+use cino_ui::glass::{render_showcase_scene_styled, GlassMaterial};
+
+let img = render_showcase_scene_styled(640, 240, true, GlassMaterial::Crystal);
+ui.set_glass_showcase(img);
 ```
 
 ---
@@ -167,7 +178,7 @@ ui.set_glass_showcase(showcase_dark);
 ```powershell
 $env:SLINT_BACKEND = "winit-skia"
 $env:GALLERY_GLASS = "1"
-$env:GALLERY_GLASS_OPACITY = "0.35"
+$env:GALLERY_GLASS_STYLE = "clear"   # regular | clear | crystal
 $env:GALLERY_PAGE = "4"
 cargo run --release -p cino-ui-gallery
 ```

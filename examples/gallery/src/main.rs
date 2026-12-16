@@ -12,7 +12,8 @@ mod png;
 slint::include_modules!();
 
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -581,21 +582,50 @@ fn interactive() -> Result<(), slint::PlatformError> {
     if start_glass {
         theme.set_family(1);
     }
+    let start_style = match std::env::var("GALLERY_GLASS_STYLE")
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase()
+        .as_str()
+    {
+        "clear" | "1" => 1,
+        "crystal" | "2" => 2,
+        _ => 0,
+    };
+    theme.set_glass_style(start_style);
     if let Ok(op) = std::env::var("GALLERY_GLASS_OPACITY") {
         if let Ok(v) = op.parse::<f32>() {
             theme.set_glass_opacity(v.clamp(0.0, 1.0));
         }
+    } else if std::env::var("GALLERY_GLASS_STYLE").is_ok() {
+        let default_op = match start_style {
+            1 => 0.20,
+            2 => 0.05,
+            _ => 0.45,
+        };
+        theme.set_glass_opacity(default_op);
     }
     if let Some(c) = cino_ui::color::parse_slint(&saved_accent) {
         theme.set_accent(c);
     }
-    let glass_dark = cino_ui::glass::render_showcase_scene(640, 240, true);
-    let glass_light = cino_ui::glass::render_showcase_scene(640, 240, false);
-    ui.set_glass_showcase(if saved_dark {
-        glass_dark.clone()
-    } else {
-        glass_light.clone()
-    });
+    let showcase_cache: Rc<RefCell<HashMap<(bool, i32), slint::Image>>> = Default::default();
+    let get_showcase = {
+        let cache = showcase_cache.clone();
+        move |dark: bool, style: i32| -> slint::Image {
+            let mut map = cache.borrow_mut();
+            map.entry((dark, style))
+                .or_insert_with(|| {
+                    cino_ui::glass::render_showcase_scene_styled(
+                        640,
+                        240,
+                        dark,
+                        cino_ui::glass::GlassMaterial::from_index(style),
+                    )
+                })
+                .clone()
+        }
+    };
+    ui.set_glass_showcase(get_showcase(saved_dark, start_style));
     ui.global::<Lang>()
         .set_english(std::env::var("GALLERY_EN").is_ok());
     if let Ok(p) = std::env::var("GALLERY_PAGE") {
@@ -645,17 +675,24 @@ fn interactive() -> Result<(), slint::PlatformError> {
         }
         println!("save family = {idx}");
     });
+    let w = ui.as_weak();
+    let get_showcase_style = get_showcase.clone();
+    ui.on_set_glass_style(move |idx| {
+        if let Some(ui) = w.upgrade() {
+            let dark = ui.global::<Theme>().get_dark();
+            ui.set_glass_showcase(get_showcase_style(dark, idx));
+        }
+        println!("save glass_style = {idx}");
+    });
     ui.on_set_glass_opacity(|v| println!("save glass_opacity = {v:.2}"));
     let w = ui.as_weak();
+    let get_showcase_dark = get_showcase.clone();
     ui.on_set_dark(move |on| {
         #[cfg(windows)]
         cino_ui::windows::set_menu_theme(on);
         if let Some(ui) = w.upgrade() {
-            ui.set_glass_showcase(if on {
-                glass_dark.clone()
-            } else {
-                glass_light.clone()
-            });
+            let style = ui.global::<Theme>().get_glass_style();
+            ui.set_glass_showcase(get_showcase_dark(on, style));
         }
         println!("save dark = {on}");
     });
