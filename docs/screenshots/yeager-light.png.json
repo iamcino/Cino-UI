@@ -2,11 +2,11 @@
   "app": {
     "name": "yeager",
     "theme": "light",
-    "commit": "fffc5df2774bfea5394019a6fe805cf47ff1c377",
-    "exe_sha256": "6db9daf8f04a070dca70a05126555a2f32b0bae3a16151ea996971879bfdf828"
+    "commit": "cc0601701d27e8b8265f4acd662861a12647ad04",
+    "exe_sha256": "dee83d97bf28ecf275ac15cfe18b97b3e267bc9d4d33ce06a0991fb84b0d1776"
   },
   "theme": "light",
-  "exe": "C:\\projects\\viktor-work\\rel050-apps\\yeager\\target\\debug\\yeager.exe",
+  "exe": "C:\\projects\\yeager-ipfix-wt\\target\\debug\\yeager.exe",
   "window_title": "Yeager",
   "capture": "os-printwindow",
   "radius_dip": 8,
@@ -18,11 +18,13 @@
   ],
   "image_width": 960,
   "image_height": 720,
-  "commit": "decde34cd8f33aeddf5ff98c8ebb797bc7af77b9",
-  "kit_version": "0.5.0",
-  "timestamp": "2026-12-16T11:59:22.749253+00:00",
-  "frame_sha256": "a1fe7336eba901148ce6578e9cd40240ff1a286d12c2a9378e903f69bb450cdf",
-  "png_sha256": "ffa181e0e1ed8b66ba732fa3139b16b6927ef334c96d1155c002f02b6d588f4e",
+  "commit": "f4673e6b6880eb463774dce9c32779d3f4f468dc",
+  "kit_version": "0.6.0",
+  "timestamp": "2026-12-16T15:51:58.831720+00:00",
+  "frame_sha256": "d006859649ca45706cdbc2e81f7ddc3e42825db5040d7c84204f1f6075473635",
+  "png_sha256": "1050a5a848e99a3a2ef99fa93f5b50825b60f8c29c7760aef007fdd4258f4f5b",
   "printwindow_ok": true,
-  "pre_existing_pids": []
+  "ocr_text": "Yeager A Home Protection Engine TCP DNS e Ad blocking App General C) Appearance Version Home e.) Yeager is off Press the button to turn it on. Encrypted DNS comes on first Auto DNS Connections stabilised Overview Engine All connections \u0007 Observe only Compatibility on TCP CUBIC Low latency off Tuned Abnormal resets blocked DNS Auto DNS split DNS off Network lpv4 . IPv6 Passed straight through \u0007 Encrypted DNS Auto (local DNS) is on for Ethernet.",
+  "pre_existing_pids": [],
+  "ip_masked": true
 }
