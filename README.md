@@ -112,7 +112,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 
 ## Giao diện và token
 
-`Theme` (trong `ui/theme.slint`) chỉ nhận **hai đầu vào**: `dark` (`bool`, mặc định `true`) và `accent` (`color`, mặc định `#0a7aff`). Mọi màu sắc, bo góc, cỡ chữ và line-height khác đều suy ra từ hai biến này. Năm màu nhấn tuyển chọn (`Theme.accents`, khớp với `cino_ui::color::ACCENTS`) gồm `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`.
+`Theme` (trong `ui/theme.slint`) chỉ nhận **ba đầu vào**: `family` (`int`, chỉ số trong `Theme.families`, mặc định `0` là **Cinder**), `dark` (`bool`, mặc định `true`) và `accent` (`color`, mặc định `#0a7aff`). Mọi màu sắc, bo góc, cỡ chữ và line-height khác đều suy ra từ ba biến này. Cinder là theme hiện có: bề mặt xám trung tính kiểu Windows 11, nền tối màu than. `AppearanceGroup` có hàng "Chủ đề" để chọn theme (`show-family: false` để ẩn, `family-changed(int)` để lưu). Năm màu nhấn tuyển chọn (`Theme.accents`, khớp với `cino_ui::color::ACCENTS`) gồm `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`.
 
 | Nhóm | Token | Giá trị tối (`dark: true`) | Giá trị sáng (`dark: false`) |
 |---|---|---|---|

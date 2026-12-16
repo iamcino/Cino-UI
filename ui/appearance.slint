@@ -1,8 +1,9 @@
-// cino-ui: the Appearance settings (dark mode + accent).
+// cino-ui: the Appearance settings (theme, dark mode + accent).
 //
 // Data flow: the switch flips Theme.dark itself (two-way binding), then `dark-changed` lets Rust
 // save. Swatches only call `accent-picked`; Rust saves and sets Theme.accent
-// back, so Rust stays the single source of truth for the accent.
+// back, so Rust stays the single source of truth for the accent. The theme
+// picker flips Theme.family itself, then `family-changed` lets Rust save.
 
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
@@ -26,16 +27,31 @@ export component AccentPicker {
     }
 }
 
-// The whole Appearance group: dark mode, accent and (optional) language.
+// The whole Appearance group: theme, dark mode, accent and (optional)
+// language.
 export component AppearanceGroup inherits GroupBox {
-    // Host palette override, keeping the shared Theme's two-input contract.
+    // Host palette override, keeping the shared Theme's input contract.
     in property <[color]> accents: Theme.accents;
+    in property <bool> show-family: true;
     in property <bool> show-language: true;
+    callback family-changed(int);      // index into Theme.families
     callback dark-changed(bool);
     callback accent-picked(color);
     callback language-changed(bool);   // true = English
 
     title: Lang.t("Giao diện", "Appearance");
+    if root.show-family: Row {
+        title: Lang.t("Chủ đề", "Theme");
+        Segmented {
+            options: Theme.families;
+            current: Theme.family;
+            selected(i) => {
+                Theme.family = i;
+                root.family-changed(i);
+            }
+        }
+    }
+    if root.show-family: RowSeparator { }
     ToggleRow {
         title: Lang.t("Chế độ tối", "Dark mode");
         checked <=> Theme.dark;
