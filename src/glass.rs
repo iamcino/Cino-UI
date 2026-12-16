@@ -173,7 +173,7 @@ impl Backdrop {
                             r,
                             c,
                             5.0 + (idx_pal % 3) as f32,
-                            next_f32() * 6.28,
+                            next_f32() * std::f32::consts::TAU,
                         );
                     }
                 }
@@ -280,8 +280,8 @@ impl Backdrop {
         let f0 = ((base_ior - 1.0) / (base_ior + 1.0)).powi(2);
 
         // 135-degree directional light vector (top-left -> bottom-right).
-        let lx = -0.7071f32;
-        let ly = -0.7071f32;
+        let lx = -std::f32::consts::FRAC_1_SQRT_2;
+        let ly = -std::f32::consts::FRAC_1_SQRT_2;
         let bezel = primary.bezel.max(1.0);
         let thickness = primary.refraction.max(1.0);
         let base_height = thickness * 0.32;
