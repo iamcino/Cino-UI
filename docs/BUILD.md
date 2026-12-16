@@ -6,8 +6,8 @@ Tài liệu này hướng dẫn cách build thư viện, chạy gallery, chạy 
 
 ## Yêu cầu môi trường
 
-- **Rust**: phiên bản `>= 1.82` (khai báo trong `Cargo.toml`: `edition = "2021"`, `rust-version = "1.82"`).
-- **Slint**: `1.19.1` với feature `compat-1-2`. Feature `winit` kéo theo `slint/unstable-winit-030`, `slint/raw-window-handle-06`, `slint/renderer-femtovg`. Feature `windows` kéo theo `winit` và `windows-sys` `0.59` trên target Windows.
+- **Rust**: phiên bản `>= 1.95` (khai báo trong `Cargo.toml`: `edition = "2021"`, `rust-version = "1.95"`).
+- **Slint**: `1.19.1` với feature `compat-1-2`. Feature `winit` kéo theo `slint/unstable-winit-030`, `slint/raw-window-handle-06`, `slint/renderer-femtovg`. Feature `windows` kéo theo `winit` và `windows-sys` `0.101` trên target Windows.
 - **Python 3**: chỉ cần thư viện chuẩn (stdlib) cho toàn bộ các script cổng kiểm tra (`gate_check.py`, `drift_check.py`, `sync_vendor.py`, `contrast.py`, `kit_version.py`).
 - **Tạo icon (`tools/make_icons.py`, tuỳ chọn)**: cần `Pillow`, `numpy`, và `rsvg-convert` (`librsvg2-bin` trên Linux hoặc `mingw-w64-x86_64-librsvg` trên MSYS2).
 - **Chụp cửa sổ OS (`tools/os_capture.py`, tuỳ chọn)**: Windows 11 với Python 3 (chỉ dùng thư viện chuẩn).
