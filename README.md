@@ -162,6 +162,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 | `Switch` | Công tắc trượt bật/tắt | Controls |
 | `GroupBox` | Thẻ nhóm cài đặt bo góc | Controls |
 | `RowSeparator` | Vạch ngăn mảnh giữa các dòng | Controls |
+| `ListRow` | Một dòng của danh sách phẳng (lượt tải, tệp, lịch sử): không thẻ riêng, vạch mảnh giữa các dòng, nền nhạt khi rê chuột hoặc chọn, vạch nhấn ngắn ở mép trái dòng đang chọn | Danh sách |
 | `Row` | Dòng tiêu đề, phụ đề và nội dung đuôi | Controls |
 | `ToggleRow` | Dòng có sẵn `Switch` | Controls |
 | `Segmented` | Thanh chọn một trong nhiều lựa chọn ngang | Controls |
@@ -207,7 +208,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 | `WindowFrame` | Struct trạng thái native dùng chung cho một cửa sổ (`active`, `maximized`, `hover-hit`, `pressed-hit`, kích thước tiêu đề/nút) | Tất cả trang / `bind_frame` |
 | `CaptionButton` | Nút thu nhỏ, phóng to hoặc đóng cửa sổ | Probe `chrome` |
 | `TitleBar` | Thanh tiêu đề kéo được qua `WindowMoveArea`; `title-parent` hiện tiêu đề trang con dạng "Chung › Giấy phép" | Tất cả trang, Hộp thoại / Probe `chrome` |
-| `AppLayout` | Bố cục cửa sổ: dải caption full-width trên cùng, nội dung bên dưới | Tất cả trang |
+| `AppLayout` | Bố cục cửa sổ: dải caption full-width trên cùng, nội dung bên dưới; `sidebar-width` tô màu thanh bên lên tới mép trên (chỉ là màu, dải vẫn kéo được) | Tất cả trang |
 | `WindowShell` | Thân cửa sổ bo cung 8px, có viền | Tất cả trang / Probe `chrome` |
 | `ResizeEdge` | Một cạnh đổi cỡ cửa sổ không viền | Probe `chrome` |
 | `ResizeFrame` | Đủ 8 cạnh đổi cỡ quanh cửa sổ | Tất cả trang / Probe `chrome` |
@@ -219,8 +220,8 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 | `Sidebar` | `ui/navigation.slint` | Thanh bên đầy chiều cao | Tất cả trang |
 | `SidebarBrand` | `ui/navigation.slint` | Tên và dấu ứng dụng trên đầu thanh bên | Tất cả trang |
 | `SidebarSection` | `ui/navigation.slint` | Nhãn nhóm nhỏ chia các mục thanh bên | Tất cả trang |
-| `SidebarItem` | `ui/navigation.slint` | Một mục điều hướng trên thanh bên; `dot` hiện chấm trạng thái | Tất cả trang |
-| `Page` | `ui/navigation.slint` | Trang nội dung tự cuộn; `description` đặt câu mô tả đầu trang, cột rộng tối đa `content-max` và canh giữa | Tất cả trang |
+| `SidebarItem` | `ui/navigation.slint` | Một mục điều hướng trên thanh bên; `dot` hiện chấm trạng thái; `indicator` thêm vạch nhấn ngắn ở mục đang chọn (dùng cho thanh trang Cài đặt) | Tất cả trang, Danh sách |
+| `Page` | `ui/navigation.slint` | Trang nội dung tự cuộn; `title` đặt tiêu đề trang khi cửa sổ không có hàng tiêu đề hợp nhất, `description` đặt câu mô tả đầu trang, cột rộng tối đa `content-max` và canh giữa | Tất cả trang |
 | `AccentPicker` | `ui/appearance.slint` | Hàng ô chọn màu nhấn | Appearance |
 | `AppearanceGroup` | `ui/appearance.slint` | Nhóm cài đặt tối/sáng, màu nhấn, ngôn ngữ | Appearance |
 | `AccentLogo` | `ui/logo.slint` | Logo vẽ từ SVG path, tô ombre từ màu nhấn | Thanh bên gallery |
@@ -230,7 +231,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 `ui/icons.slint` định nghĩa hệ thống icon trên lưới **24x24** với 5 export: `Icons`, `Icon`, `IconData`, `IconPart`, `IconPalette`.
 
 - **Icon vector một màu (legacy)**: dùng `stroke` và tuỳ chọn `fill` trong `IconData` (`parts` rỗng, `uses-asset: false`), vẽ bằng `Path` với `stroke-width: 1.4px` và đầu nét bo tròn, nhận màu qua `Icon.color`.
-- **Icon nhiều lớp (`IconPart`)**: để `parts` chứa danh sách `{ stroke, fill, ink }`, lấy màu từ `IconPalette` (tự thích ứng `Theme.dark`).
+- **Icon nhiều lớp (`IconPart`)**: để `parts` chứa danh sách `{ stroke, fill, ink }`, lấy màu từ `IconPalette` (tự thích ứng `Theme.dark`). `IconPalette.slate` là màu xám xanh trung tính cho icon tiện ích hoặc chung chung; để dành tím (`violet`) cho logo và số ít icon thật sự cần, để một trang nhiều icon không ngả hết về tím.
 - **Glyph ảnh (`uses-asset: true`)**: đọc ảnh từ `ui/glyphs/` (40 tệp PNG 96x96 và 9 tệp SVG trong repo hiện tại). Các icon điều hướng và thanh bên (`pack-*`, `settings`, `theme`) là SVG: Slint vẽ SVG đúng kích thước hiển thị nên mép mượt, không răng cưa ở mọi mức thu phóng; PNG 96px khi thu nhỏ còn 18px bằng trình vẽ phần mềm sẽ bị răng cưa. Các tên `udm-*` đã được đổi thành tên chuẩn (`settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`), không còn bí danh, theo [tài liệu đóng băng tên](docs/naming-freeze.md).
 
 Để thêm một glyph mới: vẽ trên lưới 24x24 (hoặc xuất PNG sắc nét vào `ui/glyphs/`), khai báo `out property <IconData>` trong `Icons`, và đưa vào trang `Icons` của `examples/gallery/ui/gallery.slint` (và `probes.slint` nếu cần).
