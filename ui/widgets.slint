@@ -88,12 +88,14 @@ export component GroupBox {
         spacing: Theme.sp-2;
         // Group heading: 13px semibold in the primary label colour, so a
         // group reads as a section, not as a footnote.
-        if root.title != "": Text {
-            text: root.title;
-            font-size: Theme.fs-heading;
-            font-weight: 600;
-            color: Theme.label;
-            x: Theme.sp-1;
+        if root.title != "": HorizontalLayout {
+            padding-left: Theme.sp-1;
+            Text {
+                text: root.title;
+                font-size: Theme.fs-heading;
+                font-weight: 600;
+                color: Theme.label;
+            }
         }
         Rectangle {
             background: Theme.group;
