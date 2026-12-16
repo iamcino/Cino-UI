@@ -45,6 +45,16 @@ export component Sidebar inherits Rectangle {
             border-width: 1px;
             border-color: Theme.glass-inner-rim;
         }
+        if Theme.glass && !Theme.dark: Rectangle {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
+            border-radius: Theme.r-group;
+            background: transparent;
+            border-width: 1px;
+            border-color: Theme.glass-ambient-ring;
+        }
         TouchArea {
             pointer-event(e) => {
                 if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
@@ -70,6 +80,8 @@ export component SidebarBrand {
     in property <bool> selected;
     callback clicked();
     height: 44px;
+    accessible-role: button;
+    accessible-label: root.text;
     Rectangle {
         border-radius: Theme.r-control;
         background: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;

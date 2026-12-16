@@ -6,9 +6,16 @@ Hướng dẫn kích hoạt và sử dụng chủ đề **Liquid Glass** (`Theme
 
 ---
 
-## 1. Cấu hình `Cargo.toml`
+## 1. Cấu hình `Cargo.toml` (FemtoVG vs Skia)
 
-Liquid Glass kết hợp **Skia `backdrop-blur`** (Slint 1.19+) với **Windows 11 DWM `ClearGlass` / `CrystalAcrylic`**. Bật thêm feature `renderer-skia`:
+Trên Windows 11, hiệu ứng mờ nền desktop phía sau cửa sổ (`BackdropMode::ClearGlass`) do chính **Windows DWM** dựng nên chạy được trên **cả `renderer-femtovg` lẫn `renderer-skia`**:
+
+| Renderer | Kích thước file `.exe` | Mờ nền desktop (DWM `ClearGlass`) | Mờ lớp nội bộ trong app (`backdrop-blur`) | Phù hợp |
+|---|---|---|---|---|
+| `renderer-femtovg` | Nhẹ (mặc định của Yeager / UDM) | Có — cửa sổ xuyên thấu & mờ mượt | Không (Slint bỏ qua `backdrop-blur`, thẻ vẫn có tint kính, viền Fresnel 135°, sheen & sàn đọc chữ) | App ưu tiên binary gọn nhẹ |
+| `renderer-skia` | Nặng hơn đáng kể | Có | Có — `GroupBox`, `Sidebar`, `Dialog` mờ thêm cả phần tử Slint phía sau | Gallery hoặc app cần blur nội bộ đầy đủ |
+
+Nếu ứng dụng của bạn đã dùng `renderer-femtovg` (như Yeager, UDM), bạn **không bắt buộc** phải bật `renderer-skia`. Nếu muốn bật đầy đủ `backdrop-blur` nội bộ, thêm `renderer-skia` và chạy với `SLINT_BACKEND=winit-skia`:
 
 ```toml
 [dependencies]
@@ -27,7 +34,9 @@ cino-ui = { path = "../cino-ui", features = ["winit", "renderer-femtovg", "rende
 cino-ui = { path = "../cino-ui", features = ["windows", "renderer-femtovg", "renderer-skia"] }
 ```
 
-Khi chạy ứng dụng, chọn backend Skia (hoặc đặt biến môi trường `SLINT_BACKEND=winit-skia`):
+> Module quang học CPU `cino_ui::glass` (dùng cho cảnh showcase thấu kính) nằm sau feature opt-in `glass-optics` nên không làm phình binary của ứng dụng nếu không bật.
+
+Khi chạy bản có Skia:
 
 ```powershell
 $env:SLINT_BACKEND = "winit-skia"
@@ -86,7 +95,9 @@ GlassSurface {
 ```rust
 #[cfg(windows)]
 fn apply_frame(ui: &MainWindow, start_glass: bool) -> slint::Timer {
-    let backdrop = if start_glass && cino_ui::windows::is_transparency_enabled() {
+    let reduce = cino_ui::windows::should_reduce_transparency();
+    ui.global::<Theme>().set_reduced_transparency(reduce);
+    let backdrop = if start_glass && !reduce {
         cino_ui::windows::BackdropMode::ClearGlass
     } else {
         cino_ui::windows::BackdropMode::None
@@ -130,7 +141,7 @@ ui.on_set_family(move |idx| {
         #[cfg(windows)]
         {
             let dark = ui.global::<Theme>().get_dark();
-            let mode = if idx == 1 && cino_ui::windows::is_transparency_enabled() {
+            let mode = if idx == 1 && !cino_ui::windows::should_reduce_transparency() {
                 cino_ui::windows::BackdropMode::ClearGlass
             } else {
                 cino_ui::windows::BackdropMode::None

@@ -591,3 +591,45 @@ pub fn render_showcase_scene_styled(
 pub fn render_showcase_scene(width: u32, height: u32, dark: bool) -> Image {
     render_showcase_scene_styled(width, height, dark, GlassMaterial::Clear)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn spectral_weights_are_channel_normalized() {
+        let mut sums = [0.0f32; 3];
+        for w in SPECTRAL_WEIGHTS {
+            for c in 0..3 {
+                sums[c] += w[c];
+            }
+        }
+        for (c, sum) in sums.iter().enumerate() {
+            assert!(
+                (*sum - 1.0).abs() < 1e-4,
+                "channel {c} spectral weight sum {sum} must equal 1.0 so neutral white stays white"
+            );
+        }
+    }
+
+    #[test]
+    fn smin_merges_smoothly_and_reduces_to_min_at_zero() {
+        assert_eq!(smin(3.0, 5.0, 0.0), 3.0);
+        // Two edges 2px away from midpoint merge into a negative interior neck when k = 16.
+        assert!(smin(2.0, 2.0, 16.0) < 0.0);
+    }
+
+    #[test]
+    fn render_showcase_scene_styled_dimensions_and_presets() {
+        assert_eq!(GlassMaterial::from_index(0), GlassMaterial::Regular);
+        assert_eq!(GlassMaterial::from_index(1), GlassMaterial::Clear);
+        assert_eq!(GlassMaterial::from_index(2), GlassMaterial::Crystal);
+        assert_eq!(GlassMaterial::from_index(99), GlassMaterial::Regular);
+
+        for material in [GlassMaterial::Regular, GlassMaterial::Clear, GlassMaterial::Crystal] {
+            let img = render_showcase_scene_styled(96, 64, true, material);
+            assert_eq!(img.size().width, 96);
+            assert_eq!(img.size().height, 64);
+        }
+    }
+}

@@ -267,7 +267,7 @@ fn gallery_capture_state(page: &str) -> (i32, bool, bool) {
 
 #[cfg(windows)]
 fn apply_gallery_frame(ui: &GalleryWindow, start_glass: bool) -> slint::Timer {
-    let backdrop = if start_glass && cino_ui::windows::is_transparency_enabled() {
+    let backdrop = if start_glass && !cino_ui::windows::should_reduce_transparency() {
         cino_ui::windows::BackdropMode::ClearGlass
     } else {
         cino_ui::windows::BackdropMode::None
@@ -582,6 +582,8 @@ fn interactive() -> Result<(), slint::PlatformError> {
     if start_glass {
         theme.set_family(1);
     }
+    #[cfg(windows)]
+    theme.set_reduced_transparency(cino_ui::windows::should_reduce_transparency());
     let start_style = match std::env::var("GALLERY_GLASS_STYLE")
         .unwrap_or_default()
         .trim()
@@ -665,7 +667,7 @@ fn interactive() -> Result<(), slint::PlatformError> {
             #[cfg(windows)]
             {
                 let dark = ui.global::<Theme>().get_dark();
-                let mode = if idx == 1 && cino_ui::windows::is_transparency_enabled() {
+                let mode = if idx == 1 && !cino_ui::windows::should_reduce_transparency() {
                     cino_ui::windows::BackdropMode::ClearGlass
                 } else {
                     cino_ui::windows::BackdropMode::None
@@ -746,7 +748,7 @@ fn interactive() -> Result<(), slint::PlatformError> {
     #[cfg(windows)]
     {
         cino_ui::windows::set_menu_theme(saved_dark);
-        if start_glass && cino_ui::windows::is_transparency_enabled() {
+        if start_glass && !cino_ui::windows::should_reduce_transparency() {
             let w = ui.as_weak();
             slint::Timer::single_shot(std::time::Duration::from_millis(120), move || {
                 if let Some(ui) = w.upgrade() {

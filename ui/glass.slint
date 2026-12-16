@@ -32,6 +32,16 @@ export component GlassSurface inherits Rectangle {
         border-color: Theme.glass-inner-rim;
         background: Theme.glass-sheen;
     }
+    if Theme.glass && !Theme.dark: Rectangle {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        border-radius: root.radius;
+        background: transparent;
+        border-width: 1px;
+        border-color: Theme.glass-ambient-ring;
+    }
 
     @children
 }
