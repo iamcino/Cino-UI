@@ -83,3 +83,13 @@ Raster: `docs/pkg/icons-070/render-icons-pack.py` (same Playwright + Edge
 transparent texels). Source SVGs sit next to this file under their short
 names (arrow-clockwise-dashes.svg, target.svg, book-information.svg).
 License unchanged: MIT, Microsoft Corporation (LICENSE-Fluent.txt).
+
+## Blocking mark added for Yeager's ad-blocking page (ui/tokens-v2, 2026-12-16)
+
+`pack-block.png` is original kit artwork, not Fluent geometry: a rounded
+octagon with a horizontal bar, drawn for Yeager's Ad blocking page and moved
+here so other apps can reuse it. Source: `block.svg` in this folder. Ink:
+the palette red pair (`#f87171` / `#dc2626`), so it adds no new hue. Raster:
+`rsvg-convert -w 96 -h 96 block.svg -o ../pack-block.png` (96x96 RGBA, one
+PNG for both themes like the other pack entries). The license is the kit's
+own; no third-party notice applies.
