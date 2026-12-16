@@ -3,7 +3,7 @@
 
 import {
     Theme, Lang, Icons, Icon, IconData, InputModality,
-    Switch, GroupBox, RowSeparator, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, LinkRow, PowerButton, Badge, BadgeTone, StatTile, SummaryCard, LinkText,
+    Switch, GroupBox, RowSeparator, ListRow, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, LinkRow, PowerButton, Badge, BadgeTone, StatTile, SummaryCard, LinkText,
     ProgressBar, ProgressState,
     Sidebar, SidebarBrand, SidebarSection, SidebarItem, Page,
     WindowFrame, AppLayout, TitleBar, WindowShell, ResizeFrame,
@@ -46,6 +46,8 @@ export component GalleryWindow inherits Window {
     in-out property <bool> powered;
     in-out property <int> radio: 0;
     in-out property <int> segment: 0;
+    in-out property <int> list-pick: 1;
+    in-out property <int> rail-pick: 0;
     in-out property <bool> feature-a: true;
     in-out property <string> status: Lang.t("Sẵn sàng", "Ready");
 
@@ -74,6 +76,8 @@ export component GalleryWindow inherits Window {
             height: 100%;
             frame: root.frame;
             title: root.pages[root.page].title;
+            // The sidebar colour runs up through the caption strip (paint only).
+            sidebar-width: 220px;
             show-maximize: true;
             maximized: root.maximized;
             maximize => { root.maximized = !root.maximized; }
@@ -244,6 +248,47 @@ export component GalleryWindow inherits Window {
                                 subtitle: Lang.t("Mở bảng để thêm / xoá. Enter thêm, Delete xoá, Esc đóng.", "Opens the sheet. Enter adds, Delete removes, Esc closes.");
                                 value: root.list-items.length;
                                 clicked => { root.sheet-open = true; }
+                            }
+                        }
+                        GroupBox {
+                            title: Lang.t("Danh sách phẳng · ListRow", "Flat list · ListRow");
+                            for f[i] in [
+                                { name: "report-2027.pdf", size: "24.6 MB" },
+                                { name: "photos.zip", size: "1.2 GB" },
+                                { name: "setup.exe", size: "88 MB" },
+                            ]: ListRow {
+                                label: f.name;
+                                selected: root.list-pick == i;
+                                last: i == 2;
+                                clicked => { root.list-pick = i; }
+                                Text {
+                                    text: f.name;
+                                    font-size: Theme.fs-body;
+                                    color: Theme.label;
+                                    vertical-alignment: center;
+                                    horizontal-stretch: 1;
+                                    overflow: elide;
+                                }
+                                Text {
+                                    text: f.size;
+                                    font-size: Theme.fs-sub;
+                                    color: Theme.label2;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                        GroupBox {
+                            title: Lang.t("Thanh trang · SidebarItem.indicator", "Page rail · SidebarItem.indicator");
+                            for r[i] in [
+                                { title: Lang.t("Chung", "General"), icon: Icons.settings },
+                                { title: Lang.t("Giao diện", "Appearance"), icon: Icons.theme },
+                            ]: SidebarItem {
+                                height: 32px;
+                                indicator: true;
+                                text: r.title;
+                                icon: r.icon;
+                                selected: root.rail-pick == i;
+                                clicked => { root.rail-pick = i; }
                             }
                         }
                     }
