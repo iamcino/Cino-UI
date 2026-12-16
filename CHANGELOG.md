@@ -22,9 +22,13 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 - New glyph `Icons.pack-block` (an octagon with a bar, in the palette red) for ad-blocking or content-blocking pages; original kit artwork, source `ui/glyphs/sources/block.svg`.
 - `TitleBar.title-parent`: tiêu đề trang con dạng "Chung › Giấy phép" như breadcrumb của Windows 11 Settings, tên trang cha màu `label2`. Chỉ là chữ, dải tiêu đề vẫn kéo được.
 - `TitleBar.title-parent`: a sub-page title that reads "General › License", like the Windows 11 Settings breadcrumb, with the parent in `label2`. Text only, so the strip still drags.
+- Glyph mới `Icons.pack-home` (ngôi nhà, tím), `Icons.pack-network` (bộ định tuyến, cam), `Icons.pack-license` (tài liệu có ruy băng, xanh dương), hình Fluent filled cùng kiểu với các icon thanh bên.
+- New glyphs `Icons.pack-home` (house, violet), `Icons.pack-network` (router, orange), `Icons.pack-license` (document with a ribbon, blue), Fluent filled shapes in the same style as the other sidebar icons.
 
 ### Changed
 
+- Icon điều hướng và thanh bên (`pack-shield`, `pack-bolt`, `pack-globe`, `pack-block`, `settings`, `theme`) chuyển từ PNG 96px sang SVG: Slint vẽ đúng kích thước hiển thị nên mép mượt, không còn răng cưa khi thu nhỏ còn 18px. Hình và màu giữ nguyên; `tools/pack_svg.py` tạo SVG từ nguồn Fluent.
+- The navigation and sidebar icons (`pack-shield`, `pack-bolt`, `pack-globe`, `pack-block`, `settings`, `theme`) move from 96px PNGs to SVG: Slint draws them at the shown size, so their edges stay smooth instead of jagged when shrunk to 18px. Shapes and colors are unchanged; `tools/pack_svg.py` writes the SVG from the Fluent source.
 - Font chuyển từ Be Vietnam Pro sang **Inter** (4 trọng lượng, cắt gọn Latin + tiếng Việt); `fs-title` 15 -> 18px, `fs-body` 13 -> 14px, `fs-sub` 11.5 -> 12.5px, line-height 1.21 -> 1.25 / 1.3 / 1.36.
 - Font moves from Be Vietnam Pro to **Inter** (4 weights, Latin + Vietnamese subset); `fs-title` 15 -> 18px, `fs-body` 13 -> 14px, `fs-sub` 11.5 -> 12.5px, line height 1.21 -> 1.25 / 1.3 / 1.36.
 - Bề mặt tối tách lớp rõ hơn (`window-bg` #131315, `group` #28282c, `sidebar-bg` đặc #1c1c1f), `separator` đậm hơn; bo góc `r-group` 10 -> 12px, `r-control` 7 -> 8px, `r-popup` 11 -> 12px; nút đóng theo màu Windows 11 (#c42b1c).

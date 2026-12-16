@@ -12,8 +12,10 @@
 // mixes both languages for the same role.
 //
 // Adding a pack icon: pin the Fluent source (revision + sha256 in
-// ui/glyphs/sources/FLUENT-PROVENANCE.md), render the 96px PNG through the
-// pack pipeline, register the asset entry below, and add it to the gallery.
+// ui/glyphs/sources/FLUENT-PROVENANCE.md), write the gradient SVG with
+// tools/pack_svg.py (vector: Slint draws it at the shown size, so edges stay
+// smooth at any scale), register the asset entry below, and add it to the
+// gallery. Older entries are 96px PNGs from the pack pipeline.
 // Adding a stroke glyph: draw it on a 24x24 grid (stroke 1.4, round caps).
 // Hex literals belong in IconPalette only.
 //
@@ -173,7 +175,7 @@ export global Icons {
     // utility glyph already owns it, the pack entry takes the qualified
     // Fluent-style name. Consumers updated in their own lanes.
     // Gear mark (Settings). Hue cyan.
-    out property <IconData> settings: { asset: @image-url("glyphs/settings.png"), uses-asset: true };
+    out property <IconData> settings: { asset: @image-url("glyphs/settings.svg"), uses-asset: true };
     // Circle-i (About / notice). Hue cyan.
     out property <IconData> info-filled: { asset: @image-url("glyphs/info-filled.png"), uses-asset: true };
     // Checkmark in a circle (Finished / success). Hue green.
@@ -191,19 +193,28 @@ export global Icons {
     // Circle sector and rounded square (Icons catalog). Hue orange.
     out property <IconData> shapes: { asset: @image-url("glyphs/shapes.png"), uses-asset: true };
     // Crescent moon (Appearance). Hue pink.
-    out property <IconData> theme: { asset: @image-url("glyphs/theme.png"), uses-asset: true };
+    out property <IconData> theme: { asset: @image-url("glyphs/theme.svg"), uses-asset: true };
     // Shield (Engine / protection). Qualified name: the stroke `shield`
     // above keeps the inline utility use. Hue green.
-    out property <IconData> pack-shield: { asset: @image-url("glyphs/pack-shield.png"), uses-asset: true };
+    out property <IconData> pack-shield: { asset: @image-url("glyphs/pack-shield.svg"), uses-asset: true };
     // Lightning bolt (TCP / speed). Qualified name: the stroke `bolt` above
     // keeps the inline utility use. Hue amber.
-    out property <IconData> pack-bolt: { asset: @image-url("glyphs/pack-bolt.png"), uses-asset: true };
+    out property <IconData> pack-bolt: { asset: @image-url("glyphs/pack-bolt.svg"), uses-asset: true };
     // Globe (DNS / network). Qualified name: the stroke `globe` above keeps
     // the inline utility use. Hue blue.
-    out property <IconData> pack-globe: { asset: @image-url("glyphs/pack-globe.png"), uses-asset: true };
+    out property <IconData> pack-globe: { asset: @image-url("glyphs/pack-globe.svg"), uses-asset: true };
     // Octagon with a bar (Ad blocking / content blocking). Original kit
     // artwork, not Fluent (see sources/FLUENT-PROVENANCE.md). Hue red.
-    out property <IconData> pack-block: { asset: @image-url("glyphs/pack-block.png"), uses-asset: true };
+    out property <IconData> pack-block: { asset: @image-url("glyphs/pack-block.svg"), uses-asset: true };
+    // House (Home / overview). Fluent Home filled. Qualified name: the
+    // stroke `home` above keeps the inline utility use. Hue violet.
+    out property <IconData> pack-home: { asset: @image-url("glyphs/pack-home.svg"), uses-asset: true };
+    // Router with signal arcs (Network / connection). Fluent Router filled.
+    // Hue orange.
+    out property <IconData> pack-network: { asset: @image-url("glyphs/pack-network.svg"), uses-asset: true };
+    // Document with a ribbon (License / terms). Fluent Document Ribbon
+    // filled. Hue blue.
+    out property <IconData> pack-license: { asset: @image-url("glyphs/pack-license.svg"), uses-asset: true };
     // Dashed circular arrow (Check for Updates). Hue blue. Distinct from
     // `sync` (paired arrows, retry) and the stroke `refresh` utility.
     out property <IconData> check-updates: { asset: @image-url("glyphs/check-updates.png"), uses-asset: true };
