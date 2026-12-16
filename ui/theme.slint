@@ -1,16 +1,28 @@
-// cino-ui: design tokens (EasyKey design language: Windows 11 neutral
-// surfaces, one
-// accent, radii 8 / 12 / 8, Inter on a 4px spacing scale).
+// cino-ui: design tokens. The one theme so far is Cinder (Windows 11
+// neutral surfaces, charcoal in dark mode, one accent, radii 8 / 12 / 8,
+// Inter on a 4px spacing scale).
 //
-// RULE: Theme has exactly two inputs, `dark` and `accent`. Every other colour
-// is derived from them, so changing either repaints the whole UI at once.
-// Need a new colour? Add a derived `out property` here, never a new setting,
-// and never hard-code a colour inside a component.
+// RULE: Theme has exactly three inputs: `family` (which theme), `dark` and
+// `accent`. Every other colour is derived from them, so changing any one
+// repaints the whole UI at once. Need a new colour? Add a derived
+// `out property` here, never a new setting, and never hard-code a colour
+// inside a component.
+//
+// Adding a theme: append its name to `families`, then branch the derived
+// properties that differ on `family` (index into `families`). Cinder stays
+// index 0, so saved choices and apps that never set `family` keep Cinder.
 
 export global Theme {
-    // --- The two inputs (Rust sets them from the saved config) ---
+    // --- The three inputs (Rust sets them from the saved config) ---
+    // Theme family: an index into `families`. 0 = Cinder.
+    in-out property <int> family: 0;
     in-out property <bool> dark: true;
     in-out property <color> accent: #0a7aff;
+
+    // Theme names, in `family` order. Names are proper nouns and stay the
+    // same in every language.
+    out property <[string]> families: ["Cinder"];
+    out property <string> family-name: families[max(0, min(family, families.length - 1))];
 
     // Curated accents: each is tested for contrast with white text on both
     // themes. Blue, green, orange, pink, purple.

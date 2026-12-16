@@ -10,7 +10,7 @@ Tài liệu này giải thích các quyết định thiết kế của `cino-ui`
 
 - **Nền móng, không phải luật kiểu**: `cino-ui` cung cấp token, control, hộp thoại và khung cửa sổ. Ứng dụng tự dựng màn hình nghiệp vụ, chữ riêng và logic riêng trên nền đó.
 - **Vòng hai chiều**: thành phần dùng lại được từ ứng dụng (UDM, Yeager, hoặc app mới) được tổng quát hoá và đưa ngược về `cino-ui` qua `sync_vendor.py --promote`, thay vì giữ bản fork âm thầm ở phía app.
-- **Đơn giản và nhất quán**: chỉ hai đầu vào giao diện (`dark` và `accent`), mọi chuỗi mặc định đi qua `Lang.t(vi, en)`, không telemetry, không quảng cáo.
+- **Đơn giản và nhất quán**: chỉ ba đầu vào giao diện (`family`, `dark` và `accent`; theme hiện có là Cinder), mọi chuỗi mặc định đi qua `Lang.t(vi, en)`, không telemetry, không quảng cáo.
 
 ## 2. Mô hình token
 

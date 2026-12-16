@@ -112,7 +112,7 @@ Add `--dry-run` to preview copies without modifying files.
 
 ## Theme and tokens
 
-`Theme` (`ui/theme.slint`) takes **two inputs only**: `dark` (`bool`, default `true`) and `accent` (`color`, default `#0a7aff`). Every other color, radius, font size, and line-height factor is derived. Five curated accents (`Theme.accents`, matching `cino_ui::color::ACCENTS`) are `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, and `#af52de`.
+`Theme` (`ui/theme.slint`) takes **three inputs only**: `family` (`int`, an index into `Theme.families`, default `0` = **Cinder**), `dark` (`bool`, default `true`), and `accent` (`color`, default `#0a7aff`). Every other color, radius, font size, and line-height factor is derived. Cinder is the current theme: Windows 11 neutral surfaces, charcoal in dark mode. `AppearanceGroup` has a "Theme" row for picking it (`show-family: false` hides it, `family-changed(int)` lets the app save). Five curated accents (`Theme.accents`, matching `cino_ui::color::ACCENTS`) are `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, and `#af52de`.
 
 | Group | Token | Dark (`dark: true`) | Light (`dark: false`) |
 |---|---|---|---|

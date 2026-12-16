@@ -6,6 +6,13 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- Theme có tên: bảng màu hiện tại (bề mặt xám trung tính Windows 11, nền tối màu than) tên là **Cinder**. Đầu vào thứ ba `Theme.family` (chỉ số trong `Theme.families`, mặc định `0` = Cinder) để thêm theme sau này; `Theme.family-name` cho tên đang chọn. App không đặt `family` vẫn là Cinder, màu không đổi.
+- Named themes: the current palette (Windows 11 neutral surfaces, charcoal in dark mode) is called **Cinder**. A third input `Theme.family` (an index into `Theme.families`, default `0` = Cinder) leaves room for more themes; `Theme.family-name` gives the selected name. Apps that never set `family` stay on Cinder with unchanged colors.
+- `AppearanceGroup`: hàng "Chủ đề" chọn theme ở đầu nhóm (`show-family`, bật mặc định; `family-changed(int)` để app lưu).
+- `AppearanceGroup`: a "Theme" row at the top of the group (`show-family`, on by default; `family-changed(int)` for the app to save).
+
 ## [0.6.0] - 2026-12-16
 
 ### Added
