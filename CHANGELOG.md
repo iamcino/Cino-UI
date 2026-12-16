@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-16
+
 ### Added
 
 - Token mới: `label3` (chữ cấp ba), `control-off-ring`, `success-text` / `warning-text` / `danger-text` (màu chữ trạng thái đủ tương phản trên nền sáng), `r-hero`, lưới khoảng cách `sp-1`..`sp-8`, `content-max`, thang chữ `fs-display` / `fs-page` / `fs-heading` / `fs-caption`.
@@ -14,9 +16,9 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 - New token `sidebar-hover`: the sidebar row hover fill, a step below `sidebar-sel`; `SidebarItem` and `SidebarBrand` show `sidebar-sel` while pressed, so hover, press and selection no longer share one color.
 - Component mới: `StatTile`, `SummaryCard`, `BadgeTone` (thuộc tính `tone` của `Badge`), `Toast`, `SidebarSection`; `SidebarItem.dot`; `Page.description`.
 - New components: `StatTile`, `SummaryCard`, `BadgeTone` (the `Badge.tone` property), `Toast`, `SidebarSection`; `SidebarItem.dot`; `Page.description`.
-- Hàng tiêu đề hợp nhất (tuỳ chọn): `TitleBar.title-alignment` / `title-inset` / `title-size` / `title-weight`, `WindowFrame.button-height`, và `FrameConfig.button_height` cho hit-test native (nút caption thấp hơn dải tiêu đề, phần dưới nút vẫn kéo được).
+- Hàng tiêu đề hợp nhất (tùy chọn): `TitleBar.title-alignment` / `title-inset` / `title-size` / `title-weight`, `WindowFrame.button-height`, và `FrameConfig.button_height` cho hit-test native (nút caption thấp hơn dải tiêu đề, phần dưới nút vẫn kéo được).
 - Unified title row (opt-in): `TitleBar.title-alignment` / `title-inset` / `title-size` / `title-weight`, `WindowFrame.button-height`, and `FrameConfig.button_height` for native hit-testing (caption buttons shorter than the strip, the strip below them still drags).
-- `FrameConfig.corners` (`CornerMode`: `Classic` mặc định, `Smooth`, `Auto`): `Smooth` để DWM bo góc mịn có bóng đổ trên Windows 11 thay cho region GDI; `Auto` chỉ chọn `Smooth` khi máy chạy Windows 11 và có card đồ hoạ thật (không phải máy ảo hay driver hiển thị cơ bản), còn lại giữ region.
+- `FrameConfig.corners` (`CornerMode`: `Classic` mặc định, `Smooth`, `Auto`): `Smooth` để DWM bo góc mịn có bóng đổ trên Windows 11 thay cho region GDI; `Auto` chỉ chọn `Smooth` khi máy chạy Windows 11 và có card đồ họa thật (không phải máy ảo hay driver hiển thị cơ bản), còn lại giữ region.
 - `FrameConfig.corners` (`CornerMode`: `Classic` default, `Smooth`, `Auto`): `Smooth` lets DWM draw anti-aliased corners with the Windows 11 shadow instead of the GDI region; `Auto` picks `Smooth` only on Windows 11 with a hardware display adapter (not a VM or the basic display driver) and keeps the region elsewhere.
 - Glyph mới `Icons.pack-block` (bát giác có thanh ngang, màu đỏ của bảng màu) cho trang chặn quảng cáo hoặc chặn nội dung; hình vẽ riêng của kit, nguồn `ui/glyphs/sources/block.svg`.
 - New glyph `Icons.pack-block` (an octagon with a bar, in the palette red) for ad-blocking or content-blocking pages; original kit artwork, source `ui/glyphs/sources/block.svg`.
@@ -202,13 +204,14 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.4.9...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/iamcino/Cino-UI/compare/v0.4.9...v0.5.0
 [0.4.9]: https://github.com/iamcino/Cino-UI/compare/v0.4.8...v0.4.9
 [0.4.8]: https://github.com/iamcino/Cino-UI/compare/v0.4.7...v0.4.8
 [0.4.7]: https://github.com/iamcino/Cino-UI/compare/v0.4.6...v0.4.7
-[0.4.6]: https://github.com/iamcino/Cino-UI/compare/v0.4.5...v0.4.6
+[0.4.6]: https://github.com/iamcino/Cino-UI/compare/v0.4.4...v0.4.6
 [0.4.4]: https://github.com/iamcino/Cino-UI/compare/v0.4.3...v0.4.4
-[0.4.3]: https://github.com/iamcino/Cino-UI/compare/v0.4.2...v0.4.3
+[0.4.3]: https://github.com/iamcino/Cino-UI/compare/v0.4.1...v0.4.3
 [0.4.1]: https://github.com/iamcino/Cino-UI/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/iamcino/Cino-UI/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/iamcino/Cino-UI/compare/v0.3.1...v0.3.2
@@ -216,5 +219,5 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 [0.3.0]: https://github.com/iamcino/Cino-UI/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/iamcino/Cino-UI/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/iamcino/Cino-UI/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/iamcino/Cino-UI/releases/tag/v0.2.0
+[0.2.0]: https://github.com/iamcino/Cino-UI/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/iamcino/Cino-UI/releases/tag/canonical-as-found-2026-12-06
