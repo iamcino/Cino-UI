@@ -230,7 +230,7 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 
 - **Single-color vector icons (legacy)**: use `stroke` and optional `fill` in `IconData` (`parts` empty, `uses-asset: false`), rendered as `Path` with `1.4px` round-cap strokes tinted by `Icon.color`.
 - **Multicolor layered icons (`IconPart`)**: populate `parts` with `{ stroke, fill, ink }` layers using `IconPalette` inks (derived from `Theme.dark`).
-- **PNG glyphs (`uses-asset: true`)**: load images from `ui/glyphs/` (46 PNGs at 96x96 in this commit). The `udm-*` names are renamed to the canonical names (`settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`) with no aliases, per [docs/naming-freeze.md](docs/naming-freeze.md).
+- **Image glyphs (`uses-asset: true`)**: load images from `ui/glyphs/` (40 PNGs at 96x96 and 9 SVGs in this commit). The navigation and sidebar icons (`pack-*`, `settings`, `theme`) are SVG: Slint draws an SVG at the size it is shown, so edges stay smooth at every scale, while a 96px PNG shrunk to 18px by the software renderer shows jagged edges. The `udm-*` names are renamed to the canonical names (`settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`) with no aliases, per [docs/naming-freeze.md](docs/naming-freeze.md).
 
 To add a glyph: draw it on a 24x24 grid (or export a crisp PNG into `ui/glyphs/`), add an `out property <IconData>` on `Icons`, and wire it into the `Icons` page in `examples/gallery/ui/gallery.slint` (and `probes.slint` if probed).
 

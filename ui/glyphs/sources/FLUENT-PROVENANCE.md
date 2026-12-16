@@ -93,3 +93,25 @@ the palette red pair (`#f87171` / `#dc2626`), so it adds no new hue. Raster:
 `rsvg-convert -w 96 -h 96 block.svg -o ../pack-block.png` (96x96 RGBA, one
 PNG for both themes like the other pack entries). The license is the kit's
 own; no third-party notice applies.
+
+## Vector nav pack (ui/tokens-v2, 2026-12-16)
+
+The sidebar and navigation icons now ship as SVG instead of 96px PNGs.
+Slint draws an SVG at the size it is shown, so the 18-20px nav icons keep
+smooth, anti-aliased edges at every display scale; a 96px PNG shrunk by the
+software renderer showed jagged edges. Written by `tools/pack_svg.py` from the
+sources in this folder: same Fluent geometry, same two-ink gradient, 96px
+intrinsic size. `settings.svg` and `theme.svg` keep the inks of their earlier
+PNG renders (`#0891b2` to `#60a5fa`, `#db2777` to `#c084fc`), so they look the
+same. `pack-block.svg` is the kit's own artwork (`block.svg`).
+
+Replaced PNGs (removed): pack-shield, pack-bolt, pack-globe, pack-block,
+settings, theme. New entries, same pinned revision
+a3de63245b4fa49c30e20d9838593a105affe774:
+
+| kit glyph | Fluent source (at that revision) | sha256 of the SVG | style | hue |
+|---|---|---|---|---|
+| settings.svg | assets/Settings/SVG/ic_fluent_settings_24_filled.svg (source kept as `settings.svg`) | c19ff922990add433c3d5ddc2fb9843b3e4d31c1074ef05295d46c4ec8f23c83 | filled | cyan to blue |
+| pack-home.svg | assets/Home/SVG/ic_fluent_home_24_filled.svg | 1f7d28af9fee0a889982a328b3b9949ec71f08c194ca1f4bbae3fbaab25b41a1 | filled | violet |
+| pack-network.svg | assets/Router/SVG/ic_fluent_router_24_filled.svg | 1311d249509afb20fdecc8b1b53c8293a26e6514bf7b158e2b4b1bdec6fe5416 | filled | orange |
+| pack-license.svg | assets/Document Ribbon/SVG/ic_fluent_document_ribbon_24_filled.svg | 150e7e7921fdc1001b4361c4545b91ec5cc9984a2c42e39c27c9a19897eef32a | filled | blue |
