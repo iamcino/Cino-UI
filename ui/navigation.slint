@@ -37,7 +37,7 @@ export component SidebarBrand {
     height: 44px;
     Rectangle {
         border-radius: Theme.r-control;
-        background: root.selected ? Theme.sidebar-sel : ta.has-hover ? Theme.separator : transparent;
+        background: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
     }
     HorizontalLayout {
         padding-left: 8px;
@@ -115,7 +115,7 @@ export component SidebarItem {
     accessible-role: button;
     accessible-label: root.text;
     Rectangle {
-        background: root.selected ? Theme.sidebar-sel : ta.has-hover ? Theme.separator : transparent;
+        background: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
         border-radius: Theme.r-control;
         animate background { duration: Motion.fast; }
         HorizontalLayout {

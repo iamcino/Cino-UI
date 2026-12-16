@@ -127,6 +127,7 @@ Add `--dry-run` to preview copies without modifying files.
 | Hairline | `separator` | `#ffffff1a` | `#0000001a` |
 | Off switch track / ring | `control-off` / `control-off-ring` | `#48484a` / `#8e8e93` | `#e3e3e8` / `#8e8e93` |
 | Sidebar selection | `sidebar-sel` | `#ffffff1a` | `#0000000d` |
+| Sidebar hover | `sidebar-hover` | `#ffffff0f` | `#00000008` |
 | Scrim / shadow | `scrim` / `shadow` | `#00000080` / `#00000040` | `#00000080` / `#00000040` |
 | Status (fills) | `success` / `danger` / `warning` | `#34c759` / `#ff3b30` / `#ff9500` | `#34c759` / `#ff3b30` / `#ff9500` |
 | Status (text, badges) | `success-text` / `danger-text` / `warning-text` | `#30d158` / `#ff453a` / `#ff9f0a` | `#248a3d` / `#d70015` / `#b25000` |

@@ -127,6 +127,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 | Đường ngăn | `separator` | `#ffffff1a` | `#0000001a` |
 | Nền công tắc tắt / viền | `control-off` / `control-off-ring` | `#48484a` / `#8e8e93` | `#e3e3e8` / `#8e8e93` |
 | Mục thanh bên chọn | `sidebar-sel` | `#ffffff1a` | `#0000000d` |
+| Mục thanh bên khi rê chuột | `sidebar-hover` | `#ffffff0f` | `#00000008` |
 | Lớp phủ / bóng | `scrim` / `shadow` | `#00000080` / `#00000040` | `#00000080` / `#00000040` |
 | Trạng thái (nền) | `success` / `danger` / `warning` | `#34c759` / `#ff3b30` / `#ff9500` | `#34c759` / `#ff3b30` / `#ff9500` |
 | Trạng thái (chữ, nhãn) | `success-text` / `danger-text` / `warning-text` | `#30d158` / `#ff453a` / `#ff9f0a` | `#248a3d` / `#d70015` / `#b25000` |
