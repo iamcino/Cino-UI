@@ -143,7 +143,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 
 ## Danh mục component
 
-`ui/index.slint` export đầy đủ **61** thành phần, chia theo file nguồn và trang tương ứng trong `examples/gallery`:
+`ui/index.slint` export đầy đủ **63** thành phần, chia theo file nguồn và trang tương ứng trong `examples/gallery`:
 
 ### Global nền tảng (`theme.slint`, `lang.slint`, `motion.slint`, `focus.slint`)
 
@@ -160,6 +160,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 | Tên | Công dụng | Trang gallery |
 |---|---|---|
 | `Switch` | Công tắc trượt bật/tắt | Controls |
+| `Slider` | Thanh trượt chọn giá trị trong khoảng `minimum`–`maximum`, bước `step`, callback `changed` | - |
 | `GroupBox` | Thẻ nhóm cài đặt bo góc | Controls |
 | `RowSeparator` | Vạch ngăn mảnh giữa các dòng | Controls |
 | `ListRow` | Một dòng của danh sách phẳng (lượt tải, tệp, lịch sử): không thẻ riêng, vạch mảnh giữa các dòng, nền nhạt khi rê chuột hoặc chọn, vạch nhấn ngắn ở mép trái dòng đang chọn | Danh sách |
@@ -225,6 +226,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 | `AccentPicker` | `ui/appearance.slint` | Hàng ô chọn màu nhấn | Appearance |
 | `AppearanceGroup` | `ui/appearance.slint` | Nhóm cài đặt tối/sáng, màu nhấn, ngôn ngữ | Appearance |
 | `AccentLogo` | `ui/logo.slint` | Logo vẽ từ SVG path, tô ombre từ màu nhấn | Thanh bên gallery |
+| `GlassSurface` | `ui/glass.slint` | Bề mặt Liquid Glass: làm mờ nền phía sau, viền phản quang, tự lùi về thẻ Cinder đặc khi tắt glass | - |
 
 ## Biểu tượng
 

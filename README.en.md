@@ -143,7 +143,7 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 
 ## Component catalog
 
-`ui/index.slint` exports all **61** symbols, grouped by module and gallery page:
+`ui/index.slint` exports all **63** symbols, grouped by module and gallery page:
 
 ### Foundation globals (`theme.slint`, `lang.slint`, `motion.slint`, `focus.slint`)
 
@@ -160,6 +160,7 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 | Name | Purpose | Gallery page |
 |---|---|---|
 | `Switch` | Sliding toggle switch | Controls |
+| `Slider` | Value slider over `minimum`–`maximum` with `step` and a `changed` callback | - |
 | `GroupBox` | Rounded settings card | Controls |
 | `RowSeparator` | Hairline divider between rows | Controls |
 | `ListRow` | One row of a flat list (downloads, files, history): no card per row, a hairline between rows, a soft fill on hover or selection, and a short accent bar inside the selected row's left edge | Lists |
@@ -224,6 +225,7 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 | `AccentPicker` | `ui/appearance.slint` | Row of accent swatches | Appearance |
 | `AppearanceGroup` | `ui/appearance.slint` | Dark/light, accent, and language settings group | Appearance |
 | `AccentLogo` | `ui/logo.slint` | Logo drawn from an SVG path with accent ombre | Gallery sidebar |
+| `GlassSurface` | `ui/glass.slint` | Liquid Glass surface: backdrop blur and specular rim, falls back to a solid Cinder card when glass is off | - |
 
 ## Icons
 
