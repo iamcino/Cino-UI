@@ -19,12 +19,17 @@ export struct WindowFrame {
     native: bool, active: bool, maximized: bool, resizable: bool,
     minimize: bool, maximize: bool, radius: length,
     caption-height: length, button-width: length,
+    // Caption buttons are this tall, pinned to the top edge. 0px means the
+    // whole caption height (the 0.4 look). A unified 52px title row uses
+    // 36px buttons, as Windows 11 apps with a tall title area do.
+    button-height: length,
     hover-hit: int, pressed-hit: int,
 }
 global FrameDefaults {
     out property <WindowFrame> state: {
         active: true, resizable: true, minimize: true,
         radius: Theme.r-window, caption-height: 44px, button-width: 46px,
+        button-height: 0px,
     };
 }
 
@@ -38,6 +43,7 @@ export component CaptionButton {
     in property <bool> preview-hover: false;
     callback clicked();
     width: root.frame.button-width;
+    height: root.frame.button-height > 0px ? root.frame.button-height : root.frame.caption-height;
 
     property <bool> hot: (root.frame.native ? root.frame.hover-hit == root.hit-code : ta.has-hover) || root.preview-hover;
     property <bool> down: root.frame.native ? root.frame.pressed-hit == root.hit-code : ta.pressed;
@@ -54,7 +60,7 @@ export component CaptionButton {
         viewbox-width: 10;
         viewbox-height: 10;
         commands: root.commands;
-        stroke: root.danger && root.hot ? #ffffff : Theme.label;
+        stroke: root.danger && (root.hot || root.down) ? #ffffff : root.frame.active ? Theme.label : Theme.label3;
         stroke-width: 1px;
     }
     fs := FocusScope {
@@ -89,6 +95,12 @@ export component CaptionButton {
 
 // Title bar over the content pane: the title centred, minimize / close on
 // the right. Set `show-minimize: false` for dialogs.
+//
+// Unified title row (0.5): set `title-alignment: left`, `title-inset` to the
+// content column's left edge and `title-size: Theme.fs-title` and the bar
+// shows the current page name like a macOS toolbar title, while the caption
+// buttons stay top-right at Windows 11 size (FrameConfig.button_height). The
+// title is never interactive, so the whole row stays a native drag surface.
 // WindowMoveArea is the native drag (Snap Layouts included). A child
 // TouchArea, including CaptionButton, still receives the click.
 // `drag` stays in the API for callers. This component does not emit it.
@@ -99,6 +111,10 @@ export component TitleBar {
     in property <bool> show-maximize: false;
     in property <bool> maximized: false;
     in property <bool> close-preview: false;
+    in property <TextHorizontalAlignment> title-alignment: center;
+    in property <length> title-inset: 0px;
+    in property <length> title-size: Theme.fs-body;
+    in property <int> title-weight: 600;
     callback close();
     callback minimize();
     callback maximize();
@@ -110,15 +126,20 @@ export component TitleBar {
         width: 100%;
         height: 100%;
         Text {
+            x: root.title-inset;
+            width: parent.width - root.title-inset - (root.title-alignment == TextHorizontalAlignment.center ? root.title-inset : buttons.width + Theme.sp-3);
             text: root.title;
-            font-size: Theme.fs-body;
-            font-weight: 600;
+            font-size: root.title-size;
+            font-weight: root.title-weight;
             color: root.frame.active ? Theme.label : Theme.label2;
-            horizontal-alignment: center;
+            horizontal-alignment: root.title-alignment;
             vertical-alignment: center;
+            overflow: elide;
         }
-        HorizontalLayout {
+        buttons := HorizontalLayout {
             x: parent.width - self.width;
+            y: 0px;
+            height: self.preferred-height;
             width: self.preferred-width;
             if (root.frame.native ? root.frame.minimize : root.show-minimize): CaptionButton {
                 frame: root.frame;

@@ -734,3 +734,55 @@ export component ContextMenu inherits Rectangle {
 
     public function take-focus() { fs.focus(); }
 }
+
+// A short status message that floats over the content and hides itself
+// after `duration`, in place of a permanent status line. Set `text`, then
+// `shown = true`; Rust never has to clear it. Place it bottom-right of the
+// content area. Colour comes from `kind` (a small dot), the body stays
+// neutral so the message reads as information, not as an alert.
+export component Toast inherits Rectangle {
+    in property <string> text;
+    in property <NoticeKind> kind: NoticeKind.success;
+    in-out property <bool> shown: false;
+    in property <duration> duration: 3s;
+    property <color> ink: root.kind == NoticeKind.success ? Theme.success-text
+        : root.kind == NoticeKind.warning ? Theme.warning-text
+        : root.kind == NoticeKind.danger ? Theme.danger-text
+        : Theme.accent;
+    width: row.preferred-width;
+    height: row.preferred-height;
+    opacity: root.shown ? 1 : 0;
+    visible: self.opacity > 0;
+    animate opacity { duration: Motion.base; }
+    background: Theme.group-alt;
+    border-radius: Theme.r-control + 2px;
+    border-width: 1px;
+    border-color: Theme.separator;
+    drop-shadow-blur: 20px;
+    drop-shadow-offset-y: 6px;
+    drop-shadow-color: Theme.shadow;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+    Timer {
+        interval: root.duration;
+        running: root.shown;
+        triggered => { root.shown = false; }
+    }
+    row := HorizontalLayout {
+        padding-left: Theme.sp-3;
+        padding-right: Theme.sp-3;
+        padding-top: Theme.sp-2;
+        padding-bottom: Theme.sp-2;
+        spacing: Theme.sp-2;
+        VerticalLayout {
+            alignment: center;
+            Rectangle { width: 6px; height: 6px; border-radius: 3px; background: root.ink; }
+        }
+        Text {
+            text: root.text;
+            font-size: Theme.fs-sub;
+            color: Theme.label;
+            vertical-alignment: center;
+        }
+    }
+}

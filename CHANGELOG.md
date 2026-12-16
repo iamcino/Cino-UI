@@ -6,6 +6,26 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- Token mới: `label3` (chữ cấp ba), `control-off-ring`, `success-text` / `warning-text` / `danger-text` (màu chữ trạng thái đủ tương phản trên nền sáng), `r-hero`, lưới khoảng cách `sp-1`..`sp-8`, `content-max`, thang chữ `fs-display` / `fs-page` / `fs-heading` / `fs-caption`.
+- New tokens: `label3` (tertiary text), `control-off-ring`, `success-text` / `warning-text` / `danger-text` (status text colors with enough contrast on light surfaces), `r-hero`, the `sp-1`..`sp-8` spacing grid, `content-max`, and the `fs-display` / `fs-page` / `fs-heading` / `fs-caption` type steps.
+- Component mới: `StatTile`, `SummaryCard`, `BadgeTone` (thuộc tính `tone` của `Badge`), `Toast`, `SidebarSection`; `SidebarItem.dot`; `Page.description`.
+- New components: `StatTile`, `SummaryCard`, `BadgeTone` (the `Badge.tone` property), `Toast`, `SidebarSection`; `SidebarItem.dot`; `Page.description`.
+- Hàng tiêu đề hợp nhất (tuỳ chọn): `TitleBar.title-alignment` / `title-inset` / `title-size` / `title-weight`, `WindowFrame.button-height`, và `FrameConfig.button_height` cho hit-test native (nút caption thấp hơn dải tiêu đề, phần dưới nút vẫn kéo được).
+- Unified title row (opt-in): `TitleBar.title-alignment` / `title-inset` / `title-size` / `title-weight`, `WindowFrame.button-height`, and `FrameConfig.button_height` for native hit-testing (caption buttons shorter than the strip, the strip below them still drags).
+- `FrameConfig.smooth_corners` (mặc định tắt): để DWM bo góc mịn có bóng đổ trên Windows 11 thay cho region GDI; máy không có GPU thì góc vuông.
+- `FrameConfig.smooth_corners` (default off): DWM draws anti-aliased corners with the Windows 11 shadow instead of the GDI region; GPU-less hosts get square corners.
+
+### Changed
+
+- Font chuyển từ Be Vietnam Pro sang **Inter** (4 trọng lượng, cắt gọn Latin + tiếng Việt); `fs-title` 15 -> 18px, `fs-body` 13 -> 14px, `fs-sub` 11.5 -> 12.5px, line-height 1.21 -> 1.25 / 1.3 / 1.36.
+- Font moves from Be Vietnam Pro to **Inter** (4 weights, Latin + Vietnamese subset); `fs-title` 15 -> 18px, `fs-body` 13 -> 14px, `fs-sub` 11.5 -> 12.5px, line height 1.21 -> 1.25 / 1.3 / 1.36.
+- Bề mặt tối tách lớp rõ hơn (`window-bg` #131315, `group` #28282c, `sidebar-bg` đặc #1c1c1f), `separator` đậm hơn; bo góc `r-group` 10 -> 12px, `r-control` 7 -> 8px, `r-popup` 11 -> 12px; nút đóng theo màu Windows 11 (#c42b1c).
+- Dark surfaces separate more clearly (`window-bg` #131315, `group` #28282c, opaque `sidebar-bg` #1c1c1f), stronger `separator`; radii `r-group` 10 -> 12px, `r-control` 7 -> 8px, `r-popup` 11 -> 12px; the close button uses the Windows 11 red (#c42b1c).
+- `Switch` tắt có viền 1px để đạt tương phản 3:1; `PowerButton` 80px có quầng sáng khi bật; tiêu đề `GroupBox` 13px đậm màu chữ chính; `ValueRow` dạng nhãn dùng màu chữ trạng thái.
+- The off `Switch` gets a 1px ring for 3:1 contrast; `PowerButton` is 80px with a halo when on; `GroupBox` headings are 13px semibold in the primary label color; pill `ValueRow` uses the status text color.
+
 ## [0.4.9] - 2026-12-14
 
 ### Added

@@ -3,11 +3,11 @@
 
 import {
     Theme, Lang, Icons, Icon, IconData, InputModality,
-    Switch, GroupBox, RowSeparator, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, LinkRow, PowerButton, Badge, LinkText,
+    Switch, GroupBox, RowSeparator, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, LinkRow, PowerButton, Badge, BadgeTone, StatTile, SummaryCard, LinkText,
     ProgressBar, ProgressState,
-    Sidebar, SidebarBrand, SidebarItem, Page,
+    Sidebar, SidebarBrand, SidebarSection, SidebarItem, Page,
     WindowFrame, AppLayout, WindowShell, ResizeFrame,
-    Dialog, ListSheet, DialogFrame, DialogHeader, DialogBody, DialogFooter, NoticeKind, NoticeStrip, CountdownPill, PathPicker, ContextMenu,
+    Dialog, ListSheet, DialogFrame, DialogHeader, DialogBody, DialogFooter, NoticeKind, NoticeStrip, Toast, CountdownPill, PathPicker, ContextMenu,
     AppearanceGroup, AccentLogo,
 } from "@cino-ui";
 export { Theme, Lang, InputModality, Motion } from "@cino-ui";
@@ -99,10 +99,12 @@ export component GalleryWindow inherits Window {
                     }
                 }
                 Rectangle { height: 10px; }
+                SidebarSection { text: Lang.t("Thành phần", "Components"); }
                 for p[i] in root.pages: SidebarItem {
                     text: p.title;
                     icon: p.icon;
                     selected: root.page == i;
+                    dot: i == 0 && root.powered ? Theme.success : transparent;
                     clicked => { root.page = i; }
                 }
                 Rectangle { }
@@ -178,8 +180,10 @@ export component GalleryWindow inherits Window {
                             Row {
                                 title: "Badge";
                                 Badge { text: "Beta"; }
-                                Badge { text: Lang.t("Bật", "On"); color: Theme.success; }
-                                Badge { text: Lang.t("Lỗi", "Error"); color: Theme.danger; }
+                                Badge { text: Lang.t("Bật", "On"); tone: BadgeTone.success; }
+                                Badge { text: Lang.t("Chờ", "Pending"); tone: BadgeTone.warning; }
+                                Badge { text: Lang.t("Lỗi", "Error"); tone: BadgeTone.danger; }
+                                Badge { text: Lang.t("Tắt", "Off"); tone: BadgeTone.neutral; }
                             }
                             RowSeparator { }
                             Row {
@@ -194,6 +198,30 @@ export component GalleryWindow inherits Window {
                                 title: Lang.t("Trang tài liệu", "Docs");
                                 subtitle: "example.com";
                                 clicked => { root.status = "link-row"; }
+                            }
+                        }
+                        GroupBox {
+                            title: "StatTile · SummaryCard";
+                            HorizontalLayout {
+                                spacing: Theme.sp-3;
+                                StatTile { value: "12 ms"; label: Lang.t("Độ trễ", "Latency"); }
+                                StatTile { value: "BBRv2"; label: Lang.t("Thuật toán", "Algorithm"); }
+                                StatTile { value: "-"; label: Lang.t("Chưa đo", "Not measured"); idle: true; }
+                            }
+                            SummaryCard {
+                                icon: Icons.globe;
+                                title: "DNS";
+                                detail: Lang.t("Cloudflare, mã hoá DoH", "Cloudflare, DoH encrypted");
+                                badge: Lang.t("Bật", "On");
+                                badge-tone: BadgeTone.success;
+                                clicked => { root.status = "summary-dns"; }
+                            }
+                            SummaryCard {
+                                icon: Icons.shield;
+                                title: Lang.t("Tường lửa", "Firewall");
+                                detail: Lang.t("Chưa cấu hình", "Not set up");
+                                badge: Lang.t("Tắt", "Off");
+                                clicked => { root.status = "summary-firewall"; }
                             }
                         }
                         GroupBox {
@@ -243,6 +271,12 @@ export component GalleryWindow inherits Window {
                                     PillButton { text: Lang.t("Huỷ", "Cancel"); enabled: false; }
                                 }
                             }
+                            Row {
+                                title: "Toast";
+                                subtitle: Lang.t("Báo ngắn, tự ẩn sau 3 giây.", "Short notice, hides after 3 seconds.");
+                                PillButton { text: Lang.t("Hiện", "Show"); clicked => { toast.shown = true; } }
+                            }
+                            toast := Toast { text: Lang.t("Đã lưu thay đổi", "Changes saved"); }
                             CountdownPill { label: Lang.t("Còn 12 giây", "12 seconds left"); total-seconds: 30; left-seconds: 12; }
                             CountdownPill { label: Lang.t("Hết hạn", "Expired"); total-seconds: 30; left-seconds: 0; }
                             PathPicker {

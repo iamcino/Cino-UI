@@ -47,7 +47,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint` (`@cino-ui`).
 | `ui/dialogs.slint` | `Dialog`, `ListSheet`, `Flyout` |
 | `ui/appearance.slint` | Appearance group |
 | `ui/logo.slint` | `AccentLogo` |
-| `ui/fonts/` | Be Vietnam Pro, SIL OFL 1.1 |
+| `ui/fonts/` | Inter 400/500/600/700 (Latin + Vietnamese subset), SIL OFL 1.1 |
 | `src/lib.rs` | `library_paths()` for build.rs |
 | `src/color.rs` | `#rrggbb`, `ACCENTS` |
 | `src/tray.rs` | Accent tray icon from `tray.bin` |
