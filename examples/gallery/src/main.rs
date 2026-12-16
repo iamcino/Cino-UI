@@ -300,6 +300,32 @@ fn apply_gallery_frame(ui: &GalleryWindow, start_glass: bool) -> slint::Timer {
     })
 }
 
+/// Backdrop for the current family and the Frosted background setting.
+/// Cinder gets Mica only when frosted is on and DWM rounds the corners;
+/// `Theme.mica-active` turns true only after Mica was applied, so a failed
+/// call leaves Cinder solid instead of see-through.
+#[cfg(windows)]
+fn apply_gallery_backdrop(ui: &GalleryWindow) {
+    use cino_ui::windows::{set_window_backdrop, should_reduce_transparency, BackdropMode};
+    let theme = ui.global::<Theme>();
+    let dark = theme.get_dark();
+    let reduce = should_reduce_transparency();
+    let want_mica = theme.get_family() == 0
+        && theme.get_frosted()
+        && !reduce
+        && ui.get_frame().native
+        && ui.get_frame().smooth;
+    let mode = if theme.get_family() == 1 && !reduce {
+        BackdropMode::ClearGlass
+    } else if want_mica {
+        BackdropMode::Mica
+    } else {
+        BackdropMode::None
+    };
+    let applied = set_window_backdrop(ui.window(), mode, dark).is_ok();
+    theme.set_mica_active(want_mica && applied);
+}
+
 #[cfg(test)]
 mod capture_tests {
     use super::gallery_capture_state;
@@ -665,17 +691,21 @@ fn interactive() -> Result<(), slint::PlatformError> {
     ui.on_set_family(move |idx| {
         if let Some(ui) = w.upgrade() {
             #[cfg(windows)]
-            {
-                let dark = ui.global::<Theme>().get_dark();
-                let mode = if idx == 1 && !cino_ui::windows::should_reduce_transparency() {
-                    cino_ui::windows::BackdropMode::ClearGlass
-                } else {
-                    cino_ui::windows::BackdropMode::None
-                };
-                let _ = cino_ui::windows::set_window_backdrop(ui.window(), mode, dark);
-            }
+            apply_gallery_backdrop(&ui);
+            #[cfg(not(windows))]
+            let _ = &ui;
         }
         println!("save family = {idx}");
+    });
+    let w = ui.as_weak();
+    ui.on_set_frosted(move |on| {
+        if let Some(ui) = w.upgrade() {
+            #[cfg(windows)]
+            apply_gallery_backdrop(&ui);
+            #[cfg(not(windows))]
+            let _ = &ui;
+        }
+        println!("save frosted = {on}");
     });
     let w = ui.as_weak();
     let get_showcase_style = get_showcase.clone();
@@ -693,6 +723,11 @@ fn interactive() -> Result<(), slint::PlatformError> {
         #[cfg(windows)]
         cino_ui::windows::set_menu_theme(on);
         if let Some(ui) = w.upgrade() {
+            // Mica picks its light or dark tint when it is applied.
+            #[cfg(windows)]
+            if ui.global::<Theme>().get_mica_active() {
+                apply_gallery_backdrop(&ui);
+            }
             let style = ui.global::<Theme>().get_glass_style();
             ui.set_glass_showcase(get_showcase_dark(on, style));
         }

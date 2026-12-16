@@ -1,4 +1,5 @@
-// cino-ui: the Appearance settings (theme, dark mode + accent).
+// cino-ui: the Appearance settings (theme, frosted background, dark mode +
+// accent).
 //
 // Data flow: the switch flips Theme.dark itself (two-way binding), then `dark-changed` lets Rust
 // save. Swatches only call `accent-picked`; Rust saves and sets Theme.accent
@@ -34,10 +35,19 @@ export component AppearanceGroup inherits GroupBox {
     in property <[color]> accents: Theme.accents;
     in property <bool> show-family: true;
     in property <bool> show-language: true;
+    // Frosted background row (Theme.frosted). Off by default so apps opt
+    // in. Liquid Glass needs nothing else. Cinder needs a Windows 11 Mica
+    // backdrop: set `mica-available` when the window's corners are rounded
+    // by DWM (`WindowFrame.smooth`), apply Mica in `frosted-changed`, and
+    // set Theme.mica-active once it is in place. Without it the row shows
+    // greyed out in Cinder with the reason.
+    in property <bool> show-frosted: false;
+    in property <bool> mica-available: false;
     callback family-changed(int);      // index into Theme.families
     callback glass-style-changed(int); // index into Theme.glass-styles
     callback glass-opacity-changed(float);
     callback dark-changed(bool);
+    callback frosted-changed(bool);
     callback accent-picked(color);
     callback language-changed(bool);   // true = English
 
@@ -90,6 +100,18 @@ export component AppearanceGroup inherits GroupBox {
         }
     }
     if root.show-family: RowSeparator { }
+    if root.show-frosted: ToggleRow {
+        title: Lang.t("Nền mờ", "Frosted background");
+        subtitle: Theme.glass
+            ? Lang.t("Kính đục hơn để chữ dễ đọc trên mọi nền", "Denser glass so text reads on any background")
+            : (root.mica-available
+                ? Lang.t("Lấy màu hình nền desktop (Mica)", "Tinted by your desktop wallpaper (Mica)")
+                : Lang.t("Cần Windows 11 và góc cửa sổ bo mịn", "Needs Windows 11 with smooth window corners"));
+        enabled: Theme.glass || root.mica-available;
+        checked <=> Theme.frosted;
+        toggled(on) => { root.frosted-changed(on); }
+    }
+    if root.show-frosted: RowSeparator { }
     ToggleRow {
         title: Lang.t("Chế độ tối", "Dark mode");
         checked <=> Theme.dark;

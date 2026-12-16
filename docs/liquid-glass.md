@@ -163,6 +163,48 @@ Các chế độ `BackdropMode` có sẵn:
 
 > **Mẹo tối ưu**: Khi dùng `ClearGlass`, không cần gọi lại `set_window_backdrop` lúc đổi Sáng/Tối (chỉ cần `set_menu_theme(on)`) để tránh DWM nháy lại 1 frame.
 
+### Tuỳ chọn "Nền mờ" (`Theme.frosted`)
+
+`Theme.frosted` (mặc định `false`) là một tuỳ chọn bật/tắt dùng chung cho cả hai theme. App lưu nó như `dark` hay `family`:
+
+- **Liquid Glass**: kính cửa sổ và thẻ đục hơn ở mọi kiểu kính, để chữ vẫn đọc được trên hình nền sáng hoặc rối. Không cần làm gì thêm ở Rust.
+- **Cinder**: nền cửa sổ và thanh bên trong suốt để Mica (màu hình nền desktop) hiện ra, thẻ dùng màu thẻ WinUI trên Mica. Popup và hộp thoại vẫn đặc.
+
+Cinder chỉ trong suốt khi `Theme.mica-active` cũng là `true`. App đặt `mica-active` sau khi `set_window_backdrop(window, BackdropMode::Mica, dark)` trả về `Ok` trên khung mà DWM bo góc (`WindowFrame.smooth`, tức Windows 11 với `CornerMode::Smooth` hoặc `Auto`). Trên Windows 10, khi góc là `Classic`, hoặc khi `reduced-transparency` bật, Cinder giữ nền đặc dù `frosted` bật.
+
+`AppearanceGroup` có hàng "Nền mờ" khi đặt `show-frosted: true`. Ở Cinder hàng này chỉ bật được khi `mica-available: true`:
+
+```slint
+AppearanceGroup {
+    show-frosted: true;
+    mica-available: root.frame.native && root.frame.smooth;
+    frosted-changed(on) => { root.set-frosted(on); }
+    // ... các callback khác như trên
+}
+```
+
+```rust
+#[cfg(windows)]
+fn apply_backdrop(ui: &MainWindow) {
+    use cino_ui::windows::{set_window_backdrop, should_reduce_transparency, BackdropMode};
+    let theme = ui.global::<Theme>();
+    let reduce = should_reduce_transparency();
+    let want_mica = theme.get_family() == 0 && theme.get_frosted() && !reduce
+        && ui.get_frame().native && ui.get_frame().smooth;
+    let mode = if theme.get_family() == 1 && !reduce {
+        BackdropMode::ClearGlass
+    } else if want_mica {
+        BackdropMode::Mica
+    } else {
+        BackdropMode::None
+    };
+    let applied = set_window_backdrop(ui.window(), mode, theme.get_dark()).is_ok();
+    theme.set_mica_active(want_mica && applied);
+}
+```
+
+Gọi hàm này trong `on_set_family`, `on_set_frosted`, và trong `on_set_dark` khi `mica-active` đang bật (Mica chọn tông sáng hoặc tối lúc được áp). Gallery làm đúng như vậy (`apply_gallery_backdrop` trong `examples/gallery/src/main.rs`).
+
 ---
 
 ## 4. Thấu kính quang học vật lý (`cino_ui::glass`)

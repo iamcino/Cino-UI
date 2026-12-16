@@ -28,7 +28,7 @@ export component Switch {
         background: root.checked ? Theme.accent : Theme.control-off;
         // Off: the ring carries the 3:1 edge the fill cannot (WCAG 1.4.11).
         border-width: root.checked ? 0px : 1px;
-        border-color: Theme.glass ? Theme.glass-pill-border : Theme.control-off-ring;
+        border-color: Theme.switch-off-border;
         opacity: root.enabled ? 1.0 : 0.5;
         animate background { duration: Motion.base; easing: ease-in-out; }
 
@@ -38,13 +38,11 @@ export component Switch {
             width: Theme.glass && ta.pressed ? 25px : 21px;
             height: 21px;
             border-radius: self.height / 2;
-            background: Theme.glass && ta.pressed
-                ? (Theme.dark ? #ffffff38 : #ffffff5c)
-                : #ffffff;
+            background: ta.pressed ? Theme.knob-pressed : Theme.knob;
             border-width: Theme.glass && ta.pressed ? 1px : 0px;
             border-color: Theme.glass-pill-border;
             drop-shadow-blur: Theme.glass && ta.pressed ? 5px : 3px;
-            drop-shadow-color: #00000033;
+            drop-shadow-color: Theme.knob-shadow;
             drop-shadow-offset-y: 1px;
             animate x, width, background { duration: Motion.fast; easing: ease-out; }
         }
@@ -105,7 +103,7 @@ export component GroupBox {
             background: Theme.group;
             border-radius: Theme.r-group;
             border-width: 1px;
-            border-color: Theme.glass-border;
+            border-color: Theme.card-border;
             backdrop-blur: Theme.glass-blur;
             drop-shadow-blur: Theme.glass ? 18px : 0px;
             drop-shadow-offset-y: Theme.glass ? 6px : 0px;
@@ -311,7 +309,7 @@ export component Segmented {
                 border-width: i == root.current && Theme.glass ? 1px : 0px;
                 border-color: Theme.glass-pill-border;
                 drop-shadow-blur: i == root.current ? (Theme.glass ? 6px : 2px) : 0px;
-                drop-shadow-color: Theme.glass ? Theme.shadow : #00000026;
+                drop-shadow-color: Theme.segment-shadow;
                 animate background, border-radius, drop-shadow-blur { duration: Motion.fast; easing: ease-out; }
                 HorizontalLayout {
                     alignment: center;
@@ -1299,14 +1297,12 @@ export component Slider {
         width: Theme.glass && ta.pressed ? 24px : 18px;
         height: 18px;
         border-radius: 9px;
-        background: Theme.glass && ta.pressed
-            ? (Theme.dark ? #ffffff30 : #ffffff54)
-            : #ffffff;
+        background: ta.pressed ? Theme.knob-pressed : Theme.knob;
         border-width: 1px;
-        border-color: Theme.glass ? Theme.glass-pill-border : #00000022;
+        border-color: Theme.glass ? Theme.glass-pill-border : Theme.knob-ring;
         drop-shadow-blur: Theme.glass && ta.pressed ? 6px : 4px;
         drop-shadow-offset-y: 1px;
-        drop-shadow-color: #00000038;
+        drop-shadow-color: Theme.knob-shadow;
         opacity: root.enabled ? 1.0 : 0.6;
         animate width, background { duration: Motion.fast; easing: ease-out; }
     }
