@@ -287,6 +287,7 @@ fn apply_gallery_frame(ui: &GalleryWindow) -> slint::Timer {
             button_height: config.button_height as f32,
             hover_hit: state.hover_hit,
             pressed_hit: state.pressed_hit,
+            smooth: state.smooth,
         });
     })
 }

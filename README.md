@@ -205,7 +205,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 
 | Tên | Công dụng | Trang gallery |
 |---|---|---|
-| `WindowFrame` | Struct trạng thái native dùng chung cho một cửa sổ (`active`, `maximized`, `hover-hit`, `pressed-hit`, kích thước tiêu đề/nút) | Tất cả trang / `bind_frame` |
+| `WindowFrame` | Struct trạng thái native dùng chung cho một cửa sổ (`active`, `maximized`, `hover-hit`, `pressed-hit`, `smooth`, kích thước tiêu đề/nút) | Tất cả trang / `bind_frame` |
 | `CaptionButton` | Nút thu nhỏ, phóng to hoặc đóng cửa sổ | Probe `chrome` |
 | `TitleBar` | Thanh tiêu đề kéo được qua `WindowMoveArea`; `title-parent` hiện tiêu đề trang con dạng "Chung › Giấy phép" | Tất cả trang, Hộp thoại / Probe `chrome` |
 | `AppLayout` | Bố cục cửa sổ: dải caption full-width trên cùng, nội dung bên dưới; `sidebar-width` tô màu thanh bên lên tới mép trên (chỉ là màu, dải vẫn kéo được) | Tất cả trang |
@@ -277,7 +277,7 @@ Dùng khối `[profile.release]` trong `Cargo.toml` ở gốc repo (`opt-level =
 
 Tích hợp khung cửa sổ kit trên Windows (`src/windows.rs`):
 
-- Gọi `windows::apply_frame_when_ready(&ui, FrameConfig { radius: ui.global::<Theme>().get_r_window() as i32, ..Default::default() })` sau `show()`, hoặc dùng `windows::bind_frame(&ui, config, ...)` để đồng bộ `WindowFrame` (trạng thái `active`, `maximized`, `hover-hit`, `pressed-hit`).
+- Gọi `windows::apply_frame_when_ready(&ui, FrameConfig { radius: ui.global::<Theme>().get_r_window() as i32, ..Default::default() })` sau `show()`, hoặc dùng `windows::bind_frame(&ui, config, ...)` để đồng bộ `WindowFrame` (trạng thái `active`, `maximized`, `hover-hit`, `pressed-hit`, `smooth`).
 - Giữ khớp `TitleBar.show-maximize`, cờ `minimize`/`maximize`, `WindowShell.radius` (8 DIP từ `Theme.r-window` hoặc 4 DIP từ `Theme.r-window-small`), và khai báo các vùng tương tác trên thanh tiêu đề vào `FrameConfig.exclusions` (pixel logic).
 
 Kiểm tra nhanh từ gốc repo:

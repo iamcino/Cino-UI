@@ -13,6 +13,11 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 - `AppearanceGroup`: hàng "Chủ đề" chọn theme ở đầu nhóm (`show-family`, bật mặc định; `family-changed(int)` để app lưu).
 - `AppearanceGroup`: a "Theme" row at the top of the group (`show-family`, on by default; `family-changed(int)` for the app to save).
 
+### Changed
+
+- `WindowFrame.smooth` và `FrameVisualState::smooth` (mới): khi DWM bo góc cửa sổ (`CornerMode::Smooth`, hoặc `Auto` trên Windows 11 có card đồ họa thật), `WindowShell` vẽ thân cửa sổ vuông và để DWM lo đường cong, không còn vệt tối mảnh giữa đường bo của DWM và đường bo tự vẽ ở giao diện tối. Viền 1px ở các cạnh thẳng vẫn giữ. App tự dựng `WindowFrame` trong Rust phải thêm `smooth: state.smooth` vào callback của `bind_frame`, nên bản phát hành kế tiếp tăng số giữa.
+- `WindowFrame.smooth` and `FrameVisualState::smooth` (new): when DWM rounds the window (`CornerMode::Smooth`, or `Auto` on Windows 11 with a hardware display), `WindowShell` draws a square body and leaves the curve to DWM, so no thin dark seam shows between DWM's arc and a self-drawn one in dark mode. The 1px border on the straight edges stays. Apps that build `WindowFrame` in Rust must add `smooth: state.smooth` in their `bind_frame` callback, so the next release bumps the middle number.
+
 ## [0.6.0] - 2026-12-16
 
 ### Added
