@@ -48,6 +48,7 @@ export component CaptionButton {
     callback clicked();
     width: root.frame.button-width;
     height: root.frame.button-height > 0px ? root.frame.button-height : root.frame.caption-height;
+    accessible-role: button;
 
     property <bool> hot: (root.frame.native ? root.frame.hover-hit == root.hit-code : ta.has-hover) || root.preview-hover;
     property <bool> down: root.frame.native ? root.frame.pressed-hit == root.hit-code : ta.pressed;

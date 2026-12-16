@@ -30,6 +30,9 @@ export global Theme {
     // Apple Liquid Glass material preset: 0 = Regular, 1 = Clear, 2 = Crystal.
     in-out property <int> glass-style: 0;
     out property <[string]> glass-styles: ["Regular", "Clear", "Crystal"];
+    // Accessibility: when true (e.g. OS Reduce Transparency is enabled),
+    // Liquid Glass drops backdrop-blur and raises surface opacity for contrast.
+    in-out property <bool> reduced-transparency: false;
 
     // Curated accents: each is tested for contrast with white text on both
     // themes. Blue, green, orange, pink, purple.
@@ -44,10 +47,10 @@ export global Theme {
     out property <color> on-accent: #ffffff;
 
     // --- Liquid Glass tokens ---
-    out property <length> glass-blur: glass
+    out property <length> glass-blur: glass && !reduced-transparency
         ? (glass-style == 2 ? 2px : (glass-style == 1 ? 5px : 8px))
         : 0px;
-    out property <length> glass-blur-heavy: glass
+    out property <length> glass-blur-heavy: glass && !reduced-transparency
         ? (glass-style == 2 ? 6px : (glass-style == 1 ? 10px : 14px))
         : 0px;
     out property <color> glass-rim-top: glass-style == 2
@@ -84,19 +87,40 @@ export global Theme {
 
     // --- Surfaces ---
     // Cinder (family 0): Windows 11 neutral greys (WinUI base / layer / card).
-    // Liquid Glass (family 1): low-alpha clear liquid layers with backdrop-blur
-    // and Windows 11 DWM Acrylic/Mica behind the window.
+    // Liquid Glass (family 1): translucent layers parameterized by named base
+    // colours and alpha ramps so adjustments stay in one place. Text-bearing
+    // cards (`group`) keep a minimum legibility floor even at Crystal (5%).
+    private property <float> glass-t: clamp(glass-opacity, 0.0, 1.0);
+    private property <color> glass-base: dark ? #080a10 : #f4f6fa;
+    private property <color> glass-sidebar-base: dark ? #0e121b : #ffffff;
+    private property <color> glass-card-base: dark ? #121722 : #ffffff;
+    private property <color> glass-solid-window: dark ? #181b22 : #eef1f6;
+    private property <color> glass-solid-sidebar: dark ? #1e232d : #f7f9fc;
+    private property <color> glass-solid-card: dark ? #242a36 : #ffffff;
+    private property <color> glass-solid-alt: dark ? #2e3544 : #f1f4f8;
+
+    private property <float> glass-window-alpha: dark ? (0.02 + glass-t * 0.40) : (0.22 + glass-t * 0.48);
+    private property <float> glass-sidebar-alpha: dark ? (0.12 + glass-t * 0.42) : (0.24 + glass-t * 0.54);
+    private property <float> glass-card-alpha: dark ? (0.20 + glass-t * 0.40) : (0.34 + glass-t * 0.48);
+    private property <float> glass-popup-alpha: dark ? max(0.72, 0.50 + glass-t * 0.42) : max(0.78, 0.56 + glass-t * 0.36);
+    private property <float> glass-alt-alpha: dark ? (0.08 + glass-t * 0.16) : (0.30 + glass-t * 0.44);
+
     out property <color> window-bg: glass
-        ? (dark ? #080a10.with-alpha(clamp(glass-opacity, 0.0, 1.0) * 0.42) : #f4f6fa.with-alpha(0.08 + clamp(glass-opacity, 0.0, 1.0) * 0.60))
+        ? (reduced-transparency ? glass-solid-window : glass-base.with-alpha(glass-window-alpha))
         : (dark ? #202020 : #f3f3f3);
     out property <color> sidebar-bg: glass
-        ? (dark ? #0e121b.with-alpha(0.05 + clamp(glass-opacity, 0.0, 1.0) * 0.45) : #ffffff.with-alpha(0.12 + clamp(glass-opacity, 0.0, 1.0) * 0.62))
+        ? (reduced-transparency ? glass-solid-sidebar : glass-sidebar-base.with-alpha(glass-sidebar-alpha))
         : (dark ? #1c1c1c : #f9f9f9);
     out property <color> group: glass
-        ? (dark ? #121722.with-alpha(0.07 + clamp(glass-opacity, 0.0, 1.0) * 0.46) : #ffffff.with-alpha(0.16 + clamp(glass-opacity, 0.0, 1.0) * 0.62))
+        ? (reduced-transparency ? glass-solid-card : glass-card-base.with-alpha(glass-card-alpha))
         : (dark ? #2b2b2b : #ffffff);
+    // Elevated overlays (Dialog, ListSheet, ContextMenu, Flyout) keep a higher
+    // minimum opacity floor so modal text stays legible even in Crystal (5%) mode.
+    out property <color> glass-popup: glass
+        ? (reduced-transparency ? glass-solid-card : glass-card-base.with-alpha(glass-popup-alpha))
+        : group;
     out property <color> group-alt: glass
-        ? (dark ? #ffffff.with-alpha(0.05 + clamp(glass-opacity, 0.0, 1.0) * 0.15) : #ffffff.with-alpha(0.24 + clamp(glass-opacity, 0.0, 1.0) * 0.48))
+        ? (reduced-transparency ? glass-solid-alt : #ffffff.with-alpha(glass-alt-alpha))
         : (dark ? #323232 : #f5f5f5);
     out property <color> separator: glass
         ? (dark ? #ffffff24 : #ffffff88)

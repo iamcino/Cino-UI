@@ -788,7 +788,9 @@ fn apply_frame_core(
             &backdrop_value as *const _ as *const _,
             std::mem::size_of_val(&backdrop_value) as u32,
         );
-        apply_accent_policy_for_mode(hwnd, backdrop_mode, true);
+        if backdrop_mode != BackdropMode::None {
+            apply_accent_policy_for_mode(hwnd, backdrop_mode, true);
+        }
         // GDI clipping must never be gated by a best-effort DWM attribute.
         update_corner_region(hwnd, &state, true);
         for (attribute, result) in [
@@ -1576,6 +1578,41 @@ pub fn is_transparency_enabled() -> bool {
         )
     };
     rc != 0 || value != 0
+}
+
+/// Whether Windows High Contrast mode (`HCF_HIGHCONTRASTON`) is active.
+/// Defaults to `false` when the registry value is absent.
+pub fn is_high_contrast_enabled() -> bool {
+    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_SZ};
+    let key: Vec<u16> = "Control Panel\\Accessibility\\HighContrast\0"
+        .encode_utf16()
+        .collect();
+    let name: Vec<u16> = "Flags\0".encode_utf16().collect();
+    let mut buf = [0u16; 32];
+    let mut size = std::mem::size_of_val(&buf) as u32;
+    let rc = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            key.as_ptr(),
+            name.as_ptr(),
+            RRF_RT_REG_SZ,
+            std::ptr::null_mut(),
+            buf.as_mut_ptr() as *mut _,
+            &mut size,
+        )
+    };
+    if rc != 0 {
+        return false;
+    }
+    let len = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+    let flags: u32 = String::from_utf16_lossy(&buf[..len]).trim().parse().unwrap_or(0);
+    (flags & 0x1) != 0
+}
+
+/// True when the OS asks for solid, high-contrast surfaces (either
+/// `EnableTransparency == 0` or High Contrast mode is enabled).
+pub fn should_reduce_transparency() -> bool {
+    !is_transparency_enabled() || is_high_contrast_enabled()
 }
 
 #[cfg(test)]

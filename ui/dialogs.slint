@@ -30,7 +30,7 @@ export component Dialog inherits Rectangle {
     Rectangle {
         width: min(root.card-width, root.width - 48px);
         height: content.preferred-height;
-        background: Theme.group;
+        background: Theme.glass-popup;
         backdrop-blur: Theme.glass-blur-heavy;
         border-radius: Theme.r-group;
         border-width: 1px;
@@ -113,6 +113,8 @@ component ListItem {
                 height: 28px;
                 border-radius: Theme.r-control;
                 background: x-ta.has-hover ? Theme.group-alt : transparent;
+                accessible-role: button;
+                accessible-label: Lang.t("Xoá", "Remove");
                 Text {
                     text: "✕";
                     color: Theme.label2;
@@ -171,7 +173,7 @@ export component ListSheet {
         Rectangle {
             width: min(480px, root.width - 48px);
             height: min(560px, root.height - 48px);
-            background: Theme.group;
+            background: Theme.glass-popup;
             backdrop-blur: Theme.glass-blur-heavy;
             border-radius: Theme.r-group;
             border-width: 1px;
@@ -236,7 +238,7 @@ export component ListSheet {
                     height: root.error == "" ? 0px : self.preferred-height;
                     visible: root.error != "";
                     font-size: Theme.fs-sub;
-                    color: Theme.danger;
+                    color: Theme.danger-text;
                     wrap: word-wrap;
                 }
 
@@ -333,7 +335,7 @@ export component Flyout inherits Window {
         height: 64px;
         width: 12px + 40px + 14px + max(t.preferred-width, d.preferred-width) + 22px;
         border-radius: self.height / 2;
-        background: Theme.glass ? Theme.group : (Theme.dark ? #2c2c2cf5 : #f9f9f9f7);
+        background: Theme.glass ? Theme.glass-popup : (Theme.dark ? #2c2c2cf5 : #f9f9f9f7);
         backdrop-blur: Theme.glass-blur-heavy;
         border-width: 1px;
         border-color: Theme.glass ? Theme.glass-border : (Theme.dark ? #ffffff1a : #0000001a);
@@ -383,7 +385,7 @@ export component DialogFrame inherits Rectangle {
     in property <length> content-width: 480px;
     width: root.content-width;
     height: content.preferred-height;
-    background: Theme.group;
+    background: Theme.glass-popup;
     backdrop-blur: Theme.glass-blur-heavy;
     border-radius: Theme.r-group;
     border-width: 1px;
@@ -489,17 +491,48 @@ export component NoticeStrip inherits Rectangle {
             vertical-alignment: center;
         }
         if root.dismissible: Rectangle {
-            width: 24px;
-            height: 24px;
+            width: 28px;
+            height: 28px;
+            border-radius: Theme.r-control;
+            background: dismiss-ta.has-hover ? Theme.group-alt : transparent;
+            accessible-role: button;
+            accessible-label: Lang.t("Đóng", "Dismiss");
             Text {
-                text: "x";
+                text: "✕";
                 color: Theme.label2;
+                font-size: Theme.fs-sub;
                 horizontal-alignment: center;
                 vertical-alignment: center;
             }
-            TouchArea {
+            dismiss-fs := FocusScope {
                 enabled: root.enabled;
-                clicked => { root.dismissed(); }
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                height: parent.height;
+                key-pressed(event) => {
+                    if (event.text == Key.Space || event.text == Key.Return) {
+                        root.dismissed();
+                        return accept;
+                    }
+                    reject
+                }
+                focus-gained(reason) => {
+                    if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                    if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+                }
+            }
+            FocusRing { focused: dismiss-fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+            dismiss-ta := TouchArea {
+                enabled: root.enabled;
+                mouse-cursor: pointer;
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+                }
+                clicked => {
+                    dismiss-fs.focus();
+                    root.dismissed();
+                }
             }
         }
     }
@@ -663,7 +696,7 @@ export component ContextMenu inherits Rectangle {
 
     visible: root.open;
     height: menu.preferred-height;
-    background: Theme.group;
+    background: Theme.glass-popup;
     backdrop-blur: Theme.glass-blur-heavy;
     border-width: 1px;
     border-color: Theme.glass-border;

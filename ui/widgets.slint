@@ -381,6 +381,8 @@ export component PillButton {
 
     height: 32px;
     horizontal-stretch: 0;
+    accessible-role: button;
+    accessible-label: root.text;
     property <bool> live: root.enabled && !root.loading;
     Rectangle {
         background: root.primary
@@ -472,6 +474,10 @@ export component RadioRow {
     // Short trailing note before the radio, e.g. "HTTP/3 · 32 ms".
     in property <string> badge;
     callback clicked();
+    accessible-role: button;
+    accessible-checkable: true;
+    accessible-checked: root.selected;
+    accessible-label: root.title;
 
     Rectangle {
         background: ta.has-hover ? Theme.sidebar-sel : transparent;
@@ -604,8 +610,37 @@ export component Swatch inherits Rectangle {
     background: root.swatch-color;
     border-width: root.selected ? 3px : 0px;
     border-color: Theme.label;
+    accessible-role: button;
+    accessible-checkable: true;
+    accessible-checked: root.selected;
 
-    TouchArea { clicked => { root.clicked(); } }
+    fs := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; radius: 17px; }
+    TouchArea {
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+        }
+        clicked => {
+            fs.focus();
+            root.clicked();
+        }
+    }
 }
 
 // Single-line text field with a placeholder.

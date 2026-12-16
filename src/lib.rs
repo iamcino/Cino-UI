@@ -16,7 +16,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 pub mod color;
-#[cfg(feature = "runtime")]
+#[cfg(feature = "glass-optics")]
 pub mod glass;
 pub mod layout;
 pub mod tray;
