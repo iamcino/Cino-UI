@@ -10,6 +10,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 - Token mới: `label3` (chữ cấp ba), `control-off-ring`, `success-text` / `warning-text` / `danger-text` (màu chữ trạng thái đủ tương phản trên nền sáng), `r-hero`, lưới khoảng cách `sp-1`..`sp-8`, `content-max`, thang chữ `fs-display` / `fs-page` / `fs-heading` / `fs-caption`.
 - New tokens: `label3` (tertiary text), `control-off-ring`, `success-text` / `warning-text` / `danger-text` (status text colors with enough contrast on light surfaces), `r-hero`, the `sp-1`..`sp-8` spacing grid, `content-max`, and the `fs-display` / `fs-page` / `fs-heading` / `fs-caption` type steps.
+- Token `sidebar-hover`: nền hàng thanh bên khi rê chuột, nhạt hơn `sidebar-sel`; `SidebarItem` và `SidebarBrand` dùng `sidebar-sel` khi đang nhấn, nên rê chuột, nhấn và đang chọn không còn trùng màu.
+- New token `sidebar-hover`: the sidebar row hover fill, a step below `sidebar-sel`; `SidebarItem` and `SidebarBrand` show `sidebar-sel` while pressed, so hover, press and selection no longer share one color.
 - Component mới: `StatTile`, `SummaryCard`, `BadgeTone` (thuộc tính `tone` của `Badge`), `Toast`, `SidebarSection`; `SidebarItem.dot`; `Page.description`.
 - New components: `StatTile`, `SummaryCard`, `BadgeTone` (the `Badge.tone` property), `Toast`, `SidebarSection`; `SidebarItem.dot`; `Page.description`.
 - Hàng tiêu đề hợp nhất (tuỳ chọn): `TitleBar.title-alignment` / `title-inset` / `title-size` / `title-weight`, `WindowFrame.button-height`, và `FrameConfig.button_height` cho hit-test native (nút caption thấp hơn dải tiêu đề, phần dưới nút vẫn kéo được).
