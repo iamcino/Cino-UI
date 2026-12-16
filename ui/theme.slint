@@ -1,4 +1,5 @@
-// cino-ui: design tokens (EasyKey design language: Apple-like surfaces, one
+// cino-ui: design tokens (EasyKey design language: Windows 11 neutral
+// surfaces, one
 // accent, radii 8 / 12 / 8, Inter on a 4px spacing scale).
 //
 // RULE: Theme has exactly two inputs, `dark` and `accent`. Every other colour
@@ -16,25 +17,27 @@ export global Theme {
     out property <[color]> accents: [#0a7aff, #34c759, #ff9500, #ff375f, #af52de];
 
     // --- Text ---
-    out property <color> label: dark ? #f5f5f7 : #1d1d1f;
-    out property <color> label2: dark ? #ebebf5a6 : #3c3c43c7;
+    out property <color> label: dark ? #ffffff : #1b1b1b;
+    out property <color> label2: dark ? #ffffffc5 : #0000009e;
     // Tertiary text: chevrons, idle figures, sidebar group labels. About
     // 4:1 on group dark and 3.4:1 on group light, so never body copy.
-    out property <color> label3: dark ? #ebebf580 : #3c3c4399;
+    out property <color> label3: dark ? #ffffff8b : #00000080;
     out property <color> on-accent: #ffffff;
 
     // --- Surfaces ---
-    // window-bg is a step darker than group on dark (1.4:1) so cards read as
-    // cards without a heavy border; the opaque sidebar keeps the floating
-    // panel the same colour over any backdrop.
-    out property <color> window-bg: dark ? #131315 : #ececf0;
-    out property <color> sidebar-bg: dark ? #1c1c1f : #fbfbfd;
-    out property <color> group: dark ? #28282c : #ffffff;
-    out property <color> group-alt: dark ? #333338 : #f0f0f3;
-    out property <color> separator: dark ? #ffffff1a : #0000001a;
+    // Windows 11 neutral greys (WinUI base / layer / card): no blue cast,
+    // and dark mode is charcoal, not near-black. window-bg stays a step
+    // below group so cards read as cards without a heavy border; the
+    // opaque sidebar keeps the floating panel the same colour over any
+    // backdrop.
+    out property <color> window-bg: dark ? #202020 : #f3f3f3;
+    out property <color> sidebar-bg: dark ? #1c1c1c : #f9f9f9;
+    out property <color> group: dark ? #2b2b2b : #ffffff;
+    out property <color> group-alt: dark ? #323232 : #f5f5f5;
+    out property <color> separator: dark ? #ffffff17 : #00000017;
     // Fill of an off switch track. Its 1px ring (control-off-ring) carries
     // the 3:1 non-text contrast the fill alone cannot reach.
-    out property <color> control-off: dark ? #48484a : #e3e3e8;
+    out property <color> control-off: dark ? #3d3d3d : #e5e5e5;
     out property <color> control-off-ring: #8e8e93;
     out property <color> sidebar-sel: dark ? #ffffff1a : #0000000d;
     // Sidebar row hover: a step below the selected/pressed fill, so
