@@ -6,8 +6,8 @@ This guide covers building `cino-ui`, running the gallery, running every verific
 
 ## Prerequisites
 
-- **Rust**: `>= 1.82` (from `Cargo.toml`: `edition = "2021"`, `rust-version = "1.82"`).
-- **Slint**: `1.19.1` with feature `compat-1-2`. Feature `winit` enables `slint/unstable-winit-030`, `slint/raw-window-handle-06`, and `slint/renderer-femtovg`. Feature `windows` enables `winit` and `windows-sys` `0.59` on Windows targets.
+- **Rust**: `>= 1.95` (from `Cargo.toml`: `edition = "2021"`, `rust-version = "1.95"`).
+- **Slint**: `1.19.1` with feature `compat-1-2`. Feature `winit` enables `slint/unstable-winit-030`, `slint/raw-window-handle-06`, and `slint/renderer-femtovg`. Feature `windows` enables `winit` and `windows-sys` `0.101` on Windows targets.
 - **Python 3**: standard library only for all gate and sync scripts (`gate_check.py`, `drift_check.py`, `sync_vendor.py`, `contrast.py`, `kit_version.py`).
 - **Icon generation (`tools/make_icons.py`, optional)**: requires `Pillow`, `numpy`, and `rsvg-convert` (`librsvg2-bin` on Linux or `mingw-w64-x86_64-librsvg` on MSYS2).
 - **OS window capture (`tools/os_capture.py`, optional)**: Windows 11 with Python 3 (standard library only).
