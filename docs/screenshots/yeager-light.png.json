@@ -2,11 +2,11 @@
   "app": {
     "name": "yeager",
     "theme": "light",
-    "commit": "cc0601701d27e8b8265f4acd662861a12647ad04",
-    "exe_sha256": "dee83d97bf28ecf275ac15cfe18b97b3e267bc9d4d33ce06a0991fb84b0d1776"
+    "commit": "6865045328c339854e7c6aed43356c84e7a30fe8",
+    "exe_sha256": "e5e12427c5699e490f033db9cc60c8f4885c90050d6a626715a80c2eacafee07"
   },
   "theme": "light",
-  "exe": "C:\\projects\\yeager-ipfix-wt\\target\\debug\\yeager.exe",
+  "exe": "C:\\projects\\viktor-work\\rel070-apps\\yeager\\target\\debug\\yeager.exe",
   "window_title": "Yeager",
   "capture": "os-printwindow",
   "radius_dip": 8,
@@ -18,13 +18,13 @@
   ],
   "image_width": 960,
   "image_height": 720,
-  "commit": "f4673e6b6880eb463774dce9c32779d3f4f468dc",
-  "kit_version": "0.6.0",
-  "timestamp": "2026-12-16T15:51:58.831720+00:00",
-  "frame_sha256": "d006859649ca45706cdbc2e81f7ddc3e42825db5040d7c84204f1f6075473635",
-  "png_sha256": "1050a5a848e99a3a2ef99fa93f5b50825b60f8c29c7760aef007fdd4258f4f5b",
+  "commit": "bc5286e96c62455a9ae2f49a911933dfe5e70ab8",
+  "kit_version": "0.7.0",
+  "timestamp": "2026-12-16T18:30:29.683300+00:00",
+  "frame_sha256": "c01640be145acae2f593d4da87c03e1f2578dcb1b9f26b3ea9ba0fa3d63e858d",
+  "png_sha256": "0ef301bffd8e4bda9588d206c369c448a0322feb5d199b7ebbf6f3d201e4ac42",
   "printwindow_ok": true,
-  "ocr_text": "Yeager A Home Protection Engine TCP DNS e Ad blocking App General C) Appearance Version Home e.) Yeager is off Press the button to turn it on. Encrypted DNS comes on first Auto DNS Connections stabilised Overview Engine All connections \u0007 Observe only Compatibility on TCP CUBIC Low latency off Tuned Abnormal resets blocked DNS Auto DNS split DNS off Network lpv4 . IPv6 Passed straight through \u0007 Encrypted DNS Auto (local DNS) is on for Ethernet.",
+  "ocr_text": "Yeager A Home Protection Engine TCP DNS e Ad blocking App General C) Appearance Version 1.4.0 Home e.) Yeager is off Press the button to turn it on. Encrypted DNS comes on first Auto DNS Connections stabilised Overview Engine All connections \u0007 Observe only Compatibility on TCP CUBIC Low latency off Tuned Abnormal resets blocked DNS Auto DNS split DNS off Network lpv4 IPv6 Passed straight through",
   "pre_existing_pids": [],
   "ip_masked": true
 }
