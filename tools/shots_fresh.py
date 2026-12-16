@@ -15,6 +15,7 @@ import re
 import struct
 import sys
 
+from ip_guard import check_shot_ips
 from kit_version import parse as parse_pin
 from shot_metadata import ROOT, UI_PATHS, git, package_version
 
@@ -63,6 +64,7 @@ def check_shot(repo, png, release, version):
         raise ValueError('missing/invalid commit')
     git(repo, 'cat-file', '-e', commit + '^{commit}')
     check_app_provenance(png, meta)
+    check_shot_ips(png, meta)
     diff = git(repo, 'diff', '--name-only', commit, release, '--', *UI_PATHS)
     if diff:
         raise ValueError('UI differs from release commit: ' + ', '.join(diff.splitlines()))

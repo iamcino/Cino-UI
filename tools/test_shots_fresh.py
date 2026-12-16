@@ -121,8 +121,19 @@ class FreshnessCLI(unittest.TestCase):
         meta = json.loads(self.sidecar.read_text())
         meta['app'] = {'name': 'yeager', 'theme': 'dark',
                        'commit': 'e' * 40, 'exe_sha256': 'f' * 64}
+        meta['ocr_text'] = 'Network IPv4 203.0.113.7'
         (self.shots / 'yeager-dark.png.json').write_text(json.dumps(meta))
         self.run_gate(0)
+
+    def test_app_shot_public_ip_rejected(self):
+        app_png = self.shots / 'yeager-dark.png'
+        app_png.write_bytes(self.png.read_bytes())
+        meta = json.loads(self.sidecar.read_text())
+        meta['app'] = {'name': 'yeager', 'theme': 'dark',
+                       'commit': 'e' * 40, 'exe_sha256': 'f' * 64}
+        meta['ocr_text'] = 'Network IPv4 8.8.8.8'
+        (self.shots / 'yeager-dark.png.json').write_text(json.dumps(meta))
+        self.run_gate(1, contains='public IP')
 
     def test_app_shot_provenance_rejected(self):
         bad_metas = [
