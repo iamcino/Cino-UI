@@ -28,10 +28,10 @@ export component Sidebar inherits Rectangle {
         border-width: Theme.glass ? 1px : 0px;
         border-color: Theme.glass-border;
         backdrop-blur: Theme.glass-blur;
-        drop-shadow-blur: Theme.glass ? 20px : 0px;
-        drop-shadow-offset-y: Theme.glass ? 8px : 0px;
-        drop-shadow-color: Theme.shadow;
-        animate x, y, width, height, border-radius, background, drop-shadow-blur {
+        drop-shadow-blur: 0px;
+        drop-shadow-offset-y: 0px;
+        drop-shadow-color: transparent;
+        animate x, y, width, height, border-radius, drop-shadow-blur {
             duration: Motion.base;
             easing: ease-out;
         }
@@ -192,6 +192,8 @@ export component SidebarItem {
                 alignment: center;
                 Icon {
                     icon: root.icon;
+                    width: Theme.glass && Theme.glass-icon-style > 0 ? 22px : 18px;
+                    height: Theme.glass && Theme.glass-icon-style > 0 ? 22px : 18px;
                     color: root.selected ? Theme.accent : Theme.label2;
                 }
             }

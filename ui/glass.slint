@@ -18,9 +18,9 @@ export component GlassSurface inherits Rectangle {
     border-radius: root.radius;
     border-width: 1px;
     border-color: Theme.card-border;
-    drop-shadow-blur: root.elevated ? (Theme.glass ? 28px : 20px) : (Theme.glass ? 12px : 0px);
-    drop-shadow-offset-y: root.elevated ? 8px : (Theme.glass ? 4px : 0px);
-    drop-shadow-color: root.elevated || Theme.glass ? Theme.shadow : transparent;
+    drop-shadow-blur: root.elevated ? (Theme.glass ? 24px : 20px) : 0px;
+    drop-shadow-offset-y: root.elevated ? 8px : 0px;
+    drop-shadow-color: root.elevated ? Theme.shadow : transparent;
 
     if Theme.glass: Rectangle {
         x: 1px;

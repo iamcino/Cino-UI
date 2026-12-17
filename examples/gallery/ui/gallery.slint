@@ -4,7 +4,7 @@
 import {
     Theme, Lang, Icons, Icon, IconData, InputModality,
     Switch, GroupBox, RowSeparator, ListRow, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, LinkRow, PowerButton, Badge, BadgeTone, StatTile, SummaryCard, LinkText,
-    ProgressBar, ProgressState,
+    ProgressBar, ProgressState, RingProgress, MiniBarChart,
     Sidebar, SidebarBrand, SidebarSection, SidebarItem, Page,
     WindowFrame, AppLayout, TitleBar, WindowShell, ResizeFrame,
     Dialog, ListSheet, DialogFrame, DialogHeader, DialogBody, DialogFooter, NoticeKind, NoticeStrip, Toast, CountdownPill, PathPicker, ContextMenu,
@@ -214,12 +214,71 @@ export component GalleryWindow inherits Window {
                             }
                         }
                         GroupBox {
-                            title: "StatTile · SummaryCard";
+                            title: "StatTile · RingProgress · MiniBarChart · SummaryCard";
+                            VerticalLayout {
+                                padding: Theme.sp-3;
+                                spacing: Theme.sp-3;
                             HorizontalLayout {
                                 spacing: Theme.sp-3;
-                                StatTile { value: "12 ms"; label: Lang.t("Độ trễ", "Latency"); }
-                                StatTile { value: "BBRv2"; label: Lang.t("Thuật toán", "Algorithm"); }
-                                StatTile { value: "-"; label: Lang.t("Chưa đo", "Not measured"); idle: true; }
+                                StatTile {
+                                    value: "104";
+                                    label: Lang.t("Yêu cầu mới", "New cases");
+                                    delta: "+14,88%";
+                                    delta-tone: BadgeTone.success;
+                                    sparkline-commands: "M 2 24 C 18 22 24 12 38 16 C 52 20 62 6 76 10 C 86 12 92 4 98 6";
+                                }
+                                StatTile {
+                                    value: "34";
+                                    label: Lang.t("Đang chờ", "Pending");
+                                    delta: "-5,67%";
+                                    delta-tone: BadgeTone.danger;
+                                    sparkline-commands: "M 2 10 C 18 18 28 8 44 20 C 58 28 70 10 84 16 C 90 18 94 24 98 22";
+                                }
+                                StatTile { value: "12 ms"; unit: "/50"; label: Lang.t("Độ trễ", "Latency"); }
+                            }
+                            HorizontalLayout {
+                                spacing: Theme.sp-4;
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    spacing: Theme.sp-3;
+                                    ProgressBar { value: 0.68; label: Lang.t("Băng thông 68% · giọt kính khúc xạ", "Bandwidth 68% · glass droplet"); }
+                                    HorizontalLayout {
+                                        spacing: Theme.sp-4;
+                                        alignment: start;
+                                        HorizontalLayout {
+                                            spacing: Theme.sp-3;
+                                            RingProgress { value: 0.44; color: #06b6d4; }
+                                            VerticalLayout {
+                                                alignment: center;
+                                                spacing: 2px;
+                                                Text { text: "CPU"; font-size: Theme.fs-body; font-weight: 600; color: Theme.label; }
+                                                Text { text: "44 / 100%"; font-size: Theme.fs-sub; color: Theme.label2; }
+                                            }
+                                        }
+                                        HorizontalLayout {
+                                            spacing: Theme.sp-3;
+                                            RingProgress { value: 0.50; color: #8b5cf6; }
+                                            VerticalLayout {
+                                                alignment: center;
+                                                spacing: 2px;
+                                                Text { text: "RAM"; font-size: Theme.fs-body; font-weight: 600; color: Theme.label; }
+                                                Text { text: "8 / 16 GB"; font-size: Theme.fs-sub; color: Theme.label2; }
+                                            }
+                                        }
+                                    }
+                                }
+                                MiniBarChart {
+                                    width: 210px;
+                                    bar-height: 82px;
+                                    bars: [
+                                        { label: "T2", value: 0.35, highlight: false },
+                                        { label: "T3", value: 0.58, highlight: true },
+                                        { label: "T4", value: 0.42, highlight: false },
+                                        { label: "T5", value: 0.30, highlight: true },
+                                        { label: "T6", value: 0.88, highlight: true },
+                                        { label: "T7", value: 0.52, highlight: false },
+                                    ];
+                                }
                             }
                             SummaryCard {
                                 icon: Icons.globe;
@@ -235,6 +294,7 @@ export component GalleryWindow inherits Window {
                                 detail: Lang.t("Chưa cấu hình", "Not set up");
                                 badge: Lang.t("Tắt", "Off");
                                 clicked => { root.status = "summary-firewall"; }
+                            }
                             }
                         }
                         GroupBox {
@@ -261,43 +321,52 @@ export component GalleryWindow inherits Window {
                         }
                         GroupBox {
                             title: Lang.t("Danh sách phẳng · ListRow", "Flat list · ListRow");
-                            for f[i] in [
-                                { name: "report-2027.pdf", size: "24.6 MB" },
-                                { name: "photos.zip", size: "1.2 GB" },
-                                { name: "setup.exe", size: "88 MB" },
-                            ]: ListRow {
-                                label: f.name;
-                                selected: root.list-pick == i;
-                                last: i == 2;
-                                clicked => { root.list-pick = i; }
-                                Text {
-                                    text: f.name;
-                                    font-size: Theme.fs-body;
-                                    color: Theme.label;
-                                    vertical-alignment: center;
-                                    horizontal-stretch: 1;
-                                    overflow: elide;
-                                }
-                                Text {
-                                    text: f.size;
-                                    font-size: Theme.fs-sub;
-                                    color: Theme.label2;
-                                    vertical-alignment: center;
+                            VerticalLayout {
+                                padding-top: Theme.sp-1;
+                                padding-bottom: Theme.sp-1;
+                                spacing: 2px;
+                                for f[i] in [
+                                    { name: "report-2027.pdf", size: "24.6 MB" },
+                                    { name: "photos.zip", size: "1.2 GB" },
+                                    { name: "setup.exe", size: "88 MB" },
+                                ]: ListRow {
+                                    label: f.name;
+                                    selected: root.list-pick == i;
+                                    last: i == 2;
+                                    clicked => { root.list-pick = i; }
+                                    Text {
+                                        text: f.name;
+                                        font-size: Theme.fs-body;
+                                        color: Theme.label;
+                                        vertical-alignment: center;
+                                        horizontal-stretch: 1;
+                                        overflow: elide;
+                                    }
+                                    Text {
+                                        text: f.size;
+                                        font-size: Theme.fs-sub;
+                                        color: Theme.label2;
+                                        vertical-alignment: center;
+                                    }
                                 }
                             }
                         }
                         GroupBox {
                             title: Lang.t("Thanh trang · SidebarItem.indicator", "Page rail · SidebarItem.indicator");
-                            for r[i] in [
-                                { title: Lang.t("Chung", "General"), icon: Icons.settings },
-                                { title: Lang.t("Giao diện", "Appearance"), icon: Icons.theme },
-                            ]: SidebarItem {
-                                height: 32px;
-                                indicator: true;
-                                text: r.title;
-                                icon: r.icon;
-                                selected: root.rail-pick == i;
-                                clicked => { root.rail-pick = i; }
+                            VerticalLayout {
+                                padding: Theme.sp-1;
+                                spacing: 2px;
+                                for r[i] in [
+                                    { title: Lang.t("Chung", "General"), icon: Icons.settings },
+                                    { title: Lang.t("Giao diện", "Appearance"), icon: Icons.theme },
+                                ]: SidebarItem {
+                                    height: 32px;
+                                    indicator: true;
+                                    text: r.title;
+                                    icon: r.icon;
+                                    selected: root.rail-pick == i;
+                                    clicked => { root.rail-pick = i; }
+                                }
                             }
                         }
                     }
@@ -358,28 +427,32 @@ export component GalleryWindow inherits Window {
                                 PillButton { text: Lang.t("Hiện", "Show"); clicked => { toast.shown = true; } }
                             }
                             toast := Toast { text: Lang.t("Đã lưu thay đổi", "Changes saved"); }
-                            CountdownPill { label: Lang.t("Còn 12 giây", "12 seconds left"); total-seconds: 30; left-seconds: 12; }
-                            CountdownPill { label: Lang.t("Hết hạn", "Expired"); total-seconds: 30; left-seconds: 0; }
-                            PathPicker {
-                                path: "C:\\Users\\Cino\\Downloads\\Tệp đã tải xuống.pdf";
-                                placeholder: Lang.t("Thư mục", "Folder");
-                                recents: ["C:\\Users\\Cino\\Downloads", "D:\\Data"];
-                            }
-                            ProgressBar { value: 0.45; label: "45%"; }
-                            ProgressBar { state: ProgressState.indeterminate; label: Lang.t("Đang chạy", "Running"); }
-                            ProgressBar { state: ProgressState.paused; value: 0.4; label: Lang.t("Tạm dừng", "Paused"); enabled: false; }
-                            ContextMenu {
-                                entries: [
-                                    { key: "open", label: Lang.t("Mở", "Open"), enabled: true },
-                                    { key: "copy", label: Lang.t("Sao chép", "Copy"), enabled: false },
-                                    { key: "remove", label: Lang.t("Xoá", "Remove"), enabled: true },
-                                ];
-                                selected: 0;
-                            }
-                            HorizontalLayout {
-                                spacing: 8px;
-                                PillButton { text: Lang.t("Tải", "Load"); loading: true; }
-                                PillButton { text: Lang.t("Chính", "Primary"); primary: true; loading: true; }
+                            VerticalLayout {
+                                padding: Theme.sp-3;
+                                spacing: Theme.sp-3;
+                                CountdownPill { label: Lang.t("Còn 12 giây", "12 seconds left"); total-seconds: 30; left-seconds: 12; }
+                                CountdownPill { label: Lang.t("Hết hạn", "Expired"); total-seconds: 30; left-seconds: 0; }
+                                PathPicker {
+                                    path: "C:\\Users\\Cino\\Downloads\\Tệp đã tải xuống.pdf";
+                                    placeholder: Lang.t("Thư mục", "Folder");
+                                    recents: ["C:\\Users\\Cino\\Downloads", "D:\\Data"];
+                                }
+                                ProgressBar { value: 0.45; label: "45%"; }
+                                ProgressBar { state: ProgressState.indeterminate; label: Lang.t("Đang chạy", "Running"); }
+                                ProgressBar { state: ProgressState.paused; value: 0.4; label: Lang.t("Tạm dừng", "Paused"); enabled: false; }
+                                ContextMenu {
+                                    entries: [
+                                        { key: "open", label: Lang.t("Mở", "Open"), enabled: true },
+                                        { key: "copy", label: Lang.t("Sao chép", "Copy"), enabled: false },
+                                        { key: "remove", label: Lang.t("Xoá", "Remove"), enabled: true },
+                                    ];
+                                    selected: 0;
+                                }
+                                HorizontalLayout {
+                                    spacing: 8px;
+                                    PillButton { text: Lang.t("Tải", "Load"); loading: true; }
+                                    PillButton { text: Lang.t("Chính", "Primary"); primary: true; loading: true; }
+                                }
                             }
                         }
                     }

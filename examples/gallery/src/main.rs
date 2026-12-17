@@ -269,7 +269,7 @@ fn gallery_capture_state(page: &str) -> (i32, bool, bool) {
 #[cfg(windows)]
 fn apply_gallery_frame(ui: &GalleryWindow, start_glass: bool) -> slint::Timer {
     let backdrop = if start_glass && !cino_ui::windows::should_reduce_transparency() {
-        cino_ui::windows::BackdropMode::ClearGlass
+        cino_ui::windows::BackdropMode::Acrylic
     } else {
         cino_ui::windows::BackdropMode::None
     };
@@ -317,7 +317,14 @@ fn apply_gallery_backdrop(ui: &GalleryWindow) {
         && ui.get_frame().native
         && ui.get_frame().smooth;
     let mode = if theme.get_family() == 1 && !reduce {
-        BackdropMode::ClearGlass
+        if theme.get_frosted() {
+            // Frosted ON: dense Windows 11 Acrylic veil for maximum legibility on busy backgrounds.
+            BackdropMode::Acrylic
+        } else {
+            // Frosted OFF: real-time ClearGlass blur without Windows' heavy luminosity coat,
+            // so Regular (45%), Clear (20%), and Crystal (5%) step cleanly from frosted to crystal-clear.
+            BackdropMode::ClearGlass
+        }
     } else if want_mica {
         BackdropMode::Mica
     } else {
@@ -713,6 +720,8 @@ fn interactive() -> Result<(), slint::PlatformError> {
     let get_showcase_style = get_showcase.clone();
     ui.on_set_glass_style(move |idx| {
         if let Some(ui) = w.upgrade() {
+            #[cfg(windows)]
+            apply_gallery_backdrop(&ui);
             let dark = ui.global::<Theme>().get_dark();
             ui.set_glass_showcase(get_showcase_style(dark, idx));
         }
@@ -725,9 +734,9 @@ fn interactive() -> Result<(), slint::PlatformError> {
         #[cfg(windows)]
         cino_ui::windows::set_menu_theme(on);
         if let Some(ui) = w.upgrade() {
-            // Mica picks its light or dark tint when it is applied.
+            // Mica and Acrylic pick their light or dark tint when applied.
             #[cfg(windows)]
-            if ui.global::<Theme>().get_mica_active() {
+            if ui.global::<Theme>().get_mica_active() || ui.global::<Theme>().get_family() == 1 {
                 apply_gallery_backdrop(&ui);
             }
             let style = ui.global::<Theme>().get_glass_style();
@@ -789,11 +798,7 @@ fn interactive() -> Result<(), slint::PlatformError> {
             let w = ui.as_weak();
             slint::Timer::single_shot(std::time::Duration::from_millis(120), move || {
                 if let Some(ui) = w.upgrade() {
-                    let _ = cino_ui::windows::set_window_backdrop(
-                        ui.window(),
-                        cino_ui::windows::BackdropMode::ClearGlass,
-                        saved_dark,
-                    );
+                    apply_gallery_backdrop(&ui);
                 }
             });
         }

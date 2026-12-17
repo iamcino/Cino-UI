@@ -76,6 +76,24 @@ impl BackdropMode {
             BackdropMode::Tabbed => DWMSBT_TABBEDWINDOW,
         }
     }
+
+    /// True when this mode uses legacy `SetWindowCompositionAttribute`
+    /// (`WCA_ACCENT_POLICY`) rather than `DWMWA_SYSTEMBACKDROP_TYPE`.
+    fn uses_accent_policy(self) -> bool {
+        matches!(self, BackdropMode::ClearGlass | BackdropMode::CrystalAcrylic)
+    }
+}
+
+/// Whether `WCA_ACCENT_POLICY` (`ACCENT_DISABLED`) must be sent *before*
+/// `DWMWA_SYSTEMBACKDROP_TYPE` when transitioning from `prev` to `next`.
+///
+/// Sending `ACCENT_DISABLED` *after* `DWMWA_SYSTEMBACKDROP_TYPE` wipes out
+/// Windows 11 Mica/Acrylic/Tabbed backdrops while `DwmSetWindowAttribute` still
+/// returns `S_OK`, leaving the window completely transparent. Clearing it only
+/// when leaving an accent-policy mode (or when the previous mode is unknown)
+/// also avoids clobbering an active Mica backdrop on dark/light toggles.
+fn should_clear_accent_before_dwm(prev: Option<BackdropMode>, next: BackdropMode) -> bool {
+    !next.uses_accent_policy() && prev.is_none_or(BackdropMode::uses_accent_policy)
 }
 
 /// Corner strategy for a kit frame window.
@@ -795,8 +813,12 @@ fn apply_frame_core(
             &backdrop_value as *const _ as *const _,
             std::mem::size_of_val(&backdrop_value) as u32,
         );
-        if backdrop_mode != BackdropMode::None {
-            apply_accent_policy_for_mode(hwnd, backdrop_mode, state.config.borrow().as_ref().map(|c| c.dark).unwrap_or(false));
+        if backdrop_mode.uses_accent_policy() {
+            apply_accent_policy_for_mode(
+                hwnd,
+                backdrop_mode,
+                state.config.borrow().as_ref().map(|c| c.dark).unwrap_or(false),
+            );
         }
         // GDI clipping must never be gated by a best-effort DWM attribute.
         update_corner_region(hwnd, &state, true);
@@ -956,13 +978,35 @@ pub fn set_window_backdrop(
     const DWMWA_USE_IMMERSIVE_DARK_MODE_ATTR: u32 = 20;
     unsafe {
         let data = GetPropW(hwnd, FRAME_STATE_PROPERTY.as_ptr()) as *const FrameState;
-        if !data.is_null() {
+        let prev_mode = if !data.is_null() {
+            let prev = (*data).backdrop.get();
             (*data).backdrop.set(mode);
+            Some(prev)
+        } else {
+            None
+        };
+        // Clear legacy WCA blur *before* applying DWMWA_SYSTEMBACKDROP_TYPE:
+        // calling ACCENT_DISABLED afterwards wipes out Mica/Acrylic/Tabbed
+        // while DwmSetWindowAttribute still reports S_OK.
+        if should_clear_accent_before_dwm(prev_mode, mode) {
+            set_accent_policy(hwnd, ACCENT_DISABLED, 0, 0);
+            if prev_mode.is_none() && mode != BackdropMode::None {
+                let none = DWMSBT_NONE;
+                let _ = DwmSetWindowAttribute(
+                    hwnd,
+                    DWMWA_SYSTEMBACKDROP_TYPE as u32,
+                    &none as *const _ as *const _,
+                    std::mem::size_of_val(&none) as u32,
+                );
+            }
         }
-        // Never call disable_blur_behind during runtime toggles: use
-        // DwmExtendFrameIntoClientArea + SWP_FRAMECHANGED instead so switching
-        // back to glass never turns the surface opaque black.
-        extend_frame_into_client_area(hwnd, mode != BackdropMode::None);
+        // Keep the DWM client frame extended on smooth DWM windows even when
+        // switching back to BackdropMode::None: WindowShell is opaque in solid
+        // Cinder, so avoiding MARGINS -1 <-> 0 and redundant SWP_FRAMECHANGED
+        // eliminates the black/transparent flash when toggling Cinder Mica.
+        let smooth_dwm = !data.is_null() && (*data).smooth.get();
+        let accent_changed = prev_mode.is_none_or(|p| p.uses_accent_policy() != mode.uses_accent_policy());
+        extend_frame_into_client_area(hwnd, mode != BackdropMode::None || smooth_dwm);
         let dark_val: i32 = if dark { 1 } else { 0 };
         let _ = DwmSetWindowAttribute(
             hwnd,
@@ -977,16 +1021,20 @@ pub fn set_window_backdrop(
             &backdrop_value as *const _ as *const _,
             std::mem::size_of_val(&backdrop_value) as u32,
         );
-        apply_accent_policy_for_mode(hwnd, mode, dark);
-        let _ = SetWindowPos(
-            hwnd,
-            std::ptr::null_mut(),
-            0,
-            0,
-            0,
-            0,
-            SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
-        );
+        if mode.uses_accent_policy() {
+            apply_accent_policy_for_mode(hwnd, mode, dark);
+        }
+        if accent_changed || !smooth_dwm {
+            let _ = SetWindowPos(
+                hwnd,
+                std::ptr::null_mut(),
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
+            );
+        }
         if hr != 0 {
             return fail(ChromeError::Backdrop(hr));
         }
@@ -1300,7 +1348,9 @@ unsafe extern "system" fn corners_subclass_proc(
             }
         }
         if (umsg == WM_NCLBUTTONDOWN || umsg == WM_NCLBUTTONDBLCLK)
-            && (wparam == HTMAXBUTTON as usize || wparam == HTMINBUTTON as usize)
+            && (wparam == HTMAXBUTTON as usize
+                || wparam == HTMINBUTTON as usize
+                || wparam == HTCLOSE as usize)
         {
             state.caption_pressed.set(wparam);
             unsafe { SetCapture(hwnd) };
@@ -1332,7 +1382,9 @@ unsafe extern "system" fn corners_subclass_proc(
                 unsafe { ReleaseCapture() };
             }
             if captured && hit == pressed as isize {
-                let command = if pressed == HTMINBUTTON as usize {
+                let command = if pressed == HTCLOSE as usize {
+                    SC_CLOSE
+                } else if pressed == HTMINBUTTON as usize {
                     SC_MINIMIZE
                 } else if unsafe { IsZoomed(hwnd) } != 0 {
                     SC_RESTORE
@@ -1344,6 +1396,13 @@ unsafe extern "system" fn corners_subclass_proc(
             }
             return 0;
         }
+        if umsg == WM_NCLBUTTONUP
+            && (wparam == HTMAXBUTTON as usize
+                || wparam == HTMINBUTTON as usize
+                || wparam == HTCLOSE as usize)
+        {
+            return 0;
+        }
         if umsg == WM_CANCELMODE || umsg == WM_CAPTURECHANGED {
             state.caption_pressed.set(0);
             if umsg == WM_CANCELMODE && unsafe { GetCapture() } == hwnd {
@@ -1351,8 +1410,9 @@ unsafe extern "system" fn corners_subclass_proc(
             }
         }
         // Keep the shell's non-client hover/leave path available to Snap
-        // Layouts. Custom geometry above remains authoritative for hit tests.
-        if umsg == WM_NCMOUSEMOVE || umsg == WM_NCMOUSELEAVE {
+        // Layouts on HTMAXBUTTON only; swallowing HTMINBUTTON/HTCLOSE hover
+        // prevents DefWindowProc from painting classic GDI caption buttons.
+        if (umsg == WM_NCMOUSEMOVE && wparam == HTMAXBUTTON as usize) || umsg == WM_NCMOUSELEAVE {
             let mut result = 0;
             if unsafe {
                 windows_sys::Win32::Graphics::Dwm::DwmDefWindowProc(
@@ -1366,6 +1426,10 @@ unsafe extern "system" fn corners_subclass_proc(
             {
                 return result;
             }
+        } else if umsg == WM_NCMOUSEMOVE
+            && (wparam == HTMINBUTTON as usize || wparam == HTCLOSE as usize)
+        {
+            return 0;
         }
     }
     // Native system menu: Alt+Space arrives as WM_SYSCOMMAND/SC_KEYMENU
@@ -2073,6 +2137,47 @@ mod tests {
         assert_eq!(flags, DWM_BB_ENABLE);
         assert_eq!(enable, 0);
         assert_eq!(DWM_BB_ENABLE, 1);
+    }
+
+    #[test]
+    fn backdrop_accent_policy_ordering() {
+        assert!(BackdropMode::ClearGlass.uses_accent_policy());
+        assert!(BackdropMode::CrystalAcrylic.uses_accent_policy());
+        assert!(!BackdropMode::None.uses_accent_policy());
+        assert!(!BackdropMode::Mica.uses_accent_policy());
+        assert!(!BackdropMode::Acrylic.uses_accent_policy());
+        assert!(!BackdropMode::Tabbed.uses_accent_policy());
+
+        // Leaving Liquid Glass for Cinder (Mica or None) clears WCA before DWM.
+        assert!(should_clear_accent_before_dwm(
+            Some(BackdropMode::ClearGlass),
+            BackdropMode::Mica
+        ));
+        assert!(should_clear_accent_before_dwm(
+            Some(BackdropMode::ClearGlass),
+            BackdropMode::None
+        ));
+        assert!(should_clear_accent_before_dwm(
+            Some(BackdropMode::CrystalAcrylic),
+            BackdropMode::Mica
+        ));
+        // Staying in Mica (e.g. dark/light toggle) or None -> Mica never sends ACCENT_DISABLED.
+        assert!(!should_clear_accent_before_dwm(
+            Some(BackdropMode::Mica),
+            BackdropMode::Mica
+        ));
+        assert!(!should_clear_accent_before_dwm(
+            Some(BackdropMode::None),
+            BackdropMode::Mica
+        ));
+        // Switching into an accent-policy mode applies the new policy after DWMSBT_NONE.
+        assert!(!should_clear_accent_before_dwm(
+            Some(BackdropMode::Mica),
+            BackdropMode::ClearGlass
+        ));
+        // Unknown previous state clears conservatively before DWM backdrop modes.
+        assert!(should_clear_accent_before_dwm(None, BackdropMode::Mica));
+        assert!(!should_clear_accent_before_dwm(None, BackdropMode::ClearGlass));
     }
 
     #[test]
