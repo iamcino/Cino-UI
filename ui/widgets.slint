@@ -2,6 +2,8 @@
 // language. Every colour comes from Theme.
 
 import { Theme } from "theme.slint";
+import { Lang } from "lang.slint";
+import { GlassSurface } from "glass.slint";
 import { Motion } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
 import { Icon, IconData, Icons } from "icons.slint";
@@ -114,8 +116,10 @@ export component Switch {
 // glowing Sun (Light) or Crescent Moon (Dark) glyph and a Light/Dark label.
 export component ThemeSwitch {
     in-out property <bool> dark;
-    in property <string> light-label: "Light";
-    in property <string> dark-label: "Dark";
+    // Shown inside the track and read by screen readers. Default to the
+    // app language through Lang ("Sáng" / "Light", "Tối" / "Dark").
+    in property <string> light-label: Lang.t("Sáng", "Light");
+    in property <string> dark-label: Lang.t("Tối", "Dark");
     in property <bool> enabled: true;
     callback toggled(bool);
     callback focus-noted();
@@ -129,6 +133,10 @@ export component ThemeSwitch {
     accessible-role: switch;
     accessible-checkable: true;
     accessible-checked: root.dark;
+    // Checked means dark: read as "Dark mode, on" with the shown label.
+    accessible-label: Lang.t("Chế độ tối", "Dark mode");
+    accessible-value: root.dark ? root.dark-label : root.light-label;
+    accessible-enabled: root.enabled;
 
     // Sleek single-rim glass pill track.
     Rectangle {
@@ -267,36 +275,9 @@ export component GroupBox {
                 color: Theme.label;
             }
         }
-        Rectangle {
-            background: Theme.group;
-            border-radius: Theme.r-group;
-            border-width: 1px;
-            border-color: Theme.card-border;
-            backdrop-blur: Theme.glass-blur;
-            drop-shadow-blur: 0px;
-            drop-shadow-offset-y: 0px;
-            drop-shadow-color: transparent;
-            animate border-radius, drop-shadow-blur { duration: Motion.base; easing: ease-out; }
-            if Theme.glass: Rectangle {
-                x: 1px;
-                y: 1px;
-                width: parent.width - 2px;
-                height: parent.height - 2px;
-                border-radius: Theme.r-group - 1px;
-                background: Theme.glass-sheen;
-                border-width: 1px;
-                border-color: Theme.glass-inner-rim;
-            }
-            if Theme.glass && !Theme.dark: Rectangle {
-                x: 0px;
-                y: 0px;
-                width: parent.width;
-                height: parent.height;
-                border-radius: Theme.r-group;
-                background: transparent;
-                border-width: 1px;
-                border-color: Theme.glass-ambient-ring;
-            }
+        // The card is the shared GlassSurface: one card finish (fill,
+        // edge, glass rims and sheen) for every card in both families.
+        GlassSurface {
             VerticalLayout {
                 padding: 4px;
                 @children
@@ -1297,9 +1278,9 @@ component GlassDroplet {
         width: 100%;
         height: 100%;
         border-radius: self.width / 2;
-        background: @linear-gradient(135deg, #ffffffd8 0%, root.color.with-alpha(0.75) 52%, root.color 100%);
+        background: @linear-gradient(135deg, Theme.bead-highlight 0%, root.color.with-alpha(0.75) 52%, root.color 100%);
         border-width: 1.2px;
-        border-color: Theme.dark ? #ffffffcc : #fffffff2;
+        border-color: Theme.bead-rim;
     }
 }
 
@@ -1370,7 +1351,7 @@ export component ProgressBar inherits Rectangle {
 // One figure for a dashboard row: a big tabular number over a short label,
 // with optional unit denominator, semantic delta ("+14,88%"), and mini
 // sparkline path (0..100 x 0..32 viewbox). `idle` greys the number.
-export component StatTile inherits Rectangle {
+export component StatTile inherits GlassSurface {
     in property <string> value;
     in property <string> label;
     in property <string> unit: "";
@@ -1385,21 +1366,11 @@ export component StatTile inherits Rectangle {
         : root.delta-tone == BadgeTone.accent ? Theme.accent
         : Theme.label2;
 
-    background: Theme.group;
-    border-radius: Theme.r-group;
-    border-width: 1px;
-    border-color: Theme.card-border;
+    // A tile usually sits on a GroupBox card that already blurs what is
+    // behind it, so it skips a second blur.
+    blur: 0px;
     accessible-role: AccessibleRole.text;
     accessible-label: root.value + " " + root.label;
-
-    if Theme.glass: Rectangle {
-        x: 1px;
-        y: 1px;
-        width: parent.width - 2px;
-        height: parent.height - 2px;
-        border-radius: Theme.r-group - 1px;
-        background: Theme.glass-sheen;
-    }
 
     HorizontalLayout {
         padding-left: Theme.sp-4;
@@ -1559,46 +1530,63 @@ export struct BarDatum {
     highlight: bool,
 }
 
-// Compact pill-column bar chart for dashboard cards.
+// Compact pill-column bar chart for dashboard cards. `value` is 0 to 1 of
+// the column height. Screen readers read the chart as a list: `title`
+// names it, then each bar reads its label and value as a percentage, or
+// the matching entry of `value-texts` when the app passes real figures
+// ("12 GB"). Highlighted bars add "highlighted".
 export component MiniBarChart {
     in property <[BarDatum]> bars;
     in property <color> accent: Theme.accent;
     in property <length> bar-height: 72px;
+    in property <string> title: Lang.t("Biểu đồ cột", "Bar chart");
+    in property <[string]> value-texts: [];
+
+    accessible-role: list;
+    accessible-label: root.title;
 
     HorizontalLayout {
         spacing: 6px;
         alignment: stretch;
-        for b in root.bars: VerticalLayout {
+        for b[i] in root.bars: Rectangle {
             horizontal-stretch: 1;
-            spacing: 8px;
-            alignment: end;
-            HorizontalLayout {
-                alignment: center;
-                Rectangle {
-                    width: 16px;
-                    height: root.bar-height;
-                    border-radius: 8px;
-                    background: Theme.glass
-                        ? (Theme.dark ? #ffffff10 : #0f172a0e)
-                        : Theme.control-off;
-                    clip: true;
+            accessible-role: list-item;
+            accessible-item-index: i;
+            accessible-label: b.label;
+            accessible-value: (i < root.value-texts.length && root.value-texts[i] != ""
+                    ? root.value-texts[i]
+                    : Math.round(clamp(b.value, 0.0, 1.0) * 100) + "%")
+                + (b.highlight ? ", " + Lang.t("đang chọn", "highlighted") : "");
+            VerticalLayout {
+                spacing: 8px;
+                alignment: end;
+                HorizontalLayout {
+                    alignment: center;
                     Rectangle {
-                        y: parent.height - self.height;
-                        width: 100%;
-                        height: parent.height * clamp(b.value, 0.08, 1.0);
+                        width: 16px;
+                        height: root.bar-height;
                         border-radius: 8px;
-                        background: b.highlight
-                            ? @linear-gradient(180deg, root.accent 0%, root.accent.with-alpha(0.72) 100%)
-                            : (Theme.dark ? #ffffff22 : #0f172a1c);
+                        background: Theme.chart-track;
+                        clip: true;
+                        Rectangle {
+                            y: parent.height - self.height;
+                            width: 100%;
+                            height: parent.height * clamp(b.value, 0.08, 1.0);
+                            border-radius: 8px;
+                            background: b.highlight
+                                ? @linear-gradient(180deg, root.accent 0%, root.accent.with-alpha(0.72) 100%)
+                                : Theme.chart-bar;
+                        }
                     }
                 }
-            }
-            Text {
-                text: b.label;
-                font-size: Theme.fs-caption;
-                color: b.highlight ? Theme.label : Theme.label3;
-                font-weight: b.highlight ? 600 : 400;
-                horizontal-alignment: center;
+                Text {
+                    text: b.label;
+                    font-size: Theme.fs-caption;
+                    color: b.highlight ? Theme.label : Theme.label3;
+                    font-weight: b.highlight ? 600 : 400;
+                    horizontal-alignment: center;
+                    accessible-role: none;
+                }
             }
         }
     }
@@ -1620,20 +1608,10 @@ export component SummaryCard {
     accessible-label: root.title;
     accessible-description: root.detail;
 
-    Rectangle {
-        background: ta.has-hover ? Theme.group-alt : Theme.group;
-        border-radius: Theme.r-group;
-        border-width: 1px;
-        border-color: Theme.card-border;
+    GlassSurface {
+        fill: ta.has-hover ? Theme.group-alt : Theme.group;
+        blur: 0px;
         animate background { duration: Motion.fast; }
-        if Theme.glass: Rectangle {
-            x: 1px;
-            y: 1px;
-            width: parent.width - 2px;
-            height: parent.height - 2px;
-            border-radius: Theme.r-group - 1px;
-            background: Theme.glass-sheen;
-        }
     }
     HorizontalLayout {
         padding-left: Theme.sp-4;
