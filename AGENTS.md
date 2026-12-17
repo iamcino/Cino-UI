@@ -83,7 +83,7 @@ Do not edit `.slint` or Rust on a docs-only task.
 
 ## Release order
 
-Bump through cargo, never by editing the version string alone. Order: bump + lock refresh (`cargo update -p cino-ui`, then `python tools/lock_check.py`) -> changelog derivation -> shot retake on the bumped tree -> CI green -> tag -> publish. Tag only after CI is green at the bump commit; the freshness gate then compares against the true release tree by construction.
+Bump through cargo, never by editing the version string alone. Order: bump + lock refresh (`cargo update -p cino-ui`, then `python tools/lock_check.py`, then `python tools/sync_version_strings.py`) -> changelog derivation -> shot retake on the bumped tree -> CI green -> tag -> publish. Tag only after CI is green at the bump commit; the freshness gate then compares against the true release tree by construction.
 
 ## Sync and drift
 
