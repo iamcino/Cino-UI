@@ -25,8 +25,9 @@ Gates (exit 1 when any misses):
     popup, 4.5:1. label2 on group, 4.5:1 for Regular and Clear, and for
     Crystal too when `frosted` is on. Page title (label on window-bg, large
     text), 3:1 when `frosted` is on. Reduced transparency: the Cinder pairs.
-Hairlines (separator, sidebar-sel) and the ungated glass pairs are printed
-with `--` for review.
+  Glass separator on group, every preset and backdrop: 1.3:1 (hairline).
+Cinder hairlines (separator, sidebar-sel) and the ungated glass pairs are
+printed with `--` for review.
 
 Exit 0 when every gate passes. Exit 1 when one misses. Exit 2 when the
 theme cannot be read or a PAIRS name is missing.
@@ -41,6 +42,10 @@ AA_FLOOR = 4.5
 # Large text (page titles) and non-text UI edges (WCAG 1.4.3 / 1.4.11).
 LARGE_FLOOR = 3.0
 NON_TEXT_FLOOR = 3.0
+# Glass hairlines (separator on a card) sit on a moving backdrop, so they
+# get a floor of their own: low enough to stay a hairline, high enough to
+# still split rows on the palest wallpaper.
+HAIRLINE_FLOOR = 1.3
 # House floor for disabled text. WCAG treats disabled text as exempt.
 DISABLED_TEXT_FLOOR = 3.0
 
@@ -585,7 +590,7 @@ def check_glass(model, report):
                 else:
                     report.info(f"{tag} title/window worst on {back}", r)
                 r, back = worst["separator/group"]
-                report.info(f"{tag} separator/group worst on {back}", r)
+                report.gate(f"{tag} separator/group worst on {back}", r, HAIRLINE_FLOOR)
 
 
 def run_theme(text):

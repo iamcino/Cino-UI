@@ -803,5 +803,30 @@ fn interactive() -> Result<(), slint::PlatformError> {
             });
         }
     }
+    // GALLERY_SNAPSHOT=<file.png>: render the window as configured by the
+    // GALLERY_* variables above, save Slint's own snapshot (alpha kept, so a
+    // Liquid Glass shot can be laid over any backdrop) and quit. Works on
+    // any host, Linux under Xvfb included. GALLERY_SIZE=<w>x<h> sets the
+    // window size for the shot.
+    if let Ok(path) = std::env::var("GALLERY_SNAPSHOT") {
+        if let Ok(size) = std::env::var("GALLERY_SIZE") {
+            let (width, height) = parse_size(&size);
+            ui.window()
+                .set_size(slint::LogicalSize::new(width as f32, height as f32));
+        }
+        let w = ui.as_weak();
+        slint::Timer::single_shot(std::time::Duration::from_millis(900), move || {
+            if let Some(ui) = w.upgrade() {
+                match ui.window().take_snapshot() {
+                    Ok(buf) => match png::save_png(Path::new(&path), &buf) {
+                        Ok(()) => println!("snapshot {}x{} -> {path}", buf.width(), buf.height()),
+                        Err(err) => eprintln!("snapshot save failed: {err}"),
+                    },
+                    Err(err) => eprintln!("snapshot api failed: {err}"),
+                }
+            }
+            let _ = slint::quit_event_loop();
+        });
+    }
     ui.run()
 }
