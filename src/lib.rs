@@ -7,8 +7,9 @@
 //!   `import { Theme, Switch } from "@cino-ui";`.
 //! * The Rust modules hold what the components need on the Rust side:
 //!   [`color`] (accent `#rrggbb` <-> colour), [`tray`] (tray icon recoloured in
-//!   the accent), and with features `winit` / `windows` the frameless window
-//!   helpers and Windows chrome.
+//!   the accent), [`layout`] (caption-strip contract), with features `winit` /
+//!   `windows` the frameless window helpers and Windows chrome, and, with
+//!   feature `glass-optics`, [`glass`] (CPU lens renderer for showcases).
 //!
 //! See README.md for the step-by-step guide.
 

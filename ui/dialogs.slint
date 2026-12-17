@@ -1,5 +1,5 @@
 // cino-ui: themed popups. Never a stock MessageBox or toast: every popup
-// follows Theme (dark/light + accent).
+// follows Theme (family, dark/light + accent).
 
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
@@ -309,11 +309,10 @@ export component ListSheet {
 // click-through and no-activate, sets `shown: true`, holds ~1.2 s, sets
 // `shown: false` and hides it after the 190 ms fade.
 // EXPERIMENTAL: the Rust glue is not in the library yet (see docs).
-// The shadow under the pill is drop-shadow-blur, not backdrop-blur.
-// backdrop-blur is Skia only. The house feature set uses the femtovg
-// renderer, which draws the rectangle without that blur.
-// Slint globals are per window: copy Theme.dark / Theme.accent into this
-// window's Theme before showing it.
+// The shadow under the pill is drop-shadow-blur, not backdrop-blur;
+// it uses `Theme.glass-blur-heavy` (Skia only). Slint globals are per
+// window: copy every Theme input (family, dark, accent, glass-style,
+// glass-opacity, reduced-transparency) into this window's Theme before showing it.
 export component Flyout inherits Window {
     in property <string> badge: "V";
     in property <bool> badge-on: true;       // accent badge, else faint grey

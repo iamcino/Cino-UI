@@ -1,5 +1,7 @@
 //! Physically-based optical Liquid Glass lens renderer.
 //!
+//! Behind the opt-in `glass-optics` feature.
+//!
 //! Slint's built-in `backdrop-blur` performs a Gaussian blur only; true
 //! Apple-style Liquid Glass also bends background pixels via Snell's law along
 //! a convex squircle bevel, splits wavelengths across the visible spectrum
