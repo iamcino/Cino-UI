@@ -2,11 +2,11 @@
   "app": {
     "name": "udm",
     "theme": "dark",
-    "commit": "b972ed1fc8487ab5a44a4cc98da87f32c8a40512",
-    "exe_sha256": "37b83b5ded1fa2376a6179545a11b31fc70765f7539c50006abc887b0111236c"
+    "commit": "68e80b1238e671b1d45e5d621961cfc4633dbea0",
+    "exe_sha256": "94a80f8b9e1c3e71bd32db71ceb36f589ed168d3c9aa0875b397a9f4dae8dcbb"
   },
   "theme": "dark",
-  "exe": "C:\\projects\\viktor-work\\rel080-apps\\udm\\target\\debug\\UDM.exe",
+  "exe": "C:\\projects\\cinoui-rel081-task\\apps\\udm\\target\\debug\\UDM.exe",
   "window_title": "Universal Download Manager",
   "capture": "os-printwindow",
   "radius_dip": 8,
@@ -18,12 +18,12 @@
   ],
   "image_width": 1040,
   "image_height": 640,
-  "commit": "d43efc8c5abb6ae69ea669331cc643c1d317351a",
-  "kit_version": "0.8.0",
-  "timestamp": "2026-12-17T16:59:37.943847+00:00",
-  "frame_sha256": "18d4cc99eeeacf761e0c828c8aaa05bcbc6ab58ed466fb0f76cd62c67e73f0d5",
-  "png_sha256": "79f0e0cf1c54bcb2fce31185a6f736ce2fbc09bbd567b4965b4cc04c696a80a6",
+  "commit": "1496562f1395ab642d0d6b3e2120c35578d0c1fd",
+  "kit_version": "0.8.1",
+  "timestamp": "2026-12-17T18:11:39.356706+00:00",
+  "frame_sha256": "b6dc05068e6574b7f716fc9cae0ec583f23d245e7c1c079dc452b4e5847b2071",
+  "png_sha256": "f1afdaf6851f08cf700a89c3bc1f471af5bebbd0299eb50ef0fe71ef0b0c0ea3",
   "printwindow_ok": true,
-  "ocr_text": "UDM Library 1 All Downloads Active Completed O Failed Categories All categories Documents Music Videos Images Archives Programs Settings About g Privacy B/s O active \u0007O queued Paste a URL and press Enter to download Add Filter downloads e, Batch Clear finished Actions FILE FILE FILE FILE FILE Name -5mb (6).bin w4-test HTTP/I.I \u0007 2026-12-11 21:57 -5mb (5).bin w4-test HTTP/I.I \u0007 2026-12-11 21:32 w4-test-5mb (4).bin HTTP/I.I \u0007 2026-12-11 21:11 -5mb (3).bin w4-test HTTP/I.I \u0007 2026-12-11 18:54 -5mb (2).bin w4-test HTTP/I.I \u0007 2026-12-11 18:54 s.ee s.ee s.ee s.ee s.ee Size Mig Mig Mig Mig Mig Status \u0007 Completed \u0007 Completed \u0007 Completed \u0007 Completed \u0007 Completed Free space: 43.2 GiB vO.8.O \u0007 Copyright @ Cino",
+  "ocr_text": "UDM Library 1 All Downloads Active Completed O Failed Categories All categories Documents Music Videos Images Archives Programs Settings About g Privacy B/s O active \u0007O queued Paste a URL and press Enter to download Add Filter downloads e, Batch Clear finished Actions FILE FILE FILE FILE Name -5mb (6).bin w4-test HTTP,'I.I \u0007 2026-12-11 21:57 -5mb (5).bin w4-test HTTP/I.I \u0007 2026-12-11 21:32 w4-test-5mb (4).bin HTTP/I.I \u0007 2026-12-11 21:11 -5mb (3).bin w4-test HTTP/I.I \u0007 2026-12-11 18:54 -5mb (2).bin w4-test HTTP/I.I \u0007 2026-12-11 18:54 s.ee s.ee s.ee s.ee s.ee Size Mig Mig Mig Mig Mig Status \u0007 Completed \u0007 Completed \u0007 Completed \u0007 Completed \u0007 Completed Free space: 43.1 Gig vO.8.O \u0007 Copyright @ Cino",
   "pre_existing_pids": []
 }
