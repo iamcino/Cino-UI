@@ -6,6 +6,24 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-17
+
+### Added
+
+- Component hiển thị dữ liệu mới: `MiniBarChart` (biểu đồ cột mini theo `BarDatum`), `RingProgress` (vòng tiến trình có chữ ở giữa) và `ThemeSwitch` (công tắc tối/sáng dạng viên thuốc kính, điều khiển bằng bàn phím, có nhãn trợ năng).
+- New data display components: `MiniBarChart` (a mini bar chart from `BarDatum` values), `RingProgress` (a progress ring with centre text) and `ThemeSwitch` (a glass pill dark/light switch, keyboard-operable, with accessibility labels).
+- Kiểu biểu tượng Liquid Glass ba chế độ `Theme.glass-icon-style` (`Line`, `Clear`, `Color`, mặc định `Clear`): biểu tượng thanh bên nằm trên ô kính bo góc ở chế độ `Clear` và `Color`. `AppearanceGroup` có hàng "Kiểu biểu tượng" khi chọn Liquid Glass (`glass-icon-style-changed(int)` để app lưu).
+- Three-mode Liquid Glass icon style `Theme.glass-icon-style` (`Line`, `Clear`, `Color`, default `Clear`): sidebar icons sit on a rounded glass tile in `Clear` and `Color` modes. `AppearanceGroup` shows an "Icon style" row with Liquid Glass selected (`glass-icon-style-changed(int)` for the app to save).
+
+### Changed
+
+- Liquid Glass được trau chuốt lại: bề mặt, hộp thoại, thanh điều hướng và widget theo cùng một ngôn ngữ kính; gallery trình diễn component mới.
+- Liquid Glass is polished throughout: surfaces, dialogs, navigation and widgets follow one glass language; the gallery showcases the new components.
+- Khung cửa sổ Win32: chuyển backdrop xóa lớp phủ accent cũ trước khi áp backdrop DWM, nên rời Liquid Glass về Cinder không còn làm mất Mica/Acrylic; nút caption không còn bị vẽ kiểu GDI cổ điển khi di chuột.
+- Win32 window frame: backdrop transitions clear the legacy accent policy before applying the DWM backdrop, so leaving Liquid Glass for Cinder no longer wipes Mica/Acrylic; caption buttons are no longer painted in the classic GDI style on hover.
+- Cập nhật dependency và Rust lên bản tương thích mới nhất.
+- Dependencies and Rust refreshed to the newest compatible releases.
+
 ## [0.7.2] - 2026-12-17
 
 ### Changed
@@ -292,7 +310,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/iamcino/Cino-UI/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/iamcino/Cino-UI/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/iamcino/Cino-UI/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/iamcino/Cino-UI/compare/v0.6.0...v0.7.0
