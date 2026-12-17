@@ -3,7 +3,7 @@
     "name": "udm",
     "theme": "light",
     "commit": "1ea06aa3da8fe06b8ca7ccf1f83e856b07753b9d",
-    "exe_sha256": "6fae1a64c75edd85b88e1fe19e7ea57c6c9352894ebdbc38d57cad8be89f377e"
+    "exe_sha256": "92872426b02e13406842a79dc54b284c23a668da66dd96e472df2177c5f999ed"
   },
   "theme": "light",
   "exe": "C:\\projects\\viktor-work\\rel071-apps\\udm\\target\\debug\\UDM.exe",
@@ -18,12 +18,12 @@
   ],
   "image_width": 1040,
   "image_height": 640,
-  "commit": "5e69ea8e12903d2982dd1649671369897818862b",
-  "kit_version": "0.7.1",
-  "timestamp": "2026-12-17T01:11:01.503003+00:00",
-  "frame_sha256": "1ab9993704ed730626414e0d25ae38f88a9b9ade3c969ddf93660978002eb43e",
-  "png_sha256": "19142de26461e35041be5b598ce5e5d26055a264cbc7e019825addae5dc0a8f8",
+  "commit": "58e24d47555bc845e2a1a07b473a9503fcb1346a",
+  "kit_version": "0.7.2",
+  "timestamp": "2026-12-17T02:49:32.685422+00:00",
+  "frame_sha256": "b0dfec382e6914c9fff9f9cf2050e4dce89680d4d4e951d37697b5d732847906",
+  "png_sha256": "80b235eaad154833c3078350aa9a2cb7463418c8b435f23e03b222eb5a55d4e1",
   "printwindow_ok": true,
-  "ocr_text": "UDM Li bra ry I All Downloads Active Completed Failed Categories All categories Documents Music Videos Images Archives Programs Settings About g Privacy - B/s O active \u0007 O queued Paste a URL and press Enter to download ctrl V Filter downloads Add e, Batch FILE FILE FILE FILE FILE Name -5mb (6).bin w4-test HTTP/I.I \u0007 2026-12-11 21:57 -5mb (5).bin w4-test HTTP/I.I \u0007 2026-12-11 21:32 w4-test-5mb (4).bin HTTP/I.I \u0007 2026-12-11 21:11 -5mb (3).bin w4-test HTTP/I.I \u0007 2026-12-11 18:54 -5mb (2).bin w4-test HTTP/I.I \u0007 2026-12-11 18:54 s.ee s.ee s.ee s.ee s.ee Size Mig Mig Mig Mig Mig Status \u0007 Completed \u0007 Completed \u0007 Completed \u0007 Completed \u0007 Completed Free space: 25.6 Gig \"S Clear finished Actions vO.7.O \u0007 Copyright @ Cino",
+  "ocr_text": "UDM Li bra ry I All Downloads Active Completed Failed Categories All categories Documents Music Videos Images Archives Programs Settings About g Privacy - B/s O active \u0007 O queued Paste a URL and press Enter to download ctrl V Filter downloads Add e, Batch FILE FILE FILE FILE Name -5mb (6).bin w4-test HTTP/I.I \u0007 2026-12-11 21:57 -5mb (5).bin w4-test HTTP/I.I \u0007 2026-12-11 21:32 w4-test-5mb (4).bin HTTP/I.I \u0007 2026-12-11 21:11 -5mb (3).bin w4-test HTTP/I.I \u0007 2026-12-11 18:54 -5mb (2).bin w4-test HTTP/I.I \u0007 2026-12-11 18:54 s.ee s.ee s.ee s.ee s.ee Size Mig Mig Mig Mig Mig Status \u0007 Completed \u0007 Completed \u0007 Completed \u0007 Completed \u0007 Completed Free space: 9.87 GiB \"S Clear finished Actions vO.7.O \u0007 Copyright @ Cino",
   "pre_existing_pids": []
 }
