@@ -233,12 +233,22 @@ export component AppLayout {
     callback maximize();
     callback drag();
 
-    if root.sidebar-width > 0px && !Theme.glass: Rectangle {
+    // The sidebar pane runs up through the caption strip in both families
+    // (paint only; the strip keeps dragging the window). Same fill and edge
+    // as Sidebar, so the two meet without a seam. No backdrop-blur here: on
+    // a strip this thin it smears the window's top rim into a light band,
+    // and the shell behind it is a flat fill anyway.
+    if root.sidebar-width > 0px: Rectangle {
         x: 0px;
         y: 0px;
         width: min(root.sidebar-width, root.width);
         height: root.frame.caption-height;
         background: Theme.sidebar-bg;
+        Rectangle {
+            x: parent.width - 1px;
+            width: 1px;
+            background: Theme.sidebar-edge;
+        }
     }
     VerticalLayout {
         TitleBar {

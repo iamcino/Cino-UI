@@ -9,67 +9,41 @@ import { ScrollBar } from "widgets.slint";
 // Full-height sidebar. Its empty areas drag a frameless window (`drag`).
 // Put SidebarItems inside; an empty `Rectangle { }` pushes what follows to
 // the bottom.
+//
+// One layout for both families: a pane flush with the window's left edge,
+// running from the caption strip (AppLayout paints that part) to the bottom
+// edge, with the same padding, so every item sits at the same pixel in
+// Cinder and Liquid Glass. Switching theme changes the pane's material
+// (solid tone, or translucent glass with a hairline edge), never
+// where things are.
 export component Sidebar inherits Rectangle {
     callback drag();
     width: 220px;
-    background: Theme.glass ? transparent : Theme.sidebar-bg;
-    // Compensate inset with inner padding so items stay at the exact same
-    // pixel coordinates when switching between Cinder and Liquid Glass.
-    property <length> inset-x: Theme.glass ? 8px : 0px;
-    property <length> inset-top: Theme.glass ? 2px : 0px;
-    property <length> inset-bottom: Theme.glass ? 8px : 0px;
+    background: Theme.sidebar-bg;
+    // No in-app backdrop-blur: the only thing behind the sidebar is the
+    // window shell's flat fill (the desktop blur comes from DWM), and a blur
+    // here only bleeds the caption strip above into a bright seam.
+    animate background { duration: Motion.base; easing: ease-out; }
+    // Hairline on the edge facing the content (transparent in Cinder).
     Rectangle {
-        x: root.inset-x;
-        y: root.inset-top;
-        width: parent.width - root.inset-x * 2;
-        height: parent.height - root.inset-top - root.inset-bottom;
-        background: Theme.sidebar-bg;
-        border-radius: Theme.glass ? Theme.r-group : 0px;
-        border-width: Theme.glass ? 1px : 0px;
-        border-color: Theme.glass-border;
-        backdrop-blur: Theme.glass-blur;
-        drop-shadow-blur: 0px;
-        drop-shadow-offset-y: 0px;
-        drop-shadow-color: transparent;
-        animate x, y, width, height, border-radius, drop-shadow-blur {
-            duration: Motion.base;
-            easing: ease-out;
-        }
-        if Theme.glass: Rectangle {
-            x: 1px;
-            y: 1px;
-            width: parent.width - 2px;
-            height: parent.height - 2px;
-            border-radius: Theme.r-group - 1px;
-            background: Theme.glass-sheen;
-            border-width: 1px;
-            border-color: Theme.glass-inner-rim;
-        }
-        if Theme.glass && !Theme.dark: Rectangle {
-            x: 0px;
-            y: 0px;
-            width: parent.width;
-            height: parent.height;
-            border-radius: Theme.r-group;
-            background: transparent;
-            border-width: 1px;
-            border-color: Theme.glass-ambient-ring;
-        }
-        TouchArea {
-            pointer-event(e) => {
-                if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
-                    root.drag();
-                }
+        x: parent.width - 1px;
+        width: 1px;
+        background: Theme.sidebar-edge;
+    }
+    TouchArea {
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                root.drag();
             }
         }
-        VerticalLayout {
-            padding-left: Theme.glass ? 4px : 12px;
-            padding-right: Theme.glass ? 4px : 12px;
-            padding-top: Theme.glass ? 12px : 14px;
-            padding-bottom: Theme.glass ? 4px : 12px;
-            spacing: 4px;
-            @children
-        }
+    }
+    VerticalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        padding-top: 14px;
+        padding-bottom: 12px;
+        spacing: 4px;
+        @children
     }
 }
 
@@ -132,10 +106,6 @@ export component SidebarBrand {
     }
 }
 
-// Sidebar entry. The icon sits in a fixed 18px box so every label starts at
-// the same x, whatever the glyph. Pack icons keep their colors when selected;
-// selection reads from the row background and the bold label, never from
-// recoloring the art. Selected: tinted utility glyph, bold label.
 // A small heading that groups the SidebarItems after it ("Protection",
 // "App"). Not interactive.
 export component SidebarSection {
@@ -151,6 +121,11 @@ export component SidebarSection {
     height: 28px;
 }
 
+// Sidebar entry. The icon sits in a fixed 22px slot so every label starts
+// at the same x, whatever the glyph and whatever the theme. Pack icons keep
+// their colors when selected; selection reads from the row background and
+// the bold label, never from recoloring the art. Selected: tinted utility
+// glyph, bold label. Same row shape (Theme.r-control) in both families.
 export component SidebarItem {
     in property <string> text;
     in property <IconData> icon;
@@ -169,14 +144,17 @@ export component SidebarItem {
     accessible-label: root.text;
     Rectangle {
         background: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
-        border-radius: Theme.glass ? self.height / 2 : Theme.r-control;
-        border-width: Theme.glass && (root.selected || ta.pressed) ? 1px : 0px;
-        border-color: Theme.glass-pill-border;
-        drop-shadow-blur: Theme.glass && root.selected ? 8px : 0px;
-        drop-shadow-offset-y: Theme.glass && root.selected ? 2px : 0px;
-        drop-shadow-color: Theme.shadow;
+        border-radius: Theme.r-control;
         clip: root.indicator;
-        animate background, border-radius, drop-shadow-blur { duration: Motion.fast; easing: ease-out; }
+        animate background { duration: Motion.fast; easing: ease-out; }
+        // Liquid Glass: the selected row is a small lit glass plate (rim
+        // and sheen), the same rounded shape as Cinder's selection.
+        if Theme.glass && root.selected: Rectangle {
+            border-radius: Theme.r-control;
+            background: Theme.glass-pill-sheen;
+            border-width: 1px;
+            border-color: Theme.glass-inner-rim;
+        }
         if root.indicator && root.selected: Rectangle {
             x: 3px;
             y: max(6px, (parent.height - 16px) / 2);
@@ -186,15 +164,19 @@ export component SidebarItem {
             background: Theme.accent;
         }
         HorizontalLayout {
-            padding-left: 12px;
+            padding-left: 10px;
             padding-right: 12px;
             spacing: 10px;
-            VerticalLayout {
-                alignment: center;
+            // Fixed 22px icon slot in both families: an 18px glyph centres
+            // in it, a 22px Liquid Glass icon tile fills it, and the label
+            // starts at the same x either way.
+            Rectangle {
+                width: 22px;
                 Icon {
+                    property <length> side: Theme.glass && Theme.glass-icon-style > 0 ? 22px : 18px;
                     icon: root.icon;
-                    width: Theme.glass && Theme.glass-icon-style > 0 ? 22px : 18px;
-                    height: Theme.glass && Theme.glass-icon-style > 0 ? 22px : 18px;
+                    width: self.side;
+                    height: self.side;
                     color: root.selected ? Theme.accent : Theme.label2;
                 }
             }

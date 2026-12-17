@@ -266,6 +266,8 @@ export component GalleryWindow inherits Window {
                                 MiniBarChart {
                                     width: 210px;
                                     bar-height: 82px;
+                                    title: Lang.t("Lưu lượng theo ngày", "Daily traffic");
+                                    value-texts: ["0,7 GB", "1,2 GB", "0,8 GB", "0,6 GB", "1,8 GB", "1,0 GB"];
                                     bars: [
                                         { label: "T2", value: 0.35, highlight: false },
                                         { label: "T3", value: 0.58, highlight: true },
