@@ -1274,32 +1274,32 @@ export component LinkText inherits Text {
 
 export enum ProgressState { normal, paused, error, indeterminate }
 
-// Shared refractive glass droplet with soft feathered accent glow, used by both
-// ProgressBar and RingProgress so both stay visually identical.
+// Shared glowing liquid-glass bead used at the active tip of both ProgressBar
+// and RingProgress so both stay visually identical with zero seam bleed-through.
 component GlassDroplet {
     in property <color> color: Theme.accent;
     in property <length> size: 12px;
     width: root.size;
     height: root.size;
 
-    // Soft feathered accent glow emitter (same-size, zero hard outer ring).
+    // Feathered radial glow emitter (visible on both Dark and Light surfaces).
     Rectangle {
         width: 100%;
         height: 100%;
         border-radius: self.width / 2;
-        background: root.color.with-alpha(Theme.dark ? 0.55 : 0.40);
-        drop-shadow-blur: 12px;
+        background: root.color;
+        drop-shadow-blur: 14px;
         drop-shadow-offset-y: 0px;
-        drop-shadow-color: root.color.with-alpha(Theme.dark ? 0.85 : 0.58);
+        drop-shadow-color: root.color.with-alpha(Theme.dark ? 0.92 : 0.72);
     }
-    // Refractive crystal shell.
+    // Glossy optical bead cap (masks the bar/arc end cleanly with a glass highlight).
     Rectangle {
         width: 100%;
         height: 100%;
         border-radius: self.width / 2;
-        background: @linear-gradient(135deg, #ffffff6e 0%, #ffffff16 55%, root.color.with-alpha(0.30) 100%);
-        border-width: 1px;
-        border-color: #ffffffcc;
+        background: @linear-gradient(135deg, #ffffffd8 0%, root.color.with-alpha(0.75) 52%, root.color 100%);
+        border-width: 1.2px;
+        border-color: Theme.dark ? #ffffffcc : #fffffff2;
     }
 }
 
@@ -1533,10 +1533,10 @@ export component RingProgress {
     }
 
     if root.glass-droplet && root.clamped > 0.04: GlassDroplet {
-        x: root.stroke-width / 2 + root.end-x * root.path-scale - self.width / 2;
-        y: root.stroke-width / 2 + root.end-y * root.path-scale - self.height / 2;
+        x: root.size * (root.end-x / 100) - self.width / 2;
+        y: root.size * (root.end-y / 100) - self.height / 2;
         color: root.color;
-        size: 12px;
+        size: 11px;
     }
 
     Text {
