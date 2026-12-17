@@ -13,7 +13,7 @@ Không nên: màn hình nghiệp vụ của một app, chữ hoặc logic riêng
 Trước khi chuyển một component từ app sang đây:
 
 - Xem [CHANGELOG.md](CHANGELOG.md) và `ui/`. Đã có component cùng việc thì mở rộng nó, không thêm bản thứ hai.
-- Màu: chỉ `Theme.*`. Thiếu màu thì thêm token suy ra từ `dark` và `accent` trong `ui/theme.slint`. Không thêm một đầu vào thứ ba.
+- Màu: chỉ `Theme.*`. Thiếu màu thì thêm token `out` suy ra từ các đầu vào hiện có của `Theme` trong `ui/theme.slint`. Không thêm đầu vào mới nếu chưa được chủ repo đồng ý.
 - Chữ: chữ mặc định dùng `Lang.t("tiếng Việt", "English")` và là `in property` để app ghi đè được.
 - Số riêng của app (kích thước, nội dung) thành `in property` có mặc định hợp lý.
 - Không phụ thuộc file của app. Ảnh cần thiết thì đưa vào `ui/` kèm giấy phép.
@@ -23,7 +23,7 @@ Trước khi chuyển một component từ app sang đây:
 
 ## Gallery và test
 
-- Mọi component mới cần một ô trong [examples/gallery/ui/gallery.slint](examples/gallery/ui/gallery.slint), đủ trạng thái thường, tắt, và chọn khi component có các trạng thái đó.
+- Mọi component mới cần một ô trong [examples/gallery/ui/gallery.slint](examples/gallery/ui/gallery.slint), đủ trạng thái thường, tắt, và chọn khi component có các trạng thái đó. Ô gallery chụp cả Cinder và Liquid Glass (`GALLERY_GLASS=1`).
 - Logic phía Rust cần một characterization test: test khoá hành vi hiện tại trước khi sửa, rồi giữ test đó khi hành vi là chủ đích.
 - Ghi một dòng trong bảng component của [README.md](README.md) và một mục trong [CHANGELOG.md](CHANGELOG.md).
 - SemVer, như CHANGELOG: thêm component hoặc thuộc tính thì tăng số cuối; đổi tên, xoá, hoặc đổi ý nghĩa thì tăng số giữa khi còn 0.x, và viết cách chuyển.
@@ -69,7 +69,7 @@ cino-ui grows from real apps. A reusable component comes back here; the app does
 
 Put shared controls, dialogs, layout, icons, and the Rust that serves the UI into this repo. Leave app-only screens, app copy, engine code, and secrets in the app.
 
-Generalize before promoting: colors from `Theme` only (`dark` and `accent`), strings through `Lang.t(vi, en)` as overridable properties, no dependency on app files, export from `ui/index.slint`.
+Generalize before promoting: colors from `Theme` only (derived tokens; no new inputs without the owner's sign-off), strings through `Lang.t(vi, en)` as overridable properties, no dependency on app files, export from `ui/index.slint`.
 
 Every new component needs a gallery cell. Rust-side logic needs a characterization test. Update the README catalog and CHANGELOG. SemVer as in CHANGELOG.
 
