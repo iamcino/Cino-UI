@@ -16,6 +16,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub mod color;
 #[cfg(feature = "glass-optics")]
 pub mod glass;

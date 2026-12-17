@@ -201,7 +201,7 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
     #[cfg(windows)]
     cino_ui::windows::select_backend();
     let ui = GalleryWindow::new()?;
-    ui.set_version(env!("CARGO_PKG_VERSION").into());
+    ui.set_version(cino_ui::VERSION.into());
     ui.global::<Theme>()
         .set_dark(arg_value(args, "--theme").as_deref() != Some("light"));
     ui.global::<Lang>()
@@ -599,7 +599,7 @@ fn interactive() -> Result<(), slint::PlatformError> {
     #[cfg(windows)]
     cino_ui::windows::select_backend();
     let ui = GalleryWindow::new()?;
-    ui.set_version(env!("CARGO_PKG_VERSION").into());
+    ui.set_version(cino_ui::VERSION.into());
 
     let saved_dark = std::env::var("GALLERY_LIGHT").is_err();
     let start_glass = std::env::var("GALLERY_GLASS").is_ok();
