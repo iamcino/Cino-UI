@@ -8,7 +8,7 @@ import {
     Sidebar, SidebarBrand, SidebarSection, SidebarItem, Page,
     WindowFrame, AppLayout, TitleBar, WindowShell, ResizeFrame,
     Dialog, ListSheet, DialogFrame, DialogHeader, DialogBody, DialogFooter, NoticeKind, NoticeStrip, Toast, CountdownPill, PathPicker, ContextMenu,
-    AppearanceGroup, AccentLogo,
+    AppearanceGroup,
 } from "@cino-ui";
 export { Theme, Lang, InputModality, Motion } from "@cino-ui";
 export { ProbeWindow, Dlg02bProbe, Dlg05bProbe } from "probes.slint";
@@ -97,15 +97,11 @@ export component GalleryWindow inherits Window {
                     text: "Cino UI";
                     selected: root.page == -1;
                     clicked => { root.page = 0; }
-                    AccentLogo {
+                    Image {
                         width: 28px;
                         height: 28px;
-                        accent: Theme.accent;
-                        viewbox-x: 16;
-                        viewbox-y: 16;
-                        viewbox-width: 480;
-                        viewbox-height: 480;
-                        commands: "M96 414C132 296 200 214 298 176C350 156 398 136 418 96C422 164 384 214 300 246C344 242 380 232 404 220C386 274 330 306 252 314C292 316 328 312 356 304C328 346 272 366 200 366C230 372 260 374 284 370C238 404 172 414 96 414Z";
+                        source: @image-url("../../../assets/cino-ui-icon.png");
+                        image-fit: contain;
                     }
                 }
                 Rectangle { height: 10px; }
