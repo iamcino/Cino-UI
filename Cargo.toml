@@ -5,7 +5,7 @@ edition = "2021"
 rust-version = "1.95"
 authors = ["Cino"]
 license = "PolyForm-Noncommercial-1.0.0"
-description = "Cino's shared Slint UI library: Theme (dark/light + accent), widgets, sidebar, window chrome, dialogs, accent tray icon"
+description = "Cino's shared Slint UI library: Cinder and Liquid Glass themes (dark/light + accent), widgets, sidebar, window chrome, dialogs, accent tray icon"
 repository = "https://github.com/iamcino/Cino-UI"
 documentation = "https://docs.rs/cino-ui"
 keywords = ["slint", "ui", "windows", "theme", "widgets"]
@@ -26,7 +26,7 @@ winit = ["runtime", "slint/unstable-winit-030", "slint/raw-window-handle-06", "d
 renderer-femtovg = ["slint/renderer-femtovg"]
 renderer-skia = ["slint/renderer-skia"]
 renderer-software = ["slint/renderer-software"]
-# Windows-only extras: system backdrop (None/Mica/Acrylic/Tabbed), DWM corner preference, dark tray menu, DPI tray size.
+# Windows-only extras: system backdrop (None/Mica/Acrylic/Tabbed/ClearGlass/CrystalAcrylic), DWM corner preference, dark tray menu, DPI tray size.
 windows = ["winit", "dep:windows-sys"]
 # Opt-in CPU optical Liquid Glass lens renderer (`cino_ui::glass`, showcase/demo).
 glass-optics = ["runtime"]

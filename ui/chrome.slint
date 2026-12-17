@@ -4,10 +4,10 @@
 //
 // Legacy Rust side: cino_ui::window::{drag, resize, minimize} (feature "winit") and,
 // on Windows, cino_ui::windows::apply_chrome. The shell owns the 8px curve.
-// apply_chrome asks for no system backdrop (DWMSBT_NONE): Mica would paint
-// the corner triangles outside that arc (the crescent defect). backdrop-blur
-// is Skia only. The house feature set uses the femtovg renderer, which draws
-// the rectangle without that blur.
+// apply_chrome keeps DWMSBT_NONE. `apply_window_frame`/`bind_frame` follow
+// `FrameConfig.backdrop` (None by default; ClearGlass for Liquid Glass).
+// backdrop-blur is Skia only; under femtovg glass surfaces keep tint and rim
+// without blur.
 
 import { Theme } from "theme.slint";
 import { Motion } from "motion.slint";
@@ -268,7 +268,8 @@ export component AppLayout {
 // arc. Corners are cut by the native window region (see apply_chrome), or
 // by DWM when `frame.smooth` (then the body is square under DWM's curve);
 // the shell background stays opaque Theme.window-bg so the cut shows
-// the desktop, not transparency artifacts.
+// the desktop, not transparency artifacts (under Liquid Glass `window-bg` is
+// translucent, and DWM-rounded corners are needed).
 export component WindowShell inherits Rectangle {
     in property <WindowFrame> frame: FrameDefaults.state;
     in property <bool> maximized: false;

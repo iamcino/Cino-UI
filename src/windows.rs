@@ -10,6 +10,10 @@
 //! instead: `Smooth` always, `Auto` on Windows 11 with a hardware display
 //! adapter. DWM then draws anti-aliased corners plus the Windows 11 shadow
 //! and border, with no region.
+//!
+//! `FrameConfig::backdrop` / `set_window_backdrop` set the DWM backdrop for
+//! Liquid Glass; `should_reduce_transparency` reads the OS accessibility
+//! settings to detect Reduce Transparency preference.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -30,9 +34,10 @@ pub struct FrameConfig {
     /// contract. `Smooth` hands them to DWM. `Auto` picks `Smooth` only
     /// where DWM can round: Windows 11 and a hardware display adapter.
     pub corners: CornerMode,
-    /// Windows 11 DWM system backdrop (`None` for opaque Cinder, `Acrylic` or
-    /// `Mica` for Liquid Glass). Requires `CornerMode::Smooth` or `Auto` so
-    /// DWM owns the rounded frame.
+    /// Windows 11 DWM system backdrop (`None` default for Cinder; `ClearGlass`
+    /// recommended for Liquid Glass — `CrystalAcrylic`, `Acrylic`, `Mica`,
+    /// `Tabbed` also work). Use with `CornerMode::Smooth` or `Auto` so DWM
+    /// owns the rounded frame.
     pub backdrop: BackdropMode,
     pub minimize: bool,
     pub maximize: bool,
@@ -592,8 +597,8 @@ where
 /// The window stays up. The corners are cut by an 8px window region that
 /// follows the arc of the 1px shell border Slint draws (`Theme.r-window`).
 /// `DWMWCP_ROUND` stays as the corner preference and keeps taskbar
-/// thumbnails sane. The backdrop type is `DWMSBT_NONE`. Mica would paint
-/// behind the corner cut. The window background stays opaque
+/// thumbnails sane. The backdrop type is `DWMSBT_NONE` (unless an earlier `apply_window_frame` set
+/// `FrameConfig.backdrop`). Mica would paint behind the corner cut. The window background stays opaque
 /// (`Theme.window-bg`); do not rely on a transparent window background
 /// for the corners.
 pub fn apply_chrome(window: &slint::Window, icon_resource: Option<u16>) -> Result<(), ChromeError> {
@@ -925,7 +930,7 @@ fn apply_accent_policy_for_mode(hwnd: HWND, mode: BackdropMode, dark: bool) {
 }
 
 /// Updates the Windows 11 DWM backdrop (`ClearGlass` / `CrystalAcrylic` /
-/// `Acrylic` / `Mica` / `None`) and dark-mode hint at runtime without
+/// `Tabbed` / `Acrylic` / `Mica` / `None`) and dark-mode hint at runtime without
 /// disabling DWM alpha composition.
 pub fn set_window_backdrop(
     window: &slint::Window,

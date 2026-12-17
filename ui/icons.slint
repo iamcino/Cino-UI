@@ -2,10 +2,9 @@
 //
 // The icon pack is the primary language: colored asset entries extracted from
 // genuine Fluent geometry (see ui/glyphs/sources), each a 96px PNG painted
-// through IconPalette inks. Kit surfaces (sidebar, toolbar-class controls,
-// dialogs where pack fits) consume pack entries; `Icon.color` never tints
-// them, and a selected pack icon keeps its colors (selection reads from the
-// row background and bold label, never from recoloring pack art).
+// through IconPalette inks. Sidebar/navigation pack icons (`pack-*`, `settings`,
+// `theme`) ship as SVG; all other assets are 96px PNG. Kit surfaces consume pack
+// entries; `Icon.color` never tints them.
 //
 // The stroke set below stays only as the inline utility set: small inline
 // marks (check, chevrons, plus/minus, close) tinted by Icon.color. No surface
