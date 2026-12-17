@@ -6,9 +6,11 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-17
+
 ### Added
 
-- Tuỳ chọn **Nền mờ** `Theme.frosted` (mặc định tắt), dùng chung cho hai theme. Liquid Glass: kính cửa sổ và thẻ đục hơn ở mọi kiểu kính để chữ đọc được trên hình nền sáng. Cinder: nền cửa sổ và thanh bên trong suốt để Mica hiện ra, thẻ theo màu thẻ WinUI trên Mica, popup vẫn đặc. Cinder chỉ trong suốt khi app đặt thêm `Theme.mica-active` sau khi áp Mica thành công trên khung DWM bo góc, nên Windows 10 và góc `Classic` vẫn đặc. `AppearanceGroup` có hàng "Nền mờ" khi `show-frosted: true` (`mica-available`, `frosted-changed(bool)`). Hướng dẫn: [docs/liquid-glass.md](docs/liquid-glass.md).
+- Tùy chọn **Nền mờ** `Theme.frosted` (mặc định tắt), dùng chung cho hai theme. Liquid Glass: kính cửa sổ và thẻ đục hơn ở mọi kiểu kính để chữ đọc được trên hình nền sáng. Cinder: nền cửa sổ và thanh bên trong suốt để Mica hiện ra, thẻ theo màu thẻ WinUI trên Mica, popup vẫn đặc. Cinder chỉ trong suốt khi app đặt thêm `Theme.mica-active` sau khi áp Mica thành công trên khung DWM bo góc, nên Windows 10 và góc `Classic` vẫn đặc. `AppearanceGroup` có hàng "Nền mờ" khi `show-frosted: true` (`mica-available`, `frosted-changed(bool)`). Hướng dẫn: [docs/liquid-glass.md](docs/liquid-glass.md).
 - **Frosted background** option `Theme.frosted` (off by default), shared by both themes. Liquid Glass: denser window and card glass in every style, so text reads on bright wallpapers. Cinder: transparent window and sidebar so Mica shows through, cards use the WinUI card fill over Mica, popups stay solid. Cinder only turns transparent when the app also sets `Theme.mica-active` after Mica applied on a DWM-rounded frame, so Windows 10 and `Classic` corners stay solid. `AppearanceGroup` shows a "Frosted background" row with `show-frosted: true` (`mica-available`, `frosted-changed(bool)`). Guide: [docs/liquid-glass.md](docs/liquid-glass.md).
 - Token mới thay cho màu viết cứng trong component: `card-border` (viền thẻ), `switch-off-border`, `knob`, `knob-pressed`, `knob-shadow`, `knob-ring`, `segment-shadow`, `toast-bg`, `toast-border`, `toast-shadow`, `toast-badge`. `widgets.slint`, `glass.slint` và `dialogs.slint` không còn mã màu hex.
 - New tokens replacing colours hard-coded in components: `card-border` (card edge), `switch-off-border`, `knob`, `knob-pressed`, `knob-shadow`, `knob-ring`, `segment-shadow`, `toast-bg`, `toast-border`, `toast-shadow`, `toast-badge`. `widgets.slint`, `glass.slint` and `dialogs.slint` no longer hold hex colours.
@@ -53,7 +55,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 - `WindowFrame.smooth` và `FrameVisualState::smooth` (mới): khi DWM bo góc cửa sổ (`CornerMode::Smooth`, hoặc `Auto` trên Windows 11 có card đồ họa thật), `WindowShell` vẽ thân cửa sổ vuông và để DWM lo đường cong, không còn vệt tối mảnh giữa đường bo của DWM và đường bo tự vẽ ở giao diện tối. Viền 1px ở các cạnh thẳng vẫn giữ. App tự dựng `WindowFrame` trong Rust phải thêm `smooth: state.smooth` vào callback của `bind_frame` (thay đổi phá vỡ, vì vậy bản này là 0.7.0).
 - `WindowFrame.smooth` and `FrameVisualState::smooth` (new): when DWM rounds the window (`CornerMode::Smooth`, or `Auto` on Windows 11 with a hardware display), `WindowShell` draws a square body and leaves the curve to DWM, so no thin dark seam shows between DWM's arc and a self-drawn one in dark mode. The 1px border on the straight edges stays. Apps that build `WindowFrame` in Rust must add `smooth: state.smooth` in their `bind_frame` callback (breaking, hence 0.7.0).
-- Trợ năng: `CaptionButton`, `SidebarBrand`, `PillButton` được đọc là nút; `RadioRow`, `Swatch` là nút có trạng thái chọn; `Swatch` nhận focus bằng Tab và chọn bằng Space hoặc Enter, có vòng focus; nút xoá trong `ListSheet` có nhãn "Xoá"; nút đóng của `NoticeStrip` lớn hơn (28px), có nền khi rê chuột, nhãn "Đóng" và dùng được bằng bàn phím. Thông báo lỗi trong `ListSheet` dùng `danger-text` cho đủ tương phản. `FocusRing.radius` (mới) để vòng focus theo góc bo của control.
+- Trợ năng: `CaptionButton`, `SidebarBrand`, `PillButton` được đọc là nút; `RadioRow`, `Swatch` là nút có trạng thái chọn; `Swatch` nhận focus bằng Tab và chọn bằng Space hoặc Enter, có vòng focus; nút xóa trong `ListSheet` có nhãn "Xóa"; nút đóng của `NoticeStrip` lớn hơn (28px), có nền khi rê chuột, nhãn "Đóng" và dùng được bằng bàn phím. Thông báo lỗi trong `ListSheet` dùng `danger-text` cho đủ tương phản. `FocusRing.radius` (mới) để vòng focus theo góc bo của control.
 - Accessibility: `CaptionButton`, `SidebarBrand` and `PillButton` read as buttons; `RadioRow` and `Swatch` read as checkable buttons; `Swatch` takes Tab focus and selects with Space or Enter, with a focus ring; the `ListSheet` remove button is labelled "Remove"; the `NoticeStrip` dismiss button is larger (28px), shows a hover fill, is labelled "Dismiss" and works from the keyboard. The `ListSheet` error text uses `danger-text` for contrast. `FocusRing.radius` (new) lets the ring follow a control's corner radius.
 
 ## [0.6.0] - 2026-12-16
@@ -274,7 +276,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/iamcino/Cino-UI/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/iamcino/Cino-UI/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/iamcino/Cino-UI/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/iamcino/Cino-UI/compare/v0.4.9...v0.5.0
