@@ -6,6 +6,27 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-18
+
+### Added
+
+- Thêm biểu tượng kính chính thức của Cino UI (`assets/cino-ui-icon.png` và `assets/cino-ui-icon.ico`); gallery hiển thị biểu tượng này ở thanh bên thay cho hình vẽ accent trước đây.
+- Added the official Cino UI glass icon (`assets/cino-ui-icon.png` and `assets/cino-ui-icon.ico`); the gallery shows it in the sidebar instead of the previous accent drawing.
+- Phát hành nay tự động tạo GitHub Release từ mục changelog của phiên bản sau khi đăng lên crates.io, nên ghi chú phát hành luôn khớp với changelog.
+- Publishing now creates the GitHub Release automatically from the version's changelog section after the crates.io publish, so the release notes always match the changelog.
+
+### Changed
+
+- `SidebarBrand` nay căn lề 12px ở cả hai phía, thẳng hàng với các mục thanh bên.
+- `SidebarBrand` now pads 12px on both sides, aligning with the sidebar entries.
+- Giọt kính `GlassDroplet` ở đầu `ProgressBar` và `RingProgress` sáng rõ hơn ở cả chế độ tối và sáng, mặt bóng rõ nét và không còn vệt nối ở đầu cung.
+- The `GlassDroplet` bead at the tip of `ProgressBar` and `RingProgress` glows more clearly in both dark and light mode, with a glossier cap and no seam bleed-through at the arc end.
+
+### Fixed
+
+- Giọt kính của `RingProgress` nay đặt đúng tâm ở đầu cung với kích thước 11px, không còn lệch theo bề rộng nét vẽ.
+- The `RingProgress` glass droplet now centres exactly on the arc end at 11px, instead of offsetting with the stroke width.
+
 ## [0.8.0] - 2026-12-17
 
 ### Added
@@ -310,7 +331,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/iamcino/Cino-UI/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/iamcino/Cino-UI/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/iamcino/Cino-UI/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/iamcino/Cino-UI/compare/v0.7.0...v0.7.1
