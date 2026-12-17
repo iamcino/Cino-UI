@@ -13,7 +13,7 @@ Trên Windows 11, hiệu ứng mờ nền desktop phía sau cửa sổ (`Backdro
 | Renderer | Kích thước file `.exe` | Mờ nền desktop (DWM `ClearGlass`) | Mờ lớp nội bộ trong app (`backdrop-blur`) | Phù hợp |
 |---|---|---|---|---|
 | `renderer-femtovg` | Nhẹ (mặc định của Yeager / UDM) | Có, cửa sổ xuyên thấu & mờ mượt | Không (Slint bỏ qua `backdrop-blur`, thẻ vẫn có tint kính, viền Fresnel 135°, sheen & sàn đọc chữ) | App ưu tiên binary gọn nhẹ |
-| `renderer-skia` | Nặng hơn đáng kể | Có | Có, `GroupBox`, `Sidebar`, `Dialog` mờ thêm cả phần tử Slint phía sau | Gallery hoặc app cần blur nội bộ đầy đủ |
+| `renderer-skia` | Nặng hơn đáng kể | Có | Có, `GroupBox` và `Dialog` mờ thêm cả phần tử Slint phía sau | Gallery hoặc app cần blur nội bộ đầy đủ |
 
 Nếu ứng dụng của bạn đã dùng `renderer-femtovg` (như Yeager, UDM), bạn **không bắt buộc** phải bật `renderer-skia`. Nếu muốn bật đầy đủ `backdrop-blur` nội bộ, thêm `renderer-skia` và chạy với `SLINT_BACKEND=winit-skia`:
 
@@ -47,15 +47,16 @@ cargo run -p cino-ui-gallery
 `Theme` cung cấp 2 chủ đề trong `Theme.families`: `["Cinder", "Liquid Glass"]`:
 
 - `Theme.family`: `0` = `Cinder`, `1` = `Liquid Glass`.
-- `Theme.glass`: thuộc tính dẫn xuất (`family == 1`), tự động kích hoạt bề mặt kính, viền phản xạ Fresnel 135° (`Theme.glass-border`), viền bóng tiếp xúc cho nền sáng (`Theme.glass-ambient-ring`), bo góc kính, đảo `Sidebar` nổi và hiệu ứng **núm thấu kính trong suốt khi nhấn/kéo** trên `Switch` và `Slider`.
+- `Theme.glass`: thuộc tính dẫn xuất (`family == 1`), tự động kích hoạt bề mặt kính, viền phản xạ Fresnel 135° (`Theme.glass-border`), viền bóng tiếp xúc cho nền sáng (`Theme.glass-ambient-ring`), bo góc kính, thanh bên trong suốt kèm vạch `Theme.sidebar-edge` ở mép phải và hiệu ứng **núm thấu kính trong suốt khi nhấn/kéo** trên `Switch` và `Slider`.
 - `Theme.glass-style`: 3 preset vật liệu chuẩn Apple (`Theme.glass-styles: ["Regular", "Clear", "Crystal"]`):
   - `0` (`Regular`): blur dày hơn (`8px` / `14px`), độ đục mặc định `0.45`, dễ đọc chữ trên nền phức tạp.
   - `1` (`Clear`): blur vừa (`5px` / `10px`), độ đục mặc định `0.20`, cân bằng trong trẻo trên desktop/ảnh.
   - `2` (`Crystal`): blur rất nhẹ (`2px` / `6px`), độ đục mặc định `0.05`, viền sáng sắc nét kiểu pha lê.
-- `Theme.glass-opacity`: hệ số độ đục kính (`0.0` = kính trong tối đa, `1.0` = lớp sương mờ dày), có thể tinh chỉnh thủ công sau khi chọn preset. Giá trị khởi đầu là `0.35`; khi người dùng chọn một kiểu trong AppearanceGroup, giá trị được đặt về mức của preset đó (0.45 cho Regular, 0.20 cho Clear, 0.05 cho Crystal).
+- `Theme.glass-opacity`: hệ số độ đục kính (`0.0` = kính trong tối đa, `1.0` = lớp sương mờ dày), có thể tinh chỉnh thủ công sau khi chọn preset. Giá trị khởi đầu là `0.45` (bằng preset Regular); khi người dùng chọn một kiểu trong AppearanceGroup, giá trị được đặt về mức của preset đó (0.45 cho Regular, 0.20 cho Clear, 0.05 cho Crystal).
+- `Theme.glass-icon-style`: cách vẽ icon trên kính (`Theme.glass-icon-styles: ["Line", "Clear", "Color"]`). `0` icon nét không ô nền, `1` (mặc định) icon trên ô kính mờ, `2` glyph màu trên ô kính. Cinder không bị ảnh hưởng.
 - `Theme.reduced-transparency`: đặt theo `cino_ui::windows::should_reduce_transparency()`; khi bật, kính bỏ blur và dùng nền đặc đủ tương phản.
 
-`AppearanceGroup` đã tích hợp sẵn **Chủ đề**, **Kiểu kính** và thanh trượt **Độ đục kính** (chỉ hiện khi chọn `Liquid Glass`):
+`AppearanceGroup` đã tích hợp sẵn **Chủ đề**, **Kiểu kính**, **Kiểu biểu tượng** và thanh trượt **Độ đục kính** (chỉ hiện khi chọn `Liquid Glass`). Ở Liquid Glass, hàng Chế độ tối dùng `ThemeSwitch` (công tắc mặt trời/mặt trăng) thay cho `Switch`:
 
 ```slint
 import { Theme, AppearanceGroup } from "@cino-ui";
@@ -64,6 +65,7 @@ export { Theme } from "@cino-ui";
 AppearanceGroup {
     family-changed(i) => { root.set-family(i); }
     glass-style-changed(i) => { root.set-glass-style(i); }
+    glass-icon-style-changed(i) => { root.set-glass-icon-style(i); }
     glass-opacity-changed(v) => { root.set-glass-opacity(v); }
     dark-changed(on) => { root.set-dark(on); }
     accent-picked(c) => { root.set-accent(c); }
@@ -82,6 +84,31 @@ GlassSurface {
     blur: Theme.glass-blur; /* dùng Theme.glass-blur-heavy cho popup/overlay */
     elevated: true;         /* cho bóng lớn hơn */
     // nội dung bên trong
+}
+```
+
+`GroupBox`, `StatTile` và `SummaryCard` đều dựng trên `GlassSurface`, nên thẻ lồng trong thẻ vẫn có viền và vòng bóng trên nền kính sáng. `GlassSurface` có `fill` (mặc định `Theme.group`), `radius`, `blur` và `elevated`; ở Cinder nó là thẻ đặc bình thường.
+
+### Bố cục dùng chung với Cinder
+
+Liquid Glass và Cinder dùng cùng một bố cục, để người dùng đổi theme mà không phải tìm lại chỗ:
+
+- **Thanh bên** là ô phẳng đầy chiều cao, tô màu lên tới mép trên cửa sổ (qua `AppLayout.sidebar-width`). Liquid Glass dùng nền kính trong `Theme.sidebar-bg` (phần mờ desktop do DWM dựng) và thêm vạch 1px `Theme.sidebar-edge`; Cinder để vạch này trong suốt. Thanh bên không dùng `backdrop-blur` trong app, nên trông như nhau trên Skia và FemtoVG.
+- **Mục chọn** trên thanh bên là hình chữ nhật bo `Theme.r-control` ở cả hai theme. Liquid Glass thêm ánh sáng mặt kính (`glass-pill-sheen`) và viền trong 1px.
+- **Icon thanh bên** nằm trong ô 22px cố định nên chữ thẳng hàng dù icon là ô kính 22px hay icon nét 18px.
+- Nút, `Segmented` và `Badge` vẫn bo viên ở Liquid Glass: đây là nét nhận diện của kính, không ảnh hưởng vị trí.
+
+### Hiển thị dữ liệu
+
+`MiniBarChart`, `RingProgress` và giọt kính trên `ProgressBar` lấy màu từ token, không có mã màu cứng: `Theme.chart-track` (rãnh cột), `Theme.chart-bar` (cột thường; cột `highlight` dùng màu nhấn), `Theme.bead-highlight` và `Theme.bead-rim` (điểm sáng và viền giọt kính). Đặt `glass-droplet: false` để tắt giọt kính.
+
+`MiniBarChart` được trình đọc màn hình đọc như một danh sách: `title` là tên biểu đồ, mỗi cột đọc nhãn và giá trị. Truyền `value-texts` để đọc số thật thay cho phần trăm:
+
+```slint
+MiniBarChart {
+    title: Lang.t("Lưu lượng 7 ngày", "Traffic, last 7 days");
+    bars: root.week-bars;            // [BarDatum]
+    value-texts: root.week-labels;   // ví dụ ["1,2 GB", "800 MB", ...]
 }
 ```
 
@@ -165,7 +192,8 @@ Các chế độ `BackdropMode` có sẵn:
 ### Hạn chế
 
 - `ClearGlass` dựa trên API Windows không công khai (`SetWindowCompositionAttribute`); ổn định có thể thay đổi khi Windows cập nhật. Kiểm tra trên cả nền sáng và tối.
-- Chữ trên kính phụ thuộc hình nền desktop: chữ sáng trên nền sáng sẽ khó đọc; nên có biện pháp dự phòng như `frosted` hoặc `reduced-transparency`.
+- Chữ trên kính phụ thuộc hình nền desktop: chữ sáng trên nền sáng sẽ khó đọc; nên có biện pháp dự phòng như `frosted` hoặc `reduced-transparency`. Để tiêu đề trang không chìm hẳn, nền cửa sổ kính giữ độ đục tối thiểu 0.32 ở mọi kiểu kính (thẻ vẫn trong như preset). Với `frosted` bật, tiêu đề đạt 3:1 trên mọi nền.
+- Với `renderer-femtovg` (Yeager, UDM), Slint bỏ qua `backdrop-blur`: thẻ và thanh bên vẫn có tint kính, viền và vạch ngăn đủ tương phản (`tools/contrast.py` kiểm tra trên nền đen, tối, xám, sáng và trắng), chỉ thiếu phần mờ nội bộ.
 - Cinder vẫn là mặc định (`Theme.family == 0`); Liquid Glass chỉ áp dụng khi người dùng chủ động chọn.
 
 ### Tuỳ chọn "Nền mờ" (`Theme.frosted`)

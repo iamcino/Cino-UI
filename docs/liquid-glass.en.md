@@ -15,7 +15,7 @@ On Windows 11, the desktop blur behind the window (`BackdropMode::ClearGlass`) i
 | Renderer | `.exe` Size | Desktop Blur (DWM `ClearGlass`) | In-App Blur (`backdrop-blur`) | Use When |
 |---|---|---|---|---|
 | `renderer-femtovg` | Lighter (Yeager / UDM default) | Yes — see-through & smooth drag | No (Slint ignores `backdrop-blur`; cards keep glass tint, 135° Fresnel rim, sheen & readable floor) | Binary size matters most |
-| `renderer-skia` | Significantly heavier | Yes | Yes — `GroupBox`, `Sidebar`, `Dialog` blur both Slint elements behind them | Gallery or apps needing full internal blur |
+| `renderer-skia` | Significantly heavier | Yes | Yes — `GroupBox` and `Dialog` blur the Slint elements behind them | Gallery or apps needing full internal blur |
 
 If your app already uses `renderer-femtovg` (like Yeager, UDM), you do **not need** to enable `renderer-skia`. For full `backdrop-blur`, add `renderer-skia` and run with `SLINT_BACKEND=winit-skia`:
 
@@ -49,15 +49,16 @@ cargo run -p cino-ui-gallery
 `Theme` provides two entries in `Theme.families`: `["Cinder", "Liquid Glass"]`:
 
 - `Theme.family`: `0` = `Cinder`, `1` = `Liquid Glass`.
-- `Theme.glass`: derived attribute (`family == 1`), enables glass surfaces, 135° Fresnel reflection rims (`Theme.glass-border`), light-surface touch shadow rims (`Theme.glass-ambient-ring`), larger glass corners, inverted floating `Sidebar`, and **transparent lens knob effect when pressing/dragging** on `Switch` and `Slider`.
+- `Theme.glass`: derived attribute (`family == 1`), enables glass surfaces, 135° Fresnel reflection rims (`Theme.glass-border`), light-surface touch shadow rims (`Theme.glass-ambient-ring`), larger glass corners, a translucent sidebar with a `Theme.sidebar-edge` line on its right edge, and **transparent lens knob effect when pressing/dragging** on `Switch` and `Slider`.
 - `Theme.glass-style`: three Apple-standard material presets (`Theme.glass-styles: ["Regular", "Clear", "Crystal"]`):
   - `0` (`Regular`): thicker blur (`8px` / `14px`), default opacity `0.45`, text stays readable on complex backgrounds.
   - `1` (`Clear`): medium blur (`5px` / `10px`), default opacity `0.20`, balanced clarity for desktop/images.
   - `2` (`Crystal`): minimal blur (`2px` / `6px`), default opacity `0.05`, sharp bright edges like crystal.
-- `Theme.glass-opacity`: glass transparency factor (`0.0` = maximum transparency, `1.0` = heavy frost), can be adjusted manually after selecting a preset. Initial value is `0.35`; when the user selects a style in AppearanceGroup, it changes to that preset's value (0.45 for Regular, 0.20 for Clear, 0.05 for Crystal).
+- `Theme.glass-opacity`: glass transparency factor (`0.0` = maximum transparency, `1.0` = heavy frost), can be adjusted manually after selecting a preset. Initial value is `0.45` (the Regular preset); when the user selects a style in AppearanceGroup, it changes to that preset's value (0.45 for Regular, 0.20 for Clear, 0.05 for Crystal).
+- `Theme.glass-icon-style`: how icons are drawn on glass (`Theme.glass-icon-styles: ["Line", "Clear", "Color"]`). `0` line icons with no tile, `1` (default) icons on a frosted glass tile, `2` colour glyphs on a glass tile. Cinder is unaffected.
 - `Theme.reduced-transparency`: set via `cino_ui::windows::should_reduce_transparency()`; when on, blur is removed and solid backgrounds with sufficient contrast are used.
 
-`AppearanceGroup` includes **Theme**, **Glass Style** and a **Glass Opacity** slider (only visible when `Liquid Glass` is selected):
+`AppearanceGroup` includes **Theme**, **Glass Style**, **Icon Style** and a **Glass Opacity** slider (only visible when `Liquid Glass` is selected). In Liquid Glass the Dark mode row uses `ThemeSwitch` (a sun/moon switch) instead of `Switch`:
 
 ```slint
 import { Theme, AppearanceGroup } from "@cino-ui";
@@ -66,6 +67,7 @@ export { Theme } from "@cino-ui";
 AppearanceGroup {
     family-changed(i) => { root.set-family(i); }
     glass-style-changed(i) => { root.set-glass-style(i); }
+    glass-icon-style-changed(i) => { root.set-glass-icon-style(i); }
     glass-opacity-changed(v) => { root.set-glass-opacity(v); }
     dark-changed(on) => { root.set-dark(on); }
     accent-picked(c) => { root.set-accent(c); }
@@ -84,6 +86,31 @@ GlassSurface {
     blur: Theme.glass-blur; /* use Theme.glass-blur-heavy for popups/overlays */
     elevated: true;         /* for larger shadows */
     // content inside
+}
+```
+
+`GroupBox`, `StatTile` and `SummaryCard` are all built on `GlassSurface`, so a card nested in a card keeps its rim and, on light glass, its ambient ring. `GlassSurface` takes `fill` (default `Theme.group`), `radius`, `blur` and `elevated`; in Cinder it is an ordinary solid card.
+
+### One layout shared with Cinder
+
+Liquid Glass and Cinder use the same layout, so switching theme never moves things around:
+
+- **Sidebar**: a flat full-height pane painted up to the window's top edge (through `AppLayout.sidebar-width`). Liquid Glass uses the translucent `Theme.sidebar-bg` (the desktop blur comes from DWM) and adds the 1px `Theme.sidebar-edge` line; Cinder keeps that line transparent. The sidebar has no in-app `backdrop-blur`, so it looks the same on Skia and FemtoVG.
+- **Selected sidebar entry**: a rectangle with `Theme.r-control` corners in both themes. Liquid Glass adds the glass sheen (`glass-pill-sheen`) and a 1px inner rim.
+- **Sidebar icons** sit in a fixed 22px slot, so labels line up whether the icon is a 22px glass tile or an 18px line icon.
+- Buttons, `Segmented` and `Badge` stay pill-shaped in Liquid Glass: that is the glass look and does not move anything.
+
+### Data display
+
+`MiniBarChart`, `RingProgress` and the glass bead on `ProgressBar` take their colours from tokens, with no hard-coded values: `Theme.chart-track` (column track), `Theme.chart-bar` (plain bars; `highlight` bars use the accent), `Theme.bead-highlight` and `Theme.bead-rim` (the bead's highlight and rim). Set `glass-droplet: false` to drop the bead.
+
+Screen readers read `MiniBarChart` as a list: `title` names the chart and each bar reads its label and value. Pass `value-texts` to read real figures instead of percentages:
+
+```slint
+MiniBarChart {
+    title: Lang.t("Lưu lượng 7 ngày", "Traffic, last 7 days");
+    bars: root.week-bars;            // [BarDatum]
+    value-texts: root.week-labels;   // e.g. ["1.2 GB", "800 MB", ...]
 }
 ```
 
@@ -167,7 +194,8 @@ Available `BackdropMode` values:
 ### Limitations
 
 - `ClearGlass` relies on a non-public Windows API (`SetWindowCompositionAttribute`); stability may change with Windows updates. Test on both light and dark backgrounds.
-- Text legibility through glass depends on the desktop wallpaper: light text on light backgrounds will be hard to read; consider fallbacks like `frosted` or `reduced-transparency`.
+- Text legibility through glass depends on the desktop wallpaper: light text on light backgrounds will be hard to read; consider fallbacks like `frosted` or `reduced-transparency`. So the page title never vanishes, the glass window keeps a minimum opacity of 0.32 in every glass style (cards stay as clear as the preset). With `frosted` on, the title reaches 3:1 on any backdrop.
+- With `renderer-femtovg` (Yeager, UDM), Slint ignores `backdrop-blur`: cards and the sidebar keep their glass tint, and rims and separators keep enough contrast (`tools/contrast.py` checks them over black, dark, grey, light and white backdrops); only the in-app blur is missing.
 - Cinder remains the default (`Theme.family == 0`); Liquid Glass is only applied when the user actively selects it.
 
 ### Frosted option (`Theme.frosted`)
