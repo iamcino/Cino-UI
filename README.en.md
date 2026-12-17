@@ -112,7 +112,7 @@ Add `--dry-run` to preview copies without modifying files.
 
 ## Theme and tokens
 
-`Theme` (`ui/theme.slint`) takes **seven inputs**: `family` (`int`, an index into `Theme.families`, default `0` = **Cinder**), `dark` (`bool`, default `true`), `accent` (`color`, default `#0a7aff`), plus four that only affect Liquid Glass: `glass-opacity` (`float`, 0 to 1, default 0.35), `glass-style` (`int`, 0 = Regular, 1 = Clear, 2 = Crystal), `reduced-transparency` (`bool`, follows the rendering backend), and `frosted` (`bool`, off by default). Everything else is derived from these. There are two themes: **Cinder** (Windows 11 neutral surfaces, charcoal in dark mode) and **Liquid Glass** (translucent surfaces with backdrop-blur and Fresnel rim). `AppearanceGroup` has a "Theme" row for picking it (`show-family: false` hides it, `family-changed(int)` lets the app save). Five curated accents (`Theme.accents`, matching `cino_ui::color::ACCENTS`) are `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, and `#af52de`. See [docs/liquid-glass.md](docs/liquid-glass.md).
+`Theme` (`ui/theme.slint`) takes **nine inputs**: `family` (`int`, an index into `Theme.families`, default `0` = **Cinder**), `dark` (`bool`, default `true`), `accent` (`color`, default `#0a7aff`); four that only affect Liquid Glass: `glass-opacity` (`float`, 0 to 1, default 0.45), `glass-style` (`int`, 0 = Regular, 1 = Clear, 2 = Crystal), `glass-icon-style` (`int`, 0 = Line, 1 = Clear, 2 = Color, default 1; see [Icons](#icons)), and `reduced-transparency` (`bool`, follows the Windows transparency effects setting); and two for the Frosted option shared by both themes: `frosted` (`bool`, off by default) and `mica-active` (`bool`, set by the app once Mica is applied). Everything else is derived from these. There are two themes: **Cinder** (Windows 11 neutral surfaces, charcoal in dark mode) and **Liquid Glass** (translucent surfaces with backdrop-blur and Fresnel rim). `AppearanceGroup` has a "Theme" row for picking it (`show-family: false` hides it, `family-changed(int)` lets the app save). Five curated accents (`Theme.accents`, matching `cino_ui::color::ACCENTS`) are `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, and `#af52de`. See [docs/liquid-glass.md](docs/liquid-glass.md).
 
 | Group | Token | Dark (`dark: true`) | Light (`dark: false`) |
 |---|---|---|---|
@@ -141,11 +141,24 @@ Add `--dry-run` to preview copies without modifying files.
 
 Liquid Glass radii: `r-group` 16px, `r-hero` 18px, `r-control` 10px, `r-popup` 16px (r-window stays 8px). Color tokens above apply to Cinder; Liquid Glass values are translucent and depend on `glass-opacity`; see [docs/liquid-glass.md](docs/liquid-glass.md).
 
+Both themes share **one layout**: the sidebar is a flat full-height pane that runs up to the top edge, the selected entry is a rectangle with `r-control` corners, and sidebar icons sit in a 22px slot so labels line up in both themes. Switching theme changes surfaces and colour, not structure.
+
+Tokens for data display and the sidebar edge (all derived; apps set nothing):
+
+| Token | Used for | Cinder | Liquid Glass |
+|---|---|---|---|
+| `sidebar-edge` | 1px line on the sidebar's right edge | `transparent` | `separator` |
+| `chart-track` | `MiniBarChart` column track | `control-off` | `#ffffff10` dark / `#0f172a0e` light |
+| `chart-bar` | `MiniBarChart` plain (not highlighted) bar | Cinder ink at alpha 0.133 dark / 0.11 light | `#ffffff22` dark / `#0f172a1c` light |
+| `bead-highlight` / `bead-rim` | Highlight and rim of the glass bead on `ProgressBar` and `RingProgress` | `#ffffffd8` / `#ffffffcc` dark, `#fffffff2` light | same as Cinder |
+
+The Liquid Glass `separator` reaches at least **1.3:1** on cards for every glass style and backdrop; `tools/contrast.py` gates it.
+
 The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg`. `label3` on dark `group` reaches **5.35:1**, on light `group` reaches **4.0:1**. `label3` is intentionally below 4.5 for supporting text only, never reading copy. The `success`/`warning` fills are too light for text on a light surface (green 2.2:1, orange 2.1:1 on white); status text and badges use the `*-text` tokens. Note: re-run contrast numbers after the token PR merges.
 
 ## Component catalog
 
-`ui/index.slint` exports all **63** symbols, grouped by module and gallery page:
+`ui/index.slint` exports all **67** symbols, grouped by module and gallery page:
 
 ### Foundation globals (`theme.slint`, `lang.slint`, `motion.slint`, `focus.slint`)
 
@@ -162,6 +175,7 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 | Name | Purpose | Gallery page |
 |---|---|---|
 | `Switch` | Sliding toggle switch | Controls |
+| `ThemeSwitch` | Light/Dark switch with sun and moon icons; `light-label`/`dark-label` default to "Sáng"/"Tối" or "Light"/"Dark" by `Lang`; screen readers hear "Dark mode" with the current value | Appearance (Liquid Glass) |
 | `Slider` | Value slider over `minimum`–`maximum` with `step` and a `changed` callback | Appearance (Liquid Glass) |
 | `GroupBox` | Rounded settings card | Controls |
 | `RowSeparator` | Hairline divider between rows | Controls |
@@ -179,11 +193,14 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 | `ScrollBar` | Thin scrollbar for `Flickable` | Lists / Page |
 | `Badge` | Small pill label; `tone` picks a status token color | Controls |
 | `BadgeTone` | Badge tone enum: `accent`, `success`, `warning`, `danger`, `neutral` | Controls |
-| `StatTile` | Figure tile: one large value and a label; `idle` dims it until a value exists | Controls |
+| `StatTile` | Figure tile: one large value and a label; `idle` dims it until a value exists. Inherits `GlassSurface`, so its edge and shadow match group cards in both themes | Controls |
 | `SummaryCard` | Clickable summary card: icon, title, detail, status badge, chevron | Controls |
 | `LinkText` | Accent-colored link text | Controls |
-| `ProgressBar` | Determinate or indeterminate progress bar | Probe `components` |
+| `ProgressBar` | Determinate or indeterminate progress bar; `glass-droplet` (on by default in Liquid Glass) puts a glass bead at the tip | Probe `components` |
 | `ProgressState` | State enum: `normal`, `paused`, `error`, `indeterminate` | Probe `components` |
+| `RingProgress` | Progress ring: `value` 0 to 1, `center-text` in the middle (percent by default), `size`, `stroke-width`, `color`; `glass-droplet` as on `ProgressBar` | Controls |
+| `BarDatum` | One bar: `label`, `value` (0 to 1), `highlight` | Controls |
+| `MiniBarChart` | Small bar chart from `bars: [BarDatum]`; `highlight` bars use the accent. `title` names the chart for screen readers (default "Bar chart"), `value-texts` gives the spoken value per bar (percent by default) | Controls |
 
 ### Dialogs and popups (`ui/dialogs.slint`)
 
@@ -219,15 +236,15 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 
 | Name | File | Purpose | Gallery page |
 |---|---|---|---|
-| `Sidebar` | `ui/navigation.slint` | Full-height navigation sidebar | All pages |
+| `Sidebar` | `ui/navigation.slint` | Full-height navigation sidebar, same layout in both themes (Liquid Glass uses a translucent glass fill and adds the `sidebar-edge` line) | All pages |
 | `SidebarBrand` | `ui/navigation.slint` | App name and mark at the top of the sidebar | All pages |
 | `SidebarSection` | `ui/navigation.slint` | Small group label between sidebar entries | All pages |
 | `SidebarItem` | `ui/navigation.slint` | Single sidebar entry; `dot` shows a status dot; `indicator` adds a short accent bar on the selected entry (for a Settings page rail) | All pages, Lists |
 | `Page` | `ui/navigation.slint` | Self-scrolling content page; `title` sets a page heading for windows without a unified title row, `description` sets a lead sentence, the column is capped at `content-max` and centered | All pages |
 | `AccentPicker` | `ui/appearance.slint` | Row of accent swatches | Appearance |
-| `AppearanceGroup` | `ui/appearance.slint` | Appearance group: theme, glass style and opacity (Liquid Glass), dark/light, accent, language | Appearance |
+| `AppearanceGroup` | `ui/appearance.slint` | Appearance group: theme, glass style, icon style and opacity (Liquid Glass), frosted background (`show-frosted`), dark/light (`ThemeSwitch` in Liquid Glass), accent, language | Appearance |
 | `AccentLogo` | `ui/logo.slint` | Logo drawn from an SVG path with accent ombre | Gallery sidebar |
-| `GlassSurface` | `ui/glass.slint` | Liquid Glass surface: backdrop blur and specular rim, falls back to a solid Cinder card when glass is off | - |
+| `GlassSurface` | `ui/glass.slint` | Shared card surface: in Liquid Glass it blurs the backdrop and adds a specular rim and, on light glass, an ambient ring; in Cinder it is a solid card. `GroupBox`, `StatTile` and `SummaryCard` are built on it | Controls |
 
 ## Icons
 
@@ -236,6 +253,14 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 - **Single-color vector icons (legacy)**: use `stroke` and optional `fill` in `IconData` (`parts` empty, `uses-asset: false`), rendered as `Path` with `1.4px` round-cap strokes tinted by `Icon.color`.
 - **Multicolor layered icons (`IconPart`)**: populate `parts` with `{ stroke, fill, ink }` layers using `IconPalette` inks (derived from `Theme.dark`). `IconPalette.slate` is a neutral blue-grey for utility or generic glyphs; keep `violet` for the brand mark and the few icons that need it, so a page full of icons does not all lean purple.
 - **Image glyphs (`uses-asset: true`)**: load images from `ui/glyphs/` (40 PNGs at 96x96 and 9 SVGs in this commit). The navigation and sidebar icons (`pack-*`, `settings`, `theme`) are SVG: Slint draws an SVG at the size it is shown, so edges stay smooth at every scale, while a 96px PNG shrunk to 18px by the software renderer shows jagged edges. The `udm-*` names are renamed to the canonical names (`settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`) with no aliases, per [docs/naming-freeze.md](docs/naming-freeze.md).
+
+In Liquid Glass, `Theme.glass-icon-style` picks how layered icons and image glyphs are drawn (Cinder is unchanged):
+
+- `0` **Line**: line icons with no tile.
+- `1` **Clear** (default): icons sit on a frosted glass tile, with `IconPart` layers embossed on it.
+- `2` **Color**: icons use the full-colour image glyphs on a glass tile.
+
+`AppearanceGroup` has an "Icon style" row for it; save the choice from `glass-icon-style-changed(int)`.
 
 To add a glyph: draw it on a 24x24 grid (or export a crisp PNG into `ui/glyphs/`), add an `out property <IconData>` on `Icons`, and wire it into the `Icons` page in `examples/gallery/ui/gallery.slint` (and `probes.slint` if probed).
 

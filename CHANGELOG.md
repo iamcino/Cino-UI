@@ -6,6 +6,35 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- `MiniBarChart` có trợ năng: trình đọc màn hình đọc biểu đồ như một danh sách, mỗi cột đọc nhãn, giá trị và trạng thái nổi bật. Thuộc tính mới `title` (tên biểu đồ, mặc định "Biểu đồ cột"/"Bar chart") và `value-texts` (chữ đọc cho từng cột, ví dụ "1,2 GB"; mặc định là phần trăm).
+- `MiniBarChart` is accessible: screen readers read the chart as a list, and each bar reads its label, value and highlighted state. New properties `title` (the chart's name, default "Biểu đồ cột"/"Bar chart") and `value-texts` (the spoken value per bar, such as "1.2 GB"; percent by default).
+- `ThemeSwitch` có nhãn trợ năng "Chế độ tối"/"Dark mode" kèm giá trị hiện tại.
+- `ThemeSwitch` has a "Chế độ tối"/"Dark mode" accessibility label with the current value.
+- Token mới, đều suy ra từ đầu vào của `Theme`: `sidebar-edge`, `chart-track`, `chart-bar`, `bead-highlight`, `bead-rim`. `MiniBarChart` và giọt kính `GlassDroplet` dùng các token này thay cho mã màu cứng.
+- New tokens, all derived from the `Theme` inputs: `sidebar-edge`, `chart-track`, `chart-bar`, `bead-highlight`, `bead-rim`. `MiniBarChart` and the `GlassDroplet` bead use them instead of hard-coded colours.
+- Gallery: biến môi trường `GALLERY_SNAPSHOT=<tệp.png>` (kèm `GALLERY_SIZE=<rộng>x<cao>` nếu cần) lưu ảnh cửa sổ rồi thoát, chạy được cả trên Linux.
+- Gallery: the `GALLERY_SNAPSHOT=<file.png>` environment variable (with optional `GALLERY_SIZE=<w>x<h>`) saves a shot of the window and quits, on Linux too.
+
+### Changed
+
+- Cinder và Liquid Glass dùng chung một bố cục: thanh bên Liquid Glass nay là ô phẳng đầy chiều cao như Cinder (bỏ thanh nổi bo góc), mục chọn là hình chữ nhật bo `r-control` ở cả hai theme, icon thanh bên nằm trong ô 22px nên chữ thẳng hàng. Đổi theme chỉ đổi bề mặt và màu, không đổi vị trí. App dùng Liquid Glass sẽ thấy thanh bên mới khi nâng cấp; không cần sửa code.
+- Cinder and Liquid Glass share one layout: the Liquid Glass sidebar is now a flat full-height pane like Cinder's (the floating rounded panel is gone), the selected entry is an `r-control` rectangle in both themes, and sidebar icons sit in a 22px slot so labels line up. Switching theme changes surfaces and colour, not positions. Apps on Liquid Glass see the new sidebar after upgrading; no code change is needed.
+- `GroupBox`, `StatTile` và `SummaryCard` dựng trên `GlassSurface`, nên thẻ lồng trong thẻ có viền và vòng bóng trên nền kính sáng thay vì gần như biến mất. `StatTile` nay kế thừa `GlassSurface` (trước là `Rectangle`) và có thêm `fill`, `radius`, `blur`, `elevated`; các thuộc tính cũ giữ nguyên.
+- `GroupBox`, `StatTile` and `SummaryCard` are built on `GlassSurface`, so a card nested in a card keeps its rim and ambient ring on light glass instead of nearly vanishing. `StatTile` now inherits `GlassSurface` (was `Rectangle`) and gains `fill`, `radius`, `blur` and `elevated`; its existing properties are unchanged.
+- Nhãn mặc định của `ThemeSwitch` theo ngôn ngữ (`Lang`): "Sáng"/"Tối" hoặc "Light"/"Dark", thay cho tiếng Anh cố định.
+- `ThemeSwitch` default labels follow the language (`Lang`): "Sáng"/"Tối" or "Light"/"Dark", instead of fixed English.
+- Tài liệu: README và `docs/liquid-glass.md` (bản Việt và Anh) mô tả `MiniBarChart`, `BarDatum`, `RingProgress`, `ThemeSwitch`, `GlassSurface`, `Theme.glass-icon-style`, các token mới và bố cục dùng chung; danh mục component nay ghi 67 export; sửa giá trị `glass-opacity` mặc định trong tài liệu thành 0.45.
+- Docs: README and `docs/liquid-glass.md` (Vietnamese and English) cover `MiniBarChart`, `BarDatum`, `RingProgress`, `ThemeSwitch`, `GlassSurface`, `Theme.glass-icon-style`, the new tokens and the shared layout; the component catalogue now lists 67 exports; the documented default `glass-opacity` is corrected to 0.45.
+
+### Fixed
+
+- Đường ngăn Liquid Glass rõ hơn: thấp nhất 1.36:1 trên thẻ ở mọi kiểu kính và mọi nền (trước đó thấp nhất 1.19:1, ở Crystal sáng). `tools/contrast.py` nay chặn ngưỡng 1.3:1 cho đường ngăn kính.
+- Liquid Glass separators are easier to see: at least 1.36:1 on cards for every glass style and backdrop (was as low as 1.19:1, on light Crystal). `tools/contrast.py` now gates glass separators at 1.3:1.
+- Nền cửa sổ Liquid Glass giữ độ đục tối thiểu 0.32 khi chưa bật "Nền mờ", nên tiêu đề trang ở Clear và Crystal đạt ít nhất 2.1:1 trên nền khó nhất, thay vì 1.2 đến 1.8:1 như trước. Thẻ vẫn trong như preset.
+- The Liquid Glass window keeps a minimum opacity of 0.32 with Frosted off, so the page title in Clear and Crystal reaches at least 2.1:1 on the hardest backdrop, up from 1.2 to 1.8:1. Cards stay as clear as their preset.
+
 ## [0.8.1] - 2026-12-18
 
 ### Added

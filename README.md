@@ -112,7 +112,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 
 ## Giao diện và token
 
-`Theme` (trong `ui/theme.slint`) nhận **bảy đầu vào**: `family` (`int`, chỉ số trong `Theme.families`, mặc định `0` = **Cinder**), `dark` (`bool`, mặc định `true`), `accent` (`color`, mặc định `#0a7aff`), và năm đầu vào chỉ dùng cho Liquid Glass: `glass-opacity` (`float`, 0 đến 1, mặc định 0.35), `glass-style` (`int`, 0 = Regular, 1 = Clear, 2 = Crystal), `reduced-transparency` (`bool`, theo thiết bị phụ trợ), `frosted` (`bool`, mặc định tắt). Mọi màu sắc, bo góc, cỡ chữ và line-height khác đều suy ra từ đó. Có hai theme: **Cinder** (bề mặt xám trung tính kiểu Windows 11, nền tối màu than) và **Liquid Glass** (bề mặt trong mờ có backdrop-blur, viền phản xạ Fresnel). `AppearanceGroup` có hàng "Chủ đề" để chọn theme (`show-family: false` để ẩn, `family-changed(int)` để lưu). Năm màu nhấn tuyển chọn (`Theme.accents`, khớp với `cino_ui::color::ACCENTS`) gồm `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`. Xem thêm [docs/liquid-glass.md](docs/liquid-glass.md).
+`Theme` (trong `ui/theme.slint`) nhận **chín đầu vào**: `family` (`int`, chỉ số trong `Theme.families`, mặc định `0` = **Cinder**), `dark` (`bool`, mặc định `true`), `accent` (`color`, mặc định `#0a7aff`); bốn đầu vào chỉ dùng cho Liquid Glass: `glass-opacity` (`float`, 0 đến 1, mặc định 0.45), `glass-style` (`int`, 0 = Regular, 1 = Clear, 2 = Crystal), `glass-icon-style` (`int`, 0 = Line, 1 = Clear, 2 = Color, mặc định 1; xem [Biểu tượng](#biểu-tượng)), `reduced-transparency` (`bool`, theo cài đặt hiệu ứng trong suốt của Windows); và hai đầu vào cho tuỳ chọn Nền mờ dùng chung hai theme: `frosted` (`bool`, mặc định tắt) và `mica-active` (`bool`, app đặt khi Mica đã áp xong). Mọi màu sắc, bo góc, cỡ chữ và line-height khác đều suy ra từ đó. Có hai theme: **Cinder** (bề mặt xám trung tính kiểu Windows 11, nền tối màu than) và **Liquid Glass** (bề mặt trong mờ có backdrop-blur, viền phản xạ Fresnel). `AppearanceGroup` có hàng "Chủ đề" để chọn theme (`show-family: false` để ẩn, `family-changed(int)` để lưu). Năm màu nhấn tuyển chọn (`Theme.accents`, khớp với `cino_ui::color::ACCENTS`) gồm `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`. Xem thêm [docs/liquid-glass.md](docs/liquid-glass.md).
 
 | Nhóm | Token | Cinder tối (`dark: true`) | Cinder sáng (`dark: false`) |
 |---|---|---|---|
@@ -141,11 +141,24 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 
 Liquid Glass: `r-group` 16px, `r-hero` 18px, `r-control` 10px, `r-popup` 16px (r-window giữ 8px). Các token màu trong bảng trên áp dụng cho Cinder; Liquid Glass dùng màu trong suốt theo `glass-opacity`; xem [docs/liquid-glass.md](docs/liquid-glass.md).
 
+Hai theme dùng **cùng một bố cục**: thanh bên là ô phẳng đầy chiều cao chạy lên tới mép trên, mục chọn là hình chữ nhật bo `r-control`, icon thanh bên nằm trong ô 22px nên chữ thẳng hàng ở cả hai theme. Đổi theme chỉ đổi bề mặt và màu, không đổi cấu trúc.
+
+Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app không cần đặt):
+
+| Token | Dùng cho | Cinder | Liquid Glass |
+|---|---|---|---|
+| `sidebar-edge` | Vạch 1px ở mép phải thanh bên | `transparent` | `separator` |
+| `chart-track` | Rãnh cột của `MiniBarChart` | `control-off` | `#ffffff10` tối / `#0f172a0e` sáng |
+| `chart-bar` | Cột thường (không nổi bật) của `MiniBarChart` | mực Cinder, alpha 0.133 tối / 0.11 sáng | `#ffffff22` tối / `#0f172a1c` sáng |
+| `bead-highlight` / `bead-rim` | Điểm sáng và viền của giọt kính trên `ProgressBar` và `RingProgress` | `#ffffffd8` / `#ffffffcc` tối, `#fffffff2` sáng | như Cinder |
+
+Đường ngăn (`separator`) của Liquid Glass đạt tối thiểu **1.3:1** trên thẻ ở mọi kiểu kính và mọi nền; `tools/contrast.py` kiểm tra ngưỡng này.
+
 Độ tương phản của `label2` thấp nhất ở nền sáng là **6.03:1** trên `window-bg`. `label3` tối trên `group` đạt **5.35:1**, sáng trên `group` đạt **4.0:1**. `label3` cố ý dưới ngưỡng 4.5 để làm chữ phụ trợ, không dùng cho nội dung đọc. Màu `success`/`warning` dạng nền quá nhạt để làm chữ trên nền sáng (xanh 2.2:1, cam 2.1:1 trên trắng); chữ và nhãn trạng thái dùng `*-text`. Lưu ý: số tương phản cần chạy lại sau khi PR token merge.
 
 ## Danh mục component
 
-`ui/index.slint` export đầy đủ **63** thành phần, chia theo file nguồn và trang tương ứng trong `examples/gallery`:
+`ui/index.slint` export đầy đủ **67** thành phần, chia theo file nguồn và trang tương ứng trong `examples/gallery`:
 
 ### Global nền tảng (`theme.slint`, `lang.slint`, `motion.slint`, `focus.slint`)
 
@@ -162,6 +175,7 @@ Liquid Glass: `r-group` 16px, `r-hero` 18px, `r-control` 10px, `r-popup` 16px (r
 | Tên | Công dụng | Trang gallery |
 |---|---|---|
 | `Switch` | Công tắc trượt bật/tắt | Controls |
+| `ThemeSwitch` | Công tắc Sáng/Tối có icon mặt trời và mặt trăng; `light-label`/`dark-label` mặc định "Sáng"/"Tối" theo `Lang`; trình đọc màn hình đọc "Chế độ tối" kèm giá trị hiện tại | Appearance (Liquid Glass) |
 | `Slider` | Thanh trượt chọn giá trị trong khoảng `minimum`–`maximum`, bước `step`, callback `changed` | Appearance (Liquid Glass) |
 | `GroupBox` | Thẻ nhóm cài đặt bo góc | Controls |
 | `RowSeparator` | Vạch ngăn mảnh giữa các dòng | Controls |
@@ -179,11 +193,14 @@ Liquid Glass: `r-group` 16px, `r-hero` 18px, `r-control` 10px, `r-popup` 16px (r
 | `ScrollBar` | Thanh cuộn mảnh cho `Flickable` | Lists / Page |
 | `Badge` | Nhãn viên nhỏ; `tone` chọn màu theo token trạng thái | Controls |
 | `BadgeTone` | Enum tông nhãn: `accent`, `success`, `warning`, `danger`, `neutral` | Controls |
-| `StatTile` | Ô số liệu: một con số lớn và nhãn; `idle` làm mờ khi chưa có số | Controls |
+| `StatTile` | Ô số liệu: một con số lớn và nhãn; `idle` làm mờ khi chưa có số. Kế thừa `GlassSurface` nên viền và bóng giống thẻ nhóm ở cả hai theme | Controls |
 | `SummaryCard` | Thẻ tóm tắt bấm được: icon, tiêu đề, mô tả, nhãn trạng thái, mũi tên | Controls |
 | `LinkText` | Chữ dạng liên kết theo màu nhấn | Controls |
-| `ProgressBar` | Thanh tiến độ xác định hoặc không xác định | Probe `components` |
+| `ProgressBar` | Thanh tiến độ xác định hoặc không xác định; `glass-droplet` (mặc định bật ở Liquid Glass) gắn giọt kính ở đầu thanh | Probe `components` |
 | `ProgressState` | Enum trạng thái: `normal`, `paused`, `error`, `indeterminate` | Probe `components` |
+| `RingProgress` | Vòng tiến độ: `value` 0 đến 1, `center-text` ở giữa (mặc định phần trăm), `size`, `stroke-width`, `color`; `glass-droplet` như `ProgressBar` | Controls |
+| `BarDatum` | Struct một cột: `label`, `value` (0 đến 1), `highlight` | Controls |
+| `MiniBarChart` | Biểu đồ cột nhỏ từ `bars: [BarDatum]`; cột `highlight` tô màu nhấn. `title` là tên biểu đồ cho trình đọc màn hình (mặc định "Biểu đồ cột"), `value-texts` là chữ đọc cho từng cột (mặc định phần trăm) | Controls |
 
 ### Hộp thoại và popup (`ui/dialogs.slint`)
 
@@ -220,15 +237,15 @@ Liquid Glass: `r-group` 16px, `r-hero` 18px, `r-control` 10px, `r-popup` 16px (r
 
 | Tên | File | Công dụng | Trang gallery |
 |---|---|---|---|
-| `Sidebar` | `ui/navigation.slint` | Thanh bên đầy chiều cao | Tất cả trang |
+| `Sidebar` | `ui/navigation.slint` | Thanh bên đầy chiều cao, cùng bố cục ở cả hai theme (Liquid Glass dùng nền kính trong và thêm vạch `sidebar-edge`) | Tất cả trang |
 | `SidebarBrand` | `ui/navigation.slint` | Tên và dấu ứng dụng trên đầu thanh bên | Tất cả trang |
 | `SidebarSection` | `ui/navigation.slint` | Nhãn nhóm nhỏ chia các mục thanh bên | Tất cả trang |
 | `SidebarItem` | `ui/navigation.slint` | Một mục điều hướng trên thanh bên; `dot` hiện chấm trạng thái; `indicator` thêm vạch nhấn ngắn ở mục đang chọn (dùng cho thanh trang Cài đặt) | Tất cả trang, Danh sách |
 | `Page` | `ui/navigation.slint` | Trang nội dung tự cuộn; `title` đặt tiêu đề trang khi cửa sổ không có hàng tiêu đề hợp nhất, `description` đặt câu mô tả đầu trang, cột rộng tối đa `content-max` và canh giữa | Tất cả trang |
 | `AccentPicker` | `ui/appearance.slint` | Hàng ô chọn màu nhấn | Appearance |
-| `AppearanceGroup` | `ui/appearance.slint` | Nhóm Giao diện: chủ đề, kiểu kính và độ đục (khi Liquid Glass), tối/sáng, màu nhấn, ngôn ngữ | Appearance |
+| `AppearanceGroup` | `ui/appearance.slint` | Nhóm Giao diện: chủ đề, kiểu kính, kiểu biểu tượng và độ đục (khi Liquid Glass), nền mờ (`show-frosted`), tối/sáng (`ThemeSwitch` khi Liquid Glass), màu nhấn, ngôn ngữ | Appearance |
 | `AccentLogo` | `ui/logo.slint` | Logo vẽ từ SVG path, tô ombre từ màu nhấn | Thanh bên gallery |
-| `GlassSurface` | `ui/glass.slint` | Bề mặt Liquid Glass: làm mờ nền phía sau, viền phản quang, tự lùi về thẻ Cinder đặc khi tắt glass | - |
+| `GlassSurface` | `ui/glass.slint` | Bề mặt dùng chung cho thẻ: ở Liquid Glass làm mờ nền phía sau, có viền phản quang và vòng bóng trên nền sáng; ở Cinder là thẻ đặc. `GroupBox`, `StatTile`, `SummaryCard` đều dựng trên nó | Controls |
 
 ## Biểu tượng
 
@@ -237,6 +254,14 @@ Liquid Glass: `r-group` 16px, `r-hero` 18px, `r-control` 10px, `r-popup` 16px (r
 - **Icon vector một màu (legacy)**: dùng `stroke` và tuỳ chọn `fill` trong `IconData` (`parts` rỗng, `uses-asset: false`), vẽ bằng `Path` với `stroke-width: 1.4px` và đầu nét bo tròn, nhận màu qua `Icon.color`.
 - **Icon nhiều lớp (`IconPart`)**: để `parts` chứa danh sách `{ stroke, fill, ink }`, lấy màu từ `IconPalette` (tự thích ứng `Theme.dark`). `IconPalette.slate` là màu xám xanh trung tính cho icon tiện ích hoặc chung chung; để dành tím (`violet`) cho logo và số ít icon thật sự cần, để một trang nhiều icon không ngả hết về tím.
 - **Glyph ảnh (`uses-asset: true`)**: đọc ảnh từ `ui/glyphs/` (40 tệp PNG 96x96 và 9 tệp SVG trong repo hiện tại). Các icon điều hướng và thanh bên (`pack-*`, `settings`, `theme`) là SVG: Slint vẽ SVG đúng kích thước hiển thị nên mép mượt, không răng cưa ở mọi mức thu phóng; PNG 96px khi thu nhỏ còn 18px bằng trình vẽ phần mềm sẽ bị răng cưa. Các tên `udm-*` đã được đổi thành tên chuẩn (`settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`), không còn bí danh, theo [tài liệu đóng băng tên](docs/naming-freeze.md).
+
+Ở Liquid Glass, `Theme.glass-icon-style` chọn cách vẽ icon nhiều lớp và glyph ảnh (Cinder không đổi):
+
+- `0` **Line**: icon nét, không có ô nền.
+- `1` **Clear** (mặc định): icon nằm trên ô kính mờ, các lớp `IconPart` in nổi trên ô.
+- `2` **Color**: icon dùng glyph ảnh màu trên ô kính.
+
+`AppearanceGroup` có hàng "Kiểu biểu tượng" cho tuỳ chọn này; lưu lựa chọn qua `glass-icon-style-changed(int)`.
 
 Để thêm một glyph mới: vẽ trên lưới 24x24 (hoặc xuất PNG sắc nét vào `ui/glyphs/`), khai báo `out property <IconData>` trong `Icons`, và đưa vào trang `Icons` của `examples/gallery/ui/gallery.slint` (và `probes.slint` nếu cần).
 
