@@ -37,7 +37,7 @@ Thư viện được thiết kế theo hướng **nền móng, không phải lu�
 
 ## Bắt đầu
 
-`cino-ui` đã phát hành trên crates.io (phiên bản hiện hành 0.7.0). Ứng dụng tiêu thụ khai báo dependency Cargo tới crate thay vì vendor code nguồn. UDM dùng ghim registry chính xác (`=0.4.9`) và không bao giờ vendor; Yeager dùng ghim registry tương tự và giữ một `[patch.crates-io]` tùy chọn tới commit đã kiểm thử trên main khi cần. Cách tích hợp hiện hành:
+`cino-ui` đã phát hành trên crates.io (phiên bản hiện hành 0.7.0). Ứng dụng tiêu thụ khai báo dependency Cargo tới crate thay vì vendor code nguồn. UDM dùng ghim registry chính xác (`=x.y.z`) và không bao giờ vendor; Yeager dùng ghim registry tương tự và giữ một `[patch.crates-io]` tùy chọn tới commit đã kiểm thử trên main khi cần. Cách tích hợp hiện hành:
 
 1. Thêm `cino-ui` vào `[dependencies]` trong `Cargo.toml` của ứng dụng (kèm feature phía Windows cần thiết).
 2. Trong `build.rs` của ứng dụng, ánh xạ khóa thư viện `@cino-ui` tới `ui/index.slint` của crate qua `cino_ui::library_paths()` và `slint_build::CompilerConfiguration::with_library_paths`.
@@ -112,34 +112,36 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 
 ## Giao diện và token
 
-`Theme` (trong `ui/theme.slint`) chỉ nhận **ba đầu vào**: `family` (`int`, chỉ số trong `Theme.families`, mặc định `0` là **Cinder**), `dark` (`bool`, mặc định `true`) và `accent` (`color`, mặc định `#0a7aff`). Mọi màu sắc, bo góc, cỡ chữ và line-height khác đều suy ra từ ba biến này. Cinder là theme hiện có: bề mặt xám trung tính kiểu Windows 11, nền tối màu than. `AppearanceGroup` có hàng "Chủ đề" để chọn theme (`show-family: false` để ẩn, `family-changed(int)` để lưu). Năm màu nhấn tuyển chọn (`Theme.accents`, khớp với `cino_ui::color::ACCENTS`) gồm `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`.
+`Theme` (trong `ui/theme.slint`) nhận **bảy đầu vào**: `family` (`int`, chỉ số trong `Theme.families`, mặc định `0` = **Cinder**), `dark` (`bool`, mặc định `true`), `accent` (`color`, mặc định `#0a7aff`), và năm đầu vào chỉ dùng cho Liquid Glass: `glass-opacity` (`float`, 0 đến 1, mặc định 0.35), `glass-style` (`int`, 0 = Regular, 1 = Clear, 2 = Crystal), `reduced-transparency` (`bool`, theo thiết bị phụ trợ), `frosted` (`bool`, mặc định tắt). Mọi màu sắc, bo góc, cỡ chữ và line-height khác đều suy ra từ đó. Có hai theme: **Cinder** (bề mặt xám trung tính kiểu Windows 11, nền tối màu than) và **Liquid Glass** (bề mặt trong mờ có backdrop-blur, viền phản xạ Fresnel). `AppearanceGroup` có hàng "Chủ đề" để chọn theme (`show-family: false` để ẩn, `family-changed(int)` để lưu). Năm màu nhấn tuyển chọn (`Theme.accents`, khớp với `cino_ui::color::ACCENTS`) gồm `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`. Xem thêm [docs/liquid-glass.md](docs/liquid-glass.md).
 
-| Nhóm | Token | Giá trị tối (`dark: true`) | Giá trị sáng (`dark: false`) |
+| Nhóm | Token | Cinder tối (`dark: true`) | Cinder sáng (`dark: false`) |
 |---|---|---|---|
-| Chữ | `label` | `#f5f5f7` | `#1d1d1f` |
-| Chữ phụ | `label2` | `#ebebf5a6` | `#3c3c43c7` |
-| Chữ cấp ba (chevron, số chưa có, nhãn nhóm thanh bên) | `label3` | `#ebebf580` | `#3c3c4399` |
+| Chữ | `label` | `#ffffff` | `#1b1b1b` |
+| Chữ phụ | `label2` | `#ffffffc5` | `#0000009e` |
+| Chữ cấp ba (chevron, số chưa có, nhãn nhóm thanh bên) | `label3` | `#ffffff8b` | `#00000080` |
 | Chữ trên nền nhấn | `on-accent` | `#ffffff` | `#ffffff` |
-| Nền cửa sổ | `window-bg` | `#131315` | `#ececf0` |
-| Nền thanh bên | `sidebar-bg` | `#1c1c1f` | `#fbfbfd` |
-| Thẻ nhóm | `group` | `#28282c` | `#ffffff` |
-| Thẻ nhóm phụ | `group-alt` | `#333338` | `#f0f0f3` |
-| Đường ngăn | `separator` | `#ffffff1a` | `#0000001a` |
-| Nền công tắc tắt / viền | `control-off` / `control-off-ring` | `#48484a` / `#8e8e93` | `#e3e3e8` / `#8e8e93` |
+| Nền cửa sổ | `window-bg` | `#202020` | `#f3f3f3` |
+| Nền thanh bên | `sidebar-bg` | `#1c1c1c` | `#f9f9f9` |
+| Thẻ nhóm | `group` | `#2b2b2b` | `#ffffff` |
+| Thẻ nhóm phụ | `group-alt` | `#323232` | `#f5f5f5` |
+| Đường ngăn | `separator` | `#ffffff17` | `#00000017` |
+| Nền công tắc tắt / viền | `control-off` / `control-off-ring` | `#3d3d3d` / `#8e8e93` | `#e5e5e5` / `#8e8e93` |
 | Mục thanh bên chọn | `sidebar-sel` | `#ffffff1a` | `#0000000d` |
 | Mục thanh bên khi rê chuột | `sidebar-hover` | `#ffffff0f` | `#00000008` |
 | Lớp phủ / bóng | `scrim` / `shadow` | `#00000080` / `#00000040` | `#00000080` / `#00000040` |
 | Trạng thái (nền) | `success` / `danger` / `warning` | `#34c759` / `#ff3b30` / `#ff9500` | `#34c759` / `#ff3b30` / `#ff9500` |
 | Trạng thái (chữ, nhãn) | `success-text` / `danger-text` / `warning-text` | `#30d158` / `#ff453a` / `#ff9f0a` | `#248a3d` / `#d70015` / `#b25000` |
 | Nút đóng | `close-hover` / `close-pressed` | `#c42b1c` / `#c83c31` | `#c42b1c` / `#c83c31` |
-| Bo góc | `r-window` / `r-group` / `r-hero` / `r-popup` / `r-control` | `8px` / `12px` / `14px` / `12px` / `8px` | như bản tối |
+| Bo góc | `r-window` / `r-group` / `r-hero` / `r-popup` / `r-control` / `r-window-small` | `8px` / `12px` / `14px` / `12px` / `8px` / `4px` | như bản tối |
 | Khoảng cách (lưới 4px) | `sp-1` / `sp-2` / `sp-3` / `sp-4` / `sp-6` / `sp-8` | `4` / `8` / `12` / `16` / `24` / `32px` | như bản tối |
 | Cột nội dung tối đa | `content-max` | `760px` | `760px` |
 | Kiểu chữ | `fs-display` / `fs-page` / `fs-title` / `fs-body` / `fs-heading` / `fs-sub` / `fs-caption` | `26` / `22` / `18` / `14` / `13` / `12.5` / `12px` | như bản tối |
 | Giãn dòng & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.25` / `1.3` / `1.36` / `"Inter"` | như bản tối |
 | Vòng focus | `focus-ring` | `#ffffff` | `#000000` |
 
-Độ tương phản của `label` và `label2` trên cả 4 bề mặt (`window-bg`, `sidebar-bg`, `group`, `group-alt`) được kiểm tra tự động bằng `tools/contrast.py` theo chuẩn WCAG AA (`>= 4.5`). Điểm thấp nhất của `label2` ở chế độ sáng là `5.06` trên `window-bg`. `label3` cố ý dưới ngưỡng 4.5 (khoảng 4:1 trên `group` tối, 3.4:1 trên `group` sáng), nên chỉ dùng cho chữ phụ trợ, không dùng cho nội dung đọc. Màu `success`/`warning` dạng nền quá nhạt để làm chữ trên nền sáng (xanh 2.2:1, cam 2.1:1 trên trắng); chữ và nhãn trạng thái dùng `*-text`.
+Liquid Glass: `r-group` 16px, `r-hero` 18px, `r-control` 10px, `r-popup` 16px (r-window giữ 8px). Các token màu trong bảng trên áp dụng cho Cinder; Liquid Glass dùng màu trong suốt theo `glass-opacity`; xem [docs/liquid-glass.md](docs/liquid-glass.md).
+
+Độ tương phản của `label2` thấp nhất ở nền sáng là **6.03:1** trên `window-bg`. `label3` tối trên `group` đạt **5.35:1**, sáng trên `group` đạt **4.0:1**. `label3` cố ý dưới ngưỡng 4.5 để làm chữ phụ trợ, không dùng cho nội dung đọc. Màu `success`/`warning` dạng nền quá nhạt để làm chữ trên nền sáng (xanh 2.2:1, cam 2.1:1 trên trắng); chữ và nhãn trạng thái dùng `*-text`. Lưu ý: số tương phản cần chạy lại sau khi PR token merge.
 
 ## Danh mục component
 
@@ -149,7 +151,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 
 | Tên | File | Công dụng | Trang gallery |
 |---|---|---|---|
-| `Theme` | `ui/theme.slint` | Global giữ `dark`, `accent` và toàn bộ token suy ra | Tất cả trang |
+| `Theme` | `ui/theme.slint` | Global chứa các đầu vào theme (family, dark, accent, kính) và mọi token suy ra | Tất cả trang |
 | `Lang` | `ui/lang.slint` | Global `Lang.t(vi, en)` chọn chuỗi theo `english` | Appearance |
 | `Motion` | `ui/motion.slint` | Thời lượng animation (`none` 0ms, `fast` 90ms, `base` 160ms, `slow` 260ms); `reduced` đưa về 0ms | Probe (`--freeze`) |
 | `InputModality` | `ui/focus.slint` | Theo dõi thao tác bàn phím hay chuột; Tab bật vòng focus | Probe `focus` |
@@ -160,7 +162,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 | Tên | Công dụng | Trang gallery |
 |---|---|---|
 | `Switch` | Công tắc trượt bật/tắt | Controls |
-| `Slider` | Thanh trượt chọn giá trị trong khoảng `minimum`–`maximum`, bước `step`, callback `changed` | - |
+| `Slider` | Thanh trượt chọn giá trị trong khoảng `minimum`–`maximum`, bước `step`, callback `changed` | Appearance (Liquid Glass) |
 | `GroupBox` | Thẻ nhóm cài đặt bo góc | Controls |
 | `RowSeparator` | Vạch ngăn mảnh giữa các dòng | Controls |
 | `ListRow` | Một dòng của danh sách phẳng (lượt tải, tệp, lịch sử): không thẻ riêng, vạch mảnh giữa các dòng, nền nhạt khi rê chuột hoặc chọn, vạch nhấn ngắn ở mép trái dòng đang chọn | Danh sách |
@@ -224,7 +226,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 | `SidebarItem` | `ui/navigation.slint` | Một mục điều hướng trên thanh bên; `dot` hiện chấm trạng thái; `indicator` thêm vạch nhấn ngắn ở mục đang chọn (dùng cho thanh trang Cài đặt) | Tất cả trang, Danh sách |
 | `Page` | `ui/navigation.slint` | Trang nội dung tự cuộn; `title` đặt tiêu đề trang khi cửa sổ không có hàng tiêu đề hợp nhất, `description` đặt câu mô tả đầu trang, cột rộng tối đa `content-max` và canh giữa | Tất cả trang |
 | `AccentPicker` | `ui/appearance.slint` | Hàng ô chọn màu nhấn | Appearance |
-| `AppearanceGroup` | `ui/appearance.slint` | Nhóm cài đặt tối/sáng, màu nhấn, ngôn ngữ | Appearance |
+| `AppearanceGroup` | `ui/appearance.slint` | Nhóm Giao diện: chủ đề, kiểu kính và độ đục (khi Liquid Glass), tối/sáng, màu nhấn, ngôn ngữ | Appearance |
 | `AccentLogo` | `ui/logo.slint` | Logo vẽ từ SVG path, tô ombre từ màu nhấn | Thanh bên gallery |
 | `GlassSurface` | `ui/glass.slint` | Bề mặt Liquid Glass: làm mờ nền phía sau, viền phản quang, tự lùi về thẻ Cinder đặc khi tắt glass | - |
 
@@ -255,19 +257,23 @@ Gallery cũng cung cấp chế độ chụp ảnh và tự kiểm tra (probe) �
 cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280x800 --freeze --out shot.png
 ```
 
+- Chế độ gallery tương tác đầy đủ: `cargo run -p cino-ui-gallery -- --gallery [--page controls|lists|dialogs|icons|appearance|sheet|dialog]`. Bật Liquid Glass: `GALLERY_GLASS=1`, `GALLERY_GLASS_STYLE=clear`, `SLINT_BACKEND=winit-skia`. Xem [docs/liquid-glass.md](docs/liquid-glass.md) mục 5.
+- Thêm `--snapshot` để chụp ảnh renderer (không dùng cho ảnh release); trên Windows `--out` chụp OS mặc định.
+- Thêm `--close-hover`, `--pointer` cho ảnh có trạng thái hover/con trỏ.
 - Thêm `--capture-os` để ép chụp cửa sổ qua `tools/os_capture.py` trên Windows.
 - Chạy tự kiểm tra từ CLI: `--selftest dlg` hoặc `--selftest focus`.
+- Biến môi trường: `GALLERY_GLASS` (bật kính), `GALLERY_GLASS_STYLE` (regular/clear/crystal hoặc 0/1/2), `GALLERY_GLASS_OPACITY` (0..1), `GALLERY_LIGHT` (chế độ sáng), `GALLERY_EN` (tiếng Anh), `GALLERY_ACCENT` (màu nhấn), `GALLERY_PAGE` (số 0..4), `GALLERY_DIALOG`, `GALLERY_SHEET`.
 
 ## Câu hỏi thường gặp
 
 **`cino-ui` được phân phối thế nào?**
-Crate đã phát hành trên crates.io (phiên bản hiện hành 0.7.0) và ứng dụng tiêu thụ UDM, Yeager đều khai báo dependency Cargo ở đó: UDM ghim chính xác `=0.4.9` và không vendor, Yeager ghim tương tự kèm một `[patch.crates-io]` tùy chọn tới commit main đã kiểm thử. `build.rs` trỏ `with_library_paths` tới `ui/index.slint` của crate qua `cino_ui::library_paths()`. Vendor-sync với `KIT-VERSION` là quy trình legacy cho bản sao được vendor hóa.
+Crate đã phát hành trên crates.io (phiên bản hiện hành 0.7.0) và ứng dụng tiêu thụ UDM, Yeager đều khai báo dependency Cargo ở đó: UDM ghim chính xác `=x.y.z` và không vendor, Yeager ghim tương tự kèm một `[patch.crates-io]` tùy chọn tới commit main đã kiểm thử. `build.rs` trỏ `with_library_paths` tới `ui/index.slint` của crate qua `cino_ui::library_paths()`. Vendor-sync với `KIT-VERSION` là quy trình legacy cho bản sao được vendor hóa.
 
-**Khung cửa sổ và khay hệ thống hoạt động thế nào ở bản 0.4.7?**
-Kit tự vẽ toàn bộ khung cửa sổ theo hướng Yeager (không dùng khung cửa sổ gốc của Windows): `src/windows.rs` giữ `WS_OVERLAPPEDWINDOW` và thu hồi toàn bộ `WM_NCCALCSIZE` làm vùng client, còn `WindowShell`, `TitleBar` và `CaptionButton` vẽ nền đặc `Theme.window-bg` với cung bo 8px (`Theme.r-window`, hoặc `Theme.r-window-small` 4px). Các góc được cắt bằng window region native (`CreateRoundRectRgn` + `SetWindowRgn`, bán kính 8 DIP theo DPI) kèm hit-test thật (`WM_NCHITTEST`: kéo tiêu đề, thu nhỏ, phóng to, đóng, cạnh/góc đổi cỡ và vùng loại trừ `exclusions`) nên **Snap** và **Snap Layouts** trên nút phóng to vẫn hoạt động tự nhiên như cửa sổ Windows gốc. Do dùng window region, cửa sổ không có bóng đổ DWM (viền 1px `Theme.separator` giữ mép) và `DWMSBT_NONE` tắt Mica để không tràn qua vết cắt góc. Khay hệ thống vẫn dùng icon vẽ riêng (`cino_ui::tray::TrayArt` tô `tray.bin` theo màu nhấn, `windows::tray_icon_size`, `windows::set_menu_theme`).
+**Khung cửa sổ và khay hệ thống hoạt động thế nào?**
+Kit tự vẽ toàn bộ khung cửa sổ theo hướng Yeager (không dùng khung cửa sổ gốc của Windows): `src/windows.rs` giữ `WS_OVERLAPPEDWINDOW` và thu hồi toàn bộ `WM_NCCALCSIZE` làm vùng client, còn `WindowShell`, `TitleBar` và `CaptionButton` vẽ nền đặc `Theme.window-bg` với cung bo 8px (`Theme.r-window`, hoặc `Theme.r-window-small` 4px). Các góc được cắt bằng window region native (`CreateRoundRectRgn` + `SetWindowRgn`, bán kính 8 DIP theo DPI) kèm hit-test thật (`WM_NCHITTEST`: kéo tiêu đề, thu nhỏ, phóng to, đóng, cạnh/góc đổi cỡ và vùng loại trừ `exclusions`) nên **Snap** và **Snap Layouts** trên nút phóng to vẫn hoạt động tự nhiên như cửa sổ Windows gốc. `CornerMode::Auto` giao góc cho DWM trên Windows 11 có GPU thật (góc mịn, có bóng). `FrameConfig.backdrop` mặc định `None`; Liquid Glass dùng `ClearGlass` cùng `Smooth` hoặc `Auto`. Thay backdrop lúc chạy bằng `set_window_backdrop`. Khay hệ thống vẫn dùng icon vẽ riêng (`cino_ui::tray::TrayArt` tô `tray.bin` theo màu nhấn, `windows::tray_icon_size`, `windows::set_menu_theme`).
 
-**Renderer nào dựng hình, `femtovg` hay `software`?**
-App tiêu thụ tự chọn: feature `winit` không kéo theo renderer nào, app bật một trong hai feature passthrough của kit là `renderer-femtovg` hoặc `renderer-software`. Đợt spike đo gallery `femtovg` 12.52 MB, bản software nhẹ hơn 5.3%. Vết cắt góc là window region ở tầng OS nên giống hệt trên cả hai renderer (đã xác nhận trên máy desktop thật: legs tối+sáng 15/15, bảng góc 4/4). Gallery của repo giữ dựng hình `femtovg` bằng cách bật `renderer-femtovg` của kit.
+**Renderer nào dựng hình, `femtovg`, `skia` hay `software`?**
+App tiêu thụ tự chọn: feature `winit` không kéo theo renderer nào, app bật một trong ba feature passthrough của kit: `renderer-femtovg`, `renderer-software`, hoặc `renderer-skia`. Liquid Glass làm mờ trong app chỉ với Skia (`SLINT_BACKEND=winit-skia`); với femtovg nền DWM vẫn trong và mờ, thẻ không mờ phần tử phía sau. Đợt spike đo gallery `femtovg` 12.52 MB, bản software nhẹ hơn 5.3%. Vết cắt góc là window region ở tầng OS nên giống hệt trên cả hai renderer (đã xác nhận trên máy desktop thật: legs tối+sáng 15/15, bảng góc 4/4). Gallery của repo chạy cả `renderer-femtovg` và `renderer-skia` để trình diễn đầy đủ hiệu ứng kính.
 
 **Khi nào nên bật edition 1.19?**
 Biên dịch `.slint` trực tiếp mặc định giữ edition 1.18. Chỉ thêm `.with_edition((1, 19))` vào `CompilerConfiguration` nếu ứng dụng của bạn chủ động nâng cùng gallery.
@@ -281,13 +287,15 @@ Tích hợp khung cửa sổ kit trên Windows (`src/windows.rs`):
 
 - Gọi `windows::apply_frame_when_ready(&ui, FrameConfig { radius: ui.global::<Theme>().get_r_window() as i32, ..Default::default() })` sau `show()`, hoặc dùng `windows::bind_frame(&ui, config, ...)` để đồng bộ `WindowFrame` (trạng thái `active`, `maximized`, `hover-hit`, `pressed-hit`, `smooth`).
 - Giữ khớp `TitleBar.show-maximize`, cờ `minimize`/`maximize`, `WindowShell.radius` (8 DIP từ `Theme.r-window` hoặc 4 DIP từ `Theme.r-window-small`), và khai báo các vùng tương tác trên thanh tiêu đề vào `FrameConfig.exclusions` (pixel logic).
+- Liquid Glass: `corners: CornerMode::Auto`, `backdrop: BackdropMode::ClearGlass` (dùng `None` khi `should_reduce_transparency()`), đặt `Theme.reduced-transparency` theo cùng hàm; đổi theme lúc chạy bằng `set_window_backdrop`.
 
 Kiểm tra nhanh từ gốc repo:
 
 ```bash
 cargo test --lib --no-default-features
-cargo check --all-features
+cargo check --all-features # bao gồm renderer-skia và glass-optics; Skia build lâu, cần toolchain C++
 cargo build -p cino-ui-gallery
+cargo test --workspace
 ```
 
 Các cổng kiểm tra Python (chỉ dùng thư viện chuẩn):

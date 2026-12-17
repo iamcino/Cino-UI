@@ -37,7 +37,7 @@ It is built as a **foundation, not a style law**: apps compose their own screens
 
 ## Getting started
 
-`cino-ui` is published on crates.io (current version 0.7.0). Consumer apps declare a Cargo dependency on the crate instead of vendoring source. UDM uses an exact registry pin (`=0.4.9`) and never vendors; Yeager uses a similar registry pin and keeps an optional `[patch.crates-io]` to a tested main commit when needed. Current integration:
+`cino-ui` is published on crates.io (current version 0.7.0). Consumer apps declare a Cargo dependency on the crate instead of vendoring source. UDM uses an exact registry pin (`=x.y.z`) and never vendors; Yeager uses a similar registry pin and keeps an optional `[patch.crates-io]` to a tested main commit when needed. Current integration:
 
 1. Add `cino-ui` to `[dependencies]` in the app's `Cargo.toml` (with the Windows-side features it needs).
 2. In the app's `build.rs`, map `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()` and `slint_build::CompilerConfiguration::with_library_paths`.
@@ -112,34 +112,36 @@ Add `--dry-run` to preview copies without modifying files.
 
 ## Theme and tokens
 
-`Theme` (`ui/theme.slint`) takes **three inputs only**: `family` (`int`, an index into `Theme.families`, default `0` = **Cinder**), `dark` (`bool`, default `true`), and `accent` (`color`, default `#0a7aff`). Every other color, radius, font size, and line-height factor is derived. Cinder is the current theme: Windows 11 neutral surfaces, charcoal in dark mode. `AppearanceGroup` has a "Theme" row for picking it (`show-family: false` hides it, `family-changed(int)` lets the app save). Five curated accents (`Theme.accents`, matching `cino_ui::color::ACCENTS`) are `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, and `#af52de`.
+`Theme` (`ui/theme.slint`) takes **seven inputs**: `family` (`int`, an index into `Theme.families`, default `0` = **Cinder**), `dark` (`bool`, default `true`), `accent` (`color`, default `#0a7aff`), plus four that only affect Liquid Glass: `glass-opacity` (`float`, 0 to 1, default 0.35), `glass-style` (`int`, 0 = Regular, 1 = Clear, 2 = Crystal), `reduced-transparency` (`bool`, follows the rendering backend), and `frosted` (`bool`, off by default). Everything else is derived from these. There are two themes: **Cinder** (Windows 11 neutral surfaces, charcoal in dark mode) and **Liquid Glass** (translucent surfaces with backdrop-blur and Fresnel rim). `AppearanceGroup` has a "Theme" row for picking it (`show-family: false` hides it, `family-changed(int)` lets the app save). Five curated accents (`Theme.accents`, matching `cino_ui::color::ACCENTS`) are `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, and `#af52de`. See [docs/liquid-glass.md](docs/liquid-glass.md).
 
 | Group | Token | Dark (`dark: true`) | Light (`dark: false`) |
 |---|---|---|---|
-| Text | `label` | `#f5f5f7` | `#1d1d1f` |
-| Secondary text | `label2` | `#ebebf5a6` | `#3c3c43c7` |
-| Tertiary text (chevrons, idle figures, sidebar group labels) | `label3` | `#ebebf580` | `#3c3c4399` |
+| Text | `label` | `#ffffff` | `#1b1b1b` |
+| Secondary text | `label2` | `#ffffffc5` | `#0000009e` |
+| Tertiary text (chevrons, idle figures, sidebar group labels) | `label3` | `#ffffff8b` | `#00000080` |
 | Text on accent | `on-accent` | `#ffffff` | `#ffffff` |
-| Window surface | `window-bg` | `#131315` | `#ececf0` |
-| Sidebar surface | `sidebar-bg` | `#1c1c1f` | `#fbfbfd` |
-| Group card | `group` | `#28282c` | `#ffffff` |
-| Alternate group | `group-alt` | `#333338` | `#f0f0f3` |
-| Hairline | `separator` | `#ffffff1a` | `#0000001a` |
-| Off switch track / ring | `control-off` / `control-off-ring` | `#48484a` / `#8e8e93` | `#e3e3e8` / `#8e8e93` |
+| Window surface | `window-bg` | `#202020` | `#f3f3f3` |
+| Sidebar surface | `sidebar-bg` | `#1c1c1c` | `#f9f9f9` |
+| Group card | `group` | `#2b2b2b` | `#ffffff` |
+| Alternate group | `group-alt` | `#323232` | `#f5f5f5` |
+| Hairline | `separator` | `#ffffff17` | `#00000017` |
+| Off switch track / ring | `control-off` / `control-off-ring` | `#3d3d3d` / `#8e8e93` | `#e5e5e5` / `#8e8e93` |
 | Sidebar selection | `sidebar-sel` | `#ffffff1a` | `#0000000d` |
 | Sidebar hover | `sidebar-hover` | `#ffffff0f` | `#00000008` |
 | Scrim / shadow | `scrim` / `shadow` | `#00000080` / `#00000040` | `#00000080` / `#00000040` |
 | Status (fills) | `success` / `danger` / `warning` | `#34c759` / `#ff3b30` / `#ff9500` | `#34c759` / `#ff3b30` / `#ff9500` |
 | Status (text, badges) | `success-text` / `danger-text` / `warning-text` | `#30d158` / `#ff453a` / `#ff9f0a` | `#248a3d` / `#d70015` / `#b25000` |
 | Close button | `close-hover` / `close-pressed` | `#c42b1c` / `#c83c31` | `#c42b1c` / `#c83c31` |
-| Radii | `r-window` / `r-group` / `r-hero` / `r-popup` / `r-control` | `8px` / `12px` / `14px` / `12px` / `8px` | same as dark |
+| Radii | `r-window` / `r-group` / `r-hero` / `r-popup` / `r-control` / `r-window-small` | `8px` / `12px` / `14px` / `12px` / `8px` / `4px` | same as dark |
 | Spacing (4px grid) | `sp-1` / `sp-2` / `sp-3` / `sp-4` / `sp-6` / `sp-8` | `4` / `8` / `12` / `16` / `24` / `32px` | same as dark |
 | Content column max | `content-max` | `760px` | `760px` |
 | Type scale | `fs-display` / `fs-page` / `fs-title` / `fs-body` / `fs-heading` / `fs-sub` / `fs-caption` | `26` / `22` / `18` / `14` / `13` / `12.5` / `12px` | same as dark |
 | Line height & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.25` / `1.3` / `1.36` / `"Inter"` | same as dark |
 | Focus ring | `focus-ring` | `#ffffff` | `#000000` |
 
-Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sidebar-bg`, `group`, `group-alt`) is verified by `tools/contrast.py` against the WCAG AA floor (`>= 4.5`). The lowest `label2` ratio in light mode is `5.06` on `window-bg`. `label3` sits below 4.5 on purpose (about 4:1 on dark `group`, 3.4:1 on light `group`), so it is for supporting text only, never reading copy. The `success`/`warning` fills are too light for text on a light surface (green 2.2:1, orange 2.1:1 on white); status text and badges use the `*-text` tokens.
+Liquid Glass radii: `r-group` 16px, `r-hero` 18px, `r-control` 10px, `r-popup` 16px (r-window stays 8px). Color tokens above apply to Cinder; Liquid Glass values are translucent and depend on `glass-opacity`; see [docs/liquid-glass.md](docs/liquid-glass.md).
+
+The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg`. `label3` on dark `group` reaches **5.35:1**, on light `group` reaches **4.0:1**. `label3` is intentionally below 4.5 for supporting text only, never reading copy. The `success`/`warning` fills are too light for text on a light surface (green 2.2:1, orange 2.1:1 on white); status text and badges use the `*-text` tokens. Note: re-run contrast numbers after the token PR merges.
 
 ## Component catalog
 
@@ -149,7 +151,7 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 
 | Name | File | Purpose | Gallery page |
 |---|---|---|---|
-| `Theme` | `ui/theme.slint` | Global holding `dark`, `accent`, and all derived tokens | All pages |
+| `Theme` | `ui/theme.slint` | Global holding the theme inputs (family, dark, accent, glass) and all derived tokens | All pages |
 | `Lang` | `ui/lang.slint` | Global `Lang.t(vi, en)` language selector | Appearance |
 | `Motion` | `ui/motion.slint` | Animation durations (`none` 0ms, `fast` 90ms, `base` 160ms, `slow` 260ms); `reduced` zeroes them | Probe (`--freeze`) |
 | `InputModality` | `ui/focus.slint` | Tracks keyboard vs pointer input; Tab enables focus rings | Probe `focus` |
@@ -160,7 +162,7 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 | Name | Purpose | Gallery page |
 |---|---|---|
 | `Switch` | Sliding toggle switch | Controls |
-| `Slider` | Value slider over `minimum`–`maximum` with `step` and a `changed` callback | - |
+| `Slider` | Value slider over `minimum`–`maximum` with `step` and a `changed` callback | Appearance (Liquid Glass) |
 | `GroupBox` | Rounded settings card | Controls |
 | `RowSeparator` | Hairline divider between rows | Controls |
 | `ListRow` | One row of a flat list (downloads, files, history): no card per row, a hairline between rows, a soft fill on hover or selection, and a short accent bar inside the selected row's left edge | Lists |
@@ -223,7 +225,7 @@ Contrast for `label` and `label2` across all four surfaces (`window-bg`, `sideba
 | `SidebarItem` | `ui/navigation.slint` | Single sidebar entry; `dot` shows a status dot; `indicator` adds a short accent bar on the selected entry (for a Settings page rail) | All pages, Lists |
 | `Page` | `ui/navigation.slint` | Self-scrolling content page; `title` sets a page heading for windows without a unified title row, `description` sets a lead sentence, the column is capped at `content-max` and centered | All pages |
 | `AccentPicker` | `ui/appearance.slint` | Row of accent swatches | Appearance |
-| `AppearanceGroup` | `ui/appearance.slint` | Dark/light, accent, and language settings group | Appearance |
+| `AppearanceGroup` | `ui/appearance.slint` | Appearance group: theme, glass style and opacity (Liquid Glass), dark/light, accent, language | Appearance |
 | `AccentLogo` | `ui/logo.slint` | Logo drawn from an SVG path with accent ombre | Gallery sidebar |
 | `GlassSurface` | `ui/glass.slint` | Liquid Glass surface: backdrop blur and specular rim, falls back to a solid Cinder card when glass is off | - |
 
@@ -254,19 +256,22 @@ The gallery binary (`examples/gallery/src/main.rs`) also exposes probe capture a
 cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280x800 --freeze --out shot.png
 ```
 
-- Pass `--capture-os` to force the Python window capture fallback (`tools/os_capture.py`) on Windows.
+- Full interactive gallery mode: `cargo run -p cino-ui-gallery -- --gallery [--page controls|lists|dialogs|icons|appearance|sheet|dialog]`. Enable Liquid Glass: `GALLERY_GLASS=1`, `GALLERY_GLASS_STYLE=clear`, `SLINT_BACKEND=winit-skia`. See [docs/liquid-glass.md](docs/liquid-glass.md) section 5.
+- Pass `--snapshot` to get a renderer snapshot (not for release images); on Windows `--out` uses OS capture by default.
+- Pass `--close-hover`, `--pointer` for hover-pointer state images.
 - Run built-in CLI self-tests: `--selftest dlg` or `--selftest focus`.
+- Environment variables: `GALLERY_GLASS` (enable glass), `GALLERY_GLASS_STYLE` (regular/clear/crystal or 0/1/2), `GALLERY_GLASS_OPACITY` (0..1), `GALLERY_LIGHT` (light mode), `GALLERY_EN` (English), `GALLERY_ACCENT` (accent color), `GALLERY_PAGE` (number 0..4), `GALLERY_DIALOG`, `GALLERY_SHEET`.
 
 ## FAQ
 
 **How is `cino-ui` distributed?**
-The crate is published on crates.io (current version 0.7.0), and the consumer apps UDM and Yeager both declare a Cargo dependency there: UDM pins exactly `=0.4.9` and never vendors, Yeager pins similarly with an optional `[patch.crates-io]` to a tested main commit. `build.rs` maps `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()`. Vendor-sync with `KIT-VERSION` is the legacy workflow for vendored copies.
+The crate is published on crates.io (current version 0.7.0), and the consumer apps UDM and Yeager both declare a Cargo dependency there: UDM pins exactly `=x.y.z` and never vendors, Yeager pins similarly with an optional `[patch.crates-io]` to a tested main commit. `build.rs` maps `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()`. Vendor-sync with `KIT-VERSION` is the legacy workflow for vendored copies.
 
-**How do the window frame and tray work in 0.4.7?**
-The kit owns the window frame based on Yeager (no native Windows-drawn caption or border): `src/windows.rs` retains `WS_OVERLAPPEDWINDOW` and reclaims `WM_NCCALCSIZE` so the whole window is client area, while `WindowShell`, `TitleBar`, and `CaptionButton` paint the opaque `Theme.window-bg` with an 8px arc (`Theme.r-window`, or `Theme.r-window-small` 4px). Corners are clipped by a native window region (`CreateRoundRectRgn` + `SetWindowRgn`, 8 DIP scaled by DPI) with real `WM_NCHITTEST` hit-testing (caption drag, minimize, maximize, close, resize edges/corners, and `exclusions`), so **Snap** and **Snap Layouts** over the maximize button stay native. Because the window uses a region, there is no DWM drop shadow (the 1px `Theme.separator` border defines the edge) and `DWMSBT_NONE` keeps Mica off so it never paints behind the corner cut. The custom tray stays as before (`cino_ui::tray::TrayArt` recoloring `tray.bin` with the accent, `windows::tray_icon_size`, `windows::set_menu_theme`).
+**How do the window frame and tray work?**
+The kit owns the window frame based on Yeager (no native Windows-drawn caption or border): `src/windows.rs` retains `WS_OVERLAPPEDWINDOW` and reclaims `WM_NCCALCSIZE` so the whole window is client area, while `WindowShell`, `TitleBar`, and `CaptionButton` paint the opaque `Theme.window-bg` with an 8px arc (`Theme.r-window`, or `Theme.r-window-small` 4px). Corners are clipped by a native window region (`CreateRoundRectRgn` + `SetWindowRgn`, 8 DIP scaled by DPI) with real `WM_NCHITTEST` hit-testing (caption drag, minimize, maximize, close, resize edges/corners, and `exclusions`), so **Snap** and **Snap Layouts** over the maximize button stay native. `CornerMode::Auto` hands corners to DWM on Windows 11 with a real GPU (smooth corners, with shadow). `FrameConfig.backdrop` defaults to `None`; Liquid Glass uses `ClearGlass` with `Smooth` or `Auto`. Switch backdrop at runtime with `set_window_backdrop`. The custom tray stays as before (`cino_ui::tray::TrayArt` recoloring `tray.bin` with the accent, `windows::tray_icon_size`, `windows::set_menu_theme`).
 
-**Which renderer draws the UI, `femtovg` or `software`?**
-The consuming app chooses: the `winit` feature pulls no renderer, and the app enables one of the kit's two passthrough features, `renderer-femtovg` or `renderer-software`. The spike measured the `femtovg` gallery at 12.52 MB with the software build 5.3% lighter. The corner cut is an OS-level window region, so it is identical under both renderers (confirmed on a real desktop host: dark and light legs 15/15 with 4/4 corner tables). This repo's gallery keeps `femtovg` rendering by enabling the kit's `renderer-femtovg` feature.
+**Which renderer draws the UI, `femtovg`, `skia` or `software`?**
+The consuming app chooses: the `winit` feature pulls no renderer, and the app enables one of the kit's three passthrough features: `renderer-femtovg`, `renderer-software`, or `renderer-skia`. In-app blur (`backdrop-blur`) works only with Skia (`SLINT_BACKEND=winit-skia`); with femtovg the DWM ClearGlass backdrop shows through and blurs while cards keep their glass tint but do not blur Slint content behind them. The spike measured the `femtovg` gallery at 12.52 MB with the software build 5.3% lighter. The corner cut is an OS-level window region, so it is identical under both renderers (confirmed on a real desktop host: dark and light legs 15/15 with 4/4 corner tables). This repo's gallery runs both `renderer-femtovg` and `renderer-skia` to showcase full glass effects.
 
 **When should an app opt into Slint edition 1.19?**
 Direct `.slint` compilation defaults to edition 1.18. Add `.with_edition((1, 19))` in `build.rs` only if the app explicitly opts in alongside the gallery.
@@ -280,13 +285,15 @@ Kit window frame integration on Windows (`src/windows.rs`):
 
 - Call `windows::apply_frame_when_ready(&ui, FrameConfig { radius: ui.global::<Theme>().get_r_window() as i32, ..Default::default() })` after `show()`, or use `windows::bind_frame(&ui, config, ...)` to feed `WindowFrame` (`active`, `maximized`, `hover-hit`, `pressed-hit`, `smooth`).
 - Match `TitleBar.show-maximize`, `minimize`/`maximize` flags, `WindowShell.radius` (8 DIP from `Theme.r-window` or 4 DIP from `Theme.r-window-small`), and list interactive title-bar rectangles in `FrameConfig.exclusions` (logical pixels).
+- Liquid Glass: `corners: CornerMode::Auto`, `backdrop: BackdropMode::ClearGlass` (use `None` when `should_reduce_transparency()`), set `Theme.reduced-transparency` following the same function; switch theme at runtime with `set_window_backdrop`.
 
 Quick checks from the repository root:
 
 ```bash
 cargo test --lib --no-default-features
-cargo check --all-features
+cargo check --all-features # includes renderer-skia and glass-optics; Skia builds slowly, needs C++ toolchain
 cargo build -p cino-ui-gallery
+cargo test --workspace
 ```
 
 Python verification gates (stdlib only):
