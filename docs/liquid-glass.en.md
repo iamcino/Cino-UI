@@ -15,7 +15,7 @@ On Windows 11, the desktop blur behind the window (`BackdropMode::ClearGlass`) i
 | Renderer | `.exe` Size | Desktop Blur (DWM `ClearGlass`) | In-App Blur (`backdrop-blur`) | Use When |
 |---|---|---|---|---|
 | `renderer-femtovg` | Lighter (Yeager / UDM default) | Yes — see-through & smooth drag | No (Slint ignores `backdrop-blur`; cards keep glass tint, 135° Fresnel rim, sheen & readable floor) | Binary size matters most |
-| `renderer-skia` | Significantly heavier | Yes | Yes — `GroupBox` and `Dialog` blur the Slint elements behind them | Gallery or apps needing full internal blur |
+| `renderer-skia` | Significantly heavier | Yes | Yes, `GroupBox` and `Dialog` blur the Slint elements behind them | Gallery or apps needing full internal blur |
 
 If your app already uses `renderer-femtovg` (like Yeager, UDM), you do **not need** to enable `renderer-skia`. For full `backdrop-blur`, add `renderer-skia` and run with `SLINT_BACKEND=winit-skia`:
 
