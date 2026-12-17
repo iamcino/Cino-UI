@@ -7,7 +7,7 @@ This guide covers building `cino-ui`, running the gallery, running every verific
 ## Prerequisites
 
 - **Rust**: `>= 1.95` (from `Cargo.toml`: `edition = "2021"`, `rust-version = "1.95"`).
-- **Slint**: `1.19.1` with feature `compat-1-2`. Feature `winit` enables `slint/unstable-winit-030`, `slint/raw-window-handle-06`, and `slint/renderer-femtovg`. Feature `windows` enables `winit` and `windows-sys` `0.101` on Windows targets.
+- **Slint**: `1.19.1` with feature `compat-1-2`. Features: `runtime` (default), `winit` (pulls no renderer), `renderer-femtovg`, `renderer-skia`, `renderer-software`, `windows` (pulls `winit` and `windows-sys` `0.101` on Windows targets), `glass-optics`.
 - **Python 3**: standard library only for all gate and sync scripts (`gate_check.py`, `drift_check.py`, `sync_vendor.py`, `contrast.py`, `kit_version.py`).
 - **Icon generation (`tools/make_icons.py`, optional)**: requires `Pillow`, `numpy`, and `rsvg-convert` (`librsvg2-bin` on Linux or `mingw-w64-x86_64-librsvg` on MSYS2).
 - **OS window capture (`tools/os_capture.py`, optional)**: Windows 11 with Python 3 (standard library only).
@@ -23,7 +23,7 @@ cargo build -p cino-ui-gallery
 ```
 
 - `cargo test --lib --no-default-features`: runs Rust unit tests without `runtime` / Slint.
-- `cargo check --all-features`: checks compilation with `winit` and `windows` enabled (`#[cfg(windows)]` code paths compile on Windows).
+- `cargo check --all-features`: checks compilation with `winit`, `windows`, `renderer-skia`, and `glass-optics` (Skia builds slowly, needs C++ toolchain).
 - `cargo build -p cino-ui-gallery`: builds the gallery package (`cino-ui-gallery`, not `--example`). `examples/gallery/build.rs` opts into `.with_edition((1, 19))`.
 
 Run the interactive gallery:
@@ -43,7 +43,7 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 - `--lang`: `vi` or `en`.
 - `--accent`: hex color `#rrggbb` (default `#0a7aff`).
 - `--freeze`: sets `Motion.reduced = true` to freeze animations.
-- `--capture-os`: forces `tools/os_capture.py` instead of `Window::take_snapshot`.
+- `--snapshot` gets the renderer image (not for release shots); on Windows `--out` uses OS capture by default. Also supported: `--gallery`, `--close-hover`, `--pointer`.
 - Run built-in dialog and tab-order self-tests:
 
 ```bash
@@ -119,7 +119,7 @@ Validates the 5-line pin (`kit-version`, `commit`, `manifest-sha256`, `slint`, `
 
 ```bash
 python tools/kit_version.py --selftest
-python tools/kit_version.py KIT-VERSION
+python tools/kit_version.py tools/testdata/KIT-VERSION.specimen
 ```
 
 Exit codes: `0` valid, `1` selftest failure, `2` usage error.
@@ -165,11 +165,14 @@ Exit codes: `0` success, `1` refused on drift/conflict or selftest failure, `2` 
 1. Run `cargo test --lib --no-default-features` and `cargo check --all-features` cleanly.
 2. Build and run `cargo run -p cino-ui-gallery`; verify interactive pages and probes (`chrome`, `contrast`, `vi-stress`, `focus`, `components`, `icons`).
 3. Run all Python gates and contrast checks:
-   - `python tools/contrast.py --theme ui/theme.slint` (exit `0`)
+   - `python tools/contrast.py --theme ui/theme.slint` (exit `0`; currently broken — see BUILD.md)
    - `python tools/contrast.py --selftest` (exit `0`)
    - `python tools/gate_check.py --selftest` (exit `0`)
    - `python tools/drift_check.py --selftest` (exit `0`)
    - `python tools/sync_vendor.py --selftest` (exit `0`)
    - `python tools/kit_version.py --selftest` (exit `0`)
-4. Update `KIT-VERSION` (matching `Cargo.toml` version, `slint`, `edition`, target `commit`, and `manifest-sha256`) alongside `CHANGELOG.md`, `README.md`, and `README.en.md`.
-5. Push the branch to both remotes (`origin` and `gitlab`) for owner review, merge, and tagging.
+   - `python tools/junk-guard.py --selftest` (exit `0`)
+   - `python tools/feature_check.py --selftest` (exit `0`)
+   - `python tools/lock_check.py --selftest` (exit `0`)
+4. Update `KIT-VERSION` in the consumer app (matching `Cargo.toml` version, `slint`, `edition`, target `commit`, and `manifest-sha256`) alongside `CHANGELOG.md`, `README.md`, and `README.en.md`. The library's `tools/testdata/KIT-VERSION.specimen` is only a selftest fixture.
+5. Push the branch to both remotes (`origin` and `gitlab`) for owner review, merge, and tagging. See [Release order](../AGENTS.md#release-order).

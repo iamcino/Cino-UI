@@ -12,8 +12,8 @@ Trên Windows 11, hiệu ứng mờ nền desktop phía sau cửa sổ (`Backdro
 
 | Renderer | Kích thước file `.exe` | Mờ nền desktop (DWM `ClearGlass`) | Mờ lớp nội bộ trong app (`backdrop-blur`) | Phù hợp |
 |---|---|---|---|---|
-| `renderer-femtovg` | Nhẹ (mặc định của Yeager / UDM) | Có — cửa sổ xuyên thấu & mờ mượt | Không (Slint bỏ qua `backdrop-blur`, thẻ vẫn có tint kính, viền Fresnel 135°, sheen & sàn đọc chữ) | App ưu tiên binary gọn nhẹ |
-| `renderer-skia` | Nặng hơn đáng kể | Có | Có — `GroupBox`, `Sidebar`, `Dialog` mờ thêm cả phần tử Slint phía sau | Gallery hoặc app cần blur nội bộ đầy đủ |
+| `renderer-femtovg` | Nhẹ (mặc định của Yeager / UDM) | Có, cửa sổ xuyên thấu & mờ mượt | Không (Slint bỏ qua `backdrop-blur`, thẻ vẫn có tint kính, viền Fresnel 135°, sheen & sàn đọc chữ) | App ưu tiên binary gọn nhẹ |
+| `renderer-skia` | Nặng hơn đáng kể | Có | Có, `GroupBox`, `Sidebar`, `Dialog` mờ thêm cả phần tử Slint phía sau | Gallery hoặc app cần blur nội bộ đầy đủ |
 
 Nếu ứng dụng của bạn đã dùng `renderer-femtovg` (như Yeager, UDM), bạn **không bắt buộc** phải bật `renderer-skia`. Nếu muốn bật đầy đủ `backdrop-blur` nội bộ, thêm `renderer-skia` và chạy với `SLINT_BACKEND=winit-skia`:
 
@@ -28,10 +28,7 @@ slint = { version = "1.19.1", default-features = false, features = [
     "accessibility",
     "compat-1-2",
 ] }
-cino-ui = { path = "../cino-ui", features = ["winit", "renderer-femtovg", "renderer-skia"] }
-
-[target.'cfg(windows)'.dependencies]
-cino-ui = { path = "../cino-ui", features = ["windows", "renderer-femtovg", "renderer-skia"] }
+cino-ui = { version = "0.7.0", features = ["windows", "renderer-femtovg", "renderer-skia"] }
 ```
 
 > Module quang học CPU `cino_ui::glass` (dùng cho cảnh showcase thấu kính) nằm sau feature opt-in `glass-optics` nên không làm phình binary của ứng dụng nếu không bật.
@@ -55,7 +52,8 @@ cargo run -p cino-ui-gallery
   - `0` (`Regular`): blur dày hơn (`8px` / `14px`), độ đục mặc định `0.45`, dễ đọc chữ trên nền phức tạp.
   - `1` (`Clear`): blur vừa (`5px` / `10px`), độ đục mặc định `0.20`, cân bằng trong trẻo trên desktop/ảnh.
   - `2` (`Crystal`): blur rất nhẹ (`2px` / `6px`), độ đục mặc định `0.05`, viền sáng sắc nét kiểu pha lê.
-- `Theme.glass-opacity`: hệ số độ đục kính (`0.0` = kính trong tối đa, `1.0` = lớp sương mờ dày), có thể tinh chỉnh thủ công sau khi chọn preset.
+- `Theme.glass-opacity`: hệ số độ đục kính (`0.0` = kính trong tối đa, `1.0` = lớp sương mờ dày), có thể tinh chỉnh thủ công sau khi chọn preset. Giá trị khởi đầu là `0.35`; khi người dùng chọn một kiểu trong AppearanceGroup, giá trị được đặt về mức của preset đó (0.45 cho Regular, 0.20 cho Clear, 0.05 cho Crystal).
+- `Theme.reduced-transparency`: đặt theo `cino_ui::windows::should_reduce_transparency()`; khi bật, kính bỏ blur và dùng nền đặc đủ tương phản.
 
 `AppearanceGroup` đã tích hợp sẵn **Chủ đề**, **Kiểu kính** và thanh trượt **Độ đục kính** (chỉ hiện khi chọn `Liquid Glass`):
 
@@ -81,7 +79,8 @@ Khi cần tự dựng một thẻ kính ngoài `GroupBox`, dùng component `Glas
 import { GlassSurface } from "@cino-ui";
 
 GlassSurface {
-    heavy: false; // true dùng Theme.glass-blur-heavy cho popup/overlay
+    blur: Theme.glass-blur; /* dùng Theme.glass-blur-heavy cho popup/overlay */
+    elevated: true;         /* cho bóng lớn hơn */
     // nội dung bên trong
 }
 ```
@@ -157,11 +156,17 @@ Các chế độ `BackdropMode` có sẵn:
 | Chế độ | Mô tả |
 |---|---|
 | `BackdropMode::None` | Nền đặc dùng cho `Cinder`. |
-| `BackdropMode::ClearGlass` | `ACCENT_ENABLE_BLURBEHIND` — xuyên thấu rõ, không phủ xám đục, kéo cửa sổ mượt (khuyên dùng cho Liquid Glass). |
+| `BackdropMode::ClearGlass` | `ACCENT_ENABLE_BLURBEHIND`, xuyên thấu rõ, không phủ xám đục, kéo cửa sổ mượt (khuyên dùng cho Liquid Glass). |
 | `BackdropMode::CrystalAcrylic` | `ACCENT_ENABLE_ACRYLICBLURBEHIND` với tint alpha thấp tuỳ chỉnh. |
 | `BackdropMode::Acrylic` / `Mica` / `Tabbed` | Vật liệu DWM chuẩn Windows 11 (`DWMWA_SYSTEMBACKDROP_TYPE`). |
 
-> **Mẹo tối ưu**: Khi dùng `ClearGlass`, không cần gọi lại `set_window_backdrop` lúc đổi Sáng/Tối (chỉ cần `set_menu_theme(on)`) để tránh DWM nháy lại 1 frame.
+> **Mẹo tối ưu**: Khi dùng `ClearGlass`, không cần gọi lại `set_window_backdrop` lúc đổi Sáng/Tối (chỉ cần `set_menu_theme(on)`) để tránh DWM nháy lại 1 frame. Với `CrystalAcrylic` thì cần gọi lại vì màu phủ theo sáng/tối.
+
+### Hạn chế
+
+- `ClearGlass` dựa trên API Windows không công khai (`SetWindowCompositionAttribute`); ổn định có thể thay đổi khi Windows cập nhật. Kiểm tra trên cả nền sáng và tối.
+- Chữ trên kính phụ thuộc hình nền desktop: chữ sáng trên nền sáng sẽ khó đọc; nên có biện pháp dự phòng như `frosted` hoặc `reduced-transparency`.
+- Cinder vẫn là mặc định (`Theme.family == 0`); Liquid Glass chỉ áp dụng khi người dùng chủ động chọn.
 
 ### Tuỳ chọn "Nền mờ" (`Theme.frosted`)
 
@@ -209,7 +214,7 @@ Gọi hàm này trong `on_set_family`, `on_set_frosted`, và trong `on_set_dark`
 
 ## 4. Thấu kính quang học vật lý (`cino_ui::glass`)
 
-Module `cino_ui::glass` dựng hiệu ứng khúc xạ quang học vật lý trực tiếp vào `slint::Image`:
+Module này chỉ có khi bật feature `glass-optics`. Dựng hiệu ứng khúc xạ quang học vật lý trực tiếp vào `slint::Image`:
 
 - **Superellipse SDF ($n = 3.25$)** cho bo góc liên tục kiểu Apple + **hòa tan giọt kính (`smin`)** khi ghép nhiều lens cùng nhóm qua `Backdrop::composite_group`.
 - **Khúc xạ định luật Snell** qua mặt cong squircle $h(x) = (1 - (1 - x)^4)^{1/4}$.

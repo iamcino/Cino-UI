@@ -7,7 +7,7 @@ Tài liệu này hướng dẫn cách build thư viện, chạy gallery, chạy 
 ## Yêu cầu môi trường
 
 - **Rust**: phiên bản `>= 1.95` (khai báo trong `Cargo.toml`: `edition = "2021"`, `rust-version = "1.95"`).
-- **Slint**: `1.19.1` với feature `compat-1-2`. Feature `winit` kéo theo `slint/unstable-winit-030`, `slint/raw-window-handle-06`, `slint/renderer-femtovg`. Feature `windows` kéo theo `winit` và `windows-sys` `0.101` trên target Windows.
+- **Slint**: `1.19.1` với feature `compat-1-2`. Các feature: `runtime` (mặc định), `winit` (không kéo renderer nào), `renderer-femtovg`, `renderer-skia`, `renderer-software`, `windows` (kéo theo `winit` và `windows-sys` `0.101` trên target Windows), `glass-optics`.
 - **Python 3**: chỉ cần thư viện chuẩn (stdlib) cho toàn bộ các script cổng kiểm tra (`gate_check.py`, `drift_check.py`, `sync_vendor.py`, `contrast.py`, `kit_version.py`).
 - **Tạo icon (`tools/make_icons.py`, tuỳ chọn)**: cần `Pillow`, `numpy`, và `rsvg-convert` (`librsvg2-bin` trên Linux hoặc `mingw-w64-x86_64-librsvg` trên MSYS2).
 - **Chụp cửa sổ OS (`tools/os_capture.py`, tuỳ chọn)**: Windows 11 với Python 3 (chỉ dùng thư viện chuẩn).
@@ -23,7 +23,7 @@ cargo build -p cino-ui-gallery
 ```
 
 - `cargo test --lib --no-default-features`: chạy unit test của crate mà không bật `runtime` / Slint.
-- `cargo check --all-features`: kiểm tra biên dịch với cả `winit` và `windows` (chỉ build đầy đủ phần `#[cfg(windows)]` trên Windows).
+- `cargo check --all-features`: kiểm tra biên dịch với cả `winit`, `windows`, `renderer-skia` và `glass-optics` (Skia build lâu, cần toolchain C++).
 - `cargo build -p cino-ui-gallery`: biên dịch gói gallery (tên package là `cino-ui-gallery`, không phải `--example`). `examples/gallery/build.rs` bật `.with_edition((1, 19))`.
 
 Chạy gallery tương tác:
@@ -43,13 +43,27 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 - `--lang`: `vi` hoặc `en`.
 - `--accent`: mã màu `#rrggbb` (mặc định `#0a7aff`).
 - `--freeze`: bật `Motion.reduced = true` để đóng băng animation.
-- `--capture-os`: ép chụp cửa sổ qua `tools/os_capture.py` thay cho `Window::take_snapshot`.
+- `--capture-os`, `--close-hover`, `--pointer`, `--snapshot` (ảnh renderer, không dùng cho release), `--gallery`, `--selftest dlg/focus`.
 - Tự kiểm tra hộp thoại và thứ tự Tab từ CLI:
 
 ```bash
 cargo run -p cino-ui-gallery -- --selftest dlg
 cargo run -p cino-ui-gallery -- --selftest focus
 ```
+
+## Biến môi trường Gallery (`GALLERY_*`)
+
+| Biến | Giá trị | Mô tả |
+|---|---|---|
+| `GALLERY_GLASS` | `0`, `1` | Bật/tắt Liquid Glass |
+| `GALLERY_GLASS_STYLE` | `regular`, `clear`, `crystal` (hoặc `0`, `1`, `2`) | Kiểu kính preset |
+| `GALLERY_GLASS_OPACITY` | `0.0` đến `1.0` | Độ đục kính thủ công |
+| `GALLERY_LIGHT` | `0`, `1` | Chế độ sáng / tối |
+| `GALLERY_EN` | `0`, `1` | Ngôn ngữ tiếng Anh |
+| `GALLERY_PAGE` | `0` đến `4` | Trang gallery hiển thị |
+| `GALLERY_DIALOG` | Dialog name | Mở hộp thoại probe cụ thể |
+| `GALLERY_SHEET` | Sheet name | Mở sheet probe cụ thể |
+| `SLINT_BACKEND` | `winit-femtovg`, `winit-skia` | Renderer backend (Skia cần cho backdrop-blur nội bộ) |
 
 ## Các cổng kiểm tra và mã thoát
 
@@ -62,7 +76,7 @@ Tất cả các script cổng nằm trong `tools/` và chỉ dùng stdlib Python
 | Cổng | Hàm | Mục đích |
 |---|---|---|
 | `G1` | `gate_g1(vendor, manifest_path)` | Kiểm tra hash SHA-256 từng file trong `upstream-files.sha256` khớp bản vendor, không thiếu và không dư file ngoài danh sách bỏ qua |
-| `G2` | `gate_g2(ui_root)` | Đảm bảo UI của ứng dụng không khai báo đè (`export global` / `export component`) các global (`Theme`, `Lang`, `Icons`, `Motion`) hoặc 24 component chuẩn của kit |
+| `G2` | `gate_g2(ui_root)` | Đảm bảo UI của ứng dụng không khai báo đè (`export global` / `export component`) các global (`Theme`, `Lang`, `Icons`, `Motion`) hoặc 24 component chuẩn — đây là danh sách cố định, không bắt buộc app khai báo đè các component mới (`Slider`, `GlassSurface`, `ListRow`, `Toast`, `StatTile`...) |
 | `G3` | `gate_g3(pin)` | Kiểm tra tệp `KIT-VERSION` đúng định dạng 5 dòng UTF-8 LF |
 | `G4` | `gate_g4(root, stamp)` | Đối chiếu FNV-1a 64-bit trên cây thư mục (đã gập CRLF về LF) với dấu `stamp` |
 | `G5` | `gate_g5(build_rs, ui_root)` | Đảm bảo `build.rs` gọi `library_paths`, không hạ edition về `1.17`/`1.16`, và app không import tương đối `theme.slint`, `lang.slint`, `widgets.slint` |
@@ -101,6 +115,8 @@ python tools/drift_check.py --selftest
 Mã thoát: `0` khi sạch (`clean`), `1` khi có lệch (`drift`), `2` khi lỗi cấu hình hoặc thiếu file/manifest.
 
 ### 3. Kiểm tra độ tương phản (`tools/contrast.py`)
+
+⚠️ **Hiện hỏng** — `tools/contrast.py --theme ui/theme.slint` thoát mã 2 vì không đọc được các biểu thức `glass ? (...) : (...)` lồng nhau. CI chỉ chạy `--selftest`. Sửa parser để đọc nhánh Cinder và nhánh Glass trước khi dùng lệnh `--theme`.
 
 Đọc `ui/theme.slint`, tính token của `Theme` đúng như Slint tính (nhánh `family`, `dark`, `glass-opacity`, `frosted`, `with-alpha`), rồi đo tỉ lệ tương phản WCAG cho cả hai theme. CI chạy lệnh này trên theme thật ở mỗi PR.
 

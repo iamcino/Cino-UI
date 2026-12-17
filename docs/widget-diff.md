@@ -1,5 +1,7 @@
 # Widget diff (U-01)
 
+Historical record for 0.2.0; not kept in step with current code.
+
 Yeager `crates/app/ui/widgets.slint` (15 components) against the kit `ui/widgets.slint` at this branch tip. Property and callback names only. `identical` means the same names and types. `kit-wins` means the kit already has the Yeager member plus more. `yeager-only` is absent from the kit. `kit-only` is a kit component Yeager does not have.
 
 | Widget | Verdict |

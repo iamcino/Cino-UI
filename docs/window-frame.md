@@ -1,5 +1,7 @@
 # Native window frame evidence
 
+Historical W1 evidence (0.4.0, Classic corners). Since 0.5.0 `CornerMode::Smooth/Auto` and since 0.7.0 `BackdropMode` change this; see DESIGN section 5.
+
 W1, base 382a8b2. Implementation and gallery source: 3b087c2.
 
 The opt-in `windows::apply_frame_when_ready` API retains
@@ -33,14 +35,7 @@ those journeys.
 
 ## Corner pixels
 
-UX-NATIVE-01 / UX-COLOR-01: real GalleryWindow, both themes, 880x620 logical
-pixels, 1320x930 window pixels, 1336x946 PNG including an 8 physical-pixel
-desktop margin, scale 1.5, DPI 144, text scale not independently changed.
-Sources: `screenshots/controls-dark.png` and `controls-light.png`.
-Coordinates below are relative to the top-left window pixel (PNG 8,8).
-The exterior RGB is (237,237,237) for dark and (243,243,243) for light;
-samples are the first visible pixel in
-each of the first 12 rows of the arc (radius 12 physical pixels).
+Measured on the 0.4.0 shots (since recaptured); numbers reflect the older Cinder palette. Current codebase uses `#202020` for dark `window-bg`. Coordinates below are relative to the top-left window pixel (PNG 8,8). The exterior RGB is (237,237,237) for dark and (243,243,243) for light; samples are the first visible pixel in each of the first 12 rows of the arc (radius 12 physical pixels).
 
 | y | first x | dark RGB | light RGB |
 |---|---|---|---|
@@ -76,12 +71,7 @@ Windows Display settings explicitly disables scaling in this remote session
 (`dpi-blocker.jpg` in the task directory). No renderer scale override or
 synthetic WM_DPICHANGED was substituted for actual DPI evidence.
 
-Cheapest mitigation within the required region contract: soften/inset the
-drawn border by about one physical pixel inside the hard clip, then remeasure
-the visible border. This can reduce the contrast of the staircase; it cannot
-make the binary silhouette smooth. True silhouette antialiasing needs an
-alpha-composited edge or compositor rounding, which changes the always-region
-contract and requires an owner decision. This proposal is not implemented.
+Cheapest mitigation within the required region contract: soften/inset the drawn border by about one physical pixel inside the hard clip, then remeasure the visible border. This can reduce the contrast of the staircase; it cannot make the binary silhouette smooth. True silhouette antialiasing needs an alpha-composited edge or compositor rounding, which changes the always-region contract and requires an owner decision. Resolved in 0.5.0 by `CornerMode::Smooth` / `Auto` (DWM rounding). This proposal is not implemented beyond that resolution.
 
 ## Validation and remaining scope
 
