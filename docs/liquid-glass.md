@@ -28,7 +28,7 @@ slint = { version = "1.19.1", default-features = false, features = [
     "accessibility",
     "compat-1-2",
 ] }
-cino-ui = { version = "0.7.0", features = ["windows", "renderer-femtovg", "renderer-skia"] }
+cino-ui = { version = "0.7.1", features = ["windows", "renderer-femtovg", "renderer-skia"] }
 ```
 
 > Module quang học CPU `cino_ui::glass` (dùng cho cảnh showcase thấu kính) nằm sau feature opt-in `glass-optics` nên không làm phình binary của ứng dụng nếu không bật.

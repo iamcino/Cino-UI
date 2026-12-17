@@ -22,7 +22,7 @@ KIT_COMPONENTS = (
     "PillButton", "RadioRow", "Swatch", "TextField", "ValueRow", "LinkRow",
     "PowerButton", "ScrollBar", "Badge", "LinkText", "ProgressBar",
     "Sidebar", "SidebarBrand", "SidebarItem", "Page",
-    "Dialog", "ListSheet", "Flyout",
+    "Dialog", "ListSheet", "Flyout", "Slider", "GlassSurface",
 )
 SKIP_VENDOR = {
     "upstream-files.sha256",

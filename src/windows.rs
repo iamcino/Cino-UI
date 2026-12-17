@@ -43,6 +43,7 @@ pub struct FrameConfig {
     pub maximize: bool,
     pub resizable: bool,
     pub exclusions: Vec<[i32; 4]>,
+    pub dark: bool,
 }
 
 /// Windows 11 DWM backdrop material.
@@ -143,6 +144,7 @@ impl Default for FrameConfig {
             maximize: true,
             resizable: true,
             exclusions: Vec::new(),
+            dark: false,
         }
     }
 }
@@ -794,7 +796,7 @@ fn apply_frame_core(
             std::mem::size_of_val(&backdrop_value) as u32,
         );
         if backdrop_mode != BackdropMode::None {
-            apply_accent_policy_for_mode(hwnd, backdrop_mode, true);
+            apply_accent_policy_for_mode(hwnd, backdrop_mode, state.config.borrow().as_ref().map(|c| c.dark).unwrap_or(false));
         }
         // GDI clipping must never be gated by a best-effort DWM attribute.
         update_corner_region(hwnd, &state, true);

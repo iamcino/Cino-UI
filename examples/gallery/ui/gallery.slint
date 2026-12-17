@@ -27,6 +27,7 @@ export component GalleryWindow inherits Window {
         active: true, resizable: true, minimize: true, maximize: true,
         radius: Theme.r-window, caption-height: 44px, button-width: 46px,
     };
+    in property <string> version: "";
     callback close-window();
     callback minimize-window();
     callback drag-window();
@@ -204,7 +205,7 @@ export component GalleryWindow inherits Window {
                             }
                             RowSeparator { }
                             ValueRow { title: Lang.t("Chế độ", "Mode"); value: Lang.t("Bật", "On"); pill: true; clicked => { root.page = 4; } }
-                            ValueRow { title: Lang.t("Phiên bản", "Version"); value: "0.1.0"; clicked => { root.status = "0.1.0"; } }
+                            ValueRow { title: Lang.t("Phiên bản", "Version"); value: root.version; clicked => { root.status = root.version; } }
                             LinkRow {
                                 icon: @image-url("../../../ui/glyphs/link.png");
                                 title: Lang.t("Trang tài liệu", "Docs");

@@ -87,7 +87,7 @@ Bump through cargo, never by editing the version string alone. Order: bump + loc
 
 ## Sync and drift
 
-Consumer apps (UDM, Yeager) take a Cargo dependency on the published crates.io crate (current version 0.7.0, exact pins like `=x.y.z`; UDM never vendors, Yeager keeps an optional `[patch.crates-io]` to a tested main commit). Vendored copies with `KIT-VERSION` pinning are the legacy workflow, still governed by the drift rules below.
+Consumer apps (UDM, Yeager) take a Cargo dependency on the published crates.io crate (current version 0.7.1, exact pins like `=x.y.z`; UDM never vendors, Yeager keeps an optional `[patch.crates-io]` to a tested main commit). Vendored copies with `KIT-VERSION` pinning are the legacy workflow, still governed by the drift rules below.
 
 - Apps never edit the vendored copy silently.
 - The drift gate classifies differences against this tree.
