@@ -239,7 +239,6 @@ export component AppLayout {
         width: min(root.sidebar-width, root.width);
         height: root.frame.caption-height;
         background: Theme.sidebar-bg;
-        animate background { duration: Motion.base; easing: ease-out; }
     }
     VerticalLayout {
         TitleBar {
@@ -288,7 +287,6 @@ export component WindowShell inherits Rectangle {
     border-width: (root.zoomed || root.glass-rim) ? 0px : 1px;
     border-color: Theme.glass-border;
     clip: true;
-    animate background { duration: Motion.base; easing: ease-out; }
     @children
     if root.glass-rim: Rectangle {
         x: 0px;

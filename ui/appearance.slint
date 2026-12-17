@@ -8,7 +8,7 @@
 
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
-import { Swatch, Slider, GroupBox, ToggleRow, Row, RowSeparator, Segmented } from "widgets.slint";
+import { Swatch, Slider, GroupBox, ToggleRow, Row, RowSeparator, Segmented, ThemeSwitch } from "widgets.slint";
 
 // A row of accent swatches; the ring marks the current Theme.accent.
 export component AccentPicker {
@@ -45,6 +45,7 @@ export component AppearanceGroup inherits GroupBox {
     in property <bool> mica-available: false;
     callback family-changed(int);      // index into Theme.families
     callback glass-style-changed(int); // index into Theme.glass-styles
+    callback glass-icon-style-changed(int); // index into Theme.glass-icon-styles
     callback glass-opacity-changed(float);
     callback dark-changed(bool);
     callback frosted-changed(bool);
@@ -74,6 +75,18 @@ export component AppearanceGroup inherits GroupBox {
                 Theme.glass-opacity = i == 0 ? 0.45 : (i == 1 ? 0.20 : 0.05);
                 root.glass-style-changed(i);
                 root.glass-opacity-changed(Theme.glass-opacity);
+            }
+        }
+    }
+    if root.show-family && Theme.glass: RowSeparator { }
+    if root.show-family && Theme.glass: Row {
+        title: Lang.t("Kiểu biểu tượng", "Icon style");
+        Segmented {
+            options: Theme.glass-icon-styles;
+            current: Theme.glass-icon-style;
+            selected(i) => {
+                Theme.glass-icon-style = i;
+                root.glass-icon-style-changed(i);
             }
         }
     }
@@ -112,10 +125,19 @@ export component AppearanceGroup inherits GroupBox {
         toggled(on) => { root.frosted-changed(on); }
     }
     if root.show-frosted: RowSeparator { }
-    ToggleRow {
+    if !Theme.glass: ToggleRow {
         title: Lang.t("Chế độ tối", "Dark mode");
         checked <=> Theme.dark;
         toggled(on) => { root.dark-changed(on); }
+    }
+    if Theme.glass: Row {
+        title: Lang.t("Chế độ tối", "Dark mode");
+        ThemeSwitch {
+            dark <=> Theme.dark;
+            light-label: Lang.t("Sáng", "Light");
+            dark-label: Lang.t("Tối", "Dark");
+            toggled(on) => { root.dark-changed(on); }
+        }
     }
     RowSeparator { }
     Row {

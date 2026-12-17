@@ -4,7 +4,7 @@
 import { Theme } from "theme.slint";
 import { Motion } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
-import { Icon, IconData } from "icons.slint";
+import { Icon, IconData, Icons } from "icons.slint";
 
 // Apple-style sliding switch.
 export component Switch {
@@ -25,26 +25,53 @@ export component Switch {
 
     Rectangle {
         border-radius: self.height / 2;
-        background: root.checked ? Theme.accent : Theme.control-off;
+        background: root.checked ? Theme.switch-on-bg : Theme.control-off;
         // Off: the ring carries the 3:1 edge the fill cannot (WCAG 1.4.11).
-        border-width: root.checked ? 0px : 1px;
-        border-color: Theme.switch-off-border;
+        border-width: root.checked ? (Theme.glass ? 1px : 0px) : 1px;
+        border-color: root.checked ? Theme.glass-control-rim : Theme.switch-off-border;
+        drop-shadow-blur: Theme.glass ? (root.checked ? 10px : 6px) : 0px;
+        drop-shadow-offset-y: Theme.glass ? 2px : 0px;
+        drop-shadow-color: root.checked && Theme.glass ? Theme.pill-primary-shadow : Theme.shadow;
         opacity: root.enabled ? 1.0 : 0.5;
         animate background { duration: Motion.base; easing: ease-in-out; }
 
+        if Theme.glass: Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            border-radius: self.height / 2;
+            background: root.checked ? Theme.glass-pill-sheen : Theme.glass-sheen;
+            border-width: 1px;
+            border-color: Theme.glass-control-bevel;
+        }
+
         Rectangle {
-            x: root.checked ? parent.width - self.width - 2.5px : 2.5px;
-            y: 2.5px;
-            width: Theme.glass && ta.pressed ? 25px : 21px;
-            height: 21px;
+            x: root.checked
+                ? parent.width - self.width - (Theme.glass && ta.pressed ? -1px : 2.5px)
+                : (Theme.glass && ta.pressed ? -1px : 2.5px);
+            y: Theme.glass && ta.pressed ? -1px : 2.5px;
+            width: Theme.glass && ta.pressed ? 30px : 21px;
+            height: Theme.glass && ta.pressed ? 28px : 21px;
             border-radius: self.height / 2;
             background: ta.pressed ? Theme.knob-pressed : Theme.knob;
-            border-width: Theme.glass && ta.pressed ? 1px : 0px;
-            border-color: Theme.glass-pill-border;
-            drop-shadow-blur: Theme.glass && ta.pressed ? 5px : 3px;
-            drop-shadow-color: Theme.knob-shadow;
-            drop-shadow-offset-y: 1px;
-            animate x, width, background { duration: Motion.fast; easing: ease-out; }
+            border-width: Theme.glass ? (ta.pressed ? 1.5px : 1px) : 0px;
+            border-color: Theme.glass && ta.pressed ? Theme.glass-pill-border : Theme.glass-control-rim;
+            drop-shadow-blur: Theme.glass && ta.pressed ? 14px : (Theme.glass ? 6px : 3px);
+            drop-shadow-color: Theme.glass && ta.pressed ? Theme.knob-pressed-glow : Theme.knob-shadow;
+            drop-shadow-offset-y: Theme.glass && ta.pressed ? 2px : 1px;
+            animate x, y, width, height, background, drop-shadow-blur { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
+
+            if Theme.glass: Rectangle {
+                x: 1px;
+                y: 1px;
+                width: parent.width - 2px;
+                height: parent.height - 2px;
+                border-radius: self.height / 2;
+                background: Theme.glass-pill-sheen;
+                border-width: 1px;
+                border-color: Theme.glass-pill-border;
+            }
         }
     }
 
@@ -83,6 +110,147 @@ export component Switch {
     public function take-focus() { fs.focus(); }
 }
 
+// Liquid Glass Light/Dark mode toggle with a sliding glass droplet carrying a
+// glowing Sun (Light) or Crescent Moon (Dark) glyph and a Light/Dark label.
+export component ThemeSwitch {
+    in-out property <bool> dark;
+    in property <string> light-label: "Light";
+    in property <string> dark-label: "Dark";
+    in property <bool> enabled: true;
+    callback toggled(bool);
+    callback focus-noted();
+    out property <bool> has-focus: fs.has-focus;
+    changed has-focus => {
+        if (root.has-focus) { root.focus-noted(); }
+    }
+
+    width: 100px;
+    height: 36px;
+    accessible-role: switch;
+    accessible-checkable: true;
+    accessible-checked: root.dark;
+
+    // Sleek single-rim glass pill track.
+    Rectangle {
+        y: 4px;
+        width: parent.width;
+        height: 28px;
+        border-radius: self.height / 2;
+        background: Theme.glass-track-bg;
+        border-width: 1px;
+        border-color: Theme.glass ? Theme.glass-control-rim : Theme.switch-off-border;
+        opacity: root.enabled ? 1.0 : 0.5;
+
+        if Theme.glass: Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            border-radius: self.height / 2;
+            background: Theme.glass-sheen;
+        }
+
+        // Mode label inside the open half of the track.
+        Text {
+            x: root.dark ? 10px : 40px;
+            width: parent.width - 50px;
+            height: parent.height;
+            text: root.dark ? root.dark-label : root.light-label;
+            font-size: Theme.fs-sub;
+            font-weight: 600;
+            color: Theme.label2;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            animate x { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
+        }
+    }
+
+    // Oversized crystal-clear glass lens droplet with soft moonlight / warm sunlight glow.
+    Rectangle {
+        x: root.dark
+            ? parent.width - self.width + (ta.pressed ? 4px : 2px)
+            : (ta.pressed ? -4px : -2px);
+        y: ta.pressed ? -1px : 0px;
+        width: ta.pressed ? 42px : 38px;
+        height: ta.pressed ? 38px : 36px;
+        border-radius: self.height / 2;
+        background: ta.pressed ? Theme.theme-droplet-pressed : Theme.theme-droplet-bg;
+        border-width: 1px;
+        border-color: Theme.glass ? Theme.glass-pill-border : Theme.control-off-ring;
+        drop-shadow-blur: ta.pressed ? 14px : 10px;
+        drop-shadow-offset-y: 2px;
+        drop-shadow-color: root.dark ? Theme.theme-moon-glow : Theme.theme-sun-glow;
+        opacity: root.enabled ? 1.0 : 0.6;
+        animate x, y, width, height, background, drop-shadow-blur { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
+
+        if Theme.glass: Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            border-radius: self.height / 2;
+            background: Theme.glass-pill-sheen;
+        }
+
+        // Soft diffused ambient halo: moonlight in Dark, warm gentle sunlight in Light.
+        Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: 18px;
+            height: 18px;
+            border-radius: 9px;
+            background: root.dark ? Theme.theme-moon-glow.with-alpha(0.28) : Theme.theme-sun-glow.with-alpha(0.32);
+            drop-shadow-blur: 14px;
+            drop-shadow-color: root.dark ? Theme.theme-moon-glow : Theme.theme-sun-glow;
+        }
+
+        Icon {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: 16px;
+            height: 16px;
+            icon: root.dark ? Icons.moon : Icons.sun;
+            color: root.dark ? Theme.theme-moon-ink : Theme.theme-sun-ink;
+            stroke-width: 1.7px;
+        }
+    }
+
+    fs := FocusScope {
+        enabled: root.enabled;
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                root.dark = !root.dark;
+                root.toggled(root.dark);
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+        }
+        clicked => {
+            fs.focus();
+            root.dark = !root.dark;
+            root.toggled(root.dark);
+        }
+    }
+
+    public function take-focus() { fs.focus(); }
+}
+
 // Grouped list container, like a System Settings card.
 export component GroupBox {
     in property <string> title;
@@ -105,10 +273,10 @@ export component GroupBox {
             border-width: 1px;
             border-color: Theme.card-border;
             backdrop-blur: Theme.glass-blur;
-            drop-shadow-blur: Theme.glass ? 18px : 0px;
-            drop-shadow-offset-y: Theme.glass ? 6px : 0px;
-            drop-shadow-color: Theme.shadow;
-            animate background, border-radius, drop-shadow-blur { duration: Motion.base; easing: ease-out; }
+            drop-shadow-blur: 0px;
+            drop-shadow-offset-y: 0px;
+            drop-shadow-color: transparent;
+            animate border-radius, drop-shadow-blur { duration: Motion.base; easing: ease-out; }
             if Theme.glass: Rectangle {
                 x: 1px;
                 y: 1px;
@@ -165,6 +333,10 @@ export component ListRow {
     accessible-item-selected: root.selected;
     accessible-action-default => { root.clicked(); }
     fill := Rectangle {
+        x: 4px;
+        y: 2px;
+        width: parent.width - 8px;
+        height: parent.height - 4px;
         background: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
         border-radius: Theme.r-control;
         clip: true;
@@ -292,33 +464,68 @@ export component Segmented {
     in property <bool> enabled: true;
     callback selected(int);
 
-    height: 30px;
+    height: 32px;
+    min-width: root.options.length > 2 ? 210px : 208px;
     Rectangle {
-        background: Theme.control-off;
+        background: Theme.glass-track-bg;
         border-radius: Theme.glass ? self.height / 2 : Theme.r-control;
         border-width: Theme.glass ? 1px : 0px;
-        border-color: Theme.glass-border;
+        border-color: Theme.glass-control-rim;
         opacity: root.enabled ? 1.0 : 0.6;
         animate background, border-radius { duration: Motion.base; easing: ease-out; }
+        if Theme.glass: Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            border-radius: self.height / 2;
+            background: Theme.glass-sheen;
+        }
+        // Physically gliding glass lens indicator across equal-width segments.
+        if root.options.length > 0: Rectangle {
+            property <int> count: max(1, root.options.length);
+            property <int> idx: clamp(root.current, 0, self.count - 1);
+            property <length> seg-w: (parent.width - 4px) / self.count;
+            x: 2px + self.idx * self.seg-w;
+            y: 2px;
+            width: self.seg-w;
+            height: parent.height - 4px;
+            background: Theme.segment-sel;
+            border-radius: Theme.glass ? self.height / 2 : Theme.r-control - 2px;
+            border-width: Theme.glass ? 1px : 0px;
+            border-color: Theme.glass-pill-border;
+            drop-shadow-blur: Theme.glass ? 6px : 2px;
+            drop-shadow-offset-y: Theme.glass ? 2px : 1px;
+            drop-shadow-color: Theme.segment-shadow;
+            animate x, width { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
+            if Theme.glass: Rectangle {
+                x: 1px;
+                y: 1px;
+                width: parent.width - 2px;
+                height: parent.height - 2px;
+                border-radius: self.height / 2;
+                background: Theme.glass-pill-sheen;
+            }
+        }
         HorizontalLayout {
             padding: 2px;
-            spacing: 2px;
+            spacing: 0px;
             for opt[i] in root.options: Rectangle {
-                background: i == root.current ? (Theme.glass ? Theme.sidebar-sel : Theme.group) : transparent;
+                preferred-width: 0px;
+                horizontal-stretch: 1;
+                background: i != root.current && seg-ta.has-hover ? Theme.sidebar-hover : transparent;
                 border-radius: Theme.glass ? self.height / 2 : Theme.r-control - 2px;
-                border-width: i == root.current && Theme.glass ? 1px : 0px;
-                border-color: Theme.glass-pill-border;
-                drop-shadow-blur: i == root.current ? (Theme.glass ? 6px : 2px) : 0px;
-                drop-shadow-color: Theme.segment-shadow;
-                animate background, border-radius, drop-shadow-blur { duration: Motion.fast; easing: ease-out; }
+                animate background { duration: Motion.fast; easing: ease-out; }
                 HorizontalLayout {
                     alignment: center;
-                    padding-left: 14px;
-                    padding-right: 14px;
+                    padding-left: 6px;
+                    padding-right: 6px;
                     Text {
                         text: opt;
                         vertical-alignment: center;
-                        font-size: Theme.fs-body;
+                        horizontal-alignment: center;
+                        overflow: elide;
+                        font-size: Theme.fs-heading;
                         font-weight: i == root.current ? 600 : 400;
                         color: Theme.label;
                     }
@@ -343,8 +550,9 @@ export component Segmented {
                     }
                 }
                 FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
-                TouchArea {
+                seg-ta := TouchArea {
                     enabled: root.enabled;
+                    mouse-cursor: pointer;
                     pointer-event(event) => {
                         if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
                     }
@@ -384,23 +592,23 @@ export component PillButton {
     property <bool> live: root.enabled && !root.loading;
     Rectangle {
         background: root.primary
-            ? (ta.pressed ? Theme.accent.darker(15%) : Theme.accent)
-            : (ta.pressed ? Theme.group-alt.darker(10%) : Theme.group-alt);
+            ? (ta.pressed ? Theme.pill-primary-bg.darker(15%) : Theme.pill-primary-bg)
+            : (ta.pressed ? Theme.pill-bg.darker(8%) : Theme.pill-bg);
         border-radius: Theme.glass ? self.height / 2 : Theme.r-control;
         border-width: Theme.glass ? 1px : 0px;
-        border-color: Theme.glass-pill-border;
-        drop-shadow-blur: Theme.glass ? 8px : 0px;
-        drop-shadow-offset-y: Theme.glass ? 2px : 0px;
-        drop-shadow-color: Theme.shadow;
+        border-color: Theme.glass-control-rim;
+        drop-shadow-blur: Theme.glass ? (ta.pressed ? 3px : 6px) : 0px;
+        drop-shadow-offset-y: Theme.glass ? (ta.pressed ? 1px : 2px) : 0px;
+        drop-shadow-color: root.primary && Theme.glass ? Theme.pill-primary-shadow : Theme.segment-shadow;
         opacity: root.enabled ? 1.0 : 0.5;
-        animate background, border-radius, drop-shadow-blur { duration: Motion.fast; easing: ease-out; }
-        if Theme.glass && !root.primary: Rectangle {
+        animate background, border-radius, drop-shadow-blur { duration: Motion.base; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
+        if Theme.glass: Rectangle {
             x: 1px;
             y: 1px;
             width: parent.width - 2px;
             height: parent.height - 2px;
             border-radius: self.height / 2;
-            background: Theme.glass-sheen;
+            background: root.primary ? Theme.glass-pill-sheen : Theme.glass-sheen;
         }
         HorizontalLayout {
             padding-left: 16px;
@@ -419,8 +627,8 @@ export component PillButton {
             Text {
                 text: root.text;
                 vertical-alignment: center;
-                font-size: Theme.fs-body;
-                line-height-factor: Theme.lh-body;
+                font-size: Theme.fs-heading;
+                line-height-factor: Theme.lh-sub;
                 font-weight: 600;
                 color: root.primary ? Theme.on-accent : Theme.label;
             }
@@ -883,23 +1091,26 @@ export component PowerButton {
     accessible-checkable: true;
     accessible-checked: root.active;
 
-    // Soft halo ring while on.
+    // True feathered ambient glow (same-size emitter, zero hard outer ring).
     Rectangle {
-        width: parent.width + 14px;
-        height: parent.height + 14px;
+        width: parent.width;
+        height: parent.height;
         border-radius: self.width / 2;
-        background: root.active ? Theme.accent.with-alpha(0.18) : transparent;
-        animate background { duration: Motion.base; easing: ease-in-out; }
+        background: root.active ? Theme.accent : transparent;
+        drop-shadow-blur: root.active ? 44px : 0px;
+        drop-shadow-offset-y: 0px;
+        drop-shadow-color: root.active ? Theme.accent.with-alpha(Theme.dark ? 0.62 : 0.42) : transparent;
+        animate background, drop-shadow-blur { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
     }
     Rectangle {
         border-radius: self.width / 2;
-        background: root.active ? Theme.accent : Theme.group;
+        background: root.active ? Theme.pill-primary-bg : Theme.group;
         backdrop-blur: Theme.glass-blur;
         border-width: root.active ? (Theme.glass ? 1px : 0px) : (Theme.glass ? 1.5px : 2px);
-        border-color: Theme.glass ? Theme.glass-pill-border : Theme.control-off-ring;
-        drop-shadow-blur: root.active ? 24px : (Theme.glass ? 16px : 0px);
-        drop-shadow-offset-y: root.active ? 8px : (Theme.glass ? 4px : 0px);
-        drop-shadow-color: root.active ? Theme.accent.with-alpha(0.45) : Theme.shadow;
+        border-color: Theme.glass ? Theme.glass-control-rim : (root.active ? transparent : Theme.control-off-ring);
+        drop-shadow-blur: root.active ? 18px : (Theme.glass ? 14px : 0px);
+        drop-shadow-offset-y: root.active ? 0px : (Theme.glass ? 4px : 0px);
+        drop-shadow-color: root.active ? Theme.accent.with-alpha(Theme.dark ? 0.78 : 0.48) : Theme.shadow;
         animate background, drop-shadow-blur { duration: Motion.base; easing: ease-in-out; }
         if Theme.glass: Rectangle {
             x: 1px;
@@ -907,7 +1118,7 @@ export component PowerButton {
             width: parent.width - 2px;
             height: parent.height - 2px;
             border-radius: self.width / 2;
-            background: Theme.glass-sheen;
+            background: root.active ? Theme.glass-pill-sheen : Theme.glass-sheen;
         }
     }
     Path {
@@ -1008,6 +1219,8 @@ export component Badge {
     Rectangle {
         background: root.tone == BadgeTone.neutral ? Theme.group-alt : root.color.with-alpha(0.15);
         border-radius: self.height / 2;
+        border-width: Theme.glass ? 1px : 0px;
+        border-color: root.tone == BadgeTone.neutral ? Theme.separator : root.color.with-alpha(0.32);
     }
     HorizontalLayout {
         padding-left: Theme.sp-2;
@@ -1061,15 +1274,46 @@ export component LinkText inherits Text {
 
 export enum ProgressState { normal, paused, error, indeterminate }
 
+// Shared refractive glass droplet with soft feathered accent glow, used by both
+// ProgressBar and RingProgress so both stay visually identical.
+component GlassDroplet {
+    in property <color> color: Theme.accent;
+    in property <length> size: 12px;
+    width: root.size;
+    height: root.size;
+
+    // Soft feathered accent glow emitter (same-size, zero hard outer ring).
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: self.width / 2;
+        background: root.color.with-alpha(Theme.dark ? 0.55 : 0.40);
+        drop-shadow-blur: 12px;
+        drop-shadow-offset-y: 0px;
+        drop-shadow-color: root.color.with-alpha(Theme.dark ? 0.85 : 0.58);
+    }
+    // Refractive crystal shell.
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: self.width / 2;
+        background: @linear-gradient(135deg, #ffffff6e 0%, #ffffff16 55%, root.color.with-alpha(0.30) 100%);
+        border-width: 1px;
+        border-color: #ffffffcc;
+    }
+}
+
 // Determinate fill follows `value` (0 to 1). Indeterminate slides a chunk
-// on Motion.base. Reduced motion leaves that chunk parked at the start,
-// which is still a visible indeterminate state.
+// on 1200ms. Reduced motion leaves that chunk parked at the start,
+// which is still a visible indeterminate state. In Liquid Glass, an optional
+// glowing translucent glass droplet rides the active tip of determinate bars.
 export component ProgressBar inherits Rectangle {
     in property <float> value: 0;
     in property <ProgressState> state: ProgressState.normal;
     in property <string> label;
     in property <bool> enabled: true;
-    height: root.label == "" ? 8px : 26px;
+    in property <bool> glass-droplet: Theme.glass;
+    height: root.label == "" ? (root.glass-droplet ? 16px : 8px) : 30px;
     opacity: root.enabled ? 1 : 0.5;
 
     property <color> ink: root.state == ProgressState.paused ? Theme.warning
@@ -1084,16 +1328,29 @@ export component ProgressBar inherits Rectangle {
         alignment: center;
         Rectangle {
             height: 8px;
-            border-radius: 4px;
-            background: Theme.control-off;
-            clip: true;
+            background: transparent;
             Rectangle {
+                width: 100%;
                 height: 100%;
                 border-radius: 4px;
-                background: root.ink;
-                width: root.indeterminate ? (parent.width * 0.35) : (parent.width * root.clamped);
-                x: root.indeterminate ? (root.phase ? (parent.width - self.width) : 0px) : 0px;
-                animate x { duration: Motion.base; easing: ease-in-out; }
+                background: Theme.control-off;
+                border-width: Theme.glass ? 1px : 0px;
+                border-color: Theme.separator;
+                clip: true;
+                Rectangle {
+                    height: 100%;
+                    border-radius: 4px;
+                    background: root.ink;
+                    width: root.indeterminate ? (parent.width * 0.35) : (parent.width * root.clamped);
+                    x: root.indeterminate ? (root.phase ? (parent.width - self.width) : 0px) : 0px;
+                    animate x { duration: 1200ms; easing: ease-in-out; }
+                }
+            }
+            if root.glass-droplet && !root.indeterminate && root.clamped > 0.04: GlassDroplet {
+                x: clamp(parent.width * root.clamped - self.width / 2, 0px, max(0px, parent.width - self.width));
+                y: (parent.height - self.height) / 2;
+                color: root.ink;
+                size: 12px;
             }
         }
         if root.label != "": Text {
@@ -1104,44 +1361,245 @@ export component ProgressBar inherits Rectangle {
         }
     }
     Timer {
-        interval: Motion.base;
+        interval: 1200ms;
         running: !Motion.reduced && root.indeterminate && root.enabled;
         triggered => { root.phase = !root.phase; }
     }
 }
 
-// One figure for a dashboard row: a big tabular number over a short label.
-// `idle` greys the number (e.g. "-" while the feature is off). Lay out three
-// or four in a HorizontalLayout with Theme.sp-3 spacing.
+// One figure for a dashboard row: a big tabular number over a short label,
+// with optional unit denominator, semantic delta ("+14,88%"), and mini
+// sparkline path (0..100 x 0..32 viewbox). `idle` greys the number.
 export component StatTile inherits Rectangle {
     in property <string> value;
     in property <string> label;
+    in property <string> unit: "";
+    in property <string> delta: "";
+    in property <BadgeTone> delta-tone: BadgeTone.neutral;
+    in property <string> sparkline-commands: "";
     in property <bool> idle: false;
+
+    property <color> delta-color: root.delta-tone == BadgeTone.success ? Theme.success-text
+        : root.delta-tone == BadgeTone.warning ? Theme.warning-text
+        : root.delta-tone == BadgeTone.danger ? Theme.danger-text
+        : root.delta-tone == BadgeTone.accent ? Theme.accent
+        : Theme.label2;
+
     background: Theme.group;
     border-radius: Theme.r-group;
     border-width: 1px;
-    border-color: Theme.separator;
+    border-color: Theme.card-border;
     accessible-role: AccessibleRole.text;
     accessible-label: root.value + " " + root.label;
-    VerticalLayout {
+
+    if Theme.glass: Rectangle {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: parent.height - 2px;
+        border-radius: Theme.r-group - 1px;
+        background: Theme.glass-sheen;
+    }
+
+    HorizontalLayout {
         padding-left: Theme.sp-4;
         padding-right: Theme.sp-4;
         padding-top: Theme.sp-3;
         padding-bottom: Theme.sp-3;
-        spacing: 2px;
-        Text {
-            text: root.value;
-            font-size: Theme.fs-display - 2px;
-            font-weight: 600;
-            color: root.idle ? Theme.label3 : Theme.label;
-            overflow: elide;
+        spacing: Theme.sp-2;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            HorizontalLayout {
+                alignment: start;
+                spacing: 4px;
+                Text {
+                    text: root.value;
+                    font-size: Theme.fs-display - 2px;
+                    font-weight: 600;
+                    color: root.idle ? Theme.label3 : Theme.label;
+                    overflow: elide;
+                    vertical-alignment: bottom;
+                }
+                if root.unit != "": Text {
+                    text: root.unit;
+                    font-size: Theme.fs-sub;
+                    color: Theme.label3;
+                    vertical-alignment: bottom;
+                }
+            }
+            Text {
+                text: root.label;
+                font-size: Theme.fs-sub;
+                line-height-factor: Theme.lh-sub;
+                color: Theme.label2;
+                wrap: word-wrap;
+            }
         }
-        Text {
-            text: root.label;
-            font-size: Theme.fs-sub;
-            line-height-factor: Theme.lh-sub;
-            color: Theme.label2;
-            wrap: word-wrap;
+        if root.sparkline-commands != "" || root.delta != "": VerticalLayout {
+            alignment: center;
+            spacing: 4px;
+            if root.sparkline-commands != "": Path {
+                width: 56px;
+                height: 22px;
+                viewbox-x: 0;
+                viewbox-y: 0;
+                viewbox-width: 100;
+                viewbox-height: 32;
+                commands: root.sparkline-commands;
+                stroke: root.delta-color;
+                stroke-width: 2px;
+                stroke-line-cap: round;
+                stroke-line-join: round;
+                fill: transparent;
+            }
+            if root.delta != "": Text {
+                text: root.delta;
+                font-size: Theme.fs-caption;
+                font-weight: 600;
+                color: root.delta-color;
+                horizontal-alignment: right;
+            }
+        }
+    }
+}
+
+// Circular progress gauge with centered label and an optional Liquid Glass
+// refractive droplet riding the active tip of the arc.
+export component RingProgress {
+    in property <float> value: 0.5;
+    in property <color> color: Theme.accent;
+    in property <string> center-text: Math.round(clamp(root.value, 0.0, 1.0) * 100) + "%";
+    in property <length> size: 68px;
+    in property <length> stroke-width: 7px;
+    in property <bool> glass-droplet: Theme.glass;
+
+    property <float> clamped: clamp(root.value, 0.0, 1.0);
+    property <float> sweep-frac: min(0.999, max(0.001, root.clamped));
+    property <angle> end-angle: root.sweep-frac * 360deg - 90deg;
+    property <float> end-x: 50 + 40 * Math.cos(root.end-angle);
+    property <float> end-y: 50 + 40 * Math.sin(root.end-angle);
+
+    width: root.size;
+    height: root.size;
+    accessible-role: AccessibleRole.progress-indicator;
+    accessible-value: root.clamped;
+
+    property <length> path-scale: (root.size - root.stroke-width) / 100;
+
+    // Background track drawn as an identical Path so track, arc, and droplet
+    // share the exact same Slint Path viewbox transform (pixel-concentric).
+    Path {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 100;
+        viewbox-height: 100;
+        stroke: Theme.control-off;
+        stroke-width: root.stroke-width;
+        fill: transparent;
+        MoveTo { x: 50; y: 10; }
+        ArcTo { x: 50; y: 90; radius-x: 40; radius-y: 40; x-rotation: 0; large-arc: false; sweep: true; }
+        ArcTo { x: 50; y: 10; radius-x: 40; radius-y: 40; x-rotation: 0; large-arc: false; sweep: true; }
+    }
+
+    if root.clamped > 0.005: Path {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 100;
+        viewbox-height: 100;
+        stroke: root.color;
+        stroke-width: root.stroke-width;
+        stroke-line-cap: round;
+        fill: transparent;
+        MoveTo { x: 50; y: 10; }
+        ArcTo {
+            x: root.end-x;
+            y: root.end-y;
+            radius-x: 40;
+            radius-y: 40;
+            x-rotation: 0;
+            large-arc: root.sweep-frac > 0.5;
+            sweep: true;
+        }
+    }
+
+    if root.glass-droplet && root.clamped > 0.04: GlassDroplet {
+        x: root.stroke-width / 2 + root.end-x * root.path-scale - self.width / 2;
+        y: root.stroke-width / 2 + root.end-y * root.path-scale - self.height / 2;
+        color: root.color;
+        size: 12px;
+    }
+
+    Text {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        text: root.center-text;
+        font-size: Theme.fs-heading;
+        font-weight: 600;
+        color: Theme.label;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+export struct BarDatum {
+    label: string,
+    value: float,
+    highlight: bool,
+}
+
+// Compact pill-column bar chart for dashboard cards.
+export component MiniBarChart {
+    in property <[BarDatum]> bars;
+    in property <color> accent: Theme.accent;
+    in property <length> bar-height: 72px;
+
+    HorizontalLayout {
+        spacing: 6px;
+        alignment: stretch;
+        for b in root.bars: VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 8px;
+            alignment: end;
+            HorizontalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 16px;
+                    height: root.bar-height;
+                    border-radius: 8px;
+                    background: Theme.glass
+                        ? (Theme.dark ? #ffffff10 : #0f172a0e)
+                        : Theme.control-off;
+                    clip: true;
+                    Rectangle {
+                        y: parent.height - self.height;
+                        width: 100%;
+                        height: parent.height * clamp(b.value, 0.08, 1.0);
+                        border-radius: 8px;
+                        background: b.highlight
+                            ? @linear-gradient(180deg, root.accent 0%, root.accent.with-alpha(0.72) 100%)
+                            : (Theme.dark ? #ffffff22 : #0f172a1c);
+                    }
+                }
+            }
+            Text {
+                text: b.label;
+                font-size: Theme.fs-caption;
+                color: b.highlight ? Theme.label : Theme.label3;
+                font-weight: b.highlight ? 600 : 400;
+                horizontal-alignment: center;
+            }
         }
     }
 }
@@ -1166,8 +1624,16 @@ export component SummaryCard {
         background: ta.has-hover ? Theme.group-alt : Theme.group;
         border-radius: Theme.r-group;
         border-width: 1px;
-        border-color: Theme.separator;
+        border-color: Theme.card-border;
         animate background { duration: Motion.fast; }
+        if Theme.glass: Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            border-radius: Theme.r-group - 1px;
+            background: Theme.glass-sheen;
+        }
     }
     HorizontalLayout {
         padding-left: Theme.sp-4;
@@ -1294,17 +1760,27 @@ export component Slider {
     Rectangle {
         x: (parent.width - self.width) * root.ratio;
         y: (parent.height - self.height) / 2;
-        width: Theme.glass && ta.pressed ? 24px : 18px;
-        height: 18px;
-        border-radius: 9px;
+        width: Theme.glass && ta.pressed ? 28px : 18px;
+        height: Theme.glass && ta.pressed ? 24px : 18px;
+        border-radius: self.height / 2;
         background: ta.pressed ? Theme.knob-pressed : Theme.knob;
-        border-width: 1px;
-        border-color: Theme.glass ? Theme.glass-pill-border : Theme.knob-ring;
-        drop-shadow-blur: Theme.glass && ta.pressed ? 6px : 4px;
-        drop-shadow-offset-y: 1px;
-        drop-shadow-color: Theme.knob-shadow;
+        border-width: Theme.glass && ta.pressed ? 1.5px : 1px;
+        border-color: Theme.glass ? (ta.pressed ? Theme.glass-pill-border : Theme.glass-control-rim) : Theme.knob-ring;
+        drop-shadow-blur: Theme.glass && ta.pressed ? 12px : (Theme.glass ? 6px : 4px);
+        drop-shadow-offset-y: Theme.glass && ta.pressed ? 2px : 1px;
+        drop-shadow-color: Theme.glass && ta.pressed ? Theme.knob-pressed-glow : Theme.knob-shadow;
         opacity: root.enabled ? 1.0 : 0.6;
-        animate width, background { duration: Motion.fast; easing: ease-out; }
+        animate width, height, background, drop-shadow-blur { duration: Motion.fast; easing: ease-out; }
+        if Theme.glass: Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            border-radius: self.height / 2;
+            background: Theme.glass-pill-sheen;
+            border-width: 1px;
+            border-color: Theme.glass-pill-border;
+        }
     }
 
     fs := FocusScope {

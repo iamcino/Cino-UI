@@ -612,38 +612,52 @@ export component PathPicker inherits Rectangle {
     column := VerticalLayout {
         spacing: 4px;
         Rectangle {
-            height: 36px;
+            height: 44px;
             background: Theme.group-alt;
             border-radius: Theme.r-control;
             border-width: 1px;
             border-color: Theme.separator;
             HorizontalLayout {
-                padding-left: 8px;
-                padding-right: 4px;
-                spacing: 6px;
-                alignment: center;
-                Icon { icon: Icons.folder; color: Theme.label2; }
-                field := TextField {
-                    text <=> root.path;
-                    placeholder: root.placeholder;
-                    enabled: root.enabled;
-                    edited(value) => { root.path-edited(value); }
+                padding-left: 10px;
+                padding-right: 6px;
+                spacing: 8px;
+                VerticalLayout {
+                    alignment: center;
+                    Icon { icon: Icons.folder; color: Theme.label2; }
                 }
-                Rectangle {
-                    width: 28px;
-                    height: 28px;
-                    border-radius: Theme.r-control;
-                    background: root.recents-open ? Theme.sidebar-sel : transparent;
-                    Icon { icon: Icons.chevron-down; color: Theme.label2; }
-                    TouchArea {
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    field := TextField {
+                        horizontal-stretch: 1;
+                        width: 100%;
+                        text <=> root.path;
+                        placeholder: root.placeholder;
                         enabled: root.enabled;
-                        clicked => { root.recents-open = !root.recents-open; }
+                        edited(value) => { root.path-edited(value); }
                     }
                 }
-                PillButton {
-                    text: Lang.t("Chọn", "Browse");
-                    enabled: root.enabled;
-                    clicked => { root.browse(); }
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 28px;
+                        height: 28px;
+                        border-radius: Theme.r-control;
+                        background: root.recents-open ? Theme.sidebar-sel : transparent;
+                        Icon { icon: Icons.chevron-down; color: Theme.label2; }
+                        TouchArea {
+                            enabled: root.enabled;
+                            clicked => { root.recents-open = !root.recents-open; }
+                        }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    PillButton {
+                        text: Lang.t("Chọn", "Browse");
+                        enabled: root.enabled;
+                        clicked => { root.browse(); }
+                    }
                 }
             }
         }
