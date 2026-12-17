@@ -17,13 +17,7 @@ import drift_check
 import kit_version
 
 KIT_GLOBALS = ("Theme", "Lang", "Icons", "Motion")
-KIT_COMPONENTS = (
-    "Switch", "GroupBox", "RowSeparator", "Row", "ToggleRow", "Segmented",
-    "PillButton", "RadioRow", "Swatch", "TextField", "ValueRow", "LinkRow",
-    "PowerButton", "ScrollBar", "Badge", "LinkText", "ProgressBar",
-    "Sidebar", "SidebarBrand", "SidebarItem", "Page",
-    "Dialog", "ListSheet", "Flyout", "Slider", "GlassSurface",
-)
+KIT_COMPONENTS = ("AccentLogo", "AccentPicker", "AppLayout", "AppearanceGroup", "Badge", "CaptionButton", "ContextMenu", "CountdownPill", "Dialog", "DialogBody", "DialogFooter", "DialogFrame", "DialogHeader", "Flyout", "FocusRing", "GlassSurface", "GroupBox", "Icon", "LinkRow", "LinkText", "ListRow", "ListSheet", "NoticeStrip", "Page", "PathPicker", "PillButton", "PowerButton", "ProgressBar", "RadioRow", "ResizeEdge", "ResizeFrame", "Row", "RowSeparator", "ScrollBar", "Segmented", "Sidebar", "SidebarBrand", "SidebarItem", "SidebarSection", "Slider", "StatTile", "SummaryCard", "Swatch", "Switch", "TextField", "TitleBar", "Toast", "ToggleRow", "ValueRow", "WindowShell")
 SKIP_VENDOR = {
     "upstream-files.sha256",
     "KIT-VERSION",

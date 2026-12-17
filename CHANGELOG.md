@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+- 0.7.1 followups: docs version sync, CrystalAcrylic tint dark state, glass opacity default 0.45, gate census, gallery version.
+
 ## [0.7.1] - 2026-12-17
 
 ### Added
