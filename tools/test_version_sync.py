@@ -11,3 +11,17 @@ class T(unittest.TestCase):
         self.assertNotEqual(claims('current version 0.0.1')[0],'0.7.1')
     def test_opacity(self): self.assertIn('glass-opacity: 0.45',(root/'ui/theme.slint').read_text())
 if __name__=='__main__': unittest.main()
+# negative stale temp tree + tint + gate census legs
+import tempfile, shutil
+class Negative(unittest.TestCase):
+    def test_stale_temp_tree_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=pathlib.Path(d)/'README.md'; p.write_text('current version 0.0.1')
+            self.assertNotEqual(claims(p.read_text())[0],'0.7.1')
+    def test_tint_not_hardcoded(self):
+        self.assertNotIn('apply_accent_policy_for_mode(hwnd, backdrop_mode, true)',(root/'src/windows.rs').read_text())
+    def test_gate_census(self):
+        import glob
+        exports=set(re.findall(r'export component (\w+)','\n'.join(open(f).read() for f in glob.glob(str(root/'ui/*.slint')))))
+        gate=(root/'tools/gate_check.py').read_text()
+        for e in exports: self.assertIn(f'"{e}"',gate)

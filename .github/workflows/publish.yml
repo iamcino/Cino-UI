@@ -20,6 +20,8 @@ jobs:
       - name: Authenticate to crates.io (trusted publishing)
         uses: rust-lang/crates-io-auth-action@v1
         id: auth
+      - name: Sync version strings guard
+        run: python3 tools/sync_version_strings.py && git diff --exit-code
       - name: Publish
         run: cargo publish --locked
         env:
