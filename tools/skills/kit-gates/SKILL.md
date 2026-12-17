@@ -8,9 +8,7 @@ version: 3
 
 Defect classes fixed by P1-KIT-GATES-CI (2026-12-10):
 
-- Unexecuted selftests: tests existed but neither host ran them. Keep all five
-  tool selftests in the dedicated primary-host GitHub job. Each native failure must
-  terminate its job before a later successful command can mask the exit code.
+- Unexecuted selftests: tests existed but neither host ran them. Keep every tool selftest (nine today: drift_check, sync_vendor, kit_version, gate_check, contrast, feature_check, shadow_check, lock_check, deps_update) in the dedicated primary-host GitHub job. Each native failure must terminate its job before a later successful command can mask the exit code.
   Validate failure propagation by breaking a selftest only in a local fixture
   or an isolated GitLab lane; never push an intentional failure to GitHub.
   Owner ruling 2026-12-10 16:29 supersedes P1 dual-host execution: GitLab

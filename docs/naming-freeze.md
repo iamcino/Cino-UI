@@ -1,5 +1,7 @@
 # Naming freeze
 
+Tài liệu lịch sử của 0.2.0, không cập nhật theo code hiện tại.
+
 Binding for the 0.2.0 pre-tag block. Option D: the kit keeps `Theme`, and the UDM adapter is deleted after the tag, not renamed. This file freezes names. It does not tag `v0.2.0` and it does not merge.
 
 ## Names

@@ -50,10 +50,8 @@ tiêu thụ dùng `--pin <đường-dẫn-KIT-VERSION>`. GitHub có job
 `shots-fresh` riêng, tải đầy đủ lịch sử commit trước khi kiểm tra.
 Theo quyết định ngày 2026-12-10, GitHub chạy toàn bộ build và kiểm thử;
 GitLab chỉ có job `mirror-integrity` so sánh SHA của nhánh `main` trên
-hai host bằng `git ls-remote`, giới hạn pipeline dưới 2 phút. Runner
-cần quyền đọc repo GitHub riêng tư qua credential helper hoặc biến CI
-masked `GITHUB_MIRROR_READ_TOKEN`. Không log token. SHA không đọc được
-hoặc không khớp làm job thất bại.
+hai host bằng `git ls-remote`, giới hạn pipeline dưới 2 phút. Repo GitHub
+công khai, không cần token để đọc.
 
 Các thư mục probe lịch sử dưới `docs/screenshots/` giữ bằng chứng của đợt
 kiểm tra cũ, không thuộc bộ ảnh gallery hiện hành. Dùng `--recursive` khi
@@ -69,3 +67,16 @@ Kiểm thử âm chỉ chạy cục bộ hoặc lane GitLab, không tạo GitHub
 ```powershell
 python tools/test_shots_fresh.py
 ```
+
+## Chụp ảnh Liquid Glass
+
+Bật Liquid Glass để chụp gallery:
+
+```powershell
+$env:GALLERY_GLASS = "1"
+$env:GALLERY_GLASS_STYLE = "regular"   # regular | clear | crystal
+$env:SLINT_BACKEND = "winit-skia"
+cargo run -p cino-ui-gallery --locked -- --gallery --page controls --theme dark --out docs/screenshots/controls-glass-dark.png
+```
+
+Ảnh Liquid Glass cần kiểm tra bằng `shots_fresh.py` trước khi commit (ảnh kính phải được chấp nhận bởi gate). Dùng renderer Skia (`SLINT_BACKEND=winit-skia`) để có hiệu ứng blur đúng như người dùng thấy.

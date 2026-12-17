@@ -10,7 +10,7 @@ This document explains the design decisions behind `cino-ui`: token model, type 
 
 - **Foundation, not a style law**: `cino-ui` provides tokens, controls, dialogs, and window chrome. Consumer apps build their own screens, copy, and domain logic on top.
 - **Two-way loop**: reusable components built in an app (UDM, Yeager, or future apps) are generalized and promoted back into `cino-ui` via `sync_vendor.py --promote`, rather than keeping silent downstream forks.
-- **Simplicity and consistency**: two theme inputs only (`dark` and `accent`), default UI strings routed through `Lang.t(vi, en)`, no telemetry, and no ads.
+- **Simplicity and consistency**: a small set of theme inputs (`family`, `dark`, `accent` and the glass inputs), default UI strings routed through `Lang.t(vi, en)`, no telemetry, and no ads.
 
 ## 2. Token model
 
@@ -28,7 +28,7 @@ Design proposal pending kit-owner review, citing `ui_ux_discipline` v1: UX-CONTR
 | Target gap | Proposed derived `target-gap-min = 8px` | >=8 DIP clear between separate hit rectangles; move excess actions to overflow |
 | Spacing scale | Proposed derived `space-unit = 4px`, `space-group = 8px` | Use 4/8 multiples, section gaps larger than within-group gaps |
 
-Keep exactly two `Theme` inputs (`dark`, `accent`). Necessary foreground/edge variants remain derived outputs; proposed metric names above await review and are not current exports. Composite alpha tokens onto the actual surface before measuring. Record RGB, coordinates, theme, state, DPI and ratio from lossless screenshots. Token calculations supplement the shot. `tools/contrast.py` currently checks only selected pairs and permits 3:1 disabled text; its green result alone does not prove this 4.5:1 text contract.
+Keep exactly two `Theme` inputs (`dark`, `accent`). Necessary foreground/edge variants remain derived outputs; proposed metric names above await review and are not current exports. Composite alpha tokens onto the actual surface before measuring. Record RGB, coordinates, theme, state, DPI and ratio from lossless screenshots. Token calculations supplement the shot. `tools/contrast.py` currently checks only selected pairs and permits 3:1 disabled text; its green result alone does not prove this 4.5:1 text contract. A small set of theme inputs (`family`, `dark`, `accent`, and the glass inputs): family (default 0 = Cinder), dark, accent, glass-opacity, glass-style, reduced-transparency, frosted. Every other color, radius, font size, and line-height factor is a derived `out property`. When a shared component needs a new color, add a derived `out property` to `ui/theme.slint` rather than adding a third input or hard-coding hex values inside components. Do not add inputs without owner sign-off.
 
 Reuse keyboard-modality routing and `FocusRing`; reserve the ring envelope inside the viewport and outside clipping ancestors. Tab/Shift+Tab follows visual order; overlays never cover focus; dialogs return focus to their opener. Capture every control type, including green/orange accent focus cases, and operate the real entry point.
 
@@ -38,16 +38,25 @@ Use tabular digits for speed, size, remaining time and counters. Verify equal ad
 
 Normal/hover/pressed/selected/disabled states use semantic tokens, remain distinguishable in both themes and keep identical layout bounds. Preserve the ordered colored pack and genuine standard assets; documented inline utility marks do not replace pack icons. At minimum supported size/text scale, labels wrap or disclose full values, never silently clip. Collections wrap or use operable +n; excess secondary actions use overflow and each actionable surface retains one primary action. Verify both languages and long filenames/paths.
 
-`Theme` (`ui/theme.slint`) accepts exactly two inputs:
+`Theme` (`ui/theme.slint`) accepts seven inputs:
 
+- `in-out property <int> family: 0;` (index into `Theme.families`, default `0` = Cinder)
 - `in-out property <bool> dark: true;`
 - `in-out property <color> accent: #0a7aff;`
+- `in-out property <float> glass-opacity: 0.35;` (Liquid Glass, 0 to 1)
+- `in-out property <int> glass-style: 0;` (Regular/Clear/Crystal)
+- `in-out property <bool> reduced-transparency: false;`
+- `in-out property <bool> frosted: false;`
 
-Every other color, radius, font size, and line-height factor is a derived `out property`. When a shared component needs a new color, add a derived `out property` to `ui/theme.slint` rather than adding a third input or hard-coding hex values inside components.
+Every other color, radius, font size, and line-height factor is a derived `out property`. When a shared component needs a new color, add a derived `out property` to `ui/theme.slint` rather than adding a third input or hard-coding hex values inside components. Do not add inputs without owner sign-off.
 
 - **Curated accents (`Theme.accents`)**: `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de` (kept in step with `cino_ui::color::ACCENTS`).
-- **Alpha-bearing tokens**: `label2` (`#ebebf5a6` dark / `#3c3c43c7` light), `sidebar-bg` (`#26262899` dark / `#f6f6f8cc` light), and `scrim` (`#00000080`). Changes to these three tokens require contrast verification (`tools/contrast.py`) and two-backend visual checks (`femtovg` and `software`).
+- **Alpha-bearing tokens**: `label2`, `label3`, `separator`, `sidebar-sel`, `sidebar-hover`, `scrim` and `shadow` carry alpha in Cinder; every Liquid Glass surface has alpha. Changes to these tokens require contrast verification and captures on both femtovg and Skia.
 - **Focus ring (`focus-ring` and `FocusRing`)**: `focus-ring` is `#ffffff` in dark mode and `#000000` in light mode to clear `3:1` against both accent fills and `window-bg`, `group`, `group-alt`. For lighter curated accents (`#34c759` and `#ff9500`) in dark mode, `FocusRing` adds a 2px `#000000` inner band. Focus rings appear only when `InputModality.keyboard` is active (via Tab) and hide on pointer interaction.
+
+### Theme families
+
+Two core themes (`Theme.family`): **Cinder** (`0`, default) uses opaque Windows 11-style surfaces; **Liquid Glass** (`1`) uses translucent surfaces with `backdrop-blur`, Fresnel rim (`glass-border`), and larger corner radii. Three glass presets (`glass-style`): Regular, Clear, Crystal. Adjust opacity via `glass-opacity` (default 0.35, changes per preset). When `reduced-transparency` is on, blur is removed and solid backgrounds are used. `frosted` makes glass less transparent. `glass-popup` provides a minimum opaque floor for popups so text is readable. See [liquid-glass.md](liquid-glass.md).
 
 ## 3. Type scale
 
