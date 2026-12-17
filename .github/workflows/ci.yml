@@ -36,6 +36,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Author guard fixture tests
         run: python tools/test_assert_main_authors.py
+      - name: Version sync guard
+        run: python -m unittest tools.test_version_sync
       - name: Run kit tool selftests
         shell: bash
         run: |
