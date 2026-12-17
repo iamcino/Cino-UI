@@ -6,7 +6,21 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
-- 0.7.1 followups: docs version sync, CrystalAcrylic tint dark state, glass opacity default 0.45, gate census, gallery version.
+## [0.7.2] - 2026-12-17
+
+### Changed
+
+- Số phiên bản hiện hành trong tài liệu tự đồng bộ theo `Cargo.toml` khi phát hành, kèm kiểm tra tự động nếu lệch.
+- The current-version strings in the docs sync automatically from `Cargo.toml` at release, with an automated check if they drift.
+
+### Fixed
+
+- `CrystalAcrylic` lúc khởi động phủ màu theo đúng chế độ tối hoặc sáng của app, không còn luôn phủ màu tối.
+- `CrystalAcrylic` now tints from the app's real dark or light mode at startup instead of always tinting dark.
+- Độ đục kính mặc định là 0.45, khớp mức của kiểu kính `Regular` ngay từ lần chọn đầu tiên.
+- The default glass opacity is 0.45, matching the `Regular` glass style from the first selection.
+- Hàng phiên bản trong gallery hiện đúng phiên bản của kit.
+- The gallery version row shows the kit's real version.
 
 ## [0.7.1] - 2026-12-17
 
@@ -278,7 +292,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/iamcino/Cino-UI/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/iamcino/Cino-UI/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/iamcino/Cino-UI/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/iamcino/Cino-UI/compare/v0.5.0...v0.6.0
