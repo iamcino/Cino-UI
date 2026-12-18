@@ -733,22 +733,26 @@ export component RadioRow {
                     }
                     VerticalLayout {
                         alignment: center;
+                        // Analytical radial-gradient SDF circle: avoids femtovg's
+                        // sub-pixel fringe aliasing on high-DPI displays (scale.ceil()).
                         Rectangle {
                             width: 18px;
                             height: 18px;
-                            border-radius: 9px;
-                            border-width: 2px;
-                            border-color: root.selected ? Theme.accent : Theme.label2;
-                            background: transparent;
-
-                            if root.selected: Rectangle {
-                                width: 10px;
-                                height: 10px;
-                                border-radius: 5px;
-                                background: Theme.accent;
-                                x: (parent.width - self.width) / 2;
-                                y: (parent.height - self.height) / 2;
-                            }
+                            background: root.selected
+                                ? @radial-gradient(circle,
+                                    Theme.accent 0%,
+                                    Theme.accent 33.0%,
+                                    transparent 39.3%,
+                                    transparent 51.1%,
+                                    Theme.accent 57.4%,
+                                    Theme.accent 64.4%,
+                                    transparent 70.7%)
+                                : @radial-gradient(circle,
+                                    transparent 0%,
+                                    transparent 51.1%,
+                                    Theme.label2 57.4%,
+                                    Theme.label2 64.4%,
+                                    transparent 70.7%);
                         }
                     }
                 }
@@ -791,12 +795,22 @@ export component Swatch inherits Rectangle {
     in property <bool> selected;
     callback clicked();
 
+    // Analytical radial-gradient SDF circle: Slint's femtovg renderer passes
+    // scale_factor.ceil() as dpi, shrinking fringe_width to 0.5px at 150% DPI
+    // and aliasing bare border-radius circles. Radial stops stay smooth at any DPI.
     width: 26px;
     height: 26px;
-    border-radius: 13px;
-    background: root.swatch-color;
-    border-width: root.selected ? 3px : 0px;
-    border-color: Theme.label;
+    background: root.selected
+        ? @radial-gradient(circle,
+            root.swatch-color 0%,
+            root.swatch-color 51.5%,
+            Theme.label 56.0%,
+            Theme.label 65.8%,
+            transparent 70.7%)
+        : @radial-gradient(circle,
+            root.swatch-color 0%,
+            root.swatch-color 65.5%,
+            transparent 70.7%);
     accessible-role: button;
     accessible-checkable: true;
     accessible-checked: root.selected;
