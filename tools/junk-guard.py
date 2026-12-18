@@ -29,9 +29,22 @@ JUNK_PATTERNS = [
     "dist/",
 ]
 
-# Root-level scratch specs are junk; product documentation lives in
-# docs/. Matched only at the repository root (no directory part).
-ROOT_SPEC_PATTERN = "*-spec.md"
+# Root-level scratch notes are junk; product documentation lives in
+# docs/. Matched only at the repository root (no directory part),
+# case-insensitively.
+ROOT_SCRATCH_PATTERNS = [
+    "*-spec.md",
+    "*-census.md",
+    "*-notes.md",
+    "*-scratch.md",
+    "*-tmp.md",
+]
+
+# Local agent configuration and agent scratch notes are never tracked,
+# anywhere in the tree, case-insensitively. These have no exemptions:
+# committed evidence does not live in agent directories.
+AGENT_DIR_NAMES = [".agents", ".claude"]
+AGENT_NOTE_PATTERN = "note_for_agent*"
 
 # Paths exempt from the patterns above: committed evidence the
 # repository deliberately keeps. Keep this list as short as possible;
@@ -52,10 +65,20 @@ def is_exempt(path):
 
 def junk_reason(path):
     """The junk pattern that matches path, or None."""
-    if is_exempt(path):
-        return None
     parts = PurePosixPath(path).parts
     name = parts[-1]
+    lowered = [part.lower() for part in parts]
+    for directory in AGENT_DIR_NAMES:
+        if directory in lowered[:-1]:
+            return directory + "/"
+    if any(fnmatch.fnmatchcase(part, AGENT_NOTE_PATTERN) for part in lowered):
+        return AGENT_NOTE_PATTERN
+    if len(parts) == 1:
+        for pattern in ROOT_SCRATCH_PATTERNS:
+            if fnmatch.fnmatchcase(name.lower(), pattern):
+                return "root-level " + pattern
+    if is_exempt(path):
+        return None
     for pattern in JUNK_PATTERNS:
         if pattern.endswith("/"):
             directory = pattern[:-1]
@@ -63,8 +86,6 @@ def junk_reason(path):
                 return pattern
         elif fnmatch.fnmatchcase(name, pattern):
             return pattern
-    if len(parts) == 1 and fnmatch.fnmatchcase(name, ROOT_SPEC_PATTERN):
-        return "root-level " + ROOT_SPEC_PATTERN
     return None
 
 

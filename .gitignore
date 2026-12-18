@@ -7,3 +7,8 @@ __pycache__/
 *-artifacts/
 dist/
 review-artifacts/
+
+# Local agent configuration and scratch notes (junk-guard enforced)
+/.agents/
+/.claude/
+note_for_agent*

@@ -1,40 +1,51 @@
 # AGENTS.md
 
-AGENTS.md is the only agent guide for this repo. Claude Code reads this file. House seats working in cino-ui follow it.
-
-## Claude Code
-
-Claude is an Orchestra code agent. This file is the only map. Do not add a second agent guide.
+Contributor guide for coding agents and humans working in this repository.
+This is the only agent guide here; do not add a second one.
 
 Read first:
 
-1. [CONTRIBUTING.md](CONTRIBUTING.md) - two-way loop and generalization.
-2. [README.md](README.md) - what the project is, on both hosts.
+1. [CONTRIBUTING.md](CONTRIBUTING.md) - how components are generalized and promoted.
+2. [README.md](README.md) - what the project is (English: [README.en.md](README.en.md)).
 
-- Do not commit `target/`.
-- License: PolyForm Noncommercial 1.0.0, Copyright (c) 2026 Cino. Plain terms in [NOTICE.md](NOTICE.md). Do not edit the PolyForm text in [LICENSE](LICENSE).
+## Project status
 
-## Repo
+cino-ui is a public, shared Slint design system for Windows 11 apps, in
+Vietnamese and English: Cinder and Liquid Glass themes (dark/light + accent),
+widgets, sidebar navigation, frameless window chrome, dialogs, and an accent
+tray icon. The crate is published on crates.io (current version 0.9.1) and
+built against Slint 1.19.1 with `compat-1-2`.
 
-Private on both hosts. Same content. (Note: owner confirmed publicly readable; crate published on crates.io.)
+- License: PolyForm Noncommercial 1.0.0, Copyright (c) 2026 Cino. Plain terms
+  in [NOTICE.md](NOTICE.md). Do not edit the PolyForm text in
+  [LICENSE](LICENSE).
+- Do not commit `target/`, local agent configuration directories, or scratch
+  notes; `tools/junk-guard.py` refuses tracked junk and CI runs it.
+- Keep changes scoped: do not edit `.slint` or Rust sources on a docs-only
+  task.
 
-- GitHub origin: `https://github.com/iamcino/Cino-UI.git` (remote `origin`)
-- GitLab mirror: `https://gitlab.com/cino-group/cino-ui.git` (remote `gitlab`)
+## Repository
+
+The repository is public on both hosts, with identical content:
+
+- GitHub (primary): `https://github.com/iamcino/Cino-UI.git` (remote `origin`)
+- GitLab (mirror): `https://gitlab.com/cino-group/cino-ui.git` (remote `gitlab`)
 - Default branch: `main`
-- Author and committer: the repo-local git identity. Do not override it per command.
 
-Every push goes to both remotes:
+Work on a branch from `main` and push it to both remotes:
 
 ```
 git push origin HEAD
 git push gitlab HEAD
 ```
 
-Merge to `main` is the owner's decision. Land work on a branch. Do not merge it.
+Merging to `main` is the repository owner's decision. Leave the branch for
+the owner to merge; do not merge it yourself.
 
 ## Map
 
-Slint library under `ui/`. Entry and export list: `ui/index.slint` (`@cino-ui`).
+Slint library under `ui/`. Entry and export list: `ui/index.slint`
+(imported as `@cino-ui`).
 
 | Path | Role |
 |---|---|
@@ -47,70 +58,87 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint` (`@cino-ui`).
 | `ui/dialogs.slint` | `Dialog`, `ListSheet`, `Flyout` |
 | `ui/appearance.slint` | Appearance group |
 | `ui/logo.slint` | `AccentLogo` |
+| `ui/glass.slint` | `GlassSurface` |
+| `ui/focus.slint` | `FocusRing`, `InputModality` |
+| `ui/motion.slint` | `Motion` |
 | `ui/fonts/` | Inter 400/500/600/700 (Latin + Vietnamese subset), SIL OFL 1.1 |
 | `src/lib.rs` | `library_paths()` for build.rs |
 | `src/color.rs` | `#rrggbb`, `ACCENTS` |
 | `src/tray.rs` | Accent tray icon from `tray.bin` |
 | `src/window.rs` | Feature `winit` |
 | `src/windows.rs` | Feature `windows` |
-| `examples/gallery/` | Crate `cino-ui-gallery` |
-| `ui/glass.slint` | `GlassSurface` |
-| `ui/focus.slint` | `FocusRing`, `InputModality` |
-| `ui/motion.slint` | `Motion` |
 | `src/glass.rs` | CPU lens renderer (feature `glass-optics`) |
 | `src/layout.rs` | Caption-strip height constant (44px) |
+| `examples/gallery/` | Crate `cino-ui-gallery` |
 | `docs/liquid-glass.md` | Liquid Glass guide (VI) |
-| `tools/make_icons.py` | SVG to `.ico` and `tray.bin` |
+| `docs/screenshots/` | Gallery and real-app screenshots |
+| `tools/junk-guard.py` | Refuses tracked generated mass and scratch files |
 | `tools/lock_check.py` | Release-bump lock guard: fails when `Cargo.toml` and `Cargo.lock` disagree |
-| `docs/screenshots/` | 17 PNGs at top level (13 gallery + 4 real app shots); 59 PNGs including probe subdirectories |
+| `tools/make_icons.py` | SVG to `.ico` and `tray.bin` |
 
-Docs: [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), LICENSE, NOTICE, [docs/README.md](docs/README.md).
+More docs: [CHANGELOG.md](CHANGELOG.md), [docs/README.md](docs/README.md).
 
 ## Build and check
 
-From the repo root:
+From the repository root (Rust 1.95+, edition 2021):
 
 ```
 cargo test --lib --no-default-features
 cargo check --all-features
 cargo build -p cino-ui-gallery
 cargo run -p cino-ui-gallery
+python tools/junk-guard.py
+python tools/test-junk-guard.py
 ```
 
-`cargo check --all-features` is the check that turns on `winit` and `windows`. The gallery package is `cino-ui-gallery`, not a Cargo example target named `gallery`.
+`cargo check --all-features` turns on the `winit`, `windows`, renderer, and
+`glass-optics` features. The gallery package is `cino-ui-gallery`, not a
+Cargo example target named `gallery`. CI additionally runs
+`cargo build --workspace` and `cargo test --workspace` on Windows and Linux.
 
-Do not edit `.slint` or Rust on a docs-only task.
+## Conventions
+
+- Plain hyphen (`-`) in docs and UI text. Do not use an em dash.
+- Headings and labels are sentence case ("Save to", not "SAVE TO") with no
+  added letter-spacing, in apps as in the kit.
+- Vietnamese UI strings go through `Lang.t` with an English pair, exposed as
+  an `in property` so apps can override them.
+- Colors come from `Theme.*` only. A missing color becomes a derived `out`
+  token in `ui/theme.slint`; do not add new `Theme` inputs without the
+  owner's agreement.
+- A new component needs a gallery cell in
+  `examples/gallery/ui/gallery.slint` covering its normal, disabled, and
+  selected states where those exist, plus a README catalog row and a
+  CHANGELOG entry. Rust-side logic needs a characterization test.
+- Windows-only Rust stays behind `#[cfg(windows)]` and the `windows`
+  feature, and must not panic on bad input.
+- SemVer as in the CHANGELOG: adding a component or property bumps the last
+  number; renaming, removing, or changing meaning bumps the middle number
+  while 0.x, with migration notes.
+
+## Consuming the kit
+
+Consumer apps take a Cargo dependency on the published crates.io crate with
+exact pins (for example `cino-ui = { version = "=0.9.1" }`). Vendored copies
+with `KIT-VERSION` pinning are the legacy workflow: never edit a vendored
+copy silently; promote documented extensions upstream here, then sync the
+app back.
+
+- Import surface is `@cino-ui` (`ui/index.slint`); `library_paths()` maps
+  that name to `ui/index.slint` for a consumer's `build.rs`.
+- Direct `.slint` compilation stays on edition 1.18 by default. Edition
+  1.19 is explicit: `CompilerConfiguration::with_edition((1, 19))`, as the
+  gallery build path (`examples/gallery/build.rs`) does. A consumer that
+  wants 1.19 makes the same call; omitting it keeps 1.18.
 
 ## Release order
 
-Bump through cargo, never by editing the version string alone. Order: bump + lock refresh (`cargo update -p cino-ui`, then `python tools/lock_check.py`, then `python tools/sync_version_strings.py`) -> changelog derivation -> shot retake on the bumped tree -> CI green -> tag -> publish. Tag only after CI is green at the bump commit; the freshness gate then compares against the true release tree by construction.
-
-## Sync and drift
-
-Consumer apps (UDM, Yeager) take a Cargo dependency on the published crates.io crate (current version 0.9.1, exact pins like `=x.y.z`; UDM never vendors, Yeager keeps an optional `[patch.crates-io]` to a tested main commit). Vendored copies with `KIT-VERSION` pinning are the legacy workflow, still governed by the drift rules below.
-
-- Apps never edit the vendored copy silently.
-- The drift gate classifies differences against this tree.
-- Promote documented extensions upstream, then sync the app back.
-- Import surface is `@cino-ui` (`ui/index.slint`).
-- `library_paths()` maps that name to `ui/index.slint` for `build.rs`.
-- Checked-in generated Rust is regenerated at merge (regen-at-merge), not on every consumer build.
-- Consumers follow the cino-ui Slint version at sync time. This tree is built against Slint 1.19.1 with `compat-1-2`. Edition 1.18 is the default.
-- Direct `.slint` compilation stays on edition 1.18. Edition 1.19 is explicit: `CompilerConfiguration::with_edition((1, 19))`. The gallery build path (`examples/gallery/build.rs`) sets it. A consumer that wants 1.19 makes the same call. Omitting it keeps 1.18.
-
-## House style
-
-Plain hyphen (`-`) in docs and UI text. Do not use an em dash.
-
-Headings and labels are sentence case ("Save to", not "SAVE TO") with no added letter-spacing, in apps as in the kit.
-
-Vietnamese UI strings go through `Lang.t` with an English pair.
-
-A new component needs a gallery cell. Rust-side logic needs a characterization test. Rules: [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Checkpoint discipline
-
-Post a checkpoint at the end of each step (`gw post --to garen --kind checkpoint`). Renew the claim with `gw heartbeat` on the task id. A progress post does not renew the lease. If a step is blocked, post a BLOCKER checkpoint with the exact error text. Write the task report as you go so the heartbeat can see the work move.
+Releases are the owner's call. When one is made, bump through cargo, never
+by editing the version string alone. Order: bump + lock refresh
+(`cargo update -p cino-ui`, then `python tools/lock_check.py`, then
+`python tools/sync_version_strings.py`) -> changelog derivation -> screenshot
+retake on the bumped tree -> CI green -> tag -> publish. Tag only after CI
+is green at the bump commit.
 
 ## Kit window adoption contract
 
