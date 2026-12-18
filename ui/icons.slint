@@ -27,7 +27,7 @@ import { Theme } from "theme.slint";
 export struct IconPart {
     stroke: string,
     fill: string,
-    ink: color,
+    ink: brush,
 }
 
 export struct IconData {
@@ -62,6 +62,34 @@ export global IconPalette {
     out property <color> glass-fill: Theme.dark ? #ffffff2b : #0000001c;
     // Brand white (the Chrome ring): theme-invariant on purpose.
     out property <color> paper: #ffffff;
+    // Crisp 135° vector gradient brushes matching the Fluent pack palette.
+    out property <brush> blue-grad: Theme.dark
+        ? @linear-gradient(135deg, #93c5fd 0%, #3b82f6 100%)
+        : @linear-gradient(135deg, #60a5fa 0%, #1d4ed8 100%);
+    out property <brush> cyan-grad: Theme.dark
+        ? @linear-gradient(135deg, #67e8f9 0%, #06b6d4 100%)
+        : @linear-gradient(135deg, #22d3ee 0%, #0e7490 100%);
+    out property <brush> green-grad: Theme.dark
+        ? @linear-gradient(135deg, #86efac 0%, #22c55e 100%)
+        : @linear-gradient(135deg, #4ade80 0%, #15803d 100%);
+    out property <brush> amber-grad: Theme.dark
+        ? @linear-gradient(135deg, #fde68a 0%, #f59e0b 100%)
+        : @linear-gradient(135deg, #fbbf24 0%, #a16207 100%);
+    out property <brush> orange-grad: Theme.dark
+        ? @linear-gradient(135deg, #fdba74 0%, #f97316 100%)
+        : @linear-gradient(135deg, #fb923c 0%, #c2410c 100%);
+    out property <brush> red-grad: Theme.dark
+        ? @linear-gradient(135deg, #fca5a5 0%, #ef4444 100%)
+        : @linear-gradient(135deg, #f87171 0%, #b91c1c 100%);
+    out property <brush> violet-grad: Theme.dark
+        ? @linear-gradient(135deg, #c4b5fd 0%, #8b5cf6 100%)
+        : @linear-gradient(135deg, #a78bfa 0%, #6d28d9 100%);
+    out property <brush> pink-grad: Theme.dark
+        ? @linear-gradient(135deg, #f9a8d4 0%, #ec4899 100%)
+        : @linear-gradient(135deg, #f472b6 0%, #be185d 100%);
+    out property <brush> slate-grad: Theme.dark
+        ? @linear-gradient(135deg, #cbd5e1 0%, #64748b 100%)
+        : @linear-gradient(135deg, #94a3b8 0%, #334155 100%);
 }
 
 export global Icons {
@@ -336,7 +364,11 @@ export component Icon {
     // squircle tile in Liquid Glass `Clear` (1) and `Color` (2) modes.
     property <bool> glass-tile: Theme.glass && Theme.glass-icon-style > 0 && (root.icon.parts.length > 0 || root.icon.uses-asset);
     property <bool> frosted-mold: root.glass-tile && Theme.glass-icon-style == 1 && root.icon.parts.length > 0;
-    property <length> pad: root.glass-tile ? self.width * 0.14 : 0px;
+    property <length> pad: root.glass-tile ? round(self.width * 0.14 / 1px) * 1px : 0px;
+    // Higher-contrast monochrome mold brush for single-part filled glyphs in Clear mode.
+    property <brush> frosted-solid: Theme.dark
+        ? @linear-gradient(135deg, #ffffffff 0%, #e2ebf8dc 100%)
+        : @linear-gradient(135deg, #1d1d1ff2 0%, #1d1d1fcc 100%);
 
     // Neutral translucent frosted glass squircle tile (Clear & Clear Colored).
     if root.glass-tile: Rectangle {
@@ -404,7 +436,9 @@ export component Icon {
                 height: 100%;
                 viewbox-width: 24;
                 viewbox-height: 24;
-                fill: root.frosted-mold ? Theme.glass-icon-glyph-frosted : part.ink;
+                fill: root.frosted-mold
+                    ? (root.icon.parts.length == 1 && part.stroke == "" ? root.frosted-solid : Theme.glass-icon-glyph-frosted)
+                    : part.ink;
                 stroke: transparent;
                 stroke-width: root.stroke-width;
                 stroke-line-cap: round;
@@ -436,6 +470,6 @@ export component Icon {
         height: parent.height - 2px;
         border-radius: max(0px, parent.width * 0.28 - 1px);
         background: Theme.glass-pill-sheen;
-        opacity: root.icon.uses-asset ? 0.14 : (Theme.dark ? 0.22 : 0.42);
+        opacity: root.frosted-mold ? (Theme.dark ? 0.22 : 0.42) : 0.14;
     }
 }
