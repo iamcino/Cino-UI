@@ -336,7 +336,7 @@ export component Icon {
     // squircle tile in Liquid Glass `Clear` (1) and `Color` (2) modes.
     property <bool> glass-tile: Theme.glass && Theme.glass-icon-style > 0 && (root.icon.parts.length > 0 || root.icon.uses-asset);
     property <bool> frosted-mold: root.glass-tile && Theme.glass-icon-style == 1 && root.icon.parts.length > 0;
-    property <length> pad: root.glass-tile ? self.width * 0.17 : 0px;
+    property <length> pad: root.glass-tile ? self.width * 0.14 : 0px;
 
     // Neutral translucent frosted glass squircle tile (Clear & Clear Colored).
     if root.glass-tile: Rectangle {
@@ -419,8 +419,8 @@ export component Icon {
                 viewbox-width: 24;
                 viewbox-height: 24;
                 fill: transparent;
-                stroke: root.frosted-mold ? IconPalette.ink.with-alpha(Theme.dark ? 0.85 : 0.72) : part.ink;
-                stroke-width: root.frosted-mold ? 1.0px : root.stroke-width;
+                stroke: root.frosted-mold ? IconPalette.ink.with-alpha(Theme.dark ? 0.92 : 0.86) : part.ink;
+                stroke-width: root.frosted-mold ? 1.25px : root.stroke-width;
                 stroke-line-cap: round;
                 stroke-line-join: round;
                 commands: part.stroke;

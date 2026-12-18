@@ -94,16 +94,18 @@ export global Theme {
         : separator;
     out property <brush> glass-inner-rim: glass
         ? (glass-style == 2
-            ? @linear-gradient(135deg, (dark ? #ffffff36 : #ffffff88) 0%, #ffffff00 44%, (dark ? #ffffff26 : #ffffff66) 100%)
-            : @linear-gradient(135deg, (dark ? #ffffff1e : #ffffff5c) 0%, #ffffff00 48%, (dark ? #ffffff14 : #ffffff40) 100%))
+            ? @linear-gradient(135deg, (dark ? #ffffff36 : #0f172a26) 0%, (dark ? #ffffff00 : #0f172a0c) 44%, (dark ? #ffffff26 : #0f172a20) 100%)
+            : @linear-gradient(135deg, (dark ? #ffffff1e : #0f172a22) 0%, (dark ? #ffffff00 : #0f172a0a) 48%, (dark ? #ffffff14 : #0f172a1c) 100%))
         : transparent;
     // Whisper-soft ambient ring so light-mode glass panels stay defined on
     // bright wallpapers without looking dark-outlined.
     out property <color> glass-ambient-ring: glass
-        ? (dark ? #00000024 : #0f172a1c)
+        ? (dark ? #00000024 : #0f172a22)
         : transparent;
     out property <brush> glass-pill-border: glass
-        ? @linear-gradient(135deg, (dark ? #ffffffd8 : #ffffffff) 0%, (dark ? #ffffff26 : #ffffff6e) 38%, (dark ? #ffffff16 : #ffffff34) 68%, (dark ? #ffffff94 : #ffffffeb) 100%)
+        ? (dark
+            ? @linear-gradient(135deg, #ffffffd8 0%, #ffffff26 38%, #ffffff16 68%, #ffffff94 100%)
+            : @linear-gradient(135deg, #0f172a2e 0%, #0f172a16 42%, #0f172a14 68%, #0f172a28 100%))
         : transparent;
     // Velvety ambient sheen (no harsh white glare patches on light cards).
     out property <brush> glass-sheen: glass
@@ -112,15 +114,17 @@ export global Theme {
                 ? @linear-gradient(145deg, #ffffff24 0%, #ffffff0a 28%, #ffffff00 58%, #ffffff16 100%)
                 : @linear-gradient(145deg, #ffffff14 0%, #ffffff05 34%, #ffffff00 64%, #ffffff0c 100%))
             : (glass-style == 2
-                ? @linear-gradient(145deg, #ffffff64 0%, #ffffff1e 30%, #ffffff00 60%, #ffffff38 100%)
-                : @linear-gradient(145deg, #ffffff48 0%, #ffffff14 34%, #ffffff00 64%, #ffffff22 100%)))
+                ? @linear-gradient(145deg, #ffffff38 0%, #ffffff10 30%, #ffffff00 60%, #ffffff1e 100%)
+                : @linear-gradient(145deg, #ffffff26 0%, #ffffff0a 34%, #ffffff00 64%, #ffffff14 100%)))
         : transparent;
     out property <brush> glass-icon-tile-bg: dark
         ? @linear-gradient(145deg, #ffffff18 0%, #090d1668 100%)
         : @linear-gradient(145deg, #ffffffd6 0%, #e9eef58c 100%);
+    // Translucent frosted glass body inside the Clear squircle tile so interior
+    // icon strokes remain clearly legible in both dark and light modes.
     out property <brush> glass-icon-glyph-frosted: dark
-        ? @linear-gradient(180deg, #ffffffff 0%, #dbe6f5c6 100%)
-        : @linear-gradient(180deg, #1d1d1fe6 0%, #1d1d1f9c 100%);
+        ? @linear-gradient(180deg, #ffffff40 0%, #dbe6f51c 100%)
+        : @linear-gradient(180deg, #1d1d1f26 0%, #1d1d1f10 100%);
     out property <color> glass-shadow: dark ? #00000048 : #00000018;
 
     // --- Surfaces ---
@@ -166,14 +170,14 @@ export global Theme {
     // shows through; `frosted` is the switch for full text contrast there.
     private property <float> glass-window-floor: 0.32;
     private property <float> glass-window-alpha: glass-frosted
-        ? (dark ? (0.42 + glass-t * 0.36) : (0.42 + glass-t * 0.40))
-        : (dark ? max(glass-window-floor, 0.12 + glass-t * 0.72) : max(glass-window-floor, 0.14 + glass-t * 0.72));
+        ? (dark ? (0.42 + glass-t * 0.36) : (0.42 + glass-t * 0.38))
+        : (dark ? max(glass-window-floor, 0.12 + glass-t * 0.72) : max(0.26, 0.10 + glass-t * 0.60));
     private property <float> glass-sidebar-alpha: glass-frosted
-        ? (dark ? (0.52 + glass-t * 0.34) : (0.44 + glass-t * 0.42))
-        : (dark ? (0.49 + glass-t * 0.36) : (0.40 + glass-t * 0.46));
+        ? (dark ? (0.52 + glass-t * 0.34) : (0.44 + glass-t * 0.40))
+        : (dark ? (0.49 + glass-t * 0.36) : (0.38 + glass-t * 0.40));
     private property <float> glass-card-alpha: glass-frosted
         ? (dark ? (0.56 + glass-t * 0.32) : (0.44 + glass-t * 0.40))
-        : (dark ? (0.50 + glass-t * 0.36) : (0.42 + glass-t * 0.76));
+        : (dark ? (0.50 + glass-t * 0.36) : (0.47 + glass-t * 0.56));
     private property <float> glass-popup-alpha: dark ? max(0.72, 0.50 + glass-t * 0.42) : max(0.78, 0.56 + glass-t * 0.36);
     private property <float> glass-alt-alpha: dark ? (0.08 + glass-t * 0.16) : (0.30 + glass-t * 0.44);
 
@@ -215,12 +219,12 @@ export global Theme {
         ? (dark ? glass-pill-border : #6e6e73)
         : control-off-ring;
     out property <color> sidebar-sel: glass
-        ? (dark ? #ffffff28 : #0000000f)
+        ? (dark ? #ffffff28 : #0f172a1c)
         : cinder-ink.with-alpha(cinder-sel-alpha);
     // Sidebar row hover: a step below the selected/pressed fill, so
     // hover, press and selection stay apart.
     out property <color> sidebar-hover: glass
-        ? (dark ? #ffffff14 : #00000008)
+        ? (dark ? #ffffff14 : #0f172a0f)
         : cinder-ink.with-alpha(cinder-hover-alpha);
     // Right edge of the sidebar pane. Cinder sets the pane apart by tone
     // alone, as Windows 11 Settings does; a translucent glass pane over a
@@ -247,7 +251,7 @@ export global Theme {
     out property <brush> glass-control-rim: glass
         ? (dark
             ? @linear-gradient(135deg, #ffffffb8 0%, #ffffff26 42%, #ffffff16 64%, #ffffff70 100%)
-            : @linear-gradient(180deg, #0f172a24 0%, #0f172a0f 44%, #ffffffe0 100%))
+            : @linear-gradient(180deg, #0f172a30 0%, #0f172a1c 56%, #0f172a26 100%))
         : transparent;
     out property <brush> glass-control-bevel: glass
         ? @linear-gradient(180deg, (dark ? #ffffff44 : #ffffffb0) 0%, #ffffff00 50%, (dark ? #ffffff24 : #ffffff78) 100%)
@@ -256,18 +260,18 @@ export global Theme {
         ? @linear-gradient(180deg, (dark ? #ffffff26 : #ffffff54) 0%, #ffffff00 52%, (dark ? #ffffff12 : #ffffff24) 100%)
         : transparent;
     out property <color> glass-track-bg: glass
-        ? (dark ? #ffffff12 : #0f172a14)
+        ? (dark ? #ffffff12 : #0f172a1c)
         : control-off;
     out property <color> switch-on-bg: glass ? accent.with-alpha(dark ? 0.62 : 0.66) : accent;
     out property <color> pill-primary-bg: glass ? accent.with-alpha(dark ? 0.60 : 0.72) : accent;
     out property <color> pill-primary-shadow: glass ? accent.with-alpha(dark ? 0.40 : 0.28) : transparent;
     out property <color> pill-bg: glass ? (dark ? #ffffff16 : #ffffff88) : group-alt;
-    out property <color> knob: glass ? (dark ? #ffffffd8 : #ffffffde) : #ffffff;
+    out property <color> knob: glass ? (dark ? #ffffffd8 : #fffffff2) : #ffffff;
     out property <color> knob-pressed: glass ? (dark ? #ffffff24 : #ffffff3c) : knob;
     out property <color> knob-shadow: #00000033;
     out property <color> knob-pressed-glow: glass ? (dark ? #ffffff36 : #0f172a2c) : knob-shadow;
-    out property <color> theme-droplet-bg: dark ? #ffffff12 : #ffffff5c;
-    out property <color> theme-droplet-pressed: dark ? #ffffff1e : #ffffff78;
+    out property <color> theme-droplet-bg: dark ? #ffffff16 : #ffffffe6;
+    out property <color> theme-droplet-pressed: dark ? #ffffff24 : #fffffff5;
     // Soft moonlight (dark) and warm gentle sunlight (light) for ThemeSwitch.
     out property <color> theme-moon-ink: #eef5ff;
     out property <color> theme-moon-glow: #9cc4ff80;

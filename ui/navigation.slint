@@ -151,7 +151,7 @@ export component SidebarItem {
         // and sheen), the same rounded shape as Cinder's selection.
         if Theme.glass && root.selected: Rectangle {
             border-radius: Theme.r-control;
-            background: Theme.glass-pill-sheen;
+            background: Theme.dark ? Theme.glass-pill-sheen : transparent;
             border-width: 1px;
             border-color: Theme.glass-inner-rim;
         }
@@ -167,13 +167,13 @@ export component SidebarItem {
             padding-left: 10px;
             padding-right: 12px;
             spacing: 10px;
-            // Fixed 22px icon slot in both families: an 18px glyph centres
-            // in it, a 22px Liquid Glass icon tile fills it, and the label
+            // Fixed 26px icon slot in both families: a 20px glyph centres
+            // in it, a 26px Liquid Glass icon tile fills it, and the label
             // starts at the same x either way.
             Rectangle {
-                width: 22px;
+                width: 26px;
                 Icon {
-                    property <length> side: Theme.glass && Theme.glass-icon-style > 0 ? 22px : 18px;
+                    property <length> side: Theme.glass && Theme.glass-icon-style > 0 ? 26px : 20px;
                     icon: root.icon;
                     width: self.side;
                     height: self.side;
