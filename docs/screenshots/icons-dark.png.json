@@ -13,11 +13,11 @@
     0
   ],
   "dpi": 96,
-  "commit": "1496562f1395ab642d0d6b3e2120c35578d0c1fd",
-  "kit_version": "0.8.1",
-  "timestamp": "2026-12-17T18:01:24.091600+00:00",
-  "png_sha256": "32473bf0c71a36c00bc5ef628282a166be63bc2dc2bc9314a2cb575d4c4490c7",
-  "frame_sha256": "6caf96f7d4f11669df3420bfd1d94301ef0fedb1a2d039d66f5433ca5546dfb9",
+  "commit": "d0d398bf46dfea603e17c3141538fe8e6de38788",
+  "kit_version": "0.9.0",
+  "timestamp": "2026-12-18T01:28:34.468298+00:00",
+  "png_sha256": "a49801c5d81beb2d4cd80731c072b0b4a945b7bdadedf6967c93200701e58bc9",
+  "frame_sha256": "f27e21d90b8f254700bce3629d74bcfdc7cd2137747902245d45b7f598244e82",
   "window_title": "Cino UI gallery",
   "printwindow_ok": true
 }
