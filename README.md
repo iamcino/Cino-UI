@@ -25,6 +25,16 @@ Hệ thiết kế Slint dùng chung cho các ứng dụng Windows 11 của Cino,
 
 Các sản phẩm thật xây dựng trên cino-ui: Yeager và UDM, chế độ tối và sáng. Ảnh gallery của bộ kit vẫn nằm ở `docs/screenshots/` cho các trang tài liệu component.
 
+Bố cục dùng chung Cinder / Liquid Glass ở 0.9.0 - trang Appearance tối, sáng và Crystal sáng:
+
+<img src="docs/screenshots/layout-parity/appearance-dark.png" width="520" alt="Gallery Appearance - bố cục dùng chung, chế độ tối">
+<br>
+<img src="docs/screenshots/layout-parity/appearance-light.png" width="520" alt="Gallery Appearance - bố cục dùng chung, chế độ sáng">
+<br>
+<img src="docs/screenshots/layout-parity/crystal-light.png" width="520" alt="Gallery Crystal - Liquid Glass, chế độ sáng">
+
+Ảnh layout-parity chụp trên Linux bằng `GALLERY_SNAPSHOT` trên nền wallpaper tổng hợp (xem [ghi chú nguồn gốc](docs/screenshots/layout-parity/README.md)); toàn bộ ảnh gallery hiện hành nằm ở [docs/screenshots/](docs/screenshots/).
+
 </div>
 
 ---

@@ -25,6 +25,16 @@ Shared Slint design system for Cino's Windows 11 apps, in Vietnamese and English
 
 Real products built on cino-ui: Yeager and UDM, dark and light. The kit gallery shots stay under `docs/screenshots/` for the component docs pages.
 
+One shared Cinder / Liquid Glass layout in 0.9.0 - the Appearance page dark and light, and Crystal light:
+
+<img src="docs/screenshots/layout-parity/appearance-dark.png" width="520" alt="Gallery Appearance - shared layout, dark mode">
+<br>
+<img src="docs/screenshots/layout-parity/appearance-light.png" width="520" alt="Gallery Appearance - shared layout, light mode">
+<br>
+<img src="docs/screenshots/layout-parity/crystal-light.png" width="520" alt="Gallery Crystal - Liquid Glass, light mode">
+
+Layout-parity shots rendered on Linux with `GALLERY_SNAPSHOT` over a synthetic wallpaper (see the [provenance note](docs/screenshots/layout-parity/README.md)); the full current gallery lives in [docs/screenshots/](docs/screenshots/).
+
 </div>
 
 ---
