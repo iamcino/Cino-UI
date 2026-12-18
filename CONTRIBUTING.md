@@ -80,3 +80,13 @@ Dual-host: branch from `main`, push to `origin` and `gitlab`, and leave the merg
 House style: plain hyphen, not an em dash, in docs and UI text. Vietnamese UI strings go through `Lang.t` with an English pair.
 
 Agents: [AGENTS.md](AGENTS.md) is the only agent guide. Claude Code reads AGENTS.md.
+
+## Leak guard · Chặn rò rỉ nội bộ
+
+CI runs `tools/junk-guard.py` and `tools/leak-guard.py` on every push and
+pull request: scratch/agent notes, agent-tool directories (`.agents/`,
+`.claude/`), secrets, private addresses, real user-account paths and
+internal machine names must not be tracked. New root files or top-level
+directories need a deliberate allowlist entry in `tools/leak-guard.py` in
+the same change. To catch leaks before push, install the hook once per
+clone (git never auto-installs hooks): `python3 tools/install-pre-push-hook.py`.

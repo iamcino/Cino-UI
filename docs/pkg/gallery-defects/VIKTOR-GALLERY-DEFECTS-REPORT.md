@@ -1,6 +1,6 @@
 # VIKTOR-GALLERY-DEFECTS-REPORT - kit gallery defects (D1/D2/D3)
 
-- Package: `kit-gallery-defects`, tier T2. Implementer: Viktor (Viktor-PC).
+- Package: `kit-gallery-defects`, tier T2. Implementer: Viktor (reference PC).
 - Spec: `spec.md` in the task dir (sha256 `60e08581...f25fe` as staged at launch; the user message quoted a stale `3b6d7c...` hash, the prompt copy verified). Field shot: `field-shot.png` (880x620, sha256 `6fe8a9e6...f742f`).
 - Workspace: `C:\projects\cino-ui-defects-wt`, branch `feat/gallery-defects`, base `06631c5` (0.2.2). Git identity: Cino <duongtheson@proton.me> for every commit. No merge to main (owner + Lux gate decide).
 - Env: VM (VirtIO-DOD basic display), my session 1 (RDP, Disc), console session 2 (LogonUI). `CopyFromScreen` fails with "handle is invalid" in a disconnected RDP session, so all composited captures ran in the console session after `tscon 1 /dest:console` (elevated child, UAC disabled on this box). Nothing foreign was killed, moved, or hidden; only owned processes (gallery + backdrop + legs console launched hidden) were used, plus `HWND_TOPMOST` for the two owned windows so foreign consoles could not occlude captures.

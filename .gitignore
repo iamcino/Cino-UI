@@ -8,7 +8,15 @@ __pycache__/
 dist/
 review-artifacts/
 
-# Local agent configuration and scratch notes (junk-guard enforced)
-/.agents/
-/.claude/
+# Agent/internal material - junk+leak guard enforced in CI and pre-push
+.agents/
+.claude/
+.codex/
+.cursor/
 note_for_agent*
+*-census.md
+*-scratch.md
+*-handoff.md
+.env
+.env.*
+!.env.example

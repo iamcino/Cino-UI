@@ -7,7 +7,7 @@ and froze K4 at the dark-legs firstshow audit with zero captures.
 
 ## Verdict
 
-K4 proof green on Viktor-PC, both themes, back to back:
+K4 proof green on reference PC, both themes, back to back:
 `legs-dark` 15/15, `legs-light` 15/15, corner tables 4/4 in all 8 captures,
 suite + gates green. Evidence below.
 
