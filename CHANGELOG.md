@@ -6,6 +6,25 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-19
+
+### Added
+
+- `IconPalette` có thêm 9 brush gradient hai màu 135° (`blue-grad`, `cyan-grad`, `green-grad`, `amber-grad`, `orange-grad`, `red-grad`, `violet-grad`, `pink-grad`, `slate-grad`) theo bảng màu Fluent, tự đổi theo tối/sáng.
+- `IconPalette` gains 9 two-ink 135-degree gradient brushes (`blue-grad`, `cyan-grad`, `green-grad`, `amber-grad`, `orange-grad`, `red-grad`, `violet-grad`, `pink-grad`, `slate-grad`) matching the Fluent palette, switching with dark/light.
+
+### Changed
+
+- `IconPart.ink` nay là `brush` thay vì `color`, nên mỗi phần biểu tượng nhận được cả màu phẳng lẫn gradient; mã gán màu phẳng vẫn dùng được. Ô kính của `Icon` căn đệm theo pixel nguyên và glyph đặc ở chế độ Clear sáng rõ tương phản hơn.
+- `IconPart.ink` is now a `brush` instead of a `color`, so each icon part accepts flat colours and gradients alike; code assigning a flat colour keeps working. The `Icon` glass tile snaps its padding to integer pixels and solid Clear glyphs get higher contrast in light mode.
+- Liquid Glass, biểu tượng Clear, Mica của Cinder, `PowerButton` và thanh bên/`LinkRow` được trau chuốt lại; `SidebarBrand` căn lề trái 10px thẳng hàng với mục thanh bên.
+- Liquid Glass, Clear icons, Cinder Mica, `PowerButton` and the sidebar/`LinkRow` are polished; `SidebarBrand` pads 10px on the left, aligning with sidebar entries.
+
+### Fixed
+
+- Vòng tròn của `Swatch` và `RadioRow` vẽ bằng gradient xuyên tâm SDF nên mép tròn mịn, hết răng cưa dưới pixel trên màn hình DPI cao.
+- `Swatch` and `RadioRow` circles render through analytical radial-gradient SDF stops, so edges stay smooth with no sub-pixel fringe aliasing on high-DPI displays.
+
 ## [0.9.1] - 2026-12-18
 
 ### Fixed
@@ -369,7 +388,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/iamcino/Cino-UI/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/iamcino/Cino-UI/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/iamcino/Cino-UI/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/iamcino/Cino-UI/compare/v0.8.0...v0.8.1
