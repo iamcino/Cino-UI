@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-18
+
 ### Fixed
 
 - Nền ô biểu tượng Liquid Glass (`Theme.glass-icon-tile-bg`) ở chế độ sáng nay dùng cùng mặt kính trắng mờ cho cả kiểu biểu tượng `Clear` và `Color`, thay vì nền xám tối ở `Color` khiến icon màu bị chìm.
@@ -367,7 +369,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/iamcino/Cino-UI/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/iamcino/Cino-UI/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/iamcino/Cino-UI/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/iamcino/Cino-UI/compare/v0.7.2...v0.8.0
