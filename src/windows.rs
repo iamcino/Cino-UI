@@ -760,11 +760,13 @@ fn apply_frame_core(
         // runtime switching between Cinder and Liquid Glass never turns black.
         let backdrop_mode = state.backdrop.get();
         let mode = state.corners.get();
+        // Always clear winit's empty-region DwmEnableBlurBehindWindow first:
+        // leaving it enabled conflicts with Windows 11 DWMWA_SYSTEMBACKDROP_TYPE
+        // (Mica/Acrylic/Tabbed) and flattens Mica to solid grey.
+        disable_blur_behind(hwnd);
         if backdrop_mode != BackdropMode::None {
             extend_frame_into_client_area(hwnd, true);
-        } else if mode == CornerMode::Classic {
-            disable_blur_behind(hwnd);
-        } else {
+        } else if mode != CornerMode::Classic {
             extend_frame_into_client_area(hwnd, false);
         }
 
@@ -985,12 +987,16 @@ pub fn set_window_backdrop(
         } else {
             None
         };
-        // Clear legacy WCA blur *before* applying DWMWA_SYSTEMBACKDROP_TYPE:
-        // calling ACCENT_DISABLED afterwards wipes out Mica/Acrylic/Tabbed
-        // while DwmSetWindowAttribute still reports S_OK.
+        // Clear legacy DwmEnableBlurBehindWindow and WCA blur *before* applying
+        // DWMWA_SYSTEMBACKDROP_TYPE: leaving either active overrides or wipes
+        // out Windows 11 Mica/Acrylic/Tabbed while DwmSetWindowAttribute still
+        // reports S_OK.
+        if !mode.uses_accent_policy() {
+            disable_blur_behind(hwnd);
+        }
         if should_clear_accent_before_dwm(prev_mode, mode) {
             set_accent_policy(hwnd, ACCENT_DISABLED, 0, 0);
-            if prev_mode.is_none() && mode != BackdropMode::None {
+            if mode != BackdropMode::None {
                 let none = DWMSBT_NONE;
                 let _ = DwmSetWindowAttribute(
                     hwnd,
@@ -1002,10 +1008,9 @@ pub fn set_window_backdrop(
         }
         // Keep the DWM client frame extended on smooth DWM windows even when
         // switching back to BackdropMode::None: WindowShell is opaque in solid
-        // Cinder, so avoiding MARGINS -1 <-> 0 and redundant SWP_FRAMECHANGED
-        // eliminates the black/transparent flash when toggling Cinder Mica.
+        // Cinder, so avoiding MARGINS -1 <-> 0 eliminates the black flash.
         let smooth_dwm = !data.is_null() && (*data).smooth.get();
-        let accent_changed = prev_mode.is_none_or(|p| p.uses_accent_policy() != mode.uses_accent_policy());
+        let mode_changed = prev_mode != Some(mode);
         extend_frame_into_client_area(hwnd, mode != BackdropMode::None || smooth_dwm);
         let dark_val: i32 = if dark { 1 } else { 0 };
         let _ = DwmSetWindowAttribute(
@@ -1024,7 +1029,7 @@ pub fn set_window_backdrop(
         if mode.uses_accent_policy() {
             apply_accent_policy_for_mode(hwnd, mode, dark);
         }
-        if accent_changed || !smooth_dwm {
+        if mode_changed || !smooth_dwm {
             let _ = SetWindowPos(
                 hwnd,
                 std::ptr::null_mut(),

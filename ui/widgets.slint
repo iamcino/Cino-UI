@@ -187,7 +187,7 @@ export component ThemeSwitch {
         border-color: Theme.glass ? Theme.glass-pill-border : Theme.control-off-ring;
         drop-shadow-blur: ta.pressed ? 14px : 10px;
         drop-shadow-offset-y: 2px;
-        drop-shadow-color: root.dark ? Theme.theme-moon-glow : Theme.theme-sun-glow;
+        drop-shadow-color: root.dark ? Theme.theme-moon-glow : Theme.segment-shadow;
         opacity: root.enabled ? 1.0 : 0.6;
         animate x, y, width, height, background, drop-shadow-blur { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
 
@@ -982,8 +982,13 @@ export component LinkRow {
     callback clicked();
 
     Rectangle {
+        x: 6px;
+        y: 2px;
+        width: parent.width - 12px;
+        height: parent.height - 4px;
         background: link-ta.has-hover ? Theme.sidebar-sel : transparent;
         border-radius: Theme.r-control;
+        animate background { duration: Motion.fast; easing: ease-out; }
     }
     HorizontalLayout {
         padding-left: 14px;
@@ -1072,27 +1077,37 @@ export component PowerButton {
     accessible-checkable: true;
     accessible-checked: root.active;
 
-    // True feathered ambient glow (same-size emitter, zero hard outer ring).
+    // Inset ambient glow emitter so its perimeter never double-composites
+    // against the 80px button edge on OpenGL/FemtoVG.
     Rectangle {
+        x: 4px;
+        y: 4px;
+        width: parent.width - 8px;
+        height: parent.height - 8px;
+        border-radius: self.width / 2;
+        background: root.active ? Theme.accent.with-alpha(0.01) : transparent;
+        drop-shadow-blur: root.active ? 44px : (Theme.glass ? 14px : 0px);
+        drop-shadow-offset-y: root.active ? 0px : (Theme.glass ? 4px : 0px);
+        drop-shadow-color: root.active ? Theme.accent.with-alpha(Theme.dark ? 0.62 : 0.42) : (Theme.glass ? Theme.shadow : transparent);
+        animate drop-shadow-blur { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
+    }
+    // Analytical resvg anti-aliased disc avoids FemtoVG stair-stepping on
+    // large circular edges.
+    Image {
+        width: parent.width;
+        height: parent.height;
+        source: @image-url("glyphs/power-disc.svg");
+        colorize: root.active ? Theme.pill-primary-bg : Theme.group;
+        image-fit: contain;
+    }
+    if !root.active || Theme.glass: Rectangle {
         width: parent.width;
         height: parent.height;
         border-radius: self.width / 2;
-        background: root.active ? Theme.accent : transparent;
-        drop-shadow-blur: root.active ? 44px : 0px;
-        drop-shadow-offset-y: 0px;
-        drop-shadow-color: root.active ? Theme.accent.with-alpha(Theme.dark ? 0.62 : 0.42) : transparent;
-        animate background, drop-shadow-blur { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
-    }
-    Rectangle {
-        border-radius: self.width / 2;
-        background: root.active ? Theme.pill-primary-bg : Theme.group;
+        background: transparent;
         backdrop-blur: Theme.glass-blur;
-        border-width: root.active ? (Theme.glass ? 1px : 0px) : (Theme.glass ? 1.5px : 2px);
-        border-color: Theme.glass ? Theme.glass-control-rim : (root.active ? transparent : Theme.control-off-ring);
-        drop-shadow-blur: root.active ? 18px : (Theme.glass ? 14px : 0px);
-        drop-shadow-offset-y: root.active ? 0px : (Theme.glass ? 4px : 0px);
-        drop-shadow-color: root.active ? Theme.accent.with-alpha(Theme.dark ? 0.78 : 0.48) : Theme.shadow;
-        animate background, drop-shadow-blur { duration: Motion.base; easing: ease-in-out; }
+        border-width: root.active ? 1px : (Theme.glass ? 1.5px : 2px);
+        border-color: Theme.glass ? Theme.glass-control-rim : Theme.control-off-ring;
         if Theme.glass: Rectangle {
             x: 1px;
             y: 1px;
@@ -1102,14 +1117,12 @@ export component PowerButton {
             background: root.active ? Theme.glass-pill-sheen : Theme.glass-sheen;
         }
     }
-    Path {
+    Image {
         width: 28px;
         height: 28px;
-        viewbox-width: 24;
-        viewbox-height: 24;
-        commands: "M 12 3 L 12 11 M 6.3 6.6 A 8 8 0 1 0 17.7 6.6";
-        stroke: root.active ? Theme.on-accent : Theme.label;
-        stroke-width: 2.4px;
+        source: @image-url("glyphs/power-glyph.svg");
+        colorize: root.active ? Theme.on-accent : Theme.label;
+        image-fit: contain;
     }
     fs := FocusScope {
         x: 0px;
@@ -1722,7 +1735,7 @@ export component Slider {
         border-radius: 3px;
         background: Theme.control-off;
         border-width: Theme.glass ? 1px : 0px;
-        border-color: Theme.glass-border;
+        border-color: Theme.dark ? Theme.glass-border : Theme.glass-ambient-ring;
         opacity: root.enabled ? 1.0 : 0.5;
 
         Rectangle {
@@ -1749,7 +1762,7 @@ export component Slider {
         drop-shadow-color: Theme.glass && ta.pressed ? Theme.knob-pressed-glow : Theme.knob-shadow;
         opacity: root.enabled ? 1.0 : 0.6;
         animate width, height, background, drop-shadow-blur { duration: Motion.fast; easing: ease-out; }
-        if Theme.glass: Rectangle {
+        if Theme.glass && Theme.dark: Rectangle {
             x: 1px;
             y: 1px;
             width: parent.width - 2px;
