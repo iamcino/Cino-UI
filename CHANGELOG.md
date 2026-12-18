@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-18
+
 ### Added
 
 - `MiniBarChart` có trợ năng: trình đọc màn hình đọc biểu đồ như một danh sách, mỗi cột đọc nhãn, giá trị và trạng thái nổi bật. Thuộc tính mới `title` (tên biểu đồ, mặc định "Biểu đồ cột"/"Bar chart") và `value-texts` (chữ đọc cho từng cột, ví dụ "1,2 GB"; mặc định là phần trăm).
@@ -360,7 +362,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/iamcino/Cino-UI/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/iamcino/Cino-UI/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/iamcino/Cino-UI/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/iamcino/Cino-UI/compare/v0.7.1...v0.7.2
