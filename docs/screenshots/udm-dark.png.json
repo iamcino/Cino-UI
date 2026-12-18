@@ -2,11 +2,11 @@
   "app": {
     "name": "udm",
     "theme": "dark",
-    "commit": "68e80b1238e671b1d45e5d621961cfc4633dbea0",
-    "exe_sha256": "d7d84dd99031c4abf1048ef4afd60ea572c50d620476097645f0e70cb1af03e9"
+    "commit": "019b5ce2356613cda5ad5a086f515d50b90b34c1",
+    "exe_sha256": "e1ba41c478d6d28942d8ed033b17c6ffcba883b64f48dc186222a2362b8467da"
   },
   "theme": "dark",
-  "exe": "C:\\projects\\cinoui-shots-091-task\\apps\\udm\\target\\debug\\UDM.exe",
+  "exe": "C:\\projects\\cinoui-shots-0100-task\\apps\\udm\\target\\debug\\UDM.exe",
   "window_title": "Universal Download Manager",
   "capture": "os-printwindow",
   "radius_dip": 8,
@@ -18,13 +18,13 @@
   ],
   "image_width": 1040,
   "image_height": 640,
-  "commit": "fde0f538c78c1b717efa9b78f500992b4aee36b7",
-  "kit_version": "0.9.1",
-  "timestamp": "2026-12-18T06:38:26.546624+00:00",
-  "frame_sha256": "89d6f926a7a76da5e1f166dd33d427898473934f6b266a8b429b9c10ede6cdac",
-  "png_sha256": "eaa60ef1fbe66297dc62cd045968fd024a2d7fe4098ef3cb05d6f985a5eccba5",
+  "commit": "dde04ee146f8af1f3cbe5ba5aca946d92a39650a",
+  "kit_version": "0.10.0",
+  "timestamp": "2026-12-18T18:33:29.328657+00:00",
+  "frame_sha256": "bf291018ecc31d38141b8502edec27667a782610981f2af20850893d0bc41aab",
+  "png_sha256": "1b2a0241358cfee001bfbf133159ba5c2aa8a7d040f9c87b014cf923282f9aae",
   "printwindow_ok": true,
-  "ocr_text": "UDM Library 1 All Downloads Active Completed O Failed Categories All categories Documents Music Videos Images Archives Programs Settings About g Privacy B/s O active \u0007O queued Paste a URL and press Enter to download Add Filter downloads e, Batch Clear finished Actions FILE FILE FILE FILE Name -5mb (6).bin w4-test HTTP/I.I \u0007 2026-12-11 21:57 -5mb (5).bin w4-test HTTP,'I.I \u0007 2026-12-11 21:32 w4-test-5mb (4).bin HTTP/I.I \u0007 2026-12-11 21:11 -5mb (3).bin w4-test HTTP/I.I \u0007 2026-12-11 18:54 -5mb (2).bin w4-test HTTP/I.I \u0007 2026-12-11 18:54 s.ee s.ee s.ee s.ee s.ee Size Mig Mig Mig Mig Mig Status \u0007 Completed \u0007 Completed \u0007 Completed \u0007 Completed \u0007 Completed Free space: Ila.9 Gig vO.8.O \u0007 Copyright @ Cino",
+  "ocr_text": "UDM Library 1 All Downloads Active Completed O Failed Categories All categories Documents Music Videos Images Archives Programs Settings About g Privacy B/s O active \u0007O queued Paste a URL and press Enter to download Add Filter downloads e, Batch Clear finished Actions FILE FILE FILE FILE FILE Name -5mb (6).bin w4-test HTTP/I.I \u0007 2026-12-11 21:57 -5mb (5).bin w4-test HTTP/I.I \u0007 2026-12-11 21:32 w4-test-5mb (4).bin HTTP/I.I \u0007 2026-12-11 21:11 -5mb (3).bin w4-test HTTP/I.I \u0007 2026-12-11 18:54 -5mb (2).bin w4-test HTTP/I.I \u0007 2026-12-11 18:54 s.ee s.ee s.ee s.ee s.ee Size Mig Mig Mig Mig Mig Status \u0007 Completed \u0007 Completed \u0007 Completed \u0007 Completed \u0007 Completed Free space: 109.1 GiB vo.g.o \u0007 Copyright @ Cino",
   "pre_existing_pids": [],
   "ip_masked": true
 }
