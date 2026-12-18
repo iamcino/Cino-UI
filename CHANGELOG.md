@@ -6,6 +6,11 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Fixed
+
+- Nền ô biểu tượng Liquid Glass (`Theme.glass-icon-tile-bg`) ở chế độ sáng nay dùng cùng mặt kính trắng mờ cho cả kiểu biểu tượng `Clear` và `Color`, thay vì nền xám tối ở `Color` khiến icon màu bị chìm.
+- The Liquid Glass icon tile background (`Theme.glass-icon-tile-bg`) in light mode now uses the same bright frosted white surface for both `Clear` and `Color` icon styles, instead of a dark slate fill in `Color` that muted colorful icons.
+
 ## [0.9.0] - 2026-12-18
 
 ### Added
