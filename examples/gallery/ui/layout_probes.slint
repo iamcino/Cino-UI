@@ -3,7 +3,7 @@
 
 import {
     Theme, Lang, Cino, Sidebar, SidebarItem, NavigationView, NavItem, NavPaneMode,
-    Splitter, Pane, PageHeader, Page, PillButton,
+    Splitter, Pane, PageHeader, Page, PillButton, AccentLogo,
 } from "@cino-ui";
 
 // A Sidebar with no filler of its own: the window must still grow tall.
@@ -65,5 +65,21 @@ export component NavProbe inherits Window {
             }
             Pane { title: "Message"; }
         }
+    }
+}
+
+// AccentLogo on its own, for the theme tests (src/logo_tests.rs).
+export component LogoProbe inherits Window {
+    width: 120px;
+    height: 120px;
+    out property <color> tip: logo.tip-now;
+    out property <bool> mono: logo.mono;
+    out property <brush> tile: logo.background;
+    in property <bool> follow: true;
+    logo := AccentLogo {
+        width: 64px;
+        height: 64px;
+        follow-theme: root.follow;
+        commands: "M 398 150 A 170 170 0 1 0 398 362 L 340 318 A 98 98 0 1 1 340 194 Z";
     }
 }

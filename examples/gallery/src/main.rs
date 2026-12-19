@@ -16,6 +16,8 @@ mod keyboard_tests;
 mod layout_tests;
 #[cfg(test)]
 mod font_tests;
+#[cfg(test)]
+mod logo_tests;
 
 slint::include_modules!();
 

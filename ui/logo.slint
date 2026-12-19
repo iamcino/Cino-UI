@@ -1,9 +1,19 @@
 // cino-ui: an app logo drawn live from its SVG path, so it follows the accent
-// (Yeager's BrandMark, made generic).
+// and the theme (Yeager's BrandMark, made generic).
 //
 // Copy the `d` of your logo's main path into `commands` and its viewBox into
-// `viewbox-*`. The fill is a 45deg ombre from the accent to `tip`, on a dark
-// rounded tile. Keep the path in step with the SVG and the tray art.
+// `viewbox-*`. The fill is a 45deg ombre from the accent to a tip colour, on a
+// rounded tile that follows the theme:
+//   - Cinder dark: graphite tile, light tip (`tip`).
+//   - Cinder light: light tile, dark tip (`tip-light`), so the logo keeps its
+//     contrast.
+//   - Liquid Glass: the glass icon tile and rim, tip by dark or light.
+//   - High contrast: the system window colour, logo and border in the text
+//     colour, no ombre.
+// Set `follow-theme: false` to keep the old fixed graphite look in every
+// theme. Keep the path in step with the SVG and the tray art.
+
+import { Theme } from "theme.slint";
 
 export component AccentLogo inherits Rectangle {
     in property <string> commands;
@@ -11,17 +21,34 @@ export component AccentLogo inherits Rectangle {
     in property <float> viewbox-y: 0;
     in property <float> viewbox-width: 512;
     in property <float> viewbox-height: 512;
-    in property <color> accent;
+    in property <color> accent: Theme.accent;
+    // The ombre tip on a dark tile, and on a light tile.
     in property <color> tip: #f3f1ea;
+    in property <color> tip-light: #1b1e24;
     in property <bool> tile: true;
+    in property <bool> follow-theme: true;
     // Where the ombre starts and ends along the diagonal, in percent.
     in property <float> from: 18.75;
     in property <float> to: 81.25;
 
+    out property <bool> mono: root.follow-theme && Theme.high-contrast;
+    private property <bool> glass: root.follow-theme && Theme.glass && !Theme.high-contrast;
+    private property <bool> light: root.follow-theme && !Theme.dark;
+    // A light tip on a light tile would vanish, so the tip follows the tile;
+    // without a tile it follows the page behind.
+    out property <color> tip-now: root.light ? root.tip-light : root.tip;
+
     border-radius: root.tile ? self.width * 0.22 : 0px;
-    background: root.tile ? @linear-gradient(180deg, #1b1e24 0%, #121418 100%) : transparent;
+    background: !root.tile ? transparent
+        : root.mono ? Theme.glass-icon-tile-bg
+        : root.glass ? Theme.glass-icon-tile-bg
+        : root.light ? @linear-gradient(180deg, #f8f9fb 0%, #e6e9ee 100%)
+        : @linear-gradient(180deg, #1b1e24 0%, #121418 100%);
     border-width: root.tile ? max(1px, self.width / 160) : 0px;
-    border-color: #2e323a;
+    border-color: root.mono ? Theme.label
+        : root.glass ? Theme.glass-control-rim
+        : root.light ? #d3d7de
+        : #2e323a;
     Path {
         width: 100%;
         height: 100%;
@@ -29,7 +56,8 @@ export component AccentLogo inherits Rectangle {
         viewbox-y: root.viewbox-y;
         viewbox-width: root.viewbox-width;
         viewbox-height: root.viewbox-height;
-        fill: @linear-gradient(45deg, root.accent root.from * 1%, root.tip root.to * 1%);
+        fill: root.mono ? Theme.label
+            : @linear-gradient(45deg, root.accent root.from * 1%, root.tip-now root.to * 1%);
         commands: root.commands;
     }
 }

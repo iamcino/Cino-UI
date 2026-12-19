@@ -33,4 +33,5 @@ Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa
 - **Tương phản cao và cỡ chữ Windows** (`Theme.high-contrast`, `Theme.contrast-colors`, `Theme.text-scale`): `bootstrap!` tự theo. Không dùng `bootstrap!` thì đọc `cino_ui::windows::contrast_palette()` và `text_scale_factor()`.
 - **`Dialog.primary-index` và `cancel-index`:** mặc định giữ như cũ (nút cuối là nút chính, Esc chọn nút đầu). Đặt `primary-index: 0` để theo thứ tự Fluent.
 - **`NavigationView`** thay `Sidebar` + `SidebarItem` tự ghép: thanh điều hướng tự thu thành thanh icon rồi nút menu khi cửa sổ hẹp. Xem [layouts.md](layouts.md). `Sidebar` cũ vẫn chạy.
+- **Logo và icon khay theo theme:** `AccentLogo` tự đổi ô nền và đầu ombre theo theme (đặt `follow-theme: false` để giữ kiểu than cũ). Icon khay: thay `frame.render(&look)` bằng `frame.render_on(&look, Taskbar::from_light(cino_ui::windows::taskbar_prefers_light()))` và vẽ lại khi Windows đổi màu (WM_SETTINGCHANGE "ImmersiveColorSet").
 - **`PageHeader`** đặt trên `Page` để tiêu đề và nút hành động đứng yên khi trang cuộn.

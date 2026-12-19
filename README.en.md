@@ -287,7 +287,7 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 | `PageHeader` | `ui/navigation.slint` | Fixed page header: title, breadcrumb (`parent`), description, right-aligned actions | Layouts |
 | `AccentPicker` | `ui/appearance.slint` | Row of accent swatches | Appearance |
 | `AppearanceGroup` | `ui/appearance.slint` | Appearance group: theme, glass style, icon style and opacity (Liquid Glass), frosted background (`show-frosted`), dark/light (`ThemeSwitch` in Liquid Glass), accent, language | Appearance |
-| `AccentLogo` | `ui/logo.slint` | Logo drawn from an SVG path with accent ombre | Gallery sidebar |
+| `AccentLogo` | `ui/logo.slint` | Logo drawn from an SVG path with an accent ombre on a tile that follows the theme: graphite in Cinder dark, light in light mode (the ombre tip turns to dark ink, `tip-light`), the glass tile in Liquid Glass, one colour in high contrast; `follow-theme: false` keeps the old graphite look | Gallery sidebar, Icons |
 | `GlassSurface` | `ui/glass.slint` | Shared card surface: in Liquid Glass it blurs the backdrop and adds a specular rim and, on light glass, an ambient ring; in Cinder it is a solid card. `GroupBox`, `StatTile` and `SummaryCard` are built on it | Controls |
 | `SmoothRect` | `ui/smooth.slint` | Circle, pill or rounded rectangle with a smooth edge on every renderer: the edge is drawn with gradient stops instead of a path, so FemtoVG at 125-200% no longer steps. `fill`, `stroke`/`stroke-width` (solid colours), `rim`/`rim-width` (gradient border, drawn as an ordinary border), `radius`, `shadow-*`. The kit's controls, cards and dialogs use it | Controls |
 

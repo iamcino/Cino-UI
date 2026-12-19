@@ -1708,6 +1708,35 @@ pub fn windows_prefers_dark() -> bool {
     rc == 0 && value == 0
 }
 
+/// Whether the taskbar and Start are light (`SystemUsesLightTheme` = 1), as
+/// set under Personalisation > Colours > "Choose your default Windows mode".
+/// Apps can be dark while the taskbar is light, so pick the tray art from
+/// this, not from `windows_prefers_dark`. Pass it to
+/// `tray::Taskbar::from_light`. Defaults to `false` (dark) when the value is
+/// absent, as on Windows 10 before 1903.
+pub fn taskbar_prefers_light() -> bool {
+    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_DWORD};
+    let key: Vec<u16> = "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\0"
+        .encode_utf16()
+        .collect();
+    let name: Vec<u16> = "SystemUsesLightTheme\0".encode_utf16().collect();
+    let mut value: u32 = 0;
+    let mut size = std::mem::size_of::<u32>() as u32;
+    // SAFETY: NUL-terminated strings and a u32 out buffer of `size` bytes.
+    let rc = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            key.as_ptr(),
+            name.as_ptr(),
+            RRF_RT_REG_DWORD,
+            std::ptr::null_mut(),
+            &mut value as *mut _ as *mut _,
+            &mut size,
+        )
+    };
+    rc == 0 && value == 1
+}
+
 /// Whether Windows transparency effects (`EnableTransparency`) are enabled.
 /// Defaults to `true` when the registry value is absent.
 pub fn is_transparency_enabled() -> bool {

@@ -2,7 +2,7 @@
 // a component, show it here too.
 
 import {
-    Theme, Lang, Cino, Fluent, Icon, IconData, InputModality,
+    Theme, Lang, Cino, Fluent, Icon, IconData, InputModality, AccentLogo,
     Switch, GroupBox, RowSeparator, ListRow, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, LinkRow, PowerButton, Badge, BadgeTone, StatTile, SummaryCard, LinkText,
     ProgressBar, ProgressState, RingProgress, MiniBarChart, SmoothRect,
     Sidebar, SidebarBrand, SidebarSection, SidebarItem, Page,
@@ -19,7 +19,7 @@ import { NotoSans } from "@cino-ui-fonts/noto-sans.slint";
 import { Lexend } from "@cino-ui-fonts/lexend.slint";
 import { Geist } from "@cino-ui-fonts/geist.slint";
 export { ProbeWindow, Dlg02bProbe, Dlg05bProbe } from "probes.slint";
-export { SidebarStretchProbe, SidebarFillerProbe, NavProbe } from "layout_probes.slint";
+export { SidebarStretchProbe, SidebarFillerProbe, NavProbe, LogoProbe } from "layout_probes.slint";
 
 // A bordered, clipped box of fixed height for one layout demo.
 component LayoutFrame inherits Rectangle {
@@ -486,6 +486,25 @@ export component GalleryWindow inherits Window {
                         }
                     }
                     if root.page == 3: Page {
+                        GroupBox {
+                            title: Lang.t("Logo theo theme", "Logo that follows the theme");
+                            HorizontalLayout {
+                                padding: 12px;
+                                spacing: 16px;
+                                alignment: start;
+                                for size in [64px, 40px, 24px]: AccentLogo {
+                                    width: size;
+                                    height: size;
+                                    commands: "M 398 150 A 170 170 0 1 0 398 362 L 340 318 A 98 98 0 1 1 340 194 Z";
+                                }
+                                AccentLogo {
+                                    width: 64px;
+                                    height: 64px;
+                                    tile: false;
+                                    commands: "M 398 150 A 170 170 0 1 0 398 362 L 340 318 A 98 98 0 1 1 340 194 Z";
+                                }
+                            }
+                        }
                         GroupBox {
                             title: Lang.t("Fluent: một màu, Regular và Filled", "Fluent: one colour, Regular and Filled");
                             property <[{name: string, r: IconData, f: IconData}]> mono: [
