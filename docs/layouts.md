@@ -25,8 +25,8 @@ nav := NavigationView {
     brand: "Tên app";
     title: root.page-title;           // hiện cạnh nút menu khi cửa sổ hẹp
     selected <=> root.page;
-    items: [{ text: "Tổng quan", icon: Icons.home, section: "Ứng dụng" }];
-    footer-items: [{ text: "Cài đặt", icon: Icons.settings }];
+    items: [{ text: "Tổng quan", icon: Cino.home, section: "Ứng dụng" }];
+    footer-items: [{ text: "Cài đặt", icon: Cino.settings }];
     if root.page == 0: Page { ... }
     if root.page == 1: Page { title: "Cài đặt"; AppearanceGroup { } }
 }

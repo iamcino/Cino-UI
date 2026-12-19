@@ -76,7 +76,7 @@ Tất cả các script cổng nằm trong `tools/` và chỉ dùng stdlib Python
 | Cổng | Hàm | Mục đích |
 |---|---|---|
 | `G1` | `gate_g1(vendor, manifest_path)` | Kiểm tra hash SHA-256 từng file trong `upstream-files.sha256` khớp bản vendor, không thiếu và không dư file ngoài danh sách bỏ qua |
-| `G2` | `gate_g2(ui_root)` | Đảm bảo UI của ứng dụng không khai báo đè (`export global` / `export component`) các global (`Theme`, `Lang`, `Icons`, `Motion`) hoặc 24 component chuẩn — đây là danh sách cố định, không bắt buộc app khai báo đè các component mới (`Slider`, `GlassSurface`, `ListRow`, `Toast`, `StatTile`...) |
+| `G2` | `gate_g2(ui_root)` | Đảm bảo UI của ứng dụng không khai báo đè (`export global` / `export component`) các global (`Theme`, `Lang`, `Cino`, `Fluent`, `Motion`) hoặc 24 component chuẩn — đây là danh sách cố định, không bắt buộc app khai báo đè các component mới (`Slider`, `GlassSurface`, `ListRow`, `Toast`, `StatTile`...) |
 | `G3` | `gate_g3(pin)` | Kiểm tra tệp `KIT-VERSION` đúng định dạng 5 dòng UTF-8 LF |
 | `G4` | `gate_g4(root, stamp)` | Đối chiếu FNV-1a 64-bit trên cây thư mục (đã gập CRLF về LF) với dấu `stamp` |
 | `G5` | `gate_g5(build_rs, ui_root)` | Đảm bảo `build.rs` gọi `library_paths`, không hạ edition về `1.17`/`1.16`, và app không import tương đối `theme.slint`, `lang.slint`, `widgets.slint` |

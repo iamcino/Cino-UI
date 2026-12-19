@@ -80,7 +80,7 @@ Trọng lượng: 400 cho nội dung, 500 cho giá trị, 600 cho tiêu đề v�
 
 ## 4. Lưới icon 24 đơn vị, pack là chính
 
-`ui/icons.slint` quy chuẩn icon trên lưới **24x24** với 5 export: `Icons`, `Icon`, `IconData`, `IconPart`, `IconPalette`.
+`ui/icons.slint` quy chuẩn icon trên lưới **24x24** với 5 export: `Cino`, `Icon`, `IconData`, `IconPart`, `IconPalette`.
 
 - **Icon giao diện một màu (`Fluent`, từ 0.11)**: điều hướng, nút và control dùng global `Fluent` (Fluent UI System Icons, MIT): một path tô kín trên lưới 20 đơn vị, nhuộm bằng `Icon.color`, bản Regular và `-filled`. Mục đang chọn đổi sang bản Filled thay vì nhuộm lại ảnh màu. Pack màu bên dưới chỉ còn cho ô danh mục (nhóm tải xuống, loại tệp).
 
@@ -128,7 +128,7 @@ Mọi `animate ... { duration: ...; }` trong `ui/` đều đọc thời lượng
 Chi tiết đầy đủ nằm tại [naming-freeze.md](naming-freeze.md). Các điểm chốt cho nhánh `0.2.0`:
 
 - Khóa thư viện: `@cino-ui`.
-- Global của kit giữ nguyên tên trần: `Theme`, `Lang`, `Icons`, `Motion` (không đổi thành `CinoTheme`).
+- Global của kit giữ nguyên tên trần: `Theme`, `Lang`, `Cino`, `Fluent`, `Motion` (không đổi thành `CinoTheme`).
 - Token dùng kebab-case chuẩn (`window-bg`, `group`, `group-alt`, `label`, `label2`, ...).
 - Đợt đổi tên `udm-*` sang tên chuẩn đã về trước từ `0.3.0`, không giữ alias: `settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`, cộng `lists`, `dialogs`, `shapes`, `theme`. App cập nhật theo trong lane của mình.
 - Tệp ghim `KIT-VERSION` gồm đúng 5 dòng UTF-8 LF (`kit-version`, `commit`, `manifest-sha256`, `slint`, `edition`).

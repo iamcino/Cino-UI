@@ -80,7 +80,7 @@ Weights: 400 for body, 500 for values, 600 for headings and buttons, 700 for pag
 
 ## 4. 24-unit icon grid, pack primary
 
-`ui/icons.slint` standardizes icons on a **24x24** grid with five exports: `Icons`, `Icon`, `IconData`, `IconPart`, and `IconPalette`.
+`ui/icons.slint` standardizes icons on a **24x24** grid with five exports: `Cino`, `Icon`, `IconData`, `IconPart`, and `IconPalette`.
 
 - **One-colour interface icons (`Fluent`, from 0.11)**: navigation, buttons and controls use the `Fluent` global (Fluent UI System Icons, MIT): one filled path on a 20-unit grid, tinted by `Icon.color`, Regular and `-filled`. A selected entry switches to its Filled twin instead of recolouring art. The colour pack below is now for category tiles (download groups, file kinds).
 
@@ -129,7 +129,7 @@ All `animate ... { duration: ...; }` blocks in `ui/` bind to `Motion` (`ui/motio
 Full details live in [naming-freeze.md](naming-freeze.md). Key rules for `0.2.0`:
 
 - Library import key: `@cino-ui`.
-- Kit globals keep their bare names: `Theme`, `Lang`, `Icons`, `Motion` (never aliased to `CinoTheme`).
+- Kit globals keep their bare names: `Theme`, `Lang`, `Cino`, `Fluent`, `Motion` (never aliased to `CinoTheme`).
 - Tokens use canonical kebab-case (`window-bg`, `group`, `group-alt`, `label`, `label2`, and so on).
 - The `udm-*` rename to canonical names arrived early from `0.3.0`, with no aliases kept: `settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`, plus `lists`, `dialogs`, `shapes`, `theme`. Apps update on their own lanes.
 - `KIT-VERSION` is a 5-line UTF-8 LF pin (`kit-version`, `commit`, `manifest-sha256`, `slint`, `edition`).

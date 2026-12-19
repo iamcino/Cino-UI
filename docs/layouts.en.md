@@ -25,8 +25,8 @@ nav := NavigationView {
     brand: "App name";
     title: root.page-title;           // shown next to the menu button in narrow windows
     selected <=> root.page;
-    items: [{ text: "Overview", icon: Icons.home, section: "App" }];
-    footer-items: [{ text: "Settings", icon: Icons.settings }];
+    items: [{ text: "Overview", icon: Cino.home, section: "App" }];
+    footer-items: [{ text: "Settings", icon: Cino.settings }];
     if root.page == 0: Page { ... }
     if root.page == 1: Page { title: "Settings"; AppearanceGroup { } }
 }
