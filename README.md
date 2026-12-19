@@ -287,7 +287,7 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 | `PageHeader` | `ui/navigation.slint` | Đầu trang cố định: tiêu đề, breadcrumb (`parent`), mô tả, nút hành động canh phải | Bố cục |
 | `AccentPicker` | `ui/appearance.slint` | Hàng ô chọn màu nhấn | Appearance |
 | `AppearanceGroup` | `ui/appearance.slint` | Nhóm Giao diện: chủ đề, kiểu kính, kiểu biểu tượng và độ đục (khi Liquid Glass), nền mờ (`show-frosted`), tối/sáng (`ThemeSwitch` khi Liquid Glass), màu nhấn, ngôn ngữ | Appearance |
-| `AccentLogo` | `ui/logo.slint` | Logo vẽ từ SVG path, tô ombre từ màu nhấn | Thanh bên gallery |
+| `AccentLogo` | `ui/logo.slint` | Logo vẽ từ SVG path, tô ombre từ màu nhấn, ô nền theo theme: than ở Cinder tối, sáng ở chế độ sáng (đầu ombre đổi sang mực tối `tip-light`), ô kính ở Liquid Glass, một màu ở tương phản cao; `follow-theme: false` giữ kiểu than cũ | Thanh bên gallery, Biểu tượng |
 | `GlassSurface` | `ui/glass.slint` | Bề mặt dùng chung cho thẻ: ở Liquid Glass làm mờ nền phía sau, có viền phản quang và vòng bóng trên nền sáng; ở Cinder là thẻ đặc. `GroupBox`, `StatTile`, `SummaryCard` đều dựng trên nó | Controls |
 | `SmoothRect` | `ui/smooth.slint` | Hình tròn, viên thuốc hoặc chữ nhật bo góc có mép mịn trên mọi renderer: vẽ mép bằng gradient thay vì đường path, nên FemtoVG ở 125-200% không còn răng cưa. `fill`, `stroke`/`stroke-width` (màu đặc), `rim`/`rim-width` (viền gradient, vẽ như viền thường), `radius`, `shadow-*`. Các control, thẻ và hộp thoại của kit đều dùng nó | Controls |
 

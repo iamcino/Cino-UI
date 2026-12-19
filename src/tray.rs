@@ -16,11 +16,14 @@
 //!     recolor: cino_ui::tray::Recolor::Flat { from: [0x2f, 0x7b, 0xff] },
 //!     badge: update_available,
 //! };
-//! let rgba = frame.render(&look);
+//! // Follow the taskbar: a light tile and a dark ombre tip on a light taskbar.
+//! let bar = cino_ui::tray::Taskbar::from_light(cino_ui::windows::taskbar_prefers_light());
+//! let rgba = frame.render_on(&look, bar);
 //! let icon = tray_icon::Icon::from_rgba(rgba, frame.size as u32, frame.size as u32)?;
 //! ```
 //!
-//! Only call `set_icon` when the look changed; if it fails (taskbar not up yet
+//! Only call `set_icon` when the look or the taskbar changed (re-check on
+//! WM_SETTINGCHANGE "ImmersiveColorSet"); if it fails (taskbar not up yet
 //! at logon) retry about once a second.
 
 /// The icon art for every tray size, read from `tray.bin`.
@@ -61,6 +64,30 @@ pub struct Look {
     /// A small green up arrow top right (an update is out).
     pub badge: bool,
 }
+
+/// The colour of the taskbar the icon sits on. `tray.bin` is drawn for a dark
+/// taskbar; on a light one `render_on` swaps the tile for a light one and
+/// the ombre's light tip for [`LIGHT_TIP`], so the logo keeps its contrast.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Taskbar {
+    #[default]
+    Dark,
+    Light,
+}
+
+impl Taskbar {
+    /// `Light` when `light` is true (pass `windows::taskbar_prefers_light()`).
+    pub fn from_light(light: bool) -> Self {
+        if light { Taskbar::Light } else { Taskbar::Dark }
+    }
+}
+
+/// The ombre tip used on a light taskbar (the kit's dark ink).
+pub const LIGHT_TIP: [u8; 3] = [0x1b, 0x1e, 0x24];
+/// The light tile, top and bottom, used on a light taskbar.
+pub const LIGHT_TILE: ([u8; 3], [u8; 3]) = ([0xf8, 0xf9, 0xfb], [0xe6, 0xe9, 0xee]);
+/// The tile edge on a light taskbar while the app is off.
+pub const LIGHT_EDGE: [u8; 3] = [0xb4, 0xb9, 0xc2];
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct BadArt;
@@ -105,12 +132,33 @@ impl<'a> TrayArt<'a> {
 }
 
 impl Frame<'_> {
-    /// The icon as RGBA for this look.
+    /// The icon as RGBA for this look, on a dark taskbar.
     pub fn render(&self, look: &Look) -> Vec<u8> {
+        self.render_on(look, Taskbar::Dark)
+    }
+
+    /// The icon as RGBA for this look on `taskbar`. `Taskbar::Dark` gives the
+    /// same pixels as `render`.
+    pub fn render_on(&self, look: &Look, taskbar: Taskbar) -> Vec<u8> {
         let mut rgba = self.rgba.to_vec();
-        if let Some(c) = look.accent {
-            recolor_logo(&mut rgba, self.logo, self.size, c, look.recolor);
-            light_rim(&mut rgba, self.rim, c);
+        match taskbar {
+            Taskbar::Dark => {
+                if let Some(c) = look.accent {
+                    recolor_logo(&mut rgba, self.logo, self.size, c, look.recolor);
+                    light_rim(&mut rgba, self.rim, c);
+                }
+            }
+            Taskbar::Light => {
+                lighten_tile(&mut rgba, self.logo, self.rim, self.size);
+                if let Recolor::Ombre { from, tip, start, end } = look.recolor {
+                    // Re-tip the ombre even while off, or a light tip vanishes.
+                    let new_from = look.accent.unwrap_or(from);
+                    recolor_between(&mut rgba, self.logo, self.size, (from, tip), (new_from, LIGHT_TIP), start, end);
+                } else if let Some(c) = look.accent {
+                    recolor_logo(&mut rgba, self.logo, self.size, c, look.recolor);
+                }
+                light_rim(&mut rgba, self.rim, look.accent.unwrap_or(LIGHT_EDGE));
+            }
         }
         if look.badge {
             paint_update_badge(&mut rgba, self.size);
@@ -143,6 +191,84 @@ pub fn recolor_logo(rgba: &mut [u8], mask: &[u8], size: usize, accent: [u8; 3], 
         let a = m as f32 / 255.0;
         for k in 0..3 {
             px[k] = (px[k] as f32 + a * (new[k] - old[k])).round().clamp(0.0, 255.0) as u8;
+        }
+    }
+}
+
+/// Like the ombre arm of `recolor_logo`, but swaps both ends: the logo was
+/// drawn from `old.0` to `old.1`, it becomes `new.0` to `new.1`.
+pub fn recolor_between(
+    rgba: &mut [u8],
+    mask: &[u8],
+    size: usize,
+    old: ([u8; 3], [u8; 3]),
+    new: ([u8; 3], [u8; 3]),
+    start: (f32, f32),
+    end: (f32, f32),
+) {
+    let scale = 512.0 / size as f32;
+    let (dx, dy) = (end.0 - start.0, end.1 - start.1);
+    for (i, (px, &m)) in rgba.chunks_exact_mut(4).zip(mask).enumerate() {
+        if m == 0 {
+            continue;
+        }
+        let x = ((i % size) as f32 + 0.5) * scale;
+        let y = ((i / size) as f32 + 0.5) * scale;
+        let t = (((x - start.0) * dx + (y - start.1) * dy) / (dx * dx + dy * dy)).clamp(0.0, 1.0);
+        let a = m as f32 / 255.0;
+        for (k, c) in px.iter_mut().take(3).enumerate() {
+            let o = old.0[k] as f32 + (old.1[k] as f32 - old.0[k] as f32) * t;
+            let n = new.0[k] as f32 + (new.1[k] as f32 - new.0[k] as f32) * t;
+            *c = (*c as f32 + a * (n - o)).round().clamp(0.0, 255.0) as u8;
+        }
+    }
+}
+
+/// Swaps the dark tile for [`LIGHT_TILE`] and keeps the logo and the
+/// anti-aliased edges: each pixel is `a * logo + (1 - a) * tile`, so adding
+/// `(1 - a) * (light - dark)` changes only the tile part. The dark tile is
+/// read per row from the pixels that are pure tile.
+pub fn lighten_tile(rgba: &mut [u8], logo: &[u8], rim: &[u8], size: usize) {
+    let pure = |i: usize| rgba[i * 4 + 3] == 255 && logo[i] == 0 && rim[i] < 32;
+    let mut all = [0f32; 3];
+    let mut all_n = 0f32;
+    let mut rows = vec![None; size];
+    for (y, row) in rows.iter_mut().enumerate() {
+        let mut sum = [0f32; 3];
+        let mut n = 0f32;
+        for x in 0..size {
+            let i = y * size + x;
+            if pure(i) {
+                for k in 0..3 {
+                    sum[k] += rgba[i * 4 + k] as f32;
+                }
+                n += 1.0;
+            }
+        }
+        if n > 0.0 {
+            *row = Some(sum.map(|v| v / n));
+            for k in 0..3 {
+                all[k] += sum[k];
+            }
+            all_n += n;
+        }
+    }
+    if all_n == 0.0 {
+        return;
+    }
+    let fallback = all.map(|v| v / all_n);
+    let (top, bottom) = LIGHT_TILE;
+    for (i, px) in rgba.chunks_exact_mut(4).enumerate() {
+        if px[3] == 0 {
+            continue;
+        }
+        let y = i / size;
+        let dark = rows[y].unwrap_or(fallback);
+        let t = if size > 1 { y as f32 / (size - 1) as f32 } else { 0.0 };
+        let a = logo[i] as f32 / 255.0;
+        for k in 0..3 {
+            let light = top[k] as f32 + (bottom[k] as f32 - top[k] as f32) * t;
+            px[k] = (px[k] as f32 + (1.0 - a) * (light - dark[k])).round().clamp(0.0, 255.0) as u8;
         }
     }
 }
@@ -295,6 +421,75 @@ mod tests {
                 let want = (50.0 + new - old).round().clamp(0.0, 255.0) as i32;
                 assert!((ours[i * 4 + k] as i32 - want).abs() <= 1, "pixel {i} channel {k}");
             }
+        }
+    }
+
+    /// A tile of 100-grey with a logo only on the right half.
+    fn half_logo(size: usize) -> (Vec<u8>, Vec<u8>, Vec<u8>) {
+        let rgba = vec![[100u8, 100, 100, 255]; size * size].concat();
+        let logo = (0..size * size).map(|i| if i % size >= size / 2 { 255 } else { 0 }).collect();
+        let rim = (0..size * size).map(|i| if i == 0 { 255 } else { 0 }).collect();
+        (rgba, logo, rim)
+    }
+
+    #[test]
+    fn dark_taskbar_matches_render() {
+        let b = bin(&[16]);
+        let art = TrayArt::parse(&b).unwrap();
+        let look = Look { accent: Some([10, 200, 30]), recolor: Recolor::Flat { from: [100, 100, 100] }, badge: true };
+        let f = art.pick(16);
+        assert_eq!(f.render(&look), f.render_on(&look, Taskbar::Dark));
+    }
+
+    #[test]
+    fn light_taskbar_lightens_tile_keeps_logo() {
+        let size = 16;
+        let (rgba, logo, rim) = half_logo(size);
+        let f = Frame { size, rgba: &rgba, rim: &rim, logo: &logo };
+        let look = Look { accent: None, recolor: Recolor::None, badge: false };
+        let out = f.render_on(&look, Taskbar::Light);
+        let px = |x: usize, y: usize| &out[(y * size + x) * 4..(y * size + x) * 4 + 3];
+        // Tile (left half, not the rim pixel) is light, top lighter than bottom.
+        assert!(px(3, 1).iter().all(|&c| c >= 0xe6));
+        assert!(px(3, 1)[0] > px(3, size - 1)[0]);
+        // Logo (right half) untouched.
+        assert_eq!(px(12, 8), &[100, 100, 100]);
+        // Off on a light taskbar: the rim pixel takes the light edge grey.
+        assert_eq!(px(0, 0), &LIGHT_EDGE);
+    }
+
+    #[test]
+    fn light_taskbar_retips_ombre_even_when_off() {
+        let size = 16;
+        let from = [0x2f, 0x7b, 0xff];
+        let tip = [0xf3, 0xf1, 0xea];
+        let start = (0.0, 512.0);
+        let end = (512.0, 0.0);
+        // A logo drawn in the ombre over the whole icon (no tile).
+        let mut rgba = vec![0u8; size * size * 4];
+        let scale = 512.0 / size as f32;
+        for i in 0..size * size {
+            let x = ((i % size) as f32 + 0.5) * scale;
+            let y = ((i / size) as f32 + 0.5) * scale;
+            let t = ((x + (512.0 - y)) / 1024.0).clamp(0.0, 1.0);
+            for k in 0..3 {
+                rgba[i * 4 + k] = (from[k] as f32 + (tip[k] as f32 - from[k] as f32) * t).round() as u8;
+            }
+            rgba[i * 4 + 3] = 255;
+        }
+        let logo = vec![255u8; size * size];
+        let rim = vec![0u8; size * size];
+        let f = Frame { size, rgba: &rgba, rim: &rim, logo: &logo };
+        let look = Look { accent: None, recolor: Recolor::Ombre { from, tip, start, end }, badge: false };
+        let out = f.render_on(&look, Taskbar::Light);
+        // Top right is the tip: dark ink now, not the light tip.
+        let i = size - 1;
+        let lum = |p: &[u8]| p[0] as u32 + p[1] as u32 + p[2] as u32;
+        assert!(lum(&out[i * 4..i * 4 + 3]) < 200, "tip should be dark: {:?}", &out[i * 4..i * 4 + 3]);
+        // Bottom left is the start colour, unchanged while off.
+        let j = (size - 1) * size;
+        for k in 0..3 {
+            assert!((out[j * 4 + k] as i32 - rgba[j * 4 + k] as i32).abs() <= 8);
         }
     }
 
