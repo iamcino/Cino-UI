@@ -194,7 +194,7 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 
 ## Danh mục component
 
-`ui/index.slint` export đầy đủ **79** thành phần, chia theo file nguồn và trang tương ứng trong `examples/gallery`:
+`ui/index.slint` export đầy đủ **80** thành phần, chia theo file nguồn và trang tương ứng trong `examples/gallery`:
 
 ### Global nền tảng (`theme.slint`, `lang.slint`, `motion.slint`, `focus.slint`)
 
@@ -294,6 +294,8 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 ## Biểu tượng
 
 `ui/icons.slint` định nghĩa hệ thống icon trên lưới **24x24** với 5 export: `Icons`, `Icon`, `IconData`, `IconPart`, `IconPalette`.
+
+**Icon giao diện một màu (từ 0.11): global `Fluent`** (`ui/fluent.slint`). 58 icon của [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (Microsoft, giấy phép MIT, `ui/glyphs/fluent/LICENSE`), mỗi icon có bản Regular (`Fluent.home`) và Filled (`Fluent.home-filled`), vẽ một đường path trên lưới 20 đơn vị bằng `Icon.color`. Vì vậy chúng theo theme, màu nhấn và tương phản cao, và không có ô kính ở Liquid Glass. Dùng cho điều hướng, nút và control; bản Filled cho mục đang chọn (`NavItem.selected-icon`, `SidebarItem.selected-icon`). Các control của kit (mũi tên ở `ValueRow`, `LinkRow`, nút đóng của `ListSheet` và `NoticeStrip`, `PathPicker`, nút menu và quay lại của `NavigationView`) đã dùng bộ này. Danh sách nằm trong `ui/glyphs/fluent/icons.txt`; `tools/fluent_icons.py --package <thư mục gói @fluentui/svg-icons>` sinh lại file, và `--list <danh sách của app> --out <file>` sinh một file chỉ chứa icon app dùng. Gói ảnh màu `Icons` bên dưới vẫn giữ, dùng cho ô danh mục.
 
 - **Icon vector một màu (legacy)**: dùng `stroke` và tuỳ chọn `fill` trong `IconData` (`parts` rỗng, `uses-asset: false`), vẽ bằng `Path` với `stroke-width: 1.4px` và đầu nét bo tròn, nhận màu qua `Icon.color`.
 - **Icon nhiều lớp (`IconPart`)**: để `parts` chứa danh sách `{ stroke, fill, ink }`, lấy màu từ `IconPalette` (tự thích ứng `Theme.dark`). `IconPalette.slate` là màu xám xanh trung tính cho icon tiện ích hoặc chung chung; để dành tím (`violet`) cho logo và số ít icon thật sự cần, để một trang nhiều icon không ngả hết về tím.

@@ -82,6 +82,8 @@ Trọng lượng: 400 cho nội dung, 500 cho giá trị, 600 cho tiêu đề v�
 
 `ui/icons.slint` quy chuẩn icon trên lưới **24x24** với 5 export: `Icons`, `Icon`, `IconData`, `IconPart`, `IconPalette`.
 
+- **Icon giao diện một màu (`Fluent`, từ 0.11)**: điều hướng, nút và control dùng global `Fluent` (Fluent UI System Icons, MIT): một path tô kín trên lưới 20 đơn vị, nhuộm bằng `Icon.color`, bản Regular và `-filled`. Mục đang chọn đổi sang bản Filled thay vì nhuộm lại ảnh màu. Pack màu bên dưới chỉ còn cho ô danh mục (nhóm tải xuống, loại tệp).
+
 - **Pack màu (`uses-asset: true`)**: ngôn ngữ chính. Ảnh PNG 96px trong `ui/glyphs/`, chiết xuất từ hình Fluent gốc ở đúng revision đã ghim (nguồn và sha256 trong `ui/glyphs/sources/FLUENT-PROVENANCE.md`), phủ gradient hai mực theo hue; `Icon` vẽ nguyên màu, `Icon.color` không nhuộm. Icon pack đã chọn giữ nguyên màu; trạng thái chọn đọc từ nền dòng và chữ đậm, không nhuộm lại art. Các mặt kit (sidebar, control dạng toolbar, hộp thoại chỗ hợp) dùng pack. Pack icon thanh bên (`pack-*`, `settings`, `theme`) đóng gói dưới dạng SVG; các asset khác là PNG 96px.
 - **Vector nét (`parts` rỗng, `uses-asset: false`)**: chỉ còn là bộ inline utility - nét mảnh nội tuyến (check, chevron, plus/minus, close), vẽ `stroke` (mặc định `stroke-width: 1.4px`, `round` cap/join) và `fill` tuỳ chọn, nhuộm bằng `Icon.color`. Không mặt nào dùng lẫn hai ngôn ngữ cho cùng một vai.
 - **Nhiều lớp (`parts` không rỗng)**: vẽ từng `IconPart` từ sau ra trước (`fill` rồi `stroke`), mỗi lớp lấy màu từ `IconPalette` (tự đổi theo `Theme.dark`, không nhận `Icon.color`).

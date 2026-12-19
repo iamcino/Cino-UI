@@ -2,7 +2,7 @@
 // a component, show it here too.
 
 import {
-    Theme, Lang, Icons, Icon, IconData, InputModality,
+    Theme, Lang, Icons, Fluent, Icon, IconData, InputModality,
     Switch, GroupBox, RowSeparator, ListRow, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, LinkRow, PowerButton, Badge, BadgeTone, StatTile, SummaryCard, LinkText,
     ProgressBar, ProgressState, RingProgress, MiniBarChart, SmoothRect,
     Sidebar, SidebarBrand, SidebarSection, SidebarItem, Page,
@@ -69,13 +69,13 @@ export component GalleryWindow inherits Window {
     in-out property <bool> feature-a: true;
     in-out property <string> status: Lang.t("Sẵn sàng", "Ready");
 
-    property <[{title: string, icon: IconData}]> pages: [
-        { title: Lang.t("Điều khiển", "Controls"), icon: Icons.settings },
-        { title: Lang.t("Danh sách", "Lists"), icon: Icons.lists },
-        { title: Lang.t("Hộp thoại", "Dialogs"), icon: Icons.dialogs },
-        { title: Lang.t("Biểu tượng", "Icons"), icon: Icons.shapes },
-        { title: Lang.t("Giao diện", "Appearance"), icon: Icons.theme },
-        { title: Lang.t("Bố cục", "Layouts"), icon: Icons.grid },
+    property <[{title: string, icon: IconData, filled: IconData}]> pages: [
+        { title: Lang.t("Điều khiển", "Controls"), icon: Fluent.settings, filled: Fluent.settings-filled },
+        { title: Lang.t("Danh sách", "Lists"), icon: Fluent.list, filled: Fluent.list-filled },
+        { title: Lang.t("Hộp thoại", "Dialogs"), icon: Fluent.apps, filled: Fluent.apps-filled },
+        { title: Lang.t("Biểu tượng", "Icons"), icon: Fluent.star, filled: Fluent.star-filled },
+        { title: Lang.t("Giao diện", "Appearance"), icon: Fluent.dark-theme, filled: Fluent.dark-theme-filled },
+        { title: Lang.t("Bố cục", "Layouts"), icon: Fluent.board, filled: Fluent.board-filled },
     ];
 
     WindowShell {
@@ -122,6 +122,7 @@ export component GalleryWindow inherits Window {
                 for p[i] in root.pages: SidebarItem {
                     text: p.title;
                     icon: p.icon;
+                    selected-icon: p.filled;
                     selected: root.page == i;
                     dot: i == 0 && root.powered ? Theme.success : transparent;
                     clicked => { root.page = i; }
@@ -480,7 +481,85 @@ export component GalleryWindow inherits Window {
                     }
                     if root.page == 3: Page {
                         GroupBox {
-                            title: "Icons (pack primary, 24-unit grid)";
+                            title: Lang.t("Fluent: một màu, Regular và Filled", "Fluent: one colour, Regular and Filled");
+                            property <[{name: string, r: IconData, f: IconData}]> mono: [
+                                { name: "home", r: Fluent.home, f: Fluent.home-filled },
+                                { name: "settings", r: Fluent.settings, f: Fluent.settings-filled },
+                                { name: "search", r: Fluent.search, f: Fluent.search-filled },
+                                { name: "menu", r: Fluent.menu, f: Fluent.menu-filled },
+                                { name: "back", r: Fluent.back, f: Fluent.back-filled },
+                                { name: "chevron-right", r: Fluent.chevron-right, f: Fluent.chevron-right-filled },
+                                { name: "chevron-left", r: Fluent.chevron-left, f: Fluent.chevron-left-filled },
+                                { name: "chevron-down", r: Fluent.chevron-down, f: Fluent.chevron-down-filled },
+                                { name: "chevron-up", r: Fluent.chevron-up, f: Fluent.chevron-up-filled },
+                                { name: "dismiss", r: Fluent.dismiss, f: Fluent.dismiss-filled },
+                                { name: "add", r: Fluent.add, f: Fluent.add-filled },
+                                { name: "subtract", r: Fluent.subtract, f: Fluent.subtract-filled },
+                                { name: "checkmark", r: Fluent.checkmark, f: Fluent.checkmark-filled },
+                                { name: "info", r: Fluent.info, f: Fluent.info-filled },
+                                { name: "warning", r: Fluent.warning, f: Fluent.warning-filled },
+                                { name: "error-circle", r: Fluent.error-circle, f: Fluent.error-circle-filled },
+                                { name: "checkmark-circle", r: Fluent.checkmark-circle, f: Fluent.checkmark-circle-filled },
+                                { name: "question-circle", r: Fluent.question-circle, f: Fluent.question-circle-filled },
+                                { name: "sync", r: Fluent.sync, f: Fluent.sync-filled },
+                                { name: "download", r: Fluent.download, f: Fluent.download-filled },
+                                { name: "upload", r: Fluent.upload, f: Fluent.upload-filled },
+                                { name: "play", r: Fluent.play, f: Fluent.play-filled },
+                                { name: "pause", r: Fluent.pause, f: Fluent.pause-filled },
+                                { name: "stop", r: Fluent.stop, f: Fluent.stop-filled },
+                                { name: "delete", r: Fluent.delete, f: Fluent.delete-filled },
+                                { name: "document", r: Fluent.document, f: Fluent.document-filled },
+                                { name: "folder", r: Fluent.folder, f: Fluent.folder-filled },
+                                { name: "folder-open", r: Fluent.folder-open, f: Fluent.folder-open-filled },
+                                { name: "link", r: Fluent.link, f: Fluent.link-filled },
+                                { name: "globe", r: Fluent.globe, f: Fluent.globe-filled },
+                                { name: "shield", r: Fluent.shield, f: Fluent.shield-filled },
+                                { name: "flash", r: Fluent.flash, f: Fluent.flash-filled },
+                                { name: "power", r: Fluent.power, f: Fluent.power-filled },
+                                { name: "sun", r: Fluent.sun, f: Fluent.sun-filled },
+                                { name: "moon", r: Fluent.moon, f: Fluent.moon-filled },
+                                { name: "grid", r: Fluent.grid, f: Fluent.grid-filled },
+                                { name: "list", r: Fluent.list, f: Fluent.list-filled },
+                                { name: "dark-theme", r: Fluent.dark-theme, f: Fluent.dark-theme-filled },
+                                { name: "library", r: Fluent.library, f: Fluent.library-filled },
+                                { name: "filter", r: Fluent.filter, f: Fluent.filter-filled },
+                                { name: "more", r: Fluent.more, f: Fluent.more-filled },
+                                { name: "copy", r: Fluent.copy, f: Fluent.copy-filled },
+                                { name: "edit", r: Fluent.edit, f: Fluent.edit-filled },
+                                { name: "open", r: Fluent.open, f: Fluent.open-filled },
+                                { name: "share", r: Fluent.share, f: Fluent.share-filled },
+                                { name: "person", r: Fluent.person, f: Fluent.person-filled },
+                                { name: "alert", r: Fluent.alert, f: Fluent.alert-filled },
+                                { name: "calendar", r: Fluent.calendar, f: Fluent.calendar-filled },
+                                { name: "mail", r: Fluent.mail, f: Fluent.mail-filled },
+                                { name: "star", r: Fluent.star, f: Fluent.star-filled },
+                                { name: "heart", r: Fluent.heart, f: Fluent.heart-filled },
+                                { name: "history", r: Fluent.history, f: Fluent.history-filled },
+                                { name: "apps", r: Fluent.apps, f: Fluent.apps-filled },
+                                { name: "board", r: Fluent.board, f: Fluent.board-filled },
+                                { name: "chart", r: Fluent.chart, f: Fluent.chart-filled },
+                                { name: "key", r: Fluent.key, f: Fluent.key-filled },
+                                { name: "lock", r: Fluent.lock, f: Fluent.lock-filled },
+                                { name: "eye", r: Fluent.eye, f: Fluent.eye-filled },
+                            ];
+                            fluent-grid := Rectangle {
+                                property <int> cols: Breakpoints.columns(self.width - 2 * Theme.sp-4, 150px, Theme.sp-2, 6);
+                                property <length> cell: Breakpoints.cell-width(self.width - 2 * Theme.sp-4, self.cols, Theme.sp-2);
+                                height: ceil(parent.mono.length / self.cols) * 36px + Theme.sp-4;
+                                for ic[i] in parent.mono: HorizontalLayout {
+                                    x: Theme.sp-4 + mod(i, fluent-grid.cols) * (fluent-grid.cell + Theme.sp-2);
+                                    y: Theme.sp-2 + floor(i / fluent-grid.cols) * 36px;
+                                    width: fluent-grid.cell;
+                                    height: 36px;
+                                    spacing: Theme.sp-2;
+                                    VerticalLayout { alignment: center; Icon { icon: ic.r; color: Theme.label; width: 20px; height: 20px; } }
+                                    VerticalLayout { alignment: center; Icon { icon: ic.f; color: Theme.accent-text; width: 20px; height: 20px; } }
+                                    Text { text: ic.name; color: Theme.label2; font-size: Theme.fs-caption; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                                }
+                            }
+                        }
+                        GroupBox {
+                            title: Lang.t("Gói ảnh màu (cho ô danh mục) và nét 24 đơn vị", "Colour pack (for category tiles) and 24-unit strokes");
                             property <[{name: string, icon: IconData}]> all: [
                                 { name: "sliders", icon: Icons.sliders }, { name: "shield", icon: Icons.shield },
                                 { name: "bolt", icon: Icons.bolt }, { name: "globe", icon: Icons.globe },
@@ -498,7 +577,7 @@ export component GalleryWindow inherits Window {
                                 { name: "file", icon: Icons.file }, { name: "folder", icon: Icons.folder },
                                 { name: "link", icon: Icons.link }, { name: "clear", icon: Icons.clear },
                                 { name: "library", icon: Icons.library }, { name: "grid", icon: Icons.grid },
-                                { name: "all-downloads", icon: Icons.all-downloads }, { name: "unfinished", icon: Icons.unfinished },
+                                { name: "all-downloads", icon: Fluent.mail }, { name: "unfinished", icon: Fluent.calendar },
                                 { name: "active-downloads", icon: Icons.active-downloads }, { name: "failed", icon: Icons.failed },
                                 { name: "documents", icon: Icons.documents }, { name: "music", icon: Icons.music },
                                 { name: "videos", icon: Icons.videos }, { name: "images", icon: Icons.images },
@@ -627,10 +706,10 @@ export component GalleryWindow inherits Window {
                                 pane-mode: NavPaneMode.compact;
                                 selected <=> root.rail-pick;
                                 items: [
-                                    { text: Lang.t("Hộp thư", "Inbox"), icon: Icons.all-downloads },
-                                    { text: Lang.t("Đã gửi", "Sent"), icon: Icons.link },
+                                    { text: Lang.t("Hộp thư", "Inbox"), icon: Fluent.mail },
+                                    { text: Lang.t("Đã gửi", "Sent"), icon: Fluent.share },
                                 ];
-                                footer-items: [{ text: Lang.t("Cài đặt", "Settings"), icon: Icons.settings }];
+                                footer-items: [{ text: Lang.t("Cài đặt", "Settings"), icon: Fluent.settings }];
                                 HorizontalLayout {
                                     Pane {
                                         width: split.position;
@@ -668,7 +747,7 @@ export component GalleryWindow inherits Window {
                         LayoutFrame {
                             NavigationView {
                                 pane-mode: NavPaneMode.compact;
-                                items: [{ text: Lang.t("Tổng quan", "Overview"), icon: Icons.grid }, { text: Lang.t("Thiết bị", "Devices"), icon: Icons.programs }];
+                                items: [{ text: Lang.t("Tổng quan", "Overview"), icon: Fluent.board, selected-icon: Fluent.board-filled }, { text: Lang.t("Thiết bị", "Devices"), icon: Fluent.apps }];
                                 VerticalLayout {
                                     PageHeader {
                                         title: Lang.t("Tổng quan", "Overview");
@@ -698,8 +777,8 @@ export component GalleryWindow inherits Window {
                                 pane-mode: NavPaneMode.expanded;
                                 brand: "Tasks";
                                 items: [
-                                    { text: Lang.t("Hôm nay", "Today"), icon: Icons.check-circle, section: Lang.t("Việc", "Tasks") },
-                                    { text: Lang.t("Sắp tới", "Upcoming"), icon: Icons.unfinished },
+                                    { text: Lang.t("Hôm nay", "Today"), icon: Fluent.checkmark-circle, selected-icon: Fluent.checkmark-circle-filled, section: Lang.t("Việc", "Tasks") },
+                                    { text: Lang.t("Sắp tới", "Upcoming"), icon: Fluent.calendar },
                                 ];
                                 VerticalLayout {
                                     PageHeader {

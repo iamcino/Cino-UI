@@ -7,6 +7,7 @@ import { GlassSurface } from "glass.slint";
 import { Motion } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
 import { Icon, IconData, Icons } from "icons.slint";
+import { Fluent } from "fluent.slint";
 import { SmoothRect } from "smooth.slint";
 
 // Apple-style sliding switch.
@@ -1154,11 +1155,9 @@ export component ValueRow {
                 overflow: elide;
                 min-width: 0;
             }
-            Text {
-                text: "›";
-                color: Theme.label3;
-                font-size: Theme.fs-title;
-                vertical-alignment: center;
+            VerticalLayout {
+                alignment: center;
+                Icon { icon: Fluent.chevron-right; color: Theme.label2; width: 16px; height: 16px; }
             }
         }
     }
@@ -1255,11 +1254,9 @@ export component LinkRow {
         VerticalLayout {
             alignment: center;
             min-height: 36px;
-            Text {
-                text: "›";
-                color: Theme.label3;
-                font-size: Theme.fs-title;
-                vertical-alignment: center;
+            VerticalLayout {
+                alignment: center;
+                Icon { icon: Fluent.chevron-right; color: Theme.label2; width: 16px; height: 16px; }
             }
         }
     }

@@ -6,6 +6,7 @@ import { SmoothRect } from "smooth.slint";
 import { Lang } from "lang.slint";
 import { Motion } from "motion.slint";
 import { Icons, Icon } from "icons.slint";
+import { Fluent } from "fluent.slint";
 import { InputModality, FocusRing } from "focus.slint";
 import { PillButton, TextField, ScrollBar, LinkText } from "widgets.slint";
 
@@ -205,11 +206,7 @@ component ListItem {
                 accessible-role: button;
                 accessible-label: Lang.t("Xoá", "Remove");
                 accessible-action-default => { root.remove(); }
-                Text {
-                    text: "✕";
-                    color: Theme.label2;
-                    font-size: Theme.fs-sub;
-                }
+                Icon { icon: Fluent.dismiss; color: Theme.label2; width: 14px; height: 14px; x: 7px; y: 7px; }
                 x-ta := TouchArea {
                     mouse-cursor: pointer;
                     clicked => { root.remove(); }
@@ -632,13 +629,7 @@ export component NoticeStrip inherits Rectangle {
             background: dismiss-ta.has-hover ? Theme.group-alt : transparent;
             accessible-role: button;
             accessible-label: Lang.t("Đóng", "Dismiss");
-            Text {
-                text: "✕";
-                color: Theme.label2;
-                font-size: Theme.fs-sub;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
+            Icon { icon: Fluent.dismiss; color: Theme.label2; width: 14px; height: 14px; x: 7px; y: 7px; }
             dismiss-fs := FocusScope {
                 enabled: root.enabled;
                 x: 0px;
@@ -781,7 +772,7 @@ export component PathPicker inherits Rectangle {
                 spacing: 8px;
                 VerticalLayout {
                     alignment: center;
-                    Icon { icon: Icons.folder; color: Theme.label2; }
+                    Icon { icon: Fluent.folder; color: Theme.label2; }
                 }
                 VerticalLayout {
                     horizontal-stretch: 1;
@@ -811,7 +802,7 @@ export component PathPicker inherits Rectangle {
                         accessible-enabled: root.enabled;
                         accessible-action-default => { if (root.enabled) { root.recents-open = !root.recents-open; } }
                         accessible-action-expand => { if (root.enabled) { root.recents-open = !root.recents-open; } }
-                        Icon { icon: Icons.chevron-down; color: Theme.label2; }
+                        Icon { icon: Fluent.chevron-down; color: Theme.label2; }
                         // A real button: Tab reaches it, Enter, Space and
                         // Down open the list, Esc closes it.
                         chevron-fs := FocusScope {
