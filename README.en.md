@@ -128,8 +128,11 @@ Add `--dry-run` to preview copies without modifying files.
 |---|---|---|---|
 | Text | `label` | `#ffffff` | `#1b1b1b` |
 | Secondary text | `label2` | `#ffffffc5` | `#0000009e` |
-| Tertiary text (chevrons, idle figures, sidebar group labels) | `label3` | `#ffffff8b` | `#00000080` |
-| Text on accent | `on-accent` | `#ffffff` | `#ffffff` |
+| Tertiary ink (chevrons, minor glyphs; never text) | `label3` | `#ffffff8b` | `#00000080` |
+| Accent fill (primary button, on switch, slider, progress) | `accent-fill` | `#4caeff` | `#004ed0` |
+| Accent text (links, accent badges, deltas) | `accent-text` | `#64c5ff` | `#0047c9` |
+| Text and knob on the accent fill | `on-accent` / `knob-on` | `#000000` | `#ffffff` |
+| Slider thumb (with an `accent-fill` dot) | `slider-thumb` | `#454545` | `#ffffff` |
 | Window surface | `window-bg` | `#202020` | `#f3f3f3` |
 | Sidebar surface | `sidebar-bg` | `#1c1c1c` | `#f9f9f9` |
 | Group card | `group` | `#2b2b2b` | `#ffffff` |
@@ -140,7 +143,7 @@ Add `--dry-run` to preview copies without modifying files.
 | Sidebar hover | `sidebar-hover` | `#ffffff0f` | `#00000008` |
 | Scrim / shadow | `scrim` / `shadow` | `#00000080` / `#00000040` | `#00000080` / `#00000040` |
 | Status (fills) | `success` / `danger` / `warning` | `#34c759` / `#ff3b30` / `#ff9500` | `#34c759` / `#ff3b30` / `#ff9500` |
-| Status (text, badges) | `success-text` / `danger-text` / `warning-text` | `#30d158` / `#ff453a` / `#ff9f0a` | `#248a3d` / `#d70015` / `#b25000` |
+| Status (text, badges, progress) | `success-text` / `danger-text` / `warning-text` | `#5de879` / `#ff7d6a` / `#ffaa32` | `#006e00` / `#b40000` / `#943100` |
 | Close button | `close-hover` / `close-pressed` | `#c42b1c` / `#c83c31` | `#c42b1c` / `#c83c31` |
 | Radii | `r-window` / `r-group` / `r-hero` / `r-popup` / `r-control` / `r-window-small` | `8px` / `12px` / `14px` / `12px` / `8px` / `4px` | same as dark |
 | Spacing (4px grid) | `sp-1` / `sp-2` / `sp-3` / `sp-4` / `sp-6` / `sp-8` | `4` / `8` / `12` / `16` / `24` / `32px` | same as dark |
@@ -164,7 +167,11 @@ Tokens for data display and the sidebar edge (all derived; apps set nothing):
 
 The Liquid Glass `separator` reaches at least **1.3:1** on cards for every glass style and backdrop; `tools/contrast.py` gates it.
 
-The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg`. `label3` on dark `group` reaches **5.35:1**, on light `group` reaches **4.0:1**. `label3` is intentionally below 4.5 for supporting text only, never reading copy. The `success`/`warning` fills are too light for text on a light surface (green 2.2:1, orange 2.1:1 on white); status text and badges use the `*-text` tokens. Note: re-run contrast numbers after the token PR merges.
+The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg`. `label3` (light **4.0:1**) is for chevrons and minor glyphs only, never text; all secondary text uses `label2`.
+
+**Derived accent (the WinUI way).** The user's accent (`accent`) shows as is only on the swatches. Controls use derived colours that keep the hue and chroma (Oklch) and move only the lightness into the WCAG AA band. Light mode: a deeper `accent-fill` (Oklch lightness at most 0.47) under white text; dark mode: a lighter `accent-fill` (at least 0.76) under black text, as Windows 11 draws it. `accent-text` uses 0.45 / 0.83; `success-text`, `warning-text` and `danger-text` follow the same rule. This holds for any accent, an app's own included. `tools/contrast.py` gates the five curated accents in every theme and sweeps every Oklch hue.
+
+**Liquid Glass and the frosted background.** With `frosted` on, every text role (primary, secondary, accent, status, badges, text straight on the window) reaches 4.5:1 over any wallpaper at all three glass styles, and every control edge 3:1. With it off, primary and secondary text on cards still pass (secondary at Crystal aside); accent text and text straight on the window depend on the wallpaper. The primary button, the on switch and the text on them are solid, so they pass in every case.
 
 ## Component catalog
 

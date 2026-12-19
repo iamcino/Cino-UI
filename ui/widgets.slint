@@ -67,7 +67,7 @@ export component Switch {
             SmoothRect {
                 width: parent.width;
                 height: parent.height;
-                fill: ta.pressed ? Theme.knob-pressed : Theme.knob;
+                fill: ta.pressed ? Theme.knob-pressed : (root.checked ? Theme.knob-on : Theme.knob);
                 rim: ta.pressed ? Theme.glass-pill-border : Theme.glass-control-rim;
                 rim-width: Theme.glass ? (ta.pressed ? 1.5px : 1px) : 0px;
                 shadow-blur: Theme.glass && ta.pressed ? 14px : (Theme.glass ? 6px : 3px);
@@ -366,7 +366,7 @@ export component ListRow {
             width: 3px;
             height: min(18px, parent.height - 12px);
             border-radius: 1.5px;
-            background: Theme.accent;
+            background: Theme.accent-fill;
         }
     }
     if !root.last && !root.selected && !ta.has-hover: Rectangle {
@@ -668,7 +668,7 @@ export component PillButton {
                     SmoothRect {
                         width: parent.width;
                         height: parent.height;
-                        fill: root.primary ? Theme.on-accent : Theme.accent;
+                        fill: root.primary ? Theme.on-accent : Theme.accent-text;
                     }
                 }
             }
@@ -811,12 +811,12 @@ export component RadioRow {
                             height: 18px;
                             background: root.selected
                                 ? @radial-gradient(circle,
-                                    Theme.accent 0%,
-                                    Theme.accent 33.0%,
+                                    Theme.accent-fill 0%,
+                                    Theme.accent-fill 33.0%,
                                     transparent 39.3%,
                                     transparent 51.1%,
-                                    Theme.accent 57.4%,
-                                    Theme.accent 64.4%,
+                                    Theme.accent-fill 57.4%,
+                                    Theme.accent-fill 64.4%,
                                     transparent 70.7%)
                                 : @radial-gradient(circle,
                                     transparent 0%,
@@ -940,7 +940,7 @@ export component TextField {
             height: parent.height;
             radius: Theme.r-control;
             fill: Theme.group-alt;
-            stroke: input.has-focus ? Theme.accent : Theme.separator;
+            stroke: input.has-focus ? Theme.accent-fill : Theme.separator;
             stroke-width: 1px;
         }
 
@@ -1203,7 +1203,7 @@ export component PowerButton {
         width: parent.width;
         height: parent.height;
         source: @image-url("glyphs/power-disc.svg");
-        colorize: root.active ? Theme.pill-primary-bg : Theme.group;
+        colorize: root.active ? Theme.accent-fill : Theme.group;
         image-fit: contain;
     }
     if !root.active || Theme.glass: Rectangle {
@@ -1326,14 +1326,14 @@ export component Badge {
         : root.tone == BadgeTone.warning ? Theme.warning-text
         : root.tone == BadgeTone.danger ? Theme.danger-text
         : root.tone == BadgeTone.neutral ? Theme.label2
-        : Theme.accent;
+        : Theme.accent-text;
     horizontal-stretch: 0;
     Rectangle {
 
         SmoothRect {
             width: parent.width;
             height: parent.height;
-            fill: root.tone == BadgeTone.neutral ? Theme.group-alt : root.color.with-alpha(0.15);
+            fill: root.tone == BadgeTone.neutral ? Theme.group-alt : root.color.with-alpha(0.10);
             stroke: root.tone == BadgeTone.neutral ? Theme.separator : root.color.with-alpha(0.32);
             stroke-width: Theme.glass ? 1px : 0px;
         }
@@ -1356,7 +1356,7 @@ export component Badge {
 // Text that acts like a link, in the accent.
 export component LinkText inherits Text {
     callback clicked();
-    color: ta.has-hover ? Theme.accent.darker(10%) : Theme.accent;
+    color: Theme.accent-text;
     font-size: Theme.fs-body;
     fs := FocusScope {
         x: 0px;
@@ -1393,7 +1393,7 @@ export enum ProgressState { normal, paused, error, indeterminate }
 // Shared glowing liquid-glass bead used at the active tip of both ProgressBar
 // and RingProgress so both stay visually identical with zero seam bleed-through.
 component GlassDroplet {
-    in property <color> color: Theme.accent;
+    in property <color> color: Theme.accent-fill;
     in property <length> size: 12px;
     width: root.size;
     height: root.size;
@@ -1445,9 +1445,9 @@ export component ProgressBar inherits Rectangle {
     height: root.label == "" ? (root.glass-droplet ? 16px : 8px) : 30px;
     opacity: root.enabled ? 1 : 0.5;
 
-    property <color> ink: root.state == ProgressState.paused ? Theme.warning
-        : root.state == ProgressState.error ? Theme.danger
-        : Theme.accent;
+    property <color> ink: root.state == ProgressState.paused ? Theme.warning-text
+        : root.state == ProgressState.error ? Theme.danger-text
+        : Theme.accent-fill;
     property <bool> indeterminate: root.state == ProgressState.indeterminate;
     property <float> clamped: max(0, min(1, root.value));
     in-out property <bool> phase: false;
@@ -1529,7 +1529,7 @@ export component StatTile inherits GlassSurface {
     property <color> delta-color: root.delta-tone == BadgeTone.success ? Theme.success-text
         : root.delta-tone == BadgeTone.warning ? Theme.warning-text
         : root.delta-tone == BadgeTone.danger ? Theme.danger-text
-        : root.delta-tone == BadgeTone.accent ? Theme.accent
+        : root.delta-tone == BadgeTone.accent ? Theme.accent-text
         : Theme.label2;
 
     // A tile usually sits on a GroupBox card that already blurs what is
@@ -1555,14 +1555,14 @@ export component StatTile inherits GlassSurface {
                     text: root.value;
                     font-size: Theme.fs-display - 2px;
                     font-weight: 600;
-                    color: root.idle ? Theme.label3 : Theme.label;
+                    color: root.idle ? Theme.label2 : Theme.label;
                     overflow: elide;
                     vertical-alignment: bottom;
                 }
                 if root.unit != "": Text {
                     text: root.unit;
                     font-size: Theme.fs-sub;
-                    color: Theme.label3;
+                    color: Theme.label2;
                     vertical-alignment: bottom;
                 }
             }
@@ -1606,7 +1606,7 @@ export component StatTile inherits GlassSurface {
 // refractive droplet riding the active tip of the arc.
 export component RingProgress {
     in property <float> value: 0.5;
-    in property <color> color: Theme.accent;
+    in property <color> color: Theme.accent-fill;
     in property <string> center-text: Math.round(clamp(root.value, 0.0, 1.0) * 100) + "%";
     in property <length> size: 68px;
     in property <length> stroke-width: 7px;
@@ -1702,7 +1702,7 @@ export struct BarDatum {
 // ("12 GB"). Highlighted bars add "highlighted".
 export component MiniBarChart {
     in property <[BarDatum]> bars;
-    in property <color> accent: Theme.accent;
+    in property <color> accent: Theme.accent-fill;
     in property <length> bar-height: 72px;
     in property <string> title: Lang.t("Biểu đồ cột", "Bar chart");
     in property <[string]> value-texts: [];
@@ -1754,7 +1754,7 @@ export component MiniBarChart {
                 Text {
                     text: b.label;
                     font-size: Theme.fs-caption;
-                    color: b.highlight ? Theme.label : Theme.label3;
+                    color: b.highlight ? Theme.label : Theme.label2;
                     font-weight: b.highlight ? 600 : 400;
                     horizontal-alignment: center;
                     accessible-role: none;
@@ -1769,7 +1769,7 @@ export component MiniBarChart {
 // Pack icons keep their own colours; `icon-color` tints stroke icons.
 export component SummaryCard {
     in property <IconData> icon;
-    in property <color> icon-color: Theme.accent;
+    in property <color> icon-color: Theme.accent-text;
     in property <string> title;
     in property <string> detail;
     in property <string> badge;
@@ -1912,7 +1912,7 @@ export component Slider {
                 width: parent.width;
                 height: parent.height;
                 radius: 3px;
-                fill: Theme.accent;
+                fill: Theme.accent-fill;
             }
         }
     }
@@ -1928,7 +1928,7 @@ export component Slider {
         SmoothRect {
             width: parent.width;
             height: parent.height;
-            fill: ta.pressed ? Theme.knob-pressed : Theme.knob;
+            fill: ta.pressed ? Theme.knob-pressed : Theme.slider-thumb;
             stroke: Theme.knob-ring;
             stroke-width: Theme.glass ? 0px : 1px;
             rim: ta.pressed ? Theme.glass-pill-border : Theme.glass-control-rim;
@@ -1949,6 +1949,15 @@ export component Slider {
             background: Theme.glass-pill-sheen;
             border-width: 1px;
             border-color: Theme.glass-pill-border;
+        }
+
+        // WinUI thumb dot: carries the 3:1 the thumb needs on any card.
+        if !(Theme.glass && ta.pressed): SmoothRect {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: 8px;
+            height: 8px;
+            fill: Theme.accent-fill;
         }
     }
 

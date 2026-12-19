@@ -22,12 +22,12 @@ export component FocusRing inherits Rectangle {
     in property <bool> focused;
     in property <length> radius: Theme.r-control + 2px;
     property <bool> show-ring: root.focused && InputModality.keyboard;
-    // Green and orange are too light for white to clear 3:1, and no
-    // single colour clears both those fills and a dark surface. The
-    // inner band is black, against the fill. The outer band stays
-    // white, against the page. Light theme needs no inner band:
-    // black already clears every curated fill and every light surface.
-    property <bool> fill-keyline: Theme.dark && (Theme.accent == #34c759 || Theme.accent == #ff9500);
+    // In dark mode `accent-fill` is lifted for black text, so a white
+    // band falls under 3:1 on it whatever the accent. The inner band is
+    // black, against the fill; the outer band stays white, against the
+    // page. Light mode needs no inner band: the deepened fill and every
+    // light surface clear 3:1 against black.
+    property <bool> fill-keyline: Theme.dark;
 
     SmoothRect {
         width: parent.width;

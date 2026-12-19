@@ -645,6 +645,11 @@ fn interactive() -> Result<(), slint::PlatformError> {
     if let Some(c) = cino_ui::color::parse_slint(&saved_accent) {
         theme.set_accent(c);
     }
+    // GALLERY_FROSTED: start with the frosted background on (Liquid Glass
+    // takes it at once; Cinder still waits for `mica-active`).
+    if std::env::var("GALLERY_FROSTED").is_ok() {
+        theme.set_frosted(true);
+    }
     let showcase_cache: Rc<RefCell<HashMap<(bool, i32), slint::Image>>> = Default::default();
     let get_showcase = {
         let cache = showcase_cache.clone();

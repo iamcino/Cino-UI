@@ -128,8 +128,11 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 |---|---|---|---|
 | Chữ | `label` | `#ffffff` | `#1b1b1b` |
 | Chữ phụ | `label2` | `#ffffffc5` | `#0000009e` |
-| Chữ cấp ba (chevron, số chưa có, nhãn nhóm thanh bên) | `label3` | `#ffffff8b` | `#00000080` |
-| Chữ trên nền nhấn | `on-accent` | `#ffffff` | `#ffffff` |
+| Mực cấp ba (chevron, glyph phụ; không dùng cho chữ) | `label3` | `#ffffff8b` | `#00000080` |
+| Nền nhấn (nút chính, công tắc bật, thanh trượt, tiến độ) | `accent-fill` | `#4caeff` | `#004ed0` |
+| Chữ màu nhấn (liên kết, badge nhấn, delta) | `accent-text` | `#64c5ff` | `#0047c9` |
+| Chữ và núm trên nền nhấn | `on-accent` / `knob-on` | `#000000` | `#ffffff` |
+| Núm thanh trượt (có chấm `accent-fill`) | `slider-thumb` | `#454545` | `#ffffff` |
 | Nền cửa sổ | `window-bg` | `#202020` | `#f3f3f3` |
 | Nền thanh bên | `sidebar-bg` | `#1c1c1c` | `#f9f9f9` |
 | Thẻ nhóm | `group` | `#2b2b2b` | `#ffffff` |
@@ -140,7 +143,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 | Mục thanh bên khi rê chuột | `sidebar-hover` | `#ffffff0f` | `#00000008` |
 | Lớp phủ / bóng | `scrim` / `shadow` | `#00000080` / `#00000040` | `#00000080` / `#00000040` |
 | Trạng thái (nền) | `success` / `danger` / `warning` | `#34c759` / `#ff3b30` / `#ff9500` | `#34c759` / `#ff3b30` / `#ff9500` |
-| Trạng thái (chữ, nhãn) | `success-text` / `danger-text` / `warning-text` | `#30d158` / `#ff453a` / `#ff9f0a` | `#248a3d` / `#d70015` / `#b25000` |
+| Trạng thái (chữ, nhãn, thanh tiến độ) | `success-text` / `danger-text` / `warning-text` | `#5de879` / `#ff7d6a` / `#ffaa32` | `#006e00` / `#b40000` / `#943100` |
 | Nút đóng | `close-hover` / `close-pressed` | `#c42b1c` / `#c83c31` | `#c42b1c` / `#c83c31` |
 | Bo góc | `r-window` / `r-group` / `r-hero` / `r-popup` / `r-control` / `r-window-small` | `8px` / `12px` / `14px` / `12px` / `8px` / `4px` | như bản tối |
 | Khoảng cách (lưới 4px) | `sp-1` / `sp-2` / `sp-3` / `sp-4` / `sp-6` / `sp-8` | `4` / `8` / `12` / `16` / `24` / `32px` | như bản tối |
@@ -164,7 +167,11 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 
 Đường ngăn (`separator`) của Liquid Glass đạt tối thiểu **1.3:1** trên thẻ ở mọi kiểu kính và mọi nền; `tools/contrast.py` kiểm tra ngưỡng này.
 
-Độ tương phản của `label2` thấp nhất ở nền sáng là **6.03:1** trên `window-bg`. `label3` tối trên `group` đạt **5.35:1**, sáng trên `group` đạt **4.0:1**. `label3` cố ý dưới ngưỡng 4.5 để làm chữ phụ trợ, không dùng cho nội dung đọc. Màu `success`/`warning` dạng nền quá nhạt để làm chữ trên nền sáng (xanh 2.2:1, cam 2.1:1 trên trắng); chữ và nhãn trạng thái dùng `*-text`. Lưu ý: số tương phản cần chạy lại sau khi PR token merge.
+Độ tương phản của `label2` thấp nhất ở nền sáng là **6.03:1** trên `window-bg`. `label3` (sáng **4.0:1**) chỉ dùng cho chevron và glyph phụ, không dùng cho chữ; mọi chữ phụ dùng `label2`.
+
+**Màu nhấn suy ra (cách của WinUI).** Màu nhấn người dùng chọn (`accent`) chỉ hiện nguyên trên ô chọn màu. Control dùng màu suy ra: giữ sắc và độ đậm (Oklch hue, chroma), chỉ dời độ sáng vào dải đạt WCAG AA. Chế độ sáng: `accent-fill` sẫm hơn (độ sáng Oklch tối đa 0.47) với chữ trắng; chế độ tối: `accent-fill` sáng hơn (tối thiểu 0.76) với chữ đen, như Windows 11. `accent-text` dùng 0.45 / 0.83; `success-text`, `warning-text`, `danger-text` dùng cùng quy tắc. Áp dụng cho mọi màu nhấn, kể cả màu app tự đặt. `tools/contrast.py` kiểm năm màu tuyển chọn ở mọi theme và quét mọi sắc độ Oklch.
+
+**Liquid Glass và Nền mờ.** Bật Nền mờ (`frosted`), mọi chữ (chính, phụ, màu nhấn, trạng thái, badge, chữ trên nền cửa sổ) đạt 4.5:1 trên mọi hình nền ở cả ba kiểu kính, và mọi biên control đạt 3:1. Tắt Nền mờ, chữ chính và chữ phụ trên thẻ vẫn đạt (trừ chữ phụ ở Crystal); chữ màu và chữ đặt thẳng trên nền cửa sổ phụ thuộc hình nền. Nút chính, công tắc bật và chữ trên chúng là màu đặc nên đạt ở mọi trường hợp.
 
 ## Danh mục component
 
