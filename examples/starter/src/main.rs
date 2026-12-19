@@ -31,6 +31,7 @@ mod tests {
             dark: false,
             accent: "#34c759".into(),
             english: true,
+            font: "Be Vietnam Pro".into(),
             ..Default::default()
         };
         saved.save(&path).unwrap();
@@ -43,6 +44,7 @@ mod tests {
         assert!(!theme.get_dark());
         assert_eq!(theme.get_accent(), slint::Color::from_rgb_u8(0x34, 0xc7, 0x59));
         assert!(ui.global::<Lang>().get_english());
+        assert_eq!(theme.get_font(), "Be Vietnam Pro");
 
         // A change in AppearanceGroup reaches the file.
         theme.set_dark(true);

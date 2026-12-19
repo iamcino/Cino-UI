@@ -18,6 +18,8 @@ Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa
 
 ### Nên sửa
 
+- **Cỡ chữ đổi theo Fluent 2:** `fs-display` 26 lên 28px, `fs-page` 22 xuống 20px, `fs-heading` 13 lên 14px, `fs-sub` 12.5 xuống 12px. Không phải sửa code, nhưng xem lại chỗ nào canh theo chiều cao chữ cố định.
+- **`Theme.font` giờ là đầu vào.** App đã đặt `default-font-family: Theme.font;` không phải sửa gì.
 - **Màu nhấn:** đừng tô `Theme.accent` trực tiếp. Dùng `Theme.accent-fill` cho nền và `Theme.accent-text` cho chữ; cả hai đạt WCAG AA với mọi màu nhấn. Chữ trên nền nhấn dùng `Theme.on-accent` (đen ở chế độ tối).
 - **`Theme.label3` không dùng cho chữ** (chỉ 4.0:1 ở chế độ sáng): dùng `Theme.label2`.
 - **Icon điều hướng và nút:** đổi `Cino.*` (ảnh màu, trước 0.11 tên là `Icons`) sang `Fluent.*` (một màu) và đặt bản `-filled` làm `selected-icon`. Ảnh màu vẫn dùng được cho ô danh mục.
@@ -26,6 +28,7 @@ Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa
 
 ### Có thể bật
 
+- **Gói font** (`@cino-ui-fonts`): import một gói rồi đặt `Theme.font`, hoặc liệt kê các font trong `AppearanceGroup.fonts` để người dùng chọn. Xem DESIGN.md mục 3.
 - **`cino_ui::bootstrap!`** thay đoạn Rust tự nối `Theme`, `Lang` và việc lưu lựa chọn giao diện. Re-export `Theme`, `Lang`, `AppearanceEvents` từ `@cino-ui` rồi gọi `let _kit = cino_ui::bootstrap!(ui, "ten-app");`. App mẫu: `examples/starter`.
 - **Tương phản cao và cỡ chữ Windows** (`Theme.high-contrast`, `Theme.contrast-colors`, `Theme.text-scale`): `bootstrap!` tự theo. Không dùng `bootstrap!` thì đọc `cino_ui::windows::contrast_palette()` và `text_scale_factor()`.
 - **`Dialog.primary-index` và `cancel-index`:** mặc định giữ như cũ (nút cuối là nút chính, Esc chọn nút đầu). Đặt `primary-index: 0` để theo thứ tự Fluent.

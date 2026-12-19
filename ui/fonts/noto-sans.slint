@@ -1,0 +1,19 @@
+// Optional font pack: Noto Sans (SIL OFL 1.1, see noto-sans/OFL.txt), four
+// weights cut to Latin + Vietnamese by tools/font_pack.py. Importing this
+// file embeds the fonts in the app; nothing else does.
+//
+//     import { NotoSans } from "@cino-ui-fonts/noto-sans.slint";
+//     init => { Theme.font = NotoSans.family; }   // or from Rust
+//
+// Measured: x-height 0.536 em, stacked capitals rise
+// -0.021 em above the ascender. Theme applies its size and
+// line-height correction for this family.
+
+import "noto-sans/NotoSans-Regular.ttf";
+import "noto-sans/NotoSans-Medium.ttf";
+import "noto-sans/NotoSans-SemiBold.ttf";
+import "noto-sans/NotoSans-Bold.ttf";
+
+export global NotoSans {
+    out property <string> family: "Noto Sans";
+}

@@ -14,6 +14,8 @@ mod a11y_tests;
 mod keyboard_tests;
 #[cfg(test)]
 mod layout_tests;
+#[cfg(test)]
+mod font_tests;
 
 slint::include_modules!();
 
@@ -703,6 +705,10 @@ fn interactive() -> Result<(), slint::PlatformError> {
     ui.set_glass_showcase(get_showcase(saved_dark, start_style));
     ui.global::<Lang>()
         .set_english(std::env::var("GALLERY_EN").is_ok());
+    // GALLERY_FONT="Be Vietnam Pro": start in another font family.
+    if let Ok(font) = std::env::var("GALLERY_FONT") {
+        ui.global::<Theme>().set_font(font.into());
+    }
     if let Ok(p) = std::env::var("GALLERY_PAGE") {
         ui.set_page(p.parse().unwrap_or(0));
     }

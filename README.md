@@ -95,7 +95,7 @@ import { Theme, Lang, Switch, Sidebar, Page } from "@cino-ui";
 export { Theme, Lang, InputModality, Motion } from "@cino-ui";
 ```
 
-Và đặt `default-font-family: Theme.font;` trên `Window` để toàn bộ giao diện dùng font **Inter** (4 trọng lượng 400/500/600/700, đã cắt gọn còn chữ Latin và tiếng Việt).
+Và đặt `default-font-family: Theme.font;` trên `Window` để toàn bộ giao diện dùng font **Inter** (4 trọng lượng 400/500/600/700, đã cắt gọn còn chữ Latin và tiếng Việt). Muốn font khác, import một gói trong `@cino-ui-fonts` (Be Vietnam Pro, IBM Plex Sans, Noto Sans, Lexend, Geist) rồi đặt `Theme.font`; xem [DESIGN.md mục 3](docs/DESIGN.md).
 
 ### Ghim phiên bản (`KIT-VERSION`) và đồng bộ hai chiều (`sync_vendor.py`)
 
@@ -168,7 +168,7 @@ Struct `ContrastColors` có sẵn trong Rust khi app re-export `Theme`. `cino_ui
 | Khoảng cách (lưới 4px) | `sp-1` / `sp-2` / `sp-3` / `sp-4` / `sp-6` / `sp-8` | `4` / `8` / `12` / `16` / `24` / `32px` | như bản tối |
 | Cột nội dung tối đa | `content-max` | `760px` | `760px` |
 | Kiểu chữ | `fs-display` / `fs-page` / `fs-title` / `fs-body` / `fs-heading` / `fs-sub` / `fs-caption` | `26` / `22` / `18` / `14` / `13` / `12.5` / `12px` | như bản tối |
-| Giãn dòng & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.25` / `1.3` / `1.36` / `"Inter"` | như bản tối |
+| Giãn dòng & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.25` / `1.3` / `1.36` / `"Inter"` (đầu vào, đổi được) | như bản tối |
 | Vòng focus | `focus-ring` | `#ffffff` | `#000000` |
 
 Liquid Glass: `r-group` 16px, `r-hero` 18px, `r-control` 10px, `r-popup` 16px (r-window giữ 8px). Các token màu trong bảng trên áp dụng cho Cinder; Liquid Glass dùng màu trong suốt theo `glass-opacity`; xem [docs/liquid-glass.md](docs/liquid-glass.md).
@@ -392,6 +392,7 @@ Copyright (c) 2026 Cino.
 
 `cino-ui` được cấp phép theo [PolyForm Noncommercial License 1.0.0](LICENSE) (có hiệu lực từ phiên bản `0.2.0`; tag baseline `0.1.0` giữ nguyên văn bản MIT lịch sử). Bản diễn giải ngắn gọn và điều khoản luật điều chỉnh nằm tại [NOTICE.md](NOTICE.md).
 
-- Font **Inter** trong `ui/fonts/`: [SIL Open Font License 1.1](ui/fonts/OFL.txt).
+- Font **Inter** trong `ui/fonts/`: [SIL Open Font License 1.1](ui/fonts/OFL.txt). Các gói font tuỳ chọn trong `ui/fonts/<tên>/` cũng theo SIL OFL 1.1, mỗi gói kèm `OFL.txt` của nó.
+- Icon **Fluent UI System Icons** (`ui/fluent.slint`): giấy phép MIT của Microsoft, [ui/glyphs/fluent/LICENSE](ui/glyphs/fluent/LICENSE).
 - Dựng trên [Slint](https://slint.dev) `1.19.1` (`compat-1-2`).
 

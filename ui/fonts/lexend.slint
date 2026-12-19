@@ -1,0 +1,19 @@
+// Optional font pack: Lexend (SIL OFL 1.1, see lexend/OFL.txt), four
+// weights cut to Latin + Vietnamese by tools/font_pack.py. Importing this
+// file embeds the fonts in the app; nothing else does.
+//
+//     import { Lexend } from "@cino-ui-fonts/lexend.slint";
+//     init => { Theme.font = Lexend.family; }   // or from Rust
+//
+// Measured: x-height 0.525 em, stacked capitals rise
+// +0.071 em above the ascender. Theme applies its size and
+// line-height correction for this family.
+
+import "lexend/Lexend-Regular.ttf";
+import "lexend/Lexend-Medium.ttf";
+import "lexend/Lexend-SemiBold.ttf";
+import "lexend/Lexend-Bold.ttf";
+
+export global Lexend {
+    out property <string> family: "Lexend";
+}

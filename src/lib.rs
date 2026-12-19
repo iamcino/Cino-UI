@@ -37,6 +37,8 @@ pub mod windows;
 
 /// The name `.slint` files import the library by: `"@cino-ui"`.
 pub const LIBRARY_NAME: &str = "cino-ui";
+/// Library name for the optional font packs (`ui/fonts`).
+pub const FONTS_LIBRARY_NAME: &str = "cino-ui-fonts";
 
 /// Folder holding the library's `.slint` files and fonts.
 pub fn ui_dir() -> PathBuf {
@@ -44,7 +46,9 @@ pub fn ui_dir() -> PathBuf {
 }
 
 /// Library paths for `slint_build::CompilerConfiguration::with_library_paths`:
-/// maps `@cino-ui` to `ui/index.slint`.
+/// maps `@cino-ui` to `ui/index.slint` and `@cino-ui-fonts` to the optional
+/// font packs in `ui/fonts` (`import { IbmPlexSans } from
+/// "@cino-ui-fonts/ibm-plex-sans.slint";` embeds that pack only).
 ///
 /// ```ignore
 /// // build.rs
@@ -55,5 +59,8 @@ pub fn ui_dir() -> PathBuf {
 pub fn library_paths() -> HashMap<String, PathBuf> {
     // Cargo rebuilds the app when a library file changes.
     println!("cargo:rerun-if-changed={}", ui_dir().display());
-    HashMap::from([(LIBRARY_NAME.to_string(), ui_dir().join("index.slint"))])
+    HashMap::from([
+        (LIBRARY_NAME.to_string(), ui_dir().join("index.slint")),
+        (FONTS_LIBRARY_NAME.to_string(), ui_dir().join("fonts")),
+    ])
 }

@@ -38,6 +38,9 @@ pub const FILE_NAME: &str = "appearance.ini";
 /// How often [`watch_os`] checks the OS settings again.
 pub const OS_POLL: Duration = Duration::from_secs(3);
 
+/// The family `Theme.font` starts with: Inter, bundled with the kit.
+pub const DEFAULT_FONT: &str = "Inter";
+
 /// The choices `AppearanceGroup` offers, as they are saved.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Appearance {
@@ -52,6 +55,8 @@ pub struct Appearance {
     pub frosted: bool,
     /// `Lang.english`.
     pub english: bool,
+    /// `Theme.font`, the interface font family.
+    pub font: String,
 }
 
 impl Default for Appearance {
@@ -65,6 +70,7 @@ impl Default for Appearance {
             glass_icon_style: 1,
             frosted: false,
             english: false,
+            font: DEFAULT_FONT.to_string(),
         }
     }
 }
@@ -104,6 +110,10 @@ impl Appearance {
                 "glass-icon-style" => a.glass_icon_style = int(2).unwrap_or(a.glass_icon_style),
                 "frosted" => a.frosted = flag().unwrap_or(a.frosted),
                 "english" => a.english = flag().unwrap_or(a.english),
+                // A family name: printable, one line, not too long.
+                "font" if !value.is_empty() && value.len() <= 64 && !value.chars().any(char::is_control) => {
+                    a.font = value.to_string();
+                }
                 _ => {}
             }
         }
@@ -113,7 +123,7 @@ impl Appearance {
     /// The file's text, one `key = value` line each.
     pub fn to_text(&self) -> String {
         format!(
-            "# cino-ui appearance\nfamily = {}\ndark = {}\naccent = {}\nglass-style = {}\nglass-opacity = {:.2}\nglass-icon-style = {}\nfrosted = {}\nenglish = {}\n",
+            "# cino-ui appearance\nfamily = {}\ndark = {}\naccent = {}\nglass-style = {}\nglass-opacity = {:.2}\nglass-icon-style = {}\nfrosted = {}\nenglish = {}\nfont = {}\n",
             self.family,
             self.dark,
             self.accent,
@@ -121,7 +131,8 @@ impl Appearance {
             self.glass_opacity,
             self.glass_icon_style,
             self.frosted,
-            self.english
+            self.english,
+            self.font
         )
     }
 
@@ -221,6 +232,7 @@ macro_rules! bootstrap {
             theme.set_glass_opacity(appearance.glass_opacity);
             theme.set_glass_icon_style(appearance.glass_icon_style);
             theme.set_frosted(appearance.frosted);
+            theme.set_font(appearance.font.as_str().into());
             ui.global::<Lang>().set_english(appearance.english);
         }
         let apply_os = {
@@ -256,6 +268,7 @@ macro_rules! bootstrap {
                     glass_icon_style: theme.get_glass_icon_style(),
                     frosted: theme.get_frosted(),
                     english: ui.global::<Lang>().get_english(),
+                    font: theme.get_font().to_string(),
                 };
                 // A failed save only loses the choice for the next start.
                 let _ = now.save(path);
@@ -297,6 +310,7 @@ mod tests {
             glass_icon_style: 0,
             frosted: true,
             english: true,
+            font: "Be Vietnam Pro".into(),
         };
         assert_eq!(Appearance::parse(&a.to_text()), a);
     }
@@ -311,6 +325,8 @@ mod tests {
         assert_eq!(a.dark, d.dark);
         assert_eq!(a.accent, d.accent);
         assert_eq!(a.glass_opacity, 1.0); // clamped, not dropped
+        assert_eq!(Appearance::parse("font =\n").font, DEFAULT_FONT);
+        assert_eq!(Appearance::parse(&format!("font = {}\n", "x".repeat(65))).font, DEFAULT_FONT);
     }
 
     #[test]

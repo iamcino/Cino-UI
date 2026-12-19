@@ -10,7 +10,7 @@
 
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
-import { Swatch, Slider, GroupBox, ToggleRow, Row, RowSeparator, Segmented, ThemeSwitch } from "widgets.slint";
+import { Swatch, Slider, GroupBox, ToggleRow, Row, RowSeparator, Segmented, ThemeSwitch, RadioRow } from "widgets.slint";
 
 // One place Rust can listen to every Appearance change, whatever component
 // the app put the rows in: `cino_ui::bootstrap!` saves the choices here and
@@ -98,6 +98,11 @@ export component AppearanceGroup inherits GroupBox {
     callback frosted-changed(bool);
     callback accent-picked(color);
     callback language-changed(bool);   // true = English
+    // Font families the app embeds (import their packs from
+    // "@cino-ui-fonts/..."), e.g. ["Inter", "Be Vietnam Pro"]. With two or
+    // more, a Font choice sets Theme.font; each name shows in its own font.
+    in property <[string]> fonts: [];
+    callback font-changed(string);
 
     title: Lang.t("Giao diện", "Appearance");
     if root.show-family: Row {
@@ -199,6 +204,22 @@ export component AppearanceGroup inherits GroupBox {
         AccentPicker {
             accents: root.accents;
             picked(c) => { root.accent-picked(c); AppearanceEvents.accent-picked(c); }
+        }
+    }
+    if root.fonts.length > 1: RowSeparator { }
+    if root.fonts.length > 1: VerticalLayout {
+        accessible-role: radio-group;
+        accessible-label: Lang.t("Phông chữ", "Font");
+        Row { title: Lang.t("Phông chữ", "Font"); }
+        for f in root.fonts: RadioRow {
+            title: f;
+            title-font: f;
+            selected: Theme.font == f;
+            clicked => {
+                Theme.font = f;
+                root.font-changed(f);
+                AppearanceEvents.changed();
+            }
         }
     }
     if root.show-language: RowSeparator { }

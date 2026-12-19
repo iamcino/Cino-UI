@@ -82,6 +82,9 @@ fn kit_names_its_own_controls() {
         assert!(labelled(&ui, AccessibleRole::Button, name).is_some(), "caption {name}");
     }
     // Appearance page: segments are radio buttons, swatches carry colour names.
+    // Tall enough that the whole group is inside the scroll view (the
+    // query skips what the page clips away).
+    ui.window().set_size(slint::LogicalSize::new(880., 1600.));
     ui.set_page(4);
     let english = labelled(&ui, AccessibleRole::RadioButton, "English").expect("language segment");
     assert_eq!(english.accessible_checked(), Some(true));
