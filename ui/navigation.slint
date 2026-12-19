@@ -121,7 +121,7 @@ export component SidebarSection {
         text: root.text;
         font-size: Theme.fs-caption;
         font-weight: 600;
-        color: Theme.label3;
+        color: Theme.label2;
         vertical-alignment: bottom;
     }
     height: 28px;
@@ -177,7 +177,7 @@ export component SidebarItem {
             SmoothRect {
                 width: parent.width;
                 height: parent.height;
-                fill: Theme.accent;
+                fill: Theme.accent-fill;
             }
         }
         HorizontalLayout {
@@ -194,7 +194,7 @@ export component SidebarItem {
                     icon: root.icon;
                     width: self.side;
                     height: self.side;
-                    color: root.selected ? Theme.accent : Theme.label2;
+                    color: root.selected ? Theme.accent-text : Theme.label2;
                 }
             }
             Text {

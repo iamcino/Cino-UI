@@ -59,9 +59,28 @@ export global Theme {
     // window on Windows 10, a VM or Classic corners.
     in-out property <bool> mica-active: false;
 
-    // Curated accents: each is tested for contrast with white text on both
-    // themes. Blue, green, orange, pink, purple.
+    // Curated accents: blue, green, orange, pink, purple. They are the
+    // user's pick, shown as is on swatches; controls never paint them raw.
+    // Fills and text take the derived `accent-fill` and `accent-text`,
+    // which reach WCAG AA for these five and for any accent an app sets.
     out property <[color]> accents: [#0a7aff, #34c759, #ff9500, #ff375f, #af52de];
+
+    // --- Accent, derived (WinUI's AccentFill / TextOnAccent / AccentText) ---
+    // The accent keeps its hue and chroma; only its Oklch lightness moves
+    // into a band where text reads at AA. Light mode deepens it under white
+    // text, dark mode lifts it under black text, as Windows 11 does. The
+    // bounds hold for every hue: fill <= 0.47 gives white text >= 4.5:1,
+    // fill >= 0.76 gives black text >= 4.5:1 and >= 3:1 against a dark
+    // card; text <= 0.45 / >= 0.83 keeps 4.5:1 on cards and inset fills.
+    // tools/contrast.py gates the curated accents and sweeps every hue.
+    // Buttons, the on switch, sliders, progress, selection marks.
+    out property <color> accent-fill: dark
+        ? oklch(max(accent.to-oklch().lightness, 0.76), accent.to-oklch().chroma, accent.to-oklch().hue)
+        : oklch(min(accent.to-oklch().lightness, 0.47), accent.to-oklch().chroma, accent.to-oklch().hue);
+    // Text and small glyphs in the accent: links, accent badges, deltas.
+    out property <color> accent-text: dark
+        ? oklch(max(accent.to-oklch().lightness, 0.83), accent.to-oklch().chroma, accent.to-oklch().hue)
+        : oklch(min(accent.to-oklch().lightness, 0.45), accent.to-oklch().chroma, accent.to-oklch().hue);
 
     // --- Text ---
     out property <color> label: dark ? #ffffff : #1b1b1b;
@@ -69,7 +88,9 @@ export global Theme {
     // Tertiary text: chevrons, idle figures, sidebar group labels. About
     // 5.35:1 on group dark and 4:1 on group light, so never body copy.
     out property <color> label3: dark ? #ffffff8b : #00000080;
-    out property <color> on-accent: #ffffff;
+    // Text and glyphs on `accent-fill`: black on the lifted dark-mode fill,
+    // white on the deepened light-mode fill.
+    out property <color> on-accent: dark ? #000000 : #ffffff;
 
     // --- Liquid Glass tokens ---
     out property <length> glass-blur: glass && !reduced-transparency
@@ -168,18 +189,26 @@ export global Theme {
     // about 2:1 even over a white wallpaper in dark mode or a black one in
     // light mode, where it used to fall to about 1.2:1. The backdrop still
     // shows through; `frosted` is the switch for full text contrast there.
+    // With `frosted` on, every text role reaches WCAG AA (4.5:1) over any
+    // backdrop at every preset (tools/contrast.py gates it): the window veil
+    // starts at 0.66 dark / 0.73 light and cards and the sidebar at 0.81 /
+    // 0.83, so the wallpaper still shows, blurred, through every layer.
     private property <float> glass-window-floor: 0.32;
     private property <float> glass-window-alpha: glass-frosted
-        ? (dark ? (0.42 + glass-t * 0.36) : (0.42 + glass-t * 0.38))
+        ? (dark ? (0.66 + glass-t * 0.20) : (0.73 + glass-t * 0.17))
         : (dark ? max(glass-window-floor, 0.12 + glass-t * 0.72) : max(0.26, 0.10 + glass-t * 0.60));
     private property <float> glass-sidebar-alpha: glass-frosted
-        ? (dark ? (0.52 + glass-t * 0.34) : (0.44 + glass-t * 0.40))
+        ? (dark ? (0.81 + glass-t * 0.12) : (0.83 + glass-t * 0.12))
         : (dark ? (0.49 + glass-t * 0.36) : (0.38 + glass-t * 0.40));
     private property <float> glass-card-alpha: glass-frosted
-        ? (dark ? (0.56 + glass-t * 0.32) : (0.44 + glass-t * 0.40))
+        ? (dark ? (0.81 + glass-t * 0.12) : (0.83 + glass-t * 0.12))
         : (dark ? (0.50 + glass-t * 0.36) : (0.47 + glass-t * 0.56));
     private property <float> glass-popup-alpha: dark ? max(0.72, 0.50 + glass-t * 0.42) : max(0.78, 0.56 + glass-t * 0.36);
-    private property <float> glass-alt-alpha: dark ? (0.08 + glass-t * 0.16) : (0.30 + glass-t * 0.44);
+    // Inset fills (text fields, neutral badges). With `frosted` the dark
+    // ramp stays low, so accent and status text on it keep 4.5:1.
+    private property <float> glass-alt-alpha: dark
+        ? (glass-frosted ? (0.05 + glass-t * 0.08) : (0.08 + glass-t * 0.16))
+        : (0.30 + glass-t * 0.44);
 
     out property <color> window-bg: glass
         ? (reduced-transparency ? glass-solid-window : glass-base.with-alpha(glass-window-alpha))
@@ -213,10 +242,11 @@ export global Theme {
         ? (dark ? #ffffff1a : #00000018)
         : (dark ? #3d3d3d : #e5e5e5);
     out property <color> control-off-ring: #8e8e93;
-    // Edge of an off switch. Light Liquid Glass keeps a solid grey ring
-    // (about 5:1 on white) because the white pill rim is about 1:1 there.
+    // Edge of an off switch: a flat ring in both glass modes (a gradient rim
+    // fell to about 1.2:1 at its faint stops). Light Liquid Glass keeps a
+    // solid grey ring (about 5:1 on white); dark keeps a 50% white ring.
     out property <brush> switch-off-border: glass
-        ? (dark ? glass-pill-border : #6e6e73)
+        ? (dark ? #ffffff80 : #6e6e73)
         : control-off-ring;
     out property <color> sidebar-sel: glass
         ? (dark ? #ffffff28 : #0f172a1c)
@@ -262,11 +292,20 @@ export global Theme {
     out property <color> glass-track-bg: glass
         ? (dark ? #ffffff12 : #0f172a1c)
         : control-off;
-    out property <color> switch-on-bg: glass ? accent.with-alpha(dark ? 0.62 : 0.66) : accent;
-    out property <color> pill-primary-bg: glass ? accent.with-alpha(dark ? 0.60 : 0.72) : accent;
+    // Solid in both families: a translucent accent let the wallpaper decide
+    // whether the label on it was readable (1.8:1 on light glass).
+    out property <color> switch-on-bg: accent-fill;
+    out property <color> pill-primary-bg: accent-fill;
     out property <color> pill-primary-shadow: glass ? accent.with-alpha(dark ? 0.40 : 0.28) : transparent;
     out property <color> pill-bg: glass ? (dark ? #ffffff16 : #ffffff88) : group-alt;
     out property <color> knob: glass ? (dark ? #ffffffd8 : #fffffff2) : #ffffff;
+    // Knob of an on switch: it sits on `accent-fill`, so it takes the
+    // on-accent ink (black in dark mode, as Windows 11 draws it).
+    out property <color> knob-on: dark ? (glass ? on-accent.with-alpha(0.86) : on-accent) : knob;
+    // Slider thumb: the WinUI shape, a disc with an `accent-fill` dot. The
+    // dot carries the 3:1 the thumb needs, so the disc is dark in dark
+    // mode (the lifted accent would vanish on a white disc).
+    out property <color> slider-thumb: dark ? (glass ? #2b303cf0 : #454545) : knob;
     out property <color> knob-pressed: glass ? (dark ? #ffffff24 : #ffffff3c) : knob;
     out property <color> knob-shadow: #00000033;
     out property <color> knob-pressed-glow: glass ? (dark ? #ffffff36 : #0f172a2c) : knob-shadow;
@@ -303,11 +342,19 @@ export global Theme {
     out property <color> success: #34c759;
     out property <color> danger: #ff3b30;
     out property <color> warning: #ff9500;
-    // Status colours for text and badges: the fills above are too light for
-    // text on a light surface (green 2.2:1, orange 2.1:1 on white).
-    out property <color> success-text: dark ? #30d158 : #248a3d;
-    out property <color> warning-text: dark ? #ff9f0a : #b25000;
-    out property <color> danger-text: dark ? #ff453a : #d70015;
+    // Status colours for text, badges and status fills (progress, countdown):
+    // the hues above with their Oklch lightness moved into the AA band, the
+    // same rule as `accent-text`. The raw fills are too light for text on a
+    // light surface (green 2.2:1, orange 2.1:1 on white).
+    out property <color> success-text: dark
+        ? oklch(max(success.to-oklch().lightness, 0.83), success.to-oklch().chroma, success.to-oklch().hue)
+        : oklch(min(success.to-oklch().lightness, 0.45), success.to-oklch().chroma, success.to-oklch().hue);
+    out property <color> warning-text: dark
+        ? oklch(max(warning.to-oklch().lightness, 0.83), warning.to-oklch().chroma, warning.to-oklch().hue)
+        : oklch(min(warning.to-oklch().lightness, 0.45), warning.to-oklch().chroma, warning.to-oklch().hue);
+    out property <color> danger-text: dark
+        ? oklch(max(danger.to-oklch().lightness, 0.83), danger.to-oklch().chroma, danger.to-oklch().hue)
+        : oklch(min(danger.to-oklch().lightness, 0.45), danger.to-oklch().chroma, danger.to-oklch().hue);
     // Windows 11 caption close button (hover, pressed).
     out property <color> close-hover: #c42b1c;
     out property <color> close-pressed: #c83c31;

@@ -56,7 +56,7 @@ export component Dialog inherits Rectangle {
             if root.link != "": Text {
                 text: root.link;
                 font-size: Theme.fs-body;
-                color: Theme.accent;
+                color: Theme.accent-text;
                 TouchArea { mouse-cursor: pointer; clicked => { root.link-clicked(); } }
             }
             HorizontalLayout {
@@ -89,10 +89,10 @@ component ListItem {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
-            fill: root.highlighted ? Theme.accent.with-alpha(0.18)
+            fill: root.highlighted ? Theme.accent-fill.with-alpha(0.18)
                 : fs.has-focus ? Theme.sidebar-sel
                 : ta.has-hover ? Theme.sidebar-sel.with-alpha(0.5) : transparent;
-            stroke: Theme.accent;
+            stroke: Theme.accent-fill;
             stroke-width: fs.has-focus ? 1px : 0px;
         }
     }
@@ -386,7 +386,7 @@ export component Flyout inherits Window {
             SmoothRect {
                 width: parent.width;
                 height: parent.height;
-                fill: root.badge-on ? Theme.accent : Theme.toast-badge;
+                fill: root.badge-on ? Theme.accent-fill : Theme.toast-badge;
             }
 
             Text {
@@ -642,7 +642,7 @@ export component CountdownPill inherits Rectangle {
                     width: parent.width;
                     height: parent.height;
                     radius: 3px;
-                    fill: root.left-seconds <= 0 ? Theme.danger : Theme.accent;
+                    fill: root.left-seconds <= 0 ? Theme.danger-text : Theme.accent-fill;
                 }
             }
         }
@@ -878,7 +878,7 @@ export component Toast inherits Rectangle {
     property <color> ink: root.kind == NoticeKind.success ? Theme.success-text
         : root.kind == NoticeKind.warning ? Theme.warning-text
         : root.kind == NoticeKind.danger ? Theme.danger-text
-        : Theme.accent;
+        : Theme.accent-text;
     width: row.preferred-width;
     height: row.preferred-height;
     opacity: root.shown ? 1 : 0;
@@ -892,7 +892,9 @@ export component Toast inherits Rectangle {
         width: parent.width;
         height: parent.height;
         radius: Theme.glass ? parent.height / 2 : Theme.r-control + 2px;
-        fill: Theme.group-alt;
+        // The toast floats over whatever is below it, so it takes the
+        // popup floor, never the translucent group-alt (about 2:1 on glass).
+        fill: Theme.toast-bg;
         stroke: Theme.separator;
         stroke-width: Theme.glass ? 0px : 1px;
         rim: Theme.glass-border;
