@@ -6,6 +6,18 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-19
+
+### Changed
+
+- Cập nhật các dependency lên bản tương thích mới nhất.
+- Dependencies refreshed to the newest compatible releases.
+
+### Fixed
+
+- Trên Windows, hiệu ứng mờ nền và vòng kiểm tra khung hình khi rảnh nay tạm dừng lúc cửa sổ bị ẩn hoặc thu nhỏ, nên app không còn tốn tài nguyên cho cửa sổ không ai nhìn thấy.
+- On Windows, backdrop blur and idle frame polling now suspend while the window is hidden or minimized, so the app no longer spends resources on a window nobody can see.
+
 ## [0.10.0] - 2026-12-19
 
 ### Added
@@ -388,7 +400,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.10.1...HEAD
+[0.10.1]: https://github.com/iamcino/Cino-UI/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/iamcino/Cino-UI/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/iamcino/Cino-UI/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/iamcino/Cino-UI/compare/v0.8.1...v0.9.0
