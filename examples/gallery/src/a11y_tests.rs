@@ -3,7 +3,7 @@
 //! that each control a screen reader can reach has a role and a name, plus
 //! the specific names the kit derives itself.
 
-use crate::{GalleryWindow, Lang};
+use crate::{ContrastColors, GalleryWindow, Lang};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::ComponentHandle;
 
@@ -91,4 +91,45 @@ fn kit_names_its_own_controls() {
     }
     // The dark-mode switch in a ToggleRow takes the row title.
     assert!(labelled(&ui, AccessibleRole::Switch, "Dark mode").is_some(), "dark mode switch");
+}
+
+#[test]
+fn text_size_grows_controls_instead_of_clipping() {
+    i_slint_backend_testing::init_no_event_loop();
+    let ui = GalleryWindow::new().unwrap();
+    ui.global::<Lang>().set_english(true);
+    ui.show().unwrap();
+    let button = || labelled(&ui, AccessibleRole::Button, "Primary").expect("primary button");
+    let at_100 = button().size().height;
+    ui.global::<crate::Theme>().set_text_scale(2.0);
+    let at_200 = button().size().height;
+    // 32px at 100%; one line of body text grows by (2.0 - 1) * 14 * 1.3.
+    assert!((at_100 - 32.0).abs() < 0.5, "100%: {at_100}");
+    assert!((at_200 - (32.0 + 18.2)).abs() < 0.5, "200%: {at_200}");
+    assert_eq!(ui.global::<crate::Theme>().get_fs_body(), 28.0);
+    // Out-of-range values clamp to Windows' 100-225%.
+    ui.global::<crate::Theme>().set_text_scale(4.0);
+    assert_eq!(ui.global::<crate::Theme>().get_fs_body(), 14.0 * 2.25);
+}
+
+#[test]
+fn contrast_theme_paints_with_the_system_palette() {
+    i_slint_backend_testing::init_no_event_loop();
+    let ui = GalleryWindow::new().unwrap();
+    let theme = ui.global::<crate::Theme>();
+    let palette = cino_ui::accessibility::ContrastPalette::from_rgb(
+        cino_ui::accessibility::ContrastPalette::DESERT,
+    );
+    theme.set_contrast_colors(cino_ui::contrast_colors!(ContrastColors, palette));
+    theme.set_high_contrast(true);
+    for family in [0, 1] {
+        theme.set_family(family);
+        assert_eq!(theme.get_label(), palette.window_text, "family {family}");
+        assert_eq!(theme.get_group(), palette.window, "family {family}");
+        assert_eq!(theme.get_window_bg(), palette.window, "family {family}");
+        assert_eq!(theme.get_accent_fill(), palette.highlight, "family {family}");
+        assert_eq!(theme.get_on_accent(), palette.highlight_text, "family {family}");
+        assert_eq!(theme.get_accent_text(), palette.hotlight, "family {family}");
+        assert_eq!(theme.get_glass_blur(), 0.0, "family {family}");
+    }
 }

@@ -65,6 +65,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `ui/fonts/` | Inter 400/500/600/700 (Latin + Vietnamese subset), SIL OFL 1.1 |
 | `src/lib.rs` | `library_paths()` for build.rs |
 | `src/color.rs` | `#rrggbb`, `ACCENTS` |
+| `src/accessibility.rs` | `ContrastPalette`, `contrast_colors!`, text size factor |
 | `src/tray.rs` | Accent tray icon from `tray.bin` |
 | `src/window.rs` | Feature `winit` |
 | `src/windows.rs` | Feature `windows` |

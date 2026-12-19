@@ -1761,6 +1761,59 @@ pub fn is_high_contrast_enabled() -> bool {
     (flags & 0x1) != 0
 }
 
+/// The active contrast theme's colours (`GetSysColor`), or `None` when High
+/// Contrast is off. Feed it to `Theme.contrast-colors` with
+/// [`crate::contrast_colors!`] and set `Theme.high-contrast`. Re-read on
+/// WM_SETTINGCHANGE / WM_SYSCOLORCHANGE: the user can switch themes while
+/// the app runs.
+pub fn contrast_palette() -> Option<crate::accessibility::ContrastPalette> {
+    use windows_sys::Win32::Graphics::Gdi::{
+        GetSysColor, COLOR_BTNFACE, COLOR_BTNTEXT, COLOR_GRAYTEXT, COLOR_HIGHLIGHT,
+        COLOR_HIGHLIGHTTEXT, COLOR_HOTLIGHT, COLOR_WINDOW, COLOR_WINDOWTEXT,
+    };
+    if !is_high_contrast_enabled() {
+        return None;
+    }
+    let ids = [
+        COLOR_WINDOW,
+        COLOR_WINDOWTEXT,
+        COLOR_HOTLIGHT,
+        COLOR_GRAYTEXT,
+        COLOR_HIGHLIGHT,
+        COLOR_HIGHLIGHTTEXT,
+        COLOR_BTNFACE,
+        COLOR_BTNTEXT,
+    ];
+    // SAFETY: GetSysColor takes a colour index and has no other inputs.
+    let c = ids.map(|id| unsafe { GetSysColor(id) });
+    Some(crate::accessibility::ContrastPalette::from_colorref(c))
+}
+
+/// Windows "Text size" (Settings > Accessibility) as a factor for
+/// `Theme.text-scale`: `HKCU\Software\Microsoft\Accessibility`
+/// `TextScaleFactor`, 100 to 225 percent. 1.0 when unset. Re-read on
+/// WM_SETTINGCHANGE.
+pub fn text_scale_factor() -> f32 {
+    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_DWORD};
+    let key: Vec<u16> = "Software\\Microsoft\\Accessibility\0".encode_utf16().collect();
+    let name: Vec<u16> = "TextScaleFactor\0".encode_utf16().collect();
+    let mut value: u32 = 0;
+    let mut size = std::mem::size_of::<u32>() as u32;
+    // SAFETY: NUL-terminated strings and a u32 out buffer of `size` bytes.
+    let rc = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            key.as_ptr(),
+            name.as_ptr(),
+            RRF_RT_REG_DWORD,
+            std::ptr::null_mut(),
+            &mut value as *mut _ as *mut _,
+            &mut size,
+        )
+    };
+    crate::accessibility::text_scale_from_percent((rc == 0).then_some(value))
+}
+
 /// True when the OS asks for solid, high-contrast surfaces (either
 /// `EnableTransparency == 0` or High Contrast mode is enabled).
 pub fn should_reduce_transparency() -> bool {

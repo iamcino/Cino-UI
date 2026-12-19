@@ -20,6 +20,20 @@
 // properties that differ on `family` (index into `families`). Cinder stays
 // index 0, so saved choices and apps that never set `family` keep Cinder.
 
+// The eight colours of a Windows contrast theme (GetSysColor), as the
+// app reads them from the OS (`cino_ui::windows::contrast_palette()`).
+// Field names follow the Win32 / CSS system colour names.
+export struct ContrastColors {
+    window: color,          // COLOR_WINDOW: every surface
+    window-text: color,     // COLOR_WINDOWTEXT: text, hairlines, borders
+    hotlight: color,        // COLOR_HOTLIGHT: links
+    gray-text: color,       // COLOR_GRAYTEXT: disabled text
+    highlight: color,       // COLOR_HIGHLIGHT: selection, primary fills
+    highlight-text: color,  // COLOR_HIGHLIGHTTEXT: text on highlight
+    button-face: color,     // COLOR_BTNFACE: button surface
+    button-text: color,     // COLOR_BTNTEXT: button text and edges
+}
+
 export global Theme {
     // --- Inputs (Rust sets them from the saved config and the OS) ---
     // Theme family: an index into `families`. 0 = Cinder.
@@ -44,6 +58,23 @@ export global Theme {
     // Accessibility: when true (e.g. OS Reduce Transparency is enabled),
     // Liquid Glass drops backdrop-blur and raises surface opacity for contrast.
     in-out property <bool> reduced-transparency: false;
+    // Accessibility: Windows contrast themes (High Contrast). When true the
+    // kit paints only with `contrast-colors`, the user's system palette, as
+    // WinUI does: surfaces in `window`, text and edges in `window-text`,
+    // selection and primary fills in `highlight` under `highlight-text`,
+    // links in `hotlight`, no shadows, gradients or translucency. Rust sets
+    // both from `cino_ui::windows::contrast_palette()`. The default palette
+    // is close to Windows 11's Aquatic theme.
+    in-out property <bool> high-contrast: false;
+    in-out property <ContrastColors> contrast-colors: {
+        window: #202020, window-text: #ffffff, hotlight: #75e9fc, gray-text: #a6a6a6,
+        highlight: #8ee3f0, highlight-text: #263b50, button-face: #202020, button-text: #ffffff,
+    };
+    // Accessibility: Windows "Text size" (Settings > Accessibility), 1.0 to
+    // 2.25. Every `fs-*` token is multiplied by it and one-line controls
+    // grow by `line-grow`, so text is never clipped. Rust sets it from
+    // `cino_ui::windows::text_scale_factor()`.
+    in-out property <float> text-scale: 1.0;
     // Frosted background: the user's choice, one switch for both families,
     // off by default. Liquid Glass: raises the window and card floors so
     // page titles and secondary text stay readable on any background; the
@@ -74,29 +105,41 @@ export global Theme {
     // card; text <= 0.45 / >= 0.83 keeps 4.5:1 on cards and inset fills.
     // tools/contrast.py gates the curated accents and sweeps every hue.
     // Buttons, the on switch, sliders, progress, selection marks.
-    out property <color> accent-fill: dark
+    out property <color> accent-fill: hc ? sc.highlight
+        : (dark
         ? oklch(max(accent.to-oklch().lightness, 0.76), accent.to-oklch().chroma, accent.to-oklch().hue)
-        : oklch(min(accent.to-oklch().lightness, 0.47), accent.to-oklch().chroma, accent.to-oklch().hue);
+        : oklch(min(accent.to-oklch().lightness, 0.47), accent.to-oklch().chroma, accent.to-oklch().hue));
     // Text and small glyphs in the accent: links, accent badges, deltas.
-    out property <color> accent-text: dark
+    out property <color> accent-text: hc ? sc.hotlight
+        : (dark
         ? oklch(max(accent.to-oklch().lightness, 0.83), accent.to-oklch().chroma, accent.to-oklch().hue)
-        : oklch(min(accent.to-oklch().lightness, 0.45), accent.to-oklch().chroma, accent.to-oklch().hue);
+        : oklch(min(accent.to-oklch().lightness, 0.45), accent.to-oklch().chroma, accent.to-oklch().hue));
 
     // --- Text ---
-    out property <color> label: dark ? #ffffff : #1b1b1b;
-    out property <color> label2: dark ? #ffffffc5 : #0000009e;
+    out property <color> label: hc ? sc.window-text
+        : (dark ? #ffffff : #1b1b1b);
+    out property <color> label2: hc ? sc.window-text
+        : (dark ? #ffffffc5 : #0000009e);
     // Tertiary text: chevrons, idle figures, sidebar group labels. About
     // 5.35:1 on group dark and 4:1 on group light, so never body copy.
-    out property <color> label3: dark ? #ffffff8b : #00000080;
+    out property <color> label3: hc ? sc.window-text
+        : (dark ? #ffffff8b : #00000080);
     // Text and glyphs on `accent-fill`: black on the lifted dark-mode fill,
     // white on the deepened light-mode fill.
-    out property <color> on-accent: dark ? #000000 : #ffffff;
+    out property <color> on-accent: hc ? sc.highlight-text
+        : (dark ? #000000 : #ffffff);
+
+    // Opaque surfaces: the OS asked for less transparency, or a contrast
+    // theme is on (which never shows the wallpaper).
+    private property <bool> solid-surfaces: reduced-transparency || high-contrast;
+    private property <bool> hc: high-contrast;
+    private property <ContrastColors> sc: contrast-colors;
 
     // --- Liquid Glass tokens ---
-    out property <length> glass-blur: glass && !reduced-transparency
+    out property <length> glass-blur: glass && !solid-surfaces
         ? (glass-style == 2 ? 2px : (glass-style == 1 ? 5px : 8px))
         : 0px;
-    out property <length> glass-blur-heavy: glass && !reduced-transparency
+    out property <length> glass-blur-heavy: glass && !solid-surfaces
         ? (glass-style == 2 ? 6px : (glass-style == 1 ? 10px : 14px))
         : 0px;
     out property <color> glass-rim-top: glass-style == 2
@@ -110,26 +153,31 @@ export global Theme {
         : (dark ? #ffffff4d : #ffffffb3);
     // Continuous silky 1px glass hairline (visionOS style) that stays softly
     // luminous all the way around every panel without harsh bright corners.
-    out property <brush> glass-border: glass
+    out property <brush> glass-border: hc ? sc.window-text
+        : (glass
         ? @linear-gradient(135deg, glass-rim-top 0%, glass-rim-mid 42%, glass-rim-mid 62%, glass-rim-bottom 100%)
-        : separator;
-    out property <brush> glass-inner-rim: glass
+        : separator);
+    out property <brush> glass-inner-rim: hc ? transparent
+        : (glass
         ? (glass-style == 2
             ? @linear-gradient(135deg, (dark ? #ffffff36 : #0f172a26) 0%, (dark ? #ffffff00 : #0f172a0c) 44%, (dark ? #ffffff26 : #0f172a20) 100%)
             : @linear-gradient(135deg, (dark ? #ffffff1e : #0f172a22) 0%, (dark ? #ffffff00 : #0f172a0a) 48%, (dark ? #ffffff14 : #0f172a1c) 100%))
-        : transparent;
+        : transparent);
     // Whisper-soft ambient ring so light-mode glass panels stay defined on
     // bright wallpapers without looking dark-outlined.
-    out property <color> glass-ambient-ring: glass
+    out property <color> glass-ambient-ring: hc ? transparent
+        : (glass
         ? (dark ? #00000024 : #0f172a22)
-        : transparent;
-    out property <brush> glass-pill-border: glass
+        : transparent);
+    out property <brush> glass-pill-border: hc ? sc.window-text
+        : (glass
         ? (dark
             ? @linear-gradient(135deg, #ffffffd8 0%, #ffffff26 38%, #ffffff16 68%, #ffffff94 100%)
             : @linear-gradient(135deg, #0f172a2e 0%, #0f172a16 42%, #0f172a14 68%, #0f172a28 100%))
-        : transparent;
+        : transparent);
     // Velvety ambient sheen (no harsh white glare patches on light cards).
-    out property <brush> glass-sheen: glass
+    out property <brush> glass-sheen: hc ? transparent
+        : (glass
         ? (dark
             ? (glass-style == 2
                 ? @linear-gradient(145deg, #ffffff24 0%, #ffffff0a 28%, #ffffff00 58%, #ffffff16 100%)
@@ -137,16 +185,19 @@ export global Theme {
             : (glass-style == 2
                 ? @linear-gradient(145deg, #ffffff38 0%, #ffffff10 30%, #ffffff00 60%, #ffffff1e 100%)
                 : @linear-gradient(145deg, #ffffff26 0%, #ffffff0a 34%, #ffffff00 64%, #ffffff14 100%)))
-        : transparent;
-    out property <brush> glass-icon-tile-bg: dark
+        : transparent);
+    out property <brush> glass-icon-tile-bg: hc ? sc.window
+        : (dark
         ? @linear-gradient(145deg, #ffffff18 0%, #090d1668 100%)
-        : @linear-gradient(145deg, #ffffffd6 0%, #e9eef58c 100%);
+        : @linear-gradient(145deg, #ffffffd6 0%, #e9eef58c 100%));
     // Translucent frosted glass body inside the Clear squircle tile so interior
     // icon strokes remain clearly legible in both dark and light modes.
-    out property <brush> glass-icon-glyph-frosted: dark
+    out property <brush> glass-icon-glyph-frosted: hc ? transparent
+        : (dark
         ? @linear-gradient(180deg, #ffffff40 0%, #dbe6f51c 100%)
-        : @linear-gradient(180deg, #1d1d1f26 0%, #1d1d1f10 100%);
-    out property <color> glass-shadow: dark ? #00000048 : #00000018;
+        : @linear-gradient(180deg, #1d1d1f26 0%, #1d1d1f10 100%));
+    out property <color> glass-shadow: hc ? transparent
+        : (dark ? #00000048 : #00000018);
 
     // --- Surfaces ---
     // Cinder (family 0): Windows 11 neutral greys (WinUI base / layer / card)
@@ -163,7 +214,7 @@ export global Theme {
     private property <float> cinder-separator-alpha: 0.09;
     private property <float> cinder-sel-alpha: dark ? 0.102 : 0.051;
     private property <float> cinder-hover-alpha: dark ? 0.059 : 0.031;
-    private property <bool> cinder-mica: !glass && frosted && mica-active && !reduced-transparency;
+    private property <bool> cinder-mica: !glass && frosted && mica-active && !solid-surfaces;
 
     // Liquid Glass (family 1): translucent layers parameterized by named base
     // colours and alpha ramps so adjustments stay in one place. Text-bearing
@@ -183,7 +234,7 @@ export global Theme {
     // tools/contrast.py). Crystal (glass-style == 2) drops the window veil
     // so live blurred wallpaper shines through like optical glass, while
     // `frosted` raises the window and card floors for guaranteed legibility.
-    private property <bool> glass-frosted: frosted && !reduced-transparency;
+    private property <bool> glass-frosted: frosted && !solid-surfaces;
     // Lowest window veil at Clear and Crystal: text that sits straight on
     // the window (group headings, page leads, the sidebar footer) keeps
     // about 2:1 even over a white wallpaper in dark mode or a black one in
@@ -210,154 +261,213 @@ export global Theme {
         ? (glass-frosted ? (0.05 + glass-t * 0.08) : (0.08 + glass-t * 0.16))
         : (0.30 + glass-t * 0.44);
 
-    out property <color> window-bg: glass
-        ? (reduced-transparency ? glass-solid-window : glass-base.with-alpha(glass-window-alpha))
-        : (cinder-mica ? transparent : cinder-base);
-    out property <color> sidebar-bg: glass
-        ? (reduced-transparency ? glass-solid-sidebar : glass-sidebar-base.with-alpha(glass-sidebar-alpha))
-        : (cinder-mica ? transparent : cinder-sidebar);
-    out property <color> group: glass
-        ? (reduced-transparency ? glass-solid-card : glass-card-base.with-alpha(glass-card-alpha))
-        : (cinder-mica ? cinder-mica-card : cinder-card);
+    out property <color> window-bg: hc ? sc.window
+        : (glass
+        ? (solid-surfaces ? glass-solid-window : glass-base.with-alpha(glass-window-alpha))
+        : (cinder-mica ? transparent : cinder-base));
+    out property <color> sidebar-bg: hc ? sc.window
+        : (glass
+        ? (solid-surfaces ? glass-solid-sidebar : glass-sidebar-base.with-alpha(glass-sidebar-alpha))
+        : (cinder-mica ? transparent : cinder-sidebar));
+    out property <color> group: hc ? sc.window
+        : (glass
+        ? (solid-surfaces ? glass-solid-card : glass-card-base.with-alpha(glass-card-alpha))
+        : (cinder-mica ? cinder-mica-card : cinder-card));
     // Elevated overlays (Dialog, ListSheet, ContextMenu, Flyout) keep a higher
     // minimum opacity floor so modal text stays legible even in Crystal (5%) mode.
     // Cinder overlays stay solid, also over Mica.
-    out property <color> glass-popup: glass
-        ? (reduced-transparency ? glass-solid-card : glass-card-base.with-alpha(glass-popup-alpha))
-        : cinder-card;
-    out property <color> group-alt: glass
-        ? (reduced-transparency ? glass-solid-alt : #ffffff.with-alpha(glass-alt-alpha))
-        : (cinder-mica ? cinder-mica-alt : cinder-alt);
+    out property <color> glass-popup: hc ? sc.window
+        : (glass
+        ? (solid-surfaces ? glass-solid-card : glass-card-base.with-alpha(glass-popup-alpha))
+        : cinder-card);
+    out property <color> group-alt: hc ? sc.window
+        : (glass
+        ? (solid-surfaces ? glass-solid-alt : #ffffff.with-alpha(glass-alt-alpha))
+        : (cinder-mica ? cinder-mica-alt : cinder-alt));
     // Hairlines and selection: light Liquid Glass uses Cinder's thin black
     // ink, because white on a near-white card is about 1:1 (invisible).
     // Glass ink is a step deeper than Cinder's because a translucent card
     // takes on the wallpaper's tone: it keeps at least 1.3:1 on a card over
     // any backdrop (tools/contrast.py gates it), Cinder about 1.23:1.
-    out property <color> separator: glass
+    out property <color> separator: hc ? sc.window-text
+        : (glass
         ? (dark ? #ffffff2a : #00000026)
-        : cinder-ink.with-alpha(cinder-separator-alpha);
+        : cinder-ink.with-alpha(cinder-separator-alpha));
     // Fill of an off switch track. Its 1px ring (control-off-ring) carries
     // the 3:1 non-text contrast the fill alone cannot reach.
-    out property <color> control-off: glass
+    out property <color> control-off: hc ? sc.window
+        : (glass
         ? (dark ? #ffffff1a : #00000018)
-        : (dark ? #3d3d3d : #e5e5e5);
-    out property <color> control-off-ring: #8e8e93;
+        : (dark ? #3d3d3d : #e5e5e5));
+    out property <color> control-off-ring: hc ? sc.button-text
+        : (#8e8e93);
     // Edge of an off switch: a flat ring in both glass modes (a gradient rim
     // fell to about 1.2:1 at its faint stops). Light Liquid Glass keeps a
     // solid grey ring (about 5:1 on white); dark keeps a 50% white ring.
-    out property <brush> switch-off-border: glass
+    out property <brush> switch-off-border: hc ? sc.button-text
+        : (glass
         ? (dark ? #ffffff80 : #6e6e73)
-        : control-off-ring;
-    out property <color> sidebar-sel: glass
+        : control-off-ring);
+    out property <color> sidebar-sel: hc ? transparent
+        : (glass
         ? (dark ? #ffffff28 : #0f172a1c)
-        : cinder-ink.with-alpha(cinder-sel-alpha);
+        : cinder-ink.with-alpha(cinder-sel-alpha));
     // Sidebar row hover: a step below the selected/pressed fill, so
     // hover, press and selection stay apart.
-    out property <color> sidebar-hover: glass
+    out property <color> sidebar-hover: hc ? transparent
+        : (glass
         ? (dark ? #ffffff14 : #0f172a0f)
-        : cinder-ink.with-alpha(cinder-hover-alpha);
+        : cinder-ink.with-alpha(cinder-hover-alpha));
     // Right edge of the sidebar pane. Cinder sets the pane apart by tone
     // alone, as Windows 11 Settings does; a translucent glass pane over a
     // busy wallpaper needs the hairline to read as a pane.
-    out property <color> sidebar-edge: glass ? separator : transparent;
-    out property <color> scrim: glass
+    // Contrast themes draw hover and selection as an outline in
+    // `highlight` instead of a fill (rows carry app text in `window-text`):
+    // 2px for selected or pressed, 1px for hover. Transparent otherwise.
+    out property <color> sel-outline: hc ? sc.highlight : transparent;
+    out property <color> sidebar-edge: hc ? sc.window-text
+        : (glass ? separator : transparent);
+    out property <color> scrim: hc ? transparent
+        : (glass
         ? (dark ? #070a1055 : #0f172a28)
-        : #00000080;
-    out property <color> shadow: glass ? glass-shadow : #00000040;
+        : #00000080);
+    out property <color> shadow: hc ? transparent
+        : (glass ? glass-shadow : #00000040);
 
     // --- Card edge ---
     // GroupBox and GlassSurface. Cinder borrows Liquid Glass's lit rim in
     // WinUI's ControlElevationBorder shape: a brighter top edge in dark
     // mode, a deeper bottom edge in light mode.
-    out property <brush> card-border: glass
+    out property <brush> card-border: hc ? sc.window-text
+        : (glass
         ? glass-border
         : (dark
             ? @linear-gradient(180deg, #ffffff26 0%, #ffffff12 14%, #ffffff12 100%)
-            : @linear-gradient(180deg, #0000000f 0%, #00000014 80%, #00000029 100%));
+            : @linear-gradient(180deg, #0000000f 0%, #00000014 80%, #00000029 100%)));
 
     // --- Controls ---
     // Switch and Slider knobs, the Segmented selection shadow, and the
     // toast pill (Cinder values; Liquid Glass branches where they differ).
-    out property <brush> glass-control-rim: glass
+    out property <brush> glass-control-rim: hc ? transparent
+        : (glass
         ? (dark
             ? @linear-gradient(135deg, #ffffffb8 0%, #ffffff26 42%, #ffffff16 64%, #ffffff70 100%)
             : @linear-gradient(180deg, #0f172a30 0%, #0f172a1c 56%, #0f172a26 100%))
-        : transparent;
-    out property <brush> glass-control-bevel: glass
+        : transparent);
+    out property <brush> glass-control-bevel: hc ? transparent
+        : (glass
         ? @linear-gradient(180deg, (dark ? #ffffff44 : #ffffffb0) 0%, #ffffff00 50%, (dark ? #ffffff24 : #ffffff78) 100%)
-        : transparent;
-    out property <brush> glass-pill-sheen: glass
+        : transparent);
+    out property <brush> glass-pill-sheen: hc ? transparent
+        : (glass
         ? @linear-gradient(180deg, (dark ? #ffffff26 : #ffffff54) 0%, #ffffff00 52%, (dark ? #ffffff12 : #ffffff24) 100%)
-        : transparent;
-    out property <color> glass-track-bg: glass
+        : transparent);
+    out property <color> glass-track-bg: hc ? sc.window
+        : (glass
         ? (dark ? #ffffff12 : #0f172a1c)
-        : control-off;
+        : control-off);
     // Solid in both families: a translucent accent let the wallpaper decide
     // whether the label on it was readable (1.8:1 on light glass).
     out property <color> switch-on-bg: accent-fill;
     out property <color> pill-primary-bg: accent-fill;
-    out property <color> pill-primary-shadow: glass ? accent.with-alpha(dark ? 0.40 : 0.28) : transparent;
-    out property <color> pill-bg: glass ? (dark ? #ffffff16 : #ffffff88) : group-alt;
-    out property <color> knob: glass ? (dark ? #ffffffd8 : #fffffff2) : #ffffff;
+    out property <color> pill-primary-shadow: hc ? transparent
+        : (glass ? accent.with-alpha(dark ? 0.40 : 0.28) : transparent);
+    out property <color> pill-bg: hc ? sc.button-face
+        : (glass ? (dark ? #ffffff16 : #ffffff88) : group-alt);
+    out property <color> knob: hc ? sc.button-text
+        : (glass ? (dark ? #ffffffd8 : #fffffff2) : #ffffff);
     // Knob of an on switch: it sits on `accent-fill`, so it takes the
     // on-accent ink (black in dark mode, as Windows 11 draws it).
-    out property <color> knob-on: dark ? (glass ? on-accent.with-alpha(0.86) : on-accent) : knob;
+    out property <color> knob-on: hc ? sc.highlight-text
+        : (dark ? (glass ? on-accent.with-alpha(0.86) : on-accent) : knob);
     // Slider thumb: the WinUI shape, a disc with an `accent-fill` dot. The
     // dot carries the 3:1 the thumb needs, so the disc is dark in dark
     // mode (the lifted accent would vanish on a white disc).
-    out property <color> slider-thumb: dark ? (glass ? #2b303cf0 : #454545) : knob;
-    out property <color> knob-pressed: glass ? (dark ? #ffffff24 : #ffffff3c) : knob;
-    out property <color> knob-shadow: #00000033;
-    out property <color> knob-pressed-glow: glass ? (dark ? #ffffff36 : #0f172a2c) : knob-shadow;
-    out property <color> theme-droplet-bg: dark ? #ffffff16 : #ffffffe6;
-    out property <color> theme-droplet-pressed: dark ? #ffffff24 : #fffffff5;
+    out property <color> slider-thumb: hc ? sc.window
+        : (dark ? (glass ? #2b303cf0 : #454545) : knob);
+    out property <color> knob-pressed: hc ? sc.button-text
+        : (glass ? (dark ? #ffffff24 : #ffffff3c) : knob);
+    out property <color> knob-shadow: hc ? transparent
+        : (#00000033);
+    out property <color> knob-pressed-glow: hc ? transparent
+        : (glass ? (dark ? #ffffff36 : #0f172a2c) : knob-shadow);
+    out property <color> theme-droplet-bg: hc ? sc.window
+        : (dark ? #ffffff16 : #ffffffe6);
+    out property <color> theme-droplet-pressed: hc ? sc.window
+        : (dark ? #ffffff24 : #fffffff5);
     // Soft moonlight (dark) and warm gentle sunlight (light) for ThemeSwitch.
-    out property <color> theme-moon-ink: #eef5ff;
-    out property <color> theme-moon-glow: #9cc4ff80;
-    out property <color> theme-sun-ink: #eb9816;
-    out property <color> theme-sun-glow: #ffcf528c;
-    out property <color> knob-ring: #00000022;
-    out property <color> segment-sel: glass ? (dark ? #ffffff26 : #ffffffd4) : group;
-    out property <color> segment-shadow: glass ? (dark ? #00000036 : #0f172a24) : #00000026;
-    out property <color> toast-bg: glass ? glass-popup : (dark ? #2c2c2cf5 : #f9f9f9f7);
-    out property <color> toast-edge: dark ? #ffffff1a : #0000001a;
+    out property <color> theme-moon-ink: hc ? sc.window-text
+        : (#eef5ff);
+    out property <color> theme-moon-glow: hc ? transparent
+        : (#9cc4ff80);
+    out property <color> theme-sun-ink: hc ? sc.window-text
+        : (#eb9816);
+    out property <color> theme-sun-glow: hc ? transparent
+        : (#ffcf528c);
+    out property <color> knob-ring: hc ? sc.button-text
+        : (#00000022);
+    out property <color> segment-sel: hc ? sc.window
+        : (glass ? (dark ? #ffffff26 : #ffffffd4) : group);
+    out property <color> segment-shadow: hc ? transparent
+        : (glass ? (dark ? #00000036 : #0f172a24) : #00000026);
+    out property <color> toast-bg: hc ? sc.window
+        : (glass ? glass-popup : (dark ? #2c2c2cf5 : #f9f9f9f7));
+    out property <color> toast-edge: hc ? sc.window-text
+        : (dark ? #ffffff1a : #0000001a);
     out property <brush> toast-border: glass ? glass-border : toast-edge;
-    out property <color> toast-shadow: dark ? #00000070 : #00000040;
-    out property <color> toast-badge: dark ? #ffffff14 : #0000000d;
+    out property <color> toast-shadow: hc ? transparent
+        : (dark ? #00000070 : #00000040);
+    out property <color> toast-badge: hc ? transparent
+        : (dark ? #ffffff14 : #0000000d);
 
     // --- Data display ---
     // MiniBarChart: the empty track, and a bar that is not highlighted.
-    out property <color> chart-track: glass
+    out property <color> chart-track: hc ? sc.window
+        : (glass
         ? (dark ? #ffffff10 : #0f172a0e)
-        : control-off;
-    out property <color> chart-bar: glass
+        : control-off);
+    out property <color> chart-bar: hc ? sc.window-text
+        : (glass
         ? (dark ? #ffffff22 : #0f172a1c)
-        : cinder-ink.with-alpha(dark ? 0.133 : 0.11);
+        : cinder-ink.with-alpha(dark ? 0.133 : 0.11));
     // Glass bead on the tip of ProgressBar and RingProgress: the white
     // highlight that starts its 135-degree gradient, and its rim.
-    out property <color> bead-highlight: #ffffffd8;
-    out property <color> bead-rim: dark ? #ffffffcc : #fffffff2;
+    out property <color> bead-highlight: hc ? transparent
+        : (#ffffffd8);
+    out property <color> bead-rim: hc ? transparent
+        : (dark ? #ffffffcc : #fffffff2);
 
     // --- Status (same on both themes) ---
-    out property <color> success: #34c759;
-    out property <color> danger: #ff3b30;
-    out property <color> warning: #ff9500;
+    out property <color> success: hc ? sc.window-text
+        : (#34c759);
+    out property <color> danger: hc ? sc.window-text
+        : (#ff3b30);
+    out property <color> warning: hc ? sc.window-text
+        : (#ff9500);
     // Status colours for text, badges and status fills (progress, countdown):
     // the hues above with their Oklch lightness moved into the AA band, the
     // same rule as `accent-text`. The raw fills are too light for text on a
     // light surface (green 2.2:1, orange 2.1:1 on white).
-    out property <color> success-text: dark
+    out property <color> success-text: hc ? sc.window-text
+        : (dark
         ? oklch(max(success.to-oklch().lightness, 0.83), success.to-oklch().chroma, success.to-oklch().hue)
-        : oklch(min(success.to-oklch().lightness, 0.45), success.to-oklch().chroma, success.to-oklch().hue);
-    out property <color> warning-text: dark
+        : oklch(min(success.to-oklch().lightness, 0.45), success.to-oklch().chroma, success.to-oklch().hue));
+    out property <color> warning-text: hc ? sc.window-text
+        : (dark
         ? oklch(max(warning.to-oklch().lightness, 0.83), warning.to-oklch().chroma, warning.to-oklch().hue)
-        : oklch(min(warning.to-oklch().lightness, 0.45), warning.to-oklch().chroma, warning.to-oklch().hue);
-    out property <color> danger-text: dark
+        : oklch(min(warning.to-oklch().lightness, 0.45), warning.to-oklch().chroma, warning.to-oklch().hue));
+    out property <color> danger-text: hc ? sc.window-text
+        : (dark
         ? oklch(max(danger.to-oklch().lightness, 0.83), danger.to-oklch().chroma, danger.to-oklch().hue)
-        : oklch(min(danger.to-oklch().lightness, 0.45), danger.to-oklch().chroma, danger.to-oklch().hue);
+        : oklch(min(danger.to-oklch().lightness, 0.45), danger.to-oklch().chroma, danger.to-oklch().hue));
     // Windows 11 caption close button (hover, pressed).
-    out property <color> close-hover: #c42b1c;
-    out property <color> close-pressed: #c83c31;
+    out property <color> close-hover: hc ? sc.highlight
+        : (#c42b1c);
+    // Caption close glyph on the red hover fill (highlight-text in a
+    // contrast theme).
+    out property <color> close-ink: hc ? sc.highlight-text : #ffffff;
+    out property <color> close-pressed: hc ? sc.highlight
+        : (#c83c31);
 
     // --- Shape ---
     out property <length> r-window: 8px;
@@ -385,13 +495,19 @@ export global Theme {
     // 400 / 500 / 600 / 700. Nothing below 12px. Inter's line box is
     // (1984 + 494) / 2048 = 1.21em; lh-sub 1.36 gives stacked Vietnamese
     // tone marks room when a subtitle wraps.
-    out property <length> fs-display: 26px;
-    out property <length> fs-page: 22px;
-    out property <length> fs-title: 18px;
-    out property <length> fs-body: 14px;
-    out property <length> fs-heading: 13px;
-    out property <length> fs-sub: 12.5px;
-    out property <length> fs-caption: 12px;
+    // Sizes at 100% text size; `text-scale` multiplies all of them.
+    private property <float> ts: clamp(text-scale, 1.0, 2.25);
+    out property <length> fs-display: 26px * ts;
+    out property <length> fs-page: 22px * ts;
+    out property <length> fs-title: 18px * ts;
+    out property <length> fs-body: 14px * ts;
+    out property <length> fs-heading: 13px * ts;
+    out property <length> fs-sub: 12.5px * ts;
+    out property <length> fs-caption: 12px * ts;
+    // How much taller one line of body text gets at the current text size.
+    // One-line controls add it to their fixed height (two-line ones twice),
+    // so a 32px button is still 32px at 100% and grows with the text.
+    out property <length> line-grow: (ts - 1.0) * 14px * 1.3;
     out property <float> lh-title: 1.25;
     out property <float> lh-body: 1.3;
     out property <float> lh-sub: 1.36;
@@ -403,5 +519,6 @@ export global Theme {
     // dark or light window-bg, group, and group-alt surfaces. Green
     // and orange are too light for the white band; FocusRing adds a
     // black inner band for those two on the dark theme only.
-    out property <color> focus-ring: dark ? #ffffff : #000000;
+    out property <color> focus-ring: hc ? sc.window-text
+        : (dark ? #ffffff : #000000);
 }

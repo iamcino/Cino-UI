@@ -86,7 +86,7 @@ export component Dialog inherits Rectangle {
             radius: Theme.r-group;
             fill: Theme.glass-popup;
             stroke: Theme.separator;
-            stroke-width: Theme.glass ? 0px : 1px;
+            stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
             rim: Theme.glass-border;
             rim-width: Theme.glass ? 1px : 0px;
             shadow-blur: 24px;
@@ -154,7 +154,7 @@ component ListItem {
     in property <bool> highlighted;
     callback remove();
 
-    height: 36px;
+    height: 36px + Theme.line-grow;
     accessible-role: list-item;
     accessible-label: root.text;
 
@@ -275,7 +275,7 @@ export component ListSheet {
                 radius: Theme.r-group;
                 fill: Theme.glass-popup;
                 stroke: Theme.separator;
-                stroke-width: Theme.glass ? 0px : 1px;
+                stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
                 rim: Theme.glass-border;
                 rim-width: Theme.glass ? 1px : 0px;
                 shadow-blur: 24px;
@@ -433,12 +433,12 @@ export component Flyout inherits Window {
     default-font-family: Theme.font;
     // 16 px shadow margin around the 64 px pill.
     width: pill.width + 32px;
-    height: 64px + 32px;
+    height: 64px + 2 * Theme.line-grow + 32px;
 
     pill := Rectangle {
         x: 16px;
         y: 12px;                              // the shadow sits 4 px lower
-        height: 64px;
+        height: 64px + 2 * Theme.line-grow;
         width: 12px + 40px + 14px + max(t.preferred-width, d.preferred-width) + 22px;
         backdrop-blur: Theme.glass-blur-heavy;
         opacity: root.shown ? 1 : 0;
@@ -449,7 +449,7 @@ export component Flyout inherits Window {
             height: parent.height;
             fill: Theme.toast-bg;
             stroke: Theme.toast-edge;
-            stroke-width: Theme.glass ? 0px : 1px;
+            stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
             rim: Theme.toast-border;
             rim-width: Theme.glass ? 1px : 0px;
             shadow-blur: 16px;
@@ -480,17 +480,17 @@ export component Flyout inherits Window {
         }
         t := Text {
             x: 12px + 40px + 14px;
-            y: 32px - self.height + 1px;
+            y: 32px + Theme.line-grow - self.height + 1px;
             text: root.heading;
-            font-size: 16px;
+            font-size: Theme.fs-body * 16 / 14;
             font-weight: 600;
             color: Theme.label;
         }
         d := Text {
             x: 12px + 40px + 14px;
-            y: 32px + 2px;
+            y: 32px + Theme.line-grow + 2px;
             text: root.detail;
-            font-size: 12px;
+            font-size: Theme.fs-caption;
             color: Theme.label2;
         }
     }
@@ -511,7 +511,7 @@ export component DialogFrame inherits Rectangle {
         radius: Theme.r-group;
         fill: Theme.glass-popup;
         stroke: Theme.separator;
-        stroke-width: Theme.glass ? 0px : 1px;
+        stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
         rim: Theme.glass-border;
         rim-width: Theme.glass ? 1px : 0px;
     }
@@ -703,7 +703,7 @@ export component CountdownPill inherits Rectangle {
         }
     }
 
-    height: 32px;
+    height: 32px + Theme.line-grow;
     opacity: root.enabled ? 1 : 0.5;
     HorizontalLayout {
         padding-left: 12px;
@@ -764,7 +764,7 @@ export component PathPicker inherits Rectangle {
     column := VerticalLayout {
         spacing: 4px;
         Rectangle {
-            height: 44px;
+            height: 44px + Theme.line-grow;
 
             SmoothRect {
                 width: parent.width;
@@ -802,6 +802,8 @@ export component PathPicker inherits Rectangle {
                         height: 28px;
                         border-radius: Theme.r-control;
                         background: root.recents-open ? Theme.sidebar-sel : transparent;
+                        border-color: root.recents-open ? Theme.sel-outline : transparent;
+                        border-width: Theme.high-contrast ? (2px) : 0px;
                         accessible-role: button;
                         accessible-label: Lang.t("Thư mục gần đây", "Recent folders");
                         accessible-expandable: true;
@@ -857,7 +859,7 @@ export component PathPicker inherits Rectangle {
         if root.recents-open: VerticalLayout {
             spacing: 2px;
             for item[ri] in root.recents: Rectangle {
-                height: 32px;
+                height: 32px + Theme.line-grow;
                 accessible-role: list-item;
                 accessible-label: item;
                 accessible-item-index: ri;
@@ -870,6 +872,8 @@ export component PathPicker inherits Rectangle {
                 }
                 border-radius: Theme.r-control;
                 background: ta.has-hover ? Theme.sidebar-sel : transparent;
+                border-color: ta.has-hover ? Theme.sel-outline : transparent;
+                border-width: Theme.high-contrast ? (1px) : 0px;
                 HorizontalLayout {
                     padding-left: 10px;
                     padding-right: 10px;
@@ -944,7 +948,7 @@ export component ContextMenu inherits Rectangle {
         radius: Theme.r-popup;
         fill: Theme.glass-popup;
         stroke: Theme.separator;
-        stroke-width: Theme.glass ? 0px : 1px;
+        stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
         rim: Theme.glass-border;
         rim-width: Theme.glass ? 1px : 0px;
         shadow-blur: 16px;
@@ -997,7 +1001,7 @@ export component ContextMenu inherits Rectangle {
         padding: 4px;
         spacing: 2px;
         for entry[i] in root.entries: Rectangle {
-            height: 32px;
+            height: 32px + Theme.line-grow;
             accessible-role: list-item;
             accessible-label: entry.label;
             accessible-item-index: i;
@@ -1013,6 +1017,8 @@ export component ContextMenu inherits Rectangle {
             border-radius: Theme.r-control;
             opacity: entry.enabled ? 1 : 0.45;
             background: i == root.selected ? Theme.sidebar-sel : row.has-hover ? Theme.sidebar-sel.with-alpha(0.55) : transparent;
+            border-color: i == root.selected || row.has-hover ? Theme.sel-outline : transparent;
+            border-width: Theme.high-contrast ? (i == root.selected ? 2px : 1px) : 0px;
             HorizontalLayout {
                 padding-left: 10px;
                 padding-right: 10px;
@@ -1075,7 +1081,7 @@ export component Toast inherits Rectangle {
         // popup floor, never the translucent group-alt (about 2:1 on glass).
         fill: Theme.toast-bg;
         stroke: Theme.separator;
-        stroke-width: Theme.glass ? 0px : 1px;
+        stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
         rim: Theme.glass-border;
         rim-width: Theme.glass ? 1px : 0px;
         shadow-blur: 20px;

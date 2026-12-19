@@ -38,7 +38,7 @@ Dùng chữ số tabular cho tốc độ, dung lượng, thời gian còn lại,
 
 Normal/hover/pressed/selected/disabled dùng token ngữ nghĩa, phân biệt được ở hai theme, giữ nguyên biên bố cục. Giữ bộ icon màu đã đặt hàng và asset chuẩn thật; dấu tiện ích inline không thay icon màu. Ở kích thước/mức phóng chữ nhỏ nhất hỗ trợ, nhãn wrap hoặc có đường xem đủ, không cắt im lặng. Bộ sưu tập wrap hoặc +n thao tác được; thao tác phụ vượt chỗ vào menu tràn, mỗi bề mặt có thao tác giữ một hành động chính. Kiểm hai ngôn ngữ, tên tệp/đường dẫn dài.
 
-`Theme` (`ui/theme.slint`) chỉ nhận đúng bảy đầu vào:
+`Theme` (`ui/theme.slint`) chỉ nhận các đầu vào sau:
 
 - `in-out property <int> family: 0;` (chỉ số trong `Theme.families`, mặc định `0` = Cinder)
 - `in-out property <bool> dark: true;`
@@ -47,6 +47,8 @@ Normal/hover/pressed/selected/disabled dùng token ngữ nghĩa, phân biệt đ
 - `in-out property <int> glass-style: 0;` (Regular/Clear/Crystal)
 - `in-out property <bool> reduced-transparency: false;`
 - `in-out property <bool> frosted: false;`
+- `in-out property <bool> high-contrast: false;` và `in-out property <ContrastColors> contrast-colors;` (chủ đề tương phản của Windows)
+- `in-out property <float> text-scale: 1.0;` (cỡ chữ Windows, 1.0 đến 2.25)
 
 Mọi token màu, bo góc, cỡ chữ và line-height còn lại đều là `out property` suy ra từ các đầu vào trên. Khi cần màu mới cho component dùng chung, thêm một `out property` vào `ui/theme.slint`, không thêm đầu vào mới và không hard-code mã màu trong component. Không thêm đầu vào mà chưa được chủ repo đồng ý.
 
