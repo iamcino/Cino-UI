@@ -54,7 +54,10 @@ fn main() {
     // explicit opt-in on this gallery path only.
     let config = slint_build::CompilerConfiguration::new()
         .with_library_paths(cino_ui::library_paths())
-        .with_edition((1, 19));
+        .with_edition((1, 19))
+        // Element introspection for the headless screen-reader tests
+        // (src/a11y_tests.rs). The gallery is a dev tool, never shipped.
+        .with_debug_info(true);
     slint_build::compile_with_config("ui/gallery.slint", config)
         .expect("Slint UI failed to compile");
 }

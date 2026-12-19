@@ -10,6 +10,7 @@
 // without blur.
 
 import { Theme } from "theme.slint";
+import { Lang } from "lang.slint";
 import { Motion } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
 
@@ -49,6 +50,9 @@ export component CaptionButton {
     width: root.frame.button-width;
     height: root.frame.button-height > 0px ? root.frame.button-height : root.frame.caption-height;
     accessible-role: button;
+    // TitleBar names its three buttons. The app sets `accessible-label`
+    // on any CaptionButton of its own.
+    accessible-action-default => { root.clicked(); }
 
     property <bool> hot: (root.frame.native ? root.frame.hover-hit == root.hit-code : ta.has-hover) || root.preview-hover;
     property <bool> down: root.frame.native ? root.frame.pressed-hit == root.hit-code : ta.pressed;
@@ -130,6 +134,8 @@ export component TitleBar {
     callback minimize();
     callback maximize();
     callback drag();
+    accessible-role: window-title-bar;
+    accessible-label: root.title;
     height: root.frame.caption-height;
 
     WindowMoveArea {
@@ -184,18 +190,22 @@ export component TitleBar {
             if (root.frame.native ? root.frame.minimize : root.show-minimize): CaptionButton {
                 frame: root.frame;
                 hit-code: 8;
+                accessible-label: Lang.t("Thu nhỏ", "Minimize");
                 commands: "M 0 5 L 10 5";
                 clicked => { root.minimize(); }
             }
             if (root.frame.native ? root.frame.maximize : root.show-maximize): CaptionButton {
                 frame: root.frame;
                 hit-code: 9;
+                accessible-label: (root.frame.native ? root.frame.maximized : root.maximized)
+                    ? Lang.t("Khôi phục", "Restore") : Lang.t("Phóng to", "Maximize");
                 commands: (root.frame.native ? root.frame.maximized : root.maximized) ? "M 2 0 L 10 0 L 10 8 M 0 2 L 8 2 L 8 10 L 0 10 Z" : "M 0 0 L 10 0 L 10 10 L 0 10 Z";
                 clicked => { root.maximize(); }
             }
             CaptionButton {
                 frame: root.frame;
                 danger: true;
+                accessible-label: Lang.t("Đóng", "Close");
                 preview-hover: root.close-preview;
                 commands: "M 0 0 L 10 10 M 10 0 L 0 10";
                 clicked => { root.close(); }

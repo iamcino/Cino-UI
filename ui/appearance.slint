@@ -13,15 +13,27 @@ import { Swatch, Slider, GroupBox, ToggleRow, Row, RowSeparator, Segmented, Them
 // A row of accent swatches; the ring marks the current Theme.accent.
 export component AccentPicker {
     in property <[color]> accents: Theme.accents;
+    // Names read by screen readers, in `accents` order. Left empty, the
+    // curated five are named by colour and any other swatch "Màu nhấn N".
+    in property <[string]> names;
     callback picked(color);
+    accessible-role: radio-group;
+    accessible-label: Lang.t("Màu nhấn", "Accent colour");
     HorizontalLayout {
         spacing: 10px;
         alignment: end;
-        for c in root.accents: VerticalLayout {
+        for c[i] in root.accents: VerticalLayout {
             alignment: center;
             Swatch {
                 swatch-color: c;
                 selected: Theme.accent == c;
+                name: i < root.names.length ? root.names[i]
+                    : c == #0a7aff ? Lang.t("Xanh dương", "Blue")
+                    : c == #34c759 ? Lang.t("Xanh lá", "Green")
+                    : c == #ff9500 ? Lang.t("Cam", "Orange")
+                    : c == #ff375f ? Lang.t("Hồng", "Pink")
+                    : c == #af52de ? Lang.t("Tím", "Purple")
+                    : Lang.t("Màu nhấn " + (i + 1), "Accent " + (i + 1));
                 clicked => { root.picked(c); }
             }
         }
@@ -56,6 +68,7 @@ export component AppearanceGroup inherits GroupBox {
     if root.show-family: Row {
         title: Lang.t("Chủ đề", "Theme");
         Segmented {
+            accessible-label: Lang.t("Chủ đề", "Theme");
             options: Theme.families;
             current: Theme.family;
             selected(i) => {
@@ -68,6 +81,7 @@ export component AppearanceGroup inherits GroupBox {
     if root.show-family && Theme.glass: Row {
         title: Lang.t("Kiểu kính", "Glass style");
         Segmented {
+            accessible-label: Lang.t("Kiểu kính", "Glass style");
             options: Theme.glass-styles;
             current: Theme.glass-style;
             selected(i) => {
@@ -82,6 +96,7 @@ export component AppearanceGroup inherits GroupBox {
     if root.show-family && Theme.glass: Row {
         title: Lang.t("Kiểu biểu tượng", "Icon style");
         Segmented {
+            accessible-label: Lang.t("Kiểu biểu tượng", "Icon style");
             options: Theme.glass-icon-styles;
             current: Theme.glass-icon-style;
             selected(i) => {
@@ -105,6 +120,7 @@ export component AppearanceGroup inherits GroupBox {
                 vertical-alignment: center;
             }
             Slider {
+                accessible-label: Lang.t("Độ đục kính", "Glass opacity");
                 value <=> Theme.glass-opacity;
                 minimum: 0.0;
                 maximum: 1.0;
@@ -151,6 +167,7 @@ export component AppearanceGroup inherits GroupBox {
     if root.show-language: Row {
         title: Lang.t("Ngôn ngữ", "Language");
         Segmented {
+            accessible-label: Lang.t("Ngôn ngữ", "Language");
             options: ["Tiếng Việt", "English"];
             current: Lang.english ? 1 : 0;
             selected(i) => {

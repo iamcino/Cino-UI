@@ -696,6 +696,7 @@ name = "cino-ui-gallery"
 version = "0.2.0"
 dependencies = [
  "cino-ui",
+ "i-slint-backend-testing",
  "slint",
  "slint-build",
 ]

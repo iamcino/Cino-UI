@@ -19,6 +19,9 @@ import { ScrollBar } from "widgets.slint";
 // where things are.
 export component Sidebar inherits Rectangle {
     callback drag();
+    // Navigation landmark; name it with `accessible-label` if the app has
+    // more than one.
+    accessible-role: navigation;
     width: 220px;
     background: Theme.sidebar-bg;
     // No in-app backdrop-blur: the only thing behind the sidebar is the
@@ -146,8 +149,12 @@ export component SidebarItem {
     in property <bool> indicator: false;
     callback clicked();
     height: 36px;
-    accessible-role: button;
+    // A list item that reports the current page as selected.
+    accessible-role: list-item;
     accessible-label: root.text;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { root.clicked(); }
     Rectangle {
         border-radius: Theme.r-control;
         clip: root.indicator;
@@ -266,6 +273,9 @@ export component Page {
     in property <string> description;
     in property <length> column-max: Theme.content-max;
     in property <length> top-inset: Theme.sp-6;
+    // The page is the window's main landmark.
+    accessible-role: main;
+    accessible-label: root.title;
     width: 100%;
     height: 100%;
     property <length> side: max(Theme.sp-6, (root.width - root.column-max) / 2);

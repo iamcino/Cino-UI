@@ -23,6 +23,11 @@ export component Dialog inherits Rectangle {
     callback answered(int);                  // index into buttons
     callback link-clicked();
 
+    // Slint has no dialog role: the card reads as a named group.
+    accessible-role: groupbox;
+    accessible-label: root.heading;
+    accessible-description: root.body;
+
     width: 100%;
     height: 100%;
     background: Theme.scrim;
@@ -129,6 +134,7 @@ component ListItem {
                 background: x-ta.has-hover ? Theme.group-alt : transparent;
                 accessible-role: button;
                 accessible-label: Lang.t("Xoá", "Remove");
+                accessible-action-default => { root.remove(); }
                 Text {
                     text: "✕";
                     color: Theme.label2;
@@ -164,6 +170,10 @@ export component ListSheet {
     callback add(string);
     callback remove(string);
     callback close();
+
+    accessible-role: groupbox;
+    accessible-label: root.title;
+    accessible-description: root.description;
 
     width: 100%;
     height: 100%;
@@ -519,6 +529,10 @@ export component NoticeStrip inherits Rectangle {
 
     height: strip.preferred-height;
     opacity: root.enabled ? 1 : 0.5;
+    // Read out when it appears or changes: danger at once, others politely.
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+    accessible-live-region: root.kind == NoticeKind.danger ? AccessibleLiveness.assertive : AccessibleLiveness.polite;
 
     SmoothRect {
         width: parent.width;
@@ -597,6 +611,8 @@ export component CountdownPill inherits Rectangle {
     in property <string> label;
     in property <bool> enabled: true;
     callback expired();
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.label;
 
     private property <bool> fired: false;
     property <float> fraction: root.total-seconds <= 0 ? 0 : max(0, min(1, (root.left-seconds * 1.0) / root.total-seconds));
@@ -716,6 +732,13 @@ export component PathPicker inherits Rectangle {
                         height: 28px;
                         border-radius: Theme.r-control;
                         background: root.recents-open ? Theme.sidebar-sel : transparent;
+                        accessible-role: button;
+                        accessible-label: Lang.t("Thư mục gần đây", "Recent folders");
+                        accessible-expandable: true;
+                        accessible-expanded: root.recents-open;
+                        accessible-enabled: root.enabled;
+                        accessible-action-default => { if (root.enabled) { root.recents-open = !root.recents-open; } }
+                        accessible-action-expand => { if (root.enabled) { root.recents-open = !root.recents-open; } }
                         Icon { icon: Icons.chevron-down; color: Theme.label2; }
                         TouchArea {
                             enabled: root.enabled;
@@ -735,8 +758,18 @@ export component PathPicker inherits Rectangle {
         }
         if root.recents-open: VerticalLayout {
             spacing: 2px;
-            for item in root.recents: Rectangle {
+            for item[ri] in root.recents: Rectangle {
                 height: 32px;
+                accessible-role: list-item;
+                accessible-label: item;
+                accessible-item-index: ri;
+                accessible-item-count: root.recents.length;
+                accessible-action-default => {
+                    if (root.enabled) {
+                        root.recent-picked(item);
+                        root.recents-open = false;
+                    }
+                }
                 border-radius: Theme.r-control;
                 background: ta.has-hover ? Theme.sidebar-sel : transparent;
                 HorizontalLayout {
@@ -782,6 +815,7 @@ export component ContextMenu inherits Rectangle {
     visible: root.open;
     height: menu.preferred-height;
     backdrop-blur: Theme.glass-blur-heavy;
+    accessible-role: list;
 
     SmoothRect {
         width: parent.width;
@@ -833,6 +867,18 @@ export component ContextMenu inherits Rectangle {
         spacing: 2px;
         for entry[i] in root.entries: Rectangle {
             height: 32px;
+            accessible-role: list-item;
+            accessible-label: entry.label;
+            accessible-item-index: i;
+            accessible-item-count: root.entries.length;
+            accessible-item-selected: i == root.selected;
+            accessible-enabled: entry.enabled;
+            accessible-action-default => {
+                if (entry.enabled) {
+                    root.selected = i;
+                    root.invoked(entry.key);
+                }
+            }
             border-radius: Theme.r-control;
             opacity: entry.enabled ? 1 : 0.45;
             background: i == root.selected ? Theme.sidebar-sel : row.has-hover ? Theme.sidebar-sel.with-alpha(0.55) : transparent;
@@ -887,6 +933,8 @@ export component Toast inherits Rectangle {
     backdrop-blur: Theme.glass-blur;
     accessible-role: AccessibleRole.text;
     accessible-label: root.text;
+    // Status message (WCAG 4.1.3): announced without moving focus.
+    accessible-live-region: root.kind == NoticeKind.danger ? AccessibleLiveness.assertive : AccessibleLiveness.polite;
 
     SmoothRect {
         width: parent.width;

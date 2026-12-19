@@ -8,6 +8,8 @@
 //!   --selftest focus runs the tab-order characterization.
 
 mod png;
+#[cfg(test)]
+mod a11y_tests;
 
 slint::include_modules!();
 
