@@ -57,7 +57,7 @@ export component SidebarBrand {
     in property <string> text;
     in property <bool> selected;
     callback clicked();
-    height: 44px;
+    height: 44px + Theme.line-grow;
     accessible-role: button;
     accessible-label: root.text;
     Rectangle {
@@ -67,6 +67,8 @@ export component SidebarBrand {
             height: parent.height;
             radius: Theme.r-control;
             fill: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
+            stroke: root.selected || ta.pressed || ta.has-hover ? Theme.sel-outline : transparent;
+            stroke-width: Theme.high-contrast ? (root.selected || ta.pressed ? 2px : 1px) : 0px;
         }
     }
     HorizontalLayout {
@@ -127,7 +129,7 @@ export component SidebarSection {
         color: Theme.label2;
         vertical-alignment: bottom;
     }
-    height: 28px;
+    height: 28px + Theme.line-grow;
 }
 
 // Sidebar entry. The icon sits in a fixed 22px slot so every label starts
@@ -148,7 +150,7 @@ export component SidebarItem {
     // sits inside the rounded corner instead of poking out of it.
     in property <bool> indicator: false;
     callback clicked();
-    height: 36px;
+    height: 36px + Theme.line-grow;
     // A list item that reports the current page as selected.
     accessible-role: list-item;
     accessible-label: root.text;
@@ -164,6 +166,8 @@ export component SidebarItem {
             height: parent.height;
             radius: Theme.r-control;
             fill: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
+            stroke: root.selected || ta.pressed || ta.has-hover ? Theme.sel-outline : transparent;
+            stroke-width: Theme.high-contrast ? (root.selected || ta.pressed ? 2px : 1px) : 0px;
             animate fill { duration: Motion.fast; easing: ease-out; }
         }
 

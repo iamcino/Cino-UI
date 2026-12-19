@@ -122,7 +122,23 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 
 ## Giao diện và token
 
-`Theme` (trong `ui/theme.slint`) nhận **chín đầu vào**: `family` (`int`, chỉ số trong `Theme.families`, mặc định `0` = **Cinder**), `dark` (`bool`, mặc định `true`), `accent` (`color`, mặc định `#0a7aff`); bốn đầu vào chỉ dùng cho Liquid Glass: `glass-opacity` (`float`, 0 đến 1, mặc định 0.45), `glass-style` (`int`, 0 = Regular, 1 = Clear, 2 = Crystal), `glass-icon-style` (`int`, 0 = Line, 1 = Clear, 2 = Color, mặc định 1; xem [Biểu tượng](#biểu-tượng)), `reduced-transparency` (`bool`, theo cài đặt hiệu ứng trong suốt của Windows); và hai đầu vào cho tuỳ chọn Nền mờ dùng chung hai theme: `frosted` (`bool`, mặc định tắt) và `mica-active` (`bool`, app đặt khi Mica đã áp xong). Mọi màu sắc, bo góc, cỡ chữ và line-height khác đều suy ra từ đó. Có hai theme: **Cinder** (bề mặt xám trung tính kiểu Windows 11, nền tối màu than) và **Liquid Glass** (bề mặt trong mờ có backdrop-blur, viền phản xạ Fresnel). `AppearanceGroup` có hàng "Chủ đề" để chọn theme (`show-family: false` để ẩn, `family-changed(int)` để lưu). Năm màu nhấn tuyển chọn (`Theme.accents`, khớp với `cino_ui::color::ACCENTS`) gồm `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`. Xem thêm [docs/liquid-glass.md](docs/liquid-glass.md).
+`Theme` (trong `ui/theme.slint`) nhận **mười hai đầu vào**: `family` (`int`, chỉ số trong `Theme.families`, mặc định `0` = **Cinder**), `dark` (`bool`, mặc định `true`), `accent` (`color`, mặc định `#0a7aff`); bốn đầu vào chỉ dùng cho Liquid Glass: `glass-opacity` (`float`, 0 đến 1, mặc định 0.45), `glass-style` (`int`, 0 = Regular, 1 = Clear, 2 = Crystal), `glass-icon-style` (`int`, 0 = Line, 1 = Clear, 2 = Color, mặc định 1; xem [Biểu tượng](#biểu-tượng)), `reduced-transparency` (`bool`, theo cài đặt hiệu ứng trong suốt của Windows); và hai đầu vào cho tuỳ chọn Nền mờ dùng chung hai theme: `frosted` (`bool`, mặc định tắt) và `mica-active` (`bool`, app đặt khi Mica đã áp xong); ba đầu vào trợ năng `high-contrast`, `contrast-colors`, `text-scale` (xem bên dưới). Mọi màu sắc, bo góc, cỡ chữ và line-height khác đều suy ra từ đó. Có hai theme: **Cinder** (bề mặt xám trung tính kiểu Windows 11, nền tối màu than) và **Liquid Glass** (bề mặt trong mờ có backdrop-blur, viền phản xạ Fresnel). `AppearanceGroup` có hàng "Chủ đề" để chọn theme (`show-family: false` để ẩn, `family-changed(int)` để lưu). Năm màu nhấn tuyển chọn (`Theme.accents`, khớp với `cino_ui::color::ACCENTS`) gồm `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`. Xem thêm [docs/liquid-glass.md](docs/liquid-glass.md).
+
+**Tương phản cao và cỡ chữ.** Ba đầu vào trợ năng theo cài đặt Windows: `high-contrast` (`bool`) và `contrast-colors` (struct `ContrastColors`: tám màu hệ thống `window`, `window-text`, `hotlight`, `gray-text`, `highlight`, `highlight-text`, `button-face`, `button-text`), và `text-scale` (`float`, 1.0 đến 2.25, "Cỡ chữ" trong Trợ năng). Khi `high-contrast` bật, kit chỉ vẽ bằng bảng màu hệ thống như WinUI: mọi bề mặt là `window`, chữ và viền là `window-text`, nút chính và công tắc bật là `highlight` dưới `highlight-text`, liên kết là `hotlight`, hover và mục chọn là viền `highlight`, biểu tượng một màu, không bóng, gradient hay trong suốt (cả Liquid Glass). `text-scale` nhân mọi token `fs-*`; control một dòng cao thêm `Theme.line-grow` để chữ không bị cắt. Trên Windows, đọc cả hai rồi đọc lại khi nhận `WM_SETTINGCHANGE`:
+
+```rust
+let theme = ui.global::<Theme>();
+match cino_ui::windows::contrast_palette() {
+    Some(p) => {
+        theme.set_contrast_colors(cino_ui::contrast_colors!(ContrastColors, p));
+        theme.set_high_contrast(true);
+    }
+    None => theme.set_high_contrast(false),
+}
+theme.set_text_scale(cino_ui::windows::text_scale_factor());
+```
+
+App cần `export { Theme, ContrastColors } from "@cino-ui";` để Rust thấy struct. `tools/contrast.py` kiểm hai bảng Aquatic (tối) và Desert (sáng) cho cả hai theme.
 
 | Nhóm | Token | Cinder tối (`dark: true`) | Cinder sáng (`dark: false`) |
 |---|---|---|---|
@@ -331,6 +347,7 @@ Tích hợp khung cửa sổ kit trên Windows (`src/windows.rs`):
 - Gọi `windows::apply_frame_when_ready(&ui, FrameConfig { radius: ui.global::<Theme>().get_r_window() as i32, ..Default::default() })` sau `show()`, hoặc dùng `windows::bind_frame(&ui, config, ...)` để đồng bộ `WindowFrame` (trạng thái `active`, `maximized`, `hover-hit`, `pressed-hit`, `smooth`).
 - Giữ khớp `TitleBar.show-maximize`, cờ `minimize`/`maximize`, `WindowShell.radius` (8 DIP từ `Theme.r-window` hoặc 4 DIP từ `Theme.r-window-small`), và khai báo các vùng tương tác trên thanh tiêu đề vào `FrameConfig.exclusions` (pixel logic).
 - Liquid Glass: `corners: CornerMode::Auto`, `backdrop: BackdropMode::ClearGlass` (dùng `None` khi `should_reduce_transparency()`), đặt `Theme.reduced-transparency` theo cùng hàm; đổi theme lúc chạy bằng `set_window_backdrop`.
+- Trợ năng: đặt `Theme.high-contrast`, `Theme.contrast-colors` theo `contrast_palette()` và `Theme.text-scale` theo `text_scale_factor()` (xem mục Tương phản cao và cỡ chữ trong [Giao diện và token](#giao-diện-và-token)).
 
 Kiểm tra nhanh từ gốc repo:
 

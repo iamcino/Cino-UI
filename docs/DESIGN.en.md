@@ -38,7 +38,7 @@ Use tabular digits for speed, size, remaining time and counters. Verify equal ad
 
 Normal/hover/pressed/selected/disabled states use semantic tokens, remain distinguishable in both themes and keep identical layout bounds. Preserve the ordered colored pack and genuine standard assets; documented inline utility marks do not replace pack icons. At minimum supported size/text scale, labels wrap or disclose full values, never silently clip. Collections wrap or use operable +n; excess secondary actions use overflow and each actionable surface retains one primary action. Verify both languages and long filenames/paths.
 
-`Theme` (`ui/theme.slint`) accepts seven inputs:
+`Theme` (`ui/theme.slint`) accepts these inputs:
 
 - `in-out property <int> family: 0;` (index into `Theme.families`, default `0` = Cinder)
 - `in-out property <bool> dark: true;`
@@ -47,6 +47,8 @@ Normal/hover/pressed/selected/disabled states use semantic tokens, remain distin
 - `in-out property <int> glass-style: 0;` (Regular/Clear/Crystal)
 - `in-out property <bool> reduced-transparency: false;`
 - `in-out property <bool> frosted: false;`
+- `in-out property <bool> high-contrast: false;` and `in-out property <ContrastColors> contrast-colors;` (Windows contrast themes)
+- `in-out property <float> text-scale: 1.0;` (Windows text size, 1.0 to 2.25)
 
 Every other color, radius, font size, and line-height factor is a derived `out property`. When a shared component needs a new color, add a derived `out property` to `ui/theme.slint` rather than adding a third input or hard-coding hex values inside components. Do not add inputs without owner sign-off.
 

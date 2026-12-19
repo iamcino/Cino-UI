@@ -61,6 +61,8 @@ export component CaptionButton {
         background: root.down
             ? (root.danger ? Theme.close-pressed : Theme.sidebar-sel.darker(20%))
             : root.hot ? (root.danger ? Theme.close-hover : Theme.sidebar-sel) : transparent;
+        border-color: root.down || root.hot ? Theme.sel-outline : transparent;
+        border-width: Theme.high-contrast ? (root.down ? 2px : 1px) : 0px;
         animate background { duration: Motion.fast; }
     }
     Path {
@@ -69,7 +71,7 @@ export component CaptionButton {
         viewbox-width: 10;
         viewbox-height: 10;
         commands: root.commands;
-        stroke: root.danger && (root.hot || root.down) ? #ffffff : root.frame.active ? Theme.label : Theme.label3;
+        stroke: root.danger && (root.hot || root.down) ? Theme.close-ink : root.frame.active ? Theme.label : Theme.label3;
         stroke-width: 1px;
     }
     fs := FocusScope {

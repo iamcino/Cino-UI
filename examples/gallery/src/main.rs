@@ -654,6 +654,32 @@ fn interactive() -> Result<(), slint::PlatformError> {
     if std::env::var("GALLERY_FROSTED").is_ok() {
         theme.set_frosted(true);
     }
+    // Contrast theme and text size: the OS settings on Windows; for
+    // screenshots anywhere, GALLERY_HC=dark (Aquatic) or light (Desert)
+    // and GALLERY_TEXT_SCALE=1.0..2.25.
+    #[cfg(windows)]
+    {
+        if let Some(p) = cino_ui::windows::contrast_palette() {
+            theme.set_contrast_colors(cino_ui::contrast_colors!(ContrastColors, p));
+            theme.set_high_contrast(true);
+        }
+        theme.set_text_scale(cino_ui::windows::text_scale_factor());
+    }
+    match std::env::var("GALLERY_HC").unwrap_or_default().as_str() {
+        "" => {}
+        hc => {
+            use cino_ui::accessibility::ContrastPalette;
+            let colors = if hc == "light" { ContrastPalette::DESERT } else { ContrastPalette::AQUATIC };
+            theme.set_contrast_colors(cino_ui::contrast_colors!(
+                ContrastColors,
+                ContrastPalette::from_rgb(colors)
+            ));
+            theme.set_high_contrast(true);
+        }
+    }
+    if let Some(v) = std::env::var("GALLERY_TEXT_SCALE").ok().and_then(|v| v.parse::<f32>().ok()) {
+        theme.set_text_scale(v.clamp(1.0, 2.25));
+    }
     let showcase_cache: Rc<RefCell<HashMap<(bool, i32), slint::Image>>> = Default::default();
     let get_showcase = {
         let cache = showcase_cache.clone();

@@ -172,7 +172,7 @@ export component ThemeSwitch {
             height: parent.height;
             fill: Theme.glass-track-bg;
             stroke: Theme.control-off-ring;
-            stroke-width: Theme.glass ? 0px : 1px;
+            stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
             rim: Theme.glass-control-rim;
             rim-width: Theme.glass ? 1px : 0px;
         }
@@ -217,7 +217,7 @@ export component ThemeSwitch {
             height: parent.height;
             fill: ta.pressed ? Theme.theme-droplet-pressed : Theme.theme-droplet-bg;
             stroke: Theme.control-off-ring;
-            stroke-width: Theme.glass ? 0px : 1px;
+            stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
             rim: Theme.glass-pill-border;
             rim-width: Theme.glass ? 1px : 0px;
             shadow-blur: ta.pressed ? 14px : 10px;
@@ -368,6 +368,8 @@ export component ListRow {
             height: parent.height;
             radius: Theme.r-control;
             fill: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
+            stroke: root.selected || ta.pressed || ta.has-hover ? Theme.sel-outline : transparent;
+            stroke-width: Theme.high-contrast ? (root.selected || ta.pressed ? 2px : 1px) : 0px;
             animate fill { duration: Motion.fast; }
         }
 
@@ -512,8 +514,9 @@ export component Segmented {
         root.focus-to = j;
     }
 
-    height: 32px;
-    min-width: root.options.length > 2 ? 210px : 208px;
+    height: 32px + Theme.line-grow;
+    // Grows with the text size (equal-width segments would clip labels).
+    min-width: (root.options.length > 2 ? 210px : 208px) * (Theme.fs-body / 14px);
     Rectangle {
         opacity: root.enabled ? 1.0 : 0.6;
 
@@ -551,6 +554,8 @@ export component Segmented {
                 height: parent.height;
                 radius: Theme.glass ? parent.height / 2 : Theme.r-control - 2px;
                 fill: Theme.segment-sel;
+                stroke: Theme.sel-outline;
+                stroke-width: Theme.high-contrast ? (2px) : 0px;
                 rim: Theme.glass-pill-border;
                 rim-width: Theme.glass ? 1px : 0px;
                 shadow-blur: Theme.glass ? 6px : 2px;
@@ -599,6 +604,8 @@ export component Segmented {
                     height: parent.height;
                     radius: Theme.glass ? parent.height / 2 : Theme.r-control - 2px;
                     fill: i != root.current && seg-ta.has-hover ? Theme.sidebar-hover : transparent;
+                    stroke: i != root.current && seg-ta.has-hover ? Theme.sel-outline : transparent;
+                    stroke-width: Theme.high-contrast ? (1px) : 0px;
                     animate fill { duration: Motion.fast; easing: ease-out; }
                 }
 
@@ -693,7 +700,7 @@ export component PillButton {
 
     public function take-focus() { fs.focus(); }
 
-    height: 32px;
+    height: 32px + Theme.line-grow;
     horizontal-stretch: 0;
     accessible-role: button;
     accessible-label: root.text;
@@ -818,6 +825,8 @@ export component RadioRow {
             height: parent.height;
             radius: Theme.r-control;
             fill: ta.has-hover ? Theme.sidebar-sel : transparent;
+            stroke: ta.has-hover ? Theme.sel-outline : transparent;
+            stroke-width: Theme.high-contrast ? (1px) : 0px;
         }
 
         HorizontalLayout {
@@ -1028,7 +1037,7 @@ export component TextField {
 
     public function focus-input() { input.focus(); }
 
-    height: 32px;
+    height: 32px + Theme.line-grow;
     min-width: 120px;
     horizontal-stretch: 1;
     Rectangle {
@@ -1102,6 +1111,8 @@ export component ValueRow {
             height: parent.height;
             radius: Theme.r-control;
             fill: ta.has-hover ? Theme.sidebar-sel : transparent;
+            stroke: ta.has-hover ? Theme.sel-outline : transparent;
+            stroke-width: Theme.high-contrast ? (1px) : 0px;
         }
     }
     VerticalLayout {
@@ -1202,6 +1213,8 @@ export component LinkRow {
             height: parent.height;
             radius: Theme.r-control;
             fill: link-ta.has-hover ? Theme.sidebar-sel : transparent;
+            stroke: link-ta.has-hover ? Theme.sel-outline : transparent;
+            stroke-width: Theme.high-contrast ? (1px) : 0px;
             animate fill { duration: Motion.fast; easing: ease-out; }
         }
     }
@@ -1330,7 +1343,7 @@ export component PowerButton {
             height: parent.height;
             fill: transparent;
             stroke: Theme.control-off-ring;
-            stroke-width: Theme.glass ? 0px : (root.active ? 1px : 2px);
+            stroke-width: Theme.glass && !Theme.high-contrast ? 0px : (root.active ? 1px : 2px);
             rim: Theme.glass-control-rim;
             rim-width: Theme.glass ? (root.active ? 1px : 1.5px) : 0px;
         }
@@ -2080,7 +2093,7 @@ export component Slider {
             height: parent.height;
             fill: ta.pressed ? Theme.knob-pressed : Theme.slider-thumb;
             stroke: Theme.knob-ring;
-            stroke-width: Theme.glass ? 0px : 1px;
+            stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
             rim: ta.pressed ? Theme.glass-pill-border : Theme.glass-control-rim;
             rim-width: Theme.glass ? (ta.pressed ? 1.5px : 1px) : 0px;
             shadow-blur: Theme.glass && ta.pressed ? 12px : (Theme.glass ? 6px : 4px);

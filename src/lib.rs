@@ -8,7 +8,8 @@
 //! * The Rust modules hold what the components need on the Rust side:
 //!   [`color`] (accent `#rrggbb` <-> colour), [`tray`] (tray icon recoloured in
 //!   the accent), [`layout`] (caption-strip contract), with features `winit` /
-//!   `windows` the frameless window helpers and Windows chrome, and, with
+//!   `windows` the frameless window helpers and Windows chrome,
+//!   [`accessibility`] (contrast theme palette, text size), and, with
 //!   feature `glass-optics`, [`glass`] (CPU lens renderer for showcases).
 //!
 //! See README.md for the step-by-step guide.
@@ -17,6 +18,8 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+#[cfg(feature = "runtime")]
+pub mod accessibility;
 pub mod color;
 #[cfg(feature = "glass-optics")]
 pub mod glass;

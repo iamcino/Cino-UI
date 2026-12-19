@@ -122,7 +122,23 @@ Add `--dry-run` to preview copies without modifying files.
 
 ## Theme and tokens
 
-`Theme` (`ui/theme.slint`) takes **nine inputs**: `family` (`int`, an index into `Theme.families`, default `0` = **Cinder**), `dark` (`bool`, default `true`), `accent` (`color`, default `#0a7aff`); four that only affect Liquid Glass: `glass-opacity` (`float`, 0 to 1, default 0.45), `glass-style` (`int`, 0 = Regular, 1 = Clear, 2 = Crystal), `glass-icon-style` (`int`, 0 = Line, 1 = Clear, 2 = Color, default 1; see [Icons](#icons)), and `reduced-transparency` (`bool`, follows the Windows transparency effects setting); and two for the Frosted option shared by both themes: `frosted` (`bool`, off by default) and `mica-active` (`bool`, set by the app once Mica is applied). Everything else is derived from these. There are two themes: **Cinder** (Windows 11 neutral surfaces, charcoal in dark mode) and **Liquid Glass** (translucent surfaces with backdrop-blur and Fresnel rim). `AppearanceGroup` has a "Theme" row for picking it (`show-family: false` hides it, `family-changed(int)` lets the app save). Five curated accents (`Theme.accents`, matching `cino_ui::color::ACCENTS`) are `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, and `#af52de`. See [docs/liquid-glass.md](docs/liquid-glass.md).
+`Theme` (`ui/theme.slint`) takes **twelve inputs**: `family` (`int`, an index into `Theme.families`, default `0` = **Cinder**), `dark` (`bool`, default `true`), `accent` (`color`, default `#0a7aff`); four that only affect Liquid Glass: `glass-opacity` (`float`, 0 to 1, default 0.45), `glass-style` (`int`, 0 = Regular, 1 = Clear, 2 = Crystal), `glass-icon-style` (`int`, 0 = Line, 1 = Clear, 2 = Color, default 1; see [Icons](#icons)), and `reduced-transparency` (`bool`, follows the Windows transparency effects setting); and two for the Frosted option shared by both themes: `frosted` (`bool`, off by default) and `mica-active` (`bool`, set by the app once Mica is applied); and three accessibility inputs, `high-contrast`, `contrast-colors`, `text-scale` (below). Everything else is derived from these. There are two themes: **Cinder** (Windows 11 neutral surfaces, charcoal in dark mode) and **Liquid Glass** (translucent surfaces with backdrop-blur and Fresnel rim). `AppearanceGroup` has a "Theme" row for picking it (`show-family: false` hides it, `family-changed(int)` lets the app save). Five curated accents (`Theme.accents`, matching `cino_ui::color::ACCENTS`) are `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, and `#af52de`. See [docs/liquid-glass.md](docs/liquid-glass.md).
+
+**High contrast and text size.** Three accessibility inputs follow the Windows settings: `high-contrast` (`bool`) with `contrast-colors` (the `ContrastColors` struct: the eight system colours `window`, `window-text`, `hotlight`, `gray-text`, `highlight`, `highlight-text`, `button-face`, `button-text`), and `text-scale` (`float`, 1.0 to 2.25, Accessibility > Text size). With `high-contrast` on the kit paints only with the system palette, as WinUI does: every surface is `window`, text and edges `window-text`, the primary button and the on switch `highlight` under `highlight-text`, links `hotlight`, hover and selection a `highlight` outline, icons one colour, and no shadows, gradients or translucency (Liquid Glass included). `text-scale` multiplies every `fs-*` token; one-line controls grow by `Theme.line-grow` so text is never clipped. On Windows read both, and again on `WM_SETTINGCHANGE`:
+
+```rust
+let theme = ui.global::<Theme>();
+match cino_ui::windows::contrast_palette() {
+    Some(p) => {
+        theme.set_contrast_colors(cino_ui::contrast_colors!(ContrastColors, p));
+        theme.set_high_contrast(true);
+    }
+    None => theme.set_high_contrast(false),
+}
+theme.set_text_scale(cino_ui::windows::text_scale_factor());
+```
+
+The app needs `export { Theme, ContrastColors } from "@cino-ui";` so Rust sees the struct. `tools/contrast.py` checks the Aquatic (dark) and Desert (light) palettes for both themes.
 
 | Group | Token | Dark (`dark: true`) | Light (`dark: false`) |
 |---|---|---|---|
@@ -329,6 +345,7 @@ Kit window frame integration on Windows (`src/windows.rs`):
 - Call `windows::apply_frame_when_ready(&ui, FrameConfig { radius: ui.global::<Theme>().get_r_window() as i32, ..Default::default() })` after `show()`, or use `windows::bind_frame(&ui, config, ...)` to feed `WindowFrame` (`active`, `maximized`, `hover-hit`, `pressed-hit`, `smooth`).
 - Match `TitleBar.show-maximize`, `minimize`/`maximize` flags, `WindowShell.radius` (8 DIP from `Theme.r-window` or 4 DIP from `Theme.r-window-small`), and list interactive title-bar rectangles in `FrameConfig.exclusions` (logical pixels).
 - Liquid Glass: `corners: CornerMode::Auto`, `backdrop: BackdropMode::ClearGlass` (use `None` when `should_reduce_transparency()`), set `Theme.reduced-transparency` following the same function; switch theme at runtime with `set_window_backdrop`.
+- Accessibility: set `Theme.high-contrast` and `Theme.contrast-colors` from `contrast_palette()` and `Theme.text-scale` from `text_scale_factor()` (see High contrast and text size in [Theme and tokens](#theme-and-tokens)).
 
 Quick checks from the repository root:
 

@@ -416,6 +416,9 @@ export component Icon {
         source: root.icon.asset;
         image-fit: contain;
         opacity: 1.0;
+        // Contrast themes: a one-colour glyph in the text colour, as
+        // Windows draws icons there.
+        colorize: Theme.high-contrast ? Theme.label : transparent;
     }
 
     // Liquid Glass `Line` (0) and `Clear` frosted mold (1) vector parts.
@@ -436,7 +439,8 @@ export component Icon {
                 height: 100%;
                 viewbox-width: 24;
                 viewbox-height: 24;
-                fill: root.frosted-mold
+                fill: Theme.high-contrast ? (part.stroke == "" ? Theme.label : transparent)
+                    : root.frosted-mold
                     ? (root.icon.parts.length == 1 && part.stroke == "" ? root.frosted-solid : Theme.glass-icon-glyph-frosted)
                     : part.ink;
                 stroke: transparent;
@@ -453,7 +457,8 @@ export component Icon {
                 viewbox-width: 24;
                 viewbox-height: 24;
                 fill: transparent;
-                stroke: root.frosted-mold ? IconPalette.ink.with-alpha(Theme.dark ? 0.92 : 0.86) : part.ink;
+                stroke: Theme.high-contrast ? Theme.label
+                    : root.frosted-mold ? IconPalette.ink.with-alpha(Theme.dark ? 0.92 : 0.86) : part.ink;
                 stroke-width: root.frosted-mold ? 1.25px : root.stroke-width;
                 stroke-line-cap: round;
                 stroke-line-join: round;

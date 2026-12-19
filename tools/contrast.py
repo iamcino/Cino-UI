@@ -38,6 +38,10 @@ Gates (exit 1 when any misses):
     every glass case, since the wallpaper cannot reach them.
   Sweep: every Oklch hue, chroma and lightness as the accent, Cinder roles
     on-accent / accent-fill / accent-text, so an app's own accent is safe.
+  Contrast themes (Windows High Contrast, Aquatic and Desert), both
+    families: every text role on every surface 4.5:1, edges, focus ring,
+    selection outline and knobs 3:1, and every surface the system window
+    colour (no tints or translucency left).
 Cinder hairlines (separator, sidebar-sel) and the ungated glass pairs are
 printed with `--` for review.
 
@@ -176,7 +180,7 @@ _TOKEN_RE = re.compile(
     r"|(?P<str>\"(?:\\.|[^\"\\])*\")"
     r"|(?P<at>@[a-z-]+)"
     r"|(?P<id>[A-Za-z_][A-Za-z0-9_-]*)"
-    r"|(?P<op>\|\||&&|==|!=|<=|>=|[?:<>+\-*/!(),.\[\]])"
+    r"|(?P<op>\|\||&&|==|!=|<=|>=|[?:<>+\-*/!(),.\[\]{}])"
     r")"
 )
 
@@ -324,6 +328,16 @@ class _Parser:
             node = self.ternary()
             self.take(")")
             return node
+        if kind == "op" and value == "{":
+            fields = []
+            while not self.peek("}"):
+                name = self.take()[1]
+                self.take(":")
+                fields.append((name, self.ternary()))
+                if self.peek(","):
+                    self.take(",")
+            self.take("}")
+            return ("struct", fields)
         if kind == "op" and value == "[":
             items = []
             while not self.peek("]"):
@@ -347,7 +361,7 @@ class ThemeModel:
     """Theme global properties and an evaluator over a set of inputs."""
 
     _PROP_RE = re.compile(
-        r"(?:in-out|in|out|private)?\s*property\s*<([a-z\[\]]+)>\s*([a-z0-9-]+)\s*(?::\s*(.*?))?;",
+        r"(?:in-out|in|out|private)?\s*property\s*<([A-Za-z\[\]]+)>\s*([a-z0-9-]+)\s*(?::\s*(.*?))?;",
         re.S,
     )
 
@@ -438,6 +452,8 @@ class _Scope:
             return self.ev(node[1])[int(self.ev(node[2]))]
         if kind == "list":
             return [self.ev(a) for a in node[1]]
+        if kind == "struct":
+            return {name: self.ev(v) for name, v in node[1]}
         if kind == "grad":
             return Gradient([(self.ev(c), self.ev(p)) for c, p in node[2]])
         raise ValueError(f"bad node {kind}")
@@ -771,6 +787,44 @@ def check_glass(model, report):
                 report.gate(f"{tag} separator/group worst on {back}", r, HAIRLINE_FLOOR)
 
 
+# Windows 11 contrast themes (the Theme default is Aquatic). The OS owns
+# these palettes; the gate checks that the kit's mapping puts text on
+# `window`, links in `hotlight`, `highlight-text` on `highlight` and edges
+# in `window-text`, so every pair is one the theme itself was designed for.
+CONTRAST_THEMES = (
+    ("aquatic", True, {
+        "window": "#202020", "window-text": "#ffffff", "hotlight": "#75e9fc", "gray-text": "#a6a6a6",
+        "highlight": "#8ee3f0", "highlight-text": "#263b50", "button-face": "#202020", "button-text": "#ffffff",
+    }),
+    ("desert", False, {
+        "window": "#fffaef", "window-text": "#3d3d3d", "hotlight": "#1c5e75", "gray-text": "#676767",
+        "highlight": "#903909", "highlight-text": "#fff5e3", "button-face": "#fffaef", "button-text": "#202020",
+    }),
+)
+
+
+def check_high_contrast(model, report):
+    for name, dark, palette in CONTRAST_THEMES:
+        colors = {k: Color(*parse_hex(v)) for k, v in palette.items()}
+        for family in (0, 1):
+            scope = model.bind(family=family, dark=dark, high_contrast=True, contrast_colors=colors,
+                               frosted=True, mica_active=True)
+            surf = surfaces(scope, (128, 128, 128))
+            tag = f"contrast {name} {'glass' if family else 'cinder'}"
+            for fg, bg in PAIRS + (("label3", "group"), ("label", "glass-popup"), ("label", "toast-bg")):
+                report.gate(f"{tag} {fg} on {bg}", ratio_on(scope, fg, surf[bg]), AA_FLOOR)
+            for fg in ("accent-text", "success-text", "warning-text", "danger-text"):
+                report.gate(f"{tag} {fg} on group", ratio_on(scope, fg, surf["group"]), AA_FLOOR)
+            fill = _over(scope["accent-fill"], surf["group"])
+            report.gate(f"{tag} on-accent on accent-fill", ratio_on(scope, "on-accent", fill), AA_FLOOR)
+            report.gate(f"{tag} knob-on on accent-fill", ratio_on(scope, "knob-on", fill), NON_TEXT_FLOOR)
+            for fg in ("separator", "card-border", "focus-ring", "sel-outline", "control-off-ring", "knob"):
+                report.gate(f"{tag} {fg} on group", ratio_on(scope, fg, surf["group"]), NON_TEXT_FLOOR)
+            for fg in ("window-bg", "group", "group-alt", "sidebar-bg", "glass-popup", "toast-bg"):
+                if surf[fg] != surf["window-bg"]:
+                    report.gate(f"{tag} {fg} is the system window colour", 0.0, 1.0)
+
+
 def run_theme(text):
     code, lines = evaluate(dump_tokens(text))
     if code == 2:
@@ -782,6 +836,7 @@ def run_theme(text):
         check_glass(model, report)
         check_accent_roles(model, report)
         check_accent_sweep(model, report)
+        check_high_contrast(model, report)
     except (KeyError, ValueError, TypeError, AttributeError) as err:
         return 2, lines + [f"config: cannot evaluate theme: {err!r}"]
     failed = code == 1 or report.failed
