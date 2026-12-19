@@ -3,7 +3,7 @@
 // crate and the window, add pages.
 
 import {
-    Theme, Lang, Icons, NavigationView, Page, PageHeader, PillButton,
+    Theme, Lang, Fluent, NavigationView, Page, PageHeader, PillButton,
     GroupBox, ToggleRow, AppearanceGroup,
 } from "@cino-ui";
 // bootstrap! drives these three globals from Rust, so they are re-exported.
@@ -27,8 +27,8 @@ export component AppWindow inherits Window {
         brand: "Starter";
         title: root.page == 0 ? Lang.t("Tổng quan", "Overview") : Lang.t("Cài đặt", "Settings");
         selected <=> root.page;
-        items: [{ text: Lang.t("Tổng quan", "Overview"), icon: Icons.home, section: Lang.t("Ứng dụng", "App") }];
-        footer-items: [{ text: Lang.t("Cài đặt", "Settings"), icon: Icons.settings }];
+        items: [{ text: Lang.t("Tổng quan", "Overview"), icon: Fluent.home, selected-icon: Fluent.home-filled, section: Lang.t("Ứng dụng", "App") }];
+        footer-items: [{ text: Lang.t("Cài đặt", "Settings"), icon: Fluent.settings, selected-icon: Fluent.settings-filled }];
         if root.page == 0: VerticalLayout {
             // Fixed header with the page's action; only the page scrolls.
             PageHeader {

@@ -19,6 +19,7 @@ Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa
 
 - **Màu nhấn:** đừng tô `Theme.accent` trực tiếp. Dùng `Theme.accent-fill` cho nền và `Theme.accent-text` cho chữ; cả hai đạt WCAG AA với mọi màu nhấn. Chữ trên nền nhấn dùng `Theme.on-accent` (đen ở chế độ tối).
 - **`Theme.label3` không dùng cho chữ** (chỉ 4.0:1 ở chế độ sáng): dùng `Theme.label2`.
+- **Icon điều hướng và nút:** đổi `Icons.*` (ảnh màu) sang `Fluent.*` (một màu) và đặt bản `-filled` làm `selected-icon`. Ảnh màu vẫn dùng được cho ô danh mục.
 - **Tên cho trình đọc màn hình:** `Switch` và `Slider` app tự đặt trong hàng của mình cần `accessible-label`. `ToggleRow` tự lấy tiêu đề. `PowerButton.label`, `RingProgress.label`, `Swatch.name`, `AccentPicker.names` có giá trị mặc định nhưng nên đặt theo nội dung app.
 - **`ContextMenu.dismissed()`:** đóng menu trong callback này để phím Esc có tác dụng.
 

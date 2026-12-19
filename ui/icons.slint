@@ -36,6 +36,10 @@ export struct IconData {
     parts: [IconPart],
     asset: image,
     uses-asset: bool,
+    // One filled path on a 20-unit grid, painted in Icon.color: the mono
+    // Fluent set (`Fluent` global, ui/fluent.slint). Takes precedence over
+    // the other fields.
+    glyph: string,
 }
 
 // Shared vivid inks. Read-only, derived from Theme.dark, no new Theme inputs
@@ -366,7 +370,7 @@ export component Icon {
 
     // Pack icons (which carry `parts` or `uses-asset`) get a translucent frosted
     // squircle tile in Liquid Glass `Clear` (1) and `Color` (2) modes.
-    property <bool> glass-tile: Theme.glass && Theme.glass-icon-style > 0 && (root.icon.parts.length > 0 || root.icon.uses-asset);
+    property <bool> glass-tile: Theme.glass && Theme.glass-icon-style > 0 && root.icon.glyph == "" && (root.icon.parts.length > 0 || root.icon.uses-asset);
     property <bool> frosted-mold: root.glass-tile && Theme.glass-icon-style == 1 && root.icon.parts.length > 0;
     property <length> pad: root.glass-tile ? round(self.width * 0.14 / 1px) * 1px : 0px;
     // Higher-contrast monochrome mold brush for single-part filled glyphs in Clear mode.
@@ -387,8 +391,19 @@ export component Icon {
         drop-shadow-color: Theme.segment-shadow;
     }
 
+    // Mono Fluent glyph (`Fluent.*`): a filled 20-unit path in Icon.color.
+    property <bool> mono: root.icon.glyph != "";
+    if root.mono: Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        fill: root.color;
+        commands: root.icon.glyph;
+    }
+
     // Inline utility stroke glyphs (check, chevrons, sun, moon, etc.).
-    if !root.icon.uses-asset && root.icon.parts.length == 0: Path {
+    if !root.mono && !root.icon.uses-asset && root.icon.parts.length == 0: Path {
         width: 100%;
         height: 100%;
         viewbox-width: 24;
@@ -399,7 +414,7 @@ export component Icon {
         stroke-line-join: round;
         commands: root.icon.stroke;
     }
-    if !root.icon.uses-asset && root.icon.parts.length == 0 && root.icon.fill != "": Path {
+    if !root.mono && !root.icon.uses-asset && root.icon.parts.length == 0 && root.icon.fill != "": Path {
         width: 100%;
         height: 100%;
         viewbox-width: 24;
@@ -412,7 +427,7 @@ export component Icon {
     }
 
     // Cinder Fluent asset OR Liquid Glass `Clear Colored` (asset sealed inside neutral glass tile).
-    if root.icon.uses-asset: Image {
+    if !root.mono && root.icon.uses-asset: Image {
         x: root.pad;
         y: root.pad;
         width: parent.width - root.pad * 2;
@@ -426,7 +441,7 @@ export component Icon {
     }
 
     // Liquid Glass `Line` (0) and `Clear` frosted mold (1) vector parts.
-    if !root.icon.uses-asset: Rectangle {
+    if !root.mono && !root.icon.uses-asset: Rectangle {
         x: root.pad;
         y: root.pad;
         width: parent.width - root.pad * 2;

@@ -194,7 +194,7 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 
 ## Component catalog
 
-`ui/index.slint` exports all **79** symbols, grouped by module and gallery page:
+`ui/index.slint` exports all **80** symbols, grouped by module and gallery page:
 
 ### Foundation globals (`theme.slint`, `lang.slint`, `motion.slint`, `focus.slint`)
 
@@ -294,6 +294,8 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 ## Icons
 
 `ui/icons.slint` provides a **24-unit grid** icon system with five exports: `Icons`, `Icon`, `IconData`, `IconPart`, and `IconPalette`.
+
+**One-colour interface icons (from 0.11): the `Fluent` global** (`ui/fluent.slint`). 58 icons from [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (Microsoft, MIT licence, `ui/glyphs/fluent/LICENSE`), each in Regular (`Fluent.home`) and Filled (`Fluent.home-filled`), drawn as one path on a 20-unit grid in `Icon.color`. So they follow the theme, the accent and high contrast, and get no glass tile in Liquid Glass. Use them for navigation, buttons and controls, with the Filled twin for the selected entry (`NavItem.selected-icon`, `SidebarItem.selected-icon`). The kit's own controls use them (the chevrons in `ValueRow` and `LinkRow`, the close marks in `ListSheet` and `NoticeStrip`, `PathPicker`, the `NavigationView` menu and back buttons). The list is `ui/glyphs/fluent/icons.txt`; `tools/fluent_icons.py --package <unpacked @fluentui/svg-icons>` regenerates the file, and `--list <app list> --out <file>` writes a file with only the icons an app uses. The `Icons` colour pack below stays, for category tiles.
 
 - **Single-color vector icons (legacy)**: use `stroke` and optional `fill` in `IconData` (`parts` empty, `uses-asset: false`), rendered as `Path` with `1.4px` round-cap strokes tinted by `Icon.color`.
 - **Multicolor layered icons (`IconPart`)**: populate `parts` with `{ stroke, fill, ink }` layers using `IconPalette` inks (derived from `Theme.dark`). `IconPalette.slate` is a neutral blue-grey for utility or generic glyphs; keep `violet` for the brand mark and the few icons that need it, so a page full of icons does not all lean purple.

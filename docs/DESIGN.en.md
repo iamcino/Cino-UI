@@ -82,6 +82,8 @@ Weights: 400 for body, 500 for values, 600 for headings and buttons, 700 for pag
 
 `ui/icons.slint` standardizes icons on a **24x24** grid with five exports: `Icons`, `Icon`, `IconData`, `IconPart`, and `IconPalette`.
 
+- **One-colour interface icons (`Fluent`, from 0.11)**: navigation, buttons and controls use the `Fluent` global (Fluent UI System Icons, MIT): one filled path on a 20-unit grid, tinted by `Icon.color`, Regular and `-filled`. A selected entry switches to its Filled twin instead of recolouring art. The colour pack below is now for category tiles (download groups, file kinds).
+
 - **Color pack (`uses-asset: true`)**: the primary language. 96px PNGs in `ui/glyphs/`, extracted from genuine Fluent geometry at the pinned revision (sources and sha256 in `ui/glyphs/sources/FLUENT-PROVENANCE.md`) with the two-ink glass gradient per hue; `Icon` paints them as is, `Icon.color` never tints. A selected pack icon keeps its colors; selection reads from the row background and bold label, never from recoloring the art. Kit surfaces (sidebar, toolbar-class controls, dialogs where pack fits) consume pack entries.
 - **Stroke vectors (`parts` empty, `uses-asset: false`)**: only the inline utility set remains - small inline marks (check, chevrons, plus/minus, close) rendering `stroke` (default `stroke-width: 1.4px`, round caps and joins) and optional `fill` tinted by `Icon.color`. No surface mixes both languages for the same role.
 - **Multicolor layered (`parts` non-empty)**: paints each `IconPart` back to front (`fill` then `stroke`) using `IconPalette` inks (derived from `Theme.dark`, ignoring `Icon.color`).

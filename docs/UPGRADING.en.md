@@ -19,6 +19,7 @@ It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (s
 
 - **Accent:** do not paint `Theme.accent` raw. Use `Theme.accent-fill` for fills and `Theme.accent-text` for text; both reach WCAG AA for any accent. Text on an accent fill takes `Theme.on-accent` (black in dark mode).
 - **`Theme.label3` is not for text** (4.0:1 in light mode): use `Theme.label2`.
+- **Navigation and button icons:** move from `Icons.*` (colour art) to `Fluent.*` (one colour) and set the `-filled` twin as `selected-icon`. The colour art still suits category tiles.
 - **Screen-reader names:** a `Switch` or `Slider` the app places in its own row needs `accessible-label`; `ToggleRow` takes its title by itself. `PowerButton.label`, `RingProgress.label`, `Swatch.name` and `AccentPicker.names` have defaults but should name the app's content.
 - **`ContextMenu.dismissed()`:** close the menu there so Esc works.
 

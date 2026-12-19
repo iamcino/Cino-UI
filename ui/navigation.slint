@@ -4,7 +4,8 @@ import { Theme } from "theme.slint";
 import { SmoothRect } from "smooth.slint";
 import { Motion } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
-import { Icon, IconData, Icons } from "icons.slint";
+import { Icon, IconData } from "icons.slint";
+import { Fluent } from "fluent.slint";
 import { Lang } from "lang.slint";
 import { ScrollBar } from "widgets.slint";
 
@@ -220,7 +221,8 @@ export component SidebarItem {
             Rectangle {
                 width: 26px;
                 Icon {
-                    property <length> side: Theme.glass && Theme.glass-icon-style > 0 ? 26px : 20px;
+                    // Mono Fluent glyphs never get a glass tile, so they stay 20px.
+                    property <length> side: Theme.glass && Theme.glass-icon-style > 0 && root.icon.glyph == "" ? 26px : 20px;
                     icon: root.selected && root.has-selected-icon ? root.selected-icon : root.icon;
                     width: self.side;
                     height: self.side;
@@ -485,7 +487,7 @@ component NavPaneContent {
         HorizontalLayout {
             alignment: start;
             NavButton {
-                icon: Icons.menu;
+                icon: Fluent.menu;
                 label: Lang.t("Mở hoặc đóng thanh điều hướng", "Open or close navigation");
                 clicked => { root.toggle(); }
             }
@@ -543,8 +545,8 @@ component NavPaneContent {
 //
 //     nav := NavigationView {
 //         brand: "My app";
-//         items: [{ text: "Home", icon: Icons.home }, ...];
-//         footer-items: [{ text: "Settings", icon: Icons.settings }];
+//         items: [{ text: "Home", icon: Fluent.home, selected-icon: Fluent.home-filled }, ...];
+//         footer-items: [{ text: "Settings", icon: Fluent.settings }];
 //         if nav.selected == 0: Page { ... }
 //     }
 //
@@ -615,7 +617,7 @@ export component NavigationView {
         padding-top: 2px;
         spacing: 4px;
         NavButton {
-            icon: Icons.menu;
+            icon: Fluent.menu;
             label: Lang.t("Mở thanh điều hướng", "Open navigation");
             clicked => { root.toggle(); }
         }
@@ -802,7 +804,7 @@ export component Pane inherits Rectangle {
             if root.show-back: VerticalLayout {
                 alignment: center;
                 NavButton {
-                    icon: Icons.back;
+                    icon: Fluent.back;
                     label: Lang.t("Quay lại", "Back");
                     clicked => { root.back(); }
                 }
