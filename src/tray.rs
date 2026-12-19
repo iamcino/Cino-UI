@@ -226,44 +226,41 @@ pub fn recolor_between(
 
 /// Swaps the dark tile for [`LIGHT_TILE`] and keeps the logo and the
 /// anti-aliased edges: each pixel is `a * logo + (1 - a) * tile`, so adding
-/// `(1 - a) * (light - dark)` changes only the tile part. The dark tile is
-/// read per row from the pixels that are pure tile.
+/// `(1 - a) * (light - dark)` changes only the tile part. The dark tile is a
+/// straight-line fit, top to bottom, through the pixels that are pure tile:
+/// a mean per row was thrown off by rows with few or no such pixels (under
+/// the logo, along the rim) and drew faint horizontal lines on the light tile.
 pub fn lighten_tile(rgba: &mut [u8], logo: &[u8], rim: &[u8], size: usize) {
     let pure = |i: usize| rgba[i * 4 + 3] == 255 && logo[i] == 0 && rim[i] < 32;
-    let mut all = [0f32; 3];
-    let mut all_n = 0f32;
-    let mut rows = vec![None; size];
-    for (y, row) in rows.iter_mut().enumerate() {
-        let mut sum = [0f32; 3];
-        let mut n = 0f32;
-        for x in 0..size {
-            let i = y * size + x;
-            if pure(i) {
-                for k in 0..3 {
-                    sum[k] += rgba[i * 4 + k] as f32;
-                }
-                n += 1.0;
-            }
-        }
-        if n > 0.0 {
-            *row = Some(sum.map(|v| v / n));
-            for k in 0..3 {
-                all[k] += sum[k];
-            }
-            all_n += n;
+    // Least squares per channel: dark(y) = mean + slope * (y - mean_y).
+    let (mut n, mut sy, mut syy) = (0f64, 0f64, 0f64);
+    let (mut sc, mut syc) = ([0f64; 3], [0f64; 3]);
+    for i in (0..size * size).filter(|&i| pure(i)) {
+        let y = (i / size) as f64;
+        n += 1.0;
+        sy += y;
+        syy += y * y;
+        for k in 0..3 {
+            let c = rgba[i * 4 + k] as f64;
+            sc[k] += c;
+            syc[k] += y * c;
         }
     }
-    if all_n == 0.0 {
+    if n == 0.0 {
         return;
     }
-    let fallback = all.map(|v| v / all_n);
+    let my = sy / n;
+    let vy = syy / n - my * my;
+    let mean = sc.map(|v| v / n);
+    let slope: [f64; 3] = std::array::from_fn(|k| if vy > 1e-9 { (syc[k] / n - my * mean[k]) / vy } else { 0.0 });
+    let dark_at = |y: usize| -> [f32; 3] { std::array::from_fn(|k| (mean[k] + slope[k] * (y as f64 - my)) as f32) };
     let (top, bottom) = LIGHT_TILE;
     for (i, px) in rgba.chunks_exact_mut(4).enumerate() {
         if px[3] == 0 {
             continue;
         }
         let y = i / size;
-        let dark = rows[y].unwrap_or(fallback);
+        let dark = dark_at(y);
         let t = if size > 1 { y as f32 / (size - 1) as f32 } else { 0.0 };
         let a = logo[i] as f32 / 255.0;
         for k in 0..3 {
@@ -456,6 +453,36 @@ mod tests {
         assert_eq!(px(12, 8), &[100, 100, 100]);
         // Off on a light taskbar: the rim pixel takes the light edge grey.
         assert_eq!(px(0, 0), &LIGHT_EDGE);
+    }
+
+    #[test]
+    fn light_tile_has_no_row_lines() {
+        // A graphite tile darkening top to bottom, with a row and the top and
+        // bottom rows holding no pure tile pixel (logo across, rim along the
+        // edge): every tile row must still come out on the light gradient.
+        let size = 32;
+        let mut rgba = vec![0u8; size * size * 4];
+        let mut logo = vec![0u8; size * size];
+        let mut rim = vec![0u8; size * size];
+        for i in 0..size * size {
+            let (x, y) = (i % size, i / size);
+            let v = (70.0 - 55.0 * y as f32 / (size - 1) as f32).round() as u8;
+            rgba[i * 4..i * 4 + 4].copy_from_slice(&[v, v, v, 255]);
+            if y == 20 && x > 2 {
+                logo[i] = 255;
+            }
+            if y < 3 || y > size - 4 {
+                rim[i] = 200;
+            }
+        }
+        lighten_tile(&mut rgba, &logo, &rim, size);
+        let (top, bottom) = LIGHT_TILE;
+        for y in 0..size {
+            let t = y as f32 / (size - 1) as f32;
+            let want = top[0] as f32 + (bottom[0] as f32 - top[0] as f32) * t;
+            let got = rgba[(y * size) * 4] as f32;
+            assert!((got - want).abs() <= 2.0, "row {y}: {got} vs {want}");
+        }
     }
 
     #[test]
