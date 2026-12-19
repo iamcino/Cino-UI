@@ -66,6 +66,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `src/lib.rs` | `library_paths()` for build.rs |
 | `src/color.rs` | `#rrggbb`, `ACCENTS` |
 | `src/accessibility.rs` | `ContrastPalette`, `contrast_colors!`, text size factor |
+| `src/prefs.rs` | Saved Appearance choices, `bootstrap!` |
 | `src/tray.rs` | Accent tray icon from `tray.bin` |
 | `src/window.rs` | Feature `winit` |
 | `src/windows.rs` | Feature `windows` |
@@ -76,6 +77,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `docs/screenshots/` | Gallery and real-app screenshots |
 | `tools/junk-guard.py` | Refuses tracked generated mass and scratch files |
 | `tools/a11y_check.py` | Screen-reader gate: every interactive component declares `accessible-role` and a name; status components a live region |
+| `tools/upgrade_check.py` | Lists what an app must change before bumping cino-ui (docs/UPGRADING.md) |
 | `tools/lock_check.py` | Release-bump lock guard: fails when `Cargo.toml` and `Cargo.lock` disagree |
 | `tools/make_icons.py` | SVG to `.ico` and `tray.bin` |
 

@@ -10,6 +10,8 @@
 - [DESIGN.en.md](DESIGN.en.md) - Principles, token model, type scale, icon grid, chrome rules, motion routing, integration convention (English)
 - [liquid-glass.md](liquid-glass.md) - Hướng dẫn Liquid Glass (Tiếng Việt)
 - [liquid-glass.en.md](liquid-glass.en.md) - Liquid Glass guide (English)
+- [UPGRADING.md](UPGRADING.md) - Nâng phiên bản: app phải sửa gì ở mỗi bản phá tương thích (Tiếng Việt)
+- [UPGRADING.en.md](UPGRADING.en.md) - Upgrading: what an app changes at each breaking release (English)
 
 ## Đóng góp, lịch sử và pháp lý / Contributing, history, and legal
 

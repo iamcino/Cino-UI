@@ -1,0 +1,68 @@
+// The smallest app on cino-ui: a sidebar, two pages and the Appearance
+// group. Copy the folder, rename the crate and the window, add pages.
+
+import {
+    Theme, Lang, Icons, Icon, Sidebar, SidebarBrand, SidebarSection, SidebarItem, Page,
+    GroupBox, Row, ToggleRow, AppearanceGroup,
+} from "@cino-ui";
+// bootstrap! drives these three globals from Rust, so they are re-exported.
+export { Theme, Lang, AppearanceEvents } from "@cino-ui";
+
+export component AppWindow inherits Window {
+    title: "Cino UI Starter";
+    preferred-width: 880px;
+    preferred-height: 600px;
+    min-width: 640px;
+    min-height: 420px;
+    background: Theme.window-bg;
+    default-font-family: Theme.font;
+
+    in-out property <int> page: 0;
+    in-out property <bool> notifications: true;
+
+    HorizontalLayout {
+        Sidebar {
+            SidebarBrand {
+                text: "Starter";
+                Icon { icon: Icons.home; color: Theme.accent-fill; width: 24px; height: 24px; }
+            }
+            Rectangle { height: 10px; }
+            SidebarSection { text: Lang.t("Ứng dụng", "App"); }
+            SidebarItem {
+                text: Lang.t("Tổng quan", "Overview");
+                icon: Icons.home;
+                selected: root.page == 0;
+                clicked => { root.page = 0; }
+            }
+            SidebarItem {
+                text: Lang.t("Cài đặt", "Settings");
+                icon: Icons.settings;
+                selected: root.page == 1;
+                clicked => { root.page = 1; }
+            }
+            // Fills the rest, so the sidebar (and the window) can grow tall.
+            Rectangle { }
+        }
+        // Pages sit in a Rectangle so each takes the width left of the
+        // sidebar, not the whole window.
+        Rectangle {
+            if root.page == 0: Page {
+                title: Lang.t("Tổng quan", "Overview");
+                description: Lang.t("Trang đầu của app. Thay bằng nội dung của bạn.", "The app's first page. Replace it with your own.");
+                GroupBox {
+                    title: Lang.t("Thông báo", "Notifications");
+                    ToggleRow {
+                        title: Lang.t("Bật thông báo", "Turn on notifications");
+                        subtitle: Lang.t("Một hàng có công tắc", "A row with a switch");
+                        checked <=> root.notifications;
+                    }
+                }
+            }
+            if root.page == 1: Page {
+                title: Lang.t("Cài đặt", "Settings");
+                // Every choice here is saved and restored by bootstrap!.
+                AppearanceGroup { }
+            }
+        }
+    }
+}

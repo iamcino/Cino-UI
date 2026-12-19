@@ -5,10 +5,24 @@
 // save. Swatches only call `accent-picked`; Rust saves and sets Theme.accent
 // back, so Rust stays the single source of truth for the accent. The theme
 // picker flips Theme.family itself, then `family-changed` lets Rust save.
+// Every change also calls the AppearanceEvents global, which
+// `cino_ui::bootstrap!` listens to, so an app need not wire each callback.
 
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
 import { Swatch, Slider, GroupBox, ToggleRow, Row, RowSeparator, Segmented, ThemeSwitch } from "widgets.slint";
+
+// One place Rust can listen to every Appearance change, whatever component
+// the app put the rows in: `cino_ui::bootstrap!` saves the choices here and
+// applies a picked accent. Apps that wire AppearanceGroup's own callbacks
+// keep working; the global only adds a second listener.
+export global AppearanceEvents {
+    // Any setting in AppearanceGroup changed (Theme / Lang already updated).
+    callback changed();
+    // A swatch was picked. Theme.accent is not set by the kit: the app (or
+    // bootstrap!) sets it, so Rust stays the single source of truth.
+    callback accent-picked(color);
+}
 
 // A row of accent swatches; the ring marks the current Theme.accent.
 export component AccentPicker {
@@ -95,6 +109,7 @@ export component AppearanceGroup inherits GroupBox {
             selected(i) => {
                 Theme.family = i;
                 root.family-changed(i);
+                AppearanceEvents.changed();
             }
         }
     }
@@ -109,6 +124,7 @@ export component AppearanceGroup inherits GroupBox {
                 Theme.glass-style = i;
                 Theme.glass-opacity = i == 0 ? 0.45 : (i == 1 ? 0.20 : 0.05);
                 root.glass-style-changed(i);
+                AppearanceEvents.changed();
                 root.glass-opacity-changed(Theme.glass-opacity);
             }
         }
@@ -123,6 +139,7 @@ export component AppearanceGroup inherits GroupBox {
             selected(i) => {
                 Theme.glass-icon-style = i;
                 root.glass-icon-style-changed(i);
+                AppearanceEvents.changed();
             }
         }
     }
@@ -145,7 +162,7 @@ export component AppearanceGroup inherits GroupBox {
                 value <=> Theme.glass-opacity;
                 minimum: 0.0;
                 maximum: 1.0;
-                changed(v) => { root.glass-opacity-changed(v); }
+                changed(v) => { root.glass-opacity-changed(v); AppearanceEvents.changed(); }
             }
         }
     }
@@ -159,13 +176,13 @@ export component AppearanceGroup inherits GroupBox {
                 : Lang.t("Cần Windows 11 và góc cửa sổ bo mịn", "Needs Windows 11 with smooth window corners"));
         enabled: Theme.glass || root.mica-available;
         checked <=> Theme.frosted;
-        toggled(on) => { root.frosted-changed(on); }
+        toggled(on) => { root.frosted-changed(on); AppearanceEvents.changed(); }
     }
     if root.show-frosted: RowSeparator { }
     if !Theme.glass: ToggleRow {
         title: Lang.t("Chế độ tối", "Dark mode");
         checked <=> Theme.dark;
-        toggled(on) => { root.dark-changed(on); }
+        toggled(on) => { root.dark-changed(on); AppearanceEvents.changed(); }
     }
     if Theme.glass: Row {
         title: Lang.t("Chế độ tối", "Dark mode");
@@ -173,7 +190,7 @@ export component AppearanceGroup inherits GroupBox {
             dark <=> Theme.dark;
             light-label: Lang.t("Sáng", "Light");
             dark-label: Lang.t("Tối", "Dark");
-            toggled(on) => { root.dark-changed(on); }
+            toggled(on) => { root.dark-changed(on); AppearanceEvents.changed(); }
         }
     }
     RowSeparator { }
@@ -181,7 +198,7 @@ export component AppearanceGroup inherits GroupBox {
         title: Lang.t("Màu nhấn", "Accent colour");
         AccentPicker {
             accents: root.accents;
-            picked(c) => { root.accent-picked(c); }
+            picked(c) => { root.accent-picked(c); AppearanceEvents.accent-picked(c); }
         }
     }
     if root.show-language: RowSeparator { }
@@ -194,6 +211,7 @@ export component AppearanceGroup inherits GroupBox {
             selected(i) => {
                 Lang.english = i == 1;
                 root.language-changed(i == 1);
+                AppearanceEvents.changed();
             }
         }
     }

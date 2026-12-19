@@ -52,6 +52,9 @@ It is built as a **foundation, not a style law**: apps compose their own screens
 1. Add `cino-ui` to `[dependencies]` in the app's `Cargo.toml` (with the Windows-side features it needs).
 2. In the app's `build.rs`, map `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()` and `slint_build::CompilerConfiguration::with_library_paths`.
 3. In the app's `.slint` files, import from `@cino-ui` and re-export the globals so Rust can access them.
+4. In `main.rs`, call `let _kit = cino_ui::bootstrap!(ui, "app-name");` right after creating the window. It loads the saved Appearance choices (theme, dark/light, accent, glass, frosted, language), follows the Windows accessibility settings (less transparency, high contrast, text size) and saves every change the user makes in `AppearanceGroup` to `%APPDATA%\app-name\appearance.ini`. The root `.slint` needs `export { Theme, Lang, AppearanceEvents } from "@cino-ui";`. The window frame and the Mica/glass backdrop stay with the app (`windows::bind_frame`, `windows::set_window_backdrop`).
+
+The smallest app is in [`examples/starter`](examples/starter): copy the folder to start a new app. Before bumping cino-ui, read [docs/UPGRADING.en.md](docs/UPGRADING.en.md) and run `python tools/upgrade_check.py <app folder>`.
 
 The older vendor-sync model (copy the canonical tree alongside `KIT-VERSION` and `upstream-files.sha256`) remains as the legacy workflow for vendored copies; new apps should use crates.io.
 
@@ -138,7 +141,7 @@ match cino_ui::windows::contrast_palette() {
 theme.set_text_scale(cino_ui::windows::text_scale_factor());
 ```
 
-The app needs `export { Theme, ContrastColors } from "@cino-ui";` so Rust sees the struct. `tools/contrast.py` checks the Aquatic (dark) and Desert (light) palettes for both themes.
+The `ContrastColors` struct is generated in Rust once the app re-exports `Theme`. `cino_ui::bootstrap!` (Getting started) does all of the above and checks the settings again every 3 seconds. `tools/contrast.py` checks the Aquatic (dark) and Desert (light) palettes for both themes.
 
 | Group | Token | Dark (`dark: true`) | Light (`dark: false`) |
 |---|---|---|---|

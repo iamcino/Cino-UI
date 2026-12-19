@@ -702,6 +702,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "cino-ui-starter"
+version = "0.1.0"
+dependencies = [
+ "cino-ui",
+ "i-slint-backend-testing",
+ "slint",
+ "slint-build",
+]
+
+[[package]]
 name = "clang-sys"
 version = "1.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

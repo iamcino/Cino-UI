@@ -1,0 +1,24 @@
+[package]
+name = "cino-ui-starter"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "The smallest app on cino-ui: copy this folder to start a new app"
+
+[dependencies]
+# No Slint default features: they pull in the system tray, which the kit's
+# feature gate forbids. Pick the backend and one renderer.
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg", "accessibility", "compat-1-2"] }
+cino-ui = { path = "../.." }
+
+[target.'cfg(windows)'.dependencies]
+# On Windows the kit reads the OS accessibility settings (contrast theme,
+# text size, less transparency) for bootstrap!.
+cino-ui = { path = "../..", features = ["windows", "renderer-femtovg"] }
+
+[build-dependencies]
+slint-build = "1.19.1"
+cino-ui = { path = "../..", default-features = false }
+
+[dev-dependencies]
+i-slint-backend-testing = "=1.19.1"

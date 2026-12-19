@@ -80,6 +80,38 @@ macro_rules! contrast_colors {
     }};
 }
 
+/// The OS settings the Theme follows on its own: less transparency, a
+/// contrast theme and the text size. [`os_settings`] reads them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OsSettings {
+    pub reduced_transparency: bool,
+    pub contrast: Option<ContrastPalette>,
+    pub text_scale: f32,
+}
+
+impl Default for OsSettings {
+    fn default() -> Self {
+        Self { reduced_transparency: false, contrast: None, text_scale: 1.0 }
+    }
+}
+
+/// Reads [`OsSettings`] from Windows (feature `windows`). Elsewhere, or
+/// without the feature, the defaults: nothing to follow.
+pub fn os_settings() -> OsSettings {
+    #[cfg(all(windows, feature = "windows"))]
+    {
+        OsSettings {
+            reduced_transparency: crate::windows::should_reduce_transparency(),
+            contrast: crate::windows::contrast_palette(),
+            text_scale: crate::windows::text_scale_factor(),
+        }
+    }
+    #[cfg(not(all(windows, feature = "windows")))]
+    {
+        OsSettings::default()
+    }
+}
+
 /// Windows stores text size as a percentage (`TextScaleFactor`, 100 to
 /// 225). Returns the factor for `Theme.text-scale`, clamped to that range;
 /// out-of-range or missing values give 1.0.

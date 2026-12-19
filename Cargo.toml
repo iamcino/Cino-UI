@@ -49,7 +49,7 @@ windows-sys = { version = "0.101", optional = true, features = [
 ] }
 
 [workspace]
-members = [".", "examples/gallery"]
+members = [".", "examples/gallery", "examples/starter"]
 
 # Recommended release profile (size-first, from the 2026-12-09 size spike:
 # gallery 20.17 MB -> 9.80 MB exe with this profile plus panic-abort; this

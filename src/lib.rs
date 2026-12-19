@@ -9,7 +9,8 @@
 //!   [`color`] (accent `#rrggbb` <-> colour), [`tray`] (tray icon recoloured in
 //!   the accent), [`layout`] (caption-strip contract), with features `winit` /
 //!   `windows` the frameless window helpers and Windows chrome,
-//!   [`accessibility`] (contrast theme palette, text size), and, with
+//!   [`accessibility`] (contrast theme palette, text size), [`prefs`] (saved
+//!   Appearance choices and the `bootstrap!` macro), and, with
 //!   feature `glass-optics`, [`glass`] (CPU lens renderer for showcases).
 //!
 //! See README.md for the step-by-step guide.
@@ -20,6 +21,8 @@ use std::path::PathBuf;
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 #[cfg(feature = "runtime")]
 pub mod accessibility;
+#[cfg(feature = "runtime")]
+pub mod prefs;
 pub mod color;
 #[cfg(feature = "glass-optics")]
 pub mod glass;

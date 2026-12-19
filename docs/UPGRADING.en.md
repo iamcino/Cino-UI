@@ -1,0 +1,29 @@
+# Upgrading cino-ui
+
+Every release with a breaking change has a section here: what an app has to change, should change, and can turn on. Before bumping, run:
+
+```bash
+python tools/upgrade_check.py <app folder>
+```
+
+It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (should fix) and INFO (optional). It exits 1 while an ERROR is left.
+
+## 0.10 to 0.11
+
+### Must change
+
+- **`GlassSurface.fill` is a `color`**, no longer a `brush`. Flat colours keep working; a gradient has to become one colour.
+- **The fill and border of `GlassSurface`, `StatTile`, `Dialog`, `ListSheet`, `DialogFrame`, `ContextMenu`, `Toast`, `NoticeStrip`, `CountdownPill` are painted by an inner `SmoothRect`.** An app that sets `background` or `border-*` on these components gets its own layer on top: remove those properties.
+
+### Should change
+
+- **Accent:** do not paint `Theme.accent` raw. Use `Theme.accent-fill` for fills and `Theme.accent-text` for text; both reach WCAG AA for any accent. Text on an accent fill takes `Theme.on-accent` (black in dark mode).
+- **`Theme.label3` is not for text** (4.0:1 in light mode): use `Theme.label2`.
+- **Screen-reader names:** a `Switch` or `Slider` the app places in its own row needs `accessible-label`; `ToggleRow` takes its title by itself. `PowerButton.label`, `RingProgress.label`, `Swatch.name` and `AccentPicker.names` have defaults but should name the app's content.
+- **`ContextMenu.dismissed()`:** close the menu there so Esc works.
+
+### Can turn on
+
+- **`cino_ui::bootstrap!`** replaces the app's own Rust wiring of `Theme`, `Lang` and the saved Appearance choices. Re-export `Theme`, `Lang`, `AppearanceEvents` from `@cino-ui`, then `let _kit = cino_ui::bootstrap!(ui, "app-name");`. Example: `examples/starter`.
+- **Windows high contrast and text size** (`Theme.high-contrast`, `Theme.contrast-colors`, `Theme.text-scale`): `bootstrap!` follows them. Without it, read `cino_ui::windows::contrast_palette()` and `text_scale_factor()`.
+- **`Dialog.primary-index` and `cancel-index`:** the defaults keep today's behaviour (last button primary, Esc answers the first). Set `primary-index: 0` for the Fluent order.
