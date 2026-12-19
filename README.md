@@ -47,7 +47,7 @@ Thư viện được thiết kế theo hướng **nền móng, không phải lu�
 
 ## Bắt đầu
 
-`cino-ui` đã phát hành trên crates.io (phiên bản hiện hành 0.10.1). Ứng dụng tiêu thụ khai báo dependency Cargo tới crate thay vì vendor code nguồn. UDM dùng ghim registry chính xác (`=x.y.z`) và không bao giờ vendor; Yeager dùng ghim registry tương tự và giữ một `[patch.crates-io]` tùy chọn tới commit đã kiểm thử trên main khi cần. Cách tích hợp hiện hành:
+`cino-ui` đã phát hành trên crates.io (phiên bản hiện hành 0.11.0). Ứng dụng tiêu thụ khai báo dependency Cargo tới crate thay vì vendor code nguồn. UDM dùng ghim registry chính xác (`=x.y.z`) và không bao giờ vendor; Yeager dùng ghim registry tương tự và giữ một `[patch.crates-io]` tùy chọn tới commit đã kiểm thử trên main khi cần. Cách tích hợp hiện hành:
 
 1. Thêm `cino-ui` vào `[dependencies]` trong `Cargo.toml` của ứng dụng (kèm feature phía Windows cần thiết).
 2. Trong `build.rs` của ứng dụng, ánh xạ khóa thư viện `@cino-ui` tới `ui/index.slint` của crate qua `cino_ui::library_paths()` và `slint_build::CompilerConfiguration::with_library_paths`.
@@ -340,7 +340,7 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 ## Câu hỏi thường gặp
 
 **`cino-ui` được phân phối thế nào?**
-Crate đã phát hành trên crates.io (phiên bản hiện hành 0.10.1) và ứng dụng tiêu thụ UDM, Yeager đều khai báo dependency Cargo ở đó: UDM ghim chính xác `=x.y.z` và không vendor, Yeager ghim tương tự kèm một `[patch.crates-io]` tùy chọn tới commit main đã kiểm thử. `build.rs` trỏ `with_library_paths` tới `ui/index.slint` của crate qua `cino_ui::library_paths()`. Vendor-sync với `KIT-VERSION` là quy trình legacy cho bản sao được vendor hóa.
+Crate đã phát hành trên crates.io (phiên bản hiện hành 0.11.0) và ứng dụng tiêu thụ UDM, Yeager đều khai báo dependency Cargo ở đó: UDM ghim chính xác `=x.y.z` và không vendor, Yeager ghim tương tự kèm một `[patch.crates-io]` tùy chọn tới commit main đã kiểm thử. `build.rs` trỏ `with_library_paths` tới `ui/index.slint` của crate qua `cino_ui::library_paths()`. Vendor-sync với `KIT-VERSION` là quy trình legacy cho bản sao được vendor hóa.
 
 **Khung cửa sổ và khay hệ thống hoạt động thế nào?**
 Kit tự vẽ toàn bộ khung cửa sổ theo hướng Yeager (không dùng khung cửa sổ gốc của Windows): `src/windows.rs` giữ `WS_OVERLAPPEDWINDOW` và thu hồi toàn bộ `WM_NCCALCSIZE` làm vùng client, còn `WindowShell`, `TitleBar` và `CaptionButton` vẽ nền đặc `Theme.window-bg` với cung bo 8px (`Theme.r-window`, hoặc `Theme.r-window-small` 4px). Các góc được cắt bằng window region native (`CreateRoundRectRgn` + `SetWindowRgn`, bán kính 8 DIP theo DPI) kèm hit-test thật (`WM_NCHITTEST`: kéo tiêu đề, thu nhỏ, phóng to, đóng, cạnh/góc đổi cỡ và vùng loại trừ `exclusions`) nên **Snap** và **Snap Layouts** trên nút phóng to vẫn hoạt động tự nhiên như cửa sổ Windows gốc. `CornerMode::Auto` giao góc cho DWM trên Windows 11 có GPU thật (góc mịn, có bóng). `FrameConfig.backdrop` mặc định `None`; Liquid Glass dùng `ClearGlass` cùng `Smooth` hoặc `Auto`. Thay backdrop lúc chạy bằng `set_window_backdrop`. Khay hệ thống vẫn dùng icon vẽ riêng (`cino_ui::tray::TrayArt` tô `tray.bin` theo màu nhấn, `windows::tray_icon_size`, `windows::set_menu_theme`).

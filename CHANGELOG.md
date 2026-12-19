@@ -6,6 +6,19 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-19
+
+Bản này phá tương thích; xem [docs/UPGRADING.md](docs/UPGRADING.md) và chạy `python tools/upgrade_check.py <thư mục app>` trước khi nâng. This release breaks compatibility; see [docs/UPGRADING.en.md](docs/UPGRADING.en.md) and run `python tools/upgrade_check.py <app folder>` before upgrading.
+
+### Phá tương thích / Breaking
+
+- `GlassSurface.fill` nay là `color`, không còn `brush`: gradient phải đổi thành một màu. / `GlassSurface.fill` is now a `color`, not a `brush`: a gradient has to become one colour.
+- Nền và viền của `GlassSurface`, `StatTile`, `Dialog`, `ListSheet`, `DialogFrame`, `ContextMenu`, `Toast`, `NoticeStrip`, `CountdownPill` do `SmoothRect` bên trong vẽ: bỏ `background` và `border-*` app tự đặt. / Their fill and border are painted by an inner `SmoothRect`: remove any `background` and `border-*` the app sets on them.
+- Global `Icons` đổi tên thành `Cino` (icon Fluent là `Fluent`), tên từng icon giữ nguyên. / The `Icons` global is renamed `Cino` (Fluent icons are `Fluent`), icon names unchanged.
+- Thang chữ theo Fluent 2: một số `Theme.fs-*` đổi cỡ (`fs-display` 28, `fs-page` 20, `fs-heading` 14...). / Fluent 2 type ramp: some `Theme.fs-*` sizes change (`fs-display` 28, `fs-page` 20, `fs-heading` 14...).
+- Bốn đầu vào `Theme` mới: `high-contrast`, `contrast-colors`, `text-scale`, `font`. / Four new `Theme` inputs: `high-contrast`, `contrast-colors`, `text-scale`, `font`.
+- Control của kit dùng icon Fluent một màu thay cho ký tự chữ và ảnh màu. / Kit controls use one-colour Fluent icons instead of text characters and colour art.
+
 ### Added
 
 - `SmoothRect` (`ui/smooth.slint`): hình tròn, viên thuốc hoặc chữ nhật bo góc có mép mịn trên mọi renderer. Mép được vẽ bằng điểm dừng gradient tính theo từng pixel trên các hình chữ nhật thẳng, thay vì đường path, nên dốc khử răng cưa luôn rộng một pixel thiết bị ở FemtoVG, Skia lẫn software, ở mọi tỉ lệ màn hình. Thuộc tính: `fill`, `stroke`, `stroke-width`, `rim`, `rim-width`, `radius`, `shadow-blur`, `shadow-offset-x`, `shadow-offset-y`, `shadow-color`.
@@ -489,7 +502,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.10.1...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/iamcino/Cino-UI/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/iamcino/Cino-UI/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/iamcino/Cino-UI/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/iamcino/Cino-UI/compare/v0.9.0...v0.9.1
