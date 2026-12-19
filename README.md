@@ -223,7 +223,7 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 
 | Tên | Công dụng | Trang gallery |
 |---|---|---|
-| `Dialog` | Hộp thoại modal trong cửa sổ; nút cuối là nút chính | Dialogs |
+| `Dialog` | Hộp thoại modal trong cửa sổ; nút cuối là nút chính (đổi bằng `primary-index`), Esc chọn `cancel-index`, Tab không ra khỏi hộp thoại | Dialogs |
 | `ListSheet` | Bảng chỉnh sửa danh sách chuỗi | Lists / Dialogs |
 | `Flyout` | Thông báo nổi trong cửa sổ (phần Rust chưa nằm trong thư viện) | Dialogs |
 | `DialogFrame` | Khung ba vùng: đầu, thân, chân | Probe `components` |
@@ -235,7 +235,7 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 | `CountdownPill` | Nhãn đếm ngược; callback `expired` bắn một lần khi chạm 0 | Probe `components` |
 | `PathPicker` | Ô chọn đường dẫn kèm tooltip và danh sách gần đây | Probe `components` |
 | `ContextEntry` | Struct một dòng menu: `key`, `label`, `enabled` | Probe `components` |
-| `ContextMenu` | Menu ngữ cảnh trong cửa sổ | Probe `components` |
+| `ContextMenu` | Menu ngữ cảnh trong cửa sổ; mũi tên lên xuống vòng quanh, Esc gọi `dismissed()` | Probe `components` |
 | `Toast` | Báo ngắn nổi, tự ẩn sau `duration` (mặc định 3 giây) | Dialogs |
 
 ### Khung cửa sổ (`ui/chrome.slint`)

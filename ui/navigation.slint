@@ -279,33 +279,52 @@ export component Page {
     width: 100%;
     height: 100%;
     property <length> side: max(Theme.sp-6, (root.width - root.column-max) / 2);
-    content := Flickable {
-        width: parent.width;
-        height: parent.height;
-        content-width: self.width;
-        VerticalLayout {
-            padding-left: root.side;
-            padding-right: root.side;
-            padding-top: root.top-inset;
-            padding-bottom: Theme.sp-6;
-            spacing: Theme.sp-4;
-            alignment: start;
-            if root.title != "": Text {
-                text: root.title;
-                font-size: Theme.fs-page;
-                font-weight: 600;
-                line-height-factor: Theme.lh-title;
-                color: Theme.label;
-                wrap: word-wrap;
+    // Keyboard scrolling (Page Up / Page Down / Home / End): keys a focused
+    // control does not use bubble up to this scope.
+    FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        key-pressed(event) => {
+            let range = max(0px, content.content-height - content.height);
+            if (event.text == Key.PageDown || event.text == Key.PageUp) {
+                let step = max(40px, content.height - 48px);
+                content.content-y = clamp(content.content-y + (event.text == Key.PageUp ? step : -step), -range, 0px);
+                return accept;
             }
-            if root.description != "": Text {
-                text: root.description;
-                font-size: Theme.fs-body;
-                line-height-factor: Theme.lh-body;
-                color: Theme.label2;
-                wrap: word-wrap;
+            if (event.text == Key.Home || event.text == Key.End) {
+                content.content-y = event.text == Key.Home ? 0px : -range;
+                return accept;
             }
-            @children
+            reject
+        }
+        content := Flickable {
+            width: parent.width;
+            height: parent.height;
+            content-width: self.width;
+            VerticalLayout {
+                padding-left: root.side;
+                padding-right: root.side;
+                padding-top: root.top-inset;
+                padding-bottom: Theme.sp-6;
+                spacing: Theme.sp-4;
+                alignment: start;
+                if root.title != "": Text {
+                    text: root.title;
+                    font-size: Theme.fs-page;
+                    font-weight: 600;
+                    line-height-factor: Theme.lh-title;
+                    color: Theme.label;
+                    wrap: word-wrap;
+                }
+                if root.description != "": Text {
+                    text: root.description;
+                    font-size: Theme.fs-body;
+                    line-height-factor: Theme.lh-body;
+                    color: Theme.label2;
+                    wrap: word-wrap;
+                }
+                @children
+            }
         }
     }
     ScrollBar {

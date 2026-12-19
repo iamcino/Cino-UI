@@ -499,6 +499,18 @@ export component Segmented {
     // names its own); each segment is a radio button with its option text.
     accessible-role: radio-group;
     accessible-enabled: root.enabled;
+    // Keyboard (Fluent / ARIA radio group): one Tab stop, the selected
+    // segment; Left/Right (and Up/Down) select the neighbour, Home/End the
+    // ends, and the focus follows.
+    private property <int> focus-to: -1;
+    function step-to(index: int) {
+        let n = root.options.length;
+        if (n == 0) { return; }
+        let j = clamp(index, 0, n - 1);
+        root.current = j;
+        root.selected(j);
+        root.focus-to = j;
+    }
 
     height: 32px;
     min-width: root.options.length > 2 ? 210px : 208px;
@@ -574,6 +586,13 @@ export component Segmented {
                         root.selected(i);
                     }
                 }
+                property <bool> wanted: root.focus-to == i;
+                changed wanted => {
+                    if (self.wanted) {
+                        fs.focus();
+                        root.focus-to = -1;
+                    }
+                }
 
                 SmoothRect {
                     width: parent.width;
@@ -599,6 +618,8 @@ export component Segmented {
                 }
                 fs := FocusScope {
                     enabled: root.enabled;
+                    // Out-of-range `current` keeps the first segment reachable.
+                    focus-on-tab-navigation: i == clamp(root.current, 0, root.options.length - 1);
                     x: 0px;
                     y: 0px;
                     width: parent.width;
@@ -607,6 +628,26 @@ export component Segmented {
                         if (event.text == Key.Space || event.text == Key.Return) {
                             root.current = i;
                             root.selected(i);
+                            return accept;
+                        }
+                        if (event.text == Key.LeftArrow || event.text == Key.UpArrow) {
+                            InputModality.tab();
+                            root.step-to(i - 1);
+                            return accept;
+                        }
+                        if (event.text == Key.RightArrow || event.text == Key.DownArrow) {
+                            InputModality.tab();
+                            root.step-to(i + 1);
+                            return accept;
+                        }
+                        if (event.text == Key.Home) {
+                            InputModality.tab();
+                            root.step-to(0);
+                            return accept;
+                        }
+                        if (event.text == Key.End) {
+                            InputModality.tab();
+                            root.step-to(root.options.length - 1);
                             return accept;
                         }
                         reject
@@ -903,7 +944,12 @@ export component Swatch inherits Rectangle {
     in property <bool> selected;
     // Colour name read by screen readers ("Xanh dương" / "Blue").
     in property <string> name;
+    // In a row of swatches only one is a Tab stop (AccentPicker sets it);
+    // the arrow keys move between them through `arrow(-1 | 1)`.
+    in property <bool> tab-stop: true;
     callback clicked();
+    callback arrow(int);
+    public function take-focus() { fs.focus(); }
 
     // Analytical radial-gradient SDF circle: Slint's femtovg renderer passes
     // scale_factor.ceil() as dpi, shrinking fringe_width to 0.5px at 150% DPI
@@ -928,6 +974,7 @@ export component Swatch inherits Rectangle {
     accessible-action-default => { root.clicked(); }
 
     fs := FocusScope {
+        focus-on-tab-navigation: root.tab-stop;
         x: 0px;
         y: 0px;
         width: parent.width;
@@ -935,6 +982,16 @@ export component Swatch inherits Rectangle {
         key-pressed(event) => {
             if (event.text == Key.Space || event.text == Key.Return) {
                 root.clicked();
+                return accept;
+            }
+            if (event.text == Key.LeftArrow || event.text == Key.UpArrow) {
+                InputModality.tab();
+                root.arrow(-1);
+                return accept;
+            }
+            if (event.text == Key.RightArrow || event.text == Key.DownArrow) {
+                InputModality.tab();
+                root.arrow(1);
                 return accept;
             }
             reject
@@ -1412,6 +1469,8 @@ export component Badge {
 // Text that acts like a link, in the accent.
 export component LinkText inherits Text {
     callback clicked();
+    out property <bool> has-focus: fs.has-focus;
+    public function take-focus() { fs.focus(); }
     accessible-role: button;
     accessible-label: self.text;
     accessible-action-default => { root.clicked(); }
@@ -2067,6 +2126,21 @@ export component Slider {
             }
             if (event.text == Key.RightArrow || event.text == Key.UpArrow) {
                 let v = clamp(root.value + root.step, root.minimum, root.maximum);
+                root.value = v;
+                root.changed(v);
+                return accept;
+            }
+            // WinUI / ARIA slider: Home and End jump to the ends, Page Up and
+            // Page Down move a tenth of the range.
+            if (event.text == Key.Home || event.text == Key.End) {
+                let v = event.text == Key.Home ? root.minimum : root.maximum;
+                root.value = v;
+                root.changed(v);
+                return accept;
+            }
+            if (event.text == Key.PageUp || event.text == Key.PageDown) {
+                let big = max(root.step, root.span / 10);
+                let v = clamp(root.value + (event.text == Key.PageUp ? big : -big), root.minimum, root.maximum);
                 root.value = v;
                 root.changed(v);
                 return accept;

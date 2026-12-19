@@ -223,7 +223,7 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 
 | Name | Purpose | Gallery page |
 |---|---|---|
-| `Dialog` | In-window modal dialog; last button is primary | Dialogs |
+| `Dialog` | In-window modal dialog; last button is primary (change with `primary-index`), Esc answers `cancel-index`, Tab stays inside | Dialogs |
 | `ListSheet` | Sheet for editing a list of strings | Lists / Dialogs |
 | `Flyout` | In-window floating notice (Rust glue not yet in crate) | Dialogs |
 | `DialogFrame` | Three-zone frame: header, body, footer | Probe `components` |
@@ -235,7 +235,7 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 | `CountdownPill` | Presentational countdown; `expired` fires once at 0 | Probe `components` |
 | `PathPicker` | Path field with tooltip and recents list | Probe `components` |
 | `ContextEntry` | Menu row struct: `key`, `label`, `enabled` | Probe `components` |
-| `ContextMenu` | In-window context menu | Probe `components` |
+| `ContextMenu` | In-window context menu; Up/Down wrap, Esc calls `dismissed()` | Probe `components` |
 | `Toast` | Short floating notice that hides itself after `duration` (default 3 seconds) | Dialogs |
 
 ### Window chrome (`ui/chrome.slint`)

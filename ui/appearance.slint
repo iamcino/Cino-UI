@@ -19,14 +19,35 @@ export component AccentPicker {
     callback picked(color);
     accessible-role: radio-group;
     accessible-label: Lang.t("Màu nhấn", "Accent colour");
+    // Keyboard: one Tab stop (the current accent, else the first swatch);
+    // the arrow keys pick the neighbour and the focus follows.
+    private property <int> current: -1;
+    private property <int> focus-to: -1;
     HorizontalLayout {
         spacing: 10px;
         alignment: end;
         for c[i] in root.accents: VerticalLayout {
             alignment: center;
             Swatch {
+                property <bool> wanted: root.focus-to == i;
                 swatch-color: c;
                 selected: Theme.accent == c;
+                tab-stop: root.current < 0 ? i == 0 : root.current == i;
+                init => { if (self.selected) { root.current = i; } }
+                changed selected => {
+                    if (self.selected) { root.current = i; } else if (root.current == i) { root.current = -1; }
+                }
+                changed wanted => {
+                    if (self.wanted) {
+                        self.take-focus();
+                        root.focus-to = -1;
+                    }
+                }
+                arrow(step) => {
+                    let j = clamp(i + step, 0, root.accents.length - 1);
+                    root.picked(root.accents[j]);
+                    root.focus-to = j;
+                }
                 name: i < root.names.length ? root.names[i]
                     : c == #0a7aff ? Lang.t("Xanh dương", "Blue")
                     : c == #34c759 ? Lang.t("Xanh lá", "Green")

@@ -7,7 +7,7 @@ import { Lang } from "lang.slint";
 import { Motion } from "motion.slint";
 import { Icons, Icon } from "icons.slint";
 import { InputModality, FocusRing } from "focus.slint";
-import { PillButton, TextField, ScrollBar } from "widgets.slint";
+import { PillButton, TextField, ScrollBar, LinkText } from "widgets.slint";
 
 // Modal dialog over the whole window. Place it near the end of the Window so
 // it is on top, and show it with `if root.dialog-open: Dialog { ... }`.
@@ -20,6 +20,15 @@ export component Dialog inherits Rectangle {
     in property <[string]> buttons: ["OK"];
     in property <bool> busy: false;          // disables the buttons (e.g. downloading)
     in property <length> card-width: 380px;
+    // The accent (default) button: it takes the focus when the dialog opens
+    // and answers Enter. Kept on the last button for existing apps; Fluent
+    // (WinUI ContentDialog) puts the primary button first, so a new dialog
+    // can list it first and set `primary-index: 0`.
+    in property <int> primary-index: root.buttons.length - 1;
+    // The button Esc answers: by default the one button of a one-button
+    // dialog, or the first non-primary one. -1 turns Esc off.
+    in property <int> cancel-index: root.buttons.length == 1 ? 0
+        : (root.primary-index == 0 ? root.buttons.length - 1 : 0);
     callback answered(int);                  // index into buttons
     callback link-clicked();
 
@@ -28,10 +37,43 @@ export component Dialog inherits Rectangle {
     accessible-label: root.heading;
     accessible-description: root.body;
 
+    // Focus stays inside the card (WCAG 2.4.3 / Fluent modal dialog): Tab
+    // past the last button wraps to the first stop (the link, else the first
+    // button), Shift+Tab from the first stop wraps to the last button.
+    // Focusable content passed as children sits between them in Tab order.
+    private property <int> focused: -2;      // -1 link, 0.. button, -2 other
+    private property <int> want: -3;         // stop to focus next (-1 link, 0.. button)
+
     width: 100%;
     height: 100%;
     background: Theme.scrim;
     TouchArea { }                            // swallows clicks behind the card
+
+    FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        capture-key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                if (!root.busy && root.cancel-index >= 0 && root.cancel-index < root.buttons.length) {
+                    root.answered(root.cancel-index);
+                }
+                return accept;
+            }
+            let back = event.text == Key.Backtab || (event.text == Key.Tab && event.modifiers.shift);
+            if (event.text == Key.Tab || back) {
+                InputModality.tab();
+                let last = root.buttons.length - 1;
+                if (!back && root.focused == last) {
+                    root.want = root.link != "" ? -1 : 0;
+                    return accept;
+                }
+                if (back && (root.link != "" ? root.focused == -1 : root.focused == 0)) {
+                    root.want = last;
+                    return accept;
+                }
+            }
+            reject
+        }
 
     Rectangle {
         width: min(root.card-width, root.width - 48px);
@@ -58,24 +100,52 @@ export component Dialog inherits Rectangle {
             Text { text: root.heading; font-size: Theme.fs-title; font-weight: 700; color: Theme.label; wrap: word-wrap; }
             if root.body != "": Text { text: root.body; font-size: Theme.fs-body; color: Theme.label2; wrap: word-wrap; }
             @children
-            if root.link != "": Text {
-                text: root.link;
-                font-size: Theme.fs-body;
-                color: Theme.accent-text;
-                TouchArea { mouse-cursor: pointer; clicked => { root.link-clicked(); } }
+            if root.link != "": HorizontalLayout {
+                alignment: start;
+                LinkText {
+                    property <bool> wanted: root.want == -1;
+                    text: root.link;
+                    clicked => { root.link-clicked(); }
+                    changed wanted => {
+                        if (self.wanted) {
+                            self.take-focus();
+                            root.want = -3;
+                        }
+                    }
+                    changed has-focus => {
+                        if (self.has-focus) { root.focused = -1; } else if (root.focused == -1) { root.focused = -2; }
+                    }
+                }
             }
             HorizontalLayout {
                 padding-top: 6px;
                 spacing: 8px;
                 alignment: end;
                 for label[i] in root.buttons: PillButton {
+                    property <bool> wanted: root.want == i;
                     text: label;
-                    primary: i == root.buttons.length - 1;
+                    primary: i == root.primary-index;
                     enabled: !root.busy;
                     clicked => { root.answered(i); }
+                    init => {
+                        if (i == root.primary-index) {
+                            self.take-focus();
+                            root.focused = i;
+                        }
+                    }
+                    changed wanted => {
+                        if (self.wanted) {
+                            self.take-focus();
+                            root.want = -3;
+                        }
+                    }
+                    changed has-focus => {
+                        if (self.has-focus) { root.focused = i; } else if (root.focused == i) { root.focused = -2; }
+                    }
                 }
             }
         }
+    }
     }
 }
 
@@ -740,9 +810,37 @@ export component PathPicker inherits Rectangle {
                         accessible-action-default => { if (root.enabled) { root.recents-open = !root.recents-open; } }
                         accessible-action-expand => { if (root.enabled) { root.recents-open = !root.recents-open; } }
                         Icon { icon: Icons.chevron-down; color: Theme.label2; }
+                        // A real button: Tab reaches it, Enter, Space and
+                        // Down open the list, Esc closes it.
+                        chevron-fs := FocusScope {
+                            enabled: root.enabled;
+                            key-pressed(event) => {
+                                if (event.text == Key.Return || event.text == Key.Space || event.text == Key.DownArrow) {
+                                    root.recents-open = event.text == Key.DownArrow ? true : !root.recents-open;
+                                    return accept;
+                                }
+                                if (event.text == Key.Escape && root.recents-open) {
+                                    root.recents-open = false;
+                                    return accept;
+                                }
+                                reject
+                            }
+                            focus-gained(reason) => {
+                                if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                                if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+                            }
+                        }
+                        FocusRing { focused: chevron-fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
                         TouchArea {
                             enabled: root.enabled;
-                            clicked => { root.recents-open = !root.recents-open; }
+                            mouse-cursor: pointer;
+                            pointer-event(event) => {
+                                if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+                            }
+                            clicked => {
+                                chevron-fs.focus();
+                                root.recents-open = !root.recents-open;
+                            }
                         }
                     }
                 }
@@ -785,6 +883,27 @@ export component PathPicker inherits Rectangle {
                         horizontal-stretch: 1;
                     }
                 }
+                row-fs := FocusScope {
+                    enabled: root.enabled;
+                    key-pressed(event) => {
+                        if (event.text == Key.Return || event.text == Key.Space) {
+                            root.recent-picked(item);
+                            root.recents-open = false;
+                            field.focus-input();
+                            return accept;
+                        }
+                        if (event.text == Key.Escape) {
+                            root.recents-open = false;
+                            field.focus-input();
+                            return accept;
+                        }
+                        reject
+                    }
+                    focus-gained(reason) => {
+                        if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                    }
+                }
+                FocusRing { focused: row-fs.has-focus; x: -2px; y: -2px; width: parent.width + 4px; height: parent.height + 4px; }
                 ta := TouchArea {
                     enabled: root.enabled;
                     clicked => {
@@ -811,6 +930,8 @@ export component ContextMenu inherits Rectangle {
     in-out property <int> selected: -1;
     in property <bool> open: true;
     callback invoked(string);
+    // Esc: the app closes the menu (sets `open: false`) and returns focus.
+    callback dismissed();
 
     visible: root.open;
     height: menu.preferred-height;
@@ -836,14 +957,24 @@ export component ContextMenu inherits Rectangle {
         width: parent.width;
         height: parent.height;
         key-pressed(event) => {
+            // Menus wrap (Fluent): Up on the first row goes to the last.
             if (event.text == Key.UpArrow) {
-                root.selected = max(0, root.selected - 1);
+                root.selected = root.selected <= 0 ? root.entries.length - 1 : root.selected - 1;
                 InputModality.tab();
                 return accept;
             }
             if (event.text == Key.DownArrow) {
-                root.selected = min(root.entries.length - 1, root.selected + 1);
+                root.selected = root.selected >= root.entries.length - 1 ? 0 : root.selected + 1;
                 InputModality.tab();
+                return accept;
+            }
+            if (event.text == Key.Home || event.text == Key.End) {
+                root.selected = event.text == Key.Home ? 0 : root.entries.length - 1;
+                InputModality.tab();
+                return accept;
+            }
+            if (event.text == Key.Escape) {
+                root.dismissed();
                 return accept;
             }
             if (event.text == Key.Return || event.text == Key.Space) {
@@ -952,9 +1083,12 @@ export component Toast inherits Rectangle {
         shadow-color: Theme.shadow;
     }
 
+    // Hovering holds the toast (WCAG 2.2.1): the timer starts over when the
+    // pointer leaves.
+    hold := TouchArea { }
     Timer {
         interval: root.duration;
-        running: root.shown;
+        running: root.shown && !hold.has-hover;
         triggered => { root.shown = false; }
     }
     row := HorizontalLayout {
