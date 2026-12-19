@@ -13,13 +13,14 @@ Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa
 ### Phải sửa
 
 - **`GlassSurface.fill` nay là `color`**, không còn là `brush`. Màu đặc vẫn chạy. Gradient phải đổi thành một màu.
+- **Global `Icons` đổi tên thành `Cino`** (icon kit tự vẽ là `Cino`, icon Fluent là `Fluent`). Tên từng icon giữ nguyên: `Icons.home` thành `Cino.home`, và `import { Icons }` thành `import { Cino }`. Không còn tên `Icons`. `tools/upgrade_check.py` báo ERROR ở từng chỗ.
 - **Nền và viền của `GlassSurface`, `StatTile`, `Dialog`, `ListSheet`, `DialogFrame`, `ContextMenu`, `Toast`, `NoticeStrip`, `CountdownPill` do một `SmoothRect` bên trong vẽ.** App nào tự đặt `background` hay `border-*` trên các component này sẽ thấy lớp của mình chồng lên trên: bỏ các thuộc tính đó.
 
 ### Nên sửa
 
 - **Màu nhấn:** đừng tô `Theme.accent` trực tiếp. Dùng `Theme.accent-fill` cho nền và `Theme.accent-text` cho chữ; cả hai đạt WCAG AA với mọi màu nhấn. Chữ trên nền nhấn dùng `Theme.on-accent` (đen ở chế độ tối).
 - **`Theme.label3` không dùng cho chữ** (chỉ 4.0:1 ở chế độ sáng): dùng `Theme.label2`.
-- **Icon điều hướng và nút:** đổi `Icons.*` (ảnh màu) sang `Fluent.*` (một màu) và đặt bản `-filled` làm `selected-icon`. Ảnh màu vẫn dùng được cho ô danh mục.
+- **Icon điều hướng và nút:** đổi `Cino.*` (ảnh màu, trước 0.11 tên là `Icons`) sang `Fluent.*` (một màu) và đặt bản `-filled` làm `selected-icon`. Ảnh màu vẫn dùng được cho ô danh mục.
 - **Tên cho trình đọc màn hình:** `Switch` và `Slider` app tự đặt trong hàng của mình cần `accessible-label`. `ToggleRow` tự lấy tiêu đề. `PowerButton.label`, `RingProgress.label`, `Swatch.name`, `AccentPicker.names` có giá trị mặc định nhưng nên đặt theo nội dung app.
 - **`ContextMenu.dismissed()`:** đóng menu trong callback này để phím Esc có tác dụng.
 

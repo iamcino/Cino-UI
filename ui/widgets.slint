@@ -6,7 +6,7 @@ import { Lang } from "lang.slint";
 import { GlassSurface } from "glass.slint";
 import { Motion } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
-import { Icon, IconData, Icons } from "icons.slint";
+import { Icon, IconData, Cino } from "icons.slint";
 import { Fluent } from "fluent.slint";
 import { SmoothRect } from "smooth.slint";
 
@@ -258,7 +258,7 @@ export component ThemeSwitch {
             y: (parent.height - self.height) / 2;
             width: 16px;
             height: 16px;
-            icon: root.dark ? Icons.moon : Icons.sun;
+            icon: root.dark ? Cino.moon : Cino.sun;
             color: root.dark ? Theme.theme-moon-ink : Theme.theme-sun-ink;
             stroke-width: 1.7px;
         }

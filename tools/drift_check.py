@@ -53,7 +53,7 @@ KIT_SHADOW_NAMES = frozenset(
     {
         "Theme",
         "Lang",
-        "Icons",
+        "Cino",
         "Motion",
         "Switch",
         "GroupBox",

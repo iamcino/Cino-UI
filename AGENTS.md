@@ -51,7 +51,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 |---|---|
 | `ui/theme.slint` | `Theme`: inputs `family`, `dark`, `accent`, `glass-style`, `glass-opacity`, `reduced-transparency`, `frosted`; everything else derived |
 | `ui/lang.slint` | `Lang.t(vi, en)` |
-| `ui/icons.slint` | `Icons`, `Icon`, `IconData` |
+| `ui/icons.slint` | `Cino`, `Icon`, `IconData` |
 | `ui/widgets.slint` | Settings controls |
 | `ui/navigation.slint` | `Sidebar`, `Page`, `NavigationView`, `Splitter`, `Pane`, `PageHeader`, `Breakpoints` |
 | `ui/chrome.slint` | Frameless window chrome |

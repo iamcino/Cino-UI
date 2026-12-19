@@ -25,6 +25,20 @@ SKIP = {".git", "target", "node_modules", ".venv", "vendor", "__pycache__"}
 LINE_RULES = (
     (
         "ERROR",
+        "icons-renamed",
+        re.compile(r"(?<![\w-])Icons\.(?=[a-z])"),
+        ".slint",
+        "The Icons global is called Cino since 0.11 (Fluent icons stay in Fluent): write Cino.<name>, same names.",
+    ),
+    (
+        "ERROR",
+        "icons-import",
+        re.compile(r"\bimport\s*\{[^}]*(?<![\w-])Icons(?![\w-])[^}]*\}\s*from", re.S),
+        ".slint",
+        "Import Cino instead of Icons since 0.11.",
+    ),
+    (
+        "ERROR",
         "glass-fill-gradient",
         re.compile(r"GlassSurface\b[^}]*?\bfill\s*:\s*@(linear|radial)-gradient", re.S),
         ".slint",
@@ -100,8 +114,9 @@ def check(root: Path) -> list[str]:
 
 SAMPLES = {
     "ui/app.slint": (
-        'import { GlassSurface, ContextMenu } from "@cino-ui";\n'
+        'import { GlassSurface, ContextMenu, Icons, Icon } from "@cino-ui";\n'
         'export { Theme, Lang } from "@cino-ui";\n'
+        "component D { Icon { icon: Icons.home; } }\n"
         "component A { GlassSurface { fill: @linear-gradient(90deg, red 0%, blue 100%); } }\n"
         "component B { Rectangle { background: Theme.accent; } Text { color: Theme.label3; } }\n"
         "component C { ContextMenu { entries: []; } }\n"
@@ -114,6 +129,7 @@ CLEAN = {
         'export { Theme, Lang, ContrastColors, AppearanceEvents } from "@cino-ui";\n'
         "component B { Rectangle { background: Theme.accent-fill; } Text { color: Theme.label2; } }\n"
         "component C { ContextMenu { dismissed => { } } }\n"
+        "component D { Icon { icon: Cino.home; } property <int> n: MyIcons.count; }\n"
     ),
     "src/main.rs": "fn main() { let _kit = cino_ui::bootstrap!(ui, \"app\"); }\n",
 }
@@ -135,7 +151,7 @@ def selftest() -> int:
         _write(good, CLEAN)
         found = {line.split()[1] for line in check(bad)}
         want = {"glass-fill-gradient", "raw-accent-paint", "label3-text", "context-menu-esc",
-                "bootstrap-export:"}
+                "bootstrap-export:", "icons-renamed", "icons-import"}
         missing = want - found
         if missing:
             print(f"selftest failed: missing {sorted(missing)} in {sorted(found)}")

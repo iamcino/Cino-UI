@@ -3,7 +3,7 @@
 // transparent pixels outside the 14px arc.
 
 import {
-    Theme, Lang, Icons, Icon, IconData, Motion, InputModality,
+    Theme, Lang, Cino, Icon, IconData, Motion, InputModality,
     WindowShell, ResizeFrame, TitleBar,
     PillButton, Switch, TextField, LinkRow, ProgressBar, ProgressState,
     DialogFrame, DialogHeader, DialogBody, DialogFooter,
@@ -68,14 +68,14 @@ export component ProbeWindow inherits Window {
         "sync", "chevron-right-filled", "add-circle",
     ];
     property <[IconData]> icon-glyphs: [
-        Icons.check-updates, Icons.drop-target, Icons.instruction, Icons.sliders, Icons.shield, Icons.bolt, Icons.globe, Icons.appearance,
-        Icons.power, Icons.home, Icons.refresh, Icons.info, Icons.check, Icons.close, Icons.chevron-right, Icons.plus,
-        Icons.minus, Icons.chevron-down, Icons.download, Icons.play, Icons.pause, Icons.stop, Icons.trash, Icons.file,
-        Icons.folder, Icons.link, Icons.clear, Icons.library, Icons.grid, Icons.all-downloads, Icons.unfinished, Icons.active-downloads,
-        Icons.failed, Icons.documents, Icons.music, Icons.videos, Icons.images, Icons.archives, Icons.programs, Icons.disk-images,
-        Icons.other, Icons.all-categories, Icons.custom-category, Icons.chrome, Icons.firefox, Icons.settings, Icons.info-filled, Icons.check-circle,
-        Icons.lists, Icons.dialogs, Icons.shapes, Icons.theme, Icons.pack-shield, Icons.pack-bolt, Icons.pack-globe, Icons.pack-block, Icons.pack-home, Icons.pack-network, Icons.pack-license,
-        Icons.sync, Icons.chevron-right-filled, Icons.add-circle,
+        Cino.check-updates, Cino.drop-target, Cino.instruction, Cino.sliders, Cino.shield, Cino.bolt, Cino.globe, Cino.appearance,
+        Cino.power, Cino.home, Cino.refresh, Cino.info, Cino.check, Cino.close, Cino.chevron-right, Cino.plus,
+        Cino.minus, Cino.chevron-down, Cino.download, Cino.play, Cino.pause, Cino.stop, Cino.trash, Cino.file,
+        Cino.folder, Cino.link, Cino.clear, Cino.library, Cino.grid, Cino.all-downloads, Cino.unfinished, Cino.active-downloads,
+        Cino.failed, Cino.documents, Cino.music, Cino.videos, Cino.images, Cino.archives, Cino.programs, Cino.disk-images,
+        Cino.other, Cino.all-categories, Cino.custom-category, Cino.chrome, Cino.firefox, Cino.settings, Cino.info-filled, Cino.check-circle,
+        Cino.lists, Cino.dialogs, Cino.shapes, Cino.theme, Cino.pack-shield, Cino.pack-bolt, Cino.pack-globe, Cino.pack-block, Cino.pack-home, Cino.pack-network, Cino.pack-license,
+        Cino.sync, Cino.chevron-right-filled, Cino.add-circle,
     ];
 
     FocusScope {
@@ -372,9 +372,9 @@ export component ProbeWindow inherits Window {
             }
             HorizontalLayout {
                 spacing: 12px;
-                Icon { icon: Icons.download; color: Theme.label; enabled: false; }
-                Icon { icon: Icons.chrome; color: Theme.label; enabled: false; }
-                Icon { icon: Icons.sliders; color: Theme.accent; }
+                Icon { icon: Cino.download; color: Theme.label; enabled: false; }
+                Icon { icon: Cino.chrome; color: Theme.label; enabled: false; }
+                Icon { icon: Cino.sliders; color: Theme.accent; }
             }
         }
     }

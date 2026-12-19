@@ -2,7 +2,7 @@
 // a component, show it here too.
 
 import {
-    Theme, Lang, Icons, Fluent, Icon, IconData, InputModality,
+    Theme, Lang, Cino, Fluent, Icon, IconData, InputModality,
     Switch, GroupBox, RowSeparator, ListRow, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, LinkRow, PowerButton, Badge, BadgeTone, StatTile, SummaryCard, LinkText,
     ProgressBar, ProgressState, RingProgress, MiniBarChart, SmoothRect,
     Sidebar, SidebarBrand, SidebarSection, SidebarItem, Page,
@@ -293,7 +293,7 @@ export component GalleryWindow inherits Window {
                                 }
                             }
                             SummaryCard {
-                                icon: Icons.globe;
+                                icon: Cino.globe;
                                 title: "DNS";
                                 detail: Lang.t("Cloudflare, mã hoá DoH", "Cloudflare, DoH encrypted");
                                 badge: Lang.t("Bật", "On");
@@ -301,7 +301,7 @@ export component GalleryWindow inherits Window {
                                 clicked => { root.status = "summary-dns"; }
                             }
                             SummaryCard {
-                                icon: Icons.shield;
+                                icon: Cino.shield;
                                 title: Lang.t("Tường lửa", "Firewall");
                                 detail: Lang.t("Chưa cấu hình", "Not set up");
                                 badge: Lang.t("Tắt", "Off");
@@ -317,8 +317,8 @@ export component GalleryWindow inherits Window {
                         }
                         GroupBox {
                             title: "RadioRow · icon";
-                            RadioRow { icon: Icons.pack-globe.asset; title: Lang.t("Máy chủ DNS", "DNS server"); subtitle: Lang.t("Biểu tượng 20px trước tên", "A 20px icon before the name"); badge: "14 ms"; selected: root.radio == 3; clicked => { root.radio = 3; } }
-                            RadioRow { icon: Icons.pack-shield.asset; title: Lang.t("Lọc độc hại", "Malware filter"); selected: root.radio == 4; clicked => { root.radio = 4; } }
+                            RadioRow { icon: Cino.pack-globe.asset; title: Lang.t("Máy chủ DNS", "DNS server"); subtitle: Lang.t("Biểu tượng 20px trước tên", "A 20px icon before the name"); badge: "14 ms"; selected: root.radio == 3; clicked => { root.radio = 3; } }
+                            RadioRow { icon: Cino.pack-shield.asset; title: Lang.t("Lọc độc hại", "Malware filter"); selected: root.radio == 4; clicked => { root.radio = 4; } }
                         }
                         GroupBox {
                             title: "SmoothRect";
@@ -380,8 +380,8 @@ export component GalleryWindow inherits Window {
                                 padding: Theme.sp-1;
                                 spacing: 2px;
                                 for r[i] in [
-                                    { title: Lang.t("Chung", "General"), icon: Icons.settings },
-                                    { title: Lang.t("Giao diện", "Appearance"), icon: Icons.theme },
+                                    { title: Lang.t("Chung", "General"), icon: Cino.settings },
+                                    { title: Lang.t("Giao diện", "Appearance"), icon: Cino.theme },
                                 ]: SidebarItem {
                                     height: 32px;
                                     indicator: true;
@@ -559,39 +559,59 @@ export component GalleryWindow inherits Window {
                             }
                         }
                         GroupBox {
-                            title: Lang.t("Gói ảnh màu (cho ô danh mục) và nét 24 đơn vị", "Colour pack (for category tiles) and 24-unit strokes");
+                            title: Lang.t("Cino: tải về, danh mục và loại tệp", "Cino: downloads, categories and file kinds");
                             property <[{name: string, icon: IconData}]> all: [
-                                { name: "sliders", icon: Icons.sliders }, { name: "shield", icon: Icons.shield },
-                                { name: "bolt", icon: Icons.bolt }, { name: "globe", icon: Icons.globe },
-                                { name: "pack-shield", icon: Icons.pack-shield }, { name: "pack-bolt", icon: Icons.pack-bolt },
-                                { name: "pack-globe", icon: Icons.pack-globe }, { name: "pack-block", icon: Icons.pack-block },
-                                { name: "pack-home", icon: Icons.pack-home }, { name: "pack-network", icon: Icons.pack-network }, { name: "pack-license", icon: Icons.pack-license },
-                                { name: "appearance", icon: Icons.appearance }, { name: "power", icon: Icons.power },
-                                { name: "home", icon: Icons.home }, { name: "refresh", icon: Icons.refresh },
-                                { name: "info", icon: Icons.info }, { name: "check", icon: Icons.check },
-                                { name: "close", icon: Icons.close }, { name: "chevron-right", icon: Icons.chevron-right },
-                                { name: "plus", icon: Icons.plus }, { name: "minus", icon: Icons.minus },
-                                { name: "chevron-down", icon: Icons.chevron-down }, { name: "download", icon: Icons.download },
-                                { name: "play", icon: Icons.play }, { name: "pause", icon: Icons.pause },
-                                { name: "stop", icon: Icons.stop }, { name: "trash", icon: Icons.trash },
-                                { name: "file", icon: Icons.file }, { name: "folder", icon: Icons.folder },
-                                { name: "link", icon: Icons.link }, { name: "clear", icon: Icons.clear },
-                                { name: "library", icon: Icons.library }, { name: "grid", icon: Icons.grid },
-                                { name: "all-downloads", icon: Fluent.mail }, { name: "unfinished", icon: Fluent.calendar },
-                                { name: "active-downloads", icon: Icons.active-downloads }, { name: "failed", icon: Icons.failed },
-                                { name: "documents", icon: Icons.documents }, { name: "music", icon: Icons.music },
-                                { name: "videos", icon: Icons.videos }, { name: "images", icon: Icons.images },
-                                { name: "archives", icon: Icons.archives }, { name: "programs", icon: Icons.programs },
-                                { name: "disk-images", icon: Icons.disk-images }, { name: "other", icon: Icons.other },
-                                { name: "all-categories", icon: Icons.all-categories }, { name: "custom-category", icon: Icons.custom-category },
-                                { name: "chrome", icon: Icons.chrome }, { name: "firefox", icon: Icons.firefox },
-                                { name: "settings", icon: Icons.settings }, { name: "info-filled", icon: Icons.info-filled },
-                                { name: "check-circle", icon: Icons.check-circle }, { name: "sync", icon: Icons.sync },
-                                { name: "chevron-right-filled", icon: Icons.chevron-right-filled }, { name: "add-circle", icon: Icons.add-circle },
-                                { name: "lists", icon: Icons.lists }, { name: "dialogs", icon: Icons.dialogs },
-                                { name: "shapes", icon: Icons.shapes }, { name: "theme", icon: Icons.theme },
-                                { name: "check-updates", icon: Icons.check-updates }, { name: "drop-target", icon: Icons.drop-target },
-                                { name: "instruction", icon: Icons.instruction },
+                                { name: "all-downloads", icon: Cino.all-downloads }, { name: "active-downloads", icon: Cino.active-downloads },
+                                { name: "unfinished", icon: Cino.unfinished }, { name: "failed", icon: Cino.failed },
+                                { name: "all-categories", icon: Cino.all-categories }, { name: "custom-category", icon: Cino.custom-category },
+                                { name: "documents", icon: Cino.documents }, { name: "music", icon: Cino.music },
+                                { name: "videos", icon: Cino.videos }, { name: "images", icon: Cino.images },
+                                { name: "archives", icon: Cino.archives }, { name: "programs", icon: Cino.programs },
+                                { name: "disk-images", icon: Cino.disk-images }, { name: "other", icon: Cino.other },
+                            ];
+                            for ic in self.all: Row {
+                                title: ic.name;
+                                VerticalLayout { alignment: center; Icon { icon: ic.icon; color: Theme.label2; } }
+                                VerticalLayout { alignment: center; Icon { icon: ic.icon; width: 28px; height: 28px; } }
+                            }
+                        }
+                        GroupBox {
+                            title: Lang.t("Cino: logo trình duyệt (chỉ để báo tương thích)", "Cino: browser logos (to show compatibility only)");
+                            property <[{name: string, icon: IconData}]> all: [
+                                { name: "chrome", icon: Cino.chrome }, { name: "firefox", icon: Cino.firefox },
+                            ];
+                            for ic in self.all: Row {
+                                title: ic.name;
+                                VerticalLayout { alignment: center; Icon { icon: ic.icon; color: Theme.label2; } }
+                                VerticalLayout { alignment: center; Icon { icon: ic.icon; width: 28px; height: 28px; } }
+                            }
+                        }
+                        GroupBox {
+                            title: Lang.t("Cino: gói ảnh màu (cho ô danh mục) và nét 24 đơn vị", "Cino: colour pack (for category tiles) and 24-unit strokes");
+                            property <[{name: string, icon: IconData}]> all: [
+                                { name: "sliders", icon: Cino.sliders }, { name: "shield", icon: Cino.shield },
+                                { name: "bolt", icon: Cino.bolt }, { name: "globe", icon: Cino.globe },
+                                { name: "pack-shield", icon: Cino.pack-shield }, { name: "pack-bolt", icon: Cino.pack-bolt },
+                                { name: "pack-globe", icon: Cino.pack-globe }, { name: "pack-block", icon: Cino.pack-block },
+                                { name: "pack-home", icon: Cino.pack-home }, { name: "pack-network", icon: Cino.pack-network }, { name: "pack-license", icon: Cino.pack-license },
+                                { name: "appearance", icon: Cino.appearance }, { name: "power", icon: Cino.power },
+                                { name: "home", icon: Cino.home }, { name: "refresh", icon: Cino.refresh },
+                                { name: "info", icon: Cino.info }, { name: "check", icon: Cino.check },
+                                { name: "close", icon: Cino.close }, { name: "chevron-right", icon: Cino.chevron-right },
+                                { name: "plus", icon: Cino.plus }, { name: "minus", icon: Cino.minus },
+                                { name: "chevron-down", icon: Cino.chevron-down }, { name: "download", icon: Cino.download },
+                                { name: "play", icon: Cino.play }, { name: "pause", icon: Cino.pause },
+                                { name: "stop", icon: Cino.stop }, { name: "trash", icon: Cino.trash },
+                                { name: "file", icon: Cino.file }, { name: "folder", icon: Cino.folder },
+                                { name: "link", icon: Cino.link }, { name: "clear", icon: Cino.clear },
+                                { name: "library", icon: Cino.library }, { name: "grid", icon: Cino.grid },
+                                { name: "settings", icon: Cino.settings }, { name: "info-filled", icon: Cino.info-filled },
+                                { name: "check-circle", icon: Cino.check-circle }, { name: "sync", icon: Cino.sync },
+                                { name: "chevron-right-filled", icon: Cino.chevron-right-filled }, { name: "add-circle", icon: Cino.add-circle },
+                                { name: "lists", icon: Cino.lists }, { name: "dialogs", icon: Cino.dialogs },
+                                { name: "shapes", icon: Cino.shapes }, { name: "theme", icon: Cino.theme },
+                                { name: "check-updates", icon: Cino.check-updates }, { name: "drop-target", icon: Cino.drop-target },
+                                { name: "instruction", icon: Cino.instruction },
                             ];
                             for ic in self.all: Row {
                                 title: ic.name;
@@ -605,10 +625,10 @@ export component GalleryWindow inherits Window {
                                 HorizontalLayout {
                                     spacing: 12px;
                                     alignment: center;
-                                    Icon { icon: Icons.download; color: Theme.label; enabled: false; }
-                                    Icon { icon: Icons.pause; color: Theme.label; enabled: false; }
-                                    Icon { icon: Icons.chrome; color: Theme.label; enabled: false; }
-                                    Icon { icon: Icons.sliders; color: Theme.label; enabled: false; }
+                                    Icon { icon: Cino.download; color: Theme.label; enabled: false; }
+                                    Icon { icon: Cino.pause; color: Theme.label; enabled: false; }
+                                    Icon { icon: Cino.chrome; color: Theme.label; enabled: false; }
+                                    Icon { icon: Cino.sliders; color: Theme.label; enabled: false; }
                                 }
                             }
                         }

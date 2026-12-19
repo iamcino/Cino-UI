@@ -96,7 +96,7 @@ export global IconPalette {
         : @linear-gradient(135deg, #94a3b8 0%, #334155 100%);
 }
 
-export global Icons {
+export global Cino {
     // Sliders with knobs (General / Settings)
     out property <IconData> sliders: {
         stroke: "M 4 7 h 16 M 4 12 h 16 M 4 17 h 16",
@@ -183,6 +183,9 @@ export global Icons {
     out property <IconData> library: { asset: @image-url("glyphs/library.png"), uses-asset: true };
     // Four tiles (Categories heading).
     out property <IconData> grid: { asset: @image-url("glyphs/grid.png"), uses-asset: true };
+    // --- Set: downloads, categories and file kinds (colour art) ---
+    // For download managers, file lists and category tiles. First made for
+    // UDM, kept in the kit so any app (or its browser extension) can use them.
     // Three rows (All downloads). Marks blue, rules cyan.
     out property <IconData> all-downloads: { asset: @image-url("glyphs/all-downloads.png"), uses-asset: true };
     // Open circle with a partial sector (Unfinished / pending). Distinct from check-circle.
@@ -211,11 +214,16 @@ export global Icons {
     out property <IconData> all-categories: { asset: @image-url("glyphs/all-categories.png"), uses-asset: true };
     // Tag (custom category fallback). Tag pink, hole in ink so it stays readable.
     out property <IconData> custom-category: { asset: @image-url("glyphs/custom-category.png"), uses-asset: true };
-        // The Chrome mark: three filled segments around a blue hub with a
+    // --- Set: browser logos (brand marks) ---
+    // Google's and Mozilla's marks. Use them only to say that an app or an
+    // extension works with that browser, at their own colours and shape (no
+    // recolour, stretch or edits), next to the browser's name, as Google's
+    // and Mozilla's brand guidelines ask. Not as an app's own icon.
+    // The Chrome mark: three filled segments around a blue hub with a
     // white ring, drawn from the logo's own geometry (each segment's
     // chord is tangent to the hub circle). Fill-only parts, palette inks.
     out property <IconData> chrome: { asset: @image-url("glyphs/chrome.png"), uses-asset: true };
-        // The Firefox mark: the orange fox wrapped around a blue globe with
+    // The Firefox mark: the orange fox wrapped around a blue globe with
     // a violet shade and a cyan light, drawn from the logo's own shapes.
     // Fill-only parts, palette inks.
     out property <IconData> firefox: { asset: @image-url("glyphs/firefox.png"), uses-asset: true };

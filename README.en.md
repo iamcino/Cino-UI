@@ -293,9 +293,11 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 
 ## Icons
 
-`ui/icons.slint` provides a **24-unit grid** icon system with five exports: `Icons`, `Icon`, `IconData`, `IconPart`, and `IconPalette`.
+`ui/icons.slint` provides a **24-unit grid** icon system with five exports: `Cino`, `Icon`, `IconData`, `IconPart`, and `IconPalette`.
 
 **One-colour interface icons (from 0.11): the `Fluent` global** (`ui/fluent.slint`). 58 icons from [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (Microsoft, MIT licence, `ui/glyphs/fluent/LICENSE`), each in Regular (`Fluent.home`) and Filled (`Fluent.home-filled`), drawn as one path on a 20-unit grid in `Icon.color`. So they follow the theme, the accent and high contrast, and get no glass tile in Liquid Glass. Use them for navigation, buttons and controls, with the Filled twin for the selected entry (`NavItem.selected-icon`, `SidebarItem.selected-icon`). The kit's own controls use them (the chevrons in `ValueRow` and `LinkRow`, the close marks in `ListSheet` and `NoticeStrip`, `PathPicker`, the `NavigationView` menu and back buttons). The list is `ui/glyphs/fluent/icons.txt`; `tools/fluent_icons.py --package <unpacked @fluentui/svg-icons>` regenerates the file, and `--list <app list> --out <file>` writes a file with only the icons an app uses. The `Icons` colour pack below stays, for category tiles.
+
+**Two sets of their own inside `Cino`:** downloads, categories and file kinds (`all-downloads`, `active-downloads`, `unfinished`, `failed`, `all-categories`, `custom-category`, `documents`, `music`, `videos`, `images`, `archives`, `programs`, `disk-images`, `other`), made for UDM and usable by any file or download app or browser extension; and browser logos (`chrome`, `firefox`). The browser logos are Google's and Mozilla's trademarks: use them only to say that an app or extension works with that browser, next to the browser's name, at their own colours and shape (no recolour, stretch or edits), never as the app's own icon, per the brand guidelines of Google (Chrome) and Mozilla (Firefox).
 
 - **Single-color vector icons (legacy)**: use `stroke` and optional `fill` in `IconData` (`parts` empty, `uses-asset: false`), rendered as `Path` with `1.4px` round-cap strokes tinted by `Icon.color`.
 - **Multicolor layered icons (`IconPart`)**: populate `parts` with `{ stroke, fill, ink }` layers using `IconPalette` inks (derived from `Theme.dark`). `IconPalette.slate` is a neutral blue-grey for utility or generic glyphs; keep `violet` for the brand mark and the few icons that need it, so a page full of icons does not all lean purple.
@@ -309,7 +311,7 @@ In Liquid Glass, `Theme.glass-icon-style` picks how layered icons and image glyp
 
 `AppearanceGroup` has an "Icon style" row for it; save the choice from `glass-icon-style-changed(int)`.
 
-To add a glyph: draw it on a 24x24 grid (or export a crisp PNG into `ui/glyphs/`), add an `out property <IconData>` on `Icons`, and wire it into the `Icons` page in `examples/gallery/ui/gallery.slint` (and `probes.slint` if probed).
+To add a glyph: draw it on a 24x24 grid (or export a crisp PNG into `ui/glyphs/`), add an `out property <IconData>` on `Cino`, and wire it into the Icons page in `examples/gallery/ui/gallery.slint` (and `probes.slint` if probed).
 
 ## Gallery
 

@@ -2,7 +2,7 @@
 // components on their own, sized by the test.
 
 import {
-    Theme, Lang, Icons, Sidebar, SidebarItem, NavigationView, NavItem, NavPaneMode,
+    Theme, Lang, Cino, Sidebar, SidebarItem, NavigationView, NavItem, NavPaneMode,
     Splitter, Pane, PageHeader, Page, PillButton,
 } from "@cino-ui";
 
@@ -13,8 +13,8 @@ export component SidebarStretchProbe inherits Window {
     out property <length> sidebar-max: sb.max-height;
     HorizontalLayout {
         sb := Sidebar {
-            SidebarItem { text: "One"; icon: Icons.home; }
-            SidebarItem { text: "Two"; icon: Icons.settings; }
+            SidebarItem { text: "One"; icon: Cino.home; }
+            SidebarItem { text: "Two"; icon: Cino.settings; }
         }
         Rectangle { }
     }
@@ -24,9 +24,9 @@ export component SidebarStretchProbe inherits Window {
 export component SidebarFillerProbe inherits Window {
     HorizontalLayout {
         Sidebar {
-            SidebarItem { text: "One"; icon: Icons.home; }
+            SidebarItem { text: "One"; icon: Cino.home; }
             Rectangle { }
-            SidebarItem { text: "Bottom"; icon: Icons.settings; }
+            SidebarItem { text: "Bottom"; icon: Cino.settings; }
         }
         Rectangle { }
     }
@@ -47,11 +47,11 @@ export component NavProbe inherits Window {
         brand: "Probe";
         title: "Inbox";
         items: [
-            { text: "Inbox", icon: Icons.home, section: "Mail" },
-            { text: "Sent", icon: Icons.link },
-            { text: "Drafts", icon: Icons.file },
+            { text: "Inbox", icon: Cino.home, section: "Mail" },
+            { text: "Sent", icon: Cino.link },
+            { text: "Drafts", icon: Cino.file },
         ];
-        footer-items: [{ text: "Settings", icon: Icons.settings }];
+        footer-items: [{ text: "Settings", icon: Cino.settings }];
         HorizontalLayout {
             Pane {
                 width: split.position;

@@ -60,7 +60,7 @@ All gate scripts live in `tools/` and use Python stdlib only. Nothing invokes th
 | Gate | Function | Check |
 |---|---|---|
 | `G1` | `gate_g1(vendor, manifest_path)` | Verifies SHA-256 digests in `upstream-files.sha256` match the vendor tree with no missing or extra files outside `SKIP_VENDOR` |
-| `G2` | `gate_g2(ui_root)` | Ensures app UI does not redeclare (`export global` / `export component`) kit globals (`Theme`, `Lang`, `Icons`, `Motion`) or the 24 checked components |
+| `G2` | `gate_g2(ui_root)` | Ensures app UI does not redeclare (`export global` / `export component`) kit globals (`Theme`, `Lang`, `Cino`, `Fluent`, `Motion`) or the 24 checked components |
 | `G3` | `gate_g3(pin)` | Validates the 5-line UTF-8 LF `KIT-VERSION` pin |
 | `G4` | `gate_g4(root, stamp)` | Compares FNV-1a 64-bit tree digest (with CRLF folded to LF) against `stamp` |
 | `G5` | `gate_g5(build_rs, ui_root)` | Ensures `build.rs` calls `library_paths`, avoids `1.17`/`1.16` editions, and app `.slint` files do not relative-import `theme.slint`, `lang.slint`, or `widgets.slint` |
