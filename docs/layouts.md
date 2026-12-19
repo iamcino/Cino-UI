@@ -1,0 +1,117 @@
+# Bố cục app
+
+Kit có một khung điều hướng tự đổi theo bề rộng cửa sổ (`NavigationView`) và vài khối dựng sẵn (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`). Bốn bố cục dưới đây ghép từ chúng; app chọn một rồi đặt nội dung vào. Gallery có bản chạy được ở trang **Bố cục**, app mẫu `examples/starter` dùng bố cục 1.
+
+[English](layouts.en.md)
+
+## Điểm ngắt
+
+| Bề rộng cửa sổ | Lớp | Thanh điều hướng (`pane-mode: auto`) |
+|---|---|---|
+| Dưới 641px | nhỏ (`Breakpoints.size-class(w) == 0`) | Hàng trên cùng có nút menu và tên trang; bấm nút để mở thanh điều hướng đè lên nội dung |
+| 641px đến 1007px | vừa (`1`) | Thanh icon 48px; nút menu mở thanh đầy đủ đè lên nội dung |
+| Từ 1008px | lớn (`2`) | Thanh 220px có nhãn; nút menu thu về thanh icon (`collapsed`) |
+
+Esc, bấm ra ngoài hoặc chọn một mục sẽ đóng thanh đang đè. Trong thanh icon, tên mục vẫn là tên đọc cho trình đọc màn hình.
+
+## Bốn bố cục
+
+### 1. Thanh bên và trang cài đặt
+
+Dùng cho cài đặt và tiện ích nhỏ. Mục Cài đặt nằm dưới cùng (`footer-items`).
+
+```slint
+nav := NavigationView {
+    brand: "Tên app";
+    title: root.page-title;           // hiện cạnh nút menu khi cửa sổ hẹp
+    selected <=> root.page;
+    items: [{ text: "Tổng quan", icon: Icons.home, section: "Ứng dụng" }];
+    footer-items: [{ text: "Cài đặt", icon: Icons.settings }];
+    if root.page == 0: Page { ... }
+    if root.page == 1: Page { title: "Cài đặt"; AppearanceGroup { } }
+}
+```
+
+`selected` đếm `items` trước rồi tới `footer-items`, nên mục Cài đặt ở trên là số 1. Trong cửa sổ không viền, đặt `AppLayout.sidebar-width: nav.pane-width` để màu thanh điều hướng chạy lên tới mép trên.
+
+### 2. Dashboard
+
+Đầu trang cố định, lưới thẻ tự chọn số cột, cột nội dung rộng tối đa `Theme.content-wide` (1200px).
+
+```slint
+VerticalLayout {
+    PageHeader { title: "Tổng quan"; column-max: Theme.content-wide; PillButton { text: "Xuất"; } }
+    grid := Rectangle {
+        property <int> cols: Breakpoints.columns(self.width, 220px, Theme.sp-3, 4);
+        property <length> cell: Breakpoints.cell-width(self.width, self.cols, Theme.sp-3);
+        for t[i] in tiles: StatTile {
+            x: mod(i, grid.cols) * (grid.cell + Theme.sp-3);
+            y: floor(i / grid.cols) * (96px + Theme.sp-3);
+            width: grid.cell;
+            height: 96px;
+            value: t.value;
+            label: t.label;
+        }
+    }
+}
+```
+
+### 3. Ba khung: danh sách và chi tiết
+
+Thư, trình tải xuống, ghi chú. `Splitter` giữ cỡ danh sách trong giới hạn; lưu `position` vào cài đặt của app để nhớ cỡ người dùng chọn.
+
+```slint
+property <bool> wide: Breakpoints.size-class(self.width) == 2;
+HorizontalLayout {
+    if root.wide || !root.show-detail: Pane {
+        width: root.wide ? split.position : parent.width;
+        raised: true;
+        title: "Hộp thư";
+        // danh sách
+    }
+    if root.wide: split := Splitter { position: 320px; minimum: 280px; maximum: 360px; }
+    if root.wide || root.show-detail: Pane {
+        show-back: !root.wide;
+        back => { root.show-detail = false; }
+        // chi tiết
+    }
+}
+```
+
+Khi cửa sổ hẹp chỉ một khung hiện; khung chi tiết có mũi tên quay lại (`show-back`).
+
+### 8. Danh sách việc
+
+Thanh điều hướng, breadcrumb và nút ở đầu trang, ô tìm, danh sách.
+
+```slint
+VerticalLayout {
+    PageHeader {
+        parent: "Dự án";               // "Dự án › Cino UI", bấm "Dự án" gọi parent-clicked
+        title: "Cino UI";
+        parent-clicked => { root.page = 0; }
+        TextField { width: 180px; placeholder: "Tìm"; }
+        PillButton { text: "Thêm việc"; primary: true; }
+    }
+    Page { top-inset: Theme.sp-2; column-max: Theme.content-wide; ... }
+}
+```
+
+Bốn bố cục còn lại trong đề xuất (tab trên cùng, nội dung và bảng thuộc tính, trình hướng dẫn, tiện ích gọn) làm sau, khi có app cần.
+
+## Mười quy tắc bố cục
+
+1. **Lưới 4px.** Mọi khoảng cách lấy từ `sp-1` đến `sp-8`. Khoảng giữa các nhóm lớn hơn khoảng trong nhóm.
+2. **Điểm ngắt theo Fluent.** Dưới 641px là nhỏ, từ 641px là vừa, từ 1008px là lớn. Khung tự đổi theo bề rộng cửa sổ; app đọc `Breakpoints` thay vì tự tính.
+3. **Độ rộng khung có giới hạn.** Thanh bên 220px (thanh icon 48px), danh sách 280-360px, chi tiết từ 400px, bảng bên phải 280-320px. `Splitter` giữ trong giới hạn đó.
+4. **Độ dài dòng chữ.** Form và văn bản tối đa `content-max` (760px). Danh sách và bảng tối đa `content-wide` (1200px). Chỉ ảnh và biểu đồ được tràn hết bề rộng.
+5. **Đầu trang một mẫu.** Tiêu đề trang, dòng mô tả, nút hành động canh phải cùng hàng tiêu đề (`PageHeader`). Mỗi màn hình có tối đa một nút chính màu nhấn.
+6. **Hành động đặt đúng chỗ.** Hành động cho cả trang ở đầu trang. Hành động cho một dòng ở cuối dòng hoặc trong menu chuột phải. Bước xác nhận ở thanh nút dưới cùng, Huỷ bên trái nút chính.
+7. **Một đường canh trái.** Tiêu đề, nhóm và nội dung bắt đầu từ cùng một mép. Số và đơn vị canh phải trong bảng.
+8. **Chỉ vùng nội dung cuộn.** Thanh tiêu đề, thanh điều hướng, đầu trang và thanh nút dưới cùng đứng yên; mỗi khung cuộn riêng. Vì vậy `PageHeader` đứng ngoài `Page`.
+9. **Mật độ.** Chuẩn: dòng 40px, nút 32px. Một cửa sổ chỉ một mật độ. (Chế độ gọn làm ở giai đoạn sau.)
+10. **Trạng thái rỗng, đang tải và lỗi.** Danh sách rỗng có biểu tượng, một câu và một nút. Đang tải quá nửa giây thì dùng khung xương thay vì vòng xoay. Lỗi dùng `NoticeStrip` ngay trên vùng bị ảnh hưởng.
+
+## Thanh tiêu đề kiểu Windows 11
+
+`AppLayout` và `TitleBar` nhận `title-alignment: left`, `icon` (icon app 16px trước tiêu đề) và `title-inset`. Mặc định vẫn là tiêu đề ở giữa như trước. Hàng tiêu đề chỉ có chữ để cả dải vẫn kéo được cửa sổ: nút quay lại, ô tìm và nút lệnh đặt ở `PageHeader` ngay dưới.

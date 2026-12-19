@@ -1,0 +1,69 @@
+// Probe windows for the layout tests (src/layout_tests.rs): the shell
+// components on their own, sized by the test.
+
+import {
+    Theme, Lang, Icons, Sidebar, SidebarItem, NavigationView, NavItem, NavPaneMode,
+    Splitter, Pane, PageHeader, Page, PillButton,
+} from "@cino-ui";
+
+// A Sidebar with no filler of its own: the window must still grow tall.
+export component SidebarStretchProbe inherits Window {
+    preferred-width: 600px;
+    preferred-height: 400px;
+    out property <length> sidebar-max: sb.max-height;
+    HorizontalLayout {
+        sb := Sidebar {
+            SidebarItem { text: "One"; icon: Icons.home; }
+            SidebarItem { text: "Two"; icon: Icons.settings; }
+        }
+        Rectangle { }
+    }
+}
+
+// The usual sidebar: a filler pushes the last entry to the bottom.
+export component SidebarFillerProbe inherits Window {
+    HorizontalLayout {
+        Sidebar {
+            SidebarItem { text: "One"; icon: Icons.home; }
+            Rectangle { }
+            SidebarItem { text: "Bottom"; icon: Icons.settings; }
+        }
+        Rectangle { }
+    }
+}
+
+export component NavProbe inherits Window {
+    preferred-width: 1100px;
+    preferred-height: 600px;
+    in property <NavPaneMode> pane-mode: NavPaneMode.auto;
+    in-out property <int> selected <=> nav.selected;
+    in-out property <bool> overlay-open <=> nav.overlay-open;
+    in-out property <bool> collapsed <=> nav.collapsed;
+    out property <NavPaneMode> mode: nav.mode;
+    out property <length> pane-width: nav.pane-width;
+    out property <length> list-width: split.position;
+    nav := NavigationView {
+        pane-mode: root.pane-mode;
+        brand: "Probe";
+        title: "Inbox";
+        items: [
+            { text: "Inbox", icon: Icons.home, section: "Mail" },
+            { text: "Sent", icon: Icons.link },
+            { text: "Drafts", icon: Icons.file },
+        ];
+        footer-items: [{ text: "Settings", icon: Icons.settings }];
+        HorizontalLayout {
+            Pane {
+                width: split.position;
+                raised: true;
+                title: "Inbox";
+            }
+            split := Splitter {
+                position: 300px;
+                minimum: 240px;
+                maximum: 400px;
+            }
+            Pane { title: "Message"; }
+        }
+    }
+}

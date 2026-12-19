@@ -1,18 +1,19 @@
-// The smallest app on cino-ui: a sidebar, two pages and the Appearance
-// group. Copy the folder, rename the crate and the window, add pages.
+// The smallest app on cino-ui: a navigation pane that follows the window
+// width, two pages and the Appearance group. Copy the folder, rename the
+// crate and the window, add pages.
 
 import {
-    Theme, Lang, Icons, Icon, Sidebar, SidebarBrand, SidebarSection, SidebarItem, Page,
-    GroupBox, Row, ToggleRow, AppearanceGroup,
+    Theme, Lang, Icons, NavigationView, Page, PageHeader, PillButton,
+    GroupBox, ToggleRow, AppearanceGroup,
 } from "@cino-ui";
 // bootstrap! drives these three globals from Rust, so they are re-exported.
 export { Theme, Lang, AppearanceEvents } from "@cino-ui";
 
 export component AppWindow inherits Window {
     title: "Cino UI Starter";
-    preferred-width: 880px;
-    preferred-height: 600px;
-    min-width: 640px;
+    preferred-width: 1040px;
+    preferred-height: 640px;
+    min-width: 480px;
     min-height: 420px;
     background: Theme.window-bg;
     default-font-family: Theme.font;
@@ -20,35 +21,23 @@ export component AppWindow inherits Window {
     in-out property <int> page: 0;
     in-out property <bool> notifications: true;
 
-    HorizontalLayout {
-        Sidebar {
-            SidebarBrand {
-                text: "Starter";
-                Icon { icon: Icons.home; color: Theme.accent-fill; width: 24px; height: 24px; }
-            }
-            Rectangle { height: 10px; }
-            SidebarSection { text: Lang.t("Ứng dụng", "App"); }
-            SidebarItem {
-                text: Lang.t("Tổng quan", "Overview");
-                icon: Icons.home;
-                selected: root.page == 0;
-                clicked => { root.page = 0; }
-            }
-            SidebarItem {
-                text: Lang.t("Cài đặt", "Settings");
-                icon: Icons.settings;
-                selected: root.page == 1;
-                clicked => { root.page = 1; }
-            }
-            // Fills the rest, so the sidebar (and the window) can grow tall.
-            Rectangle { }
-        }
-        // Pages sit in a Rectangle so each takes the width left of the
-        // sidebar, not the whole window.
-        Rectangle {
-            if root.page == 0: Page {
+    // The pane follows the window: labels from 1008px, an icon rail from
+    // 641px, a menu button below that. Settings sits at the bottom.
+    nav := NavigationView {
+        brand: "Starter";
+        title: root.page == 0 ? Lang.t("Tổng quan", "Overview") : Lang.t("Cài đặt", "Settings");
+        selected <=> root.page;
+        items: [{ text: Lang.t("Tổng quan", "Overview"), icon: Icons.home, section: Lang.t("Ứng dụng", "App") }];
+        footer-items: [{ text: Lang.t("Cài đặt", "Settings"), icon: Icons.settings }];
+        if root.page == 0: VerticalLayout {
+            // Fixed header with the page's action; only the page scrolls.
+            PageHeader {
                 title: Lang.t("Tổng quan", "Overview");
                 description: Lang.t("Trang đầu của app. Thay bằng nội dung của bạn.", "The app's first page. Replace it with your own.");
+                PillButton { text: Lang.t("Làm mới", "Refresh"); }
+            }
+            Page {
+                top-inset: Theme.sp-2;
                 GroupBox {
                     title: Lang.t("Thông báo", "Notifications");
                     ToggleRow {
@@ -58,11 +47,11 @@ export component AppWindow inherits Window {
                     }
                 }
             }
-            if root.page == 1: Page {
-                title: Lang.t("Cài đặt", "Settings");
-                // Every choice here is saved and restored by bootstrap!.
-                AppearanceGroup { }
-            }
+        }
+        if root.page == 1: Page {
+            title: Lang.t("Cài đặt", "Settings");
+            // Every choice here is saved and restored by bootstrap!.
+            AppearanceGroup { }
         }
     }
 }

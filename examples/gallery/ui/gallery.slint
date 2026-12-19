@@ -6,12 +6,24 @@ import {
     Switch, GroupBox, RowSeparator, ListRow, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, LinkRow, PowerButton, Badge, BadgeTone, StatTile, SummaryCard, LinkText,
     ProgressBar, ProgressState, RingProgress, MiniBarChart, SmoothRect,
     Sidebar, SidebarBrand, SidebarSection, SidebarItem, Page,
+    NavigationView, NavPaneMode, Splitter, Pane, PageHeader, Breakpoints,
     WindowFrame, AppLayout, TitleBar, WindowShell, ResizeFrame,
     Dialog, ListSheet, DialogFrame, DialogHeader, DialogBody, DialogFooter, NoticeKind, NoticeStrip, Toast, CountdownPill, PathPicker, ContextMenu,
     AppearanceGroup,
 } from "@cino-ui";
 export { Theme, Lang, InputModality, Motion } from "@cino-ui";
 export { ProbeWindow, Dlg02bProbe, Dlg05bProbe } from "probes.slint";
+export { SidebarStretchProbe, SidebarFillerProbe, NavProbe } from "layout_probes.slint";
+
+// A bordered, clipped box of fixed height for one layout demo.
+component LayoutFrame inherits Rectangle {
+    height: 340px;
+    border-radius: Theme.r-group;
+    border-width: 1px;
+    border-color: Theme.separator;
+    background: Theme.window-bg;
+    clip: true;
+}
 
 export component GalleryWindow inherits Window {
     title: "Cino UI gallery";
@@ -63,6 +75,7 @@ export component GalleryWindow inherits Window {
         { title: Lang.t("Hộp thoại", "Dialogs"), icon: Icons.dialogs },
         { title: Lang.t("Biểu tượng", "Icons"), icon: Icons.shapes },
         { title: Lang.t("Giao diện", "Appearance"), icon: Icons.theme },
+        { title: Lang.t("Bố cục", "Layouts"), icon: Icons.grid },
     ];
 
     WindowShell {
@@ -600,6 +613,113 @@ export component GalleryWindow inherits Window {
                                     line-height-factor: Theme.lh-sub;
                                     color: Theme.label2;
                                     wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                    // Layouts (0.11): the adaptive shell in three of the
+                    // ready-made layouts, each in a fixed-size frame.
+                    if root.page == 5: Page {
+                        description: Lang.t("NavigationView tự đổi theo bề rộng: nhãn từ 1008px, thanh icon từ 641px, nút menu khi hẹp hơn.", "NavigationView follows the width: labels from 1008px, an icon rail from 641px, a menu button below that.");
+                        Text { text: Lang.t("Ba khung: danh sách và chi tiết, kéo thanh giữa để đổi cỡ", "Three panes: list and detail, drag the divider to resize"); font-size: Theme.fs-heading; font-weight: 600; color: Theme.label; }
+                        LayoutFrame {
+                            NavigationView {
+                                pane-mode: NavPaneMode.compact;
+                                selected <=> root.rail-pick;
+                                items: [
+                                    { text: Lang.t("Hộp thư", "Inbox"), icon: Icons.all-downloads },
+                                    { text: Lang.t("Đã gửi", "Sent"), icon: Icons.link },
+                                ];
+                                footer-items: [{ text: Lang.t("Cài đặt", "Settings"), icon: Icons.settings }];
+                                HorizontalLayout {
+                                    Pane {
+                                        width: split.position;
+                                        raised: true;
+                                        title: Lang.t("Hộp thư", "Inbox");
+                                        VerticalLayout {
+                                            padding: Theme.sp-2;
+                                            alignment: start;
+                                            for t[i] in [Lang.t("Báo cáo tuần", "Weekly report"), Lang.t("Lịch họp thứ Hai", "Monday meeting"), Lang.t("Hoá đơn tháng 12", "December invoice")]: ListRow {
+                                                label: t;
+                                                selected: root.list-pick == i;
+                                                last: i == 2;
+                                                clicked => { root.list-pick = i; }
+                                                Text { text: t; color: Theme.label; font-size: Theme.fs-body; vertical-alignment: center; overflow: elide; }
+                                            }
+                                        }
+                                    }
+                                    split := Splitter { position: 240px; minimum: 200px; maximum: 360px; }
+                                    Pane {
+                                        title: Lang.t("Chi tiết", "Detail");
+                                        Text {
+                                            x: Theme.sp-4;
+                                            y: Theme.sp-2;
+                                            width: parent.width - 2 * Theme.sp-4;
+                                            text: Lang.t("Nội dung của mục đang chọn. Khi cửa sổ hẹp, chỉ một khung hiện, có nút quay lại.", "The selected item. In a narrow window only one pane shows, with a back arrow.");
+                                            color: Theme.label2;
+                                            font-size: Theme.fs-body;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Text { text: Lang.t("Dashboard: đầu trang cố định và lưới thẻ tự đổi số cột", "Dashboard: fixed header and a card grid that picks its columns"); font-size: Theme.fs-heading; font-weight: 600; color: Theme.label; }
+                        LayoutFrame {
+                            NavigationView {
+                                pane-mode: NavPaneMode.compact;
+                                items: [{ text: Lang.t("Tổng quan", "Overview"), icon: Icons.grid }, { text: Lang.t("Thiết bị", "Devices"), icon: Icons.programs }];
+                                VerticalLayout {
+                                    PageHeader {
+                                        title: Lang.t("Tổng quan", "Overview");
+                                        column-max: Theme.content-wide;
+                                        PillButton { text: Lang.t("Xuất", "Export"); }
+                                    }
+                                    grid := Rectangle {
+                                        property <length> gap: Theme.sp-3;
+                                        property <length> inner: self.width - 2 * Theme.sp-6;
+                                        property <int> cols: Breakpoints.columns(self.inner, 150px, self.gap, 4);
+                                        property <length> cell: Breakpoints.cell-width(self.inner, self.cols, self.gap);
+                                        for v[i] in [{ v: "12", l: Lang.t("Đang chạy", "Running") }, { v: "3", l: Lang.t("Lỗi", "Errors") }, { v: "98%", l: Lang.t("Hoạt động", "Uptime") }, { v: "1.2", l: Lang.t("Tải CPU", "CPU load") }]: StatTile {
+                                            x: Theme.sp-6 + mod(i, grid.cols) * (grid.cell + grid.gap);
+                                            y: floor(i / grid.cols) * (96px + grid.gap);
+                                            width: grid.cell;
+                                            height: 96px;
+                                            value: v.v;
+                                            label: v.l;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Text { text: Lang.t("Danh sách việc: breadcrumb và hành động ở đầu trang", "Task list: breadcrumb and actions in the header"); font-size: Theme.fs-heading; font-weight: 600; color: Theme.label; }
+                        LayoutFrame {
+                            NavigationView {
+                                pane-mode: NavPaneMode.expanded;
+                                brand: "Tasks";
+                                items: [
+                                    { text: Lang.t("Hôm nay", "Today"), icon: Icons.check-circle, section: Lang.t("Việc", "Tasks") },
+                                    { text: Lang.t("Sắp tới", "Upcoming"), icon: Icons.unfinished },
+                                ];
+                                VerticalLayout {
+                                    PageHeader {
+                                        parent: Lang.t("Dự án", "Projects");
+                                        title: "Cino UI";
+                                        parent-clicked => { root.status = "breadcrumb"; }
+                                        TextField { width: 140px; placeholder: Lang.t("Tìm", "Search"); }
+                                        PillButton { text: Lang.t("Thêm việc", "Add task"); primary: true; }
+                                    }
+                                    VerticalLayout {
+                                        padding-left: Theme.sp-6;
+                                        padding-right: Theme.sp-6;
+                                        alignment: start;
+                                        for t[i] in [Lang.t("Viết hướng dẫn nâng cấp", "Write the upgrade guide"), Lang.t("Chụp ảnh gallery", "Take gallery shots")]: ListRow {
+                                            label: t;
+                                            indicator: false;
+                                            last: i == 1;
+                                            Text { text: t; color: Theme.label; font-size: Theme.fs-body; vertical-alignment: center; }
+                                        }
+                                    }
                                 }
                             }
                         }

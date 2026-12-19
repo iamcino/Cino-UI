@@ -12,6 +12,8 @@ mod png;
 mod a11y_tests;
 #[cfg(test)]
 mod keyboard_tests;
+#[cfg(test)]
+mod layout_tests;
 
 slint::include_modules!();
 
@@ -265,6 +267,7 @@ fn gallery_capture_state(page: &str) -> (i32, bool, bool) {
         "dialog" | "dialogs" => 2,
         "icons" => 3,
         "appearance" => 4,
+        "layouts" => 5,
         _ => 0,
     };
     (index, page == "dialog", page == "sheet")

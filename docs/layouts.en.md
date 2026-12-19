@@ -1,0 +1,117 @@
+# App layouts
+
+The kit has a navigation frame that follows the window width (`NavigationView`) and a few building blocks (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`). The four layouts below are built from them; an app picks one and fills it. The gallery runs them on its **Layouts** page, and the starter app (`examples/starter`) uses layout 1.
+
+[Tiếng Việt](layouts.md)
+
+## Breakpoints
+
+| Window width | Class | Navigation pane (`pane-mode: auto`) |
+|---|---|---|
+| Below 641px | small (`Breakpoints.size-class(w) == 0`) | A top row with the menu button and the page name; the button opens the pane over the content |
+| 641px to 1007px | medium (`1`) | A 48px icon rail; the menu button opens the full pane over the content |
+| From 1008px | large (`2`) | A 220px pane with labels; the menu button folds it to the rail (`collapsed`) |
+
+Esc, a click outside or picking an entry closes the overlaid pane. In the rail, each entry's label is still its screen reader name.
+
+## Four layouts
+
+### 1. Sidebar and settings page
+
+For settings and small utilities. Settings sits at the bottom (`footer-items`).
+
+```slint
+nav := NavigationView {
+    brand: "App name";
+    title: root.page-title;           // shown next to the menu button in narrow windows
+    selected <=> root.page;
+    items: [{ text: "Overview", icon: Icons.home, section: "App" }];
+    footer-items: [{ text: "Settings", icon: Icons.settings }];
+    if root.page == 0: Page { ... }
+    if root.page == 1: Page { title: "Settings"; AppearanceGroup { } }
+}
+```
+
+`selected` counts `items` first, then `footer-items`, so Settings above is 1. In a frameless window set `AppLayout.sidebar-width: nav.pane-width` so the pane colour runs up to the top edge.
+
+### 2. Dashboard
+
+A fixed header, a card grid that picks its column count, and a content column up to `Theme.content-wide` (1200px).
+
+```slint
+VerticalLayout {
+    PageHeader { title: "Overview"; column-max: Theme.content-wide; PillButton { text: "Export"; } }
+    grid := Rectangle {
+        property <int> cols: Breakpoints.columns(self.width, 220px, Theme.sp-3, 4);
+        property <length> cell: Breakpoints.cell-width(self.width, self.cols, Theme.sp-3);
+        for t[i] in tiles: StatTile {
+            x: mod(i, grid.cols) * (grid.cell + Theme.sp-3);
+            y: floor(i / grid.cols) * (96px + Theme.sp-3);
+            width: grid.cell;
+            height: 96px;
+            value: t.value;
+            label: t.label;
+        }
+    }
+}
+```
+
+### 3. Three panes: list and detail
+
+Mail, a download manager, notes. `Splitter` keeps the list inside its limits; store `position` in the app's settings to keep the user's size.
+
+```slint
+property <bool> wide: Breakpoints.size-class(self.width) == 2;
+HorizontalLayout {
+    if root.wide || !root.show-detail: Pane {
+        width: root.wide ? split.position : parent.width;
+        raised: true;
+        title: "Inbox";
+        // the list
+    }
+    if root.wide: split := Splitter { position: 320px; minimum: 280px; maximum: 360px; }
+    if root.wide || root.show-detail: Pane {
+        show-back: !root.wide;
+        back => { root.show-detail = false; }
+        // the detail
+    }
+}
+```
+
+In a narrow window one pane shows at a time; the detail pane has a back arrow (`show-back`).
+
+### 8. Task list
+
+Navigation, a breadcrumb and actions in the header, a search field, the list.
+
+```slint
+VerticalLayout {
+    PageHeader {
+        parent: "Projects";            // "Projects › Cino UI"; clicking "Projects" calls parent-clicked
+        title: "Cino UI";
+        parent-clicked => { root.page = 0; }
+        TextField { width: 180px; placeholder: "Search"; }
+        PillButton { text: "Add task"; primary: true; }
+    }
+    Page { top-inset: Theme.sp-2; column-max: Theme.content-wide; ... }
+}
+```
+
+The other four layouts in the proposal (top tabs, content with an inspector, a wizard, a compact utility) come later, when an app needs them.
+
+## Ten layout rules
+
+1. **4px grid.** Every gap comes from `sp-1` to `sp-8`. Gaps between groups are larger than gaps inside a group.
+2. **Fluent breakpoints.** Below 641px is small, from 641px medium, from 1008px large. Frames follow the window width; apps read `Breakpoints` instead of computing widths.
+3. **Bounded pane widths.** Sidebar 220px (rail 48px), list 280-360px, detail from 400px, right-hand pane 280-320px. `Splitter` keeps to those limits.
+4. **Line length.** Forms and prose up to `content-max` (760px). Lists and tables up to `content-wide` (1200px). Only images and charts run full width.
+5. **One page header pattern.** Page title, a one-line description, actions right-aligned on the title row (`PageHeader`). At most one accent-coloured primary button per screen.
+6. **Actions where they belong.** Page-wide actions in the header. Row actions at the end of the row or in the context menu. Confirmation in the bottom button bar, Cancel left of the primary button.
+7. **One left edge.** Titles, groups and content start at the same edge. Numbers and units right-aligned in tables.
+8. **Only the content scrolls.** The title bar, navigation, page header and bottom bar stay put; each pane scrolls on its own. That is why `PageHeader` sits outside `Page`.
+9. **Density.** Standard: 40px rows, 32px buttons. One density per window. (A compact density comes in a later phase.)
+10. **Empty, loading and error states.** An empty list has an icon, a sentence and a button. Loading longer than half a second shows a skeleton, not a spinner. Errors use a `NoticeStrip` right above the affected area.
+
+## Windows 11 title bar
+
+`AppLayout` and `TitleBar` take `title-alignment: left`, `icon` (the 16px app icon before the title) and `title-inset`. The default is still the centred title. The title row holds text only, so the whole strip keeps dragging the window: put the back button, search field and commands in the `PageHeader` right below.

@@ -194,7 +194,7 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 
 ## Danh mục component
 
-`ui/index.slint` export đầy đủ **68** thành phần, chia theo file nguồn và trang tương ứng trong `examples/gallery`:
+`ui/index.slint` export đầy đủ **79** thành phần, chia theo file nguồn và trang tương ứng trong `examples/gallery`:
 
 ### Global nền tảng (`theme.slint`, `lang.slint`, `motion.slint`, `focus.slint`)
 
@@ -263,8 +263,8 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 |---|---|---|
 | `WindowFrame` | Struct trạng thái native dùng chung cho một cửa sổ (`active`, `maximized`, `hover-hit`, `pressed-hit`, `smooth`, kích thước tiêu đề/nút) | Tất cả trang / `bind_frame` |
 | `CaptionButton` | Nút thu nhỏ, phóng to hoặc đóng cửa sổ | Probe `chrome` |
-| `TitleBar` | Thanh tiêu đề kéo được qua `WindowMoveArea`; `title-parent` hiện tiêu đề trang con dạng "Chung › Giấy phép" | Tất cả trang, Hộp thoại / Probe `chrome` |
-| `AppLayout` | Bố cục cửa sổ: dải caption full-width trên cùng, nội dung bên dưới; `sidebar-width` tô màu thanh bên lên tới mép trên (chỉ là màu, dải vẫn kéo được) | Tất cả trang |
+| `TitleBar` | Thanh tiêu đề kéo được qua `WindowMoveArea`; `title-parent` hiện tiêu đề trang con dạng "Chung › Giấy phép"; `icon` đặt icon app 16px trước tiêu đề canh trái (kiểu Windows 11) | Tất cả trang, Hộp thoại / Probe `chrome` |
+| `AppLayout` | Bố cục cửa sổ: dải caption full-width trên cùng, nội dung bên dưới; `sidebar-width` tô màu thanh bên lên tới mép trên (chỉ là màu, dải vẫn kéo được); `title-alignment`, `title-inset`, `icon` chuyển cho `TitleBar` | Tất cả trang |
 | `WindowShell` | Thân cửa sổ bo cung 8px, có viền | Tất cả trang / Probe `chrome` |
 | `ResizeEdge` | Một cạnh đổi cỡ cửa sổ không viền | Probe `chrome` |
 | `ResizeFrame` | Đủ 8 cạnh đổi cỡ quanh cửa sổ | Tất cả trang / Probe `chrome` |
@@ -273,11 +273,18 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 
 | Tên | File | Công dụng | Trang gallery |
 |---|---|---|---|
-| `Sidebar` | `ui/navigation.slint` | Thanh bên đầy chiều cao, cùng bố cục ở cả hai theme (Liquid Glass dùng nền kính trong và thêm vạch `sidebar-edge`) | Tất cả trang |
+| `Sidebar` | `ui/navigation.slint` | Thanh bên đầy chiều cao, cùng bố cục ở cả hai theme (Liquid Glass dùng nền kính trong và thêm vạch `sidebar-edge`); tự giãn hết chiều cao cửa sổ, các mục xếp từ trên xuống | Tất cả trang |
 | `SidebarBrand` | `ui/navigation.slint` | Tên và dấu ứng dụng trên đầu thanh bên | Tất cả trang |
 | `SidebarSection` | `ui/navigation.slint` | Nhãn nhóm nhỏ chia các mục thanh bên | Tất cả trang |
-| `SidebarItem` | `ui/navigation.slint` | Một mục điều hướng trên thanh bên; `dot` hiện chấm trạng thái; `indicator` thêm vạch nhấn ngắn ở mục đang chọn (dùng cho thanh trang Cài đặt) | Tất cả trang, Danh sách |
+| `SidebarItem` | `ui/navigation.slint` | Một mục điều hướng trên thanh bên; `dot` hiện chấm trạng thái; `indicator` thêm vạch nhấn ngắn ở mục đang chọn (dùng cho thanh trang Cài đặt); `compact` chỉ hiện icon (thanh icon 48px), `selected-icon` là bản Filled khi chọn | Tất cả trang, Danh sách |
 | `Page` | `ui/navigation.slint` | Trang nội dung tự cuộn; `title` đặt tiêu đề trang khi cửa sổ không có hàng tiêu đề hợp nhất, `description` đặt câu mô tả đầu trang, cột rộng tối đa `content-max` và canh giữa | Tất cả trang |
+| `NavigationView` | `ui/navigation.slint` | Khung điều hướng tự đổi theo bề rộng cửa sổ: thanh 220px có nhãn từ 1008px, thanh icon 48px từ 641px, nút menu khi hẹp hơn; mục cuối (`footer-items`) ghim dưới cùng; `pane-width` để tô dải tiêu đề. Xem [docs/layouts.md](docs/layouts.md) | Bố cục |
+| `NavItem` | `ui/navigation.slint` | Struct một mục: `text`, `icon`, `selected-icon` (bản Filled khi chọn), `dot`, `section` | Bố cục |
+| `NavPaneMode` | `ui/navigation.slint` | Enum: `auto`, `expanded`, `compact`, `minimal` | Bố cục |
+| `Breakpoints` | `ui/navigation.slint` | Global điểm ngắt Fluent (641px, 1008px), `size-class(w)`, `columns(...)` và `cell-width(...)` cho lưới thẻ | Bố cục |
+| `Splitter` | `ui/navigation.slint` | Thanh kéo đổi cỡ khung, giữ trong `minimum`/`maximum`; mũi tên, Home/End | Bố cục |
+| `Pane` | `ui/navigation.slint` | Một khung (danh sách, chi tiết) có hàng tiêu đề và mũi tên quay lại khi cửa sổ hẹp | Bố cục |
+| `PageHeader` | `ui/navigation.slint` | Đầu trang cố định: tiêu đề, breadcrumb (`parent`), mô tả, nút hành động canh phải | Bố cục |
 | `AccentPicker` | `ui/appearance.slint` | Hàng ô chọn màu nhấn | Appearance |
 | `AppearanceGroup` | `ui/appearance.slint` | Nhóm Giao diện: chủ đề, kiểu kính, kiểu biểu tượng và độ đục (khi Liquid Glass), nền mờ (`show-frosted`), tối/sáng (`ThemeSwitch` khi Liquid Glass), màu nhấn, ngôn ngữ | Appearance |
 | `AccentLogo` | `ui/logo.slint` | Logo vẽ từ SVG path, tô ombre từ màu nhấn | Thanh bên gallery |

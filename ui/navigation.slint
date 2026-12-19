@@ -4,7 +4,8 @@ import { Theme } from "theme.slint";
 import { SmoothRect } from "smooth.slint";
 import { Motion } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
-import { Icon, IconData } from "icons.slint";
+import { Icon, IconData, Icons } from "icons.slint";
+import { Lang } from "lang.slint";
 import { ScrollBar } from "widgets.slint";
 
 // Full-height sidebar. Its empty areas drag a frameless window (`drag`).
@@ -41,7 +42,16 @@ export component Sidebar inherits Rectangle {
             }
         }
     }
+    // Sized to the sidebar instead of sizing it: the entries' own height
+    // must not become the sidebar's (and so the window's) maximum height.
+    // Without this, a sidebar with no filler of its own capped the window at
+    // the entries' height. A filler the app adds still pushes what follows
+    // to the bottom.
     VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
         padding-left: 12px;
         padding-right: 12px;
         padding-top: 14px;
@@ -77,6 +87,9 @@ export component SidebarBrand {
         spacing: 10px;
         VerticalLayout {
             alignment: center;
+            // Only as wide as the logo, so the name starts at the left even
+            // when there is no logo.
+            horizontal-stretch: 0;
             @children
         }
         Text {
@@ -149,8 +162,14 @@ export component SidebarItem {
     // (set `height: 32px` there for a denser list). The row clips so the bar
     // sits inside the rounded corner instead of poking out of it.
     in property <bool> indicator: false;
+    // Icon only, for the 48px rail of a NavigationView. The label stays the
+    // accessible name.
+    in property <bool> compact: false;
+    // Optional Filled twin of `icon`, shown while the row is selected.
+    in property <IconData> selected-icon;
     callback clicked();
     height: 36px + Theme.line-grow;
+    property <bool> has-selected-icon: root.selected-icon.uses-asset || root.selected-icon.stroke != "" || root.selected-icon.parts.length > 0;
     // A list item that reports the current page as selected.
     accessible-role: list-item;
     accessible-label: root.text;
@@ -192,8 +211,8 @@ export component SidebarItem {
             }
         }
         HorizontalLayout {
-            padding-left: 10px;
-            padding-right: 12px;
+            padding-left: root.compact ? max(0px, (root.width - 26px) / 2) : 10px;
+            padding-right: root.compact ? 0px : 12px;
             spacing: 10px;
             // Fixed 26px icon slot in both families: a 20px glyph centres
             // in it, a 26px Liquid Glass icon tile fills it, and the label
@@ -202,21 +221,22 @@ export component SidebarItem {
                 width: 26px;
                 Icon {
                     property <length> side: Theme.glass && Theme.glass-icon-style > 0 ? 26px : 20px;
-                    icon: root.icon;
+                    icon: root.selected && root.has-selected-icon ? root.selected-icon : root.icon;
                     width: self.side;
                     height: self.side;
                     color: root.selected ? Theme.accent-text : Theme.label2;
                 }
             }
-            Text {
+            if !root.compact: Text {
                 text: root.text;
                 font-size: Theme.fs-body;
                 font-weight: root.selected ? 600 : 400;
                 vertical-alignment: center;
                 color: Theme.label;
                 horizontal-stretch: 1;
+                overflow: elide;
             }
-            if root.dot != transparent: VerticalLayout {
+            if !root.compact && root.dot != transparent: VerticalLayout {
                 alignment: center;
                 Rectangle {
                     width: 8px;
@@ -229,6 +249,15 @@ export component SidebarItem {
                     }
                 }
             }
+        }
+        // In the rail the status dot sits on the icon's top-right corner.
+        if root.compact && root.dot != transparent: Rectangle {
+            x: parent.width / 2 + 6px;
+            y: 6px;
+            width: 7px;
+            height: 7px;
+            border-radius: 3.5px;
+            background: root.dot;
         }
         fs := FocusScope {
             x: 0px;
@@ -338,5 +367,558 @@ export component Page {
         viewport-y <=> content.content-y;
         viewport-height: content.content-height;
         visible-height: content.height;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Adaptive app shell (0.11): breakpoints, NavigationView, Splitter, Pane and
+// PageHeader. See docs/layouts.md for the four ready-made layouts built from
+// them and the ten layout rules.
+
+// Fluent window size classes. Below `medium` is small, from `large` up is
+// large. Frames read these so apps never compute widths themselves.
+export global Breakpoints {
+    out property <length> medium: 641px;
+    out property <length> large: 1008px;
+    // 0 small (< 641px), 1 medium, 2 large (>= 1008px).
+    public pure function size-class(width: length) -> int {
+        return width >= large ? 2 : width >= medium ? 1 : 0;
+    }
+    // Columns of a card grid: as many `min-cell` wide cells as fit, at most
+    // `max-columns`, never fewer than one.
+    public pure function columns(width: length, min-cell: length, gap: length, max-columns: int) -> int {
+        return max(1, min(max-columns, floor((width + gap) / (min-cell + gap))));
+    }
+    // Width of one cell when `columns` cells share `width` with `gap` between.
+    public pure function cell-width(width: length, columns: int, gap: length) -> length {
+        return (width - (columns - 1) * gap) / max(1, columns);
+    }
+}
+
+// How a NavigationView shows its pane. `auto` follows the window width:
+// expanded from 1008px, a 48px icon rail from 641px, and below that only a
+// menu button that opens the pane over the content.
+export enum NavPaneMode { auto, expanded, compact, minimal }
+
+// One NavigationView entry. `selected-icon` is the optional Filled twin shown
+// while the entry is selected; `section` puts a small heading above the entry
+// in the expanded pane; `dot` is SidebarItem's status dot.
+export struct NavItem {
+    text: string,
+    icon: IconData,
+    selected-icon: IconData,
+    dot: color,
+    section: string,
+}
+
+// Square icon button for the pane toggle and the back arrow.
+component NavButton {
+    in property <IconData> icon;
+    in property <string> label;
+    callback clicked();
+    width: 40px;
+    height: 36px + Theme.line-grow;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: Theme.r-control;
+        fill: ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
+        stroke: ta.pressed || ta.has-hover ? Theme.sel-outline : transparent;
+        stroke-width: Theme.high-contrast ? 1px : 0px;
+    }
+    Icon {
+        icon: root.icon;
+        width: 18px;
+        height: 18px;
+        color: Theme.label;
+    }
+    fs := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+    ta := TouchArea {
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+        }
+        clicked => {
+            fs.focus();
+            root.clicked();
+        }
+    }
+}
+
+// The pane's contents: toggle, brand, entries, footer entries.
+component NavPaneContent {
+    in property <[NavItem]> items;
+    in property <[NavItem]> footer-items;
+    in property <string> brand;
+    in property <image> logo;
+    in property <bool> compact;
+    in property <int> selected;
+    in property <int> brand-index: -2;
+    callback toggle();
+    callback picked(int);
+    callback brand-clicked();
+    VerticalLayout {
+        padding-left: root.compact ? 4px : 12px;
+        padding-right: root.compact ? 4px : 12px;
+        padding-top: 6px;
+        padding-bottom: 12px;
+        spacing: 4px;
+        HorizontalLayout {
+            alignment: start;
+            NavButton {
+                icon: Icons.menu;
+                label: Lang.t("Mở hoặc đóng thanh điều hướng", "Open or close navigation");
+                clicked => { root.toggle(); }
+            }
+        }
+        if root.brand != "" && !root.compact: SidebarBrand {
+            text: root.brand;
+            selected: root.selected == root.brand-index;
+            clicked => { root.brand-clicked(); }
+            if root.logo.width > 0: Image {
+                width: 28px;
+                height: 28px;
+                source: root.logo;
+                image-fit: contain;
+            }
+        }
+        for item[i] in root.items: VerticalLayout {
+            spacing: 4px;
+            if item.section != "" && !root.compact: SidebarSection { text: item.section; }
+            // A thin rule stands in for the heading in the rail.
+            if item.section != "" && root.compact && i > 0: Rectangle {
+                height: 9px;
+                Rectangle {
+                    y: 4px;
+                    height: 1px;
+                    width: parent.width - 8px;
+                    background: Theme.separator;
+                }
+            }
+            SidebarItem {
+                text: item.text;
+                icon: item.icon;
+                selected-icon: item.selected-icon;
+                dot: item.dot;
+                compact: root.compact;
+                selected: root.selected == i;
+                clicked => { root.picked(i); }
+            }
+        }
+        // Pushes the footer entries (usually Settings) to the bottom.
+        Rectangle { vertical-stretch: 1; }
+        for item[j] in root.footer-items: SidebarItem {
+            text: item.text;
+            icon: item.icon;
+            selected-icon: item.selected-icon;
+            dot: item.dot;
+            compact: root.compact;
+            selected: root.selected == root.items.length + j;
+            clicked => { root.picked(root.items.length + j); }
+        }
+    }
+}
+
+// Fluent NavigationView: a navigation pane that follows the window width, and
+// the content next to it. Put the pages inside, like AppLayout's content:
+//
+//     nav := NavigationView {
+//         brand: "My app";
+//         items: [{ text: "Home", icon: Icons.home }, ...];
+//         footer-items: [{ text: "Settings", icon: Icons.settings }];
+//         if nav.selected == 0: Page { ... }
+//     }
+//
+// `selected` counts `items` first, then `footer-items` (so the first footer
+// entry is `items.length`). Bind AppLayout's `sidebar-width` to `pane-width`
+// so the pane colour runs up through the caption strip.
+//
+// Expanded (from 1008px): 220px pane with labels. Compact (641-1007px): a
+// 48px rail of icons. Minimal (below 641px): a top row with the menu button
+// and `title`. The menu button folds the expanded pane to the rail
+// (`collapsed`), or opens the full pane over the content in the other modes
+// (Esc, a click outside or picking an entry closes it).
+export component NavigationView {
+    in property <[NavItem]> items;
+    in property <[NavItem]> footer-items;
+    in property <string> brand;
+    in property <image> logo;
+    // Shown next to the menu button in minimal mode (usually the page name).
+    in property <string> title;
+    in property <NavPaneMode> pane-mode: NavPaneMode.auto;
+    in-out property <int> selected: 0;
+    // The user folded the expanded pane to the rail. Keep it in the app's
+    // settings to remember it.
+    in-out property <bool> collapsed: false;
+    // The full pane is open over the content (compact and minimal modes).
+    in-out property <bool> overlay-open: false;
+    property <NavPaneMode> fit: root.pane-mode != NavPaneMode.auto ? root.pane-mode
+        : root.width >= Breakpoints.large ? NavPaneMode.expanded
+        : root.width >= Breakpoints.medium ? NavPaneMode.compact
+        : NavPaneMode.minimal;
+    out property <NavPaneMode> mode: root.fit == NavPaneMode.expanded && root.collapsed ? NavPaneMode.compact : root.fit;
+    out property <length> pane-width: root.mode == NavPaneMode.expanded ? 220px
+        : root.mode == NavPaneMode.compact ? 48px : 0px;
+    property <length> top-row: root.mode == NavPaneMode.minimal ? 40px + Theme.line-grow : 0px;
+    callback item-selected(int);
+    callback brand-clicked();
+    // Empty pane areas drag a frameless window, like Sidebar.
+    callback drag();
+    // Fills its parent, like Page: put it straight in AppLayout's content.
+    width: 100%;
+    height: 100%;
+
+    function toggle() {
+        if (root.fit == NavPaneMode.expanded) {
+            root.collapsed = !root.collapsed;
+        } else {
+            root.overlay-open = !root.overlay-open;
+        }
+    }
+    function pick(i: int) {
+        root.selected = i;
+        root.overlay-open = false;
+        root.item-selected(i);
+    }
+
+    // Content first, so the pane and the overlay paint above it.
+    Rectangle {
+        x: root.pane-width;
+        y: root.top-row;
+        width: root.width - root.pane-width;
+        height: root.height - root.top-row;
+        @children
+    }
+    if root.mode == NavPaneMode.minimal: HorizontalLayout {
+        y: 0px;
+        height: root.top-row;
+        padding-left: 4px;
+        padding-top: 2px;
+        spacing: 4px;
+        NavButton {
+            icon: Icons.menu;
+            label: Lang.t("Mở thanh điều hướng", "Open navigation");
+            clicked => { root.toggle(); }
+        }
+        Text {
+            text: root.title;
+            font-size: Theme.fs-body;
+            font-weight: 600;
+            color: Theme.label;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+    }
+    if root.mode != NavPaneMode.minimal: Rectangle {
+        x: 0px;
+        width: root.pane-width;
+        height: root.height;
+        background: Theme.sidebar-bg;
+        accessible-role: navigation;
+        accessible-label: Lang.t("Điều hướng", "Navigation");
+        animate background { duration: Motion.base; easing: ease-out; }
+        Rectangle {
+            x: parent.width - 1px;
+            width: 1px;
+            background: Theme.sidebar-edge;
+        }
+        TouchArea {
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                    root.drag();
+                }
+            }
+        }
+        NavPaneContent {
+            width: parent.width;
+            height: parent.height;
+            items: root.items;
+            footer-items: root.footer-items;
+            brand: root.brand;
+            logo: root.logo;
+            compact: root.mode == NavPaneMode.compact;
+            selected: root.selected;
+            toggle => { root.toggle(); }
+            picked(i) => { root.pick(i); }
+            brand-clicked => { root.brand-clicked(); }
+        }
+    }
+    if root.overlay-open && root.mode != NavPaneMode.expanded: Rectangle {
+        width: root.width;
+        height: root.height;
+        // Scrim over the content; a click on it closes the pane.
+        Rectangle {
+            background: Theme.scrim;
+            TouchArea { clicked => { root.overlay-open = false; } }
+        }
+        ov := FocusScope {
+            x: 0px;
+            width: min(220px, root.width);
+            height: root.height;
+            init => { self.focus(); }
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    root.overlay-open = false;
+                    return accept;
+                }
+                reject
+            }
+            Rectangle {
+                background: Theme.glass ? Theme.glass-popup : Theme.window-bg;
+                drop-shadow-blur: 24px;
+                drop-shadow-color: Theme.shadow;
+                accessible-role: navigation;
+                accessible-label: Lang.t("Điều hướng", "Navigation");
+                Rectangle {
+                    x: parent.width - 1px;
+                    width: 1px;
+                    background: Theme.sidebar-edge;
+                }
+                TouchArea { }
+                NavPaneContent {
+                    width: parent.width;
+                    height: parent.height;
+                    items: root.items;
+                    footer-items: root.footer-items;
+                    brand: root.brand;
+                    logo: root.logo;
+                    compact: false;
+                    selected: root.selected;
+                    toggle => { root.overlay-open = false; }
+                    picked(i) => { root.pick(i); }
+                    brand-clicked => {
+                        root.overlay-open = false;
+                        root.brand-clicked();
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Draggable divider between two panes (list and detail, content and
+// inspector). Put it between them in a HorizontalLayout and bind the sized
+// pane's width to `position`. `trailing: true` when the sized pane is on the
+// right (dragging left makes it wider). Arrow keys move it by `step`, Home and
+// End jump to the limits. Store `position` in the app's settings to keep the
+// user's size.
+export component Splitter {
+    in-out property <length> position: 300px;
+    in property <length> minimum: 240px;
+    in property <length> maximum: 480px;
+    in property <bool> trailing: false;
+    in property <length> step: 16px;
+    callback moved(length);
+    width: 5px;
+    horizontal-stretch: 0;
+    accessible-role: slider;
+    accessible-label: Lang.t("Đổi cỡ khung", "Resize pane");
+    accessible-value: round(root.position / 1px);
+    accessible-value-minimum: root.minimum / 1px;
+    accessible-value-maximum: root.maximum / 1px;
+    accessible-value-step: root.step / 1px;
+    accessible-action-increment => { root.nudge(root.step); }
+    accessible-action-decrement => { root.nudge(-root.step); }
+
+    function set(p: length) {
+        root.position = clamp(p, root.minimum, root.maximum);
+        root.moved(root.position);
+    }
+    function nudge(d: length) { root.set(root.position + d); }
+
+    Rectangle {
+        x: (parent.width - self.width) / 2;
+        width: fs.has-focus || ta.pressed ? 2px : 1px;
+        background: fs.has-focus || ta.pressed || ta.has-hover ? Theme.accent-fill : Theme.separator;
+    }
+    ta := TouchArea {
+        mouse-cursor: ew-resize;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+        }
+        moved => {
+            if (self.pressed) {
+                root.nudge((self.mouse-x - self.pressed-x) * (root.trailing ? -1 : 1));
+            }
+        }
+    }
+    fs := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            // Left / Right move the divider itself on screen.
+            let dir = root.trailing ? -1 : 1;
+            if (event.text == Key.RightArrow) { root.nudge(root.step * dir); return accept; }
+            if (event.text == Key.LeftArrow) { root.nudge(-root.step * dir); return accept; }
+            if (event.text == Key.Home) { root.set(root.minimum); return accept; }
+            if (event.text == Key.End) { root.set(root.maximum); return accept; }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; x: -2px; y: 0px; width: parent.width + 4px; height: parent.height; }
+}
+
+// One pane of a multi-pane layout (list, detail, inspector). Optional header
+// row with a title and, in a narrow window where only the detail shows, a
+// back arrow (`show-back`). `raised` gives the pane the card surface, for the
+// list next to a plain detail.
+export component Pane inherits Rectangle {
+    in property <string> title;
+    in property <bool> show-back: false;
+    in property <bool> raised: false;
+    callback back();
+    accessible-role: groupbox;
+    accessible-label: root.title;
+    background: root.raised ? Theme.group : transparent;
+    clip: true;
+    VerticalLayout {
+        if root.title != "" || root.show-back: HorizontalLayout {
+            height: 44px + Theme.line-grow;
+            padding-left: root.show-back ? 4px : Theme.sp-4;
+            padding-right: Theme.sp-4;
+            spacing: 4px;
+            if root.show-back: VerticalLayout {
+                alignment: center;
+                NavButton {
+                    icon: Icons.back;
+                    label: Lang.t("Quay lại", "Back");
+                    clicked => { root.back(); }
+                }
+            }
+            Text {
+                text: root.title;
+                font-size: Theme.fs-title;
+                font-weight: 600;
+                color: Theme.label;
+                vertical-alignment: center;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            @children
+        }
+    }
+}
+
+// Fixed page header (rule 5): the title, an optional one-line description and
+// the page's actions on the right of the title row. Sits above a Page in a
+// VerticalLayout so it stays put while the page scrolls; give the Page
+// `top-inset: Theme.sp-2`. `parent` turns the title into a breadcrumb
+// ("Parent › Title"); clicking the parent emits `parent-clicked`. Put the
+// action buttons inside (at most one primary).
+export component PageHeader {
+    in property <string> title;
+    in property <string> description;
+    in property <string> parent;
+    in property <length> column-max: Theme.content-max;
+    callback parent-clicked();
+    accessible-role: groupbox;
+    accessible-label: root.title;
+    // As tall as its text: the page below takes the rest.
+    vertical-stretch: 0;
+    property <length> side: max(Theme.sp-6, (root.width - root.column-max) / 2);
+    HorizontalLayout {
+        padding-left: root.side;
+        padding-right: root.side;
+        padding-top: Theme.sp-6;
+        padding-bottom: Theme.sp-3;
+        spacing: Theme.sp-3;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: Theme.sp-1;
+            alignment: center;
+            HorizontalLayout {
+                spacing: Theme.sp-2;
+                alignment: start;
+                if root.parent != "": Text {
+                    text: root.parent;
+                    font-size: Theme.fs-page;
+                    font-weight: 600;
+                    color: pta.has-hover ? Theme.label : Theme.label2;
+                    vertical-alignment: center;
+                    accessible-role: button;
+                    accessible-label: root.parent;
+                    accessible-action-default => { root.parent-clicked(); }
+                    pfs := FocusScope {
+                        x: 0px;
+                        y: 0px;
+                        width: parent.width;
+                        height: parent.height;
+                        key-pressed(event) => {
+                            if (event.text == Key.Space || event.text == Key.Return) {
+                                root.parent-clicked();
+                                return accept;
+                            }
+                            reject
+                        }
+                        focus-gained(reason) => {
+                            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                        }
+                    }
+                    FocusRing { focused: pfs.has-focus; x: -4px; y: -2px; width: parent.width + 8px; height: parent.height + 4px; }
+                    pta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.parent-clicked(); }
+                    }
+                }
+                if root.parent != "": Text {
+                    text: "›";
+                    font-size: Theme.fs-page;
+                    color: Theme.label2;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: root.title;
+                    font-size: Theme.fs-page;
+                    font-weight: 600;
+                    line-height-factor: Theme.lh-title;
+                    color: Theme.label;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+            if root.description != "": Text {
+                text: root.description;
+                font-size: Theme.fs-body;
+                line-height-factor: Theme.lh-body;
+                color: Theme.label2;
+                wrap: word-wrap;
+            }
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: Theme.sp-2;
+            VerticalLayout {
+                alignment: center;
+                HorizontalLayout {
+                    spacing: Theme.sp-2;
+                    @children
+                }
+            }
+        }
     }
 }

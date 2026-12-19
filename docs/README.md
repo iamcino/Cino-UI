@@ -12,6 +12,8 @@
 - [liquid-glass.en.md](liquid-glass.en.md) - Liquid Glass guide (English)
 - [UPGRADING.md](UPGRADING.md) - Nâng phiên bản: app phải sửa gì ở mỗi bản phá tương thích (Tiếng Việt)
 - [UPGRADING.en.md](UPGRADING.en.md) - Upgrading: what an app changes at each breaking release (English)
+- [layouts.md](layouts.md) - Bố cục app: NavigationView, bốn bố cục dựng sẵn và mười quy tắc (Tiếng Việt)
+- [layouts.en.md](layouts.en.md) - App layouts: NavigationView, four ready-made layouts and ten rules (English)
 
 ## Đóng góp, lịch sử và pháp lý / Contributing, history, and legal
 
