@@ -105,6 +105,7 @@ Cửa sổ không viền dùng `WindowShell`, `TitleBar`, `CaptionButton`, `Resi
 - **Cách gắn**: gọi `cino_ui::windows::select_backend()` trước khi tạo component đầu tiên, rồi `apply_frame_when_ready` hoặc `bind_frame` sau `show()` (giữ timer trả về suốt vòng đời cửa sổ). Các caller cũ vẫn dùng được `apply_chrome_when_ready` hoặc `apply_chrome` sau `show()`.
 - **Thanh tiêu đề**: khi `WindowFrame.native` tắt, `TitleBar` dùng `WindowMoveArea` phủ thanh tiêu đề; khi `WindowFrame.native` bật, `WM_NCHITTEST` phụ trách kéo cửa sổ và các nút caption native.
 - **Caption-strip**: hàng thanh tiêu đề chỉ gồm tên đầy đủ của ứng dụng/cửa sổ đặt giữa và các nút caption; menu, thương hiệu và vùng tương tác khác nằm dưới dải này, không nằm trong dải.
+- **Icon app trong hàng tiêu đề (từ 0.11)**: `TitleBar.icon` đặt icon app 16px trước tiêu đề canh trái, như Windows 11. Hàng tiêu đề vẫn chỉ có chữ và icon; nút quay lại, ô tìm, nút lệnh đặt ở `PageHeader` dưới dải. Bố cục và mười quy tắc: [layouts.md](layouts.md).
 - **Hàng tiêu đề hợp nhất (tuỳ chọn, kiểu macOS mới)**: `TitleBar` nhận `title-alignment: left`, `title-inset`, `title-size`, `title-weight` để tiêu đề trang nằm trái ngay trên cột nội dung, và `WindowFrame.button-height` để nút caption cao 36px trong hàng 52px. Thanh bên có thể chạy lên tận đỉnh cửa sổ, nhưng phần nằm trong dải tiêu đề chỉ là vùng kéo: mọi mục bấm được phải bắt đầu dưới `caption-height`. Nút caption vẫn đúng chuẩn Windows (thu nhỏ, phóng to có Snap Layouts, đóng màu `#c42b1c`), nằm phải.
 
 ## 6. Điều hướng thời lượng chuyển động (`Motion`)

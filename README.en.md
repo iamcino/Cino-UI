@@ -194,7 +194,7 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 
 ## Component catalog
 
-`ui/index.slint` exports all **68** symbols, grouped by module and gallery page:
+`ui/index.slint` exports all **79** symbols, grouped by module and gallery page:
 
 ### Foundation globals (`theme.slint`, `lang.slint`, `motion.slint`, `focus.slint`)
 
@@ -263,7 +263,8 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 |---|---|---|
 | `WindowFrame` | Shared per-window native frame state (`active`, `maximized`, `hover-hit`, `pressed-hit`, `smooth`, caption/button geometry) | All pages / `bind_frame` |
 | `CaptionButton` | Minimize, maximize, or close button | Probe `chrome` |
-| `TitleBar` | Draggable title bar via `WindowMoveArea`; `title-parent` shows a sub-page title as "General › License" | All pages, Dialogs / Probe `chrome` |
+| `TitleBar` | Draggable title bar via `WindowMoveArea`; `title-parent` shows a sub-page title as "General › License"; `icon` puts the 16px app icon before a left-aligned title (Windows 11 look) | All pages, Dialogs / Probe `chrome` |
+| `AppLayout` | Window layout: a full-width caption strip on top, content below; `sidebar-width` paints the sidebar colour up to the top edge (paint only, the strip still drags); `title-alignment`, `title-inset`, `icon` go to `TitleBar` | All pages |
 | `WindowShell` | Rounded 8px bordered window body | All pages / Probe `chrome` |
 | `ResizeEdge` | Single frameless resize edge | Probe `chrome` |
 | `ResizeFrame` | All eight resize edges | All pages / Probe `chrome` |
@@ -272,11 +273,18 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 
 | Name | File | Purpose | Gallery page |
 |---|---|---|---|
-| `Sidebar` | `ui/navigation.slint` | Full-height navigation sidebar, same layout in both themes (Liquid Glass uses a translucent glass fill and adds the `sidebar-edge` line) | All pages |
+| `Sidebar` | `ui/navigation.slint` | Full-height navigation sidebar, same layout in both themes (Liquid Glass uses a translucent glass fill and adds the `sidebar-edge` line); fills the window height, entries stack from the top | All pages |
 | `SidebarBrand` | `ui/navigation.slint` | App name and mark at the top of the sidebar | All pages |
 | `SidebarSection` | `ui/navigation.slint` | Small group label between sidebar entries | All pages |
-| `SidebarItem` | `ui/navigation.slint` | Single sidebar entry; `dot` shows a status dot; `indicator` adds a short accent bar on the selected entry (for a Settings page rail) | All pages, Lists |
+| `SidebarItem` | `ui/navigation.slint` | Single sidebar entry; `dot` shows a status dot; `indicator` adds a short accent bar on the selected entry (for a Settings page rail); `compact` shows the icon only (the 48px rail), `selected-icon` is the Filled twin while selected | All pages, Lists |
 | `Page` | `ui/navigation.slint` | Self-scrolling content page; `title` sets a page heading for windows without a unified title row, `description` sets a lead sentence, the column is capped at `content-max` and centered | All pages |
+| `NavigationView` | `ui/navigation.slint` | Navigation frame that follows the window width: a 220px labelled pane from 1008px, a 48px icon rail from 641px, a menu button below that; `footer-items` pinned to the bottom; `pane-width` to paint the caption strip. See [docs/layouts.en.md](docs/layouts.en.md) | Layouts |
+| `NavItem` | `ui/navigation.slint` | One entry: `text`, `icon`, `selected-icon` (the Filled twin while selected), `dot`, `section` | Layouts |
+| `NavPaneMode` | `ui/navigation.slint` | Enum: `auto`, `expanded`, `compact`, `minimal` | Layouts |
+| `Breakpoints` | `ui/navigation.slint` | Global with the Fluent breakpoints (641px, 1008px), `size-class(w)`, and `columns(...)` / `cell-width(...)` for card grids | Layouts |
+| `Splitter` | `ui/navigation.slint` | Draggable pane divider kept within `minimum`/`maximum`; arrow keys, Home/End | Layouts |
+| `Pane` | `ui/navigation.slint` | One pane (list, detail) with a header row and a back arrow in narrow windows | Layouts |
+| `PageHeader` | `ui/navigation.slint` | Fixed page header: title, breadcrumb (`parent`), description, right-aligned actions | Layouts |
 | `AccentPicker` | `ui/appearance.slint` | Row of accent swatches | Appearance |
 | `AppearanceGroup` | `ui/appearance.slint` | Appearance group: theme, glass style, icon style and opacity (Liquid Glass), frosted background (`show-frosted`), dark/light (`ThemeSwitch` in Liquid Glass), accent, language | Appearance |
 | `AccentLogo` | `ui/logo.slint` | Logo drawn from an SVG path with accent ombre | Gallery sidebar |

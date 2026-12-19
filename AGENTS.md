@@ -53,7 +53,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `ui/lang.slint` | `Lang.t(vi, en)` |
 | `ui/icons.slint` | `Icons`, `Icon`, `IconData` |
 | `ui/widgets.slint` | Settings controls |
-| `ui/navigation.slint` | `Sidebar`, `Page` |
+| `ui/navigation.slint` | `Sidebar`, `Page`, `NavigationView`, `Splitter`, `Pane`, `PageHeader`, `Breakpoints` |
 | `ui/chrome.slint` | Frameless window chrome |
 | `ui/dialogs.slint` | `Dialog`, `ListSheet`, `Flyout` |
 | `ui/appearance.slint` | Appearance group |

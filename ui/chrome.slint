@@ -132,6 +132,9 @@ export component TitleBar {
     in property <length> title-size: Theme.fs-body;
     in property <int> title-weight: 600;
     in property <string> title-parent;
+    // Windows 11 title bar: the app's icon (16px) before a left-aligned
+    // title. Leave empty for no icon.
+    in property <image> icon;
     callback close();
     callback minimize();
     callback maximize();
@@ -139,14 +142,26 @@ export component TitleBar {
     accessible-role: window-title-bar;
     accessible-label: root.title;
     height: root.frame.caption-height;
+    property <bool> has-icon: root.icon.width > 0;
+    // Where the title text starts: after the icon when there is one.
+    property <length> text-x: root.title-inset + (root.has-icon ? 16px + Theme.sp-3 : 0px);
 
     WindowMoveArea {
         enabled: !root.frame.native;
         width: 100%;
         height: 100%;
-        if root.title-parent == "": Text {
+        if root.has-icon: Image {
             x: root.title-inset;
-            width: parent.width - root.title-inset - (root.title-alignment == TextHorizontalAlignment.center ? root.title-inset : buttons.width + Theme.sp-3);
+            y: (parent.height - 16px) / 2;
+            width: 16px;
+            height: 16px;
+            source: root.icon;
+            image-fit: contain;
+            accessible-role: none;
+        }
+        if root.title-parent == "": Text {
+            x: root.text-x;
+            width: parent.width - root.text-x - (root.title-alignment == TextHorizontalAlignment.center ? root.title-inset : buttons.width + Theme.sp-3);
             text: root.title;
             font-size: root.title-size;
             font-weight: root.title-weight;
@@ -156,8 +171,8 @@ export component TitleBar {
             overflow: elide;
         }
         if root.title-parent != "": HorizontalLayout {
-            x: root.title-inset;
-            width: parent.width - root.title-inset - (root.title-alignment == TextHorizontalAlignment.center ? root.title-inset : buttons.width + Theme.sp-3);
+            x: root.text-x;
+            width: parent.width - root.text-x - (root.title-alignment == TextHorizontalAlignment.center ? root.title-inset : buttons.width + Theme.sp-3);
             alignment: root.title-alignment == TextHorizontalAlignment.center ? center : root.title-alignment == TextHorizontalAlignment.right ? end : start;
             spacing: Theme.sp-2;
             Text {
@@ -236,6 +251,12 @@ export component AppLayout {
     in property <WindowFrame> frame: FrameDefaults.state;
     in property <string> title;
     in property <length> sidebar-width: 0px;
+    // Passed to TitleBar. For the Windows 11 look set `title-alignment:
+    // left`, `icon` to the app's icon and `title-inset: 12px` (or the pane
+    // width plus 12px to start the title over the content).
+    in property <TextHorizontalAlignment> title-alignment: center;
+    in property <length> title-inset: 0px;
+    in property <image> icon;
     in property <bool> show-minimize: true;
     in property <bool> show-maximize: false;
     in property <bool> maximized: false;
@@ -266,6 +287,9 @@ export component AppLayout {
         TitleBar {
             frame: root.frame;
             title: root.title;
+            title-alignment: root.title-alignment;
+            title-inset: root.title-inset;
+            icon: root.icon;
             show-minimize: root.show-minimize;
             show-maximize: root.show-maximize;
             maximized: root.maximized;

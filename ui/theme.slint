@@ -489,6 +489,9 @@ export global Theme {
     out property <length> sp-8: 32px;
     // Widest a Page column grows; wider windows centre it.
     out property <length> content-max: 760px;
+    // Lists, tables and dashboards (rule 4): 1200px; forms and prose keep
+    // content-max.
+    out property <length> content-wide: 1200px;
 
     // --- Type ---
     // Inter (SIL OFL 1.1), subset to Latin + Vietnamese, four weights:

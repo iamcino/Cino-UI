@@ -17,7 +17,7 @@ import drift_check
 import kit_version
 
 KIT_GLOBALS = ("Theme", "Lang", "Icons", "Motion")
-KIT_COMPONENTS = ("AccentLogo", "AccentPicker", "AppLayout", "AppearanceGroup", "Badge", "CaptionButton", "ContextMenu", "CountdownPill", "Dialog", "DialogBody", "DialogFooter", "DialogFrame", "DialogHeader", "Flyout", "FocusRing", "GlassSurface", "GroupBox", "Icon", "LinkRow", "LinkText", "ListRow", "ListSheet", "MiniBarChart", "NoticeStrip", "Page", "PathPicker", "PillButton", "PowerButton", "ProgressBar", "RadioRow", "ResizeEdge", "ResizeFrame", "RingProgress", "Row", "RowSeparator", "ScrollBar", "Segmented", "Sidebar", "SidebarBrand", "SidebarItem", "SidebarSection", "Slider", "SmoothRect", "StatTile", "SummaryCard", "Swatch", "Switch", "TextField", "ThemeSwitch", "TitleBar", "Toast", "ToggleRow", "ValueRow", "WindowShell")
+KIT_COMPONENTS = ("AccentLogo", "AccentPicker", "AppLayout", "AppearanceGroup", "Badge", "CaptionButton", "ContextMenu", "CountdownPill", "Dialog", "DialogBody", "DialogFooter", "DialogFrame", "DialogHeader", "Flyout", "FocusRing", "GlassSurface", "GroupBox", "Icon", "LinkRow", "LinkText", "ListRow", "ListSheet", "MiniBarChart", "NavigationView", "NoticeStrip", "Page", "PageHeader", "Pane", "PathPicker", "PillButton", "PowerButton", "ProgressBar", "RadioRow", "ResizeEdge", "ResizeFrame", "RingProgress", "Row", "RowSeparator", "ScrollBar", "Segmented", "Sidebar", "SidebarBrand", "SidebarItem", "SidebarSection", "Slider", "SmoothRect", "Splitter", "StatTile", "SummaryCard", "Swatch", "Switch", "TextField", "ThemeSwitch", "TitleBar", "Toast", "ToggleRow", "ValueRow", "WindowShell")
 SKIP_VENDOR = {
     "upstream-files.sha256",
     "KIT-VERSION",

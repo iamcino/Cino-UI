@@ -27,3 +27,5 @@ Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa
 - **`cino_ui::bootstrap!`** thay đoạn Rust tự nối `Theme`, `Lang` và việc lưu lựa chọn giao diện. Re-export `Theme`, `Lang`, `AppearanceEvents` từ `@cino-ui` rồi gọi `let _kit = cino_ui::bootstrap!(ui, "ten-app");`. App mẫu: `examples/starter`.
 - **Tương phản cao và cỡ chữ Windows** (`Theme.high-contrast`, `Theme.contrast-colors`, `Theme.text-scale`): `bootstrap!` tự theo. Không dùng `bootstrap!` thì đọc `cino_ui::windows::contrast_palette()` và `text_scale_factor()`.
 - **`Dialog.primary-index` và `cancel-index`:** mặc định giữ như cũ (nút cuối là nút chính, Esc chọn nút đầu). Đặt `primary-index: 0` để theo thứ tự Fluent.
+- **`NavigationView`** thay `Sidebar` + `SidebarItem` tự ghép: thanh điều hướng tự thu thành thanh icon rồi nút menu khi cửa sổ hẹp. Xem [layouts.md](layouts.md). `Sidebar` cũ vẫn chạy.
+- **`PageHeader`** đặt trên `Page` để tiêu đề và nút hành động đứng yên khi trang cuộn.

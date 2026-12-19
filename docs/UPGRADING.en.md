@@ -27,3 +27,5 @@ It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (s
 - **`cino_ui::bootstrap!`** replaces the app's own Rust wiring of `Theme`, `Lang` and the saved Appearance choices. Re-export `Theme`, `Lang`, `AppearanceEvents` from `@cino-ui`, then `let _kit = cino_ui::bootstrap!(ui, "app-name");`. Example: `examples/starter`.
 - **Windows high contrast and text size** (`Theme.high-contrast`, `Theme.contrast-colors`, `Theme.text-scale`): `bootstrap!` follows them. Without it, read `cino_ui::windows::contrast_palette()` and `text_scale_factor()`.
 - **`Dialog.primary-index` and `cancel-index`:** the defaults keep today's behaviour (last button primary, Esc answers the first). Set `primary-index: 0` for the Fluent order.
+- **`NavigationView`** replaces a hand-built `Sidebar` + `SidebarItem`: the pane folds to an icon rail, then a menu button, as the window narrows. See [layouts.en.md](layouts.en.md). The old `Sidebar` keeps working.
+- **`PageHeader`** above a `Page` keeps the title and actions in place while the page scrolls.
