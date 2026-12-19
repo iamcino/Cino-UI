@@ -1666,8 +1666,11 @@ export component RingProgress {
     }
 
     if root.glass-droplet && root.clamped > 0.04: GlassDroplet {
-        x: root.size * (root.end-x / 100) - self.width / 2;
-        y: root.size * (root.end-y / 100) - self.height / 2;
+        // The stroked Path maps its 100-unit viewbox onto `path-scale`,
+        // inset by half the stroke, so the droplet uses the same mapping
+        // to sit centred on the arc's end.
+        x: root.stroke-width / 2 + root.end-x * root.path-scale - self.width / 2;
+        y: root.stroke-width / 2 + root.end-y * root.path-scale - self.height / 2;
         color: root.color;
         size: 11px;
     }
