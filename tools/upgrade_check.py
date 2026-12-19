@@ -1,0 +1,172 @@
+# -*- coding: utf-8 -*-
+"""Upgrade check for apps on cino-ui. Stdlib only.
+
+Run it on an app's source folder before bumping the cino-ui dependency:
+
+    python tools/upgrade_check.py path/to/app
+
+It reads the app's .slint and .rs files and lists what the next release
+changes under it (see docs/UPGRADING.md). Lines start with ERROR (the app
+will not build or will look wrong), WARN (still builds, but misses a fix)
+or INFO (an opt-in the app may want). Exit 1 when any ERROR is found,
+0 otherwise, 2 when the folder cannot be read.
+
+`--selftest` runs the checks on small built-in samples.
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+SKIP = {".git", "target", "node_modules", ".venv", "vendor", "__pycache__"}
+
+# (level, id, pattern, applies to suffix, message)
+LINE_RULES = (
+    (
+        "ERROR",
+        "glass-fill-gradient",
+        re.compile(r"GlassSurface\b[^}]*?\bfill\s*:\s*@(linear|radial)-gradient", re.S),
+        ".slint",
+        "GlassSurface.fill is a colour since 0.11: pass a flat colour, not a gradient.",
+    ),
+    (
+        "WARN",
+        "raw-accent-paint",
+        re.compile(r"\b(background|fill|color|stroke)\s*:\s*Theme\.accent\s*;"),
+        ".slint",
+        "Theme.accent painted raw: use Theme.accent-fill for fills and Theme.accent-text for text (WCAG AA for every accent).",
+    ),
+    (
+        "WARN",
+        "label3-text",
+        re.compile(r"\bcolor\s*:\s*Theme\.label3\b"),
+        ".slint",
+        "Theme.label3 as text colour is about 4.0:1 in light mode: use Theme.label2.",
+    ),
+    (
+        "INFO",
+        "context-menu-esc",
+        re.compile(r"\bContextMenu\s*\{(?![^}]*\bdismissed\b)", re.S),
+        ".slint",
+        "ContextMenu without a dismissed handler: Esc does nothing until the app closes the menu there.",
+    ),
+)
+
+
+def _files(root: Path):
+    for path in sorted(root.rglob("*")):
+        if path.is_file() and path.suffix in (".slint", ".rs") and not (set(path.parts) & SKIP):
+            yield path
+
+
+def _line_of(text: str, index: int) -> int:
+    return text.count("\n", 0, index) + 1
+
+
+def check(root: Path) -> list[str]:
+    out: list[str] = []
+    slint_text: dict[Path, str] = {}
+    rust_text: dict[Path, str] = {}
+    for path in _files(root):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        (slint_text if path.suffix == ".slint" else rust_text)[path] = text
+        for level, rule, pattern, suffix, message in LINE_RULES:
+            if path.suffix != suffix:
+                continue
+            for m in pattern.finditer(text):
+                out.append(f"{level} {rule} {path.relative_to(root)}:{_line_of(text, m.start())}: {message}")
+
+    exported = " ".join(
+        m.group(1) for t in slint_text.values() for m in re.finditer(r'export\s*\{([^}]*)\}\s*from\s*"@cino-ui"', t)
+    )
+    exports = set(re.findall(r"[A-Za-z]+", exported))
+    rust_all = "\n".join(rust_text.values())
+    uses_bootstrap = "bootstrap!" in rust_all
+    uses_contrast = uses_bootstrap or "contrast_colors!" in rust_all or "set_contrast_colors" in rust_all
+    if uses_bootstrap:
+        for name in ("Theme", "Lang", "AppearanceEvents"):
+            if name not in exports:
+                out.append(f'ERROR bootstrap-export: bootstrap! needs {name} re-exported from "@cino-ui".')
+    elif rust_text and slint_text:
+        out.append("INFO bootstrap: cino_ui::bootstrap! can replace the app's own Theme / Lang / settings wiring (docs/UPGRADING.md).")
+    if rust_text and not uses_contrast:
+        out.append("INFO high-contrast: the app does not follow Windows contrast themes or text size yet (Theme.high-contrast, Theme.text-scale).")
+    return out
+
+
+SAMPLES = {
+    "ui/app.slint": (
+        'import { GlassSurface, ContextMenu } from "@cino-ui";\n'
+        'export { Theme, Lang } from "@cino-ui";\n'
+        "component A { GlassSurface { fill: @linear-gradient(90deg, red 0%, blue 100%); } }\n"
+        "component B { Rectangle { background: Theme.accent; } Text { color: Theme.label3; } }\n"
+        "component C { ContextMenu { entries: []; } }\n"
+    ),
+    "src/main.rs": "fn main() { let _kit = cino_ui::bootstrap!(ui, \"app\"); }\n",
+}
+
+CLEAN = {
+    "ui/app.slint": (
+        'export { Theme, Lang, ContrastColors, AppearanceEvents } from "@cino-ui";\n'
+        "component B { Rectangle { background: Theme.accent-fill; } Text { color: Theme.label2; } }\n"
+        "component C { ContextMenu { dismissed => { } } }\n"
+    ),
+    "src/main.rs": "fn main() { let _kit = cino_ui::bootstrap!(ui, \"app\"); }\n",
+}
+
+
+def _write(root: Path, files: dict[str, str]) -> None:
+    for name, text in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+
+def selftest() -> int:
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        bad, good = Path(tmp, "bad"), Path(tmp, "good")
+        _write(bad, SAMPLES)
+        _write(good, CLEAN)
+        found = {line.split()[1] for line in check(bad)}
+        want = {"glass-fill-gradient", "raw-accent-paint", "label3-text", "context-menu-esc",
+                "bootstrap-export:"}
+        missing = want - found
+        if missing:
+            print(f"selftest failed: missing {sorted(missing)} in {sorted(found)}")
+            return 1
+        clean = [line for line in check(good) if not line.startswith("INFO")]
+        if clean:
+            print("selftest failed: clean sample reported", clean)
+            return 1
+    print("selftest passed")
+    return 0
+
+
+def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv == ["--selftest"]:
+        return selftest()
+    if len(argv) != 1:
+        print(__doc__.strip().splitlines()[0])
+        print("usage: upgrade_check.py <app folder> | --selftest")
+        return 2
+    root = Path(argv[0])
+    if not root.is_dir():
+        print(f"not a folder: {root}")
+        return 2
+    lines = check(root)
+    for line in lines:
+        print(line)
+    errors = sum(line.startswith("ERROR") for line in lines)
+    print(f"upgrade check: {errors} error(s), {len(lines) - errors} other note(s)")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

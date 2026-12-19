@@ -52,6 +52,9 @@ Thư viện được thiết kế theo hướng **nền móng, không phải lu�
 1. Thêm `cino-ui` vào `[dependencies]` trong `Cargo.toml` của ứng dụng (kèm feature phía Windows cần thiết).
 2. Trong `build.rs` của ứng dụng, ánh xạ khóa thư viện `@cino-ui` tới `ui/index.slint` của crate qua `cino_ui::library_paths()` và `slint_build::CompilerConfiguration::with_library_paths`.
 3. Trong `.slint` của ứng dụng, import qua `@cino-ui` và re-export các global để Rust gọi được.
+4. Trong `main.rs`, gọi `let _kit = cino_ui::bootstrap!(ui, "ten-app");` ngay sau khi tạo cửa sổ. Lệnh này nạp lựa chọn giao diện đã lưu (chủ đề, tối/sáng, màu nhấn, kính, nền mờ, ngôn ngữ), theo cài đặt trợ năng của Windows (giảm trong suốt, tương phản cao, cỡ chữ) và lưu mỗi thay đổi người dùng làm trong `AppearanceGroup` vào `%APPDATA%\ten-app\appearance.ini`. `.slint` gốc cần `export { Theme, Lang, AppearanceEvents } from "@cino-ui";`. Khung cửa sổ và nền Mica/kính vẫn do app tự gọi (`windows::bind_frame`, `windows::set_window_backdrop`).
+
+App mẫu nhỏ nhất ở [`examples/starter`](examples/starter): chép cả thư mục để bắt đầu app mới. Trước khi nâng phiên bản cino-ui, đọc [docs/UPGRADING.md](docs/UPGRADING.md) và chạy `python tools/upgrade_check.py <thư mục app>`.
 
 Mô hình vendor-sync cũ (chép cây canonical kèm `KIT-VERSION` và `upstream-files.sha256`) vẫn giữ làm quy trình legacy cho bản sao được vendor hóa; ứng dụng mới nên dùng crates.io.
 
@@ -138,7 +141,7 @@ match cino_ui::windows::contrast_palette() {
 theme.set_text_scale(cino_ui::windows::text_scale_factor());
 ```
 
-App cần `export { Theme, ContrastColors } from "@cino-ui";` để Rust thấy struct. `tools/contrast.py` kiểm hai bảng Aquatic (tối) và Desert (sáng) cho cả hai theme.
+Struct `ContrastColors` có sẵn trong Rust khi app re-export `Theme`. `cino_ui::bootstrap!` (mục Bắt đầu) làm sẵn cả đoạn trên và đọc lại cài đặt mỗi 3 giây. `tools/contrast.py` kiểm hai bảng Aquatic (tối) và Desert (sáng) cho cả hai theme.
 
 | Nhóm | Token | Cinder tối (`dark: true`) | Cinder sáng (`dark: false`) |
 |---|---|---|---|

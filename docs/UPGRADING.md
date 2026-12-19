@@ -1,0 +1,29 @@
+# Nâng phiên bản cino-ui
+
+Mỗi bản có thay đổi phá tương thích có một mục ở đây: app phải sửa gì, nên sửa gì, và có thể bật thêm gì. Trước khi nâng, chạy:
+
+```bash
+python tools/upgrade_check.py <thư mục app>
+```
+
+Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa), WARN (nên sửa) và INFO (tùy chọn). Thoát với mã 1 khi còn ERROR.
+
+## 0.10 lên 0.11
+
+### Phải sửa
+
+- **`GlassSurface.fill` nay là `color`**, không còn là `brush`. Màu đặc vẫn chạy. Gradient phải đổi thành một màu.
+- **Nền và viền của `GlassSurface`, `StatTile`, `Dialog`, `ListSheet`, `DialogFrame`, `ContextMenu`, `Toast`, `NoticeStrip`, `CountdownPill` do một `SmoothRect` bên trong vẽ.** App nào tự đặt `background` hay `border-*` trên các component này sẽ thấy lớp của mình chồng lên trên: bỏ các thuộc tính đó.
+
+### Nên sửa
+
+- **Màu nhấn:** đừng tô `Theme.accent` trực tiếp. Dùng `Theme.accent-fill` cho nền và `Theme.accent-text` cho chữ; cả hai đạt WCAG AA với mọi màu nhấn. Chữ trên nền nhấn dùng `Theme.on-accent` (đen ở chế độ tối).
+- **`Theme.label3` không dùng cho chữ** (chỉ 4.0:1 ở chế độ sáng): dùng `Theme.label2`.
+- **Tên cho trình đọc màn hình:** `Switch` và `Slider` app tự đặt trong hàng của mình cần `accessible-label`. `ToggleRow` tự lấy tiêu đề. `PowerButton.label`, `RingProgress.label`, `Swatch.name`, `AccentPicker.names` có giá trị mặc định nhưng nên đặt theo nội dung app.
+- **`ContextMenu.dismissed()`:** đóng menu trong callback này để phím Esc có tác dụng.
+
+### Có thể bật
+
+- **`cino_ui::bootstrap!`** thay đoạn Rust tự nối `Theme`, `Lang` và việc lưu lựa chọn giao diện. Re-export `Theme`, `Lang`, `AppearanceEvents` từ `@cino-ui` rồi gọi `let _kit = cino_ui::bootstrap!(ui, "ten-app");`. App mẫu: `examples/starter`.
+- **Tương phản cao và cỡ chữ Windows** (`Theme.high-contrast`, `Theme.contrast-colors`, `Theme.text-scale`): `bootstrap!` tự theo. Không dùng `bootstrap!` thì đọc `cino_ui::windows::contrast_palette()` và `text_scale_factor()`.
+- **`Dialog.primary-index` và `cancel-index`:** mặc định giữ như cũ (nút cuối là nút chính, Esc chọn nút đầu). Đặt `primary-index: 0` để theo thứ tự Fluent.
