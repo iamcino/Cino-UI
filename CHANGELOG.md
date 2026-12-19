@@ -6,6 +6,27 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- `SmoothRect` (`ui/smooth.slint`): hình tròn, viên thuốc hoặc chữ nhật bo góc có mép mịn trên mọi renderer. Mép được vẽ bằng điểm dừng gradient tính theo từng pixel trên các hình chữ nhật thẳng, thay vì đường path, nên dốc khử răng cưa luôn rộng một pixel thiết bị ở FemtoVG, Skia lẫn software, ở mọi tỉ lệ màn hình. Thuộc tính: `fill`, `stroke`, `stroke-width`, `rim`, `rim-width`, `radius`, `shadow-blur`, `shadow-offset-x`, `shadow-offset-y`, `shadow-color`.
+- `SmoothRect` (`ui/smooth.slint`): a circle, pill or rounded rectangle with a smooth edge on every renderer. The edge is drawn with gradient stops, evaluated per pixel over plain axis-aligned rectangles, instead of a path, so the anti-aliasing ramp is one device pixel wide on FemtoVG, Skia and software alike, at any display scale. Properties: `fill`, `stroke`, `stroke-width`, `rim`, `rim-width`, `radius`, `shadow-blur`, `shadow-offset-x`, `shadow-offset-y`, `shadow-color`.
+- Token `Theme.toast-edge`: màu viền đặc của `Toast` ở Cinder (`toast-border` nay dùng nó).
+- Token `Theme.toast-edge`: the solid `Toast` border colour in Cinder (`toast-border` now uses it).
+
+### Changed
+
+- `GlassSurface.fill` nay là `color` thay vì `brush` (điểm dừng gradient chỉ nhận màu). Mã truyền màu đặc vẫn chạy; mã truyền gradient cần đổi sang màu. Thay đổi này phá tương thích nên bản phát hành kế tiếp nên là 0.11.0.
+- `GlassSurface.fill` is now a `color` instead of a `brush` (gradient stops take colours only). Code passing a flat colour keeps working; code passing a gradient has to pass a colour. This is a breaking change, so the next release should be 0.11.0.
+- Nền và viền của `GlassSurface`, `StatTile`, `Dialog`, `ListSheet`, `DialogFrame`, `ContextMenu`, `Toast`, `NoticeStrip`, `CountdownPill` nay do một `SmoothRect` con vẽ. Nếu app tự đặt `background` hoặc `border-*` trên các component này, lớp đó sẽ chồng thêm lên trên.
+- The fill and border of `GlassSurface`, `StatTile`, `Dialog`, `ListSheet`, `DialogFrame`, `ContextMenu`, `Toast`, `NoticeStrip` and `CountdownPill` are now painted by an inner `SmoothRect`. An app that sets `background` or `border-*` on these components itself gets that layer on top.
+
+### Fixed
+
+- Hết răng cưa ở mép cong khi chạy renderer FemtoVG (renderer mặc định của Yeager và UDM) ở tỉ lệ 125-200%: FemtoVG chỉ khử răng cưa nửa pixel ở các tỉ lệ này. `Switch`, `ThemeSwitch`, `Slider`, `Segmented`, `PillButton`, `Badge`, `TextField`, `ProgressBar`, rãnh `RingProgress`, `PowerButton`, `ScrollBar`, `MiniBarChart`, `ListRow`, `ValueRow`, `LinkRow`, `SidebarItem`, `SidebarBrand`, `FocusRing`, các thẻ và hộp thoại nay vẽ bằng `SmoothRect`. Skia gần như không đổi; software khớp với Skia hơn.
+- Curved edges no longer step on the FemtoVG renderer (the default in Yeager and UDM) at 125-200% display scaling, where FemtoVG anti-aliases only half a pixel. `Switch`, `ThemeSwitch`, `Slider`, `Segmented`, `PillButton`, `Badge`, `TextField`, `ProgressBar`, the `RingProgress` track, `PowerButton`, `ScrollBar`, `MiniBarChart`, `ListRow`, `ValueRow`, `LinkRow`, `SidebarItem`, `SidebarBrand`, `FocusRing`, the cards and the dialogs now draw with `SmoothRect`. Skia looks virtually unchanged; software now matches Skia more closely.
+- Còn lại trên FemtoVG (giới hạn của renderer, kit không sửa được): cung tiến độ của `RingProgress`, biểu tượng và glyph vẽ bằng `Path`, viền gradient của Liquid Glass, nền gradient (cột nổi bật của `MiniBarChart`, ô biểu tượng kính, logo) và góc cửa sổ khi DWM không bo góc. Hình có bóng đổ và nền trong suốt giữ cách vẽ cũ để bóng không đổi.
+- Still stepped on FemtoVG (renderer limits the kit cannot fix): the `RingProgress` arc, icons and glyphs drawn with `Path`, Liquid Glass gradient rims, gradient fills (the highlighted `MiniBarChart` bar, glass icon tiles, the logo) and window corners when DWM does not round them. Shadowed shapes with a translucent fill keep the old drawing so their shadow stays the same.
+
 ## [0.10.1] - 2026-12-19
 
 ### Changed

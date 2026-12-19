@@ -4,7 +4,7 @@
 import {
     Theme, Lang, Icons, Icon, IconData, InputModality,
     Switch, GroupBox, RowSeparator, ListRow, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, LinkRow, PowerButton, Badge, BadgeTone, StatTile, SummaryCard, LinkText,
-    ProgressBar, ProgressState, RingProgress, MiniBarChart,
+    ProgressBar, ProgressState, RingProgress, MiniBarChart, SmoothRect,
     Sidebar, SidebarBrand, SidebarSection, SidebarItem, Page,
     WindowFrame, AppLayout, TitleBar, WindowShell, ResizeFrame,
     Dialog, ListSheet, DialogFrame, DialogHeader, DialogBody, DialogFooter, NoticeKind, NoticeStrip, Toast, CountdownPill, PathPicker, ContextMenu,
@@ -305,6 +305,17 @@ export component GalleryWindow inherits Window {
                             title: "RadioRow · icon";
                             RadioRow { icon: Icons.pack-globe.asset; title: Lang.t("Máy chủ DNS", "DNS server"); subtitle: Lang.t("Biểu tượng 20px trước tên", "A 20px icon before the name"); badge: "14 ms"; selected: root.radio == 3; clicked => { root.radio = 3; } }
                             RadioRow { icon: Icons.pack-shield.asset; title: Lang.t("Lọc độc hại", "Malware filter"); selected: root.radio == 4; clicked => { root.radio = 4; } }
+                        }
+                        GroupBox {
+                            title: "SmoothRect";
+                            Row {
+                                title: Lang.t("Tròn, vòng, viên thuốc, bo góc", "Circle, ring, pill, rounded");
+                                subtitle: Lang.t("Mép mịn trên FemtoVG, Skia và software ở mọi tỉ lệ", "Smooth edges on FemtoVG, Skia and software at any scale");
+                                SmoothRect { width: 24px; height: 24px; fill: Theme.accent; }
+                                SmoothRect { width: 24px; height: 24px; fill: transparent; stroke: Theme.control-off-ring; stroke-width: 2px; }
+                                SmoothRect { width: 56px; height: 24px; fill: Theme.group-alt; stroke: Theme.separator; stroke-width: 1px; }
+                                SmoothRect { width: 56px; height: 32px; radius: Theme.r-control; fill: Theme.pill-primary-bg; shadow-blur: 6px; shadow-offset-y: 2px; shadow-color: Theme.segment-shadow; }
+                            }
                         }
                     }
                     if root.page == 1: Page {

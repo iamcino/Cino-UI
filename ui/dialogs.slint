@@ -2,6 +2,7 @@
 // follows Theme (family, dark/light + accent).
 
 import { Theme } from "theme.slint";
+import { SmoothRect } from "smooth.slint";
 import { Lang } from "lang.slint";
 import { Motion } from "motion.slint";
 import { Icons, Icon } from "icons.slint";
@@ -30,14 +31,22 @@ export component Dialog inherits Rectangle {
     Rectangle {
         width: min(root.card-width, root.width - 48px);
         height: content.preferred-height;
-        background: Theme.glass-popup;
         backdrop-blur: Theme.glass-blur-heavy;
-        border-radius: Theme.r-group;
-        border-width: 1px;
-        border-color: Theme.glass-border;
-        drop-shadow-blur: 24px;
-        drop-shadow-color: Theme.shadow;
-        drop-shadow-offset-y: 8px;
+
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: Theme.r-group;
+            fill: Theme.glass-popup;
+            stroke: Theme.separator;
+            stroke-width: Theme.glass ? 0px : 1px;
+            rim: Theme.glass-border;
+            rim-width: Theme.glass ? 1px : 0px;
+            shadow-blur: 24px;
+            shadow-color: Theme.shadow;
+            shadow-offset-y: 8px;
+        }
+
         content := VerticalLayout {
             padding: 20px;
             spacing: 10px;
@@ -75,12 +84,17 @@ component ListItem {
     accessible-label: root.text;
 
     Rectangle {
-        border-radius: Theme.r-control;
-        background: root.highlighted ? Theme.accent.with-alpha(0.18)
-            : fs.has-focus ? Theme.sidebar-sel
-            : ta.has-hover ? Theme.sidebar-sel.with-alpha(0.5) : transparent;
-        border-width: fs.has-focus ? 1px : 0px;
-        border-color: Theme.accent;
+
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: Theme.r-control;
+            fill: root.highlighted ? Theme.accent.with-alpha(0.18)
+                : fs.has-focus ? Theme.sidebar-sel
+                : ta.has-hover ? Theme.sidebar-sel.with-alpha(0.5) : transparent;
+            stroke: Theme.accent;
+            stroke-width: fs.has-focus ? 1px : 0px;
+        }
     }
     fs := FocusScope {
         key-pressed(e) => {
@@ -173,13 +187,20 @@ export component ListSheet {
         Rectangle {
             width: min(480px, root.width - 48px);
             height: min(560px, root.height - 48px);
-            background: Theme.glass-popup;
             backdrop-blur: Theme.glass-blur-heavy;
-            border-radius: Theme.r-group;
-            border-width: 1px;
-            border-color: Theme.glass-border;
-            drop-shadow-blur: 24px;
-            drop-shadow-color: Theme.shadow;
+
+            SmoothRect {
+                width: parent.width;
+                height: parent.height;
+                radius: Theme.r-group;
+                fill: Theme.glass-popup;
+                stroke: Theme.separator;
+                stroke-width: Theme.glass ? 0px : 1px;
+                rim: Theme.glass-border;
+                rim-width: Theme.glass ? 1px : 0px;
+                shadow-blur: 24px;
+                shadow-color: Theme.shadow;
+            }
 
             VerticalLayout {
                 padding: 20px;
@@ -247,11 +268,17 @@ export component ListSheet {
                 Rectangle {
                     vertical-stretch: 1;
                     min-height: 120px;
-                    background: Theme.group-alt.with-alpha(0.5);
                     border-radius: Theme.r-control;
-                    border-width: 1px;
-                    border-color: Theme.separator;
                     clip: true;
+
+                    SmoothRect {
+                        width: parent.width;
+                        height: parent.height;
+                        radius: Theme.r-control;
+                        fill: Theme.group-alt.with-alpha(0.5);
+                        stroke: Theme.separator;
+                        stroke-width: 1px;
+                    }
 
                     if root.items.length == 0: Text {
                         text: root.empty-text;
@@ -333,24 +360,35 @@ export component Flyout inherits Window {
         y: 12px;                              // the shadow sits 4 px lower
         height: 64px;
         width: 12px + 40px + 14px + max(t.preferred-width, d.preferred-width) + 22px;
-        border-radius: self.height / 2;
-        background: Theme.toast-bg;
         backdrop-blur: Theme.glass-blur-heavy;
-        border-width: 1px;
-        border-color: Theme.toast-border;
-        drop-shadow-blur: 16px;
-        drop-shadow-offset-y: 4px;
-        drop-shadow-color: Theme.toast-shadow;
         opacity: root.shown ? 1 : 0;
         animate opacity { duration: root.shown ? Motion.none : Motion.base; easing: ease-out; }
+
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            fill: Theme.toast-bg;
+            stroke: Theme.toast-edge;
+            stroke-width: Theme.glass ? 0px : 1px;
+            rim: Theme.toast-border;
+            rim-width: Theme.glass ? 1px : 0px;
+            shadow-blur: 16px;
+            shadow-offset-y: 4px;
+            shadow-color: Theme.toast-shadow;
+        }
 
         Rectangle {                           // badge
             x: 12px;
             y: (parent.height - self.height) / 2;
             width: 40px;
             height: 40px;
-            border-radius: 20px;
-            background: root.badge-on ? Theme.accent : Theme.toast-badge;
+
+            SmoothRect {
+                width: parent.width;
+                height: parent.height;
+                fill: root.badge-on ? Theme.accent : Theme.toast-badge;
+            }
+
             Text {
                 text: root.badge;
                 font-size: root.badge.character-count > 1 ? 14.5px : 17px;
@@ -384,11 +422,20 @@ export component DialogFrame inherits Rectangle {
     in property <length> content-width: 480px;
     width: root.content-width;
     height: content.preferred-height;
-    background: Theme.glass-popup;
     backdrop-blur: Theme.glass-blur-heavy;
     border-radius: Theme.r-group;
-    border-width: 1px;
-    border-color: Theme.glass-border;
+
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: Theme.r-group;
+        fill: Theme.glass-popup;
+        stroke: Theme.separator;
+        stroke-width: Theme.glass ? 0px : 1px;
+        rim: Theme.glass-border;
+        rim-width: Theme.glass ? 1px : 0px;
+    }
+
     content := VerticalLayout {
         padding: 20px;
         spacing: 16px;
@@ -471,11 +518,16 @@ export component NoticeStrip inherits Rectangle {
         : Theme.accent;
 
     height: strip.preferred-height;
-    background: root.ink.with-alpha(0.16);
-    border-width: 1px;
-    border-color: root.ink.with-alpha(0.45);
-    border-radius: Theme.r-control;
     opacity: root.enabled ? 1 : 0.5;
+
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: Theme.r-control;
+        fill: root.ink.with-alpha(0.16);
+        stroke: root.ink.with-alpha(0.45);
+        stroke-width: 1px;
+    }
 
     strip := HorizontalLayout {
         padding: 10px;
@@ -549,6 +601,12 @@ export component CountdownPill inherits Rectangle {
     private property <bool> fired: false;
     property <float> fraction: root.total-seconds <= 0 ? 0 : max(0, min(1, (root.left-seconds * 1.0) / root.total-seconds));
 
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        fill: Theme.group-alt;
+    }
+
     changed left-seconds => {
         if (root.left-seconds <= 0 && !root.fired) {
             root.fired = true;
@@ -560,8 +618,6 @@ export component CountdownPill inherits Rectangle {
     }
 
     height: 32px;
-    border-radius: 16px;
-    background: Theme.group-alt;
     opacity: root.enabled ? 1 : 0.5;
     HorizontalLayout {
         padding-left: 12px;
@@ -571,13 +627,23 @@ export component CountdownPill inherits Rectangle {
         Rectangle {
             width: 36px;
             height: 6px;
-            border-radius: 3px;
-            background: Theme.control-off;
+
+            SmoothRect {
+                width: parent.width;
+                height: parent.height;
+                fill: Theme.control-off;
+            }
+
             Rectangle {
                 width: parent.width * root.fraction;
                 height: 100%;
-                border-radius: 3px;
-                background: root.left-seconds <= 0 ? Theme.danger : Theme.accent;
+
+                SmoothRect {
+                    width: parent.width;
+                    height: parent.height;
+                    radius: 3px;
+                    fill: root.left-seconds <= 0 ? Theme.danger : Theme.accent;
+                }
             }
         }
         Text {
@@ -613,10 +679,16 @@ export component PathPicker inherits Rectangle {
         spacing: 4px;
         Rectangle {
             height: 44px;
-            background: Theme.group-alt;
-            border-radius: Theme.r-control;
-            border-width: 1px;
-            border-color: Theme.separator;
+
+            SmoothRect {
+                width: parent.width;
+                height: parent.height;
+                radius: Theme.r-control;
+                fill: Theme.group-alt;
+                stroke: Theme.separator;
+                stroke-width: 1px;
+            }
+
             HorizontalLayout {
                 padding-left: 10px;
                 padding-right: 6px;
@@ -709,13 +781,20 @@ export component ContextMenu inherits Rectangle {
 
     visible: root.open;
     height: menu.preferred-height;
-    background: Theme.glass-popup;
     backdrop-blur: Theme.glass-blur-heavy;
-    border-width: 1px;
-    border-color: Theme.glass-border;
-    border-radius: Theme.r-popup;
-    drop-shadow-blur: 16px;
-    drop-shadow-color: Theme.shadow;
+
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: Theme.r-popup;
+        fill: Theme.glass-popup;
+        stroke: Theme.separator;
+        stroke-width: Theme.glass ? 0px : 1px;
+        rim: Theme.glass-border;
+        rim-width: Theme.glass ? 1px : 0px;
+        shadow-blur: 16px;
+        shadow-color: Theme.shadow;
+    }
 
     fs := FocusScope {
         x: 0px;
@@ -805,16 +884,24 @@ export component Toast inherits Rectangle {
     opacity: root.shown ? 1 : 0;
     visible: self.opacity > 0;
     animate opacity { duration: Motion.base; }
-    background: Theme.group-alt;
     backdrop-blur: Theme.glass-blur;
-    border-radius: Theme.glass ? self.height / 2 : Theme.r-control + 2px;
-    border-width: 1px;
-    border-color: Theme.glass-border;
-    drop-shadow-blur: 20px;
-    drop-shadow-offset-y: 6px;
-    drop-shadow-color: Theme.shadow;
     accessible-role: AccessibleRole.text;
     accessible-label: root.text;
+
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: Theme.glass ? parent.height / 2 : Theme.r-control + 2px;
+        fill: Theme.group-alt;
+        stroke: Theme.separator;
+        stroke-width: Theme.glass ? 0px : 1px;
+        rim: Theme.glass-border;
+        rim-width: Theme.glass ? 1px : 0px;
+        shadow-blur: 20px;
+        shadow-offset-y: 6px;
+        shadow-color: Theme.shadow;
+    }
+
     Timer {
         interval: root.duration;
         running: root.shown;
@@ -828,7 +915,7 @@ export component Toast inherits Rectangle {
         spacing: Theme.sp-2;
         VerticalLayout {
             alignment: center;
-            Rectangle { width: 6px; height: 6px; border-radius: 3px; background: root.ink; }
+            SmoothRect { width: 6px; height: 6px; fill: root.ink; }
         }
         Text {
             text: root.text;

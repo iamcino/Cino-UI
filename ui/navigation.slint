@@ -1,6 +1,7 @@
 // cino-ui: sidebar navigation and scrolling pages.
 
 import { Theme } from "theme.slint";
+import { SmoothRect } from "smooth.slint";
 import { Motion } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
 import { Icon, IconData } from "icons.slint";
@@ -57,8 +58,13 @@ export component SidebarBrand {
     accessible-role: button;
     accessible-label: root.text;
     Rectangle {
-        border-radius: Theme.r-control;
-        background: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
+
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: Theme.r-control;
+            fill: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
+        }
     }
     HorizontalLayout {
         padding-left: 10px;
@@ -143,10 +149,17 @@ export component SidebarItem {
     accessible-role: button;
     accessible-label: root.text;
     Rectangle {
-        background: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
         border-radius: Theme.r-control;
         clip: root.indicator;
-        animate background { duration: Motion.fast; easing: ease-out; }
+
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: Theme.r-control;
+            fill: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
+            animate fill { duration: Motion.fast; easing: ease-out; }
+        }
+
         // Liquid Glass: the selected row is a small lit glass plate (rim
         // and sheen), the same rounded shape as Cinder's selection.
         if Theme.glass && root.selected: Rectangle {
@@ -160,8 +173,12 @@ export component SidebarItem {
             y: max(6px, (parent.height - 16px) / 2);
             width: 3px;
             height: min(16px, parent.height - 12px);
-            border-radius: 1.5px;
-            background: Theme.accent;
+
+            SmoothRect {
+                width: parent.width;
+                height: parent.height;
+                fill: Theme.accent;
+            }
         }
         HorizontalLayout {
             padding-left: 10px;
@@ -193,8 +210,12 @@ export component SidebarItem {
                 Rectangle {
                     width: 8px;
                     height: 8px;
-                    border-radius: 4px;
-                    background: root.dot;
+
+                    SmoothRect {
+                        width: parent.width;
+                        height: parent.height;
+                        fill: root.dot;
+                    }
                 }
             }
         }
