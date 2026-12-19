@@ -64,17 +64,34 @@ Hai theme chính (`Theme.family`): **Cinder** (`0`, mặc định) dùng bề m�
 
 `ui/index.slint` nạp sẵn bốn trọng lượng của **Inter** (`Inter-Regular.ttf` 400, `Inter-Medium.ttf` 500, `Inter-SemiBold.ttf` 600, `Inter-Bold.ttf` 700; giấy phép SIL OFL 1.1), đã cắt gọn còn chữ Latin và tiếng Việt (khoảng 89 KB mỗi tệp). Inter có chữ số đều độ rộng và nét rõ ở cỡ nhỏ trên màn hình Windows; dấu tiếng Việt chồng tầng vẫn nằm gọn trong dòng.
 
-| Token | Giá trị | Dùng cho |
-|---|---|---|
-| `font` | `"Inter"` | Đặt `default-font-family: Theme.font;` ở `Window` |
-| `fs-display` | `26px` | Con số lớn (`StatTile`), tiêu đề trạng thái chính |
-| `fs-page` | `22px` | Tiêu đề trang |
-| `fs-title` | `18px` | Tiêu đề trên thanh tiêu đề, tiêu đề hộp thoại |
-| `fs-body` | `14px` | Chữ nội dung, tiêu đề dòng |
-| `fs-heading` | `13px` | Tiêu đề nhóm (`GroupBox`), đậm 600, màu `label` |
-| `fs-sub` | `12.5px` | Phụ đề dòng, mô tả |
-| `fs-caption` | `12px` | Nhãn (`Badge`), chú thích. Không chữ nào nhỏ hơn 12px |
-| `lh-title` / `lh-body` / `lh-sub` | `1.25` / `1.3` / `1.36` | Hộp dòng của Inter là (1984 + 494) / 2048 = 1.21em; `lh-sub` rộng hơn để phụ đề xuống dòng không đè dấu |
+| Token | Giá trị | Bậc Fluent 2 | Dùng cho |
+|---|---|---|---|
+| `font` | `"Inter"` (đầu vào) | | Họ chữ giao diện; đặt `default-font-family: Theme.font;` ở `Window` |
+| `fs-title-large` | `40px` | Title Large | Màn chào, số rất lớn |
+| `fs-display` | `28px` (trước 26) | Title | Con số lớn (`StatTile`), tiêu đề trạng thái chính |
+| `fs-subtitle` | `20px` | Subtitle | Tiêu đề mục lớn |
+| `fs-page` | `20px` (trước 22) | Subtitle | Tiêu đề trang |
+| `fs-title` | `18px` | Body Large | Tiêu đề trên thanh tiêu đề, tiêu đề hộp thoại |
+| `fs-body` | `14px` | Body | Chữ nội dung, tiêu đề dòng |
+| `fs-heading` | `14px` (trước 13) | Body Strong (đậm 600) | Tiêu đề nhóm (`GroupBox`) |
+| `fs-sub` | `12px` (trước 12.5) | Caption | Phụ đề dòng, mô tả |
+| `fs-caption` | `12px` | Caption | Nhãn (`Badge`), chú thích. Không chữ nào nhỏ hơn 12px |
+| `lh-title` / `lh-body` / `lh-sub` | `1.25` / `1.3` / `1.36` | | Hộp dòng của Inter là (1984 + 494) / 2048 = 1.21em; `lh-sub` rộng hơn để phụ đề xuống dòng không đè dấu. Be Vietnam Pro cộng thêm `0.08` |
+
+Mọi cỡ nhân với `text-scale` (cỡ chữ Windows) và với hệ số bù của họ chữ, để 14px của font nào trông cũng to bằng 14px của Inter (chiều cao chữ thường so với 0.546 em của Inter): IBM Plex Sans 1.05, Lexend 1.04, Be Vietnam Pro và Geist 1.03, Noto Sans 1.02; Inter, Segoe UI Variable và họ chữ lạ giữ nguyên.
+
+**Gói font tuỳ chọn** (từ 0.11). Năm gói trong `ui/fonts`, mỗi gói bốn độ đậm cắt còn Latin và tiếng Việt như Inter. App chỉ nhúng gói nó import, nên gói không dùng không làm exe nặng thêm:
+
+| Gói | Import | Dung lượng | Hợp với |
+|---|---|---|---|
+| Be Vietnam Pro | `import { BeVietnamPro } from "@cino-ui-fonts/be-vietnam-pro.slint";` | 300 KB | Tiêu đề và thương hiệu, do người Việt thiết kế |
+| IBM Plex Sans | `import { IbmPlexSans } from "@cino-ui-fonts/ibm-plex-sans.slint";` | 364 KB | Công cụ kỹ thuật, phân biệt rõ I l 1 |
+| Noto Sans | `import { NotoSans } from "@cino-ui-fonts/noto-sans.slint";` | 316 KB | Trung tính, dấu nằm gọn trong dòng |
+| Lexend | `import { Lexend } from "@cino-ui-fonts/lexend.slint";` | 224 KB | Trợ năng: chữ rộng, dễ đọc |
+| Geist | `import { Geist } from "@cino-ui-fonts/geist.slint";` | 236 KB | Kiểu hiện đại của công cụ lập trình |
+| Segoe UI Variable | không cần import | 0 KB | Đặt `Theme.font = "Segoe UI Variable Text"` để giống app hệ thống Windows 11 |
+
+Rồi đặt `Theme.font = BeVietnamPro.family;` (hoặc từ Rust). `AppearanceGroup.fonts: ["Inter", BeVietnamPro.family]` thêm lựa chọn Phông chữ cho người dùng, mỗi tên hiện bằng chính font đó; `bootstrap!` lưu lựa chọn. `tools/font_pack.py` dựng lại gói từ file gốc của Google Fonts.
 
 Trọng lượng: 400 cho nội dung, 500 cho giá trị, 600 cho tiêu đề và nút, 700 cho tiêu đề trang. Khoảng cách theo lưới 4px (`sp-1` 4 đến `sp-8` 32); `Page` giới hạn cột ở `content-max` 760px và canh giữa khi cửa sổ rộng hơn.
 

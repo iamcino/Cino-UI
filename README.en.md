@@ -95,7 +95,7 @@ import { Theme, Lang, Switch, Sidebar, Page } from "@cino-ui";
 export { Theme, Lang, InputModality, Motion } from "@cino-ui";
 ```
 
-Set `default-font-family: Theme.font;` on `Window` so the UI uses **Inter** (four weights 400/500/600/700, subset to Latin and Vietnamese).
+Set `default-font-family: Theme.font;` on `Window` so the UI uses **Inter** (four weights 400/500/600/700, subset to Latin and Vietnamese). For another font, import a pack from `@cino-ui-fonts` (Be Vietnam Pro, IBM Plex Sans, Noto Sans, Lexend, Geist) and set `Theme.font`; see [DESIGN.en.md section 3](docs/DESIGN.en.md).
 
 ### `KIT-VERSION` pin and two-way sync (`sync_vendor.py`)
 
@@ -168,7 +168,7 @@ The `ContrastColors` struct is generated in Rust once the app re-exports `Theme`
 | Spacing (4px grid) | `sp-1` / `sp-2` / `sp-3` / `sp-4` / `sp-6` / `sp-8` | `4` / `8` / `12` / `16` / `24` / `32px` | same as dark |
 | Content column max | `content-max` | `760px` | `760px` |
 | Type scale | `fs-display` / `fs-page` / `fs-title` / `fs-body` / `fs-heading` / `fs-sub` / `fs-caption` | `26` / `22` / `18` / `14` / `13` / `12.5` / `12px` | same as dark |
-| Line height & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.25` / `1.3` / `1.36` / `"Inter"` | same as dark |
+| Line height & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.25` / `1.3` / `1.36` / `"Inter"` (an input, can change) | same as dark |
 | Focus ring | `focus-ring` | `#ffffff` | `#000000` |
 
 Liquid Glass radii: `r-group` 16px, `r-hero` 18px, `r-control` 10px, `r-popup` 16px (r-window stays 8px). Color tokens above apply to Cinder; Liquid Glass values are translucent and depend on `glass-opacity`; see [docs/liquid-glass.md](docs/liquid-glass.md).
@@ -391,6 +391,7 @@ Copyright (c) 2026 Cino.
 
 `cino-ui` is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE) (effective `0.2.0`; the `0.1.0` baseline tag keeps its historical MIT text). Plain-language terms and governing law are in [NOTICE.md](NOTICE.md).
 
-- **Inter** font in `ui/fonts/`: [SIL Open Font License 1.1](ui/fonts/OFL.txt).
+- **Inter** font in `ui/fonts/`: [SIL Open Font License 1.1](ui/fonts/OFL.txt). The optional packs in `ui/fonts/<name>/` are SIL OFL 1.1 too, each with its own `OFL.txt`.
+- **Fluent UI System Icons** (`ui/fluent.slint`): Microsoft's MIT licence, [ui/glyphs/fluent/LICENSE](ui/glyphs/fluent/LICENSE).
 - Built on [Slint](https://slint.dev) `1.19.1` (`compat-1-2`).
 

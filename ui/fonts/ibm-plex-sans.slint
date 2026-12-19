@@ -1,0 +1,19 @@
+// Optional font pack: IBM Plex Sans (SIL OFL 1.1, see ibm-plex-sans/OFL.txt), four
+// weights cut to Latin + Vietnamese by tools/font_pack.py. Importing this
+// file embeds the fonts in the app; nothing else does.
+//
+//     import { IbmPlexSans } from "@cino-ui-fonts/ibm-plex-sans.slint";
+//     init => { Theme.font = IbmPlexSans.family; }   // or from Rust
+//
+// Measured: x-height 0.516 em, stacked capitals rise
+// +0.036 em above the ascender. Theme applies its size and
+// line-height correction for this family.
+
+import "ibm-plex-sans/IBMPlexSans-Regular.ttf";
+import "ibm-plex-sans/IBMPlexSans-Medium.ttf";
+import "ibm-plex-sans/IBMPlexSans-SemiBold.ttf";
+import "ibm-plex-sans/IBMPlexSans-Bold.ttf";
+
+export global IbmPlexSans {
+    out property <string> family: "IBM Plex Sans";
+}

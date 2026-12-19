@@ -494,27 +494,46 @@ export global Theme {
     out property <length> content-wide: 1200px;
 
     // --- Type ---
-    // Inter (SIL OFL 1.1), subset to Latin + Vietnamese, four weights:
-    // 400 / 500 / 600 / 700. Nothing below 12px. Inter's line box is
-    // (1984 + 494) / 2048 = 1.21em; lh-sub 1.36 gives stacked Vietnamese
-    // tone marks room when a subtitle wraps.
+    // The interface font family. Inter (SIL OFL 1.1, subset to Latin +
+    // Vietnamese, 400 / 500 / 600 / 700) ships with the kit; the optional
+    // packs in ui/fonts (Be Vietnam Pro, IBM Plex Sans, Noto Sans, Lexend,
+    // Geist) are embedded only by apps that import them, and "Segoe UI
+    // Variable Text" uses the Windows 11 system font. The app's Window sets
+    // `default-font-family: Theme.font;`.
+    in-out property <string> font: "Inter";
+    // Size and line-height correction per family, so 14px of every
+    // family looks as large as Inter's 14px (x-height matched to Inter's
+    // 0.546 em, measured by tools/font_pack.py) and stacked Vietnamese
+    // capitals keep their room (Be Vietnam Pro's rise 0.20 em above the
+    // ascender, Inter's 0.14 em). Unknown families get no correction.
+    private property <float> font-scale: font == "IBM Plex Sans" ? 1.05
+        : font == "Lexend" ? 1.04
+        : font == "Be Vietnam Pro" || font == "Geist" ? 1.03
+        : font == "Noto Sans" ? 1.02 : 1.0;
+    private property <float> font-lh: font == "Be Vietnam Pro" ? 0.08 : 0.0;
+    // Fluent 2 type ramp (Windows 11): Caption 12, Body 14, Body Strong 14
+    // semibold, Body Large 18, Subtitle 20, Title 28, Title Large 40.
+    // Nothing below 12px. The older names point at the nearest step:
+    // display 28 (was 26), page 20 (was 22), heading 14 (was 13), sub 12
+    // (was 12.5; 12.5px blurred at 100% scaling).
     // Sizes at 100% text size; `text-scale` multiplies all of them.
-    private property <float> ts: clamp(text-scale, 1.0, 2.25);
-    out property <length> fs-display: 26px * ts;
-    out property <length> fs-page: 22px * ts;
+    private property <float> ts: clamp(text-scale, 1.0, 2.25) * font-scale;
+    out property <length> fs-title-large: 40px * ts;
+    out property <length> fs-display: 28px * ts;
+    out property <length> fs-subtitle: 20px * ts;
+    out property <length> fs-page: 20px * ts;
     out property <length> fs-title: 18px * ts;
     out property <length> fs-body: 14px * ts;
-    out property <length> fs-heading: 13px * ts;
-    out property <length> fs-sub: 12.5px * ts;
+    out property <length> fs-heading: 14px * ts;
+    out property <length> fs-sub: 12px * ts;
     out property <length> fs-caption: 12px * ts;
     // How much taller one line of body text gets at the current text size.
     // One-line controls add it to their fixed height (two-line ones twice),
     // so a 32px button is still 32px at 100% and grows with the text.
-    out property <length> line-grow: (ts - 1.0) * 14px * 1.3;
-    out property <float> lh-title: 1.25;
-    out property <float> lh-body: 1.3;
-    out property <float> lh-sub: 1.36;
-    out property <string> font: "Inter";
+    out property <length> line-grow: (clamp(text-scale, 1.0, 2.25) - 1.0) * 14px * 1.3;
+    out property <float> lh-title: 1.25 + font-lh;
+    out property <float> lh-body: 1.3 + font-lh;
+    out property <float> lh-sub: 1.36 + font-lh;
 
     // Non-text focus indicator. A tint of the accent stays near the
     // primary fill (10, 122, 255) and fails 3:1 on that fill. Solid

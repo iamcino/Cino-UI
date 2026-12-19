@@ -12,6 +12,12 @@ import {
     AppearanceGroup,
 } from "@cino-ui";
 export { Theme, Lang, InputModality, Motion } from "@cino-ui";
+// Every optional font pack, so the Appearance page can switch between them.
+import { BeVietnamPro } from "@cino-ui-fonts/be-vietnam-pro.slint";
+import { IbmPlexSans } from "@cino-ui-fonts/ibm-plex-sans.slint";
+import { NotoSans } from "@cino-ui-fonts/noto-sans.slint";
+import { Lexend } from "@cino-ui-fonts/lexend.slint";
+import { Geist } from "@cino-ui-fonts/geist.slint";
 export { ProbeWindow, Dlg02bProbe, Dlg05bProbe } from "probes.slint";
 export { SidebarStretchProbe, SidebarFillerProbe, NavProbe } from "layout_probes.slint";
 
@@ -645,6 +651,33 @@ export component GalleryWindow inherits Window {
                             dark-changed(on) => { root.set-dark(on); }
                             accent-picked(c) => { root.set-accent(c); }
                             language-changed(en) => { root.set-language(en); }
+                            fonts: ["Inter", BeVietnamPro.family, IbmPlexSans.family, NotoSans.family, Lexend.family, Geist.family, "Segoe UI Variable Text"];
+                        }
+                        GroupBox {
+                            title: Lang.t("Thang chữ Fluent 2", "Fluent 2 type ramp");
+                            for t in [
+                                { n: "Title Large 40 · fs-title-large", s: Theme.fs-title-large, w: 600 },
+                                { n: "Title 28 · fs-display", s: Theme.fs-display, w: 600 },
+                                { n: "Subtitle 20 · fs-subtitle", s: Theme.fs-subtitle, w: 600 },
+                                { n: "Body Large 18 · fs-title", s: Theme.fs-title, w: 400 },
+                                { n: "Body Strong 14 · fs-heading", s: Theme.fs-heading, w: 600 },
+                                { n: "Body 14 · fs-body", s: Theme.fs-body, w: 400 },
+                                { n: "Caption 12 · fs-caption", s: Theme.fs-caption, w: 400 },
+                            ]: VerticalLayout {
+                                padding-left: Theme.sp-4;
+                                padding-right: Theme.sp-4;
+                                padding-top: Theme.sp-2;
+                                padding-bottom: Theme.sp-2;
+                                Text { text: t.n; font-size: Theme.fs-caption; color: Theme.label2; }
+                                Text {
+                                    text: Lang.t("Ẫm ỗ tiếng Việt: Ừ, đường xa lắm.", "Ẫ Ỗ stacked marks: quick brown fox.");
+                                    font-size: t.s;
+                                    font-weight: t.w;
+                                    line-height-factor: Theme.lh-body;
+                                    color: Theme.label;
+                                    wrap: word-wrap;
+                                }
+                            }
                         }
                         GroupBox {
                             title: Lang.t("Bề mặt", "Surfaces");

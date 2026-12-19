@@ -64,17 +64,34 @@ Two core themes (`Theme.family`): **Cinder** (`0`, default) uses opaque Windows 
 
 `ui/index.slint` bundles four weights of **Inter** (`Inter-Regular.ttf` 400, `Inter-Medium.ttf` 500, `Inter-SemiBold.ttf` 600, `Inter-Bold.ttf` 700; SIL OFL 1.1), subset to Latin and Vietnamese (about 89 KB per file). Inter has tabular figures and stays crisp at small sizes on Windows; stacked Vietnamese diacritics stay inside the line box.
 
-| Token | Value | Used for |
-|---|---|---|
-| `font` | `"Inter"` | Set `default-font-family: Theme.font;` on `Window` |
-| `fs-display` | `26px` | Large figures (`StatTile`), the main status headline |
-| `fs-page` | `22px` | Page titles |
-| `fs-title` | `18px` | Title bar title, dialog titles |
-| `fs-body` | `14px` | Body copy, row titles |
-| `fs-heading` | `13px` | Group headings (`GroupBox`), weight 600, `label` color |
-| `fs-sub` | `12.5px` | Row subtitles, descriptions |
-| `fs-caption` | `12px` | Badges, captions. Nothing is smaller than 12px |
-| `lh-title` / `lh-body` / `lh-sub` | `1.25` / `1.3` / `1.36` | Inter's line box is (1984 + 494) / 2048 = 1.21em; `lh-sub` is roomier so a wrapping subtitle never clips diacritics |
+| Token | Value | Fluent 2 step | Used for |
+|---|---|---|---|
+| `font` | `"Inter"` (input) | | Interface font family; set `default-font-family: Theme.font;` on the `Window` |
+| `fs-title-large` | `40px` | Title Large | Welcome screens, very large figures |
+| `fs-display` | `28px` (was 26) | Title | Large figures (`StatTile`), primary status headings |
+| `fs-subtitle` | `20px` | Subtitle | Large section headings |
+| `fs-page` | `20px` (was 22) | Subtitle | Page titles |
+| `fs-title` | `18px` | Body Large | Title bar titles, dialog titles |
+| `fs-body` | `14px` | Body | Body text, row titles |
+| `fs-heading` | `14px` (was 13) | Body Strong (600) | Group headings (`GroupBox`) |
+| `fs-sub` | `12px` (was 12.5) | Caption | Row subtitles, descriptions |
+| `fs-caption` | `12px` | Caption | Labels (`Badge`), captions. Nothing below 12px |
+| `lh-title` / `lh-body` / `lh-sub` | `1.25` / `1.3` / `1.36` | | Inter's line box is (1984 + 494) / 2048 = 1.21em; `lh-sub` is taller so wrapped subtitles keep their tone marks. Be Vietnam Pro adds `0.08` |
+
+Every size is multiplied by `text-scale` (the Windows text size) and by the family's correction, so 14px of any family looks as large as Inter's 14px (lowercase height against Inter's 0.546 em): IBM Plex Sans 1.05, Lexend 1.04, Be Vietnam Pro and Geist 1.03, Noto Sans 1.02; Inter, Segoe UI Variable and unknown families stay as they are.
+
+**Optional font packs** (from 0.11). Five packs in `ui/fonts`, each four weights cut to Latin and Vietnamese like Inter. An app embeds only the packs it imports, so an unused pack adds nothing to the exe:
+
+| Pack | Import | Size | Suits |
+|---|---|---|---|
+| Be Vietnam Pro | `import { BeVietnamPro } from "@cino-ui-fonts/be-vietnam-pro.slint";` | 300 KB | Headings and branding, designed in Vietnam |
+| IBM Plex Sans | `import { IbmPlexSans } from "@cino-ui-fonts/ibm-plex-sans.slint";` | 364 KB | Technical tools, clear I l 1 |
+| Noto Sans | `import { NotoSans } from "@cino-ui-fonts/noto-sans.slint";` | 316 KB | Neutral, tone marks stay inside the line |
+| Lexend | `import { Lexend } from "@cino-ui-fonts/lexend.slint";` | 224 KB | Accessibility: wide, easy-reading letters |
+| Geist | `import { Geist } from "@cino-ui-fonts/geist.slint";` | 236 KB | The modern developer-tool look |
+| Segoe UI Variable | no import | 0 KB | Set `Theme.font = "Segoe UI Variable Text"` to match Windows 11 system apps |
+
+Then set `Theme.font = BeVietnamPro.family;` (or from Rust). `AppearanceGroup.fonts: ["Inter", BeVietnamPro.family]` adds a Font choice for the user, each name shown in its own font; `bootstrap!` saves the choice. `tools/font_pack.py` rebuilds a pack from the Google Fonts source files.
 
 Weights: 400 for body, 500 for values, 600 for headings and buttons, 700 for page titles. Spacing follows a 4px grid (`sp-1` 4 to `sp-8` 32); `Page` caps its column at `content-max` 760px and centers it in wider windows.
 

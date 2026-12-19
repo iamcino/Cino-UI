@@ -18,6 +18,8 @@ It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (s
 
 ### Should change
 
+- **Type sizes follow Fluent 2:** `fs-display` 26 to 28px, `fs-page` 22 to 20px, `fs-heading` 13 to 14px, `fs-sub` 12.5 to 12px. No code change, but check anything laid out against a fixed text height.
+- **`Theme.font` is now an input.** Apps that set `default-font-family: Theme.font;` change nothing.
 - **Accent:** do not paint `Theme.accent` raw. Use `Theme.accent-fill` for fills and `Theme.accent-text` for text; both reach WCAG AA for any accent. Text on an accent fill takes `Theme.on-accent` (black in dark mode).
 - **`Theme.label3` is not for text** (4.0:1 in light mode): use `Theme.label2`.
 - **Navigation and button icons:** move from `Cino.*` (colour art, called `Icons` before 0.11) to `Fluent.*` (one colour) and set the `-filled` twin as `selected-icon`. The colour art still suits category tiles.
@@ -26,6 +28,7 @@ It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (s
 
 ### Can turn on
 
+- **Font packs** (`@cino-ui-fonts`): import a pack and set `Theme.font`, or list fonts in `AppearanceGroup.fonts` for the user to choose. See DESIGN.en.md section 3.
 - **`cino_ui::bootstrap!`** replaces the app's own Rust wiring of `Theme`, `Lang` and the saved Appearance choices. Re-export `Theme`, `Lang`, `AppearanceEvents` from `@cino-ui`, then `let _kit = cino_ui::bootstrap!(ui, "app-name");`. Example: `examples/starter`.
 - **Windows high contrast and text size** (`Theme.high-contrast`, `Theme.contrast-colors`, `Theme.text-scale`): `bootstrap!` follows them. Without it, read `cino_ui::windows::contrast_palette()` and `text_scale_factor()`.
 - **`Dialog.primary-index` and `cancel-index`:** the defaults keep today's behaviour (last button primary, Esc answers the first). Set `primary-index: 0` for the Fluent order.

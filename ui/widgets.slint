@@ -809,6 +809,9 @@ export component RadioRow {
     in property <length> icon-size: 20px;
     // Short trailing note before the radio, e.g. "HTTP/3 · 32 ms".
     in property <string> badge;
+    // Font family for the title only (a font picker shows each name in its
+    // own font). Empty keeps the window's font.
+    in property <string> title-font;
     callback clicked();
     // A radio button: put the rows of one choice inside a parent with
     // `accessible-role: radio-group` and a name.
@@ -865,6 +868,7 @@ export component RadioRow {
                         color: Theme.label;
                         font-size: Theme.fs-body;
                         font-weight: root.selected ? 600 : 500;
+                        font-family: root.title-font;
                         vertical-alignment: center;
                     }
                 }
