@@ -31,7 +31,7 @@ PLACEHOLDER_USERS = {"u","x","me","user","username","runner","public","default",
 # Public/well-known addresses that are product documentation, not hosts:
 # Tailscale MagicDNS resolver and documentation gateway examples are
 # handled by scoped exemptions where a repo needs them.
-CONTENT_EXEMPTIONS = {('*', 'tools/leak-guard.py'): 'guard source names the patterns', ('*', 'tools/test-leak-guard.py'): 'negative cases embed samples', ('private-address', 'tools/ip_guard.py'): 'guard source samples', ('internal-material', 'docs/pkg/'): 'preserved package evidence reports'}
+CONTENT_EXEMPTIONS = {('*', 'tools/leak-guard.py'): 'guard source names the patterns', ('*', 'tools/test-leak-guard.py'): 'negative cases embed samples', ('private-address', 'tools/ip_guard.py'): 'guard source samples', ('internal-material', 'docs/pkg/'): 'preserved package evidence reports', ('private-address', 'ui/fluent.slint'): 'generated Fluent icon path data: numbers like 10.48.22.02 are coordinates, not hosts'}
 RULES = [
     ("private-key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("token", re.compile(r"\b(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{15,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,})\b")),
