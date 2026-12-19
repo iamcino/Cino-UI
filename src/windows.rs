@@ -96,6 +96,15 @@ fn should_clear_accent_before_dwm(prev: Option<BackdropMode>, next: BackdropMode
     !next.uses_accent_policy() && prev.is_none_or(BackdropMode::uses_accent_policy)
 }
 
+/// Whether an active `WCA_ACCENT_POLICY` blur (`ClearGlass` / `CrystalAcrylic`)
+/// should be suspended because the window is hidden (e.g. in the system tray)
+/// or minimized. Keeping legacy `SetWindowCompositionAttribute` blur surfaces
+/// alive on hidden or minimized HWNDs can interfere with Windows 11 DWM/MPO
+/// video composition in other apps.
+fn should_suspend_accent_policy(mode: BackdropMode, visible: bool, iconic: bool) -> bool {
+    mode.uses_accent_policy() && (!visible || iconic)
+}
+
 /// Corner strategy for a kit frame window.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CornerMode {
@@ -326,7 +335,8 @@ pub fn bind_frame<C: slint::ComponentHandle + 'static>(
         GetActiveWindow, GetAsyncKeyState, VK_LBUTTON,
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        GetCursorPos, IsZoomed, SendMessageW, WindowFromPoint, WM_NCHITTEST,
+        GetCursorPos, IsIconic, IsWindowVisible, IsZoomed, SendMessageW, WindowFromPoint,
+        WM_NCHITTEST,
     };
     let weak = ui.as_weak();
     let timer = slint::Timer::default();
@@ -357,22 +367,27 @@ pub fn bind_frame<C: slint::ComponentHandle + 'static>(
                 return;
             }
             let hwnd = raw as HWND;
-            // Ask the same WM_NCHITTEST route Windows uses. No duplicated geometry.
+            // Skip cursor/hit-test polling while the window is hidden (tray)
+            // or minimized so background windows stay idle.
             let state = unsafe {
-                let mut point = POINT { x: 0, y: 0 };
-                let hit = if GetCursorPos(&mut point) != 0 && WindowFromPoint(point) == hwnd {
-                    let position = ((point.y as u32 & 0xffff) << 16) | (point.x as u32 & 0xffff);
-                    SendMessageW(hwnd, WM_NCHITTEST, 0, position as isize) as i32
+                if IsWindowVisible(hwnd) == 0 || IsIconic(hwnd) != 0 {
+                    FrameVisualState::observed(false, false, 0, false, frame_is_smooth(hwnd))
                 } else {
-                    0
-                };
-                FrameVisualState::observed(
-                    GetActiveWindow() == hwnd,
-                    IsZoomed(hwnd) != 0,
-                    hit,
-                    GetAsyncKeyState(VK_LBUTTON as i32) < 0,
-                    frame_is_smooth(hwnd),
-                )
+                    let mut point = POINT { x: 0, y: 0 };
+                    let hit = if GetCursorPos(&mut point) != 0 && WindowFromPoint(point) == hwnd {
+                        let position = ((point.y as u32 & 0xffff) << 16) | (point.x as u32 & 0xffff);
+                        SendMessageW(hwnd, WM_NCHITTEST, 0, position as isize) as i32
+                    } else {
+                        0
+                    };
+                    FrameVisualState::observed(
+                        GetActiveWindow() == hwnd,
+                        IsZoomed(hwnd) != 0,
+                        hit,
+                        GetAsyncKeyState(VK_LBUTTON as i32) < 0,
+                        frame_is_smooth(hwnd),
+                    )
+                }
             };
             if previous != Some(state) {
                 changed(&ui, &config, state);
@@ -707,6 +722,8 @@ fn apply_frame_core(
                 radius: Cell::new(CORNER_RADIUS_DIP),
                 corners: Cell::new(CornerMode::Classic),
                 backdrop: Cell::new(BackdropMode::None),
+                dark: Cell::new(false),
+                accent_suspended: Cell::new(false),
                 smooth: Cell::new(false),
             })) as usize;
             // GetWindowSubclass is absent as a named export in comctl32 v5.
@@ -732,6 +749,7 @@ fn apply_frame_core(
             state.radius.set(config.radius.clamp(0, 32767));
             state.corners.set(config.corners);
             state.backdrop.set(config.backdrop);
+            state.dark.set(config.dark);
             *state.config.borrow_mut() = Some(config);
             use windows_sys::Win32::Foundation::{GetLastError, SetLastError};
             use windows_sys::Win32::UI::WindowsAndMessaging::*;
@@ -816,11 +834,17 @@ fn apply_frame_core(
             std::mem::size_of_val(&backdrop_value) as u32,
         );
         if backdrop_mode.uses_accent_policy() {
-            apply_accent_policy_for_mode(
-                hwnd,
-                backdrop_mode,
-                state.config.borrow().as_ref().map(|c| c.dark).unwrap_or(false),
-            );
+            let visible = windows_sys::Win32::UI::WindowsAndMessaging::IsWindowVisible(hwnd) != 0;
+            let iconic = windows_sys::Win32::UI::WindowsAndMessaging::IsIconic(hwnd) != 0;
+            if should_suspend_accent_policy(backdrop_mode, visible, iconic) {
+                set_accent_policy(hwnd, ACCENT_DISABLED, 0, 0);
+                state.accent_suspended.set(true);
+            } else {
+                apply_accent_policy_for_mode(hwnd, backdrop_mode, state.dark.get());
+                state.accent_suspended.set(false);
+            }
+        } else {
+            state.accent_suspended.set(false);
         }
         // GDI clipping must never be gated by a best-effort DWM attribute.
         update_corner_region(hwnd, &state, true);
@@ -913,10 +937,15 @@ const ACCENT_ENABLE_BLURBEHIND: i32 = 3;
 const ACCENT_ENABLE_ACRYLICBLURBEHIND: i32 = 4;
 
 fn set_accent_policy(hwnd: HWND, accent_state: i32, accent_flags: i32, gradient_color: u32) {
-    use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+    use windows_sys::Win32::System::LibraryLoader::{
+        GetModuleHandleW, GetProcAddress, LoadLibraryW,
+    };
     let lib: Vec<u16> = "user32.dll\0".encode_utf16().collect();
     unsafe {
-        let user32 = LoadLibraryW(lib.as_ptr());
+        let mut user32 = GetModuleHandleW(lib.as_ptr());
+        if user32.is_null() {
+            user32 = LoadLibraryW(lib.as_ptr());
+        }
         if user32.is_null() {
             return;
         }
@@ -955,6 +984,30 @@ fn apply_accent_policy_for_mode(hwnd: HWND, mode: BackdropMode, dark: bool) {
     }
 }
 
+/// Suspends `WCA_ACCENT_POLICY` blur while `hwnd` is hidden (e.g. minimized to
+/// tray) or minimized, and restores it as soon as the window becomes visible
+/// again. Prevents hidden Liquid Glass windows from holding DWM blur surfaces
+/// that can stall hardware video overlays in other apps.
+unsafe fn sync_accent_policy_visibility(hwnd: HWND, state: &FrameState) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{IsIconic, IsWindowVisible};
+    let mode = state.backdrop.get();
+    if !mode.uses_accent_policy() {
+        state.accent_suspended.set(false);
+        return;
+    }
+    let visible = unsafe { IsWindowVisible(hwnd) } != 0;
+    let iconic = unsafe { IsIconic(hwnd) } != 0;
+    if should_suspend_accent_policy(mode, visible, iconic) {
+        if !state.accent_suspended.get() {
+            set_accent_policy(hwnd, ACCENT_DISABLED, 0, 0);
+            state.accent_suspended.set(true);
+        }
+    } else if state.accent_suspended.get() {
+        apply_accent_policy_for_mode(hwnd, mode, state.dark.get());
+        state.accent_suspended.set(false);
+    }
+}
+
 /// Updates the Windows 11 DWM backdrop (`ClearGlass` / `CrystalAcrylic` /
 /// `Tabbed` / `Acrylic` / `Mica` / `None`) and dark-mode hint at runtime without
 /// disabling DWM alpha composition.
@@ -983,6 +1036,7 @@ pub fn set_window_backdrop(
         let prev_mode = if !data.is_null() {
             let prev = (*data).backdrop.get();
             (*data).backdrop.set(mode);
+            (*data).dark.set(dark);
             Some(prev)
         } else {
             None
@@ -1027,7 +1081,21 @@ pub fn set_window_backdrop(
             std::mem::size_of_val(&backdrop_value) as u32,
         );
         if mode.uses_accent_policy() {
-            apply_accent_policy_for_mode(hwnd, mode, dark);
+            let visible = windows_sys::Win32::UI::WindowsAndMessaging::IsWindowVisible(hwnd) != 0;
+            let iconic = windows_sys::Win32::UI::WindowsAndMessaging::IsIconic(hwnd) != 0;
+            if should_suspend_accent_policy(mode, visible, iconic) {
+                set_accent_policy(hwnd, ACCENT_DISABLED, 0, 0);
+                if !data.is_null() {
+                    (*data).accent_suspended.set(true);
+                }
+            } else {
+                apply_accent_policy_for_mode(hwnd, mode, dark);
+                if !data.is_null() {
+                    (*data).accent_suspended.set(false);
+                }
+            }
+        } else if !data.is_null() {
+            (*data).accent_suspended.set(false);
         }
         if mode_changed || !smooth_dwm {
             let _ = SetWindowPos(
@@ -1090,6 +1158,10 @@ struct FrameState {
     corners: Cell<CornerMode>,
     /// Active Windows 11 DWM backdrop mode.
     backdrop: Cell<BackdropMode>,
+    /// Current dark-mode hint for restoring `CrystalAcrylic` tint.
+    dark: Cell<bool>,
+    /// True while `WCA_ACCENT_POLICY` blur is suspended for a hidden/minimized HWND.
+    accent_suspended: Cell<bool>,
     /// Resolved: DWM rounds, no GDI region.
     smooth: Cell<bool>,
 }
@@ -1272,7 +1344,8 @@ unsafe extern "system" fn corners_subclass_proc(
         GetMonitorInfoW, MonitorFromRect, MONITORINFO, MONITOR_DEFAULTTONULL,
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        WM_DPICHANGED, WM_NCACTIVATE, WM_NCCALCSIZE, WM_NCPAINT, WM_WINDOWPOSCHANGED,
+        WM_DPICHANGED, WM_NCACTIVATE, WM_NCCALCSIZE, WM_NCPAINT, WM_SHOWWINDOW,
+        WM_WINDOWPOSCHANGED,
     };
 
     const WM_NCUAHDRAWCAPTION: u32 = 0x00AE;
@@ -1562,6 +1635,9 @@ unsafe extern "system" fn corners_subclass_proc(
         unsafe { windows_sys::Win32::UI::Shell::DefSubclassProc(hwnd, umsg, wparam, lparam) };
     if umsg == WM_WINDOWPOSCHANGED || umsg == WM_DPICHANGED {
         unsafe { update_corner_region(hwnd, &state, false) };
+    }
+    if umsg == WM_WINDOWPOSCHANGED || umsg == WM_SHOWWINDOW {
+        unsafe { sync_accent_policy_visibility(hwnd, &state) };
     }
     result
 }
@@ -1995,6 +2071,8 @@ mod tests {
             radius: Cell::new(8),
             corners: Cell::new(CornerMode::Classic),
             backdrop: Cell::new(BackdropMode::None),
+            dark: Cell::new(false),
+            accent_suspended: Cell::new(false),
             smooth: Cell::new(false),
         };
         let b = FrameState {
@@ -2004,6 +2082,8 @@ mod tests {
             radius: Cell::new(4),
             corners: Cell::new(CornerMode::Classic),
             backdrop: Cell::new(BackdropMode::None),
+            dark: Cell::new(false),
+            accent_suspended: Cell::new(false),
             smooth: Cell::new(false),
         };
         a.region_key.set(Some(key(800, 600, 96, false)));
@@ -2183,6 +2263,25 @@ mod tests {
         // Unknown previous state clears conservatively before DWM backdrop modes.
         assert!(should_clear_accent_before_dwm(None, BackdropMode::Mica));
         assert!(!should_clear_accent_before_dwm(None, BackdropMode::ClearGlass));
+    }
+
+    #[test]
+    fn accent_policy_suspends_when_hidden_or_minimized() {
+        for mode in [BackdropMode::ClearGlass, BackdropMode::CrystalAcrylic] {
+            assert!(!should_suspend_accent_policy(mode, true, false));
+            assert!(should_suspend_accent_policy(mode, false, false));
+            assert!(should_suspend_accent_policy(mode, true, true));
+            assert!(should_suspend_accent_policy(mode, false, true));
+        }
+        for mode in [
+            BackdropMode::None,
+            BackdropMode::Mica,
+            BackdropMode::Acrylic,
+            BackdropMode::Tabbed,
+        ] {
+            assert!(!should_suspend_accent_policy(mode, false, true));
+            assert!(!should_suspend_accent_policy(mode, false, false));
+        }
     }
 
     #[test]
