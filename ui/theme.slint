@@ -34,6 +34,21 @@ export struct ContrastColors {
     button-text: color,     // COLOR_BTNTEXT: button text and edges
 }
 
+// A lit rim as colours rather than a brush, for `SmoothRect.rim-stops`:
+// a linear gradient at `angle` (the `@linear-gradient` convention) with
+// `c0` at 0%, `c1` at `p1`, `c2` at `p2` and `c3` at 100%. Slint cannot
+// read the stops of a brush, so SmoothRect needs them spelled out to
+// draw the rim with a smooth edge. A one-colour rim repeats its colour.
+export struct RimGradient {
+    angle: angle,
+    c0: color,
+    c1: color,
+    p1: float,
+    c2: color,
+    p2: float,
+    c3: color,
+}
+
 export global Theme {
     // --- Inputs (Rust sets them from the saved config and the OS) ---
     // Theme family: an index into `families`. 0 = Cinder.
@@ -157,6 +172,13 @@ export global Theme {
         : (glass
         ? @linear-gradient(135deg, glass-rim-top 0%, glass-rim-mid 42%, glass-rim-mid 62%, glass-rim-bottom 100%)
         : separator);
+    // `glass-border`, `card-border`, `glass-control-rim`,
+    // `glass-pill-border`, `switch-off-border` and `toast-border` again as
+    // stop lists (same colours, same stops), for `SmoothRect.rim-stops`.
+    out property <RimGradient> glass-border-stops: hc ? { angle: 180deg, c0: sc.window-text, c1: sc.window-text, p1: 0.5, c2: sc.window-text, p2: 0.5, c3: sc.window-text }
+        : (glass
+        ? { angle: 135deg, c0: glass-rim-top, c1: glass-rim-mid, p1: 0.42, c2: glass-rim-mid, p2: 0.62, c3: glass-rim-bottom }
+        : { angle: 180deg, c0: separator, c1: separator, p1: 0.5, c2: separator, p2: 0.5, c3: separator });
     out property <brush> glass-inner-rim: hc ? transparent
         : (glass
         ? (glass-style == 2
@@ -169,12 +191,19 @@ export global Theme {
         : (glass
         ? (dark ? #00000024 : #0f172a22)
         : transparent);
+    out property <RimGradient> glass-ambient-ring-stops: { angle: 180deg, c0: glass-ambient-ring, c1: glass-ambient-ring, p1: 0.5, c2: glass-ambient-ring, p2: 0.5, c3: glass-ambient-ring };
     out property <brush> glass-pill-border: hc ? sc.window-text
         : (glass
         ? (dark
             ? @linear-gradient(135deg, #ffffffd8 0%, #ffffff26 38%, #ffffff16 68%, #ffffff94 100%)
             : @linear-gradient(135deg, #0f172a2e 0%, #0f172a16 42%, #0f172a14 68%, #0f172a28 100%))
         : transparent);
+    out property <RimGradient> glass-pill-border-stops: hc ? { angle: 180deg, c0: sc.window-text, c1: sc.window-text, p1: 0.5, c2: sc.window-text, p2: 0.5, c3: sc.window-text }
+        : (glass
+        ? (dark
+            ? { angle: 135deg, c0: #ffffffd8, c1: #ffffff26, p1: 0.38, c2: #ffffff16, p2: 0.68, c3: #ffffff94 }
+            : { angle: 135deg, c0: #0f172a2e, c1: #0f172a16, p1: 0.42, c2: #0f172a14, p2: 0.68, c3: #0f172a28 })
+        : { angle: 180deg, c0: transparent, c1: transparent, p1: 0.5, c2: transparent, p2: 0.5, c3: transparent });
     // Velvety ambient sheen (no harsh white glare patches on light cards).
     out property <brush> glass-sheen: hc ? transparent
         : (glass
@@ -308,6 +337,10 @@ export global Theme {
         : (glass
         ? (dark ? #ffffff80 : #6e6e73)
         : control-off-ring);
+    out property <RimGradient> switch-off-border-stops: hc ? { angle: 180deg, c0: sc.button-text, c1: sc.button-text, p1: 0.5, c2: sc.button-text, p2: 0.5, c3: sc.button-text }
+        : (glass
+        ? (dark ? { angle: 180deg, c0: #ffffff80, c1: #ffffff80, p1: 0.5, c2: #ffffff80, p2: 0.5, c3: #ffffff80 } : { angle: 180deg, c0: #6e6e73, c1: #6e6e73, p1: 0.5, c2: #6e6e73, p2: 0.5, c3: #6e6e73 })
+        : { angle: 180deg, c0: control-off-ring, c1: control-off-ring, p1: 0.5, c2: control-off-ring, p2: 0.5, c3: control-off-ring });
     out property <color> sidebar-sel: hc ? transparent
         : (glass
         ? (dark ? #ffffff28 : #0f172a1c)
@@ -344,6 +377,12 @@ export global Theme {
         : (dark
             ? @linear-gradient(180deg, #ffffff26 0%, #ffffff12 14%, #ffffff12 100%)
             : @linear-gradient(180deg, #0000000f 0%, #00000014 80%, #00000029 100%)));
+    out property <RimGradient> card-border-stops: hc ? { angle: 180deg, c0: sc.window-text, c1: sc.window-text, p1: 0.5, c2: sc.window-text, p2: 0.5, c3: sc.window-text }
+        : (glass
+        ? glass-border-stops
+        : (dark
+            ? { angle: 180deg, c0: #ffffff26, c1: #ffffff12, p1: 0.14, c2: #ffffff12, p2: 1.0, c3: #ffffff12 }
+            : { angle: 180deg, c0: #0000000f, c1: #00000014, p1: 0.8, c2: #00000014, p2: 0.8, c3: #00000029 }));
 
     // --- Controls ---
     // Switch and Slider knobs, the Segmented selection shadow, and the
@@ -354,6 +393,12 @@ export global Theme {
             ? @linear-gradient(135deg, #ffffffb8 0%, #ffffff26 42%, #ffffff16 64%, #ffffff70 100%)
             : @linear-gradient(180deg, #0f172a30 0%, #0f172a1c 56%, #0f172a26 100%))
         : transparent);
+    out property <RimGradient> glass-control-rim-stops: hc ? { angle: 180deg, c0: transparent, c1: transparent, p1: 0.5, c2: transparent, p2: 0.5, c3: transparent }
+        : (glass
+        ? (dark
+            ? { angle: 135deg, c0: #ffffffb8, c1: #ffffff26, p1: 0.42, c2: #ffffff16, p2: 0.64, c3: #ffffff70 }
+            : { angle: 180deg, c0: #0f172a30, c1: #0f172a1c, p1: 0.56, c2: #0f172a1c, p2: 0.56, c3: #0f172a26 })
+        : { angle: 180deg, c0: transparent, c1: transparent, p1: 0.5, c2: transparent, p2: 0.5, c3: transparent });
     out property <brush> glass-control-bevel: hc ? transparent
         : (glass
         ? @linear-gradient(180deg, (dark ? #ffffff44 : #ffffffb0) 0%, #ffffff00 50%, (dark ? #ffffff24 : #ffffff78) 100%)
@@ -415,6 +460,7 @@ export global Theme {
     out property <color> toast-edge: hc ? sc.window-text
         : (dark ? #ffffff1a : #0000001a);
     out property <brush> toast-border: glass ? glass-border : toast-edge;
+    out property <RimGradient> toast-border-stops: glass ? glass-border-stops : { angle: 180deg, c0: toast-edge, c1: toast-edge, p1: 0.5, c2: toast-edge, p2: 0.5, c3: toast-edge };
     out property <color> toast-shadow: hc ? transparent
         : (dark ? #00000070 : #00000040);
     out property <color> toast-badge: hc ? transparent

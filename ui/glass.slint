@@ -22,7 +22,7 @@ export component GlassSurface inherits Rectangle {
         height: parent.height;
         radius: root.radius;
         fill: root.fill;
-        rim: Theme.card-border;
+        rim-stops: Theme.card-border-stops;
         rim-width: 1px;
         shadow-blur: root.elevated ? (Theme.glass ? 24px : 20px) : 0px;
         shadow-offset-y: root.elevated ? 8px : 0px;

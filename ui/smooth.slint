@@ -13,20 +13,102 @@
 // element that casts it, so SmoothRect casts its own: set the `shadow-*`
 // properties here instead of `drop-shadow-*` on a parent.
 
+import { RimGradient } from "theme.slint";
+
+// Colour arithmetic for gradient rims: the colour of a `RimGradient` at a
+// position along its gradient line, interpolated the way renderers
+// interpolate gradient stops (straight RGBA).
+global RimMath {
+    public pure function mix(a: color, b: color, f: float) -> color {
+        return rgba(
+            a.red + (b.red - a.red) * f,
+            a.green + (b.green - a.green) * f,
+            a.blue + (b.blue - a.blue) * f,
+            (a.alpha + (b.alpha - a.alpha) * f) / 255);
+    }
+    public pure function scaled(c: color, f: float) -> color {
+        return c.with-alpha(c.alpha / 255 * f);
+    }
+    public pure function at(g: RimGradient, t: float) -> color {
+        if (t <= 0) {
+            return g.c0;
+        }
+        if (t < g.p1) {
+            return self.mix(g.c0, g.c1, t / g.p1);
+        }
+        if (t < g.p2) {
+            return self.mix(g.c1, g.c2, (t - g.p1) / (g.p2 - g.p1));
+        }
+        if (t < 1) {
+            return self.mix(g.c2, g.c3, (t - g.p2) / (1 - g.p2));
+        }
+        return g.c3;
+    }
+    // Steepest colour change per unit of gradient position, over any
+    // channel (0-1 scale): how far one sampled colour can be off.
+    pure function seg(a: color, b: color, len: float) -> float {
+        return max(max(abs(a.red - b.red), abs(a.green - b.green)), max(abs(a.blue - b.blue), abs(a.alpha - b.alpha)))
+            / 255 / max(len, 0.001);
+    }
+    public pure function slope(g: RimGradient) -> float {
+        return max(self.seg(g.c0, g.c1, g.p1), max(self.seg(g.c1, g.c2, g.p2 - g.p1), self.seg(g.c2, g.c3, 1 - g.p2)));
+    }
+}
+
+// One square of a rounded corner of the rim: a radial ring profile in one
+// colour, centred on the corner centre (`cx`, `cy`, relative to the cell).
+component RimCell inherits Rectangle {
+    in property <length> cx;
+    in property <length> cy;
+    in property <length> r;
+    in property <float> c1;
+    in property <float> c2;
+    in property <float> c3;
+    in property <color> tone;
+    background: @radial-gradient(circle root.r at root.cx root.cy,
+        root.tone.with-alpha(0) 0%, root.tone.with-alpha(0) root.c3, root.tone root.c2, root.tone root.c1, root.tone.with-alpha(0) 100%);
+}
+
+// One device-pixel row (or column) of a straight side of the rim: the
+// gradient's colours along the side, times `cover`, the share of that
+// pixel row the rim band covers. `ta` and `tb` are the gradient positions
+// at its two ends (left/top, right/bottom).
+component RimStrip inherits Rectangle {
+    in property <RimGradient> g;
+    in property <bool> vertical;
+    in property <float> ta;
+    in property <float> tb;
+    in property <float> cover: 1;
+    property <float> lo: min(root.ta, root.tb);
+    property <float> span: abs(root.tb - root.ta);
+    property <float> q1: root.span > 0.0001 ? clamp((root.g.p1 - root.lo) / root.span, 0, 1) : 0;
+    property <float> q2: root.span > 0.0001 ? clamp((root.g.p2 - root.lo) / root.span, 0, 1) : 0;
+    property <angle> dir: root.vertical ? (root.ta <= root.tb ? 180deg : 0deg) : (root.ta <= root.tb ? 90deg : 270deg);
+    background: @linear-gradient(root.dir,
+        RimMath.scaled(RimMath.at(root.g, root.lo), root.cover) 0%,
+        RimMath.scaled(RimMath.at(root.g, root.lo + root.q1 * root.span), root.cover) root.q1,
+        RimMath.scaled(RimMath.at(root.g, root.lo + root.q2 * root.span), root.cover) root.q2,
+        RimMath.scaled(RimMath.at(root.g, root.lo + root.span), root.cover) 100%);
+}
+
 // A rounded rectangle: `fill` inside, an optional `stroke` band of
 // `stroke-width` along the edge, transparent outside. `radius` defaults to
 // a pill (half the shorter side); width equal to height gives a circle, and
 // `fill: transparent` with a stroke gives a ring.
 //
 // Gradient stops take colours, not brushes, so `fill` and `stroke` are
-// colours. For a gradient rim (the Liquid Glass lit edge) set `rim` and
-// `rim-width`: it is drawn on top as an ordinary rounded border, so it keeps
-// its gradient but not the smoothing.
+// colours. For a gradient rim (the Liquid Glass lit edge) set `rim-stops`
+// and `rim-width`: the rim is drawn on top, its corners as smooth rings
+// (in three tones per corner on small shapes, where the gradient turns
+// faster), its sides with the gradient's exact colours. The older `rim`
+// brush still works when `rim-stops` is left unset, drawn as an ordinary
+// rounded border, so it keeps its gradient but not the smoothing.
 export component SmoothRect {
     in property <color> fill;
     in property <color> stroke: transparent;
     in property <length> stroke-width: 0px;
     in property <brush> rim: transparent;
+    in property <RimGradient> rim-stops;
     in property <length> rim-width: 0px;
     in property <length> radius: min(root.width, root.height) / 2;
     in property <length> shadow-blur: 0px;
@@ -61,27 +143,50 @@ export component SmoothRect {
     property <length> mid-h: root.h - 2 * root.r;
 
     // The shadow comes from an ordinary rounded rectangle in the fill
-    // colour. With an opaque fill it sits one device pixel inside the shape,
-    // so the smooth pieces drawn over it hide its stepped edge. A
-    // translucent fill would show it, so there it is the full shape and
-    // paints the fill itself (the edge then is the renderer's own), and the
-    // pieces below draw only the stroke.
+    // colour (its strength follows the fill's alpha). With an opaque fill it
+    // sits one device pixel inside the shape, so the smooth pieces drawn
+    // over it hide its stepped edge. A translucent fill would show it, so
+    // there the caster is moved out of a clip that still holds its shadow:
+    // the shadow lands where it always did, the caster itself is never
+    // seen, and the smooth pieces paint the fill.
     property <bool> has-shadow: root.shadow-color.alpha > 0
         && (root.shadow-blur > 0px || root.shadow-offset-x != 0px || root.shadow-offset-y != 0px);
     property <bool> opaque: root.fill.alpha == 255;
-    property <color> piece-fill: root.has-shadow && !root.opaque ? transparent : root.fill;
-    property <length> caster-inset: root.opaque ? root.aa : 0px;
-    if root.has-shadow: Rectangle {
-        x: root.caster-inset;
-        y: root.caster-inset;
-        width: max(0px, root.width - 2 * root.caster-inset);
-        height: max(0px, root.height - 2 * root.caster-inset);
-        border-radius: max(0px, root.inner-r - root.caster-inset);
+    property <color> piece-fill: root.fill;
+    if root.has-shadow && root.opaque: Rectangle {
+        x: root.aa;
+        y: root.aa;
+        width: max(0px, root.width - 2 * root.aa);
+        height: max(0px, root.height - 2 * root.aa);
+        border-radius: max(0px, root.inner-r - root.aa);
         background: root.fill;
         drop-shadow-blur: root.shadow-blur;
         drop-shadow-offset-x: root.shadow-offset-x;
         drop-shadow-offset-y: root.shadow-offset-y;
         drop-shadow-color: root.shadow-color;
+    }
+    // The clip covers the whole blurred shadow (a Gaussian of sigma blur/2
+    // reaches 1.5 blur), with room to spare.
+    property <length> shadow-room: 2 * root.shadow-blur + max(abs(root.shadow-offset-x), abs(root.shadow-offset-y)) + 2px;
+    property <length> caster-shift: root.width + 2 * root.shadow-room;
+    if root.has-shadow && !root.opaque: Rectangle {
+        x: -root.shadow-room;
+        y: -root.shadow-room;
+        width: root.width + 2 * root.shadow-room;
+        height: root.height + 2 * root.shadow-room;
+        clip: true;
+        Rectangle {
+            x: root.shadow-room + root.caster-shift;
+            y: root.shadow-room;
+            width: root.width;
+            height: root.height;
+            border-radius: root.inner-r;
+            background: root.fill;
+            drop-shadow-blur: root.shadow-blur;
+            drop-shadow-offset-x: root.shadow-offset-x - root.caster-shift;
+            drop-shadow-offset-y: root.shadow-offset-y;
+            drop-shadow-color: root.shadow-color;
+        }
     }
 
     // Corners: quarter discs centred on the inner corner of each square.
@@ -159,11 +264,326 @@ export component SmoothRect {
         background: root.piece-fill;
     }
 
-    if root.rim-width > 0px: Rectangle {
+    // Gradient rim from `rim-stops`, drawn over the fill. Corners are
+    // ring profiles in one colour each, sampled on the arc: one cell per
+    // corner, or three (30 degrees of arc each) when one colour would be
+    // visibly off because the gradient turns quickly across the corner.
+    // Sides carry the gradient's own colours along them.
+    property <bool> rim-set: root.rim-stops.c0.alpha > 0 || root.rim-stops.c1.alpha > 0
+        || root.rim-stops.c2.alpha > 0 || root.rim-stops.c3.alpha > 0;
+    property <bool> rim-smooth: root.rim-width > 0px && root.rim-set && root.inner-r >= root.rim-width + root.aa;
+    property <float> gdx: sin(root.rim-stops.angle);
+    property <float> gdy: -cos(root.rim-stops.angle);
+    property <length> glen: root.width * abs(root.gdx) + root.height * abs(root.gdy);
+    pure function rim-t(px: length, py: length) -> float {
+        return root.glen > 0px ? 0.5 + ((px - root.width / 2) * root.gdx + (py - root.height / 2) * root.gdy) / root.glen : 0.5;
+    }
+    pure function rim-col(px: length, py: length) -> color {
+        return RimMath.at(root.rim-stops, root.rim-t(px, py));
+    }
+    // Ring profile, as for the stroke above but `rim-width` deep.
+    property <length> rd1: min(root.r, root.aa);
+    property <length> rd2: min(root.r, max(root.rd1, root.rim-width));
+    property <length> rd3: min(root.r, max(root.rd2, root.rim-width + root.aa));
+    property <float> rc1: 1 - root.rd1 / root.r;
+    property <float> rc2: 1 - root.rd2 / root.r;
+    property <float> rc3: 1 - root.rd3 / root.r;
+    // Sample radius (the middle of the rim band) and the split rule: the
+    // gradient spans about `inner-r * (|dx| + |dy|) / glen` across a corner,
+    // so one sample at its middle is off by half that times the slope.
+    property <length> rho: max(0px, root.inner-r - root.rim-width / 2);
+    property <length> half: root.r / 2;
+    property <bool> rim-split: root.r * 0.29 > root.rim-width + root.aa + 0.5px
+        && root.glen > 0px
+        && RimMath.slope(root.rim-stops) * root.inner-r * (abs(root.gdx) + abs(root.gdy)) / root.glen / 2 > 0.02;
+    if root.rim-smooth && !root.rim-split: RimCell {
+        x: -root.o;
+        y: -root.o;
+        width: root.r;
+        height: root.r;
+        cx: root.r;
+        cy: root.r;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.inner-r - root.rho * 0.7071, root.inner-r - root.rho * 0.7071);
+    }
+    if root.rim-smooth && root.rim-split: RimCell {
+        x: -root.o;
+        y: -root.o;
+        width: root.half;
+        height: root.half;
+        cx: root.r;
+        cy: root.r;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.inner-r - root.rho * 0.7071, root.inner-r - root.rho * 0.7071);
+    }
+    if root.rim-smooth && root.rim-split: RimCell {
+        x: -root.o + root.half;
+        y: -root.o;
+        width: root.half;
+        height: root.half;
+        cx: root.r - root.half;
+        cy: root.r;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.inner-r - root.rho * 0.2588, root.inner-r - root.rho * 0.9659);
+    }
+    if root.rim-smooth && root.rim-split: RimCell {
+        x: -root.o;
+        y: -root.o + root.half;
+        width: root.half;
+        height: root.half;
+        cx: root.r;
+        cy: root.r - root.half;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.inner-r - root.rho * 0.9659, root.inner-r - root.rho * 0.2588);
+    }
+    if root.rim-smooth && !root.rim-split: RimCell {
+        x: root.width + root.o - root.r;
+        y: -root.o;
+        width: root.r;
+        height: root.r;
+        cx: 0px;
+        cy: root.r;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.width - root.inner-r + root.rho * 0.7071, root.inner-r - root.rho * 0.7071);
+    }
+    if root.rim-smooth && root.rim-split: RimCell {
+        x: root.width + root.o - root.r + root.half;
+        y: -root.o;
+        width: root.half;
+        height: root.half;
+        cx: 0px - root.half;
+        cy: root.r;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.width - root.inner-r + root.rho * 0.7071, root.inner-r - root.rho * 0.7071);
+    }
+    if root.rim-smooth && root.rim-split: RimCell {
+        x: root.width + root.o - root.r;
+        y: -root.o;
+        width: root.half;
+        height: root.half;
+        cx: 0px;
+        cy: root.r;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.width - root.inner-r + root.rho * 0.2588, root.inner-r - root.rho * 0.9659);
+    }
+    if root.rim-smooth && root.rim-split: RimCell {
+        x: root.width + root.o - root.r + root.half;
+        y: -root.o + root.half;
+        width: root.half;
+        height: root.half;
+        cx: 0px - root.half;
+        cy: root.r - root.half;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.width - root.inner-r + root.rho * 0.9659, root.inner-r - root.rho * 0.2588);
+    }
+    if root.rim-smooth && !root.rim-split: RimCell {
+        x: -root.o;
+        y: root.height + root.o - root.r;
+        width: root.r;
+        height: root.r;
+        cx: root.r;
+        cy: 0px;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.inner-r - root.rho * 0.7071, root.height - root.inner-r + root.rho * 0.7071);
+    }
+    if root.rim-smooth && root.rim-split: RimCell {
+        x: -root.o;
+        y: root.height + root.o - root.r + root.half;
+        width: root.half;
+        height: root.half;
+        cx: root.r;
+        cy: 0px - root.half;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.inner-r - root.rho * 0.7071, root.height - root.inner-r + root.rho * 0.7071);
+    }
+    if root.rim-smooth && root.rim-split: RimCell {
+        x: -root.o + root.half;
+        y: root.height + root.o - root.r + root.half;
+        width: root.half;
+        height: root.half;
+        cx: root.r - root.half;
+        cy: 0px - root.half;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.inner-r - root.rho * 0.2588, root.height - root.inner-r + root.rho * 0.9659);
+    }
+    if root.rim-smooth && root.rim-split: RimCell {
+        x: -root.o;
+        y: root.height + root.o - root.r;
+        width: root.half;
+        height: root.half;
+        cx: root.r;
+        cy: 0px;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.inner-r - root.rho * 0.9659, root.height - root.inner-r + root.rho * 0.2588);
+    }
+    if root.rim-smooth && !root.rim-split: RimCell {
+        x: root.width + root.o - root.r;
+        y: root.height + root.o - root.r;
+        width: root.r;
+        height: root.r;
+        cx: 0px;
+        cy: 0px;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.width - root.inner-r + root.rho * 0.7071, root.height - root.inner-r + root.rho * 0.7071);
+    }
+    if root.rim-smooth && root.rim-split: RimCell {
+        x: root.width + root.o - root.r + root.half;
+        y: root.height + root.o - root.r + root.half;
+        width: root.half;
+        height: root.half;
+        cx: 0px - root.half;
+        cy: 0px - root.half;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.width - root.inner-r + root.rho * 0.7071, root.height - root.inner-r + root.rho * 0.7071);
+    }
+    if root.rim-smooth && root.rim-split: RimCell {
+        x: root.width + root.o - root.r;
+        y: root.height + root.o - root.r + root.half;
+        width: root.half;
+        height: root.half;
+        cx: 0px;
+        cy: 0px - root.half;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.width - root.inner-r + root.rho * 0.2588, root.height - root.inner-r + root.rho * 0.9659);
+    }
+    if root.rim-smooth && root.rim-split: RimCell {
+        x: root.width + root.o - root.r + root.half;
+        y: root.height + root.o - root.r;
+        width: root.half;
+        height: root.half;
+        cx: 0px - root.half;
+        cy: 0px;
+        r: root.r;
+        c1: root.rc1;
+        c2: root.rc2;
+        c3: root.rc3;
+        tone: root.rim-col(root.width - root.inner-r + root.rho * 0.9659, root.height - root.inner-r + root.rho * 0.2588);
+    }
+    // Sides: one strip per device pixel row (or column) the rim band
+    // touches, each as opaque as the share of that pixel the band covers
+    // (a 1px rim at 150% is one full row and one half row). The strips sit
+    // on the window's device pixel grid, found from `absolute-position`,
+    // so no renderer has to round a fractional rectangle edge (which would
+    // make a side thicker or thinner than the corners it joins). Bands and
+    // grid offsets are in device pixels from the shape's top-left corner.
+    property <float> rwp: root.rim-width / root.aa;
+    property <float> wd: root.width / root.aa;
+    property <float> hd: root.height / root.aa;
+    property <float> ax: root.absolute-position.x / root.aa;
+    property <float> ay: root.absolute-position.y / root.aa;
+    property <float> gx: floor(root.ax) - root.ax;
+    property <float> gy: floor(root.ay) - root.ay;
+    property <length> side-w: root.rim-smooth && root.mid-w > 0px ? root.width - 2 * root.inner-r : 0px;
+    property <length> side-h: root.rim-smooth && root.mid-h > 0px ? root.height - 2 * root.inner-r : 0px;
+    // First grid row of each band and how many rows it touches.
+    property <int> top-n0: floor(0 - root.gy);
+    property <int> top-rows: root.side-w > 0px ? ceil(root.rwp - root.gy - 0.001) - root.top-n0 : 0;
+    property <int> bottom-n0: floor(root.hd - root.rwp - root.gy);
+    property <int> bottom-rows: root.side-w > 0px ? ceil(root.hd - root.gy - 0.001) - root.bottom-n0 : 0;
+    property <int> left-n0: floor(0 - root.gx);
+    property <int> left-rows: root.side-h > 0px ? ceil(root.rwp - root.gx - 0.001) - root.left-n0 : 0;
+    property <int> right-n0: floor(root.wd - root.rwp - root.gx);
+    property <int> right-rows: root.side-h > 0px ? ceil(root.wd - root.gx - 0.001) - root.right-n0 : 0;
+    pure function cover(start: float, a: float, b: float) -> float {
+        return max(0, min(b, start + 1) - max(a, start));
+    }
+    for i in root.top-rows: RimStrip {
+        x: root.inner-r;
+        y: (root.gy + root.top-n0 + i) * root.aa;
+        width: root.side-w;
+        height: root.aa;
+        cover: root.cover(root.gy + root.top-n0 + i, 0, root.rwp);
+        g: root.rim-stops;
+        vertical: false;
+        ta: root.rim-t(root.inner-r, root.rim-width / 2);
+        tb: root.rim-t(root.width - root.inner-r, root.rim-width / 2);
+    }
+    for i in root.bottom-rows: RimStrip {
+        x: root.inner-r;
+        y: (root.gy + root.bottom-n0 + i) * root.aa;
+        width: root.side-w;
+        height: root.aa;
+        cover: root.cover(root.gy + root.bottom-n0 + i, root.hd - root.rwp, root.hd);
+        g: root.rim-stops;
+        vertical: false;
+        ta: root.rim-t(root.inner-r, root.height - root.rim-width / 2);
+        tb: root.rim-t(root.width - root.inner-r, root.height - root.rim-width / 2);
+    }
+    for i in root.left-rows: RimStrip {
+        x: (root.gx + root.left-n0 + i) * root.aa;
+        y: root.inner-r;
+        width: root.aa;
+        height: root.side-h;
+        cover: root.cover(root.gx + root.left-n0 + i, 0, root.rwp);
+        g: root.rim-stops;
+        vertical: true;
+        ta: root.rim-t(root.rim-width / 2, root.inner-r);
+        tb: root.rim-t(root.rim-width / 2, root.height - root.inner-r);
+    }
+    for i in root.right-rows: RimStrip {
+        x: (root.gx + root.right-n0 + i) * root.aa;
+        y: root.inner-r;
+        width: root.aa;
+        height: root.side-h;
+        cover: root.cover(root.gx + root.right-n0 + i, root.wd - root.rwp, root.wd);
+        g: root.rim-stops;
+        vertical: true;
+        ta: root.rim-t(root.width - root.rim-width / 2, root.inner-r);
+        tb: root.rim-t(root.width - root.rim-width / 2, root.height - root.inner-r);
+    }
+
+    // The older brush rim (and any rim too small for the smooth path).
+    if root.rim-width > 0px && !root.rim-smooth: Rectangle {
         width: root.width;
         height: root.height;
         border-radius: root.inner-r;
         border-width: root.rim-width;
-        border-color: root.rim;
+        border-color: root.rim-set ? @linear-gradient(root.rim-stops.angle,
+            root.rim-stops.c0 0%, root.rim-stops.c1 root.rim-stops.p1, root.rim-stops.c2 root.rim-stops.p2, root.rim-stops.c3 100%) : root.rim;
     }
 }
