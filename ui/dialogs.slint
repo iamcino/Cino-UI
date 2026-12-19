@@ -88,7 +88,7 @@ export component Dialog inherits Rectangle {
             fill: Theme.glass-popup;
             stroke: Theme.separator;
             stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-            rim: Theme.glass-border;
+            rim-stops: Theme.glass-border-stops;
             rim-width: Theme.glass ? 1px : 0px;
             shadow-blur: 24px;
             shadow-color: Theme.shadow;
@@ -273,7 +273,7 @@ export component ListSheet {
                 fill: Theme.glass-popup;
                 stroke: Theme.separator;
                 stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-                rim: Theme.glass-border;
+                rim-stops: Theme.glass-border-stops;
                 rim-width: Theme.glass ? 1px : 0px;
                 shadow-blur: 24px;
                 shadow-color: Theme.shadow;
@@ -447,7 +447,7 @@ export component Flyout inherits Window {
             fill: Theme.toast-bg;
             stroke: Theme.toast-edge;
             stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-            rim: Theme.toast-border;
+            rim-stops: Theme.toast-border-stops;
             rim-width: Theme.glass ? 1px : 0px;
             shadow-blur: 16px;
             shadow-offset-y: 4px;
@@ -509,7 +509,7 @@ export component DialogFrame inherits Rectangle {
         fill: Theme.glass-popup;
         stroke: Theme.separator;
         stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-        rim: Theme.glass-border;
+        rim-stops: Theme.glass-border-stops;
         rim-width: Theme.glass ? 1px : 0px;
     }
 
@@ -940,7 +940,7 @@ export component ContextMenu inherits Rectangle {
         fill: Theme.glass-popup;
         stroke: Theme.separator;
         stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-        rim: Theme.glass-border;
+        rim-stops: Theme.glass-border-stops;
         rim-width: Theme.glass ? 1px : 0px;
         shadow-blur: 16px;
         shadow-color: Theme.shadow;
@@ -1073,7 +1073,7 @@ export component Toast inherits Rectangle {
         fill: Theme.toast-bg;
         stroke: Theme.separator;
         stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-        rim: Theme.glass-border;
+        rim-stops: Theme.glass-border-stops;
         rim-width: Theme.glass ? 1px : 0px;
         shadow-blur: 20px;
         shadow-offset-y: 6px;

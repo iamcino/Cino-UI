@@ -6,6 +6,26 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-20
+
+Bản vá, không phá tương thích: app đang ở 0.11.0 chỉ cần đổi số phiên bản. / A patch release with no breaking change: apps on 0.11.0 only change the version number.
+
+### Added
+
+- `SmoothRect.rim-stops` (struct mới `RimGradient`: `angle`, `c0`, `c1`/`p1`, `c2`/`p2`, `c3`): viền gradient cho bằng điểm dừng màu, nên `SmoothRect` vẽ được viền mịn. Góc là vòng mịn một màu lấy mẫu trên cung (ba màu mỗi góc trên hình nhỏ, nơi gradient đổi nhanh), cạnh thẳng giữ đúng màu gradient và vẽ theo từng hàng pixel thiết bị nên không dày lên hay mỏng đi theo tỉ lệ màn hình. `rim` kiểu brush cũ vẫn chạy như trước.
+- `SmoothRect.rim-stops` (new struct `RimGradient`: `angle`, `c0`, `c1`/`p1`, `c2`/`p2`, `c3`): a gradient rim given as colour stops, so `SmoothRect` can draw it smooth. Corners are smooth one-colour rings sampled on the arc (three tones per corner on small shapes, where the gradient turns quickly); straight sides keep the gradient's exact colours and are drawn one device-pixel row at a time, so they never come out thicker or thinner at any display scale. The older `rim` brush works as before.
+- Token `Theme.glass-border-stops`, `card-border-stops`, `glass-control-rim-stops`, `glass-pill-border-stops`, `switch-off-border-stops`, `toast-border-stops`, `glass-ambient-ring-stops`: các viền sáng sẵn có dưới dạng điểm dừng màu (cùng màu, cùng vị trí). / The existing lit edges as colour stops (same colours, same positions).
+
+### Fixed
+
+- Viền sáng Liquid Glass (thẻ, hộp thoại, toast, nút, công tắc, Segmented, thanh trượt) và viền thẻ Cinder không còn răng cưa ở góc trên FemtoVG 125-200%: control của kit chuyển sang `rim-stops`. / Liquid Glass lit rims (cards, dialogs, toasts, buttons, switches, Segmented, sliders) and Cinder card edges no longer step at the corners on FemtoVG at 125-200%: the kit's controls now use `rim-stops`.
+- `SmoothRect` có đổ bóng và nền trong suốt (nút kính, hộp thoại, mục chọn Segmented...) nay vẽ nền bằng các mảnh mịn như mọi bề mặt khác. Bóng vẫn đến từ một hình chữ nhật bo góc cùng màu nền, nhưng hình đó nằm ngoài vùng cắt nên chỉ bóng của nó hiện ra, đúng chỗ và đúng độ đậm như trước. / A `SmoothRect` with a shadow and a translucent fill (glass buttons, dialogs, the Segmented selection...) now paints its fill with the smooth pieces like every other surface. The shadow still comes from a rounded rectangle in the fill colour, but that rectangle sits outside a clip, so only its shadow shows, in the same place and at the same strength as before.
+
+### Ghi chú / Notes
+
+- Một bề mặt có viền mịn dùng nhiều hình chữ nhật hơn: khoảng 20 (bề mặt lớn) đến 30 (control nhỏ, ở 150%) thay vì 11. Viền chỉ có ở Liquid Glass và thẻ, nên Cinder gần như không đổi. / A surface with a smooth rim uses more rectangles: about 20 (large surfaces) to 30 (small controls, at 150%) instead of 11. Rims exist only in Liquid Glass and on cards, so Cinder is nearly unchanged.
+- Vẫn vẽ bằng path, chưa mịn: vòng cung `RingProgress`, icon, viền trong và lớp bóng sáng của `GlassSurface`, góc cửa sổ khi DWM không bo. / Still drawn as paths, not smoothed: the `RingProgress` arc, icons, the inner rim and sheen of `GlassSurface`, window corners when DWM does not round them.
+
 ## [0.11.0] - 2026-12-19
 
 Bản này phá tương thích; xem [docs/UPGRADING.md](docs/UPGRADING.md) và chạy `python tools/upgrade_check.py <thư mục app>` trước khi nâng. This release breaks compatibility; see [docs/UPGRADING.en.md](docs/UPGRADING.en.md) and run `python tools/upgrade_check.py <app folder>` before upgrading.
@@ -502,7 +522,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.11.1...HEAD
+[0.11.1]: https://github.com/iamcino/Cino-UI/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/iamcino/Cino-UI/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/iamcino/Cino-UI/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/iamcino/Cino-UI/compare/v0.9.1...v0.10.0

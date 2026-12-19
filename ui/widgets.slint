@@ -46,7 +46,7 @@ export component Switch {
             fill: root.checked ? Theme.switch-on-bg : Theme.control-off;
             stroke: Theme.control-off-ring;
             stroke-width: !Theme.glass && !root.checked ? 1px : 0px;
-            rim: root.checked ? Theme.glass-control-rim : Theme.switch-off-border;
+            rim-stops: root.checked ? Theme.glass-control-rim-stops : Theme.switch-off-border-stops;
             rim-width: Theme.glass ? 1px : 0px;
             shadow-blur: Theme.glass ? (root.checked ? 10px : 6px) : 0px;
             shadow-offset-y: Theme.glass ? 2px : 0px;
@@ -78,7 +78,7 @@ export component Switch {
                 width: parent.width;
                 height: parent.height;
                 fill: ta.pressed ? Theme.knob-pressed : (root.checked ? Theme.knob-on : Theme.knob);
-                rim: ta.pressed ? Theme.glass-pill-border : Theme.glass-control-rim;
+                rim-stops: ta.pressed ? Theme.glass-pill-border-stops : Theme.glass-control-rim-stops;
                 rim-width: Theme.glass ? (ta.pressed ? 1.5px : 1px) : 0px;
                 shadow-blur: Theme.glass && ta.pressed ? 14px : (Theme.glass ? 6px : 3px);
                 shadow-color: Theme.glass && ta.pressed ? Theme.knob-pressed-glow : Theme.knob-shadow;
@@ -174,7 +174,7 @@ export component ThemeSwitch {
             fill: Theme.glass-track-bg;
             stroke: Theme.control-off-ring;
             stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-            rim: Theme.glass-control-rim;
+            rim-stops: Theme.glass-control-rim-stops;
             rim-width: Theme.glass ? 1px : 0px;
         }
 
@@ -219,7 +219,7 @@ export component ThemeSwitch {
             fill: ta.pressed ? Theme.theme-droplet-pressed : Theme.theme-droplet-bg;
             stroke: Theme.control-off-ring;
             stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-            rim: Theme.glass-pill-border;
+            rim-stops: Theme.glass-pill-border-stops;
             rim-width: Theme.glass ? 1px : 0px;
             shadow-blur: ta.pressed ? 14px : 10px;
             shadow-offset-y: 2px;
@@ -526,7 +526,7 @@ export component Segmented {
             height: parent.height;
             radius: Theme.glass ? parent.height / 2 : Theme.r-control;
             fill: Theme.glass-track-bg;
-            rim: Theme.glass-control-rim;
+            rim-stops: Theme.glass-control-rim-stops;
             rim-width: Theme.glass ? 1px : 0px;
             animate fill, radius { duration: Motion.base; easing: ease-out; }
         }
@@ -557,7 +557,7 @@ export component Segmented {
                 fill: Theme.segment-sel;
                 stroke: Theme.sel-outline;
                 stroke-width: Theme.high-contrast ? (2px) : 0px;
-                rim: Theme.glass-pill-border;
+                rim-stops: Theme.glass-pill-border-stops;
                 rim-width: Theme.glass ? 1px : 0px;
                 shadow-blur: Theme.glass ? 6px : 2px;
                 shadow-offset-y: Theme.glass ? 2px : 1px;
@@ -719,7 +719,7 @@ export component PillButton {
             fill: root.primary
                 ? (ta.pressed ? Theme.pill-primary-bg.darker(15%) : Theme.pill-primary-bg)
                 : (ta.pressed ? Theme.pill-bg.darker(8%) : Theme.pill-bg);
-            rim: Theme.glass-control-rim;
+            rim-stops: Theme.glass-control-rim-stops;
             rim-width: Theme.glass ? 1px : 0px;
             shadow-blur: Theme.glass ? (ta.pressed ? 3px : 6px) : 0px;
             shadow-offset-y: Theme.glass ? (ta.pressed ? 1px : 2px) : 0px;
@@ -1345,7 +1345,7 @@ export component PowerButton {
             fill: transparent;
             stroke: Theme.control-off-ring;
             stroke-width: Theme.glass && !Theme.high-contrast ? 0px : (root.active ? 1px : 2px);
-            rim: Theme.glass-control-rim;
+            rim-stops: Theme.glass-control-rim-stops;
             rim-width: Theme.glass ? (root.active ? 1px : 1.5px) : 0px;
         }
 
@@ -2062,7 +2062,7 @@ export component Slider {
             height: parent.height;
             radius: 3px;
             fill: Theme.control-off;
-            rim: Theme.dark ? Theme.glass-border : Theme.glass-ambient-ring;
+            rim-stops: Theme.dark ? Theme.glass-border-stops : Theme.glass-ambient-ring-stops;
             rim-width: Theme.glass ? 1px : 0px;
         }
 
@@ -2095,7 +2095,7 @@ export component Slider {
             fill: ta.pressed ? Theme.knob-pressed : Theme.slider-thumb;
             stroke: Theme.knob-ring;
             stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-            rim: ta.pressed ? Theme.glass-pill-border : Theme.glass-control-rim;
+            rim-stops: ta.pressed ? Theme.glass-pill-border-stops : Theme.glass-control-rim-stops;
             rim-width: Theme.glass ? (ta.pressed ? 1.5px : 1px) : 0px;
             shadow-blur: Theme.glass && ta.pressed ? 12px : (Theme.glass ? 6px : 4px);
             shadow-offset-y: Theme.glass && ta.pressed ? 2px : 1px;
