@@ -6,21 +6,28 @@
 // when `Theme.glass` is false (`Theme.family == 0`).
 
 import { Theme } from "theme.slint";
+import { SmoothRect } from "smooth.slint";
 
 export component GlassSurface inherits Rectangle {
-    in property <brush> fill: Theme.group;
+    in property <color> fill: Theme.group;
     in property <length> radius: Theme.r-group;
     in property <length> blur: Theme.glass-blur;
     in property <bool> elevated: false;
 
     backdrop-blur: Theme.glass ? root.blur : 0px;
-    background: root.fill;
     border-radius: root.radius;
-    border-width: 1px;
-    border-color: Theme.card-border;
-    drop-shadow-blur: root.elevated ? (Theme.glass ? 24px : 20px) : 0px;
-    drop-shadow-offset-y: root.elevated ? 8px : 0px;
-    drop-shadow-color: root.elevated ? Theme.shadow : transparent;
+
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: root.radius;
+        fill: root.fill;
+        rim: Theme.card-border;
+        rim-width: 1px;
+        shadow-blur: root.elevated ? (Theme.glass ? 24px : 20px) : 0px;
+        shadow-offset-y: root.elevated ? 8px : 0px;
+        shadow-color: root.elevated ? Theme.shadow : transparent;
+    }
 
     if Theme.glass: Rectangle {
         x: 1px;
@@ -32,15 +39,15 @@ export component GlassSurface inherits Rectangle {
         border-color: Theme.glass-inner-rim;
         background: Theme.glass-sheen;
     }
-    if Theme.glass && !Theme.dark: Rectangle {
+    if Theme.glass && !Theme.dark: SmoothRect {
         x: 0px;
         y: 0px;
         width: parent.width;
         height: parent.height;
-        border-radius: root.radius;
-        background: transparent;
-        border-width: 1px;
-        border-color: Theme.glass-ambient-ring;
+        radius: root.radius;
+        fill: transparent;
+        stroke: Theme.glass-ambient-ring;
+        stroke-width: 1px;
     }
 
     @children

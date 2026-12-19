@@ -168,7 +168,7 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 
 ## Danh mục component
 
-`ui/index.slint` export đầy đủ **67** thành phần, chia theo file nguồn và trang tương ứng trong `examples/gallery`:
+`ui/index.slint` export đầy đủ **68** thành phần, chia theo file nguồn và trang tương ứng trong `examples/gallery`:
 
 ### Global nền tảng (`theme.slint`, `lang.slint`, `motion.slint`, `focus.slint`)
 
@@ -256,6 +256,7 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 | `AppearanceGroup` | `ui/appearance.slint` | Nhóm Giao diện: chủ đề, kiểu kính, kiểu biểu tượng và độ đục (khi Liquid Glass), nền mờ (`show-frosted`), tối/sáng (`ThemeSwitch` khi Liquid Glass), màu nhấn, ngôn ngữ | Appearance |
 | `AccentLogo` | `ui/logo.slint` | Logo vẽ từ SVG path, tô ombre từ màu nhấn | Thanh bên gallery |
 | `GlassSurface` | `ui/glass.slint` | Bề mặt dùng chung cho thẻ: ở Liquid Glass làm mờ nền phía sau, có viền phản quang và vòng bóng trên nền sáng; ở Cinder là thẻ đặc. `GroupBox`, `StatTile`, `SummaryCard` đều dựng trên nó | Controls |
+| `SmoothRect` | `ui/smooth.slint` | Hình tròn, viên thuốc hoặc chữ nhật bo góc có mép mịn trên mọi renderer: vẽ mép bằng gradient thay vì đường path, nên FemtoVG ở 125-200% không còn răng cưa. `fill`, `stroke`/`stroke-width` (màu đặc), `rim`/`rim-width` (viền gradient, vẽ như viền thường), `radius`, `shadow-*`. Các control, thẻ và hộp thoại của kit đều dùng nó | Controls |
 
 ## Biểu tượng
 

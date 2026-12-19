@@ -281,7 +281,8 @@ export global Theme {
     out property <color> segment-sel: glass ? (dark ? #ffffff26 : #ffffffd4) : group;
     out property <color> segment-shadow: glass ? (dark ? #00000036 : #0f172a24) : #00000026;
     out property <color> toast-bg: glass ? glass-popup : (dark ? #2c2c2cf5 : #f9f9f9f7);
-    out property <brush> toast-border: glass ? glass-border : (dark ? #ffffff1a : #0000001a);
+    out property <color> toast-edge: dark ? #ffffff1a : #0000001a;
+    out property <brush> toast-border: glass ? glass-border : toast-edge;
     out property <color> toast-shadow: dark ? #00000070 : #00000040;
     out property <color> toast-badge: dark ? #ffffff14 : #0000000d;
 

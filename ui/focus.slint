@@ -3,6 +3,7 @@
 // not change the control's layout size.
 
 import { Theme } from "theme.slint";
+import { SmoothRect } from "smooth.slint";
 
 export global InputModality {
     in-out property <bool> keyboard: false;
@@ -27,19 +28,24 @@ export component FocusRing inherits Rectangle {
     // white, against the page. Light theme needs no inner band:
     // black already clears every curated fill and every light surface.
     property <bool> fill-keyline: Theme.dark && (Theme.accent == #34c759 || Theme.accent == #ff9500);
-    background: transparent;
-    border-width: root.show-ring ? 2px : 0px;
-    border-color: Theme.focus-ring;
-    border-radius: root.radius;
 
-    if root.show-ring && root.fill-keyline: Rectangle {
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: root.radius;
+        fill: transparent;
+        stroke: Theme.focus-ring;
+        stroke-width: root.show-ring ? 2px : 0px;
+    }
+
+    if root.show-ring && root.fill-keyline: SmoothRect {
         x: 2px;
         y: 2px;
         width: parent.width - 4px;
         height: parent.height - 4px;
-        background: transparent;
-        border-width: 2px;
-        border-color: #000000;
-        border-radius: max(0px, root.radius - 2px);
+        radius: max(0px, root.radius - 2px);
+        fill: transparent;
+        stroke: #000000;
+        stroke-width: 2px;
     }
 }

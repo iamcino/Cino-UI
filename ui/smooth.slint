@@ -1,0 +1,169 @@
+// cino-ui: anti-aliased rounded shapes that stay smooth on every renderer.
+//
+// Slint's FemtoVG renderer (the GL renderer Yeager and UDM run on) gives a
+// path edge a coverage ramp of 1/ceil(scale) device pixels: a full pixel at
+// 100%, but only half a pixel at 125-200% display scaling, so the curves of
+// a `border-radius` circle, pill or card corner step visibly. SmoothRect
+// draws its edge with gradient stops instead, evaluated per pixel, over
+// plain axis-aligned rectangles that no renderer anti-aliases, so the
+// pieces meet with no seam: the edge gets a one device-pixel ramp on
+// FemtoVG, Skia and the software renderer alike, at any scale factor.
+//
+// A drop shadow takes its shape and strength from the background of the
+// element that casts it, so SmoothRect casts its own: set the `shadow-*`
+// properties here instead of `drop-shadow-*` on a parent.
+
+// A rounded rectangle: `fill` inside, an optional `stroke` band of
+// `stroke-width` along the edge, transparent outside. `radius` defaults to
+// a pill (half the shorter side); width equal to height gives a circle, and
+// `fill: transparent` with a stroke gives a ring.
+//
+// Gradient stops take colours, not brushes, so `fill` and `stroke` are
+// colours. For a gradient rim (the Liquid Glass lit edge) set `rim` and
+// `rim-width`: it is drawn on top as an ordinary rounded border, so it keeps
+// its gradient but not the smoothing.
+export component SmoothRect {
+    in property <color> fill;
+    in property <color> stroke: transparent;
+    in property <length> stroke-width: 0px;
+    in property <brush> rim: transparent;
+    in property <length> rim-width: 0px;
+    in property <length> radius: min(root.width, root.height) / 2;
+    in property <length> shadow-blur: 0px;
+    in property <length> shadow-offset-x: 0px;
+    in property <length> shadow-offset-y: 0px;
+    in property <color> shadow-color: transparent;
+
+    // The pieces cover the shape grown by half a device pixel on each side,
+    // so the one-pixel edge ramp is centred on the true edge (as a
+    // renderer's own anti-aliasing would be) and nothing is cut.
+    property <length> aa: 1phx;
+    property <length> o: root.aa / 2;
+    property <length> inner-r: max(0px, min(root.radius, min(root.width, root.height) / 2));
+    property <length> r: root.inner-r + root.o;
+    property <length> w: root.width + 2 * root.o;
+    property <length> h: root.height + 2 * root.o;
+    // Edge profile, as distances inward from the grown edge: transparent at
+    // 0, edge colour from d1, edge-to-fill transition from d2 to d3.
+    property <length> d1: min(root.r, root.aa);
+    property <length> d2: min(root.r, max(root.d1, root.stroke-width));
+    property <length> d3: min(root.r, max(root.d2, root.stroke-width + root.aa));
+    property <color> edge: root.stroke-width > 0px ? root.stroke : root.piece-fill;
+    // Corner stops, as fractions of the radius from the corner centre.
+    property <float> c1: 1 - root.d1 / root.r;
+    property <float> c2: 1 - root.d2 / root.r;
+    property <float> c3: 1 - root.d3 / root.r;
+    // Side stops, as fractions of the band (one radius deep) from the edge.
+    property <float> s1: root.d1 / root.r;
+    property <float> s2: root.d2 / root.r;
+    property <float> s3: root.d3 / root.r;
+    property <length> mid-w: root.w - 2 * root.r;
+    property <length> mid-h: root.h - 2 * root.r;
+
+    // The shadow comes from an ordinary rounded rectangle in the fill
+    // colour. With an opaque fill it sits one device pixel inside the shape,
+    // so the smooth pieces drawn over it hide its stepped edge. A
+    // translucent fill would show it, so there it is the full shape and
+    // paints the fill itself (the edge then is the renderer's own), and the
+    // pieces below draw only the stroke.
+    property <bool> has-shadow: root.shadow-color.alpha > 0
+        && (root.shadow-blur > 0px || root.shadow-offset-x != 0px || root.shadow-offset-y != 0px);
+    property <bool> opaque: root.fill.alpha == 255;
+    property <color> piece-fill: root.has-shadow && !root.opaque ? transparent : root.fill;
+    property <length> caster-inset: root.opaque ? root.aa : 0px;
+    if root.has-shadow: Rectangle {
+        x: root.caster-inset;
+        y: root.caster-inset;
+        width: max(0px, root.width - 2 * root.caster-inset);
+        height: max(0px, root.height - 2 * root.caster-inset);
+        border-radius: max(0px, root.inner-r - root.caster-inset);
+        background: root.fill;
+        drop-shadow-blur: root.shadow-blur;
+        drop-shadow-offset-x: root.shadow-offset-x;
+        drop-shadow-offset-y: root.shadow-offset-y;
+        drop-shadow-color: root.shadow-color;
+    }
+
+    // Corners: quarter discs centred on the inner corner of each square.
+    Rectangle {
+        x: -root.o;
+        y: -root.o;
+        width: root.r;
+        height: root.r;
+        background: @radial-gradient(circle root.r at root.r root.r,
+            root.piece-fill 0%, root.piece-fill root.c3, root.edge root.c2, root.edge root.c1, transparent 100%);
+    }
+    Rectangle {
+        x: root.width + root.o - root.r;
+        y: -root.o;
+        width: root.r;
+        height: root.r;
+        background: @radial-gradient(circle root.r at 0px root.r,
+            root.piece-fill 0%, root.piece-fill root.c3, root.edge root.c2, root.edge root.c1, transparent 100%);
+    }
+    Rectangle {
+        x: -root.o;
+        y: root.height + root.o - root.r;
+        width: root.r;
+        height: root.r;
+        background: @radial-gradient(circle root.r at root.r 0px,
+            root.piece-fill 0%, root.piece-fill root.c3, root.edge root.c2, root.edge root.c1, transparent 100%);
+    }
+    Rectangle {
+        x: root.width + root.o - root.r;
+        y: root.height + root.o - root.r;
+        width: root.r;
+        height: root.r;
+        background: @radial-gradient(circle root.r at 0px 0px,
+            root.piece-fill 0%, root.piece-fill root.c3, root.edge root.c2, root.edge root.c1, transparent 100%);
+    }
+
+    // Straight sides: the same profile as a linear ramp.
+    if root.mid-w > 0px: Rectangle {
+        x: root.r - root.o;
+        y: -root.o;
+        width: root.mid-w;
+        height: root.r;
+        background: @linear-gradient(180deg,
+            transparent 0%, root.edge root.s1, root.edge root.s2, root.piece-fill root.s3, root.piece-fill 100%);
+    }
+    if root.mid-w > 0px: Rectangle {
+        x: root.r - root.o;
+        y: root.height + root.o - root.r;
+        width: root.mid-w;
+        height: root.r;
+        background: @linear-gradient(0deg,
+            transparent 0%, root.edge root.s1, root.edge root.s2, root.piece-fill root.s3, root.piece-fill 100%);
+    }
+    if root.mid-h > 0px: Rectangle {
+        x: -root.o;
+        y: root.r - root.o;
+        width: root.r;
+        height: root.mid-h;
+        background: @linear-gradient(90deg,
+            transparent 0%, root.edge root.s1, root.edge root.s2, root.piece-fill root.s3, root.piece-fill 100%);
+    }
+    if root.mid-h > 0px: Rectangle {
+        x: root.width + root.o - root.r;
+        y: root.r - root.o;
+        width: root.r;
+        height: root.mid-h;
+        background: @linear-gradient(270deg,
+            transparent 0%, root.edge root.s1, root.edge root.s2, root.piece-fill root.s3, root.piece-fill 100%);
+    }
+    if root.mid-w > 0px && root.mid-h > 0px: Rectangle {
+        x: root.r - root.o;
+        y: root.r - root.o;
+        width: root.mid-w;
+        height: root.mid-h;
+        background: root.piece-fill;
+    }
+
+    if root.rim-width > 0px: Rectangle {
+        width: root.width;
+        height: root.height;
+        border-radius: root.inner-r;
+        border-width: root.rim-width;
+        border-color: root.rim;
+    }
+}

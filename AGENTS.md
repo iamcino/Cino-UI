@@ -59,6 +59,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `ui/appearance.slint` | Appearance group |
 | `ui/logo.slint` | `AccentLogo` |
 | `ui/glass.slint` | `GlassSurface` |
+| `ui/smooth.slint` | `SmoothRect` (anti-aliased round shapes on every renderer) |
 | `ui/focus.slint` | `FocusRing`, `InputModality` |
 | `ui/motion.slint` | `Motion` |
 | `ui/fonts/` | Inter 400/500/600/700 (Latin + Vietnamese subset), SIL OFL 1.1 |
