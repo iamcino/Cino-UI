@@ -17,3 +17,8 @@ cino-ui = { path = "../..", features = ["windows", "glass-optics", "renderer-fem
 [build-dependencies]
 slint-build = "1.19.1"
 cino-ui = { path = "../..", default-features = false }
+
+# Headless backend for the screen-reader characterization (src/a11y_tests.rs):
+# it reads the accessibility tree without a window or a GPU.
+[dev-dependencies]
+i-slint-backend-testing = "=1.19.1"

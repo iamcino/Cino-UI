@@ -25,6 +25,15 @@ export component Switch {
     accessible-role: switch;
     accessible-checkable: true;
     accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    // The name comes from the app (`accessible-label`) or, in a ToggleRow,
+    // from the row's title.
+    accessible-action-default => {
+        if (root.enabled) {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
 
     Rectangle {
         opacity: root.enabled ? 1.0 : 0.5;
@@ -293,6 +302,8 @@ export component ThemeSwitch {
 // Grouped list container, like a System Settings card.
 export component GroupBox {
     in property <string> title;
+    accessible-role: groupbox;
+    accessible-label: root.title;
     VerticalLayout {
         spacing: Theme.sp-2;
         // Group heading: 13px semibold in the primary label colour, so a
@@ -472,6 +483,8 @@ export component ToggleRow inherits Row {
     Switch {
         checked <=> root.checked;
         enabled: root.enabled;
+        accessible-label: root.title;
+        accessible-description: root.subtitle;
         toggled(v) => { root.toggled(v); }
     }
 }
@@ -482,6 +495,10 @@ export component Segmented {
     in-out property <int> current;
     in property <bool> enabled: true;
     callback selected(int);
+    // Read as a radio group: name it with `accessible-label` (AppearanceGroup
+    // names its own); each segment is a radio button with its option text.
+    accessible-role: radio-group;
+    accessible-enabled: root.enabled;
 
     height: 32px;
     min-width: root.options.length > 2 ? 210px : 208px;
@@ -544,6 +561,19 @@ export component Segmented {
             for opt[i] in root.options: Rectangle {
                 preferred-width: 0px;
                 horizontal-stretch: 1;
+                accessible-role: radio-button;
+                accessible-label: opt;
+                accessible-checkable: true;
+                accessible-checked: i == root.current;
+                accessible-item-index: i;
+                accessible-item-count: root.options.length;
+                accessible-enabled: root.enabled;
+                accessible-action-default => {
+                    if (root.enabled) {
+                        root.current = i;
+                        root.selected(i);
+                    }
+                }
 
                 SmoothRect {
                     width: parent.width;
@@ -626,6 +656,9 @@ export component PillButton {
     horizontal-stretch: 0;
     accessible-role: button;
     accessible-label: root.text;
+    accessible-enabled: root.live;
+    accessible-description: root.loading ? Lang.t("Đang xử lý", "Busy") : "";
+    accessible-action-default => { if (root.live) { root.clicked(); } }
     property <bool> live: root.enabled && !root.loading;
     Rectangle {
         opacity: root.enabled ? 1.0 : 0.5;
@@ -728,10 +761,14 @@ export component RadioRow {
     // Short trailing note before the radio, e.g. "HTTP/3 · 32 ms".
     in property <string> badge;
     callback clicked();
-    accessible-role: button;
+    // A radio button: put the rows of one choice inside a parent with
+    // `accessible-role: radio-group` and a name.
+    accessible-role: radio-button;
     accessible-checkable: true;
     accessible-checked: root.selected;
     accessible-label: root.title;
+    accessible-description: root.subtitle;
+    accessible-action-default => { root.clicked(); }
 
     Rectangle {
 
@@ -864,6 +901,8 @@ export component RadioRow {
 export component Swatch inherits Rectangle {
     in property <color> swatch-color;
     in property <bool> selected;
+    // Colour name read by screen readers ("Xanh dương" / "Blue").
+    in property <string> name;
     callback clicked();
 
     // Analytical radial-gradient SDF circle: Slint's femtovg renderer passes
@@ -882,9 +921,11 @@ export component Swatch inherits Rectangle {
             root.swatch-color 0%,
             root.swatch-color 65.5%,
             transparent 70.7%);
-    accessible-role: button;
+    accessible-role: radio-button;
     accessible-checkable: true;
     accessible-checked: root.selected;
+    accessible-label: root.name;
+    accessible-action-default => { root.clicked(); }
 
     fs := FocusScope {
         x: 0px;
@@ -969,6 +1010,8 @@ export component TextField {
         single-line: true;
         accessible-role: text-input;
         accessible-label: root.accessible-label != "" ? root.accessible-label : root.placeholder;
+        accessible-placeholder-text: root.placeholder;
+        accessible-enabled: root.enabled;
         enabled: root.enabled;
         line-height-factor: Theme.lh-body;
         accepted => { root.accepted(self.text); }
@@ -989,6 +1032,11 @@ export component ValueRow {
     // Shows the value as a small green pill (e.g. "On" for a mode that is on).
     in property <bool> pill: false;
     callback clicked();
+    accessible-role: button;
+    accessible-label: root.title;
+    accessible-value: root.value;
+    accessible-description: root.subtitle;
+    accessible-action-default => { root.clicked(); }
 
     Rectangle {
 
@@ -1081,6 +1129,10 @@ export component LinkRow {
     in property <string> title;
     in property <string> subtitle;
     callback clicked();
+    accessible-role: button;
+    accessible-label: root.title;
+    accessible-description: root.subtitle;
+    accessible-action-default => { root.clicked(); }
 
     Rectangle {
         x: 6px;
@@ -1176,12 +1228,16 @@ export component LinkRow {
 // into the card. Set width/height to resize; the glyph stays 28px.
 export component PowerButton {
     in property <bool> active;
+    // Read by screen readers with the on/off state; name what it powers.
+    in property <string> label: Lang.t("Bật hoặc tắt", "Power");
     callback clicked();
     width: 80px;
     height: 80px;
-    accessible-role: button;
+    accessible-role: switch;
     accessible-checkable: true;
     accessible-checked: root.active;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
 
     // Inset ambient glow emitter so its perimeter never double-composites
     // against the 80px button edge on OpenGL/FemtoVG.
@@ -1356,6 +1412,9 @@ export component Badge {
 // Text that acts like a link, in the accent.
 export component LinkText inherits Text {
     callback clicked();
+    accessible-role: button;
+    accessible-label: self.text;
+    accessible-action-default => { root.clicked(); }
     color: Theme.accent-text;
     font-size: Theme.fs-body;
     fs := FocusScope {
@@ -1444,6 +1503,15 @@ export component ProgressBar inherits Rectangle {
     in property <bool> glass-droplet: Theme.glass;
     height: root.label == "" ? (root.glass-droplet ? 16px : 8px) : 30px;
     opacity: root.enabled ? 1 : 0.5;
+    // Percent, 0 to 100. Indeterminate reports no value. Paused and error
+    // are read as the description.
+    accessible-role: progress-indicator;
+    accessible-label: root.label;
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 100;
+    accessible-value: root.state == ProgressState.indeterminate ? "" : Math.round(root.clamped * 100);
+    accessible-description: root.state == ProgressState.paused ? Lang.t("Tạm dừng", "Paused")
+        : root.state == ProgressState.error ? Lang.t("Lỗi", "Error") : "";
 
     property <color> ink: root.state == ProgressState.paused ? Theme.warning-text
         : root.state == ProgressState.error ? Theme.danger-text
@@ -1536,7 +1604,8 @@ export component StatTile inherits GlassSurface {
     // behind it, so it skips a second blur.
     blur: 0px;
     accessible-role: AccessibleRole.text;
-    accessible-label: root.value + " " + root.label;
+    accessible-label: root.value + (root.unit != "" ? " " + root.unit : "") + " " + root.label;
+    accessible-description: root.delta;
 
     HorizontalLayout {
         padding-left: Theme.sp-4;
@@ -1611,6 +1680,8 @@ export component RingProgress {
     in property <length> size: 68px;
     in property <length> stroke-width: 7px;
     in property <bool> glass-droplet: Theme.glass;
+    // What the ring measures, read by screen readers ("CPU").
+    in property <string> label;
 
     property <float> clamped: clamp(root.value, 0.0, 1.0);
     property <float> sweep-frac: min(0.999, max(0.001, root.clamped));
@@ -1621,7 +1692,10 @@ export component RingProgress {
     width: root.size;
     height: root.size;
     accessible-role: AccessibleRole.progress-indicator;
-    accessible-value: root.clamped;
+    accessible-label: root.label;
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 100;
+    accessible-value: Math.round(root.clamped * 100);
 
     property <length> path-scale: (root.size - root.stroke-width) / 100;
 
@@ -1874,10 +1948,27 @@ export component Slider {
 
     width: 148px;
     height: 24px;
+    // The app names it with `accessible-label` (AppearanceGroup names its own).
     accessible-role: slider;
     accessible-value-minimum: root.minimum;
     accessible-value-maximum: root.maximum;
+    accessible-value-step: root.step;
     accessible-value: root.value;
+    accessible-enabled: root.enabled;
+    accessible-action-increment => {
+        if (root.enabled) {
+            let v = clamp(root.value + root.step, root.minimum, root.maximum);
+            root.value = v;
+            root.changed(v);
+        }
+    }
+    accessible-action-decrement => {
+        if (root.enabled) {
+            let v = clamp(root.value - root.step, root.minimum, root.maximum);
+            root.value = v;
+            root.changed(v);
+        }
+    }
 
     function set-from-x(px: length) {
         let usable = max(1px, root.width - 18px);
