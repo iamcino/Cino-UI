@@ -10,7 +10,7 @@ Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa
 
 ## 0.11.x lên 0.12.0
 
-Không phá tương thích, chỉ cần đổi số phiên bản. `@cino-ui` có thêm các tên `Checkbox`, `ComboBox`, `SearchBox`, `NumberBox`, `TooltipBubble`, `Expander`, `SelectorBar`, `Breadcrumb`, `CommandBar`, `CommandButton`, `CommandSeparator`, `EmptyState`, `Skeleton`, `Avatar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`. Import theo tên nên không đụng component riêng của app, trừ khi app import cùng một tên từ hai nơi (ví dụ `ComboBox` của `std-widgets.slint`): đổi tên một bên bằng `as`. Có thể bật thêm:
+Không phá tương thích, chỉ cần đổi số phiên bản. `@cino-ui` có thêm các tên `Checkbox`, `ComboBox`, `SearchBox`, `NumberBox`, `TooltipBubble`, `Expander`, `SelectorBar`, `Breadcrumb`, `CommandBar`, `CommandButton`, `CommandSeparator`, `EmptyState`, `Skeleton`, `Avatar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`. Import theo tên nên không đụng component riêng của app, trừ khi app import cùng một tên từ hai nơi (ví dụ `ComboBox` của `std-widgets.slint`): đổi tên một bên bằng `as`. Gate G2 của `tools/gate_check.py` cũng báo lỗi nếu app tự `export component` trùng một tên mới. Có thể bật thêm:
 
 - **Thay control tự viết:** hộp chọn, danh sách thả xuống, ô tìm, ô số, tab trên cùng, trạng thái rỗng của app chuyển sang bản của kit để có sẵn bàn phím, tên đọc và tương phản cao.
 - **Bố cục mới:** xem mục 4 đến 7 trong docs/layouts.md.
