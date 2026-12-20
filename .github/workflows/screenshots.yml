@@ -1,0 +1,88 @@
+# Gallery screenshots on a Windows runner (release close-out step).
+#
+# Builds the gallery at the pushed commit, captures every gallery shot with
+# the kit's own OS capture (tools/os_capture.py, sidecar provenance), checks
+# them with tools/shots_fresh.py, and commits the PNGs back to the same
+# branch as Cino. Run it from the Actions tab (Run workflow) on a release
+# branch, or push a change to tools/shots-request.txt on a claude/ branch.
+name: Gallery screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['tools/shots-request.txt', '.github/workflows/screenshots.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build gallery
+        run: cargo build -p cino-ui-gallery --locked
+      - name: Capture
+        shell: pwsh
+        env:
+          SLINT_BACKEND: ${{ vars.SHOTS_BACKEND || 'winit-software' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = 'target/debug/cino-ui-gallery.exe'
+          $shots = @(
+            @('controls','dark','vi','880x620','controls-dark'),
+            @('controls','light','vi','880x620','controls-light'),
+            @('controls','light','en','880x620','controls-light-en'),
+            @('inputs','dark','vi','880x620','inputs-dark'),
+            @('inputs','light','vi','880x620','inputs-light'),
+            @('layouts','dark','vi','880x620','layouts-dark'),
+            @('layouts','light','vi','880x620','layouts-light'),
+            @('dialog','dark','vi','880x620','dialog-dark'),
+            @('dialog','light','vi','880x620','dialog-light'),
+            @('sheet','dark','vi','880x620','sheet-dark'),
+            @('sheet','light','vi','880x620','sheet-light'),
+            @('icons','dark','vi','880x620','icons-dark'),
+            @('icons','light','vi','880x620','icons-light'),
+            @('appearance','dark','vi','880x620','appearance-dark'),
+            @('appearance','light','vi','880x620','appearance-light'),
+            @('controls','dark','vi','700x500','min-700x500-dark'),
+            @('controls','light','vi','700x500','min-700x500-light')
+          )
+          foreach ($s in $shots) {
+            $out = "docs/screenshots/$($s[4]).png"
+            $ok = $false
+            for ($try = 1; $try -le 3 -and -not $ok; $try++) {
+              & $exe --gallery --page $s[0] --theme $s[1] --lang $s[2] --size $s[3] --freeze --out $out
+              $ok = ($LASTEXITCODE -eq 0)
+              if (-not $ok) { Write-Host "retry $($s[4]) ($try)"; Start-Sleep -Seconds 2 }
+            }
+            if (-not $ok) { throw "capture failed: $($s[4])" }
+          }
+      - name: Check provenance
+        run: python tools/shots_fresh.py --release-commit HEAD
+      - name: Commit screenshots
+        shell: bash
+        run: |
+          git config user.name "Cino"
+          git config user.email "duongtheson@proton.me"
+          git add docs/screenshots
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          git commit -m "docs(shots): recapture gallery at ${version}"
+          git push origin HEAD:${GITHUB_REF_NAME}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gallery-shots
+          path: docs/screenshots/*.png*
