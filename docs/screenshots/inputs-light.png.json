@@ -5,16 +5,19 @@
   "physical_height": 620,
   "image_width": 896,
   "image_height": 636,
-  "capture": "os",
+  "capture": "os-printwindow",
   "radius_dip": 8,
   "backdrop_rgb": [
-    193,
-    212,
-    224
+    0,
+    0,
+    0
   ],
   "dpi": 96,
-  "commit": "cbb54faf5da8c4e986bd817d94d52f96fed25231",
+  "window_title": "Cino UI gallery",
+  "frame_sha256": "3599ac8ec142353be020025475c5926d144d2b62bc7ead78dc15bc816457929f",
+  "printwindow_ok": true,
+  "commit": "4e80c0c01a562d98686a97d1d07a3bd9c6e1303f",
   "kit_version": "0.12.1",
-  "timestamp": "2026-12-20T12:30:49.090374+00:00",
-  "png_sha256": "614951787fd80726fc57226ef32d87b71e575082a8a3ed10a53f733ee1aa047e"
+  "timestamp": "2026-12-20T12:41:04.084734+00:00",
+  "png_sha256": "054cedb64c84e56dc9ebc894c721d9c8f228f71537e40df79cb90fe94c59468b"
 }
