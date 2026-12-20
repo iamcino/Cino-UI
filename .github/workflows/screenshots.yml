@@ -92,6 +92,18 @@ jobs:
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
           git commit -m "docs(shots): recapture gallery at ${version}"
+          # The branch may have moved while the shots ran. Land on top of it
+          # when the new commits leave every capture input alone; otherwise
+          # the shots are stale and the run asks for a new one.
+          git fetch origin "${GITHUB_REF_NAME}"
+          if ! git merge-base --is-ancestor FETCH_HEAD HEAD~1; then
+            if git diff --quiet HEAD~1 FETCH_HEAD -- ui src examples/gallery Cargo.toml Cargo.lock tools/os_capture.py tools/shot_metadata.py tools/win32_helpers.py; then
+              git rebase FETCH_HEAD
+            else
+              echo "::error::the branch changed capture inputs while the shots ran; run the workflow again"
+              exit 1
+            fi
+          fi
           git push origin HEAD:${GITHUB_REF_NAME}
       - uses: actions/upload-artifact@v7
         if: always()
