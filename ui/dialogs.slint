@@ -39,7 +39,15 @@ export component Dialog inherits Rectangle {
     callback link-clicked();
 
     private property <int> opener: 0;
+    // Entrance: the scrim fades in and the card fades up into place.
+    private property <bool> entered: false;
     init => { root.opener = FocusReturn.last; }
+    // A change made in `init` does not animate: start on the first tick.
+    Timer {
+        interval: 1ms;
+        running: !root.entered;
+        triggered => { root.entered = true; }
+    }
     function answer(i: int) {
         if (root.return-focus && root.opener != 0) {
             FocusReturn.target = root.opener;
@@ -72,7 +80,8 @@ export component Dialog inherits Rectangle {
 
     width: 100%;
     height: 100%;
-    background: Theme.scrim;
+    background: root.entered ? Theme.scrim : Theme.scrim.transparentize(100%);
+    animate background { duration: Motion.enter; easing: Motion.standard; }
     TouchArea { }                            // swallows clicks behind the card
 
     FocusScope {
@@ -104,6 +113,10 @@ export component Dialog inherits Rectangle {
     Rectangle {
         width: min(root.card-width, root.width - 48px);
         height: content.preferred-height;
+        y: (parent.height - self.height) / 2 + (root.entered ? 0px : Motion.rise);
+        opacity: root.entered ? 1 : 0;
+        animate y { duration: Motion.enter; easing: Motion.decelerate; }
+        animate opacity { duration: Motion.enter; easing: Motion.standard; }
         backdrop-blur: Theme.glass-blur-heavy;
 
         SmoothRect {
@@ -291,12 +304,22 @@ export component ListSheet {
 
     width: 100%;
     height: 100%;
+    private property <bool> entered: false;
     init => {
         root.opener = FocusReturn.last;
         input.focus-input();
     }
+    // A change made in `init` does not animate: start on the first tick.
+    Timer {
+        interval: 1ms;
+        running: !root.entered;
+        triggered => { root.entered = true; }
+    }
 
-    Rectangle { background: Theme.scrim; }
+    Rectangle {
+        background: root.entered ? Theme.scrim : Theme.scrim.transparentize(100%);
+        animate background { duration: Motion.enter; easing: Motion.standard; }
+    }
     TouchArea { }
 
     FocusScope {
@@ -314,6 +337,10 @@ export component ListSheet {
         Rectangle {
             width: min(480px, root.width - 48px);
             height: min(560px, root.height - 48px);
+            y: (parent.height - self.height) / 2 + (root.entered ? 0px : Motion.rise);
+            opacity: root.entered ? 1 : 0;
+            animate y { duration: Motion.enter; easing: Motion.decelerate; }
+            animate opacity { duration: Motion.enter; easing: Motion.standard; }
             backdrop-blur: Theme.glass-blur-heavy;
 
             SmoothRect {
@@ -489,7 +516,7 @@ export component Flyout inherits Window {
         width: 12px + 40px + 14px + max(t.preferred-width, d.preferred-width) + 22px;
         backdrop-blur: Theme.glass-blur-heavy;
         opacity: root.shown ? 1 : 0;
-        animate opacity { duration: root.shown ? Motion.none : Motion.base; easing: ease-out; }
+        animate opacity { duration: root.shown ? Motion.none : Motion.base; easing: Motion.standard; }
 
         SmoothRect {
             width: parent.width;
@@ -979,6 +1006,10 @@ export component ContextMenu inherits Rectangle {
     callback dismissed();
 
     visible: root.open;
+    // Fades in on open; closing stays instant so a click never lands on a
+    // menu that is leaving.
+    opacity: root.open ? 1 : 0;
+    animate opacity { duration: root.open ? Motion.enter : Motion.none; easing: Motion.standard; }
     height: menu.preferred-height;
     backdrop-blur: Theme.glass-blur-heavy;
     accessible-role: list;
@@ -1107,7 +1138,10 @@ export component Toast inherits Rectangle {
     height: row.preferred-height;
     opacity: root.shown ? 1 : 0;
     visible: self.opacity > 0;
-    animate opacity { duration: Motion.base; }
+    animate opacity {
+        duration: root.shown ? Motion.enter : Motion.base;
+        easing: root.shown ? Motion.decelerate : Motion.accelerate;
+    }
     backdrop-blur: Theme.glass-blur;
     accessible-role: AccessibleRole.text;
     accessible-label: root.text;

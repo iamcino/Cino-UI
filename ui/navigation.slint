@@ -29,7 +29,7 @@ export component Sidebar inherits Rectangle {
     // No in-app backdrop-blur: the only thing behind the sidebar is the
     // window shell's flat fill (the desktop blur comes from DWM), and a blur
     // here only bleeds the caption strip above into a bright seam.
-    animate background { duration: Motion.base; easing: ease-out; }
+    animate background { duration: Motion.base; easing: Motion.standard; }
     // Hairline on the edge facing the content (transparent in Cinder).
     Rectangle {
         x: parent.width - 1px;
@@ -188,7 +188,7 @@ export component SidebarItem {
             fill: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
             stroke: root.selected || ta.pressed || ta.has-hover ? Theme.sel-outline : transparent;
             stroke-width: Theme.high-contrast ? (root.selected || ta.pressed ? 2px : 1px) : 0px;
-            animate fill { duration: Motion.fast; easing: ease-out; }
+            animate fill { duration: Motion.fast; easing: Motion.standard; }
         }
 
         // Liquid Glass: the selected row is a small lit glass plate (rim
@@ -199,11 +199,18 @@ export component SidebarItem {
             border-width: 1px;
             border-color: Theme.glass-inner-rim;
         }
-        if root.indicator && root.selected: Rectangle {
+        // The bar grows from the middle when the row becomes selected and
+        // shrinks away when it stops being selected.
+        if root.indicator: Rectangle {
             x: 3px;
-            y: max(6px, (parent.height - 16px) / 2);
+            y: (parent.height - self.height) / 2;
             width: 3px;
-            height: min(16px, parent.height - 12px);
+            height: root.selected ? min(16px, parent.height - 12px) : 0px;
+            visible: self.height > 0.5px;
+            animate height {
+                duration: Motion.base;
+                easing: root.selected ? Motion.decelerate : Motion.accelerate;
+            }
 
             SmoothRect {
                 width: parent.width;
@@ -308,6 +315,17 @@ export component Page {
     in property <string> description;
     in property <length> column-max: Theme.content-max;
     in property <length> top-inset: Theme.sp-6;
+    // The page fades up into place when it appears (each `if page == n:`
+    // creates it anew). Set false for a page that should just be there.
+    in property <bool> entrance: true;
+    private property <bool> entered: !root.entrance;
+    // A change made in `init` does not animate, so the entrance starts on
+    // the first timer tick after the page exists.
+    Timer {
+        interval: 1ms;
+        running: !root.entered;
+        triggered => { root.entered = true; }
+    }
     // The page is the window's main landmark.
     accessible-role: main;
     accessible-label: root.title;
@@ -335,7 +353,11 @@ export component Page {
         content := Flickable {
             width: parent.width;
             height: parent.height;
+            y: root.entered ? 0px : Motion.rise;
             content-width: self.width;
+            opacity: root.entered ? 1 : 0;
+            animate opacity { duration: Motion.enter; easing: Motion.standard; }
+            animate y { duration: Motion.enter; easing: Motion.decelerate; }
             VerticalLayout {
                 padding-left: root.side;
                 padding-right: root.side;
@@ -638,7 +660,7 @@ export component NavigationView {
         background: Theme.sidebar-bg;
         accessible-role: navigation;
         accessible-label: Lang.t("Điều hướng", "Navigation");
-        animate background { duration: Motion.base; easing: ease-out; }
+        animate background { duration: Motion.base; easing: Motion.standard; }
         Rectangle {
             x: parent.width - 1px;
             width: 1px;

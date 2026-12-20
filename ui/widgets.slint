@@ -72,7 +72,7 @@ export component Switch {
             y: Theme.glass && ta.pressed ? -1px : 2.5px;
             width: Theme.glass && ta.pressed ? 30px : 21px;
             height: Theme.glass && ta.pressed ? 28px : 21px;
-            animate x, y, width, height { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
+            animate x, y, width, height { duration: Motion.slow; easing: Motion.decelerate; }
 
             SmoothRect {
                 width: parent.width;
@@ -83,8 +83,8 @@ export component Switch {
                 shadow-blur: Theme.glass && ta.pressed ? 14px : (Theme.glass ? 6px : 3px);
                 shadow-color: Theme.glass && ta.pressed ? Theme.knob-pressed-glow : Theme.knob-shadow;
                 shadow-offset-y: Theme.glass && ta.pressed ? 2px : 1px;
-                animate fill { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
-                animate shadow-blur { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
+                animate fill { duration: Motion.slow; easing: Motion.decelerate; }
+                animate shadow-blur { duration: Motion.slow; easing: Motion.decelerate; }
             }
 
             if Theme.glass: Rectangle {
@@ -214,7 +214,7 @@ export component ThemeSwitch {
             color: Theme.label2;
             horizontal-alignment: center;
             vertical-alignment: center;
-            animate x { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
+            animate x { duration: Motion.slow; easing: Motion.decelerate; }
         }
     }
 
@@ -227,7 +227,7 @@ export component ThemeSwitch {
         width: ta.pressed ? 42px : 38px;
         height: ta.pressed ? 38px : 36px;
         opacity: root.enabled ? 1.0 : 0.6;
-        animate x, y, width, height { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
+        animate x, y, width, height { duration: Motion.slow; easing: Motion.decelerate; }
 
         SmoothRect {
             width: parent.width;
@@ -240,8 +240,8 @@ export component ThemeSwitch {
             shadow-blur: ta.pressed ? 14px : 10px;
             shadow-offset-y: 2px;
             shadow-color: root.dark ? Theme.theme-moon-glow : Theme.segment-shadow;
-            animate fill { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
-            animate shadow-blur { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
+            animate fill { duration: Motion.slow; easing: Motion.decelerate; }
+            animate shadow-blur { duration: Motion.slow; easing: Motion.decelerate; }
         }
 
         if Theme.glass: Rectangle {
@@ -387,7 +387,7 @@ export component ListRow {
             fill: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
             stroke: root.selected || ta.pressed || ta.has-hover ? Theme.sel-outline : transparent;
             stroke-width: Theme.high-contrast ? (root.selected || ta.pressed ? 2px : 1px) : 0px;
-            animate fill { duration: Motion.fast; }
+            animate fill { duration: Motion.fast; easing: Motion.standard; }
         }
 
         if root.indicator && root.selected: Rectangle {
@@ -544,7 +544,7 @@ export component Segmented {
             fill: Theme.glass-track-bg;
             rim-stops: Theme.glass-control-rim-stops;
             rim-width: Theme.glass ? 1px : 0px;
-            animate fill, radius { duration: Motion.base; easing: ease-out; }
+            animate fill, radius { duration: Motion.base; easing: Motion.standard; }
         }
 
         if Theme.glass: Rectangle {
@@ -564,7 +564,7 @@ export component Segmented {
             y: 2px;
             width: self.seg-w;
             height: parent.height - 4px;
-            animate x, width { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
+            animate x, width { duration: Motion.slow; easing: Motion.decelerate; }
 
             SmoothRect {
                 width: parent.width;
@@ -623,7 +623,7 @@ export component Segmented {
                     fill: i != root.current && seg-ta.has-hover ? Theme.sidebar-hover : transparent;
                     stroke: i != root.current && seg-ta.has-hover ? Theme.sel-outline : transparent;
                     stroke-width: Theme.high-contrast ? (1px) : 0px;
-                    animate fill { duration: Motion.fast; easing: ease-out; }
+                    animate fill { duration: Motion.fast; easing: Motion.standard; }
                 }
 
                 HorizontalLayout {
@@ -743,8 +743,8 @@ export component PillButton {
             shadow-blur: Theme.glass ? (ta.pressed ? 3px : 6px) : 0px;
             shadow-offset-y: Theme.glass ? (ta.pressed ? 1px : 2px) : 0px;
             shadow-color: root.primary && Theme.glass ? Theme.pill-primary-shadow : Theme.segment-shadow;
-            animate fill, radius { duration: Motion.base; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
-            animate shadow-blur { duration: Motion.base; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
+            animate fill, radius { duration: Motion.base; easing: Motion.decelerate; }
+            animate shadow-blur { duration: Motion.base; easing: Motion.decelerate; }
         }
 
         if Theme.glass: Rectangle {
@@ -1250,7 +1250,7 @@ export component LinkRow {
             fill: link-ta.has-hover ? Theme.sidebar-sel : transparent;
             stroke: link-ta.has-hover ? Theme.sel-outline : transparent;
             stroke-width: Theme.high-contrast ? (1px) : 0px;
-            animate fill { duration: Motion.fast; easing: ease-out; }
+            animate fill { duration: Motion.fast; easing: Motion.standard; }
         }
     }
     HorizontalLayout {
@@ -1355,7 +1355,7 @@ export component PowerButton {
         drop-shadow-blur: root.active ? 44px : (Theme.glass ? 14px : 0px);
         drop-shadow-offset-y: root.active ? 0px : (Theme.glass ? 4px : 0px);
         drop-shadow-color: root.active ? Theme.accent.with-alpha(Theme.dark ? 0.62 : 0.42) : (Theme.glass ? Theme.shadow : transparent);
-        animate drop-shadow-blur { duration: Motion.slow; easing: cubic-bezier(0.22, 1.0, 0.36, 1.0); }
+        animate drop-shadow-blur { duration: Motion.slow; easing: Motion.decelerate; }
     }
     // Analytical resvg anti-aliased disc avoids FemtoVG stair-stepping on
     // large circular edges.
@@ -1448,7 +1448,7 @@ export component ScrollBar {
         y: root.range > 0px ? (root.height - root.thumb-height) * (-root.viewport-y / root.range) : 0px;
         width: ta.has-hover || ta.pressed ? 8px : 5px;
         height: root.thumb-height;
-        animate width { duration: Motion.fast; }
+        animate width { duration: Motion.fast; easing: Motion.standard; }
 
         SmoothRect {
             width: parent.width;
@@ -1967,7 +1967,7 @@ export component SummaryCard {
     GlassSurface {
         fill: ta.has-hover ? Theme.group-alt : Theme.group;
         blur: 0px;
-        animate fill { duration: Motion.fast; }
+        animate fill { duration: Motion.fast; easing: Motion.standard; }
     }
     HorizontalLayout {
         padding-left: Theme.sp-4;
@@ -2124,7 +2124,7 @@ export component Slider {
         width: Theme.glass && ta.pressed ? 28px : 18px;
         height: Theme.glass && ta.pressed ? 24px : 18px;
         opacity: root.enabled ? 1.0 : 0.6;
-        animate width, height { duration: Motion.fast; easing: ease-out; }
+        animate width, height { duration: Motion.fast; easing: Motion.standard; }
 
         SmoothRect {
             width: parent.width;
@@ -2137,8 +2137,8 @@ export component Slider {
             shadow-blur: Theme.glass && ta.pressed ? 12px : (Theme.glass ? 6px : 4px);
             shadow-offset-y: Theme.glass && ta.pressed ? 2px : 1px;
             shadow-color: Theme.glass && ta.pressed ? Theme.knob-pressed-glow : Theme.knob-shadow;
-            animate fill { duration: Motion.fast; easing: ease-out; }
-            animate shadow-blur { duration: Motion.fast; easing: ease-out; }
+            animate fill { duration: Motion.fast; easing: Motion.standard; }
+            animate shadow-blur { duration: Motion.fast; easing: Motion.standard; }
         }
 
         if Theme.glass && Theme.dark: Rectangle {

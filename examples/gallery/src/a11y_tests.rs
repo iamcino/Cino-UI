@@ -105,6 +105,11 @@ fn text_size_grows_controls_instead_of_clipping() {
     let ui = GalleryWindow::new().unwrap();
     ui.global::<Lang>().set_english(true);
     ui.show().unwrap();
+    // Let the page's entrance (a fade and an 8px rise) finish: the first
+    // tick starts it, the second runs it to the end.
+    for _ in 0..2 {
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    }
     let button = || labelled(&ui, AccessibleRole::Button, "Primary").expect("primary button");
     let at_100 = button().size().height;
     ui.global::<crate::Theme>().set_text_scale(2.0);

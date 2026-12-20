@@ -64,7 +64,7 @@ export component Checkbox {
                         : ta.has-hover ? Theme.sidebar-hover : transparent;
                     stroke: root.on ? Theme.accent-fill : Theme.control-off-ring;
                     stroke-width: 1px;
-                    animate fill { duration: Motion.fast; }
+                    animate fill { duration: Motion.fast; easing: Motion.standard; }
                 }
                 if root.on: Icon {
                     width: 16px;
@@ -620,9 +620,15 @@ export component Expander inherits Rectangle {
             height: root.expanded ? 1px : 0px;
             background: Theme.separator;
         }
+        // The body opens and closes smoothly; it stays drawn until it has
+        // closed, and the clip hides what has not unrolled yet.
         body := Rectangle {
-            visible: root.expanded;
+            visible: self.height > 0px;
             height: root.expanded ? inner.preferred-height : 0px;
+            animate height {
+                duration: Motion.base;
+                easing: root.expanded ? Motion.decelerate : Motion.accelerate;
+            }
             clip: true;
             inner := VerticalLayout {
                 padding-left: Theme.sp-4;

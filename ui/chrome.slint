@@ -63,7 +63,7 @@ export component CaptionButton {
             : root.hot ? (root.danger ? Theme.close-hover : Theme.sidebar-sel) : transparent;
         border-color: root.down || root.hot ? Theme.sel-outline : transparent;
         border-width: Theme.high-contrast ? (root.down ? 2px : 1px) : 0px;
-        animate background { duration: Motion.fast; }
+        animate background { duration: Motion.fast; easing: Motion.standard; }
     }
     Path {
         width: 10px;

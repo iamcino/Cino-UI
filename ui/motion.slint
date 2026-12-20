@@ -12,4 +12,16 @@ export global Motion {
     out property <duration> fast: reduced ? 0ms : 90ms;
     out property <duration> base: reduced ? 0ms : 160ms;
     out property <duration> slow: reduced ? 0ms : 260ms;
+    // Entrances (pages, dialogs, popups, toasts) take `enter`, a short
+    // fade with a small rise.
+    out property <duration> enter: reduced ? 0ms : 200ms;
+    // Curves (Fluent 2). `decelerate` for things that arrive or move to a
+    // new place, `standard` for colour and size changes in place,
+    // `accelerate` for things that leave.
+    out property <easing> decelerate: cubic-bezier(0.1, 0.9, 0.2, 1.0);
+    out property <easing> standard: cubic-bezier(0.33, 0.0, 0.67, 1.0);
+    out property <easing> accelerate: cubic-bezier(0.7, 0.0, 1.0, 0.5);
+    // How far an entrance rises into place. Zero with reduced motion, so
+    // nothing slides.
+    out property <length> rise: reduced ? 0px : 8px;
 }

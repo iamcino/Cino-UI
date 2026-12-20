@@ -209,7 +209,7 @@ export component WizardSteps {
                 width: bar.seg;
                 border-radius: 2px;
                 background: i <= root.current ? Theme.accent-fill : Theme.control-off;
-                animate background { duration: Motion.base; }
+                animate background { duration: Motion.base; easing: Motion.standard; }
             }
         }
     }
