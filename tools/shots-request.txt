@@ -1,1 +1,1 @@
-0.12.1 gallery recapture (PrintWindow)
+0.13.0 2026-12-20T13:41:56Z
