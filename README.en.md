@@ -47,7 +47,7 @@ It is built as a **foundation, not a style law**: apps compose their own screens
 
 ## Getting started
 
-`cino-ui` is published on crates.io (current version 0.11.1). Consumer apps declare a Cargo dependency on the crate instead of vendoring source. UDM uses an exact registry pin (`=x.y.z`) and never vendors; Yeager uses a similar registry pin and keeps an optional `[patch.crates-io]` to a tested main commit when needed. Current integration:
+`cino-ui` is published on crates.io (current version 0.11.2). Consumer apps declare a Cargo dependency on the crate instead of vendoring source. UDM uses an exact registry pin (`=x.y.z`) and never vendors; Yeager uses a similar registry pin and keeps an optional `[patch.crates-io]` to a tested main commit when needed. Current integration:
 
 1. Add `cino-ui` to `[dependencies]` in the app's `Cargo.toml` (with the Windows-side features it needs).
 2. In the app's `build.rs`, map `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()` and `slint_build::CompilerConfiguration::with_library_paths`.
@@ -125,7 +125,7 @@ Add `--dry-run` to preview copies without modifying files.
 
 ## Theme and tokens
 
-`Theme` (`ui/theme.slint`) takes **twelve inputs**: `family` (`int`, an index into `Theme.families`, default `0` = **Cinder**), `dark` (`bool`, default `true`), `accent` (`color`, default `#0a7aff`); four that only affect Liquid Glass: `glass-opacity` (`float`, 0 to 1, default 0.45), `glass-style` (`int`, 0 = Regular, 1 = Clear, 2 = Crystal), `glass-icon-style` (`int`, 0 = Line, 1 = Clear, 2 = Color, default 1; see [Icons](#icons)), and `reduced-transparency` (`bool`, follows the Windows transparency effects setting); and two for the Frosted option shared by both themes: `frosted` (`bool`, off by default) and `mica-active` (`bool`, set by the app once Mica is applied); and three accessibility inputs, `high-contrast`, `contrast-colors`, `text-scale` (below). Everything else is derived from these. There are two themes: **Cinder** (Windows 11 neutral surfaces, charcoal in dark mode) and **Liquid Glass** (translucent surfaces with backdrop-blur and Fresnel rim). `AppearanceGroup` has a "Theme" row for picking it (`show-family: false` hides it, `family-changed(int)` lets the app save). Five curated accents (`Theme.accents`, matching `cino_ui::color::ACCENTS`) are `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, and `#af52de`. See [docs/liquid-glass.md](docs/liquid-glass.md).
+`Theme` (`ui/theme.slint`) takes **thirteen inputs**: `family` (`int`, an index into `Theme.families`, default `0` = **Cinder**), `dark` (`bool`, default `true`), `accent` (`color`, default `#0a7aff`); four that only affect Liquid Glass: `glass-opacity` (`float`, 0 to 1, default 0.45), `glass-style` (`int`, 0 = Regular, 1 = Clear, 2 = Crystal; Vietnamese Thường/Trong/Pha lê), `glass-icon-style` (`int`, 0 = Line, 1 = Clear, 2 = Color, default 1; see [Icons](#icons)), and `reduced-transparency` (`bool`, follows the Windows transparency effects setting); and two for the Frosted option shared by both themes: `frosted` (`bool`, off by default) and `mica-active` (`bool`, set by the app once Mica is applied); three accessibility inputs, `high-contrast`, `contrast-colors`, `text-scale` (below); and `font` (`string`, the font family, default `"Inter"`). Everything else is derived from these. There are two themes: **Cinder** (Windows 11 neutral surfaces, charcoal in dark mode) and **Liquid Glass** (translucent surfaces with backdrop-blur and Fresnel rim). `AppearanceGroup` has a "Theme" row for picking it (`show-family: false` hides it, `family-changed(int)` lets the app save). Five curated accents (`Theme.accents`, matching `cino_ui::color::ACCENTS`) are `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, and `#af52de`. See [docs/liquid-glass.md](docs/liquid-glass.md).
 
 **High contrast and text size.** Three accessibility inputs follow the Windows settings: `high-contrast` (`bool`) with `contrast-colors` (the `ContrastColors` struct: the eight system colours `window`, `window-text`, `hotlight`, `gray-text`, `highlight`, `highlight-text`, `button-face`, `button-text`), and `text-scale` (`float`, 1.0 to 2.25, Accessibility > Text size). With `high-contrast` on the kit paints only with the system palette, as WinUI does: every surface is `window`, text and edges `window-text`, the primary button and the on switch `highlight` under `highlight-text`, links `hotlight`, hover and selection a `highlight` outline, icons one colour, and no shadows, gradients or translucency (Liquid Glass included). `text-scale` multiplies every `fs-*` token; one-line controls grow by `Theme.line-grow` so text is never clipped. On Windows read both, and again on `WM_SETTINGCHANGE`:
 
@@ -167,7 +167,7 @@ The `ContrastColors` struct is generated in Rust once the app re-exports `Theme`
 | Radii | `r-window` / `r-group` / `r-hero` / `r-popup` / `r-control` / `r-window-small` | `8px` / `12px` / `14px` / `12px` / `8px` / `4px` | same as dark |
 | Spacing (4px grid) | `sp-1` / `sp-2` / `sp-3` / `sp-4` / `sp-6` / `sp-8` | `4` / `8` / `12` / `16` / `24` / `32px` | same as dark |
 | Content column max | `content-max` | `760px` | `760px` |
-| Type scale | `fs-display` / `fs-page` / `fs-title` / `fs-body` / `fs-heading` / `fs-sub` / `fs-caption` | `26` / `22` / `18` / `14` / `13` / `12.5` / `12px` | same as dark |
+| Type scale (Fluent 2 ramp, times `text-scale`) | `fs-title-large` / `fs-display` / `fs-subtitle` / `fs-page` / `fs-title` / `fs-body` / `fs-heading` / `fs-sub` / `fs-caption` | `40` / `28` / `20` / `20` / `18` / `14` / `14` / `12` / `12px` | same as dark |
 | Line height & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.25` / `1.3` / `1.36` / `"Inter"` (an input, can change) | same as dark |
 | Focus ring | `focus-ring` | `#ffffff` | `#000000` |
 
@@ -204,7 +204,7 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 | `Lang` | `ui/lang.slint` | Global `Lang.t(vi, en)` language selector | Appearance |
 | `Motion` | `ui/motion.slint` | Animation durations (`none` 0ms, `fast` 90ms, `base` 160ms, `slow` 260ms); `reduced` zeroes them | Probe (`--freeze`) |
 | `InputModality` | `ui/focus.slint` | Tracks keyboard vs pointer input; Tab enables focus rings | Probe `focus` |
-| `FocusRing` | `ui/focus.slint` | Focus ring shown only during keyboard navigation | Probe `focus` |
+| `FocusRing` | `ui/focus.slint` | Focus ring shown only during keyboard navigation; `returns-focus` + `note()` + `restore` let an app's own control take the focus back when a dialog closes (`FocusReturn`) | Probe `focus` |
 
 ### Widgets (`ui/widgets.slint`)
 
@@ -222,7 +222,7 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 | `PillButton` | Pill button; `primary` uses accent fill, supports `loading` | Controls |
 | `RadioRow` | Vertical single-choice row; `logo` replaces the name with a logo, `icon` puts a square icon before the name | Lists |
 | `Swatch` | Accent color chip | Appearance |
-| `TextField` | Single-line text input | Lists |
+| `TextField` | Single-line text input; `label` is the screen-reader name (defaults to `placeholder`) | Lists |
 | `ValueRow` | Clickable value row | Controls |
 | `LinkRow` | Link row with icon, title, and subtitle | Controls |
 | `PowerButton` | Large round power button, glows with accent when active | Controls |
@@ -242,7 +242,7 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 
 | Name | Purpose | Gallery page |
 |---|---|---|
-| `Dialog` | In-window modal dialog; last button is primary (change with `primary-index`), Esc answers `cancel-index`, Tab stays inside | Dialogs |
+| `Dialog` | In-window modal dialog; last button is primary (change with `primary-index`), Esc answers `cancel-index`, Tab stays inside, closing gives the focus back to the control that opened it (`return-focus`) | Dialogs |
 | `ListSheet` | Sheet for editing a list of strings | Lists / Dialogs |
 | `Flyout` | In-window floating notice (Rust glue not yet in crate) | Dialogs |
 | `DialogFrame` | Three-zone frame: header, body, footer | Probe `components` |
@@ -301,7 +301,7 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 
 - **Single-color vector icons (legacy)**: use `stroke` and optional `fill` in `IconData` (`parts` empty, `uses-asset: false`), rendered as `Path` with `1.4px` round-cap strokes tinted by `Icon.color`.
 - **Multicolor layered icons (`IconPart`)**: populate `parts` with `{ stroke, fill, ink }` layers using `IconPalette` inks (derived from `Theme.dark`). `IconPalette.slate` is a neutral blue-grey for utility or generic glyphs; keep `violet` for the brand mark and the few icons that need it, so a page full of icons does not all lean purple.
-- **Image glyphs (`uses-asset: true`)**: load images from `ui/glyphs/` (40 PNGs at 96x96 and 9 SVGs in this commit). The navigation and sidebar icons (`pack-*`, `settings`, `theme`) are SVG: Slint draws an SVG at the size it is shown, so edges stay smooth at every scale, while a 96px PNG shrunk to 18px by the software renderer shows jagged edges. The `udm-*` names are renamed to the canonical names (`settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`) with no aliases, per [docs/naming-freeze.md](docs/naming-freeze.md).
+- **Image glyphs (`uses-asset: true`)**: load images from `ui/glyphs/` (40 PNGs at 96x96 and the 9 SVG glyphs `icons.slint` uses; `widgets.slint` uses 2 more, and `ui/glyphs/sources/` keeps 15 source SVGs). The navigation and sidebar icons (`pack-*`, `settings`, `theme`) are SVG: Slint draws an SVG at the size it is shown, so edges stay smooth at every scale, while a 96px PNG shrunk to 18px by the software renderer shows jagged edges. The `udm-*` names are renamed to the canonical names (`settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`) with no aliases, per [docs/naming-freeze.md](docs/naming-freeze.md).
 
 In Liquid Glass, `Theme.glass-icon-style` picks how layered icons and image glyphs are drawn (Cinder is unchanged):
 
@@ -339,7 +339,7 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 ## FAQ
 
 **How is `cino-ui` distributed?**
-The crate is published on crates.io (current version 0.11.1), and the consumer apps UDM and Yeager both declare a Cargo dependency there: UDM pins exactly `=x.y.z` and never vendors, Yeager pins similarly with an optional `[patch.crates-io]` to a tested main commit. `build.rs` maps `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()`. Vendor-sync with `KIT-VERSION` is the legacy workflow for vendored copies.
+The crate is published on crates.io (current version 0.11.2), and the consumer apps UDM and Yeager both declare a Cargo dependency there: UDM pins exactly `=x.y.z` and never vendors, Yeager pins similarly with an optional `[patch.crates-io]` to a tested main commit. `build.rs` maps `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()`. Vendor-sync with `KIT-VERSION` is the legacy workflow for vendored copies.
 
 **How do the window frame and tray work?**
 The kit owns the window frame based on Yeager (no native Windows-drawn caption or border): `src/windows.rs` retains `WS_OVERLAPPEDWINDOW` and reclaims `WM_NCCALCSIZE` so the whole window is client area, while `WindowShell`, `TitleBar`, and `CaptionButton` paint the opaque `Theme.window-bg` with an 8px arc (`Theme.r-window`, or `Theme.r-window-small` 4px). Corners are clipped by a native window region (`CreateRoundRectRgn` + `SetWindowRgn`, 8 DIP scaled by DPI) with real `WM_NCHITTEST` hit-testing (caption drag, minimize, maximize, close, resize edges/corners, and `exclusions`), so **Snap** and **Snap Layouts** over the maximize button stay native. `CornerMode::Auto` hands corners to DWM on Windows 11 with a real GPU (smooth corners, with shadow). `FrameConfig.backdrop` defaults to `None`; Liquid Glass uses `ClearGlass` with `Smooth` or `Auto`. Switch backdrop at runtime with `set_window_backdrop`. The custom tray stays as before (`cino_ui::tray::TrayArt` recoloring `tray.bin` with the accent, `windows::tray_icon_size`, `windows::set_menu_theme`).

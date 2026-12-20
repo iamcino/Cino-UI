@@ -47,7 +47,7 @@ Thư viện được thiết kế theo hướng **nền móng, không phải lu�
 
 ## Bắt đầu
 
-`cino-ui` đã phát hành trên crates.io (phiên bản hiện hành 0.11.1). Ứng dụng tiêu thụ khai báo dependency Cargo tới crate thay vì vendor code nguồn. UDM dùng ghim registry chính xác (`=x.y.z`) và không bao giờ vendor; Yeager dùng ghim registry tương tự và giữ một `[patch.crates-io]` tùy chọn tới commit đã kiểm thử trên main khi cần. Cách tích hợp hiện hành:
+`cino-ui` đã phát hành trên crates.io (phiên bản hiện hành 0.11.2). Ứng dụng tiêu thụ khai báo dependency Cargo tới crate thay vì vendor code nguồn. UDM dùng ghim registry chính xác (`=x.y.z`) và không bao giờ vendor; Yeager dùng ghim registry tương tự và giữ một `[patch.crates-io]` tùy chọn tới commit đã kiểm thử trên main khi cần. Cách tích hợp hiện hành:
 
 1. Thêm `cino-ui` vào `[dependencies]` trong `Cargo.toml` của ứng dụng (kèm feature phía Windows cần thiết).
 2. Trong `build.rs` của ứng dụng, ánh xạ khóa thư viện `@cino-ui` tới `ui/index.slint` của crate qua `cino_ui::library_paths()` và `slint_build::CompilerConfiguration::with_library_paths`.
@@ -125,7 +125,7 @@ Thêm `--dry-run` để xem trước danh sách file sẽ chép mà không ghi x
 
 ## Giao diện và token
 
-`Theme` (trong `ui/theme.slint`) nhận **mười hai đầu vào**: `family` (`int`, chỉ số trong `Theme.families`, mặc định `0` = **Cinder**), `dark` (`bool`, mặc định `true`), `accent` (`color`, mặc định `#0a7aff`); bốn đầu vào chỉ dùng cho Liquid Glass: `glass-opacity` (`float`, 0 đến 1, mặc định 0.45), `glass-style` (`int`, 0 = Regular, 1 = Clear, 2 = Crystal), `glass-icon-style` (`int`, 0 = Line, 1 = Clear, 2 = Color, mặc định 1; xem [Biểu tượng](#biểu-tượng)), `reduced-transparency` (`bool`, theo cài đặt hiệu ứng trong suốt của Windows); và hai đầu vào cho tuỳ chọn Nền mờ dùng chung hai theme: `frosted` (`bool`, mặc định tắt) và `mica-active` (`bool`, app đặt khi Mica đã áp xong); ba đầu vào trợ năng `high-contrast`, `contrast-colors`, `text-scale` (xem bên dưới). Mọi màu sắc, bo góc, cỡ chữ và line-height khác đều suy ra từ đó. Có hai theme: **Cinder** (bề mặt xám trung tính kiểu Windows 11, nền tối màu than) và **Liquid Glass** (bề mặt trong mờ có backdrop-blur, viền phản xạ Fresnel). `AppearanceGroup` có hàng "Chủ đề" để chọn theme (`show-family: false` để ẩn, `family-changed(int)` để lưu). Năm màu nhấn tuyển chọn (`Theme.accents`, khớp với `cino_ui::color::ACCENTS`) gồm `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`. Xem thêm [docs/liquid-glass.md](docs/liquid-glass.md).
+`Theme` (trong `ui/theme.slint`) nhận **mười ba đầu vào**: `family` (`int`, chỉ số trong `Theme.families`, mặc định `0` = **Cinder**), `dark` (`bool`, mặc định `true`), `accent` (`color`, mặc định `#0a7aff`); bốn đầu vào chỉ dùng cho Liquid Glass: `glass-opacity` (`float`, 0 đến 1, mặc định 0.45), `glass-style` (`int`, 0 = Thường, 1 = Trong, 2 = Pha lê; tiếng Anh Regular/Clear/Crystal), `glass-icon-style` (`int`, 0 = Line, 1 = Clear, 2 = Color, mặc định 1; xem [Biểu tượng](#biểu-tượng)), `reduced-transparency` (`bool`, theo cài đặt hiệu ứng trong suốt của Windows); và hai đầu vào cho tuỳ chọn Nền mờ dùng chung hai theme: `frosted` (`bool`, mặc định tắt) và `mica-active` (`bool`, app đặt khi Mica đã áp xong); ba đầu vào trợ năng `high-contrast`, `contrast-colors`, `text-scale` (xem bên dưới); và `font` (`string`, họ font, mặc định `"Inter"`). Mọi màu sắc, bo góc, cỡ chữ và line-height khác đều suy ra từ đó. Có hai theme: **Cinder** (bề mặt xám trung tính kiểu Windows 11, nền tối màu than) và **Liquid Glass** (bề mặt trong mờ có backdrop-blur, viền phản xạ Fresnel). `AppearanceGroup` có hàng "Chủ đề" để chọn theme (`show-family: false` để ẩn, `family-changed(int)` để lưu). Năm màu nhấn tuyển chọn (`Theme.accents`, khớp với `cino_ui::color::ACCENTS`) gồm `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`. Xem thêm [docs/liquid-glass.md](docs/liquid-glass.md).
 
 **Tương phản cao và cỡ chữ.** Ba đầu vào trợ năng theo cài đặt Windows: `high-contrast` (`bool`) và `contrast-colors` (struct `ContrastColors`: tám màu hệ thống `window`, `window-text`, `hotlight`, `gray-text`, `highlight`, `highlight-text`, `button-face`, `button-text`), và `text-scale` (`float`, 1.0 đến 2.25, "Cỡ chữ" trong Trợ năng). Khi `high-contrast` bật, kit chỉ vẽ bằng bảng màu hệ thống như WinUI: mọi bề mặt là `window`, chữ và viền là `window-text`, nút chính và công tắc bật là `highlight` dưới `highlight-text`, liên kết là `hotlight`, hover và mục chọn là viền `highlight`, biểu tượng một màu, không bóng, gradient hay trong suốt (cả Liquid Glass). `text-scale` nhân mọi token `fs-*`; control một dòng cao thêm `Theme.line-grow` để chữ không bị cắt. Trên Windows, đọc cả hai rồi đọc lại khi nhận `WM_SETTINGCHANGE`:
 
@@ -167,7 +167,7 @@ Struct `ContrastColors` có sẵn trong Rust khi app re-export `Theme`. `cino_ui
 | Bo góc | `r-window` / `r-group` / `r-hero` / `r-popup` / `r-control` / `r-window-small` | `8px` / `12px` / `14px` / `12px` / `8px` / `4px` | như bản tối |
 | Khoảng cách (lưới 4px) | `sp-1` / `sp-2` / `sp-3` / `sp-4` / `sp-6` / `sp-8` | `4` / `8` / `12` / `16` / `24` / `32px` | như bản tối |
 | Cột nội dung tối đa | `content-max` | `760px` | `760px` |
-| Kiểu chữ | `fs-display` / `fs-page` / `fs-title` / `fs-body` / `fs-heading` / `fs-sub` / `fs-caption` | `26` / `22` / `18` / `14` / `13` / `12.5` / `12px` | như bản tối |
+| Kiểu chữ (thang Fluent 2, nhân `text-scale`) | `fs-title-large` / `fs-display` / `fs-subtitle` / `fs-page` / `fs-title` / `fs-body` / `fs-heading` / `fs-sub` / `fs-caption` | `40` / `28` / `20` / `20` / `18` / `14` / `14` / `12` / `12px` | như bản tối |
 | Giãn dòng & font | `lh-title` / `lh-body` / `lh-sub` / `font` | `1.25` / `1.3` / `1.36` / `"Inter"` (đầu vào, đổi được) | như bản tối |
 | Vòng focus | `focus-ring` | `#ffffff` | `#000000` |
 
@@ -204,7 +204,7 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 | `Lang` | `ui/lang.slint` | Global `Lang.t(vi, en)` chọn chuỗi theo `english` | Appearance |
 | `Motion` | `ui/motion.slint` | Thời lượng animation (`none` 0ms, `fast` 90ms, `base` 160ms, `slow` 260ms); `reduced` đưa về 0ms | Probe (`--freeze`) |
 | `InputModality` | `ui/focus.slint` | Theo dõi thao tác bàn phím hay chuột; Tab bật vòng focus | Probe `focus` |
-| `FocusRing` | `ui/focus.slint` | Vòng focus chỉ hiện khi điều hướng bằng bàn phím | Probe `focus` |
+| `FocusRing` | `ui/focus.slint` | Vòng focus chỉ hiện khi điều hướng bằng bàn phím; `returns-focus` + `note()` + `restore` cho control tự viết muốn nhận lại focus khi hộp thoại đóng (`FocusReturn`) | Probe `focus` |
 
 ### Điều khiển (`ui/widgets.slint`)
 
@@ -222,7 +222,7 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 | `PillButton` | Nút viên; `primary` tô màu nhấn, hỗ trợ `loading` | Controls |
 | `RadioRow` | Dòng lựa chọn dọc; `logo` thay tên bằng logo, `icon` đặt biểu tượng vuông trước tên | Lists |
 | `Swatch` | Ô chọn màu nhấn | Appearance |
-| `TextField` | Ô nhập văn bản một dòng | Lists |
+| `TextField` | Ô nhập văn bản một dòng; `label` là tên cho trình đọc màn hình (mặc định là `placeholder`) | Lists |
 | `ValueRow` | Dòng hiển thị giá trị bấm được | Controls |
 | `LinkRow` | Dòng liên kết gồm icon, tiêu đề, phụ đề | Controls |
 | `PowerButton` | Nút nguồn tròn cỡ lớn, sáng màu nhấn khi bật | Controls |
@@ -242,7 +242,7 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 
 | Tên | Công dụng | Trang gallery |
 |---|---|---|
-| `Dialog` | Hộp thoại modal trong cửa sổ; nút cuối là nút chính (đổi bằng `primary-index`), Esc chọn `cancel-index`, Tab không ra khỏi hộp thoại | Dialogs |
+| `Dialog` | Hộp thoại modal trong cửa sổ; nút cuối là nút chính (đổi bằng `primary-index`), Esc chọn `cancel-index`, Tab không ra khỏi hộp thoại, đóng thì trả focus về nút đã mở (`return-focus`) | Dialogs |
 | `ListSheet` | Bảng chỉnh sửa danh sách chuỗi | Lists / Dialogs |
 | `Flyout` | Thông báo nổi trong cửa sổ (phần Rust chưa nằm trong thư viện) | Dialogs |
 | `DialogFrame` | Khung ba vùng: đầu, thân, chân | Probe `components` |
@@ -301,7 +301,7 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 
 - **Icon vector một màu (legacy)**: dùng `stroke` và tuỳ chọn `fill` trong `IconData` (`parts` rỗng, `uses-asset: false`), vẽ bằng `Path` với `stroke-width: 1.4px` và đầu nét bo tròn, nhận màu qua `Icon.color`.
 - **Icon nhiều lớp (`IconPart`)**: để `parts` chứa danh sách `{ stroke, fill, ink }`, lấy màu từ `IconPalette` (tự thích ứng `Theme.dark`). `IconPalette.slate` là màu xám xanh trung tính cho icon tiện ích hoặc chung chung; để dành tím (`violet`) cho logo và số ít icon thật sự cần, để một trang nhiều icon không ngả hết về tím.
-- **Glyph ảnh (`uses-asset: true`)**: đọc ảnh từ `ui/glyphs/` (40 tệp PNG 96x96 và 9 tệp SVG trong repo hiện tại). Các icon điều hướng và thanh bên (`pack-*`, `settings`, `theme`) là SVG: Slint vẽ SVG đúng kích thước hiển thị nên mép mượt, không răng cưa ở mọi mức thu phóng; PNG 96px khi thu nhỏ còn 18px bằng trình vẽ phần mềm sẽ bị răng cưa. Các tên `udm-*` đã được đổi thành tên chuẩn (`settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`), không còn bí danh, theo [tài liệu đóng băng tên](docs/naming-freeze.md).
+- **Glyph ảnh (`uses-asset: true`)**: đọc ảnh từ `ui/glyphs/` (40 tệp PNG 96x96 và 9 glyph SVG mà `icons.slint` dùng; `widgets.slint` dùng thêm 2, và `ui/glyphs/sources/` giữ 15 SVG nguồn). Các icon điều hướng và thanh bên (`pack-*`, `settings`, `theme`) là SVG: Slint vẽ SVG đúng kích thước hiển thị nên mép mượt, không răng cưa ở mọi mức thu phóng; PNG 96px khi thu nhỏ còn 18px bằng trình vẽ phần mềm sẽ bị răng cưa. Các tên `udm-*` đã được đổi thành tên chuẩn (`settings`, `info-filled`, `check-circle`, `sync`, `chevron-right-filled`, `add-circle`), không còn bí danh, theo [tài liệu đóng băng tên](docs/naming-freeze.md).
 
 Ở Liquid Glass, `Theme.glass-icon-style` chọn cách vẽ icon nhiều lớp và glyph ảnh (Cinder không đổi):
 
@@ -340,7 +340,7 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 ## Câu hỏi thường gặp
 
 **`cino-ui` được phân phối thế nào?**
-Crate đã phát hành trên crates.io (phiên bản hiện hành 0.11.1) và ứng dụng tiêu thụ UDM, Yeager đều khai báo dependency Cargo ở đó: UDM ghim chính xác `=x.y.z` và không vendor, Yeager ghim tương tự kèm một `[patch.crates-io]` tùy chọn tới commit main đã kiểm thử. `build.rs` trỏ `with_library_paths` tới `ui/index.slint` của crate qua `cino_ui::library_paths()`. Vendor-sync với `KIT-VERSION` là quy trình legacy cho bản sao được vendor hóa.
+Crate đã phát hành trên crates.io (phiên bản hiện hành 0.11.2) và ứng dụng tiêu thụ UDM, Yeager đều khai báo dependency Cargo ở đó: UDM ghim chính xác `=x.y.z` và không vendor, Yeager ghim tương tự kèm một `[patch.crates-io]` tùy chọn tới commit main đã kiểm thử. `build.rs` trỏ `with_library_paths` tới `ui/index.slint` của crate qua `cino_ui::library_paths()`. Vendor-sync với `KIT-VERSION` là quy trình legacy cho bản sao được vendor hóa.
 
 **Khung cửa sổ và khay hệ thống hoạt động thế nào?**
 Kit tự vẽ toàn bộ khung cửa sổ theo hướng Yeager (không dùng khung cửa sổ gốc của Windows): `src/windows.rs` giữ `WS_OVERLAPPEDWINDOW` và thu hồi toàn bộ `WM_NCCALCSIZE` làm vùng client, còn `WindowShell`, `TitleBar` và `CaptionButton` vẽ nền đặc `Theme.window-bg` với cung bo 8px (`Theme.r-window`, hoặc `Theme.r-window-small` 4px). Các góc được cắt bằng window region native (`CreateRoundRectRgn` + `SetWindowRgn`, bán kính 8 DIP theo DPI) kèm hit-test thật (`WM_NCHITTEST`: kéo tiêu đề, thu nhỏ, phóng to, đóng, cạnh/góc đổi cỡ và vùng loại trừ `exclusions`) nên **Snap** và **Snap Layouts** trên nút phóng to vẫn hoạt động tự nhiên như cửa sổ Windows gốc. `CornerMode::Auto` giao góc cho DWM trên Windows 11 có GPU thật (góc mịn, có bóng). `FrameConfig.backdrop` mặc định `None`; Liquid Glass dùng `ClearGlass` cùng `Smooth` hoặc `Auto`. Thay backdrop lúc chạy bằng `set_window_backdrop`. Khay hệ thống vẫn dùng icon vẽ riêng (`cino_ui::tray::TrayArt` tô `tray.bin` theo màu nhấn, `windows::tray_icon_size`, `windows::set_menu_theme`).

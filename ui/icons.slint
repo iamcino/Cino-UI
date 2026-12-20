@@ -434,8 +434,13 @@ export component Icon {
         commands: root.icon.fill;
     }
 
+    // Contrast themes draw an icon in one colour. A colour asset tinted to
+    // one colour fills in to a solid blob, so an icon that also has vector
+    // parts shows those (its outline) instead.
+    property <bool> show-asset: root.icon.uses-asset && !(Theme.high-contrast && root.icon.parts.length > 0);
+
     // Cinder Fluent asset OR Liquid Glass `Clear Colored` (asset sealed inside neutral glass tile).
-    if !root.mono && root.icon.uses-asset: Image {
+    if !root.mono && root.show-asset: Image {
         x: root.pad;
         y: root.pad;
         width: parent.width - root.pad * 2;
@@ -449,7 +454,7 @@ export component Icon {
     }
 
     // Liquid Glass `Line` (0) and `Clear` frosted mold (1) vector parts.
-    if !root.mono && !root.icon.uses-asset: Rectangle {
+    if !root.mono && !root.show-asset && root.icon.parts.length > 0: Rectangle {
         x: root.pad;
         y: root.pad;
         width: parent.width - root.pad * 2;
@@ -466,7 +471,9 @@ export component Icon {
                 height: 100%;
                 viewbox-width: 24;
                 viewbox-height: 24;
-                fill: Theme.high-contrast ? (part.stroke == "" ? Theme.label : transparent)
+                // The duotone backdrop (`glass-fill`) under an outline would
+                // fill the whole shape in a contrast theme: drop it there.
+                fill: Theme.high-contrast ? (part.stroke == "" && part.ink != IconPalette.glass-fill ? Theme.label : transparent)
                     : root.frosted-mold
                     ? (root.icon.parts.length == 1 && part.stroke == "" ? root.frosted-solid : Theme.glass-icon-glyph-frosted)
                     : part.ink;

@@ -28,7 +28,7 @@ slint = { version = "1.19.1", default-features = false, features = [
     "accessibility",
     "compat-1-2",
 ] }
-cino-ui = { version = "0.11.1", features = ["windows", "renderer-femtovg", "renderer-skia"] }
+cino-ui = { version = "0.11.2", features = ["windows", "renderer-femtovg", "renderer-skia"] }
 ```
 
 > Module quang học CPU `cino_ui::glass` (dùng cho cảnh showcase thấu kính) nằm sau feature opt-in `glass-optics` nên không làm phình binary của ứng dụng nếu không bật.
@@ -48,12 +48,12 @@ cargo run -p cino-ui-gallery
 
 - `Theme.family`: `0` = `Cinder`, `1` = `Liquid Glass`.
 - `Theme.glass`: thuộc tính dẫn xuất (`family == 1`), tự động kích hoạt bề mặt kính, viền phản xạ Fresnel 135° (`Theme.glass-border`), viền bóng tiếp xúc cho nền sáng (`Theme.glass-ambient-ring`), bo góc kính, thanh bên trong suốt kèm vạch `Theme.sidebar-edge` ở mép phải và hiệu ứng **núm thấu kính trong suốt khi nhấn/kéo** trên `Switch` và `Slider`.
-- `Theme.glass-style`: 3 preset vật liệu chuẩn Apple (`Theme.glass-styles: ["Regular", "Clear", "Crystal"]`):
+- `Theme.glass-style`: 3 preset vật liệu chuẩn Apple (`Theme.glass-styles`, tên qua `Lang`: "Thường", "Trong", "Pha lê" / "Regular", "Clear", "Crystal"):
   - `0` (`Regular`): blur dày hơn (`8px` / `14px`), độ đục mặc định `0.45`, dễ đọc chữ trên nền phức tạp.
   - `1` (`Clear`): blur vừa (`5px` / `10px`), độ đục mặc định `0.20`, cân bằng trong trẻo trên desktop/ảnh.
   - `2` (`Crystal`): blur rất nhẹ (`2px` / `6px`), độ đục mặc định `0.05`, viền sáng sắc nét kiểu pha lê.
-- `Theme.glass-opacity`: hệ số độ đục kính (`0.0` = kính trong tối đa, `1.0` = lớp sương mờ dày), có thể tinh chỉnh thủ công sau khi chọn preset. Giá trị khởi đầu là `0.45` (bằng preset Regular); khi người dùng chọn một kiểu trong AppearanceGroup, giá trị được đặt về mức của preset đó (0.45 cho Regular, 0.20 cho Clear, 0.05 cho Crystal).
-- `Theme.glass-icon-style`: cách vẽ icon trên kính (`Theme.glass-icon-styles: ["Line", "Clear", "Color"]`). `0` icon nét không ô nền, `1` (mặc định) icon trên ô kính mờ, `2` glyph màu trên ô kính. Cinder không bị ảnh hưởng.
+- `Theme.glass-opacity`: hệ số độ đục kính (`0.0` = kính trong tối đa, `1.0` = lớp sương mờ dày), có thể tinh chỉnh thủ công sau khi chọn preset. Giá trị khởi đầu là `0.45` (bằng preset Regular); khi người dùng chọn một kiểu trong AppearanceGroup, giá trị được đặt về mức của preset đó (0.45 cho Regular, 0.20 cho Clear, 0.05 cho Crystal), đọc được qua token `Theme.glass-style-opacity`.
+- `Theme.glass-icon-style`: cách vẽ icon trên kính (`Theme.glass-icon-styles`, tên qua `Lang`: "Nét", "Trong", "Màu" / "Line", "Clear", "Color"). `0` icon nét không ô nền, `1` (mặc định) icon trên ô kính mờ, `2` glyph màu trên ô kính. Cinder không bị ảnh hưởng.
 - `Theme.reduced-transparency`: đặt theo `cino_ui::windows::should_reduce_transparency()`; khi bật, kính bỏ blur và dùng nền đặc đủ tương phản.
 
 `AppearanceGroup` đã tích hợp sẵn **Chủ đề**, **Kiểu kính**, **Kiểu biểu tượng** và thanh trượt **Độ đục kính** (chỉ hiện khi chọn `Liquid Glass`). Ở Liquid Glass, hàng Chế độ tối dùng `ThemeSwitch` (công tắc mặt trời/mặt trăng) thay cho `Switch`:

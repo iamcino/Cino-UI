@@ -136,3 +136,54 @@ fn contrast_theme_paints_with_the_system_palette() {
         assert_eq!(theme.get_glass_blur(), 0.0, "family {family}");
     }
 }
+
+#[test]
+fn text_field_takes_its_own_name() {
+    i_slint_backend_testing::init_no_event_loop();
+    let ui = GalleryWindow::new().unwrap();
+    ui.global::<Lang>().set_english(true);
+    // Tall enough that the task-list frame is inside the scroll view.
+    ui.window().set_size(slint::LogicalSize::new(1200., 2400.));
+    ui.show().unwrap();
+    ui.set_page(5);
+    // The app's `label` wins over the placeholder.
+    let field = labelled(&ui, AccessibleRole::TextInput, "Search tasks").expect("named text field");
+    assert_eq!(field.accessible_placeholder_text().as_deref(), Some("Search"));
+    // Without one, the placeholder names it.
+    ui.set_page(0);
+    assert!(labelled(&ui, AccessibleRole::TextInput, "Type, then Enter").is_some());
+}
+
+#[test]
+fn theme_switch_grows_with_its_label() {
+    i_slint_backend_testing::init_no_event_loop();
+    let ui = GalleryWindow::new().unwrap();
+    ui.window().set_size(slint::LogicalSize::new(880., 1600.));
+    ui.show().unwrap();
+    let theme = ui.global::<crate::Theme>();
+    theme.set_family(1);
+    theme.set_dark(false);
+    ui.set_page(4);
+    let switch = || labelled(&ui, AccessibleRole::Switch, "Chế độ tối").expect("theme switch");
+    assert_eq!(switch().accessible_value().as_deref(), Some("Sáng"));
+    assert!((switch().size().width - 100.0).abs() < 0.5, "100%: {}", switch().size().width);
+    theme.set_text_scale(2.25);
+    // "Sáng" at 27px semibold needs more than the 50px the old track left.
+    assert!(switch().size().width > 110.0, "225%: {}", switch().size().width);
+}
+
+#[test]
+fn glass_preset_names_follow_the_language() {
+    use slint::Model;
+    i_slint_backend_testing::init_no_event_loop();
+    let ui = GalleryWindow::new().unwrap();
+    let theme = ui.global::<crate::Theme>();
+    let names = |m: slint::ModelRc<slint::SharedString>| m.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    assert_eq!(names(theme.get_glass_styles()), ["Thường", "Trong", "Pha lê"]);
+    assert_eq!(names(theme.get_glass_icon_styles()), ["Nét", "Trong", "Màu"]);
+    ui.global::<Lang>().set_english(true);
+    assert_eq!(names(theme.get_glass_styles()), ["Regular", "Clear", "Crystal"]);
+    assert_eq!(names(theme.get_glass_icon_styles()), ["Line", "Clear", "Color"]);
+    theme.set_glass_style(1);
+    assert!((theme.get_glass_style_opacity() - 0.20).abs() < 1e-6);
+}

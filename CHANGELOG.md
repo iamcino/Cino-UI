@@ -6,6 +6,34 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-12-20
+
+Bản vá, không phá tương thích: app đang ở 0.11.1 chỉ cần đổi số phiên bản. / A patch release with no breaking change: apps on 0.11.1 only change the version number.
+
+### Added
+
+- `Dialog` và `ListSheet` trả focus về control đã mở chúng khi đóng (WCAG 2.4.3), app không phải tự gọi nữa. Áp dụng cho `PillButton`, `ValueRow`, `LinkRow`, `LinkText`. Một câu trả lời giữ hộp thoại mở (ví dụ `busy` khi đang tải bản cập nhật) thì focus vẫn ở trong hộp thoại. Thuộc tính mới `Dialog.return-focus` và `ListSheet.return-focus` (mặc định `true`, đặt `false` nếu app tự chuyển focus), `returns-focus` trên bốn control kia, global `FocusReturn`, và `FocusRing.returns-focus`, `note()`, `restore` cho control app tự viết.
+- `Dialog` and `ListSheet` give the focus back to the control that opened them when they close (WCAG 2.4.3), so apps no longer have to. Works for `PillButton`, `ValueRow`, `LinkRow`, `LinkText`. An answer that keeps the dialog open (say `busy` while an update downloads) keeps the focus inside. New `Dialog.return-focus` and `ListSheet.return-focus` (default `true`, set `false` when the app moves the focus itself), `returns-focus` on those four controls, the `FocusReturn` global, and `FocusRing.returns-focus`, `note()`, `restore` for an app's own controls.
+- `TextField.label`: tên cho trình đọc màn hình, để trống thì dùng `placeholder` như trước. / `TextField.label`: the screen-reader name; left empty, the `placeholder` names the field as before.
+- Token `Theme.glass-style-opacity`: độ đục khởi đầu của từng preset kính (0.45, 0.20, 0.05), `AppearanceGroup` dùng nó thay cho số viết cứng. / Token `Theme.glass-style-opacity`: each glass preset's starting opacity (0.45, 0.20, 0.05), which `AppearanceGroup` now uses instead of hard-coded numbers.
+
+### Changed
+
+- Tên preset kính và kiểu icon đi qua `Lang`: tiếng Việt là "Thường", "Trong", "Pha lê" và "Nét", "Trong", "Màu"; tiếng Anh giữ "Regular", "Clear", "Crystal" và "Line", "Clear", "Color". Chỉ số `glass-style`, `glass-icon-style` và file lưu không đổi. / Glass preset and icon style names go through `Lang`: Vietnamese "Thường", "Trong", "Pha lê" and "Nét", "Trong", "Màu"; English keeps "Regular", "Clear", "Crystal" and "Line", "Clear", "Color". The `glass-style` and `glass-icon-style` indexes and the saved file are unchanged.
+- Nút mặc định của `Dialog` đi qua `Lang`: "Đồng ý" / "OK". / The default `Dialog` button goes through `Lang`: "Đồng ý" / "OK".
+- `Swatch` lớn lên 28px (trước 26px), bằng cỡ chạm tối thiểu của kit; `AccentPicker` thu khoảng cách còn 8px nên hàng màu gần như giữ bề rộng. / `Swatch` grows to 28px (was 26px), the kit's minimum target size; `AccentPicker` spacing drops to 8px, so the row keeps about the same width.
+
+### Fixed
+
+- `ThemeSwitch` không còn cắt chữ "Sáng" / "Tối" ở cỡ chữ Windows lớn (đến 225%): công tắc rộng ra theo nhãn dài hơn. Ở 100% vẫn rộng 100px. / `ThemeSwitch` no longer clips "Light" / "Dark" at large Windows text sizes (up to 225%): it widens to fit the longer label, and stays 100px wide at 100%.
+- Icon Liquid Glass không còn thành chấm đặc ở theme tương phản cao: lớp nền duotone (`IconPalette.glass-fill`) bỏ đi, chỉ còn nét viền một màu; icon vừa có ảnh màu vừa có nét vector (`settings`, `pack-*`, `lists`...) vẽ bằng nét vector thay vì tô ảnh thành một khối. / Liquid Glass icons no longer turn into solid blobs in a contrast theme: the duotone backdrop (`IconPalette.glass-fill`) is dropped there, leaving the one-colour outline, and icons that have both a colour asset and vector parts (`settings`, `pack-*`, `lists`...) draw the vector outline instead of tinting the asset into one shape.
+- `TextField` nhận được tên riêng cho trình đọc màn hình: trước đây app không đặt được `accessible-label` (Slint báo lỗi vì gốc component không có vai trò), nay dùng `label`. / `TextField` can take its own screen-reader name: apps could not set `accessible-label` on it (Slint refuses it on a component whose root has no role); `label` does it now.
+
+### Docs
+
+- `docs/DESIGN.md` ghi đúng `glass-opacity` mặc định 0.45 (trước ghi 0.35) và tên preset mới. / `docs/DESIGN.md` gives the right `glass-opacity` default, 0.45 (it said 0.35), and the new preset names.
+- README (VI/EN): bảng cỡ chữ theo thang Fluent 2 của 0.11.0 (thêm `fs-title-large`, `fs-subtitle`), `Theme` có 13 đầu vào (thêm `font`), đếm lại SVG glyph; mô tả crate trên docs.rs ghi "UDM và Yeager". / README (VI/EN): the type table follows the 0.11.0 Fluent 2 ramp (adds `fs-title-large`, `fs-subtitle`), `Theme` has 13 inputs (adds `font`), SVG glyph count corrected; the docs.rs crate summary says "UDM and Yeager".
+
 ## [0.11.1] - 2026-12-20
 
 Bản vá, không phá tương thích: app đang ở 0.11.0 chỉ cần đổi số phiên bản. / A patch release with no breaking change: apps on 0.11.0 only change the version number.
@@ -524,7 +552,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.11.1...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.11.2...HEAD
+[0.11.2]: https://github.com/iamcino/Cino-UI/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/iamcino/Cino-UI/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/iamcino/Cino-UI/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/iamcino/Cino-UI/compare/v0.10.0...v0.10.1

@@ -18,9 +18,51 @@ export global InputModality {
     }
 }
 
+// Focus return for dialogs (WCAG 2.4.3): a control whose FocusRing has
+// `returns-focus` set notes itself here when it takes the focus. A Dialog
+// remembers the control noted last when it opens and, once it closes, asks
+// that control to take the focus back. Ids are handed out on first focus.
+export global FocusReturn {
+    in-out property <int> serial: 0;
+    // The control that took the focus last (0 = none yet).
+    in-out property <int> last: 0;
+    // The control asked to take the focus back (0 = none).
+    in-out property <int> target: 0;
+
+    public function next-id() -> int {
+        FocusReturn.serial += 1;
+        return FocusReturn.serial;
+    }
+}
+
 export component FocusRing inherits Rectangle {
     in property <bool> focused;
     in property <length> radius: Theme.r-control + 2px;
+    // Set on controls that open dialogs (PillButton, ValueRow, LinkRow,
+    // LinkText), call `note()` from their `focus-gained` and wire `restore`
+    // to their own focus call: a Dialog opened from the control gives the
+    // focus back when it closes.
+    in property <bool> returns-focus: false;
+    callback restore();
+    private property <int> focus-id: 0;
+    // Call from the control's `focus-gained`: it runs at once, so a Dialog
+    // the same click opens sees this control as its opener.
+    public function note() {
+        if (root.returns-focus) {
+            if (root.focus-id == 0) { root.focus-id = FocusReturn.next-id(); }
+            FocusReturn.last = root.focus-id;
+        }
+    }
+    // Waits past the Dialog's own check, which cancels the request while
+    // the dialog is still open (an answer that keeps it up, e.g. busy).
+    Timer {
+        interval: 120ms;
+        running: root.focus-id != 0 && FocusReturn.target == root.focus-id;
+        triggered => {
+            FocusReturn.target = 0;
+            root.restore();
+        }
+    }
     property <bool> show-ring: root.focused && InputModality.keyboard;
     // In dark mode `accent-fill` is lifted for black text, so a white
     // band falls under 3:1 on it whatever the accent. The inner band is

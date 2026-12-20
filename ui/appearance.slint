@@ -38,7 +38,7 @@ export component AccentPicker {
     private property <int> current: -1;
     private property <int> focus-to: -1;
     HorizontalLayout {
-        spacing: 10px;
+        spacing: 8px;
         alignment: end;
         for c[i] in root.accents: VerticalLayout {
             alignment: center;
@@ -127,7 +127,7 @@ export component AppearanceGroup inherits GroupBox {
             current: Theme.glass-style;
             selected(i) => {
                 Theme.glass-style = i;
-                Theme.glass-opacity = i == 0 ? 0.45 : (i == 1 ? 0.20 : 0.05);
+                Theme.glass-opacity = Theme.glass-style-opacity;
                 root.glass-style-changed(i);
                 AppearanceEvents.changed();
                 root.glass-opacity-changed(Theme.glass-opacity);

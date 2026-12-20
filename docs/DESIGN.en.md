@@ -2,7 +2,7 @@
 
 [Tiếng Việt](DESIGN.md) · **English**
 
-> `Cargo.toml`: `cino-ui` `0.11.1` (`v0.11.1`). Slint `1.19.1` (`compat-1-2`). Windows 11 native.
+> `Cargo.toml`: `cino-ui` `0.11.2` (`v0.11.2`). Slint `1.19.1` (`compat-1-2`). Windows 11 native.
 
 This document explains the design decisions behind `cino-ui`: token model, type scale, icon grid, window chrome rules, motion routing, naming freeze, and integration conventions. Usage lives in [README.en.md](../README.en.md); build and gate commands live in [BUILD.en.md](BUILD.en.md).
 
@@ -43,7 +43,7 @@ Normal/hover/pressed/selected/disabled states use semantic tokens, remain distin
 - `in-out property <int> family: 0;` (index into `Theme.families`, default `0` = Cinder)
 - `in-out property <bool> dark: true;`
 - `in-out property <color> accent: #0a7aff;`
-- `in-out property <float> glass-opacity: 0.35;` (Liquid Glass, 0 to 1)
+- `in-out property <float> glass-opacity: 0.45;` (Liquid Glass, 0 to 1)
 - `in-out property <int> glass-style: 0;` (Regular/Clear/Crystal)
 - `in-out property <bool> reduced-transparency: false;`
 - `in-out property <bool> frosted: false;`
@@ -58,7 +58,7 @@ Every other color, radius, font size, and line-height factor is a derived `out p
 
 ### Theme families
 
-Two core themes (`Theme.family`): **Cinder** (`0`, default) uses opaque Windows 11-style surfaces; **Liquid Glass** (`1`) uses translucent surfaces with `backdrop-blur`, Fresnel rim (`glass-border`), and larger corner radii. Three glass presets (`glass-style`): Regular, Clear, Crystal. Adjust opacity via `glass-opacity` (default 0.35, changes per preset). When `reduced-transparency` is on, blur is removed and solid backgrounds are used. `frosted` makes glass less transparent. `glass-popup` provides a minimum opaque floor for popups so text is readable. See [liquid-glass.md](liquid-glass.md).
+Two core themes (`Theme.family`): **Cinder** (`0`, default) uses opaque Windows 11-style surfaces; **Liquid Glass** (`1`) uses translucent surfaces with `backdrop-blur`, Fresnel rim (`glass-border`), and larger corner radii. Three glass presets (`glass-style`): Regular, Clear, Crystal (names follow `Lang`; Vietnamese Thường, Trong, Pha lê). Adjust opacity via `glass-opacity` (default 0.45; picking a preset resets it to `glass-style-opacity`: 0.45, 0.20, 0.05). When `reduced-transparency` is on, blur is removed and solid backgrounds are used. `frosted` makes glass less transparent. `glass-popup` provides a minimum opaque floor for popups so text is readable. See [liquid-glass.md](liquid-glass.md).
 
 ## 3. Type scale
 
