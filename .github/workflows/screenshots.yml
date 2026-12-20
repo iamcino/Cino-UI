@@ -71,8 +71,18 @@ jobs:
             }
             if (-not $ok) { throw "capture failed: $($s[4])" }
           }
+      # Only the gallery set taken above: the real-app shots (udm-*, yeager-*)
+      # come from the apps' own capture lane and keep their own provenance.
       - name: Check provenance
-        run: python tools/shots_fresh.py --release-commit HEAD
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p target/gallery-shots
+          for f in $(git status --porcelain --untracked-files=all docs/screenshots | awk '{print $2}' | grep '\.png$'); do
+            cp "$f" "$f.json" target/gallery-shots/
+          done
+          ls target/gallery-shots
+          python tools/shots_fresh.py --release-commit HEAD --shots-dir target/gallery-shots
       - name: Commit screenshots
         shell: bash
         run: |
