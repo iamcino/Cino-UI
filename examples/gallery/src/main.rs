@@ -536,8 +536,10 @@ fn selftest_focus() -> Result<i32, slint::PlatformError> {
         };
         let forward = ui.get_focus_log().to_string();
         println!("FOC-01 log {forward}");
-        let shot = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../docs/screenshots/0.2.0-rc1/focus-clipped-keyboard.png");
+        // Probe output, not a tracked screenshot: written under target/.
+        let shot_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/probes");
+        let _ = std::fs::create_dir_all(&shot_dir);
+        let shot = shot_dir.join("focus-clipped-keyboard.png");
         if let Ok(buf) = ui.window().take_snapshot() {
             let _ = png::save_png(&shot, &buf);
             println!("FOC-04 snapshot {}", shot.display());
