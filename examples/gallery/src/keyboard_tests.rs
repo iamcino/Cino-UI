@@ -6,7 +6,7 @@
 use crate::{GalleryWindow, Lang, Theme};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
-use slint::{ComponentHandle, SharedString};
+use slint::{ComponentHandle, Model, SharedString};
 
 fn press(ui: &GalleryWindow, key: impl Into<SharedString>) {
     let text: SharedString = key.into();
@@ -340,4 +340,40 @@ fn wizard_buttons_move_between_steps() {
     assert_eq!(ui.get_wizard_step(), 1);
     find(&ui, AccessibleRole::Button, "Back").mock_single_click(PointerEventButton::Left);
     assert_eq!(ui.get_wizard_step(), 0);
+}
+
+#[test]
+fn data_table_moves_activates_and_sorts() {
+    let ui = english_gallery();
+    ui.window().set_size(slint::LogicalSize::new(880., 3000.));
+    crate::wire_table(&ui);
+    ui.set_page(1);
+    let row = |label: &str| find(&ui, AccessibleRole::ListItem, label);
+    row("notes.md").mock_single_click(PointerEventButton::Left);
+    assert_eq!(ui.get_table_pick(), 3);
+    assert_eq!(row("notes.md").accessible_item_selected(), Some(true));
+    press(&ui, Key::DownArrow);
+    assert_eq!(ui.get_table_pick(), 4);
+    press(&ui, Key::End);
+    assert_eq!(ui.get_table_pick(), 5);
+    press(&ui, Key::DownArrow);
+    assert_eq!(ui.get_table_pick(), 5, "no wrap");
+    press(&ui, Key::Home);
+    assert_eq!(ui.get_table_pick(), 0);
+    press(&ui, Key::Return);
+    assert_eq!(ui.get_status(), "Open report-2027.pdf");
+
+    // Size sorts by bytes, ascending first, then flips; the picked row
+    // stays picked.
+    let size = find(&ui, AccessibleRole::Button, "Size");
+    size.mock_single_click(PointerEventButton::Left);
+    let first = |ui: &GalleryWindow| ui.get_table_rows().row_data(0).unwrap().row_data(0).unwrap();
+    assert_eq!(first(&ui), "notes.md");
+    assert_eq!(ui.get_table_sort_order(), crate::SortOrder::Ascending);
+    assert_eq!(find(&ui, AccessibleRole::Button, "Size").accessible_description().as_deref(), Some("Sorted ascending"));
+    find(&ui, AccessibleRole::Button, "Size").mock_single_click(PointerEventButton::Left);
+    assert_eq!(first(&ui), "photos.zip");
+    assert_eq!(ui.get_table_sort_order(), crate::SortOrder::Descending);
+    let picked = ui.get_table_rows().row_data(ui.get_table_pick() as usize).unwrap().row_data(0).unwrap();
+    assert_eq!(picked, "report-2027.pdf");
 }

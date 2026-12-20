@@ -12,6 +12,7 @@ import {
     AppearanceGroup,
     Checkbox, ComboBox, SearchBox, TooltipBubble, Expander, SelectorBar, NumberBox, EmptyState, Skeleton, Avatar, Breadcrumb, CommandBar, CommandButton, CommandSeparator,
     SidePane, WizardSteps, ActionBar, CompactShell,
+    DataTable, TableColumn, SortOrder,
 } from "@cino-ui";
 export { Theme, Lang, InputModality, Motion, FocusReturn } from "@cino-ui";
 // Every optional font pack, so the Appearance page can switch between them.
@@ -76,6 +77,19 @@ export component GalleryWindow inherits Window {
     in-out property <int> segment: 0;
     in-out property <int> list-pick: 1;
     in-out property <int> rail-pick: 0;
+    // DataTable demo: Rust sorts the rows on `table-sort`.
+    in-out property <[[string]]> table-rows: [
+        ["report-2027.pdf", "PDF", "24.6 MB", "18/12/2026"],
+        ["photos.zip", "ZIP", "1.2 GB", "02/11/2026"],
+        ["setup.exe", Lang.t("Ứng dụng", "App"), "88 MB", "20/12/2026"],
+        ["notes.md", "Markdown", "12 KB", "19/12/2026"],
+        ["podcast-07.mp3", "MP3", "64.3 MB", "30/10/2026"],
+        ["dataset.csv", "CSV", "310 MB", "07/12/2026"],
+    ];
+    in-out property <int> table-pick: 0;
+    in-out property <int> table-sort-column: -1;
+    in-out property <SortOrder> table-sort-order: SortOrder.none;
+    callback table-sort(int, SortOrder);
     in-out property <bool> feature-a: true;
     in-out property <string> status: Lang.t("Sẵn sàng", "Ready");
     // 0.12 controls and layouts.
@@ -395,6 +409,31 @@ export component GalleryWindow inherits Window {
                                         vertical-alignment: center;
                                     }
                                 }
+                            }
+                        }
+                        GroupBox {
+                            title: Lang.t("Bảng dữ liệu · DataTable", "Data table · DataTable");
+                            DataTable {
+                                height: 268px;
+                                label: Lang.t("Tệp đã tải", "Downloaded files");
+                                columns: [
+                                    { title: Lang.t("Tên", "Name"), width: 0px, sortable: true },
+                                    { title: Lang.t("Loại", "Type"), width: 110px, sortable: true },
+                                    { title: Lang.t("Dung lượng", "Size"), width: 110px, sortable: true, end: true },
+                                    { title: Lang.t("Ngày", "Date"), width: 120px, sortable: true, end: true },
+                                ];
+                                rows: root.table-rows;
+                                current-row <=> root.table-pick;
+                                sort-column: root.table-sort-column;
+                                sort-order: root.table-sort-order;
+                                sort-requested(c, order) => { root.table-sort(c, order); }
+                                row-activated(i) => { root.status = Lang.t("Mở ", "Open ") + root.table-rows[i][0]; }
+                            }
+                            DataTable {
+                                height: 120px;
+                                label: Lang.t("Bảng trống", "Empty table");
+                                columns: [{ title: Lang.t("Tên", "Name"), width: 0px }, { title: Lang.t("Dung lượng", "Size"), width: 110px, end: true }];
+                                rows: [];
                             }
                         }
                         GroupBox {

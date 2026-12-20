@@ -2,7 +2,7 @@
 
 import { Theme } from "theme.slint";
 import { SmoothRect } from "smooth.slint";
-import { Motion } from "motion.slint";
+import { Motion, Curves } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
 import { Icon, IconData } from "icons.slint";
 import { Fluent } from "fluent.slint";
@@ -29,7 +29,7 @@ export component Sidebar inherits Rectangle {
     // No in-app backdrop-blur: the only thing behind the sidebar is the
     // window shell's flat fill (the desktop blur comes from DWM), and a blur
     // here only bleeds the caption strip above into a bright seam.
-    animate background { duration: Motion.base; easing: Motion.standard; }
+    animate background { duration: Motion.base; easing: Curves.standard; }
     // Hairline on the edge facing the content (transparent in Cinder).
     Rectangle {
         x: parent.width - 1px;
@@ -188,7 +188,7 @@ export component SidebarItem {
             fill: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
             stroke: root.selected || ta.pressed || ta.has-hover ? Theme.sel-outline : transparent;
             stroke-width: Theme.high-contrast ? (root.selected || ta.pressed ? 2px : 1px) : 0px;
-            animate fill { duration: Motion.fast; easing: Motion.standard; }
+            animate fill { duration: Motion.fast; easing: Curves.standard; }
         }
 
         // Liquid Glass: the selected row is a small lit glass plate (rim
@@ -209,7 +209,7 @@ export component SidebarItem {
             visible: self.height > 0.5px;
             animate height {
                 duration: Motion.base;
-                easing: root.selected ? Motion.decelerate : Motion.accelerate;
+                easing: root.selected ? Curves.decelerate : Curves.accelerate;
             }
 
             SmoothRect {
@@ -356,8 +356,8 @@ export component Page {
             y: root.entered ? 0px : Motion.rise;
             content-width: self.width;
             opacity: root.entered ? 1 : 0;
-            animate opacity { duration: Motion.enter; easing: Motion.standard; }
-            animate y { duration: Motion.enter; easing: Motion.decelerate; }
+            animate opacity { duration: Motion.enter; easing: Curves.standard; }
+            animate y { duration: Motion.enter; easing: Curves.decelerate; }
             VerticalLayout {
                 padding-left: root.side;
                 padding-right: root.side;
@@ -660,7 +660,7 @@ export component NavigationView {
         background: Theme.sidebar-bg;
         accessible-role: navigation;
         accessible-label: Lang.t("Điều hướng", "Navigation");
-        animate background { duration: Motion.base; easing: Motion.standard; }
+        animate background { duration: Motion.base; easing: Curves.standard; }
         Rectangle {
             x: parent.width - 1px;
             width: 1px;

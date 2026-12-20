@@ -11,7 +11,7 @@
 
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
-import { Motion } from "motion.slint";
+import { Motion, Curves } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
 
 // One value per Window, supplied by windows::bind_frame. Native HT codes come
@@ -63,7 +63,7 @@ export component CaptionButton {
             : root.hot ? (root.danger ? Theme.close-hover : Theme.sidebar-sel) : transparent;
         border-color: root.down || root.hot ? Theme.sel-outline : transparent;
         border-width: Theme.high-contrast ? (root.down ? 2px : 1px) : 0px;
-        animate background { duration: Motion.fast; easing: Motion.standard; }
+        animate background { duration: Motion.fast; easing: Curves.standard; }
     }
     Path {
         width: 10px;

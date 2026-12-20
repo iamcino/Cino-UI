@@ -11,7 +11,7 @@
 
 import { Theme } from "theme.slint";
 import { SmoothRect } from "smooth.slint";
-import { Motion } from "motion.slint";
+import { Motion, Curves } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
 import { Icon, IconData } from "icons.slint";
 import { Fluent } from "fluent.slint";
@@ -209,7 +209,7 @@ export component WizardSteps {
                 width: bar.seg;
                 border-radius: 2px;
                 background: i <= root.current ? Theme.accent-fill : Theme.control-off;
-                animate background { duration: Motion.base; easing: Motion.standard; }
+                animate background { duration: Motion.base; easing: Curves.standard; }
             }
         }
     }

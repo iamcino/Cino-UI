@@ -9,7 +9,7 @@
 
 import { Theme } from "theme.slint";
 import { SmoothRect } from "smooth.slint";
-import { Motion } from "motion.slint";
+import { Motion, Curves } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
 import { Icon, IconData, Cino } from "icons.slint";
 import { Fluent } from "fluent.slint";
@@ -64,7 +64,7 @@ export component Checkbox {
                         : ta.has-hover ? Theme.sidebar-hover : transparent;
                     stroke: root.on ? Theme.accent-fill : Theme.control-off-ring;
                     stroke-width: 1px;
-                    animate fill { duration: Motion.fast; easing: Motion.standard; }
+                    animate fill { duration: Motion.fast; easing: Curves.standard; }
                 }
                 if root.on: Icon {
                     width: 16px;
@@ -627,7 +627,7 @@ export component Expander inherits Rectangle {
             height: root.expanded ? inner.preferred-height : 0px;
             animate height {
                 duration: Motion.base;
-                easing: root.expanded ? Motion.decelerate : Motion.accelerate;
+                easing: root.expanded ? Curves.decelerate : Curves.accelerate;
             }
             clip: true;
             inner := VerticalLayout {

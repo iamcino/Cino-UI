@@ -866,6 +866,8 @@ fn interactive() -> Result<(), slint::PlatformError> {
         }
     });
 
+    wire_table(&ui);
+
     ui.show()?;
     #[cfg(windows)]
     let _frame_binding = apply_gallery_frame(&ui, start_glass);
@@ -923,4 +925,57 @@ fn interactive() -> Result<(), slint::PlatformError> {
         });
     }
     ui.run()
+}
+
+/// Sorts the DataTable demo when a header asks: the app owns the order.
+fn wire_table(ui: &GalleryWindow) {
+    let w = ui.as_weak();
+    ui.on_table_sort(move |column, order| {
+        let Some(ui) = w.upgrade() else { return };
+        let rows = ui.get_table_rows();
+        // Names are unique here, so the picked row is found again by name.
+        let picked = rows.row_data(ui.get_table_pick().max(0) as usize).and_then(|r| r.row_data(0));
+        let mut v: Vec<ModelRc<SharedString>> = rows.iter().collect();
+        let key = |r: &ModelRc<SharedString>| -> (f64, String) {
+            let cell = r.row_data(column as usize).unwrap_or_default().to_string();
+            (table_sort_number(column, &cell), cell.to_lowercase())
+        };
+        v.sort_by(|a, b| {
+            let (ka, kb) = (key(a), key(b));
+            ka.0.partial_cmp(&kb.0).unwrap_or(std::cmp::Ordering::Equal).then(ka.1.cmp(&kb.1))
+        });
+        if order == SortOrder::Descending {
+            v.reverse();
+        }
+        let pick = picked.and_then(|p| v.iter().position(|r| r.row_data(0).as_ref() == Some(&p)));
+        ui.set_table_rows(ModelRc::new(VecModel::from(v)));
+        ui.set_table_sort_column(column);
+        ui.set_table_sort_order(order);
+        if let Some(i) = pick {
+            ui.set_table_pick(i as i32);
+        }
+    });
+}
+
+/// Size (column 2) sorts by bytes, date (column 3, dd/mm/yyyy) by day;
+/// the other columns by text (0 here).
+fn table_sort_number(column: i32, cell: &str) -> f64 {
+    match column {
+        2 => {
+            let mut it = cell.split_whitespace();
+            let n: f64 = it.next().and_then(|x| x.parse().ok()).unwrap_or(0.0);
+            let unit = match it.next().unwrap_or("") {
+                "KB" => 1e3,
+                "MB" => 1e6,
+                "GB" => 1e9,
+                _ => 1.0,
+            };
+            n * unit
+        }
+        3 => {
+            let p: Vec<f64> = cell.split('/').filter_map(|x| x.parse().ok()).collect();
+            if p.len() == 3 { p[2] * 10000.0 + p[1] * 100.0 + p[0] } else { 0.0 }
+        }
+        _ => 0.0,
+    }
 }

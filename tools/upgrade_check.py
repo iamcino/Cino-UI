@@ -68,6 +68,32 @@ LINE_RULES = (
 )
 
 
+KIT_INDEX = Path(__file__).resolve().parent.parent / "ui" / "index.slint"
+
+
+def kit_names() -> set[str]:
+    """Every name the kit exports from ui/index.slint."""
+    try:
+        text = KIT_INDEX.read_text(encoding="utf-8")
+    except OSError:
+        return set()
+    names = set()
+    for m in re.finditer(r"export\s*\{([^}]*)\}\s*from", text):
+        names.update(n.strip() for n in m.group(1).split(",") if n.strip())
+    return names
+
+
+def _imports(text: str, source: str) -> set[str]:
+    """Names a .slint file imports from `source` (aliases give the local name)."""
+    out = set()
+    for m in re.finditer(r"import\s*\{([^}]*)\}\s*from\s*\"" + re.escape(source) + r"\"", text, re.S):
+        for part in m.group(1).split(","):
+            part = part.strip()
+            if part:
+                out.add(part.split(" as ")[-1].strip())
+    return out
+
+
 def _files(root: Path):
     for path in sorted(root.rglob("*")):
         if path.is_file() and path.suffix in (".slint", ".rs") and not (set(path.parts) & SKIP):
@@ -93,6 +119,22 @@ def check(root: Path) -> list[str]:
                 continue
             for m in pattern.finditer(text):
                 out.append(f"{level} {rule} {path.relative_to(root)}:{_line_of(text, m.start())}: {message}")
+
+    # Slint imports name by name, so a new kit component never clashes on
+    # its own. It clashes when one file imports the same name from the kit
+    # and from std-widgets, or imports it from the kit and also defines it.
+    kit = kit_names()
+    for path, text in slint_text.items():
+        rel = path.relative_to(root)
+        from_kit = _imports(text, "@cino-ui")
+        from_std = _imports(text, "std-widgets.slint")
+        defined = set(re.findall(r"(?m)^\s*(?:export\s+)?component\s+([A-Za-z][\w-]*)", text))
+        for name in sorted(from_kit & from_std):
+            out.append(f'ERROR name-clash {rel}: {name} is imported from both "@cino-ui" and std-widgets; rename one with `as`.')
+        for name in sorted(from_kit & defined):
+            out.append(f'ERROR name-clash {rel}: {name} is imported from "@cino-ui" and also defined here; rename one with `as`.')
+        for name in sorted((defined - from_kit) & kit):
+            out.append(f"INFO kit-has-it {rel}: the app defines its own {name}; the kit has one too (no clash, the imports are explicit), consider using the kit's.")
 
     exported = " ".join(
         m.group(1) for t in slint_text.values() for m in re.finditer(r'export\s*\{([^}]*)\}\s*from\s*"@cino-ui"', t)
@@ -120,6 +162,10 @@ SAMPLES = {
         "component A { GlassSurface { fill: @linear-gradient(90deg, red 0%, blue 100%); } }\n"
         "component B { Rectangle { background: Theme.accent; } Text { color: Theme.label3; } }\n"
         "component C { ContextMenu { entries: []; } }\n"
+    ),
+    "ui/clash.slint": (
+        'import { ComboBox } from "@cino-ui";\n'
+        'import { ComboBox } from "std-widgets.slint";\n'
     ),
     "src/main.rs": "fn main() { let _kit = cino_ui::bootstrap!(ui, \"app\"); }\n",
 }
@@ -151,7 +197,7 @@ def selftest() -> int:
         _write(good, CLEAN)
         found = {line.split()[1] for line in check(bad)}
         want = {"glass-fill-gradient", "raw-accent-paint", "label3-text", "context-menu-esc",
-                "bootstrap-export:", "icons-renamed", "icons-import"}
+                "bootstrap-export:", "icons-renamed", "icons-import", "name-clash"}
         missing = want - found
         if missing:
             print(f"selftest failed: missing {sorted(missing)} in {sorted(found)}")

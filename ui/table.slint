@@ -1,0 +1,327 @@
+// cino-ui DataTable (0.13): rows of text under a header that sorts.
+//
+// The app owns the data and the order: `rows` is a model of string rows in
+// the order to show, and a header click asks for a new order through
+// `sort-requested`; the app sorts its model and sets `sort-column` and
+// `sort-order` back. Columns have a fixed `width`, or 0 to share what is
+// left. Up and Down move the current row, Page Up/Down a page, Home and End
+// the ends; Enter (or a double click) activates it.
+
+import { Theme } from "theme.slint";
+import { Motion, Curves } from "motion.slint";
+import { InputModality, FocusRing } from "focus.slint";
+import { Icon } from "icons.slint";
+import { Fluent } from "fluent.slint";
+import { Lang } from "lang.slint";
+import { ScrollBar } from "widgets.slint";
+
+export enum SortOrder { none, ascending, descending }
+
+// One column. `width` 0 shares the free width with the other 0 columns.
+// `end` aligns the column's text to the end (numbers, sizes, dates).
+export struct TableColumn {
+    title: string,
+    width: length,
+    sortable: bool,
+    end: bool,
+}
+
+// Header cell: a button when the column sorts.
+component HeaderCell {
+    in property <TableColumn> column;
+    in property <SortOrder> order: SortOrder.none;
+    in property <string> sort-hint;
+    callback clicked();
+
+    min-width: root.column.width > 0 ? root.column.width : 48px;
+    max-width: root.column.width > 0 ? root.column.width : 100000px;
+    preferred-width: root.column.width;
+    horizontal-stretch: root.column.width > 0 ? 0 : 1;
+
+    // Role must be constant: a column that does not sort is a disabled
+    // button.
+    accessible-role: button;
+    accessible-enabled: root.column.sortable;
+    accessible-label: root.column.title;
+    accessible-description: root.order == SortOrder.ascending ? Lang.t("Đang xếp tăng dần", "Sorted ascending")
+        : root.order == SortOrder.descending ? Lang.t("Đang xếp giảm dần", "Sorted descending")
+        : root.column.sortable ? root.sort-hint : "";
+    accessible-action-default => { if (root.column.sortable) { root.clicked(); } }
+
+    Rectangle {
+        border-radius: Theme.r-control;
+        background: root.column.sortable && ta.has-hover ? Theme.sidebar-hover : transparent;
+        animate background { duration: Motion.fast; easing: Curves.standard; }
+    }
+    HorizontalLayout {
+        padding-left: Theme.sp-3;
+        padding-right: Theme.sp-3;
+        spacing: Theme.sp-1;
+        alignment: root.column.end ? end : start;
+        Text {
+            text: root.column.title;
+            color: root.order != SortOrder.none ? Theme.label : Theme.label2;
+            font-size: Theme.fs-sub;
+            font-weight: 600;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if root.order != SortOrder.none: VerticalLayout {
+            alignment: center;
+            Icon {
+                icon: root.order == SortOrder.ascending ? Fluent.chevron-up : Fluent.chevron-down;
+                width: 12px;
+                height: 12px;
+                color: Theme.label;
+            }
+        }
+    }
+    ta := TouchArea {
+        enabled: root.column.sortable;
+        mouse-cursor: root.column.sortable ? pointer : default;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+        }
+        clicked => { root.clicked(); }
+    }
+}
+
+// Body cell text; its box takes the header cell's width rules.
+component Cell inherits Text {
+    in property <TableColumn> column;
+    horizontal-alignment: root.column.end ? right : left;
+    vertical-alignment: center;
+    overflow: elide;
+    color: Theme.label;
+    font-size: Theme.fs-body;
+}
+
+export component DataTable inherits Rectangle {
+    in property <[TableColumn]> columns;
+    in property <[[string]]> rows;
+    // The row the arrows move and Enter activates; -1 for none.
+    in-out property <int> current-row: -1;
+    // The column the rows are sorted by (-1 none) and in which order. The
+    // app sets these after it sorts.
+    in property <int> sort-column: -1;
+    in property <SortOrder> sort-order: SortOrder.none;
+    // The table's name for screen readers.
+    in property <string> label;
+    in property <string> empty-text: Lang.t("Chưa có dữ liệu", "Nothing to show yet");
+    in property <string> sort-hint: Lang.t("Bấm để sắp xếp", "Select to sort");
+    in property <bool> enabled: true;
+    in property <length> row-height: 36px + Theme.line-grow;
+    // A header click: the order the app should sort `column` in next
+    // (ascending first, then it flips).
+    callback sort-requested(int /* column */, SortOrder);
+    callback current-row-changed(int);
+    callback row-activated(int);
+
+    out property <bool> has-focus: fs.has-focus;
+    public function take-focus() { fs.focus(); }
+
+    private property <length> header-height: 32px + Theme.line-grow;
+    private property <int> page-rows: max(1, floor(body.height / root.row-height));
+
+    function move-to(i: int) {
+        if (root.rows.length == 0) { return; }
+        let n = clamp(i, 0, root.rows.length - 1);
+        if (n != root.current-row) {
+            root.current-row = n;
+            root.current-row-changed(n);
+        }
+        // Keep the current row in view.
+        let top = n * root.row-height;
+        if (top + body.content-y < 0px) {
+            body.content-y = -top;
+        } else if (top + root.row-height + body.content-y > body.height) {
+            body.content-y = body.height - top - root.row-height;
+        }
+    }
+    function header-clicked(c: int) {
+        let next = c == root.sort-column && root.sort-order == SortOrder.ascending
+            ? SortOrder.descending : SortOrder.ascending;
+        root.sort-requested(c, next);
+    }
+
+    accessible-role: table;
+    accessible-label: root.label;
+    accessible-description: root.rows.length == 0 ? root.empty-text : "";
+    accessible-enabled: root.enabled;
+
+    background: Theme.group;
+    border-radius: Theme.r-group;
+    border-width: 1px;
+    border-color: Theme.card-border;
+    opacity: root.enabled ? 1.0 : 0.5;
+
+    fs := FocusScope {
+        enabled: root.enabled;
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (root.rows.length == 0) { return reject; }
+            let at = max(0, root.current-row);
+            if (event.text == Key.DownArrow) {
+                InputModality.tab();
+                root.move-to(root.current-row < 0 ? 0 : at + 1);
+                return accept;
+            }
+            if (event.text == Key.UpArrow) {
+                InputModality.tab();
+                root.move-to(at - 1);
+                return accept;
+            }
+            if (event.text == Key.PageDown || event.text == Key.PageUp) {
+                InputModality.tab();
+                root.move-to(at + (event.text == Key.PageDown ? root.page-rows : -root.page-rows));
+                return accept;
+            }
+            if (event.text == Key.Home || event.text == Key.End) {
+                InputModality.tab();
+                root.move-to(event.text == Key.Home ? 0 : root.rows.length - 1);
+                return accept;
+            }
+            if (event.text == Key.Return && root.current-row >= 0) {
+                root.row-activated(root.current-row);
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+
+    VerticalLayout {
+        padding: 4px;
+        spacing: 0px;
+        HorizontalLayout {
+            height: root.header-height;
+            spacing: 0px;
+            padding-left: 4px;
+            padding-right: 4px;
+            for column[c] in root.columns: HeaderCell {
+                column: column;
+                order: c == root.sort-column ? root.sort-order : SortOrder.none;
+                sort-hint: root.sort-hint;
+                clicked => {
+                    fs.focus();
+                    root.header-clicked(c);
+                }
+            }
+        }
+        Rectangle {
+            height: 1px;
+            background: Theme.separator;
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            min-height: root.row-height;
+            clip: true;
+            body := Flickable {
+                width: parent.width;
+                height: parent.height;
+                content-height: root.rows.length * root.row-height;
+                for row[i] in root.rows: Rectangle {
+                    y: i * root.row-height;
+                    height: root.row-height;
+                    width: parent.width;
+                    accessible-role: list-item;
+                    accessible-label: row.length > 0 ? row[0] : "";
+                    accessible-item-index: i;
+                    accessible-item-count: root.rows.length;
+                    accessible-item-selectable: true;
+                    accessible-item-selected: i == root.current-row;
+                    accessible-action-default => { root.move-to(i); root.row-activated(i); }
+                    // A plain Rectangle, not SmoothRect: a long list pays
+                    // for every element in every row, and a soft hover
+                    // fill hides the corner steps SmoothRect would fix.
+                    Rectangle {
+                        x: 4px;
+                        width: parent.width - 8px;
+                        height: parent.height - 2px;
+                        y: 1px;
+                        border-radius: Theme.r-control;
+                        background: i == root.current-row ? Theme.sidebar-sel
+                            : rta.has-hover ? Theme.sidebar-hover : transparent;
+                        border-color: i == root.current-row ? Theme.sel-outline : transparent;
+                        border-width: Theme.high-contrast ? 1px : 0px;
+                        animate background { duration: Motion.fast; easing: Curves.standard; }
+                    }
+                    // Fluent's selection pill.
+                    Rectangle {
+                        x: 4px;
+                        y: (parent.height - self.height) / 2;
+                        width: 3px;
+                        height: i == root.current-row ? min(16px, parent.height - 12px) : 0px;
+                        visible: self.height > 0.5px;
+                        border-radius: 1.5px;
+                        background: Theme.accent-fill;
+                        animate height { duration: Motion.base; easing: Curves.decelerate; }
+                    }
+                    HorizontalLayout {
+                        padding-left: 4px;
+                        padding-right: 4px;
+                        for column[c] in root.columns: Rectangle {
+                            min-width: column.width > 0 ? column.width : 48px;
+                            max-width: column.width > 0 ? column.width : 100000px;
+                            preferred-width: column.width;
+                            horizontal-stretch: column.width > 0 ? 0 : 1;
+                            Cell {
+                                x: Theme.sp-3;
+                                width: parent.width - 2 * Theme.sp-3;
+                                height: parent.height;
+                                column: column;
+                                text: c < row.length ? row[c] : "";
+                                font-weight: c == 0 && i == root.current-row ? 600 : 400;
+                                color: c == 0 ? Theme.label : Theme.label2;
+                            }
+                        }
+                    }
+                    rta := TouchArea {
+                        enabled: root.enabled;
+                        pointer-event(event) => {
+                            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+                        }
+                        clicked => {
+                            fs.focus();
+                            root.move-to(i);
+                        }
+                        double-clicked => {
+                            root.move-to(i);
+                            root.row-activated(i);
+                        }
+                    }
+                }
+            }
+            if root.rows.length == 0: Text {
+                text: root.empty-text;
+                color: Theme.label2;
+                font-size: Theme.fs-body;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+            ScrollBar {
+                x: parent.width - self.width - 2px;
+                y: 2px;
+                height: parent.height - 4px;
+                viewport-y <=> body.content-y;
+                viewport-height: body.content-height;
+                visible-height: body.height;
+            }
+        }
+    }
+    FocusRing {
+        focused: fs.has-focus;
+        radius: Theme.r-group + 2px;
+        x: -3px;
+        y: -3px;
+        width: parent.width + 6px;
+        height: parent.height + 6px;
+    }
+}
