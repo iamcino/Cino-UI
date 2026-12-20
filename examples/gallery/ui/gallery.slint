@@ -11,7 +11,7 @@ import {
     Dialog, ListSheet, DialogFrame, DialogHeader, DialogBody, DialogFooter, NoticeKind, NoticeStrip, Toast, CountdownPill, PathPicker, ContextMenu,
     AppearanceGroup,
 } from "@cino-ui";
-export { Theme, Lang, InputModality, Motion } from "@cino-ui";
+export { Theme, Lang, InputModality, Motion, FocusReturn } from "@cino-ui";
 // Every optional font pack, so the Appearance page can switch between them.
 import { BeVietnamPro } from "@cino-ui-fonts/be-vietnam-pro.slint";
 import { IbmPlexSans } from "@cino-ui-fonts/ibm-plex-sans.slint";
@@ -63,6 +63,8 @@ export component GalleryWindow inherits Window {
 
     in-out property <int> page: 0;
     in-out property <bool> dialog-open;
+    // Tests: an answer that keeps the dialog open (like a busy update).
+    in-out property <bool> dialog-keep-open: false;
     in-out property <bool> sheet-open;
     in property <[string]> list-items: ["example.com", "*.cino.dev"];
     in property <string> list-error;
@@ -857,7 +859,7 @@ export component GalleryWindow inherits Window {
                                         parent: Lang.t("Dự án", "Projects");
                                         title: "Cino UI";
                                         parent-clicked => { root.status = "breadcrumb"; }
-                                        TextField { width: 140px; placeholder: Lang.t("Tìm", "Search"); }
+                                        TextField { width: 140px; placeholder: Lang.t("Tìm", "Search"); label: Lang.t("Tìm việc", "Search tasks"); }
                                         PillButton { text: Lang.t("Thêm việc", "Add task"); primary: true; }
                                     }
                                     VerticalLayout {
@@ -900,7 +902,7 @@ export component GalleryWindow inherits Window {
         buttons: [Lang.t("Để sau", "Later"), Lang.t("Cập nhật", "Update")];
         answered(i) => {
             root.status = i == 1 ? "update" : "later";
-            root.dialog-open = false;
+            if (!root.dialog-keep-open) { root.dialog-open = false; }
         }
     }
 

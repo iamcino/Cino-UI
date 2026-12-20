@@ -151,11 +151,27 @@ export component ThemeSwitch {
         if (root.has-focus) { root.focus-noted(); }
     }
 
-    width: 100px;
+    // Grows with the longer label so it never clips at large text sizes
+    // (Windows text size up to 225%): the label needs its own width plus
+    // the knob's 50px. 100px at 100% text size, as before.
+    width: max(100px, max(light-measure.preferred-width, dark-measure.preferred-width) + 58px);
     height: 36px;
     accessible-role: switch;
     accessible-checkable: true;
     accessible-checked: root.dark;
+
+    light-measure := Text {
+        visible: false;
+        text: root.light-label;
+        font-size: Theme.fs-sub;
+        font-weight: 600;
+    }
+    dark-measure := Text {
+        visible: false;
+        text: root.dark-label;
+        font-size: Theme.fs-sub;
+        font-weight: 600;
+    }
     // Checked means dark: read as "Dark mode, on" with the shown label.
     accessible-label: Lang.t("Chế độ tối", "Dark mode");
     accessible-value: root.dark ? root.dark-label : root.light-label;
@@ -688,6 +704,9 @@ export component Segmented {
 // ignored, and a dot stands in for the spinner. The dot is content, so
 // reduced motion does not hide it.
 export component PillButton {
+    // A Dialog or ListSheet opened from here gives the focus back when
+    // it closes (FocusReturn). Dialog turns it off on its own buttons.
+    in property <bool> returns-focus: true;
     in property <string> text;
     in property <bool> primary: false;
     in property <bool> enabled: true;
@@ -777,11 +796,12 @@ export component PillButton {
                 reject
             }
             focus-gained(reason) => {
+                ring.note();
                 if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
                 if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
             }
         }
-        FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+        ring := FocusRing { focused: fs.has-focus; returns-focus: root.returns-focus; restore => { fs.focus(); } x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
         ta := TouchArea {
             enabled: root.live;
             pointer-event(event) => {
@@ -968,8 +988,9 @@ export component Swatch inherits Rectangle {
     // Analytical radial-gradient SDF circle: Slint's femtovg renderer passes
     // scale_factor.ceil() as dpi, shrinking fringe_width to 0.5px at 150% DPI
     // and aliasing bare border-radius circles. Radial stops stay smooth at any DPI.
-    width: 26px;
-    height: 26px;
+    // 28px: the kit's minimum target size (Fluent compact control height).
+    width: 28px;
+    height: 28px;
     background: root.selected
         ? @radial-gradient(circle,
             root.swatch-color 0%,
@@ -1015,7 +1036,7 @@ export component Swatch inherits Rectangle {
             if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
         }
     }
-    FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; radius: 17px; }
+    FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; radius: 18px; }
     TouchArea {
         pointer-event(event) => {
             if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
@@ -1030,6 +1051,10 @@ export component Swatch inherits Rectangle {
 // Single-line text field with a placeholder.
 export component TextField {
     in property <string> placeholder;
+    // The name screen readers read (Slint refuses `accessible-label` on a
+    // component whose root has no role, so the field takes it here). Left
+    // empty, the placeholder names the field.
+    in property <string> label;
     in-out property <string> text;
     in property <bool> enabled: true;
     callback accepted(string);
@@ -1080,7 +1105,7 @@ export component TextField {
         vertical-alignment: center;
         single-line: true;
         accessible-role: text-input;
-        accessible-label: root.accessible-label != "" ? root.accessible-label : root.placeholder;
+        accessible-label: root.label != "" ? root.label : root.placeholder;
         accessible-placeholder-text: root.placeholder;
         accessible-enabled: root.enabled;
         enabled: root.enabled;
@@ -1096,6 +1121,9 @@ export component TextField {
 
 // A status row: title on the left, value on the right, opens a page on click.
 export component ValueRow {
+    // A Dialog or ListSheet opened from here gives the focus back when
+    // it closes (FocusReturn). Dialog turns it off on its own buttons.
+    in property <bool> returns-focus: true;
     in property <string> title;
     in property <string> subtitle;
     in property <string> value;
@@ -1178,11 +1206,12 @@ export component ValueRow {
             reject
         }
         focus-gained(reason) => {
+            ring.note();
             if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
             if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
         }
     }
-    FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+    ring := FocusRing { focused: fs.has-focus; returns-focus: root.returns-focus; restore => { fs.focus(); } x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
     ta := TouchArea {
         pointer-event(event) => {
             if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
@@ -1196,6 +1225,9 @@ export component ValueRow {
 
 // A link row: a site's logo, its name and address, and a chevron.
 export component LinkRow {
+    // A Dialog or ListSheet opened from here gives the focus back when
+    // it closes (FocusReturn). Dialog turns it off on its own buttons.
+    in property <bool> returns-focus: true;
     in property <image> icon;
     in property <string> title;
     in property <string> subtitle;
@@ -1277,11 +1309,12 @@ export component LinkRow {
             reject
         }
         focus-gained(reason) => {
+            ring.note();
             if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
             if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
         }
     }
-    FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+    ring := FocusRing { focused: fs.has-focus; returns-focus: root.returns-focus; restore => { fs.focus(); } x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
     link-ta := TouchArea {
         mouse-cursor: pointer;
         pointer-event(event) => {
@@ -1482,6 +1515,9 @@ export component Badge {
 
 // Text that acts like a link, in the accent.
 export component LinkText inherits Text {
+    // A Dialog or ListSheet opened from here gives the focus back when
+    // it closes (FocusReturn). Dialog turns it off on its own buttons.
+    in property <bool> returns-focus: true;
     callback clicked();
     out property <bool> has-focus: fs.has-focus;
     public function take-focus() { fs.focus(); }
@@ -1503,11 +1539,12 @@ export component LinkText inherits Text {
             reject
         }
         focus-gained(reason) => {
+            ring.note();
             if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
             if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
         }
     }
-    FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+    ring := FocusRing { focused: fs.has-focus; returns-focus: root.returns-focus; restore => { fs.focus(); } x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
     ta := TouchArea {
         mouse-cursor: pointer;
         pointer-event(event) => {

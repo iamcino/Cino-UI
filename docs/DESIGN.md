@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](DESIGN.en.md)
 
-> `Cargo.toml`: `cino-ui` `0.11.1` (`v0.11.1`). Slint `1.19.1` (`compat-1-2`). Windows 11 native.
+> `Cargo.toml`: `cino-ui` `0.11.2` (`v0.11.2`). Slint `1.19.1` (`compat-1-2`). Windows 11 native.
 
 Tài liệu này giải thích các quyết định thiết kế của `cino-ui`: mô hình token, thang chữ, lưới icon, quy tắc khung cửa sổ, điều hướng thời lượng animation, đóng băng tên, và quy ước tích hợp. Cách dùng nằm ở [README](../README.md), cách build và chạy cổng kiểm tra nằm ở [BUILD](BUILD.md).
 
@@ -43,8 +43,8 @@ Normal/hover/pressed/selected/disabled dùng token ngữ nghĩa, phân biệt đ
 - `in-out property <int> family: 0;` (chỉ số trong `Theme.families`, mặc định `0` = Cinder)
 - `in-out property <bool> dark: true;`
 - `in-out property <color> accent: #0a7aff;`
-- `in-out property <float> glass-opacity: 0.35;` (Liquid Glass, 0 đến 1)
-- `in-out property <int> glass-style: 0;` (Regular/Clear/Crystal)
+- `in-out property <float> glass-opacity: 0.45;` (Liquid Glass, 0 đến 1)
+- `in-out property <int> glass-style: 0;` (Thường/Trong/Pha lê, tiếng Anh Regular/Clear/Crystal)
 - `in-out property <bool> reduced-transparency: false;`
 - `in-out property <bool> frosted: false;`
 - `in-out property <bool> high-contrast: false;` và `in-out property <ContrastColors> contrast-colors;` (chủ đề tương phản của Windows)
@@ -58,7 +58,7 @@ Mọi token màu, bo góc, cỡ chữ và line-height còn lại đều là `out
 
 ### Theme families
 
-Hai theme chính (`Theme.family`): **Cinder** (`0`, mặc định) dùng bề mặt đặc kiểu Windows 11; **Liquid Glass** (`1`) dùng bề mặt trong mờ với `backdrop-blur`, viền Fresnel (`glass-border`), và bo góc lớn hơn. Ba preset kính (`glass-style`): Regular, Clear, Crystal. Điều chỉnh độ đục bằng `glass-opacity` (mặc định 0.35, thay đổi theo preset). `reduced-transparency` bật thì bỏ blur, dùng nền đặc. `frosted` làm kính đục hơn. `glass-popup` tạo sàn đục tối thiểu cho popup để chữ đọc được. Xem [liquid-glass.md](liquid-glass.md).
+Hai theme chính (`Theme.family`): **Cinder** (`0`, mặc định) dùng bề mặt đặc kiểu Windows 11; **Liquid Glass** (`1`) dùng bề mặt trong mờ với `backdrop-blur`, viền Fresnel (`glass-border`), và bo góc lớn hơn. Ba preset kính (`glass-style`): Thường, Trong, Pha lê (Regular, Clear, Crystal; tên theo `Lang`). Điều chỉnh độ đục bằng `glass-opacity` (mặc định 0.45; chọn preset sẽ đặt về `glass-style-opacity`: 0.45, 0.20, 0.05). `reduced-transparency` bật thì bỏ blur, dùng nền đặc. `frosted` làm kính đục hơn. `glass-popup` tạo sàn đục tối thiểu cho popup để chữ đọc được. Xem [liquid-glass.md](liquid-glass.md).
 
 ## 3. Thang chữ
 

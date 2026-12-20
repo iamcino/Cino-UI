@@ -7,7 +7,7 @@ import { Lang } from "lang.slint";
 import { Motion } from "motion.slint";
 import { Cino, Icon } from "icons.slint";
 import { Fluent } from "fluent.slint";
-import { InputModality, FocusRing } from "focus.slint";
+import { InputModality, FocusRing, FocusReturn } from "focus.slint";
 import { PillButton, TextField, ScrollBar, LinkText } from "widgets.slint";
 
 // Modal dialog over the whole window. Place it near the end of the Window so
@@ -18,7 +18,7 @@ export component Dialog inherits Rectangle {
     in property <string> heading;
     in property <string> body;
     in property <string> link;               // optional, e.g. "See what's new"
-    in property <[string]> buttons: ["OK"];
+    in property <[string]> buttons: [Lang.t("Đồng ý", "OK")];
     in property <bool> busy: false;          // disables the buttons (e.g. downloading)
     in property <length> card-width: 380px;
     // The accent (default) button: it takes the focus when the dialog opens
@@ -30,8 +30,33 @@ export component Dialog inherits Rectangle {
     // dialog, or the first non-primary one. -1 turns Esc off.
     in property <int> cancel-index: root.buttons.length == 1 ? 0
         : (root.primary-index == 0 ? root.buttons.length - 1 : 0);
+    // When the dialog closes, the kit control that opened it (a PillButton,
+    // ValueRow, LinkRow or LinkText) takes the focus back. An answer that
+    // keeps the dialog open (busy, a next step) keeps the focus inside.
+    // Set false when the app moves the focus itself.
+    in property <bool> return-focus: true;
     callback answered(int);                  // index into buttons
     callback link-clicked();
+
+    private property <int> opener: 0;
+    init => { root.opener = FocusReturn.last; }
+    function answer(i: int) {
+        if (root.return-focus && root.opener != 0) {
+            FocusReturn.target = root.opener;
+            still-open.running = true;
+        }
+        root.answered(i);
+    }
+    // Fires only while the dialog still exists: an answer that left it
+    // open cancels the focus return (the opener waits longer than this).
+    still-open := Timer {
+        interval: 40ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            if (FocusReturn.target == root.opener) { FocusReturn.target = 0; }
+        }
+    }
 
     // Slint has no dialog role: the card reads as a named group.
     accessible-role: groupbox;
@@ -56,7 +81,7 @@ export component Dialog inherits Rectangle {
         capture-key-pressed(event) => {
             if (event.text == Key.Escape) {
                 if (!root.busy && root.cancel-index >= 0 && root.cancel-index < root.buttons.length) {
-                    root.answered(root.cancel-index);
+                    root.answer(root.cancel-index);
                 }
                 return accept;
             }
@@ -105,6 +130,7 @@ export component Dialog inherits Rectangle {
                 alignment: start;
                 LinkText {
                     property <bool> wanted: root.want == -1;
+                    returns-focus: false;
                     text: root.link;
                     clicked => { root.link-clicked(); }
                     changed wanted => {
@@ -127,7 +153,8 @@ export component Dialog inherits Rectangle {
                     text: label;
                     primary: i == root.primary-index;
                     enabled: !root.busy;
-                    clicked => { root.answered(i); }
+                    returns-focus: false;
+                    clicked => { root.answer(i); }
                     init => {
                         if (i == root.primary-index) {
                             self.take-focus();
@@ -234,9 +261,29 @@ export component ListSheet {
     in property <string> error;
     in property <string> highlight;
 
+    // Like Dialog.return-focus: on close, the control that opened the
+    // sheet takes the focus back.
+    in property <bool> return-focus: true;
     callback add(string);
     callback remove(string);
     callback close();
+
+    private property <int> opener: 0;
+    function request-close() {
+        if (root.return-focus && root.opener != 0) {
+            FocusReturn.target = root.opener;
+            still-open.running = true;
+        }
+        root.close();
+    }
+    still-open := Timer {
+        interval: 40ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            if (FocusReturn.target == root.opener) { FocusReturn.target = 0; }
+        }
+    }
 
     accessible-role: groupbox;
     accessible-label: root.title;
@@ -244,7 +291,10 @@ export component ListSheet {
 
     width: 100%;
     height: 100%;
-    init => { input.focus-input(); }
+    init => {
+        root.opener = FocusReturn.last;
+        input.focus-input();
+    }
 
     Rectangle { background: Theme.scrim; }
     TouchArea { }
@@ -255,7 +305,7 @@ export component ListSheet {
         // Captured before the text field so Esc closes even while typing.
         capture-key-pressed(e) => {
             if (e.text == Key.Escape) {
-                root.close();
+                root.request-close();
                 return accept;
             }
             reject
@@ -399,7 +449,7 @@ export component ListSheet {
                     PillButton {
                         text: root.done-text;
                         primary: true;
-                        clicked => { root.close(); }
+                        clicked => { root.request-close(); }
                     }
                 }
             }

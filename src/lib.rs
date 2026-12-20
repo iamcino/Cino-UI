@@ -1,6 +1,6 @@
 //! # cino-ui
 //!
-//! Cino's shared Slint UI library, distilled from Yeager and EasyKey.
+//! Cino's shared Slint UI library, distilled from UDM and Yeager.
 //!
 //! * `ui/` holds the Slint components. A build script registers them as the
 //!   `@cino-ui` library with [`library_paths`], and `.slint` files then

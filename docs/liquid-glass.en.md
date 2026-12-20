@@ -30,7 +30,7 @@ slint = { version = "1.19.1", default-features = false, features = [
     "accessibility",
     "compat-1-2",
 ] }
-cino-ui = { version = "0.11.1", features = ["windows", "renderer-femtovg", "renderer-skia"] }
+cino-ui = { version = "0.11.2", features = ["windows", "renderer-femtovg", "renderer-skia"] }
 ```
 
 > The CPU optical module `cino_ui::glass` (for lens showcase scenes) is behind the opt-in `glass-optics` feature and won't bloat your binary if unused.
@@ -50,12 +50,12 @@ cargo run -p cino-ui-gallery
 
 - `Theme.family`: `0` = `Cinder`, `1` = `Liquid Glass`.
 - `Theme.glass`: derived attribute (`family == 1`), enables glass surfaces, 135° Fresnel reflection rims (`Theme.glass-border`), light-surface touch shadow rims (`Theme.glass-ambient-ring`), larger glass corners, a translucent sidebar with a `Theme.sidebar-edge` line on its right edge, and **transparent lens knob effect when pressing/dragging** on `Switch` and `Slider`.
-- `Theme.glass-style`: three Apple-standard material presets (`Theme.glass-styles: ["Regular", "Clear", "Crystal"]`):
+- `Theme.glass-style`: three Apple-standard material presets (`Theme.glass-styles`, named through `Lang`: "Regular", "Clear", "Crystal" / Vietnamese "Thường", "Trong", "Pha lê"):
   - `0` (`Regular`): thicker blur (`8px` / `14px`), default opacity `0.45`, text stays readable on complex backgrounds.
   - `1` (`Clear`): medium blur (`5px` / `10px`), default opacity `0.20`, balanced clarity for desktop/images.
   - `2` (`Crystal`): minimal blur (`2px` / `6px`), default opacity `0.05`, sharp bright edges like crystal.
-- `Theme.glass-opacity`: glass transparency factor (`0.0` = maximum transparency, `1.0` = heavy frost), can be adjusted manually after selecting a preset. Initial value is `0.45` (the Regular preset); when the user selects a style in AppearanceGroup, it changes to that preset's value (0.45 for Regular, 0.20 for Clear, 0.05 for Crystal).
-- `Theme.glass-icon-style`: how icons are drawn on glass (`Theme.glass-icon-styles: ["Line", "Clear", "Color"]`). `0` line icons with no tile, `1` (default) icons on a frosted glass tile, `2` colour glyphs on a glass tile. Cinder is unaffected.
+- `Theme.glass-opacity`: glass transparency factor (`0.0` = maximum transparency, `1.0` = heavy frost), can be adjusted manually after selecting a preset. Initial value is `0.45` (the Regular preset); when the user selects a style in AppearanceGroup, it changes to that preset's value (0.45 for Regular, 0.20 for Clear, 0.05 for Crystal), also readable as the `Theme.glass-style-opacity` token.
+- `Theme.glass-icon-style`: how icons are drawn on glass (`Theme.glass-icon-styles`, named through `Lang`: "Line", "Clear", "Color" / Vietnamese "Nét", "Trong", "Màu"). `0` line icons with no tile, `1` (default) icons on a frosted glass tile, `2` colour glyphs on a glass tile. Cinder is unaffected.
 - `Theme.reduced-transparency`: set via `cino_ui::windows::should_reduce_transparency()`; when on, blur is removed and solid backgrounds with sufficient contrast are used.
 
 `AppearanceGroup` includes **Theme**, **Glass Style**, **Icon Style** and a **Glass Opacity** slider (only visible when `Liquid Glass` is selected). In Liquid Glass the Dark mode row uses `ThemeSwitch` (a sun/moon switch) instead of `Switch`:

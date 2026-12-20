@@ -126,3 +126,54 @@ fn accent_swatches_follow_arrow_keys() {
     assert_eq!(find(&ui, AccessibleRole::RadioButton, "Green").accessible_checked(), Some(true));
     assert_eq!(find(&ui, AccessibleRole::RadioButton, "Blue").accessible_checked(), Some(false));
 }
+
+// Past the Dialog's own check (40ms) and the opener's wait (120ms).
+// Steps of one frame, as real time passes.
+fn settle_focus_return() {
+    for _ in 0..13 {
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(16));
+        slint::platform::update_timers_and_animations();
+    }
+}
+
+#[test]
+fn dialog_gives_the_focus_back_to_its_opener() {
+    let ui = english_gallery();
+    ui.set_page(2);
+    find(&ui, AccessibleRole::Button, "Open").mock_single_click(PointerEventButton::Left);
+    assert!(ui.get_dialog_open());
+    press(&ui, Key::Escape);
+    assert!(!ui.get_dialog_open());
+    settle_focus_return();
+    // The focus is back on "Open": Enter opens the dialog again.
+    press(&ui, Key::Return);
+    assert!(ui.get_dialog_open(), "Enter after close should reopen the dialog");
+}
+
+#[test]
+fn dialog_kept_open_keeps_the_focus() {
+    let ui = english_gallery();
+    ui.set_page(2);
+    ui.set_dialog_keep_open(true);
+    find(&ui, AccessibleRole::Button, "Open").mock_single_click(PointerEventButton::Left);
+    press(&ui, Key::Escape);
+    assert!(ui.get_dialog_open());
+    assert_eq!(ui.get_status(), "later");
+    settle_focus_return();
+    // Still inside the dialog: Enter takes its primary button.
+    press(&ui, Key::Return);
+    assert_eq!(ui.get_status(), "update");
+}
+
+#[test]
+fn sheet_gives_the_focus_back_to_its_opener() {
+    let ui = english_gallery();
+    ui.set_page(1);
+    find(&ui, AccessibleRole::Button, "Domain list").mock_single_click(PointerEventButton::Left);
+    assert!(ui.get_sheet_open());
+    press(&ui, Key::Escape);
+    assert!(!ui.get_sheet_open());
+    settle_focus_return();
+    press(&ui, Key::Return);
+    assert!(ui.get_sheet_open(), "Enter after close should reopen the sheet");
+}
