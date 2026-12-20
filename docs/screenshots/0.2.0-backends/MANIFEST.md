@@ -1,6 +1,6 @@
 # Gallery two-backend set
 
-Historical record for 0.2.0; not kept in step with current code.
+Historical record for 0.2.0; not kept in step with current code. The PNG files left the tree in 0.11.2 to keep checkouts small; get them from tag `v0.11.1` or earlier (`git checkout v0.11.1 -- docs/screenshots/0.2.0-backends`).
 
 Contrast probe, software renderer and femtovg, dark and light, scale 1 and 1.5. Captured from the gallery CLI after the scrim cell was added at (680, 40). These eight files are not part of the 28-shot rc1 matrix.
 
