@@ -1,6 +1,6 @@
 [package]
 name = "cino-ui"
-version = "0.12.1"
+version = "0.13.0"
 edition = "2021"
 rust-version = "1.95"
 authors = ["Cino"]
@@ -26,6 +26,9 @@ winit = ["runtime", "slint/unstable-winit-030", "slint/raw-window-handle-06", "d
 renderer-femtovg = ["slint/renderer-femtovg"]
 renderer-skia = ["slint/renderer-skia"]
 renderer-software = ["slint/renderer-software"]
+# Headless renders of an app's screens to PNG + sidecar JSON (`cino_ui::render`),
+# on Slint's software renderer: runs on a Linux CI runner without a display.
+render = ["runtime", "slint/renderer-software", "slint/software-renderer-path", "dep:png"]
 # Windows-only extras: system backdrop (None/Mica/Acrylic/Tabbed/ClearGlass/CrystalAcrylic), DWM corner preference, dark tray menu, DPI tray size.
 windows = ["winit", "dep:windows-sys"]
 # Opt-in CPU optical Liquid Glass lens renderer (`cino_ui::glass`, showcase/demo).
@@ -34,6 +37,8 @@ glass-optics = ["runtime"]
 [dependencies]
 slint = { version = "1.19.1", optional = true, default-features = false, features = ["std", "compat-1-2"] }
 raw-window-handle = { version = "0.6.2", optional = true }
+# PNG encoder for `render` (already in Slint's own dependency tree).
+png = { version = "0.18", optional = true }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.101", optional = true, features = [

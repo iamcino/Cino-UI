@@ -13,7 +13,7 @@ Read first:
 cino-ui is a public, shared Slint design system for Windows 11 apps, in
 Vietnamese and English: Cinder and Liquid Glass themes (dark/light + accent),
 widgets, sidebar navigation, frameless window chrome, dialogs, and an accent
-tray icon. The crate is published on crates.io (current version 0.12.1) and
+tray icon. The crate is published on crates.io (current version 0.13.0) and
 built against Slint 1.19.1 with `compat-1-2`.
 
 - License: PolyForm Noncommercial 1.0.0, Copyright (c) 2026 Cino. Plain terms
@@ -55,6 +55,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `ui/widgets.slint` | Settings controls |
 | `ui/controls.slint` | Phase D controls (0.12): `Checkbox`, `ComboBox`, `SearchBox`, `NumberBox`, `TooltipBubble`, `Expander`, `SelectorBar`, `Breadcrumb`, `CommandBar`, `EmptyState`, `Skeleton`, `Avatar` |
 | `ui/layouts.slint` | Layout blocks (0.12): `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell` |
+| `ui/table.slint` | `DataTable`, `TableColumn`, `SortOrder` (0.13) |
 | `ui/navigation.slint` | `Sidebar`, `Page`, `NavigationView`, `Splitter`, `Pane`, `PageHeader`, `Breakpoints` |
 | `ui/chrome.slint` | Frameless window chrome |
 | `ui/dialogs.slint` | `Dialog`, `ListSheet`, `Flyout` |
@@ -63,7 +64,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `ui/glass.slint` | `GlassSurface` |
 | `ui/smooth.slint` | `SmoothRect` (anti-aliased round shapes on every renderer) |
 | `ui/focus.slint` | `FocusRing`, `InputModality` |
-| `ui/motion.slint` | `Motion` |
+| `ui/motion.slint` | `Motion` (durations, `enter`, `rise`), `Curves` (easing; apps import it, never re-export it) |
 | `ui/fonts/` | Inter 400/500/600/700 (Latin + Vietnamese subset), SIL OFL 1.1 |
 | `src/lib.rs` | `library_paths()` for build.rs |
 | `src/color.rs` | `#rrggbb`, `ACCENTS` |
@@ -75,6 +76,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `src/window.rs` | Feature `winit` |
 | `src/windows.rs` | Feature `windows` |
 | `src/glass.rs` | CPU lens renderer (feature `glass-optics`) |
+| `src/render.rs` | Headless screen renders to PNG + sidecar (feature `render`) |
 | `src/layout.rs` | Caption-strip height constant (44px) |
 | `examples/gallery/` | Crate `cino-ui-gallery` |
 | `docs/liquid-glass.md` | Liquid Glass guide (VI) |
@@ -84,6 +86,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `tools/upgrade_check.py` | Lists what an app must change before bumping cino-ui (docs/UPGRADING.md) |
 | `tools/lock_check.py` | Release-bump lock guard: fails when `Cargo.toml` and `Cargo.lock` disagree |
 | `tools/make_icons.py` | SVG to `.ico` and `tray.bin` |
+| `tools/web_icons.py` | Kit icons as `currentColor` SVG in `web/icons/` from `ui/fluent.slint`, the line glyphs and the app icon; CI checks them |
 | `tools/line_svg.py` | One-colour line SVGs (`ui/glyphs/line/`) from the `parts` of glass icons; CI checks them |
 | `web/` | Plain CSS for web pages: `tokens.css` (from `tools/web_tokens.py`, CI checks it), `fonts.css` + WOFF2 (`tools/web_fonts.py`), `base.css`, `components.css` + `examples/` (0.12), optional `theme.js` |
 

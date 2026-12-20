@@ -328,6 +328,42 @@
 .cino-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--cino-separator); border-radius: var(--cino-r-group); }
 .cino-shots figcaption { margin-top: var(--cino-sp-2); color: var(--cino-label2); font-size: var(--cino-fs-sub); }
 
+/* Light/dark image pair (0.13): the shot follows the page theme, whether it
+   comes from data-theme (theme.js) or from the system. The wrapper carries
+   the one description; both images have alt="" so a screen reader reads it
+   once. The hidden image is display:none, so with loading="lazy" it is only
+   fetched when the theme switches to it.
+     <div class="cino-themed" role="img" aria-label="UDM, main window">
+       <img class="cino-on-dark" src="udm-dark.png" alt="" width="1280" height="800">
+       <img class="cino-on-light" src="udm-light.png" alt="" width="1280" height="800" loading="lazy">
+     </div>
+   Inside .cino-shots the images keep the frame of a single shot. */
+.cino-themed > img { display: block; width: 100%; height: auto; }
+.cino-themed > .cino-on-light { display: none; }
+:root[data-theme="light"] .cino-themed > .cino-on-light { display: block; }
+:root[data-theme="light"] .cino-themed > .cino-on-dark { display: none; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .cino-themed > .cino-on-light { display: block; }
+  :root:not([data-theme]) .cino-themed > .cino-on-dark { display: none; }
+}
+.cino-shots .cino-themed > img { border: 1px solid var(--cino-separator); border-radius: var(--cino-r-group); }
+
+/* Kit icons (0.13, web/icons/): one colour, in the text colour around them.
+     <svg class="cino-icon"><use href="cino-ui/icons/sprite.svg#cino-download"/></svg>
+   or <img class="cino-icon" src="cino-ui/icons/fluent/download.svg" alt="">
+   (an <img> cannot take currentColor; it paints black: use the sprite for
+   themed icons). Decorative icons get aria-hidden="true"; an icon-only
+   button carries its own aria-label. */
+.cino-icon {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  vertical-align: -0.25em;
+  fill: currentColor;
+}
+.cino-icon-lg { width: 1.5em; height: 1.5em; }
+
 /* Download block: the main button, the version and size, other links. */
 .cino-download {
   display: flex;

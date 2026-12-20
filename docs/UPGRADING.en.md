@@ -8,6 +8,33 @@ python tools/upgrade_check.py <app folder>
 
 It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (should fix) and INFO (optional). It exits 1 while an ERROR is left.
 
+## 0.12.x to 0.13.0
+
+No code change, only the version number. What changes on its own:
+
+- **Pages animate in:** every `Page` fades and rises 8px over 200 ms when it is created. A page that should just be there sets `entrance: false`. Screenshots and tests should set `Motion.reduced = true`, or wait about 300 ms, so they do not catch a page halfway in.
+- **Motion curves:** the kit's animations use the new `Curves` global. An app's own controls can use `easing: Curves.decelerate;` (or `standard`, `accelerate`) by importing `Curves` from `@cino-ui`. Do not re-export `Curves` from the app's root `.slint` file: Slint cannot hand an `easing` to Rust and prints a warning.
+
+Opt-ins:
+
+- **Data table:** `DataTable` in place of a multi-column list the app built itself.
+- **Pictures for web pages:** turn on the `render` feature and use `cino_ui::render` to draw the screens to light/dark x vi/en PNGs on a Linux CI runner, with the names the web kit's `cino-themed` expects.
+
+Weight notes:
+
+- **SmoothRect in long lists:** each `SmoothRect` with `rim-stops` builds about 20 to 30 child elements. Do not put one in every row of a list with hundreds of rows. Use a `Rectangle` with `border-radius` for row backgrounds, as `DataTable` does.
+- **Stack on Windows:** Slint builds components on the stack. A window with many pages and controls can pass the main thread's default 1 MB stack on Windows, debug builds first. Add to the app's `build.rs`:
+
+  ```rust
+  if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+      if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
+          println!("cargo:rustc-link-arg-bins=/STACK:8388608");
+      } else {
+          println!("cargo:rustc-link-arg-bins=-Wl,--stack,8388608");
+      }
+  }
+  ```
+
 ## 0.12.0 to 0.12.1
 
 No breaking change; only the version number changes. Glass icons in the Line and Clear styles get smoother and clearer by themselves. An app's own icons with `parts` can add `line` (and `line-fill`), a black one-colour SVG, to be drawn like the kit's; see `tools/line_svg.py`.

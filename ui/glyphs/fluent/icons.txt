@@ -60,3 +60,6 @@ chart = data_bar_vertical
 key = key
 lock = lock_closed
 eye = eye
+forward = arrow_right
+language = local_language
+external = arrow_up_right

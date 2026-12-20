@@ -26,6 +26,8 @@ pub mod prefs;
 pub mod color;
 #[cfg(feature = "glass-optics")]
 pub mod glass;
+#[cfg(feature = "render")]
+pub mod render;
 pub mod layout;
 pub mod tray;
 

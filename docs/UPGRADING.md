@@ -8,6 +8,33 @@ python tools/upgrade_check.py <thư mục app>
 
 Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa), WARN (nên sửa) và INFO (tùy chọn). Thoát với mã 1 khi còn ERROR.
 
+## 0.12.x lên 0.13.0
+
+Không cần sửa code, chỉ đổi số phiên bản. Những gì tự đổi:
+
+- **Trang hiện lên có chuyển động:** mỗi `Page` mờ dần và trượt lên 8px trong 200 ms khi được tạo. Trang nào muốn hiện ngay thì đặt `entrance: false`. Ảnh chụp và test nên đặt `Motion.reduced = true`, hoặc chờ khoảng 300 ms, để không bắt được lúc trang đang hiện.
+- **Đường cong chuyển động:** hiệu ứng của kit dùng global `Curves` mới. Control tự viết của app có thể dùng `easing: Curves.decelerate;` (hoặc `standard`, `accelerate`) bằng cách import `Curves` từ `@cino-ui`. Đừng re-export `Curves` ở file `.slint` gốc của app, vì Slint không đưa kiểu `easing` sang Rust được và sẽ in cảnh báo.
+
+Có thể bật thêm:
+
+- **Bảng dữ liệu:** `DataTable` thay cho danh sách nhiều cột app tự dựng.
+- **Ảnh cho trang web:** bật feature `render` rồi dùng `cino_ui::render` để vẽ các màn hình ra PNG sáng/tối × vi/en trên CI Linux, đúng tên mà `cino-themed` của web cần.
+
+Lưu ý về độ nặng:
+
+- **SmoothRect trong danh sách dài:** mỗi `SmoothRect` có `rim-stops` tạo khoảng 20 đến 30 phần tử con. Đừng đặt nó trong từng dòng của danh sách hàng trăm dòng. Dùng `Rectangle` có `border-radius` cho nền dòng, như `DataTable` làm.
+- **Stack trên Windows:** Slint dựng component trên stack. Cửa sổ có nhiều trang và nhiều control có thể vượt stack 1 MB mặc định của luồng chính trên Windows, nhất là ở bản debug. Thêm vào `build.rs` của app:
+
+  ```rust
+  if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+      if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
+          println!("cargo:rustc-link-arg-bins=/STACK:8388608");
+      } else {
+          println!("cargo:rustc-link-arg-bins=-Wl,--stack,8388608");
+      }
+  }
+  ```
+
 ## 0.12.0 lên 0.12.1
 
 Không phá tương thích, chỉ cần đổi số phiên bản. Icon kính kiểu Nét và Trong tự mịn hơn và rõ hơn. Icon riêng của app có `parts` có thể thêm `line` (và `line-fill`) là SVG một màu đen để được vẽ giống icon của kit; xem `tools/line_svg.py`.

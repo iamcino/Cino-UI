@@ -38,6 +38,9 @@ fn main() -> Result<(), slint::PlatformError> {
         };
         std::process::exit(code);
     }
+    if let Some(dir) = arg_value(&args, "--render") {
+        return render_pages(&args, Path::new(&dir));
+    }
     if arg_value(&args, "--out").is_some() {
         if has_flag(&args, "--gallery") {
             return capture_gallery(&args);
@@ -978,4 +981,42 @@ fn table_sort_number(column: i32, cell: &str) -> f64 {
         }
         _ => 0.0,
     }
+}
+
+/// `--render <dir> [--pages controls,inputs] [--size 1100x760] [--scale 1]`:
+/// every page in light/dark x vi/en through `cino_ui::render`, headless (no
+/// display server), as `<page>-<light|dark>-<vi|en>.png` with sidecars.
+fn render_pages(args: &[String], dir: &Path) -> Result<(), slint::PlatformError> {
+    cino_ui::render::init()?;
+    let pages = arg_value(args, "--pages")
+        .unwrap_or_else(|| "controls,lists,dialogs,icons,appearance,layouts,inputs".into());
+    let (width, height) = parse_size(&arg_value(args, "--size").unwrap_or_else(|| "1100x760".into()));
+    let scale: f32 = arg_value(args, "--scale").and_then(|s| s.parse().ok()).unwrap_or(1.0);
+    let meta = cino_ui::render::Meta {
+        app: "cino-ui-gallery".into(),
+        app_version: env!("CARGO_PKG_VERSION").into(),
+        commit: env!("CINO_UI_CAPTURE_COMMIT").into(),
+        ..Default::default()
+    };
+    for page in pages.split(',') {
+        for v in cino_ui::render::VARIANTS {
+            let ui = GalleryWindow::new()?;
+            ui.global::<Theme>().set_dark(v.dark);
+            ui.global::<Lang>().set_english(v.english);
+            ui.global::<Motion>().set_reduced(true);
+            let (index, dialog, sheet) = gallery_capture_state(page);
+            ui.set_page(index);
+            ui.set_dialog_open(dialog);
+            ui.set_sheet_open(sheet);
+            ui.show()?;
+            let path = dir.join(v.file_name(page));
+            let mut m = meta.with(v, width, height, scale);
+            m.screen = page.into();
+            cino_ui::render::save(ui.window(), &path, &m)
+                .map_err(|e| slint::PlatformError::Other(e.to_string()))?;
+            println!("{}", path.display());
+            ui.hide()?;
+        }
+    }
+    Ok(())
 }
