@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -54,13 +55,22 @@ def metadata(name):
 
 
 def scan(path, image, meta):
-    text = ip_guard.ocr_png(path)
-    if text is None and os.getenv("TESSDATA_PREFIX"):
+    # Sparse mode catches isolated addresses missed by page segmentation.
+    if exe := shutil.which("tesseract"):
+        passes = [subprocess.run([exe, str(path), "stdout", "--psm", mode],
+                                 check=True, capture_output=True, timeout=30
+                                 ).stdout.decode("utf8") for mode in ("3", "11")]
+    elif os.getenv("TESSDATA_PREFIX"):
         import tesserocr
+        passes = []
         with tesserocr.PyTessBaseAPI(path=os.environ["TESSDATA_PREFIX"], lang="eng") as api:
-            api.SetImage(image)
-            text = api.GetUTF8Text()
-    require(text and text.strip(), "fresh OCR required")
+            for mode in (3, 11):
+                api.SetPageSegMode(mode)
+                api.SetImage(image)
+                passes.append(api.GetUTF8Text())
+    else:
+        raise ValueError("fresh OCR required")
+    text = "\n".join(passes)
     ip_guard.check_shot_ips(path, dict(meta, ocr_text=text))
     for source in (json.dumps(meta), text):
         for token in re.findall(r"[a-fA-F0-9:.]+", source):
@@ -69,6 +79,7 @@ def scan(path, image, meta):
             except ValueError:
                 continue
             raise ValueError("address literal")
+    require(all(t.strip() for t in passes), "empty OCR")
     return text.lower()
 
 
@@ -79,12 +90,23 @@ def pixels(path, meta):
         image = im.convert("RGB")
     body = image.crop((8, 8, 888, 628))
     gray = body.convert("L")
-    require(len(set(gray.getdata())) > 40, "blank frame")
+    require(sum(bool(n) for n in gray.histogram()) > 40, "blank frame")
     light = ROWS[path.name][0] == 4
-    require((gray.histogram() and sum(gray.histogram()[128:]) > 880*620/2) == light,
+    require((sum(gray.histogram()[128:]) > 880*620/2) == light,
             "wrong theme")
     text = scan(path, image, meta)
-    require(("appearance" in text if light else "cino" in text), "gallery heading")
+    require("cino" in text and ("appearance" in text if light else
+            "powerbutton" in text and "danh sach" in text), "gallery heading or sidebar")
+    require(any(b > 200 and b - r > 100 and g > 75 for _, (r, g, b) in
+                body.getcolors(880 * 620)), "missing blue accent")
+    if light:
+        # Sample unobstructed title-strip areas above the panel. A successful
+        # Win32 call can still return a solid black underlay on virtual GPUs.
+        left, middle, right = [body.getpixel((x, 51)) for x in (260, 420, 740)]
+        require(left[2] > left[0] + 8 and right[0] > right[2] + 8
+                and middle[0] > left[0] + 5, "native backdrop absent")
+        require(str(round(100 * state(path.name)["opacity"])) + "%" in text.replace(" ", ""),
+                "wrong glass style")
     return body
 
 
@@ -171,18 +193,21 @@ def capture_one(exe, name, directory, source):
                 gui.EnumWindows(visit, None)
                 if matches or proc.poll() is not None:
                     break
+                gui.PumpWaitingMessages()
                 time.sleep(.1)
             require(len(matches) == 1, "expected one gallery window")
             hwnd, = matches
-            gui.SetWindowPos(hwnd, 0, 360, 200, *SIZE, 0)
-            time.sleep(2)
+            gui.SetWindowPos(hwnd, -1, 360, 200, *SIZE, 0)
+            user.SetForegroundWindow(hwnd)
+            time.sleep(3)
             rect = gui.GetWindowRect(hwnd)
             require(rect == (360, 200, 1240, 820) and user.GetDpiForWindow(hwnd) == 96,
                     f"window geometry {rect}")
             body = stable(hwnd)
-            require(gui.GetForegroundWindow() == hwnd, "gallery obscured")
+            require(all(gui.WindowFromPoint((x, y)) == hwnd for x in (390, 750, 1200)
+                        for y in (230, 500, 790)), "gallery obscured")
             # Compare in memory only. Desktop pixels never enter the output.
-            reference = ImageGrab.grab(bbox=rect)
+            reference = ImageGrab.grab(bbox=rect, include_layered_windows=True)
             delta = ImageChops.difference(body, reference).convert("L")
             error = sum(delta.histogram()[13:]) / (880*620)
             print(name, "desktop mismatch", round(error, 5), flush=True)
@@ -197,6 +222,7 @@ def capture_one(exe, name, directory, source):
     index = ("regular", "clear", "crystal").index(style) if page else 0
     expected = (f"KIT_STATE {page} {str(bool(page)).lower()} {str(not page).lower()} "
                 f"{index} {opacity} {int(bool(page))} false {ACCENT}")
+    require("Error:" not in report, "gallery renderer error")
     require(expected in report and "Skia renderer" in report, "renderer or state mismatch")
     require(not page or "KIT_BACKDROP true" in report, "native backdrop failed")
     path = directory / name
@@ -216,10 +242,12 @@ def capture(exe, directory):
     require(user.GetDpiForSystem() == 96 and sys.getwindowsversion().build >= 22000,
             "Windows 11 at 96 DPI required")
     source = provenance()
+    require(source["commit"].encode() in exe.read_bytes(), "rebuild at HEAD")
     directory.mkdir(exist_ok=True)
     require(not any(directory.iterdir()), "use an empty staging directory")
     root = tk.Tk()
     root.overrideredirect(True)
+    root.attributes("-topmost", True)
     root.geometry("1200x900+200+60")
     photo = ImageTk.PhotoImage(backdrop())
     tk.Label(root, image=photo, borderwidth=0, highlightthickness=0).pack()
@@ -230,13 +258,14 @@ def capture(exe, directory):
         win32api.SetCursorPos((250, 100))
         with tempfile.TemporaryDirectory(dir=directory) as temp:
             for name in ROWS:
+                root.update()
                 capture_one(exe, name, Path(temp), source)
             check(Path(temp), source["commit"], source["kit_version"])
             for path in Path(temp).iterdir():
                 path.rename(directory / path.name)
     finally:
-        win32api.SetCursorPos(pointer)
         root.destroy()
+        win32api.SetCursorPos(pointer)
 
 
 if __name__ == "__main__":

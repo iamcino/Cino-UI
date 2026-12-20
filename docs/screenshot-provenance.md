@@ -72,15 +72,38 @@ python tools/test_shots_fresh.py
 
 Workflow `Gallery screenshots` (`.github/workflows/screenshots.yml`) build gallery bản release trên máy Windows của GitHub Actions, chụp đủ bộ ảnh bằng `tools/os_capture.py`, kiểm bằng `tools/shots_fresh.py` rồi commit ảnh vào chính nhánh đó. Chạy từ tab Actions (Run workflow) trên nhánh phát hành.
 
-## Chụp ảnh Liquid Glass
+## Chụp bộ ảnh mới từ gallery
 
-Bật Liquid Glass để chụp gallery:
+Dùng Windows 11 với màn hình đang mở khóa ở 96 DPI, độ tương phản thường
+và hiệu ứng trong suốt đang bật. Cần Python, Pillow, pywin32, Tk và
+Tesseract tiếng Anh trên PATH. Có thể dùng tesserocr với TESSDATA_PREFIX
+trỏ tới thư mục chứa eng.traineddata. Commit mã nguồn trước khi build.
 
 ```powershell
-$env:GALLERY_GLASS = "1"
-$env:GALLERY_GLASS_STYLE = "regular"   # regular | clear | crystal
-$env:SLINT_BACKEND = "winit-skia"
-cargo run -p cino-ui-gallery --locked -- --gallery --page controls --theme dark --out docs/screenshots/controls-glass-dark.png
+cargo rustc --locked -p cino-ui-gallery --bin cino-ui-gallery -- -C link-arg=/STACK:33554432
+python tools/kit_shots.py capture candidate
+python tools/kit_shots.py check candidate
+python tools/test_kit_shots.py
 ```
 
-Ảnh Liquid Glass cần kiểm tra bằng `shots_fresh.py` trước khi commit (ảnh kính phải được chấp nhận bởi gate). Dùng renderer Skia (`SLINT_BACKEND=winit-skia`) để có hiệu ứng blur đúng như người dùng thấy.
+Lệnh trên dành cho MSVC. Mức dự trữ stack 32 MiB tránh lỗi tràn stack
+khi mở gallery ở chế độ debug. Thư mục đích phải trống. Chạy gallery
+tương tác, không dùng `--out` vì đường dẫn đó tạo cửa sổ chụp riêng.
+
+| Trang | Giao diện | Ngôn ngữ | Độ đục |
+|---|---|---|---|
+| 0 | Cinder tối | VI | Không dùng kính |
+| 4 | Regular sáng | EN | 45% |
+| 4 | Clear sáng | EN | 20% |
+| 4 | Crystal sáng | EN | 5% |
+
+UX-NATIVE-01 và UX-COLOR-01 yêu cầu đối chiếu cửa sổ thật với kết quả
+PrintWindow trên nền ba màu. Chỉ lưu pixel của cửa sổ và lề cố định
+8 px. Nếu mất màu nền hoặc không thấy vùng chuyển tiếp mờ, dừng xuất
+bản ngay cả khi API trả về thành công. So sánh hai lần chụp độc lập và
+kiểm tra thủ công độ rõ chữ theo UX-TEXT-01 và UX-CONTRAST-01.
+
+Mỗi ảnh được đọc OCR hai lần, theo trang và theo từng cụm chữ rời.
+Kiểm tra địa chỉ IP trên cả nội dung ảnh và metadata. Không dùng văn
+bản lưu sẵn để thay thế OCR. Chỉ thay bộ ảnh hiện hành sau khi cả bốn
+ảnh và sidecar cùng đạt yêu cầu.
