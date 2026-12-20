@@ -1,6 +1,6 @@
 # Bố cục app
 
-Kit có một khung điều hướng tự đổi theo bề rộng cửa sổ (`NavigationView`) và vài khối dựng sẵn (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`). Bốn bố cục dưới đây ghép từ chúng; app chọn một rồi đặt nội dung vào. Gallery có bản chạy được ở trang **Bố cục**, app mẫu `examples/starter` dùng bố cục 1.
+Kit có một khung điều hướng tự đổi theo bề rộng cửa sổ (`NavigationView`) và vài khối dựng sẵn (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`, từ 0.12 thêm `SelectorBar`, `CommandBar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`). Các bố cục dưới đây ghép từ chúng; app chọn một rồi đặt nội dung vào. Gallery có bản chạy được ở trang **Bố cục**, app mẫu `examples/starter` dùng bố cục 1.
 
 [English](layouts.en.md)
 
@@ -14,7 +14,7 @@ Kit có một khung điều hướng tự đổi theo bề rộng cửa sổ (`N
 
 Esc, bấm ra ngoài hoặc chọn một mục sẽ đóng thanh đang đè. Trong thanh icon, tên mục vẫn là tên đọc cho trình đọc màn hình.
 
-## Bốn bố cục
+## Tám bố cục
 
 ### 1. Thanh bên và trang cài đặt
 
@@ -97,7 +97,79 @@ VerticalLayout {
 }
 ```
 
-Bốn bố cục còn lại trong đề xuất (tab trên cùng, nội dung và bảng thuộc tính, trình hướng dẫn, tiện ích gọn) làm sau, khi có app cần.
+### 4. Tab trên cùng
+
+Cài đặt có vài nhóm ngang hàng, trình xem nhiều chế độ. Rộng tối thiểu 480px; hẹp hơn hàng tab cuộn ngang.
+
+```slint
+VerticalLayout {
+    SelectorBar {
+        label: "Mục cài đặt";
+        items: ["Chung", "Mạng", "Nâng cao"];
+        current <=> root.tab;
+    }
+    if root.tab == 0: Page { ... }
+    if root.tab == 1: Page { ... }
+}
+```
+
+### 5. Nội dung và bảng thuộc tính
+
+Trình sửa, trình quản lý tệp. Thanh lệnh trên, nội dung giữa, bảng thuộc tính 280-320px bên phải. Từ 1008px bảng nằm cạnh nội dung; hẹp hơn bảng nổi lên trên, Esc hoặc nút đóng tắt nó.
+
+```slint
+area := Rectangle {
+    VerticalLayout {
+        x: 0px;
+        width: parent.width - pane.docked-width;
+        CommandBar {
+            CommandButton { icon: Fluent.add; text: "Thêm"; }
+            CommandButton { icon: Fluent.edit; text: "Thuộc tính"; checked: root.pane-open; clicked => { root.pane-open = !root.pane-open; } }
+        }
+        // nội dung
+    }
+    pane := SidePane {
+        area-width: parent.width;
+        x: parent.width - self.width;
+        height: parent.height;
+        title: "Thuộc tính";
+        open <=> root.pane-open;
+        // các ô thuộc tính
+    }
+}
+```
+
+### 6. Trình hướng dẫn
+
+Cài đặt lần đầu, nhập dữ liệu. Thanh bước dưới tiêu đề, một thẻ giữa trang, thanh nút dưới cùng. Rộng tối thiểu 480px.
+
+```slint
+VerticalLayout {
+    WizardSteps { steps: ["Chọn thư mục", "Chọn tệp", "Xác nhận"]; current: root.step; }
+    // thẻ nội dung của bước, canh giữa, rộng tối đa content-max
+    ActionBar {
+        PillButton { text: "Quay lại"; enabled: root.step > 0; }
+        PillButton { text: "Huỷ"; }
+        PillButton { text: "Tiếp"; primary: true; }
+    }
+}
+```
+
+### 7. Tiện ích gọn
+
+Cửa sổ nhỏ cỡ cố định hoặc bảng mở từ icon khay, một cột, khoảng 320x480.
+
+```slint
+CompactShell {
+    title: "Tên app";
+    status: "Đã cập nhật lúc 16:58";
+    settings => { ... }
+    SearchBox { }
+    ToggleRow { title: "Tăng tốc mạng"; }
+}
+```
+
+Trạng thái rỗng dùng `EmptyState`, đang tải dùng `Skeleton` (quy tắc 10).
 
 ## Mười quy tắc bố cục
 

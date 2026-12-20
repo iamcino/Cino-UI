@@ -47,7 +47,7 @@ It is built as a **foundation, not a style law**: apps compose their own screens
 
 ## Getting started
 
-`cino-ui` is published on crates.io (current version 0.11.3). Consumer apps declare a Cargo dependency on the crate instead of vendoring source. UDM uses an exact registry pin (`=x.y.z`) and never vendors; Yeager uses a similar registry pin and keeps an optional `[patch.crates-io]` to a tested main commit when needed. Current integration:
+`cino-ui` is published on crates.io (current version 0.12.0). Consumer apps declare a Cargo dependency on the crate instead of vendoring source. UDM uses an exact registry pin (`=x.y.z`) and never vendors; Yeager uses a similar registry pin and keeps an optional `[patch.crates-io]` to a tested main commit when needed. Current integration:
 
 1. Add `cino-ui` to `[dependencies]` in the app's `Cargo.toml` (with the Windows-side features it needs).
 2. In the app's `build.rs`, map `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()` and `slint_build::CompilerConfiguration::with_library_paths`.
@@ -238,6 +238,32 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 | `BarDatum` | One bar: `label`, `value` (0 to 1), `highlight` | Controls |
 | `MiniBarChart` | Small bar chart from `bars: [BarDatum]`; `highlight` bars use the accent. `title` names the chart for screen readers (default "Bar chart"), `value-texts` gives the spoken value per bar (percent by default) | Controls |
 
+### Input and display (`ui/controls.slint`, 0.12)
+
+| Name | Purpose | Gallery page |
+|---|---|---|
+| `Checkbox` | Box with a label; `indeterminate` shows a dash (partly on), the next press makes it a tick; Space toggles | Inputs |
+| `ComboBox` | Drop-down list from `model: [string]`; closed, Up/Down change it at once; Alt+Down, F4, Enter, Space open the list; `current-index: -1` shows the `placeholder`; `label` is the spoken name | Inputs |
+| `SearchBox` | Search field with a magnifier and a clear button; Esc clears; `edited` runs on every key for live filtering | Inputs |
+| `NumberBox` | Number field with step buttons; Up/Down by `step`, Page Up/Down by ten steps; bad text restores the last value, out of range clamps; `unit`, `decimals` | Inputs |
+| `TooltipBubble` | The kit's tooltip look, placed inside Slint's built-in `Tooltip` element | Inputs |
+| `Expander` | Card whose header folds its content in and out | Inputs |
+| `SelectorBar` | Tabs along the top of a page (layout 4); Left/Right switch at once, Home/End; scrolls sideways when narrow and keeps the current tab in view | Layouts |
+| `Breadcrumb` | "Projects › Cino UI › Settings"; earlier entries call `clicked(i)`, the last is the current page | Inputs |
+| `CommandBar`, `CommandButton`, `CommandSeparator` | Command row above the content (layout 5); `show-label: false` shows the icon only, the name as a tooltip; `checked` for toggles | Inputs, Layouts |
+| `EmptyState` | Empty state (rule 10): an icon, one sentence, one primary button | Inputs |
+| `Skeleton` | Grey loading block that pulses unless the system asks for reduced motion | Inputs |
+| `Avatar` | Round picture, or `initials` on the accent | Inputs |
+
+### Layout blocks (`ui/layouts.slint`, 0.12)
+
+| Name | Purpose | Gallery page |
+|---|---|---|
+| `SidePane` | Property pane on the right (layout 5): beside the content from `dock-from` (1008px), floating over it with a shadow when narrower; Esc or the close button call `closed`; scrolls on its own | Layouts |
+| `WizardSteps` | Step name, "Step 2 of 4" and a segmented bar under a wizard's title (layout 6) | Layouts |
+| `ActionBar` | Fixed bottom bar: a note on the left, buttons on the right (Back, Cancel, then the primary) | Layouts |
+| `CompactShell` | Compact utility or tray popover, about 320x480 (layout 7): header with name and settings button, scrolling body, status line | Layouts |
+
 ### Dialogs and popups (`ui/dialogs.slint`)
 
 | Name | Purpose | Gallery page |
@@ -339,7 +365,7 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 ## FAQ
 
 **How is `cino-ui` distributed?**
-The crate is published on crates.io (current version 0.11.3), and the consumer apps UDM and Yeager both declare a Cargo dependency there: UDM pins exactly `=x.y.z` and never vendors, Yeager pins similarly with an optional `[patch.crates-io]` to a tested main commit. `build.rs` maps `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()`. Vendor-sync with `KIT-VERSION` is the legacy workflow for vendored copies.
+The crate is published on crates.io (current version 0.12.0), and the consumer apps UDM and Yeager both declare a Cargo dependency there: UDM pins exactly `=x.y.z` and never vendors, Yeager pins similarly with an optional `[patch.crates-io]` to a tested main commit. `build.rs` maps `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()`. Vendor-sync with `KIT-VERSION` is the legacy workflow for vendored copies.
 
 **How do the window frame and tray work?**
 The kit owns the window frame based on Yeager (no native Windows-drawn caption or border): `src/windows.rs` retains `WS_OVERLAPPEDWINDOW` and reclaims `WM_NCCALCSIZE` so the whole window is client area, while `WindowShell`, `TitleBar`, and `CaptionButton` paint the opaque `Theme.window-bg` with an 8px arc (`Theme.r-window`, or `Theme.r-window-small` 4px). Corners are clipped by a native window region (`CreateRoundRectRgn` + `SetWindowRgn`, 8 DIP scaled by DPI) with real `WM_NCHITTEST` hit-testing (caption drag, minimize, maximize, close, resize edges/corners, and `exclusions`), so **Snap** and **Snap Layouts** over the maximize button stay native. `CornerMode::Auto` hands corners to DWM on Windows 11 with a real GPU (smooth corners, with shadow). `FrameConfig.backdrop` defaults to `None`; Liquid Glass uses `ClearGlass` with `Smooth` or `Auto`. Switch backdrop at runtime with `set_window_backdrop`. The custom tray stays as before (`cino_ui::tray::TrayArt` recoloring `tray.bin` with the accent, `windows::tray_icon_size`, `windows::set_menu_theme`).

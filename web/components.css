@@ -1,0 +1,391 @@
+/* cino-ui web components and page layouts (0.12).
+   Load after tokens.css, fonts.css and base.css. Plain CSS, no build step,
+   no JavaScript needed. Class names start with `cino-`.
+
+   Breakpoints are the kit's (Fluent): small below 641px, medium from 641px,
+   large from 1008px. Custom properties cannot be used in media queries, so
+   the numbers are written out here.
+
+   Every interactive element is at least --cino-target (44px) tall and wide
+   on the web (WCAG 2.5.5), not the 32px of the desktop kit. */
+
+/* ------------------------------------------------------------------ */
+/* Containers                                                          */
+
+.cino-container {
+  width: 100%;
+  max-width: calc(var(--cino-content-wide) + 2 * var(--cino-sp-6));
+  margin-inline: auto;
+  padding-inline: var(--cino-sp-6);
+}
+/* Text pages: line length stops at content-max (760px, rule 4). */
+.cino-container--text {
+  max-width: calc(var(--cino-content-max) + 2 * var(--cino-sp-6));
+}
+@media (max-width: 640px) {
+  .cino-container { padding-inline: var(--cino-sp-4); }
+}
+
+.cino-section { padding-block: var(--cino-sp-8); }
+.cino-section + .cino-section { padding-top: 0; }
+.cino-section__title { margin-bottom: var(--cino-sp-2); }
+.cino-section__lead { color: var(--cino-label2); max-width: var(--cino-content-max); margin-bottom: var(--cino-sp-6); }
+
+.cino-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons                                                             */
+
+.cino-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cino-sp-2);
+  min-height: var(--cino-target);
+  min-width: var(--cino-target);
+  padding: 0 var(--cino-sp-4);
+  border: 1px solid var(--cino-control-off-ring);
+  border-radius: var(--cino-r-control);
+  background: var(--cino-pill-bg);
+  color: var(--cino-label);
+  font: inherit;
+  font-size: var(--cino-fs-heading);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.cino-button:hover { background: var(--cino-sidebar-hover); text-decoration: none; }
+.cino-button:active { background: var(--cino-sidebar-sel); }
+/* At most one primary button per screen (rule 5). */
+.cino-button--primary {
+  border-color: var(--cino-accent-fill);
+  background: var(--cino-accent-fill);
+  color: var(--cino-on-accent);
+}
+.cino-button--primary:hover { background: var(--cino-accent-fill); filter: brightness(1.08); }
+.cino-button--primary:active { filter: brightness(0.92); }
+.cino-button--subtle { border-color: transparent; background: transparent; }
+.cino-button--subtle:hover { background: var(--cino-sidebar-hover); }
+.cino-button[aria-disabled="true"], .cino-button:disabled { opacity: 0.5; pointer-events: none; }
+.cino-button svg, .cino-icon-button svg { width: 20px; height: 20px; flex: none; fill: currentColor; }
+
+/* Square button for an icon alone: give it an aria-label. */
+.cino-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cino-target);
+  height: var(--cino-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--cino-r-control);
+  background: transparent;
+  color: var(--cino-label);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cino-icon-button:hover { background: var(--cino-sidebar-hover); }
+.cino-icon-button[aria-pressed="true"] { background: var(--cino-sidebar-sel); }
+
+.cino-actions { display: flex; flex-wrap: wrap; gap: var(--cino-sp-3); align-items: center; }
+
+/* ------------------------------------------------------------------ */
+/* Badge                                                               */
+
+.cino-badge {
+  display: inline-block;
+  padding: 2px var(--cino-sp-2);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cino-accent-text) 12%, transparent);
+  color: var(--cino-accent-text);
+  font-size: var(--cino-fs-caption);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.cino-badge--neutral { background: var(--cino-group-alt); color: var(--cino-label2); }
+.cino-badge--success { background: color-mix(in srgb, var(--cino-success-text) 12%, transparent); color: var(--cino-success-text); }
+.cino-badge--warning { background: color-mix(in srgb, var(--cino-warning-text) 12%, transparent); color: var(--cino-warning-text); }
+
+/* ------------------------------------------------------------------ */
+/* Header: brand, navigation, theme and language toggles.              */
+/* Below 641px the navigation moves to its own row that scrolls        */
+/* sideways, so no menu script is needed.                              */
+
+.cino-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--cino-window-bg) 88%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--cino-separator);
+}
+.cino-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--cino-sp-4);
+  min-height: 64px;
+}
+.cino-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cino-sp-2);
+  min-height: var(--cino-target);
+  color: var(--cino-label);
+  font-size: var(--cino-fs-title);
+  font-weight: 700;
+  text-decoration: none;
+}
+.cino-brand:hover { text-decoration: none; }
+.cino-brand img, .cino-brand svg { width: 28px; height: 28px; }
+.cino-nav { flex: 1; }
+.cino-nav ul { display: flex; gap: var(--cino-sp-1); margin: 0; padding: 0; list-style: none; }
+.cino-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cino-target);
+  padding: 0 var(--cino-sp-3);
+  border-radius: var(--cino-r-control);
+  color: var(--cino-label2);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.cino-nav a:hover { background: var(--cino-sidebar-hover); color: var(--cino-label); }
+/* The current page: bold label and the kit's selection pill. */
+.cino-nav a[aria-current="page"] {
+  position: relative;
+  color: var(--cino-label);
+  font-weight: 600;
+}
+.cino-nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 16px;
+  height: 3px;
+  margin-left: -8px;
+  border-radius: 2px;
+  background: var(--cino-accent-fill);
+}
+.cino-header__tools { display: flex; align-items: center; gap: var(--cino-sp-1); }
+/* Language switch: a link to the same page in the other language. */
+.cino-lang {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--cino-target);
+  min-height: var(--cino-target);
+  padding: 0 var(--cino-sp-2);
+  border-radius: var(--cino-r-control);
+  color: var(--cino-label);
+  font-weight: 600;
+  text-decoration: none;
+}
+.cino-lang:hover { background: var(--cino-sidebar-hover); text-decoration: none; }
+
+@media (max-width: 640px) {
+  .cino-header__inner { flex-wrap: wrap; gap: 0 var(--cino-sp-2); min-height: 56px; }
+  .cino-brand { flex: 1; }
+  .cino-nav {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--cino-sp-4));
+    padding-inline: var(--cino-sp-4);
+    scrollbar-width: none;
+  }
+  .cino-nav::-webkit-scrollbar { display: none; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Footer                                                              */
+
+.cino-footer {
+  margin-top: var(--cino-sp-8);
+  padding-block: var(--cino-sp-6);
+  border-top: 1px solid var(--cino-separator);
+  color: var(--cino-label2);
+  font-size: var(--cino-fs-sub);
+}
+.cino-footer__inner { display: flex; flex-wrap: wrap; gap: var(--cino-sp-3) var(--cino-sp-6); align-items: center; justify-content: space-between; }
+.cino-footer ul { display: flex; flex-wrap: wrap; gap: 0 var(--cino-sp-2); margin: 0; padding: 0; list-style: none; }
+.cino-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cino-target);
+  padding: 0 var(--cino-sp-2);
+  color: var(--cino-label2);
+}
+.cino-footer a:hover { color: var(--cino-label); }
+
+/* ------------------------------------------------------------------ */
+/* Hero: title, lead, actions, and an optional picture beside it from  */
+/* 1008px (stacked below that). `cino-hero--solo` has no picture.      */
+
+.cino-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--cino-sp-6);
+  align-items: center;
+  padding-block: var(--cino-sp-8);
+}
+.cino-hero__title { font-size: clamp(32px, 5vw, 48px); line-height: 1.15; margin-bottom: var(--cino-sp-3); }
+.cino-hero__lead { font-size: var(--cino-fs-subtitle); line-height: 1.45; color: var(--cino-label2); max-width: 40ch; margin-bottom: var(--cino-sp-6); }
+.cino-hero__media img, .cino-hero__media picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--cino-separator);
+  border-radius: var(--cino-r-window);
+  box-shadow: 0 16px 48px var(--cino-shadow);
+}
+.cino-hero__meta { margin-top: var(--cino-sp-3); color: var(--cino-label2); font-size: var(--cino-fs-sub); }
+@media (min-width: 1008px) {
+  .cino-hero { grid-template-columns: 5fr 7fr; gap: var(--cino-sp-8); padding-block: calc(2 * var(--cino-sp-8)); }
+  .cino-hero--solo { grid-template-columns: 1fr; text-align: center; }
+  .cino-hero--solo .cino-hero__lead { margin-inline: auto; }
+  .cino-hero--solo .cino-actions { justify-content: center; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Card and card grid (3 columns from 1008px, 2 from 641px, 1 below).  */
+
+.cino-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--cino-sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 641px) { .cino-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1008px) { .cino-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1008px) { .cino-grid--2 { grid-template-columns: repeat(2, 1fr); } }
+
+.cino-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cino-sp-2);
+  padding: var(--cino-sp-6);
+  border: 1px solid var(--cino-separator);
+  border-radius: var(--cino-r-group);
+  background: var(--cino-group);
+}
+.cino-card__icon { width: 48px; height: 48px; border-radius: 12px; margin-bottom: var(--cino-sp-2); }
+.cino-card__title { font-size: var(--cino-fs-title); margin: 0; }
+.cino-card__body { color: var(--cino-label2); margin: 0; }
+.cino-card__media { margin: calc(-1 * var(--cino-sp-6)) calc(-1 * var(--cino-sp-6)) var(--cino-sp-2); }
+.cino-card__media img { display: block; width: 100%; height: auto; border-radius: var(--cino-r-group) var(--cino-r-group) 0 0; }
+.cino-card__footer { margin-top: auto; padding-top: var(--cino-sp-2); }
+/* A card that is one link: put the link on the title; its ::after covers
+   the card, so the whole card is the target and the name is the title. */
+.cino-card--link { transition: border-color 160ms ease, background-color 160ms ease; }
+.cino-card--link:hover { border-color: var(--cino-sel-outline); background: var(--cino-group-alt); }
+.cino-card--link .cino-card__title a { color: var(--cino-label); text-decoration: none; }
+.cino-card--link .cino-card__title a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.cino-card--link:focus-within { outline: 2px solid var(--cino-focus-ring); outline-offset: 2px; }
+.cino-card--link .cino-card__title a:focus-visible { outline: none; }
+
+/* ------------------------------------------------------------------ */
+/* App detail page: a feature list and screenshots under the hero.     */
+
+.cino-features { display: grid; gap: var(--cino-sp-4); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 641px) { .cino-features { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1008px) { .cino-features { grid-template-columns: repeat(3, 1fr); } }
+.cino-features li { padding-left: calc(20px + var(--cino-sp-3)); position: relative; }
+.cino-features li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.35em;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--cino-accent-fill);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 13.6L5 9.8l1.4-1.4 2.4 2.4 4.8-4.8L15 7.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 13.6L5 9.8l1.4-1.4 2.4 2.4 4.8-4.8L15 7.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.cino-features strong { display: block; color: var(--cino-label); }
+.cino-features span { color: var(--cino-label2); }
+
+.cino-shots { display: grid; gap: var(--cino-sp-4); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 1008px) { .cino-shots { grid-template-columns: repeat(2, 1fr); } }
+.cino-shots figure { margin: 0; }
+.cino-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--cino-separator); border-radius: var(--cino-r-group); }
+.cino-shots figcaption { margin-top: var(--cino-sp-2); color: var(--cino-label2); font-size: var(--cino-fs-sub); }
+
+/* Download block: the main button, the version and size, other links. */
+.cino-download {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cino-sp-3) var(--cino-sp-6);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--cino-sp-6);
+  border: 1px solid var(--cino-separator);
+  border-radius: var(--cino-r-group);
+  background: var(--cino-group);
+}
+.cino-download__meta { color: var(--cino-label2); font-size: var(--cino-fs-sub); margin: 0; }
+
+/* ------------------------------------------------------------------ */
+/* Text page (privacy, terms, changelog): narrow column, roomy prose.  */
+
+.cino-prose { padding-block: var(--cino-sp-8); }
+.cino-prose h1 { font-size: var(--cino-fs-display); margin-bottom: var(--cino-sp-2); }
+.cino-prose h2 { margin-top: var(--cino-sp-8); }
+.cino-prose h3 { margin-top: var(--cino-sp-6); }
+.cino-prose p, .cino-prose li { line-height: 1.65; }
+.cino-prose ul, .cino-prose ol { padding-left: 1.4em; margin: 0 0 var(--cino-sp-3); }
+.cino-prose li + li { margin-top: var(--cino-sp-1); }
+.cino-prose .cino-prose__meta { color: var(--cino-label2); font-size: var(--cino-fs-sub); margin-bottom: var(--cino-sp-6); }
+.cino-prose code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--cino-group-alt);
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-size: 0.92em;
+}
+.cino-prose hr { border: 0; border-top: 1px solid var(--cino-separator); margin: var(--cino-sp-8) 0; }
+.cino-prose table { width: 100%; border-collapse: collapse; margin: 0 0 var(--cino-sp-3); }
+.cino-prose th, .cino-prose td { padding: var(--cino-sp-2) var(--cino-sp-3); border-bottom: 1px solid var(--cino-separator); text-align: left; }
+.cino-prose th { color: var(--cino-label2); font-weight: 600; font-size: var(--cino-fs-sub); }
+
+/* ------------------------------------------------------------------ */
+/* 404 and other one-message pages: the empty state, centred.          */
+
+.cino-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cino-sp-2);
+  padding-block: calc(2 * var(--cino-sp-8));
+  text-align: center;
+}
+.cino-empty__code { font-size: 72px; font-weight: 700; line-height: 1; color: var(--cino-accent-text); margin: 0; }
+.cino-empty__title { margin: 0; }
+.cino-empty__body { color: var(--cino-label2); max-width: 46ch; margin: 0 0 var(--cino-sp-4); }
+
+/* ------------------------------------------------------------------ */
+/* Windows contrast themes                                             */
+
+@media (forced-colors: active) {
+  .cino-button, .cino-card, .cino-download, .cino-icon-button { border: 1px solid ButtonText; }
+  .cino-button--primary { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .cino-nav a[aria-current="page"]::after, .cino-features li::before { background: Highlight; forced-color-adjust: none; }
+  .cino-header { backdrop-filter: none; }
+}

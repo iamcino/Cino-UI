@@ -1,5 +1,5 @@
 /* cino-ui web base: page text, links, focus ring, skip link, motion.
-   Load after tokens.css and fonts.css. Layouts and components come in 0.12. */
+   Load after tokens.css and fonts.css; components.css (0.12) goes after it. */
 
 :root[data-font="be-vietnam-pro"] {
   --cino-font: "Be Vietnam Pro", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;

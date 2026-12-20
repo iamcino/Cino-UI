@@ -6,6 +6,17 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-20
+
+Thêm mới, không phá tương thích: app đang ở 0.11.x chỉ cần đổi số phiên bản (xem docs/UPGRADING.md nếu app có component trùng tên). / Additions only, no breaking change: apps on 0.11.x only change the version number (see docs/UPGRADING.md if the app has components with the same names).
+
+### Added
+
+- Thành phần giai đoạn D trong `ui/controls.slint`: `Checkbox` (có `indeterminate`), `ComboBox` (Lên/Xuống đổi ngay khi đóng, Alt+Xuống/F4/Enter/Space mở danh sách), `SearchBox` (Esc xoá chữ, nút xoá), `NumberBox` (bước, Page Up/Down, kẹp trong khoảng, `unit`), `TooltipBubble` (hình gợi ý của kit cho phần tử `Tooltip` của Slint), `Expander`, `SelectorBar` (tab trên cùng, cuộn ngang khi hẹp), `Breadcrumb`, `CommandBar` + `CommandButton` + `CommandSeparator`, `EmptyState`, `Skeleton` (dừng nhấp nháy khi giảm chuyển động), `Avatar`. Mỗi cái có vai trò và tên cho trình đọc màn hình, vòng focus của kit và cao theo cỡ chữ. / Phase D components in `ui/controls.slint`: `Checkbox` (with `indeterminate`), `ComboBox` (Up/Down change it while closed, Alt+Down/F4/Enter/Space open the list), `SearchBox` (Esc clears, clear button), `NumberBox` (steps, Page Up/Down, clamped to its range, `unit`), `TooltipBubble` (the kit's look for Slint's `Tooltip` element), `Expander`, `SelectorBar` (top tabs, scroll sideways when narrow), `Breadcrumb`, `CommandBar` + `CommandButton` + `CommandSeparator`, `EmptyState`, `Skeleton` (stops pulsing under reduced motion), `Avatar`. Each has a screen-reader role and name, the kit's focus ring, and grows with the text size.
+- Bốn bố cục còn lại trong `docs/layouts.md`: tab trên cùng, nội dung và bảng thuộc tính, trình hướng dẫn, tiện ích gọn; khối dựng mới trong `ui/layouts.slint`: `SidePane` (nằm cạnh nội dung từ 1008px, nổi lên khi hẹp), `WizardSteps`, `ActionBar`, `CompactShell`. Gallery có trang **Nhập liệu** và bốn bản chạy mới ở trang **Bố cục**. / The four remaining layouts in `docs/layouts.md`: top tabs, content and property pane, wizard, compact utility; new blocks in `ui/layouts.slint`: `SidePane` (beside the content from 1008px, floating when narrower), `WizardSteps`, `ActionBar`, `CompactShell`. The gallery has an **Inputs** page and four new demos on the **Layouts** page.
+- Web: `web/components.css` (khung trang, nút, nhãn, header có điều hướng và nút đổi theme/ngôn ngữ, footer, hero, thẻ và lưới 3/2/1 cột, trang chi tiết app, trang văn bản, 404; điểm ngắt 641/1008px, mọi đích bấm tối thiểu 44px, chế độ tương phản Windows), `web/theme.js` tuỳ chọn (nút sáng/tối nhớ lựa chọn), và bốn trang mẫu `web/examples/`. / Web: `web/components.css` (page column, buttons, badge, header with navigation and theme/language toggles, footer, hero, card and 3/2/1 card grid, app detail page, text page, 404; 641/1008px breakpoints, every target at least 44px, Windows contrast themes), optional `web/theme.js` (a light/dark button that remembers the choice), and four example pages in `web/examples/`.
+- Gallery: `--gallery --out` chụp bằng renderer khi không ở Windows (hoặc với `--snapshot`), `--page inputs`. / Gallery: `--gallery --out` takes the renderer's picture off Windows (or with `--snapshot`), `--page inputs`.
+
 ## [0.11.3] - 2026-12-20
 
 Bản vá, không đổi gì phía Slint hay Rust: thêm thư mục `web/` cho trang web. / A patch release with no Slint or Rust change: adds a `web/` folder for web pages.

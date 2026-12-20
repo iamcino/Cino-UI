@@ -47,7 +47,7 @@ Thư viện được thiết kế theo hướng **nền móng, không phải lu�
 
 ## Bắt đầu
 
-`cino-ui` đã phát hành trên crates.io (phiên bản hiện hành 0.11.3). Ứng dụng tiêu thụ khai báo dependency Cargo tới crate thay vì vendor code nguồn. UDM dùng ghim registry chính xác (`=x.y.z`) và không bao giờ vendor; Yeager dùng ghim registry tương tự và giữ một `[patch.crates-io]` tùy chọn tới commit đã kiểm thử trên main khi cần. Cách tích hợp hiện hành:
+`cino-ui` đã phát hành trên crates.io (phiên bản hiện hành 0.12.0). Ứng dụng tiêu thụ khai báo dependency Cargo tới crate thay vì vendor code nguồn. UDM dùng ghim registry chính xác (`=x.y.z`) và không bao giờ vendor; Yeager dùng ghim registry tương tự và giữ một `[patch.crates-io]` tùy chọn tới commit đã kiểm thử trên main khi cần. Cách tích hợp hiện hành:
 
 1. Thêm `cino-ui` vào `[dependencies]` trong `Cargo.toml` của ứng dụng (kèm feature phía Windows cần thiết).
 2. Trong `build.rs` của ứng dụng, ánh xạ khóa thư viện `@cino-ui` tới `ui/index.slint` của crate qua `cino_ui::library_paths()` và `slint_build::CompilerConfiguration::with_library_paths`.
@@ -238,6 +238,32 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 | `BarDatum` | Struct một cột: `label`, `value` (0 đến 1), `highlight` | Controls |
 | `MiniBarChart` | Biểu đồ cột nhỏ từ `bars: [BarDatum]`; cột `highlight` tô màu nhấn. `title` là tên biểu đồ cho trình đọc màn hình (mặc định "Biểu đồ cột"), `value-texts` là chữ đọc cho từng cột (mặc định phần trăm) | Controls |
 
+### Nhập liệu và hiển thị (`ui/controls.slint`, 0.12)
+
+| Tên | Công dụng | Trang gallery |
+|---|---|---|
+| `Checkbox` | Hộp chọn có nhãn; `indeterminate` hiện gạch ngang (chọn một phần), lần bấm sau thành dấu tích; Space bật tắt | Nhập liệu |
+| `ComboBox` | Danh sách thả xuống từ `model: [string]`; khi đóng, Lên/Xuống đổi ngay; Alt+Xuống, F4, Enter, Space mở danh sách; `current-index: -1` hiện `placeholder`; `label` là tên đọc | Nhập liệu |
+| `SearchBox` | Ô tìm có kính lúp và nút xoá; Esc xoá chữ; `edited` chạy mỗi phím để lọc ngay | Nhập liệu |
+| `NumberBox` | Ô số có nút tăng giảm; Lên/Xuống theo `step`, Page Up/Down gấp 10; chữ sai thì trả giá trị cũ, ngoài khoảng thì kẹp lại; `unit`, `decimals` | Nhập liệu |
+| `TooltipBubble` | Hình dạng gợi ý theo kit, đặt trong phần tử `Tooltip` có sẵn của Slint | Nhập liệu |
+| `Expander` | Thẻ có tiêu đề mở hoặc gập phần nội dung con | Nhập liệu |
+| `SelectorBar` | Hàng tab trên cùng trang (bố cục 4); Trái/Phải đổi tab ngay, Home/End; hẹp thì cuộn ngang và giữ tab đang chọn trong khung | Bố cục |
+| `Breadcrumb` | Đường dẫn "Dự án › Cino UI › Cài đặt"; bấm mục trước gọi `clicked(i)`, mục cuối là trang hiện tại | Nhập liệu |
+| `CommandBar`, `CommandButton`, `CommandSeparator` | Hàng lệnh trên nội dung (bố cục 5); `show-label: false` chỉ hiện icon, tên thành gợi ý; `checked` cho nút bật tắt | Nhập liệu, Bố cục |
+| `EmptyState` | Trạng thái rỗng (quy tắc 10): icon, một câu, một nút chính | Nhập liệu |
+| `Skeleton` | Khối xám khi đang tải, nhấp nháy nhẹ trừ khi hệ thống giảm chuyển động | Nhập liệu |
+| `Avatar` | Ảnh tròn, hoặc chữ viết tắt (`initials`) trên màu nhấn | Nhập liệu |
+
+### Khối bố cục (`ui/layouts.slint`, 0.12)
+
+| Tên | Công dụng | Trang gallery |
+|---|---|---|
+| `SidePane` | Bảng thuộc tính bên phải (bố cục 5): nằm cạnh nội dung từ `dock-from` (1008px), hẹp hơn thì nổi lên trên có bóng; Esc hoặc nút đóng gọi `closed`; nội dung tự cuộn | Bố cục |
+| `WizardSteps` | Tên bước, "Bước 2/4" và thanh chia đoạn dưới tiêu đề trình hướng dẫn (bố cục 6) | Bố cục |
+| `ActionBar` | Thanh nút dưới cùng đứng yên: ghi chú trái, nút phải (Quay lại, Huỷ, rồi nút chính) | Bố cục |
+| `CompactShell` | Tiện ích gọn hoặc bảng khay khoảng 320x480 (bố cục 7): đầu có tên và nút cài đặt, thân cuộn, dòng trạng thái dưới | Bố cục |
+
 ### Hộp thoại và popup (`ui/dialogs.slint`)
 
 | Tên | Công dụng | Trang gallery |
@@ -340,7 +366,7 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 ## Câu hỏi thường gặp
 
 **`cino-ui` được phân phối thế nào?**
-Crate đã phát hành trên crates.io (phiên bản hiện hành 0.11.3) và ứng dụng tiêu thụ UDM, Yeager đều khai báo dependency Cargo ở đó: UDM ghim chính xác `=x.y.z` và không vendor, Yeager ghim tương tự kèm một `[patch.crates-io]` tùy chọn tới commit main đã kiểm thử. `build.rs` trỏ `with_library_paths` tới `ui/index.slint` của crate qua `cino_ui::library_paths()`. Vendor-sync với `KIT-VERSION` là quy trình legacy cho bản sao được vendor hóa.
+Crate đã phát hành trên crates.io (phiên bản hiện hành 0.12.0) và ứng dụng tiêu thụ UDM, Yeager đều khai báo dependency Cargo ở đó: UDM ghim chính xác `=x.y.z` và không vendor, Yeager ghim tương tự kèm một `[patch.crates-io]` tùy chọn tới commit main đã kiểm thử. `build.rs` trỏ `with_library_paths` tới `ui/index.slint` của crate qua `cino_ui::library_paths()`. Vendor-sync với `KIT-VERSION` là quy trình legacy cho bản sao được vendor hóa.
 
 **Khung cửa sổ và khay hệ thống hoạt động thế nào?**
 Kit tự vẽ toàn bộ khung cửa sổ theo hướng Yeager (không dùng khung cửa sổ gốc của Windows): `src/windows.rs` giữ `WS_OVERLAPPEDWINDOW` và thu hồi toàn bộ `WM_NCCALCSIZE` làm vùng client, còn `WindowShell`, `TitleBar` và `CaptionButton` vẽ nền đặc `Theme.window-bg` với cung bo 8px (`Theme.r-window`, hoặc `Theme.r-window-small` 4px). Các góc được cắt bằng window region native (`CreateRoundRectRgn` + `SetWindowRgn`, bán kính 8 DIP theo DPI) kèm hit-test thật (`WM_NCHITTEST`: kéo tiêu đề, thu nhỏ, phóng to, đóng, cạnh/góc đổi cỡ và vùng loại trừ `exclusions`) nên **Snap** và **Snap Layouts** trên nút phóng to vẫn hoạt động tự nhiên như cửa sổ Windows gốc. `CornerMode::Auto` giao góc cho DWM trên Windows 11 có GPU thật (góc mịn, có bóng). `FrameConfig.backdrop` mặc định `None`; Liquid Glass dùng `ClearGlass` cùng `Smooth` hoặc `Auto`. Thay backdrop lúc chạy bằng `set_window_backdrop`. Khay hệ thống vẫn dùng icon vẽ riêng (`cino_ui::tray::TrayArt` tô `tray.bin` theo màu nhấn, `windows::tray_icon_size`, `windows::set_menu_theme`).

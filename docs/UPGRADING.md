@@ -8,6 +8,14 @@ python tools/upgrade_check.py <thư mục app>
 
 Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa), WARN (nên sửa) và INFO (tùy chọn). Thoát với mã 1 khi còn ERROR.
 
+## 0.11.x lên 0.12.0
+
+Không phá tương thích, chỉ cần đổi số phiên bản. `@cino-ui` có thêm các tên `Checkbox`, `ComboBox`, `SearchBox`, `NumberBox`, `TooltipBubble`, `Expander`, `SelectorBar`, `Breadcrumb`, `CommandBar`, `CommandButton`, `CommandSeparator`, `EmptyState`, `Skeleton`, `Avatar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`. Import theo tên nên không đụng component riêng của app, trừ khi app import cùng một tên từ hai nơi (ví dụ `ComboBox` của `std-widgets.slint`): đổi tên một bên bằng `as`. Có thể bật thêm:
+
+- **Thay control tự viết:** hộp chọn, danh sách thả xuống, ô tìm, ô số, tab trên cùng, trạng thái rỗng của app chuyển sang bản của kit để có sẵn bàn phím, tên đọc và tương phản cao.
+- **Bố cục mới:** xem mục 4 đến 7 trong docs/layouts.md.
+- **Trang web:** `web/components.css` và `web/examples/` cho landing page.
+
 ## 0.11.1 lên 0.11.2
 
 Không phá tương thích, chỉ cần đổi số phiên bản. Có thể bật thêm:

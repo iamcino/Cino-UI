@@ -8,6 +8,14 @@ python tools/upgrade_check.py <app folder>
 
 It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (should fix) and INFO (optional). It exits 1 while an ERROR is left.
 
+## 0.11.x to 0.12.0
+
+No breaking change; only the version number changes. `@cino-ui` gains the names `Checkbox`, `ComboBox`, `SearchBox`, `NumberBox`, `TooltipBubble`, `Expander`, `SelectorBar`, `Breadcrumb`, `CommandBar`, `CommandButton`, `CommandSeparator`, `EmptyState`, `Skeleton`, `Avatar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`. Imports are by name, so an app's own components are untouched unless the app imports the same name from two places (say `ComboBox` from `std-widgets.slint`): rename one with `as`. Optional:
+
+- **Replace hand-made controls:** an app's own checkbox, drop-down, search field, number field, top tabs or empty state can move to the kit's, which bring keyboard support, spoken names and high contrast.
+- **New layouts:** see layouts 4 to 7 in docs/layouts.en.md.
+- **Web pages:** `web/components.css` and `web/examples/` for landing pages.
+
 ## 0.11.1 to 0.11.2
 
 No breaking change: only the version number changes. You can turn on:

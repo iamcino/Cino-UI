@@ -1,6 +1,6 @@
 # App layouts
 
-The kit has a navigation frame that follows the window width (`NavigationView`) and a few building blocks (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`). The four layouts below are built from them; an app picks one and fills it. The gallery runs them on its **Layouts** page, and the starter app (`examples/starter`) uses layout 1.
+The kit has a navigation frame that follows the window width (`NavigationView`) and a few building blocks (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`, and from 0.12 `SelectorBar`, `CommandBar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`). The layouts below are built from them; an app picks one and fills it. The gallery runs them on its **Layouts** page, and the starter app (`examples/starter`) uses layout 1.
 
 [Tiếng Việt](layouts.md)
 
@@ -14,7 +14,7 @@ The kit has a navigation frame that follows the window width (`NavigationView`) 
 
 Esc, a click outside or picking an entry closes the overlaid pane. In the rail, each entry's label is still its screen reader name.
 
-## Four layouts
+## Eight layouts
 
 ### 1. Sidebar and settings page
 
@@ -97,7 +97,79 @@ VerticalLayout {
 }
 ```
 
-The other four layouts in the proposal (top tabs, content with an inspector, a wizard, a compact utility) come later, when an app needs them.
+### 4. Top tabs
+
+Settings with a few equal groups, a viewer with several modes. At least 480px wide; narrower, the tab row scrolls sideways.
+
+```slint
+VerticalLayout {
+    SelectorBar {
+        label: "Settings sections";
+        items: ["General", "Network", "Advanced"];
+        current <=> root.tab;
+    }
+    if root.tab == 0: Page { ... }
+    if root.tab == 1: Page { ... }
+}
+```
+
+### 5. Content and property pane
+
+Editors, file managers. Command bar on top, content in the middle, a 280-320px property pane on the right. From 1008px the pane sits beside the content; narrower, it floats over it and Esc or its close button closes it.
+
+```slint
+area := Rectangle {
+    VerticalLayout {
+        x: 0px;
+        width: parent.width - pane.docked-width;
+        CommandBar {
+            CommandButton { icon: Fluent.add; text: "Add"; }
+            CommandButton { icon: Fluent.edit; text: "Properties"; checked: root.pane-open; clicked => { root.pane-open = !root.pane-open; } }
+        }
+        // content
+    }
+    pane := SidePane {
+        area-width: parent.width;
+        x: parent.width - self.width;
+        height: parent.height;
+        title: "Properties";
+        open <=> root.pane-open;
+        // property fields
+    }
+}
+```
+
+### 6. Wizard
+
+First-run setup, imports. A step bar under the title, one centred card, a bottom button bar. At least 480px wide.
+
+```slint
+VerticalLayout {
+    WizardSteps { steps: ["Pick a folder", "Pick files", "Confirm"]; current: root.step; }
+    // the step's card, centred, at most content-max wide
+    ActionBar {
+        PillButton { text: "Back"; enabled: root.step > 0; }
+        PillButton { text: "Cancel"; }
+        PillButton { text: "Next"; primary: true; }
+    }
+}
+```
+
+### 7. Compact utility
+
+A small fixed-size window or a popover from the tray icon, one column, about 320x480.
+
+```slint
+CompactShell {
+    title: "App name";
+    status: "Updated at 16:58";
+    settings => { ... }
+    SearchBox { }
+    ToggleRow { title: "Network boost"; }
+}
+```
+
+Empty states use `EmptyState`, loading uses `Skeleton` (rule 10).
 
 ## Ten layout rules
 
