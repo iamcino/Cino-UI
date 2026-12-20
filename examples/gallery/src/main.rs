@@ -240,7 +240,21 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
             cino_ui::window::bring_to_front(ui.window());
         }
     });
+    let use_os = cfg!(windows) && !has_flag(args, "--snapshot");
     slint::Timer::single_shot(std::time::Duration::from_millis(700), move || {
+        if !use_os {
+            // Off Windows (or with --snapshot): the renderer's own picture.
+            let ok = weak.upgrade().is_some_and(|ui| match ui.window().take_snapshot() {
+                Ok(buf) => png::save_png(&out, &buf).is_ok(),
+                Err(err) => {
+                    eprintln!("snapshot api failed: {err}");
+                    false
+                }
+            });
+            result.store(ok, std::sync::atomic::Ordering::Relaxed);
+            let _ = slint::quit_event_loop();
+            return;
+        }
         if weak.upgrade().is_some() {
             // Keep the UI event loop running while foreground activation and
             // DWM composition settle. A blocking helper can capture the prior
@@ -272,6 +286,7 @@ fn gallery_capture_state(page: &str) -> (i32, bool, bool) {
         "icons" => 3,
         "appearance" => 4,
         "layouts" => 5,
+        "inputs" => 6,
         _ => 0,
     };
     (index, page == "dialog", page == "sheet")

@@ -1,0 +1,324 @@
+// cino-ui 0.12: building blocks for the four layouts added in 0.12
+// (docs/layouts.md, layouts 4 to 7). Layout 4 (top tabs) needs only
+// SelectorBar from controls.slint.
+//
+//   SidePane     layout 5: the property pane right of the content; docked
+//                from 1008px, floating over the content below that.
+//   WizardSteps  layout 6: step name, "Step 2 of 4" and a segmented bar.
+//   ActionBar    layouts 5 and 6: the fixed bottom bar for Back, Cancel and
+//                the primary button (Cancel left of the primary, rule 6).
+//   CompactShell layout 7: a small fixed window or tray popover.
+
+import { Theme } from "theme.slint";
+import { SmoothRect } from "smooth.slint";
+import { Motion } from "motion.slint";
+import { InputModality, FocusRing } from "focus.slint";
+import { Icon, IconData } from "icons.slint";
+import { Fluent } from "fluent.slint";
+import { Lang } from "lang.slint";
+
+// Small square icon button (close, settings) for the pane and shell headers.
+component HeaderButton {
+    in property <IconData> icon;
+    in property <string> label;
+    callback clicked();
+    width: 32px + Theme.line-grow;
+    height: 32px + Theme.line-grow;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: Theme.r-control;
+        fill: ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
+        stroke: ta.has-hover && Theme.high-contrast ? Theme.sel-outline : transparent;
+        stroke-width: Theme.high-contrast ? 1px : 0px;
+    }
+    Icon { icon: root.icon; width: 16px; height: 16px; color: Theme.label; }
+    fs := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; x: -2px; y: -2px; width: parent.width + 4px; height: parent.height + 4px; }
+    ta := TouchArea {
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+        }
+        clicked => {
+            fs.focus();
+            root.clicked();
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// SidePane: the property pane of layout 5. Place it in the same Rectangle
+// as the content, at the right edge, and shrink the content by
+// `docked-width` (0 while it floats or is closed):
+//
+//     area := Rectangle {
+//         VerticalLayout { width: parent.width - pane.docked-width; ... }
+//         pane := SidePane { area-width: parent.width; x: parent.width - self.width; height: parent.height; ... }
+//     }
+//
+// From 1008px (Breakpoints.large) of `area` it sits beside the content;
+// narrower, it floats over the content with a shadow, and Esc or the close
+// button closes it. The pane scrolls on its own.
+export component SidePane inherits Rectangle {
+    in property <string> title;
+    in-out property <bool> open: true;
+    // The width the pane takes from the content's row (280-320px, rule 3).
+    in property <length> pane-width: 300px;
+    // Floating below this width of the parent area.
+    in property <length> dock-from: 1008px;
+    in property <length> area-width;
+    callback closed();
+    out property <bool> floating: root.area-width < root.dock-from;
+    out property <length> docked-width: root.open && !root.floating ? root.pane-width : 0px;
+
+    public function close() {
+        root.open = false;
+        root.closed();
+    }
+
+    width: root.pane-width;
+    visible: root.open;
+    accessible-role: groupbox;
+    accessible-label: root.title;
+
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: root.floating ? Theme.r-group : 0px;
+        fill: Theme.group;
+        stroke: Theme.card-border;
+        stroke-width: 1px;
+        shadow-blur: root.floating ? 24px : 0px;
+        shadow-offset-y: root.floating ? 6px : 0px;
+        shadow-color: Theme.shadow;
+    }
+    // Docked: a hairline on the content side only.
+    if !root.floating: Rectangle {
+        x: 0px;
+        width: 1px;
+        background: Theme.separator;
+    }
+    FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        key-pressed(event) => {
+            if (event.text == Key.Escape && root.floating) {
+                root.close();
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            HorizontalLayout {
+                height: 48px + Theme.line-grow;
+                padding-left: Theme.sp-4;
+                padding-right: Theme.sp-2;
+                spacing: Theme.sp-2;
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.title;
+                    color: Theme.label;
+                    font-size: Theme.fs-title;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                VerticalLayout {
+                    alignment: center;
+                    HeaderButton {
+                        icon: Fluent.dismiss;
+                        label: Lang.t("Đóng bảng", "Close pane");
+                        clicked => { root.close(); }
+                    }
+                }
+            }
+            Rectangle { height: 1px; background: Theme.separator; }
+            flick := Flickable {
+                vertical-stretch: 1;
+                content-height: max(self.height, body.preferred-height);
+                body := VerticalLayout {
+                    padding: Theme.sp-4;
+                    spacing: Theme.sp-3;
+                    alignment: start;
+                    @children
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// WizardSteps: the progress row under a wizard's title (layout 6): the
+// current step's name, "Step 2 of 4", and one bar segment per step.
+export component WizardSteps {
+    in property <[string]> steps;
+    in property <int> current: 0;
+    property <int> count: max(1, root.steps.length);
+    vertical-stretch: 0;
+    accessible-role: progress-indicator;
+    accessible-label: Lang.t("Bước ", "Step ") + (root.current + 1) + Lang.t(" trên ", " of ") + root.count;
+    accessible-value: root.current >= 0 && root.current < root.steps.length ? root.steps[root.current] : "";
+    accessible-value-minimum: 1;
+    accessible-value-maximum: root.count;
+
+    VerticalLayout {
+        spacing: Theme.sp-2;
+        alignment: start;
+        HorizontalLayout {
+            spacing: Theme.sp-2;
+            Text {
+                horizontal-stretch: 1;
+                text: root.current >= 0 && root.current < root.steps.length ? root.steps[root.current] : "";
+                color: Theme.label;
+                font-size: Theme.fs-heading;
+                font-weight: 600;
+                overflow: elide;
+            }
+            Text {
+                text: Lang.t("Bước ", "Step ") + (root.current + 1) + "/" + root.count;
+                color: Theme.label2;
+                font-size: Theme.fs-sub;
+                vertical-alignment: center;
+            }
+        }
+        bar := Rectangle {
+            height: 4px;
+            property <length> gap: 4px;
+            property <length> seg: (self.width - (root.count - 1) * self.gap) / root.count;
+            for s[i] in root.steps: Rectangle {
+                x: i * (bar.seg + bar.gap);
+                width: bar.seg;
+                border-radius: 2px;
+                background: i <= root.current ? Theme.accent-fill : Theme.control-off;
+                animate background { duration: Motion.base; }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// ActionBar: the bottom bar that stays put (rule 8). A note on the left
+// (`hint`), the buttons on the right: put Back and Cancel before the one
+// primary button.
+export component ActionBar inherits Rectangle {
+    in property <string> hint;
+    height: row.preferred-height;
+    background: Theme.group;
+    Rectangle { y: 0px; height: 1px; background: Theme.separator; }
+    row := HorizontalLayout {
+        padding-left: Theme.sp-4;
+        padding-right: Theme.sp-4;
+        padding-top: Theme.sp-3;
+        padding-bottom: Theme.sp-3;
+        spacing: Theme.sp-2;
+        Text {
+            horizontal-stretch: 1;
+            text: root.hint;
+            color: Theme.label2;
+            font-size: Theme.fs-sub;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        @children
+    }
+}
+
+// ---------------------------------------------------------------------------
+// CompactShell: layout 7, a small utility window or tray popover (about
+// 320x480, one column, fixed size). Header with the app mark, title and an
+// optional settings button; the body scrolls; a one-line status footer.
+export component CompactShell inherits Rectangle {
+    in property <string> title;
+    in property <image> logo;
+    in property <string> status;
+    in property <bool> show-settings: true;
+    callback settings();
+    preferred-width: 320px;
+    preferred-height: 480px;
+    accessible-role: groupbox;
+    accessible-label: root.title;
+
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: Theme.r-window;
+        fill: Theme.window-bg;
+        stroke: Theme.card-border;
+        stroke-width: 1px;
+    }
+    VerticalLayout {
+        HorizontalLayout {
+            height: 48px + Theme.line-grow;
+            padding-left: Theme.sp-4;
+            padding-right: Theme.sp-2;
+            spacing: Theme.sp-2;
+            if root.logo.width > 0: VerticalLayout {
+                alignment: center;
+                Image { width: 20px; height: 20px; source: root.logo; image-fit: contain; }
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: root.title;
+                color: Theme.label;
+                font-size: Theme.fs-heading;
+                font-weight: 600;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            if root.show-settings: VerticalLayout {
+                alignment: center;
+                HeaderButton {
+                    icon: Fluent.settings;
+                    label: Lang.t("Cài đặt", "Settings");
+                    clicked => { root.settings(); }
+                }
+            }
+        }
+        Flickable {
+            vertical-stretch: 1;
+            content-height: max(self.height, body.preferred-height);
+            body := VerticalLayout {
+                padding-left: Theme.sp-3;
+                padding-right: Theme.sp-3;
+                padding-bottom: Theme.sp-3;
+                spacing: Theme.sp-2;
+                alignment: start;
+                @children
+            }
+        }
+        if root.status != "": Rectangle {
+            height: 32px + Theme.line-grow;
+            Rectangle { y: 0px; height: 1px; background: Theme.separator; }
+            Text {
+                x: Theme.sp-4;
+                width: parent.width - 2 * Theme.sp-4;
+                text: root.status;
+                color: Theme.label2;
+                font-size: Theme.fs-sub;
+                vertical-alignment: center;
+                overflow: elide;
+                accessible-role: text;
+                accessible-label: root.status;
+            }
+        }
+    }
+}

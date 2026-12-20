@@ -7,7 +7,10 @@ use crate::{ContrastColors, GalleryWindow, Lang};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::ComponentHandle;
 
-const INTERACTIVE: [AccessibleRole; 6] = [
+const INTERACTIVE: [AccessibleRole; 9] = [
+    AccessibleRole::Combobox,
+    AccessibleRole::Spinbox,
+    AccessibleRole::Tab,
     AccessibleRole::Button,
     AccessibleRole::Switch,
     AccessibleRole::Slider,
@@ -53,7 +56,7 @@ fn every_reachable_control_has_a_name() {
     let ui = GalleryWindow::new().unwrap();
     ui.show().unwrap();
     let mut missing = Vec::new();
-    for page in 0..5 {
+    for page in 0..7 {
         ui.set_page(page);
         if page == 0 {
             // The controls page alone has well over 20: the check is not vacuous.

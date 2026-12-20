@@ -1,0 +1,1177 @@
+// cino-ui 0.12: the input and display controls of redesign phase D.
+// Checkbox, ComboBox, SearchBox, TooltipBubble, Expander, SelectorBar,
+// NumberBox, EmptyState, Skeleton, Avatar, Breadcrumb, CommandBar.
+//
+// Same rules as widgets.slint: Theme tokens only, every string through
+// Lang.t (or an `in property` the app fills), a name and a role for
+// screen readers, the shared FocusRing, 32px controls that grow with the
+// text size (Theme.line-grow).
+
+import { Theme } from "theme.slint";
+import { SmoothRect } from "smooth.slint";
+import { Motion } from "motion.slint";
+import { InputModality, FocusRing } from "focus.slint";
+import { Icon, IconData, Cino } from "icons.slint";
+import { Fluent } from "fluent.slint";
+import { Lang } from "lang.slint";
+import { PillButton } from "widgets.slint";
+
+// ---------------------------------------------------------------------------
+// Checkbox: a box and its label. `indeterminate` shows a dash (some of the
+// items below are on); the next press turns it into a plain tick.
+export component Checkbox {
+    in property <string> text;
+    in-out property <bool> checked: false;
+    in-out property <bool> indeterminate: false;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+    out property <bool> has-focus: fs.has-focus;
+
+    public function take-focus() { fs.focus(); }
+    function flip() {
+        if (!root.enabled) { return; }
+        root.checked = root.indeterminate ? true : !root.checked;
+        root.indeterminate = false;
+        root.toggled(root.checked);
+    }
+
+    property <bool> on: root.checked || root.indeterminate;
+    min-height: 32px + Theme.line-grow;
+    horizontal-stretch: 0;
+    accessible-role: checkbox;
+    accessible-label: root.text;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-value: root.indeterminate ? Lang.t("Một phần", "Mixed") : "";
+    accessible-enabled: root.enabled;
+    accessible-action-default => { root.flip(); }
+
+    HorizontalLayout {
+        spacing: Theme.sp-2;
+        alignment: start;
+        opacity: root.enabled ? 1.0 : 0.5;
+        VerticalLayout {
+            alignment: center;
+            box := Rectangle {
+                width: 20px;
+                height: 20px;
+                // Off: the outline carries the 3:1 edge (WCAG 1.4.11).
+                SmoothRect {
+                    width: parent.width;
+                    height: parent.height;
+                    radius: 4px;
+                    fill: root.on ? (ta.pressed ? Theme.accent-fill.darker(10%) : Theme.accent-fill)
+                        : ta.has-hover ? Theme.sidebar-hover : transparent;
+                    stroke: root.on ? Theme.accent-fill : Theme.control-off-ring;
+                    stroke-width: 1px;
+                    animate fill { duration: Motion.fast; }
+                }
+                if root.on: Icon {
+                    width: 16px;
+                    height: 16px;
+                    icon: root.indeterminate ? Cino.minus : Cino.check;
+                    color: Theme.on-accent;
+                    stroke-width: 2px;
+                }
+            }
+        }
+        if root.text != "": Text {
+            text: root.text;
+            color: Theme.label;
+            font-size: Theme.fs-body;
+            line-height-factor: Theme.lh-body;
+            vertical-alignment: center;
+            wrap: word-wrap;
+        }
+    }
+    fs := FocusScope {
+        enabled: root.enabled;
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.Space) {
+                root.flip();
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; x: -4px; y: 0px; width: parent.width + 8px; height: parent.height; }
+    ta := TouchArea {
+        enabled: root.enabled;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+        }
+        clicked => {
+            fs.focus();
+            root.flip();
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// ComboBox (drop-down list). Closed, Up and Down change the choice at once,
+// as in Windows; Alt+Down, F4, Enter or Space open the list. In the list,
+// arrows move, Enter or Space pick, Esc closes without a change.
+// `current-index: -1` shows the placeholder.
+export component ComboBox {
+    in property <[string]> model;
+    in-out property <int> current-index: -1;
+    in property <string> placeholder: Lang.t("Chọn", "Choose");
+    // The name screen readers read; empty uses the placeholder.
+    in property <string> label;
+    in property <bool> enabled: true;
+    // Rows the open list shows before it scrolls.
+    in property <int> visible-rows: 8;
+    callback selected(int, string);
+    out property <bool> has-focus: fs.has-focus;
+    out property <bool> open: root.popup-focused;
+    out property <string> current-value: root.current-index >= 0 && root.current-index < root.model.length
+        ? root.model[root.current-index] : "";
+
+    public function take-focus() { fs.focus(); }
+    public function show-list() {
+        if (!root.enabled || root.model.length == 0) { return; }
+        root.hot = max(0, root.current-index);
+        popup.show();
+    }
+    function pick(i: int) {
+        if (i < 0 || i >= root.model.length) { return; }
+        root.current-index = i;
+        root.selected(i, root.model[i]);
+    }
+
+    property <bool> popup-focused: false;
+    property <int> hot: 0;
+    property <length> row-height: 32px + Theme.line-grow;
+    property <int> shown-rows: min(root.visible-rows, root.model.length);
+
+    height: 32px + Theme.line-grow;
+    min-width: 120px;
+    horizontal-stretch: 1;
+    accessible-role: combobox;
+    accessible-label: root.label != "" ? root.label : root.placeholder;
+    accessible-value: root.current-value;
+    accessible-enabled: root.enabled;
+    accessible-expandable: true;
+    accessible-expanded: root.popup-focused;
+    accessible-action-default => { root.show-list(); }
+    accessible-action-expand => { root.show-list(); }
+
+    Rectangle {
+        opacity: root.enabled ? 1.0 : 0.5;
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: Theme.r-control;
+            fill: ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : Theme.group-alt;
+            stroke: Theme.control-off-ring;
+            stroke-width: 1px;
+        }
+        HorizontalLayout {
+            padding-left: 10px;
+            padding-right: 8px;
+            spacing: Theme.sp-2;
+            Text {
+                horizontal-stretch: 1;
+                text: root.current-value != "" ? root.current-value : root.placeholder;
+                color: root.current-value != "" ? Theme.label : Theme.label2;
+                font-size: Theme.fs-body;
+                line-height-factor: Theme.lh-body;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            VerticalLayout {
+                alignment: center;
+                Icon { icon: Fluent.chevron-down; width: 16px; height: 16px; color: Theme.label2; }
+            }
+        }
+    }
+    fs := FocusScope {
+        enabled: root.enabled;
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if ((event.text == Key.DownArrow && event.modifiers.alt) || event.text == Key.F4
+                || event.text == Key.Return || event.text == Key.Space) {
+                root.show-list();
+                return accept;
+            }
+            if (event.text == Key.UpArrow) {
+                root.pick(max(0, root.current-index - 1));
+                return accept;
+            }
+            if (event.text == Key.DownArrow) {
+                root.pick(min(root.model.length - 1, root.current-index + 1));
+                return accept;
+            }
+            if (event.text == Key.Home || event.text == Key.End) {
+                root.pick(event.text == Key.Home ? 0 : root.model.length - 1);
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+    ta := TouchArea {
+        enabled: root.enabled;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+        }
+        clicked => {
+            fs.focus();
+            root.show-list();
+        }
+    }
+
+    popup := PopupWindow {
+        x: 0px;
+        y: root.height + 4px;
+        width: root.width;
+        height: root.shown-rows * root.row-height + 8px;
+        close-policy: close-on-click-outside;
+        forward-focus: pfs;
+
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: Theme.r-popup;
+            fill: Theme.toast-bg;
+            stroke: Theme.separator;
+            stroke-width: 1px;
+            shadow-blur: 16px;
+            shadow-offset-y: 4px;
+            shadow-color: Theme.shadow;
+        }
+        pfs := FocusScope {
+            focus-changed-event => { root.popup-focused = self.has-focus; }
+            key-pressed(event) => {
+                if (event.text == Key.UpArrow) {
+                    root.hot = max(0, root.hot - 1);
+                    InputModality.tab();
+                    return accept;
+                }
+                if (event.text == Key.DownArrow) {
+                    root.hot = min(root.model.length - 1, root.hot + 1);
+                    InputModality.tab();
+                    return accept;
+                }
+                if (event.text == Key.Home || event.text == Key.End) {
+                    root.hot = event.text == Key.Home ? 0 : root.model.length - 1;
+                    return accept;
+                }
+                if (event.text == Key.Return || event.text == Key.Space) {
+                    root.pick(root.hot);
+                    popup.close();
+                    return accept;
+                }
+                if (event.text == Key.Escape || event.text == Key.Tab) {
+                    popup.close();
+                    return accept;
+                }
+                reject
+            }
+        }
+        rows := Flickable {
+            x: 4px;
+            y: 4px;
+            width: parent.width - 8px;
+            height: parent.height - 8px;
+            content-height: root.model.length * root.row-height;
+            // Keep the highlighted row in view while the arrows move it.
+            content-y: min(0px, max(-(root.model.length - root.shown-rows) * root.row-height,
+                (root.shown-rows - 1 - root.hot) * root.row-height));
+            accessible-role: list;
+            accessible-label: root.label != "" ? root.label : root.placeholder;
+            for item[i] in root.model: Rectangle {
+                y: i * root.row-height;
+                height: root.row-height;
+                accessible-role: list-item;
+                accessible-label: item;
+                accessible-item-index: i;
+                accessible-item-count: root.model.length;
+                accessible-item-selectable: true;
+                accessible-item-selected: i == root.current-index;
+                accessible-action-default => {
+                    root.pick(i);
+                    popup.close();
+                }
+                SmoothRect {
+                    width: parent.width;
+                    height: parent.height;
+                    radius: Theme.r-control;
+                    fill: i == root.hot ? Theme.sidebar-sel : row.has-hover ? Theme.sidebar-hover : transparent;
+                    stroke: i == root.hot ? Theme.sel-outline : transparent;
+                    stroke-width: Theme.high-contrast ? 1px : 0px;
+                }
+                // Fluent's selection pill on the chosen row.
+                if i == root.current-index: Rectangle {
+                    x: 0px;
+                    width: 3px;
+                    height: 16px;
+                    border-radius: 1.5px;
+                    background: Theme.accent-fill;
+                }
+                Text {
+                    x: 12px;
+                    width: parent.width - 20px;
+                    text: item;
+                    color: Theme.label;
+                    font-size: Theme.fs-body;
+                    font-weight: i == root.current-index ? 600 : 400;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                row := TouchArea {
+                    clicked => {
+                        root.pick(i);
+                        popup.close();
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// SearchBox: a text field with a magnifier and a clear button. Esc clears
+// the text first; with no text it goes on to the window (a dialog closes).
+// `edited` runs on every key, so filter live; `accepted` on Enter.
+export component SearchBox {
+    in property <string> placeholder: Lang.t("Tìm kiếm", "Search");
+    // The name screen readers read; empty uses the placeholder.
+    in property <string> label;
+    in-out property <string> text;
+    in property <bool> enabled: true;
+    callback accepted(string);
+    callback edited(string);
+    callback cleared();
+    out property <bool> has-focus: input.has-focus;
+
+    public function focus-input() { input.focus(); }
+    public function clear() {
+        root.text = "";
+        root.edited("");
+        root.cleared();
+    }
+
+    height: 32px + Theme.line-grow;
+    min-width: 140px;
+    horizontal-stretch: 1;
+
+    Rectangle {
+        opacity: root.enabled ? 1.0 : 0.5;
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: Theme.r-control;
+            fill: Theme.group-alt;
+            stroke: input.has-focus ? Theme.accent-fill : Theme.control-off-ring;
+            stroke-width: 1px;
+        }
+        FocusRing { focused: input.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+    }
+    Icon {
+        x: 10px;
+        y: (parent.height - self.height) / 2;
+        width: 16px;
+        height: 16px;
+        icon: Fluent.search;
+        color: Theme.label2;
+    }
+    property <length> clear-width: root.text != "" ? 32px : 0px;
+    if root.text == "": Text {
+        x: 34px;
+        y: 0px;
+        width: max(parent.width - 44px, 0px);
+        height: 100%;
+        overflow: elide;
+        text: root.placeholder;
+        color: Theme.label2;
+        font-size: Theme.fs-body;
+        vertical-alignment: center;
+    }
+    input := TextInput {
+        x: 34px;
+        y: 0px;
+        height: 100%;
+        width: max(0px, parent.width - 44px - root.clear-width);
+        text <=> root.text;
+        color: Theme.label;
+        font-size: Theme.fs-body;
+        vertical-alignment: center;
+        single-line: true;
+        enabled: root.enabled;
+        line-height-factor: Theme.lh-body;
+        accessible-role: text-input;
+        accessible-label: root.label != "" ? root.label : root.placeholder;
+        accessible-placeholder-text: root.placeholder;
+        accessible-enabled: root.enabled;
+        accepted => { root.accepted(self.text); }
+        edited => { root.edited(self.text); }
+        key-pressed(event) => {
+            if (event.text == Key.Tab) { InputModality.tab(); }
+            if (event.text == Key.Escape && root.text != "") {
+                root.clear();
+                return accept;
+            }
+            reject
+        }
+    }
+    // Pointer only, as in Windows: Esc is the keyboard way to clear.
+    if root.text != "": Rectangle {
+        x: parent.width - 30px;
+        y: (parent.height - 24px) / 2;
+        width: 24px;
+        height: 24px;
+        accessible-role: button;
+        accessible-label: Lang.t("Xoá nội dung tìm", "Clear search");
+        accessible-action-default => { root.clear(); input.focus(); }
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: Theme.r-control;
+            fill: cta.pressed ? Theme.sidebar-sel : cta.has-hover ? Theme.sidebar-hover : transparent;
+        }
+        Icon { width: 14px; height: 14px; icon: Fluent.dismiss; color: Theme.label2; }
+        cta := TouchArea {
+            enabled: root.enabled;
+            clicked => {
+                root.clear();
+                input.focus();
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// The look of a tooltip. Slint's own `Tooltip` element shows it on hover:
+//
+//     IconButton { Tooltip { TooltipBubble { text: "Refresh"; } } }
+//
+// A tooltip is extra help, never the only name: give the control its own
+// accessible-label, and keep the same words in accessible-description if
+// screen readers should hear them.
+export component TooltipBubble inherits Rectangle {
+    in property <string> text;
+    in property <length> widest: 320px;
+    width: min(root.widest, measure.preferred-width + 2 * Theme.sp-2 + 2px);
+    height: body.preferred-height;
+
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: Theme.r-control;
+        fill: Theme.toast-bg;
+        stroke: Theme.separator;
+        stroke-width: 1px;
+        shadow-blur: 8px;
+        shadow-offset-y: 2px;
+        shadow-color: Theme.shadow;
+    }
+    measure := Text {
+        visible: false;
+        text: root.text;
+        font-size: Theme.fs-sub;
+    }
+    body := VerticalLayout {
+        padding-left: Theme.sp-2;
+        padding-right: Theme.sp-2;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        Text {
+            text: root.text;
+            color: Theme.label;
+            font-size: Theme.fs-sub;
+            line-height-factor: Theme.lh-sub;
+            wrap: word-wrap;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Expander: a card with a header that folds its content in and out. Put the
+// content inside. Settings pages use it for an option with sub-options.
+export component Expander inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <IconData> icon;
+    in property <bool> has-icon: false;
+    in-out property <bool> expanded: false;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+
+    public function toggle() {
+        if (!root.enabled) { return; }
+        root.expanded = !root.expanded;
+        root.toggled(root.expanded);
+    }
+
+    height: column.preferred-height;
+
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: Theme.r-group;
+        fill: Theme.group;
+        stroke: Theme.card-border;
+        stroke-width: 1px;
+    }
+    column := VerticalLayout {
+        header := Rectangle {
+            min-height: 52px + Theme.line-grow;
+            accessible-role: button;
+            accessible-label: root.title;
+            accessible-description: root.subtitle;
+            accessible-expandable: true;
+            accessible-expanded: root.expanded;
+            accessible-enabled: root.enabled;
+            accessible-action-default => { root.toggle(); }
+            accessible-action-expand => { root.toggle(); }
+            SmoothRect {
+                width: parent.width;
+                height: parent.height;
+                radius: Theme.r-group;
+                fill: hta.has-hover ? Theme.sidebar-hover : transparent;
+            }
+            HorizontalLayout {
+                padding-left: Theme.sp-4;
+                padding-right: Theme.sp-3;
+                padding-top: Theme.sp-2;
+                padding-bottom: Theme.sp-2;
+                spacing: Theme.sp-3;
+                opacity: root.enabled ? 1.0 : 0.5;
+                if root.has-icon: VerticalLayout {
+                    alignment: center;
+                    Icon { icon: root.icon; width: 20px; height: 20px; color: Theme.label; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    spacing: 2px;
+                    Text {
+                        text: root.title;
+                        color: Theme.label;
+                        font-size: Theme.fs-body;
+                        font-weight: 500;
+                        wrap: word-wrap;
+                    }
+                    if root.subtitle != "": Text {
+                        text: root.subtitle;
+                        color: Theme.label2;
+                        font-size: Theme.fs-sub;
+                        wrap: word-wrap;
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Icon {
+                        icon: root.expanded ? Fluent.chevron-up : Fluent.chevron-down;
+                        width: 16px;
+                        height: 16px;
+                        color: Theme.label2;
+                    }
+                }
+            }
+            hfs := FocusScope {
+                enabled: root.enabled;
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                height: parent.height;
+                key-pressed(event) => {
+                    if (event.text == Key.Space || event.text == Key.Return) {
+                        root.toggle();
+                        return accept;
+                    }
+                    reject
+                }
+                focus-gained(reason) => {
+                    if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                    if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+                }
+            }
+            FocusRing { focused: hfs.has-focus; radius: Theme.r-group + 2px; x: -3px; y: -3px; width: parent.width + 6px; height: parent.height + 6px; }
+            hta := TouchArea {
+                enabled: root.enabled;
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+                }
+                clicked => {
+                    hfs.focus();
+                    root.toggle();
+                }
+            }
+        }
+        Rectangle {
+            visible: root.expanded;
+            height: root.expanded ? 1px : 0px;
+            background: Theme.separator;
+        }
+        body := Rectangle {
+            visible: root.expanded;
+            height: root.expanded ? inner.preferred-height : 0px;
+            clip: true;
+            inner := VerticalLayout {
+                padding-left: Theme.sp-4;
+                padding-right: Theme.sp-4;
+                padding-top: Theme.sp-2;
+                padding-bottom: Theme.sp-3;
+                spacing: Theme.sp-2;
+                @children
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// SelectorBar: the tabs along the top of a page (layout 4). Left and Right
+// move between them and switch at once, Home and End jump to the ends. In a
+// narrow window the row scrolls sideways and keeps the current tab in view.
+export component SelectorBar {
+    in property <[string]> items;
+    in-out property <int> current: 0;
+    // The name of the tab row for screen readers.
+    in property <string> label;
+    callback selected(int);
+    out property <bool> has-focus: fs.has-focus;
+
+    public function take-focus() { fs.focus(); }
+    function go(i: int) {
+        if (i < 0 || i >= root.items.length || i == root.current) { return; }
+        root.current = i;
+        root.selected(i);
+    }
+
+    height: 40px + Theme.line-grow;
+    horizontal-stretch: 1;
+    accessible-role: tab-list;
+    accessible-label: root.label;
+
+    fs := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.LeftArrow) {
+                root.go(root.current - 1);
+                return accept;
+            }
+            if (event.text == Key.RightArrow) {
+                root.go(root.current + 1);
+                return accept;
+            }
+            if (event.text == Key.Home || event.text == Key.End) {
+                root.go(event.text == Key.Home ? 0 : root.items.length - 1);
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    flick := Flickable {
+        content-width: max(self.width, row.preferred-width);
+        content-height: self.height;
+        row := HorizontalLayout {
+            alignment: start;
+            spacing: Theme.sp-1;
+            padding-left: 4px;
+            padding-right: 4px;
+            for item[i] in root.items: cell := Rectangle {
+                property <bool> on: i == root.current;
+                changed on => {
+                    if (self.on) {
+                        // Scroll so the whole tab shows.
+                        flick.content-x = max(min(0px, flick.width - flick.content-width),
+                            min(0px, max(flick.content-x, flick.width - self.x - self.width - 4px), -self.x + 4px));
+                    }
+                }
+                min-width: label.preferred-width + 2 * Theme.sp-3;
+                accessible-role: tab;
+                accessible-label: item;
+                accessible-item-index: i;
+                accessible-item-count: root.items.length;
+                accessible-item-selectable: true;
+                accessible-item-selected: self.on;
+                accessible-action-default => { root.go(i); }
+                SmoothRect {
+                    y: 4px;
+                    width: parent.width;
+                    height: parent.height - 8px;
+                    radius: Theme.r-control;
+                    fill: tta.pressed ? Theme.sidebar-sel : tta.has-hover ? Theme.sidebar-hover : transparent;
+                }
+                label := Text {
+                    text: item;
+                    color: cell.on ? Theme.label : Theme.label2;
+                    font-size: Theme.fs-body;
+                    font-weight: cell.on ? 600 : 400;
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                }
+                // The selection pill under the current tab.
+                if cell.on: Rectangle {
+                    y: parent.height - 5px;
+                    width: min(parent.width - 2 * Theme.sp-3, 24px);
+                    height: 3px;
+                    border-radius: 1.5px;
+                    background: Theme.accent-fill;
+                }
+                FocusRing { focused: fs.has-focus && cell.on; x: 0px; y: 2px; width: parent.width; height: parent.height - 4px; }
+                tta := TouchArea {
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+                    }
+                    clicked => {
+                        fs.focus();
+                        root.go(i);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// NumberBox: a number field with step buttons. Up and Down step by `step`,
+// Page Up and Page Down by ten steps. Typed text is checked on Enter or when
+// the field loses the focus: a value out of range is clamped, text that is
+// not a number puts the last value back.
+export component NumberBox {
+    in property <float> minimum: 0;
+    in property <float> maximum: 100;
+    in property <float> step: 1;
+    in property <int> decimals: 0;
+    in-out property <float> value: 0;
+    in property <string> label;
+    // Short unit after the number, e.g. "MB/s" or "%".
+    in property <string> unit;
+    in property <bool> enabled: true;
+    callback edited(float);
+    out property <bool> has-focus: input.has-focus;
+
+    public function focus-input() { input.focus(); }
+    function shown(v: float) -> string {
+        return v.to-fixed(root.decimals);
+    }
+    function set(v: float) {
+        let c = max(root.minimum, min(root.maximum, v));
+        input.text = root.shown(c);
+        if (c != root.value) {
+            root.value = c;
+            root.edited(c);
+        }
+    }
+    function commit() {
+        if (input.text.is-float()) {
+            root.set(input.text.to-float());
+        } else {
+            input.text = root.shown(root.value);
+        }
+    }
+
+    height: 32px + Theme.line-grow;
+    min-width: 120px;
+    horizontal-stretch: 0;
+    preferred-width: 140px;
+
+    Rectangle {
+        opacity: root.enabled ? 1.0 : 0.5;
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: Theme.r-control;
+            fill: Theme.group-alt;
+            stroke: input.has-focus ? Theme.accent-fill : Theme.control-off-ring;
+            stroke-width: 1px;
+        }
+        FocusRing { focused: input.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+    }
+    property <length> buttons: 56px;
+    property <length> unit-width: root.unit != "" ? unit-text.preferred-width + Theme.sp-1 : 0px;
+    input := TextInput {
+        x: 10px;
+        y: 0px;
+        height: 100%;
+        width: max(0px, parent.width - 14px - root.buttons - root.unit-width);
+        text: root.shown(root.value);
+        color: Theme.label;
+        font-size: Theme.fs-body;
+        vertical-alignment: center;
+        single-line: true;
+        enabled: root.enabled;
+        input-type: decimal;
+        line-height-factor: Theme.lh-body;
+        accessible-role: spinbox;
+        accessible-label: root.label;
+        accessible-value: self.text;
+        accessible-value-minimum: root.minimum;
+        accessible-value-maximum: root.maximum;
+        accessible-value-step: root.step;
+        accessible-enabled: root.enabled;
+        accessible-action-increment => { root.set(root.value + root.step); }
+        accessible-action-decrement => { root.set(root.value - root.step); }
+        accepted => { root.commit(); }
+        changed has-focus => {
+            if (!self.has-focus) { root.commit(); }
+        }
+        key-pressed(event) => {
+            if (event.text == Key.Tab) { InputModality.tab(); }
+            if (event.text == Key.UpArrow) { root.set(root.value + root.step); return accept; }
+            if (event.text == Key.DownArrow) { root.set(root.value - root.step); return accept; }
+            if (event.text == Key.PageUp) { root.set(root.value + 10 * root.step); return accept; }
+            if (event.text == Key.PageDown) { root.set(root.value - 10 * root.step); return accept; }
+            reject
+        }
+    }
+    unit-text := Text {
+        visible: root.unit != "";
+        x: input.x + input.width;
+        width: root.unit-width;
+        height: 100%;
+        text: root.unit;
+        color: Theme.label2;
+        font-size: Theme.fs-sub;
+        vertical-alignment: center;
+    }
+    // Pointer only: the arrow keys do the same from the field.
+    for b[i] in [{ icon: Fluent.subtract, delta: -1 }, { icon: Fluent.add, delta: 1 }]: Rectangle {
+        x: parent.width - root.buttons - 2px + i * 28px;
+        y: (parent.height - 28px) / 2;
+        width: 28px;
+        height: 28px;
+        property <bool> live: root.enabled && (b.delta < 0 ? root.value > root.minimum : root.value < root.maximum);
+        accessible-role: button;
+        accessible-label: b.delta < 0 ? Lang.t("Giảm", "Decrease") : Lang.t("Tăng", "Increase");
+        accessible-enabled: self.live;
+        accessible-action-default => { root.set(root.value + b.delta * root.step); }
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: Theme.r-control;
+            fill: bta.pressed ? Theme.sidebar-sel : bta.has-hover ? Theme.sidebar-hover : transparent;
+        }
+        Icon { width: 14px; height: 14px; icon: b.icon; color: Theme.label; enabled: parent.live; }
+        bta := TouchArea {
+            enabled: parent.live;
+            clicked => { root.set(root.value + b.delta * root.step); }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// EmptyState (layout rule 10): an icon, one sentence, one button. Leave
+// `action` empty for no button.
+export component EmptyState {
+    in property <IconData> icon: Fluent.document;
+    in property <string> title;
+    in property <string> body;
+    in property <string> action;
+    callback activated();
+
+    VerticalLayout {
+        alignment: center;
+        spacing: Theme.sp-2;
+        padding: Theme.sp-6;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 56px;
+                height: 56px;
+                SmoothRect {
+                    width: parent.width;
+                    height: parent.height;
+                    fill: Theme.group-alt;
+                    stroke: Theme.separator;
+                    stroke-width: 1px;
+                }
+                Icon { icon: root.icon; width: 28px; height: 28px; color: Theme.label2; }
+            }
+        }
+        if root.title != "": Text {
+            text: root.title;
+            color: Theme.label;
+            font-size: Theme.fs-title;
+            font-weight: 600;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        if root.body != "": Text {
+            text: root.body;
+            color: Theme.label2;
+            font-size: Theme.fs-body;
+            line-height-factor: Theme.lh-body;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        if root.action != "": HorizontalLayout {
+            alignment: center;
+            padding-top: Theme.sp-2;
+            PillButton {
+                text: root.action;
+                primary: true;
+                clicked => { root.activated(); }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Skeleton: a grey block where content is loading (rule 10: past half a
+// second, a skeleton instead of a spinner). It pulses unless the system
+// asks for reduced motion. Screen readers hear `label` once.
+export component Skeleton inherits Rectangle {
+    in property <length> radius: Theme.r-control;
+    in property <string> label: Lang.t("Đang tải", "Loading");
+    property <bool> dim: false;
+    height: 16px;
+    accessible-role: progress-indicator;
+    accessible-label: root.label;
+
+    Timer {
+        interval: 900ms;
+        running: !Motion.reduced && root.visible;
+        triggered => { root.dim = !root.dim; }
+    }
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: min(root.radius, parent.height / 2);
+        fill: Theme.control-off;
+        opacity: root.dim ? 0.45 : 0.9;
+        animate opacity { duration: Motion.reduced ? 0ms : 900ms; easing: ease-in-out; }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Avatar: a round picture, or initials on the accent tint when there is no
+// picture. The app passes `initials` (one or two letters).
+export component Avatar {
+    in property <string> name;
+    in property <string> initials;
+    in property <image> picture;
+    in property <length> size: 32px;
+    width: root.size;
+    height: root.size;
+    accessible-role: image;
+    accessible-label: root.name;
+
+    if root.picture.width == 0: SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        fill: Theme.accent-fill;
+    }
+    if root.picture.width == 0: Text {
+        text: root.initials;
+        color: Theme.on-accent;
+        font-size: root.size * 0.4;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    if root.picture.width > 0: Rectangle {
+        border-radius: root.size / 2;
+        clip: true;
+        Image {
+            width: parent.width;
+            height: parent.height;
+            source: root.picture;
+            image-fit: cover;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Breadcrumb: where the page sits ("Projects › Cino UI › Settings"). Every
+// entry but the last opens that level; the last is the current page.
+export component Breadcrumb {
+    in property <[string]> items;
+    callback clicked(int);
+    accessible-role: list;
+    accessible-label: Lang.t("Đường dẫn", "Breadcrumb");
+    min-height: 32px + Theme.line-grow;
+
+    HorizontalLayout {
+        alignment: start;
+        spacing: Theme.sp-1;
+        for item[i] in root.items: HorizontalLayout {
+            spacing: Theme.sp-1;
+            Rectangle {
+                min-width: crumb.preferred-width + 8px;
+                horizontal-stretch: self.last ? 1 : 0;
+                property <bool> last: i == root.items.length - 1;
+                accessible-role: button;
+                accessible-description: self.last ? Lang.t("Trang hiện tại", "Current page") : "";
+                accessible-label: item;
+                accessible-item-index: i;
+                accessible-item-count: root.items.length;
+                accessible-action-default => { if (!self.last) { root.clicked(i); } }
+                crumb := Text {
+                    x: 4px;
+                    width: parent.width - 8px;
+                    text: item;
+                    color: parent.last || cta.has-hover ? Theme.label : Theme.label2;
+                    font-size: Theme.fs-body;
+                    font-weight: parent.last ? 600 : 400;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                cfs := FocusScope {
+                    enabled: !parent.last;
+                    x: 0px;
+                    y: 0px;
+                    width: parent.width;
+                    height: parent.height;
+                    key-pressed(event) => {
+                        if (event.text == Key.Space || event.text == Key.Return) {
+                            root.clicked(i);
+                            return accept;
+                        }
+                        reject
+                    }
+                    focus-gained(reason) => {
+                        if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                        if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+                    }
+                }
+                FocusRing { focused: cfs.has-focus; x: 0px; y: 4px; width: parent.width; height: parent.height - 8px; }
+                cta := TouchArea {
+                    enabled: !parent.last;
+                    mouse-cursor: self.enabled ? pointer : default;
+                    clicked => { root.clicked(i); }
+                }
+            }
+            if i < root.items.length - 1: VerticalLayout {
+                alignment: center;
+                Icon { icon: Fluent.chevron-right; width: 12px; height: 12px; color: Theme.label2; }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// CommandBar: a row of page commands above the content (layout 5). Put
+// CommandButtons and CommandSeparators inside; the most used command comes
+// first. A button with `show-label: false` shows its name as a tooltip.
+export component CommandButton {
+    in property <IconData> icon;
+    in property <string> text;
+    in property <bool> show-label: true;
+    in property <bool> enabled: true;
+    in property <bool> checked: false;
+    callback clicked();
+    out property <bool> has-focus: fs.has-focus;
+
+    public function take-focus() { fs.focus(); }
+
+    height: 32px + Theme.line-grow;
+    min-width: 32px + Theme.line-grow;
+    horizontal-stretch: 0;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-checkable: root.checked;
+    accessible-checked: root.checked;
+    accessible-action-default => { if (root.enabled) { root.clicked(); } }
+
+    if !root.show-label: Tooltip { TooltipBubble { text: root.text; } }
+
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: Theme.r-control;
+        fill: ta.pressed || root.checked ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
+        stroke: (ta.has-hover || root.checked) && Theme.high-contrast ? Theme.sel-outline : transparent;
+        stroke-width: Theme.high-contrast ? 1px : 0px;
+    }
+    HorizontalLayout {
+        padding-left: root.show-label ? 10px : 0px;
+        padding-right: root.show-label ? 12px : 0px;
+        spacing: Theme.sp-2;
+        alignment: center;
+        opacity: root.enabled ? 1.0 : 0.45;
+        VerticalLayout {
+            alignment: center;
+            Icon { icon: root.icon; width: 16px; height: 16px; color: root.checked ? Theme.accent-text : Theme.label; }
+        }
+        if root.show-label: Text {
+            text: root.text;
+            color: Theme.label;
+            font-size: Theme.fs-body;
+            vertical-alignment: center;
+        }
+    }
+    fs := FocusScope {
+        enabled: root.enabled;
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            ring.note();
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    ring := FocusRing { focused: fs.has-focus; returns-focus: true; restore => { fs.focus(); } x: -2px; y: -2px; width: parent.width + 4px; height: parent.height + 4px; }
+    ta := TouchArea {
+        enabled: root.enabled;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+        }
+        clicked => {
+            fs.focus();
+            root.clicked();
+        }
+    }
+}
+
+export component CommandSeparator inherits Rectangle {
+    width: 1px;
+    height: 20px;
+    background: Theme.separator;
+}
+
+export component CommandBar inherits Rectangle {
+    // The name of the command row for screen readers.
+    in property <string> label: Lang.t("Lệnh", "Commands");
+    accessible-role: groupbox;
+    accessible-label: root.label;
+    height: 40px + Theme.line-grow;
+    HorizontalLayout {
+        padding-left: Theme.sp-2;
+        padding-right: Theme.sp-2;
+        spacing: Theme.sp-1;
+        alignment: start;
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                spacing: Theme.sp-1;
+                @children
+            }
+        }
+    }
+}

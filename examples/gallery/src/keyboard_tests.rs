@@ -177,3 +177,167 @@ fn sheet_gives_the_focus_back_to_its_opener() {
     press(&ui, Key::Return);
     assert!(ui.get_sheet_open(), "Enter after close should reopen the sheet");
 }
+
+// ---- 0.12 controls (Inputs page) ----
+
+fn inputs_page() -> GalleryWindow {
+    let ui = english_gallery();
+    // Tall enough that the whole page is inside the scroll view.
+    ui.window().set_size(slint::LogicalSize::new(880., 1600.));
+    ui.set_page(6);
+    ui
+}
+
+#[test]
+fn checkbox_space_toggles_and_select_all_follows() {
+    let ui = inputs_page();
+    ui.set_check_a(true);
+    ui.set_check_b(false);
+    let all = find(&ui, AccessibleRole::Checkbox, "Select all");
+    assert_eq!(all.accessible_value().as_deref(), Some("Mixed"));
+    find(&ui, AccessibleRole::Checkbox, "Open the folder when done").mock_single_click(PointerEventButton::Left);
+    assert!(ui.get_check_b());
+    press(&ui, Key::Space);
+    assert!(!ui.get_check_b(), "Space turns it off again");
+    // The mixed box ticks everything on the next press.
+    find(&ui, AccessibleRole::Checkbox, "Select all").mock_single_click(PointerEventButton::Left);
+    assert!(ui.get_check_a() && ui.get_check_b());
+    assert_eq!(find(&ui, AccessibleRole::Checkbox, "Select all").accessible_checked(), Some(true));
+    // A disabled box does not move.
+    let off = find(&ui, AccessibleRole::Checkbox, "Disabled");
+    off.mock_single_click(PointerEventButton::Left);
+    assert_eq!(off.accessible_checked(), Some(true));
+}
+
+#[test]
+fn combo_box_arrows_change_the_choice_while_closed() {
+    let ui = inputs_page();
+    ui.set_combo_pick(1);
+    let combo = find(&ui, AccessibleRole::Combobox, "Language");
+    assert_eq!(combo.accessible_value().as_deref(), Some("English"));
+    assert_eq!(combo.accessible_expanded(), Some(false));
+    // Focus it without opening: a click opens, Esc closes and keeps the choice.
+    combo.mock_single_click(PointerEventButton::Left);
+    press(&ui, Key::Escape);
+    assert_eq!(ui.get_combo_pick(), 1);
+    press(&ui, Key::DownArrow);
+    assert_eq!(ui.get_combo_pick(), 2);
+    assert_eq!(ui.get_status(), "日本語");
+    press(&ui, Key::End);
+    assert_eq!(ui.get_combo_pick(), 3);
+    press(&ui, Key::DownArrow);
+    assert_eq!(ui.get_combo_pick(), 3, "stops at the last entry");
+    press(&ui, Key::Home);
+    assert_eq!(ui.get_combo_pick(), 0);
+}
+
+#[test]
+fn combo_box_list_picks_with_enter() {
+    let ui = inputs_page();
+    ui.set_combo_pick(0);
+    let combo = find(&ui, AccessibleRole::Combobox, "Language");
+    combo.mock_single_click(PointerEventButton::Left);
+    assert_eq!(combo.accessible_expanded(), Some(true), "the click opens the list");
+    press(&ui, Key::DownArrow);
+    press(&ui, Key::DownArrow);
+    assert_eq!(ui.get_combo_pick(), 0, "moving in the list changes nothing yet");
+    press(&ui, Key::Return);
+    assert_eq!(ui.get_combo_pick(), 2);
+    assert_eq!(combo.accessible_expanded(), Some(false));
+}
+
+#[test]
+fn search_box_escape_clears_the_text() {
+    let ui = inputs_page();
+    ui.set_search_text("report".into());
+    let field = find(&ui, AccessibleRole::TextInput, "Search tasks");
+    field.mock_single_click(PointerEventButton::Left);
+    assert!(find(&ui, AccessibleRole::Button, "Clear search").accessible_label().is_some());
+    press(&ui, Key::Escape);
+    assert_eq!(ui.get_search_text(), "");
+}
+
+#[test]
+fn number_box_steps_and_clamps() {
+    let ui = inputs_page();
+    ui.set_number(8.0);
+    let field = i_slint_backend_testing::ElementQuery::from_root(&ui)
+        .match_descendants()
+        .match_accessible_role(AccessibleRole::Spinbox)
+        .match_accessible_label("Download threads")
+        .find_first()
+        .expect("number box");
+    assert_eq!(field.accessible_value_maximum(), Some(32.0));
+    field.mock_single_click(PointerEventButton::Left);
+    press(&ui, Key::UpArrow);
+    assert_eq!(ui.get_number(), 9.0);
+    press(&ui, Key::PageUp);
+    assert_eq!(ui.get_number(), 19.0);
+    press(&ui, Key::PageUp);
+    press(&ui, Key::PageUp);
+    assert_eq!(ui.get_number(), 32.0, "clamped at the maximum");
+    find(&ui, AccessibleRole::Button, "Decrease").mock_single_click(PointerEventButton::Left);
+    assert_eq!(ui.get_number(), 31.0);
+}
+
+#[test]
+fn expander_header_folds_with_the_keyboard() {
+    let ui = inputs_page();
+    ui.set_expander_open(true);
+    let header = find(&ui, AccessibleRole::Button, "Speed limit");
+    assert_eq!(header.accessible_expanded(), Some(true));
+    header.mock_single_click(PointerEventButton::Left);
+    assert!(!ui.get_expander_open());
+    press(&ui, Key::Return);
+    assert!(ui.get_expander_open());
+}
+
+#[test]
+fn selector_bar_follows_arrow_keys() {
+    let ui = english_gallery();
+    ui.window().set_size(slint::LogicalSize::new(880., 3000.));
+    ui.set_page(5);
+    ui.set_tab_pick(0);
+    find(&ui, AccessibleRole::Tab, "Network").mock_single_click(PointerEventButton::Left);
+    assert_eq!(ui.get_tab_pick(), 1);
+    press(&ui, Key::RightArrow);
+    assert_eq!(ui.get_tab_pick(), 2);
+    press(&ui, Key::End);
+    assert_eq!(ui.get_tab_pick(), 3);
+    press(&ui, Key::RightArrow);
+    assert_eq!(ui.get_tab_pick(), 3, "no wrap");
+    press(&ui, Key::Home);
+    assert_eq!(ui.get_tab_pick(), 0);
+    assert_eq!(find(&ui, AccessibleRole::Tab, "General").accessible_item_selected(), Some(true));
+}
+
+#[test]
+fn side_pane_closes_with_its_button() {
+    let ui = english_gallery();
+    ui.window().set_size(slint::LogicalSize::new(880., 3000.));
+    ui.set_page(5);
+    ui.set_pane_open(true);
+    find(&ui, AccessibleRole::Button, "Close pane").mock_single_click(PointerEventButton::Left);
+    assert!(!ui.get_pane_open());
+    find(&ui, AccessibleRole::Button, "Properties").mock_single_click(PointerEventButton::Left);
+    assert!(ui.get_pane_open());
+}
+
+#[test]
+fn wizard_buttons_move_between_steps() {
+    let ui = english_gallery();
+    ui.window().set_size(slint::LogicalSize::new(880., 3000.));
+    ui.set_page(5);
+    ui.set_wizard_step(0);
+    let steps = i_slint_backend_testing::ElementQuery::from_root(&ui)
+        .match_descendants()
+        .match_accessible_role(AccessibleRole::ProgressIndicator)
+        .match_accessible_label("Step 1 of 3")
+        .find_first()
+        .expect("wizard steps");
+    assert_eq!(steps.accessible_value().as_deref(), Some("Pick a folder"));
+    find(&ui, AccessibleRole::Button, "Next").mock_single_click(PointerEventButton::Left);
+    assert_eq!(ui.get_wizard_step(), 1);
+    find(&ui, AccessibleRole::Button, "Back").mock_single_click(PointerEventButton::Left);
+    assert_eq!(ui.get_wizard_step(), 0);
+}

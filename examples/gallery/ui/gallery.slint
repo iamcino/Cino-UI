@@ -10,6 +10,8 @@ import {
     WindowFrame, AppLayout, TitleBar, WindowShell, ResizeFrame,
     Dialog, ListSheet, DialogFrame, DialogHeader, DialogBody, DialogFooter, NoticeKind, NoticeStrip, Toast, CountdownPill, PathPicker, ContextMenu,
     AppearanceGroup,
+    Checkbox, ComboBox, SearchBox, TooltipBubble, Expander, SelectorBar, NumberBox, EmptyState, Skeleton, Avatar, Breadcrumb, CommandBar, CommandButton, CommandSeparator,
+    SidePane, WizardSteps, ActionBar, CompactShell,
 } from "@cino-ui";
 export { Theme, Lang, InputModality, Motion, FocusReturn } from "@cino-ui";
 // Every optional font pack, so the Appearance page can switch between them.
@@ -76,6 +78,18 @@ export component GalleryWindow inherits Window {
     in-out property <int> rail-pick: 0;
     in-out property <bool> feature-a: true;
     in-out property <string> status: Lang.t("Sẵn sàng", "Ready");
+    // 0.12 controls and layouts.
+    in-out property <bool> check-a: true;
+    in-out property <bool> check-b: false;
+    in-out property <bool> check-all-mixed: true;
+    in-out property <int> combo-pick: 1;
+    in-out property <string> search-text;
+    in-out property <float> number: 8;
+    in-out property <int> tab-pick: 0;
+    in-out property <int> wizard-step: 1;
+    in-out property <bool> pane-open: true;
+    in-out property <bool> expander-open: true;
+    in-out property <bool> loading: true;
 
     property <[{title: string, icon: IconData, filled: IconData}]> pages: [
         { title: Lang.t("Điều khiển", "Controls"), icon: Fluent.settings, filled: Fluent.settings-filled },
@@ -84,6 +98,7 @@ export component GalleryWindow inherits Window {
         { title: Lang.t("Biểu tượng", "Icons"), icon: Fluent.star, filled: Fluent.star-filled },
         { title: Lang.t("Giao diện", "Appearance"), icon: Fluent.dark-theme, filled: Fluent.dark-theme-filled },
         { title: Lang.t("Bố cục", "Layouts"), icon: Fluent.board, filled: Fluent.board-filled },
+        { title: Lang.t("Nhập liệu", "Inputs"), icon: Fluent.edit, filled: Fluent.edit-filled },
     ];
 
     WindowShell {
@@ -873,6 +888,245 @@ export component GalleryWindow inherits Window {
                                             Text { text: t; color: Theme.label; font-size: Theme.fs-body; vertical-alignment: center; }
                                         }
                                     }
+                                }
+                            }
+                        }
+                        Text { text: Lang.t("Tab trên cùng: SelectorBar và nội dung", "Top tabs: SelectorBar and content"); font-size: Theme.fs-heading; font-weight: 600; color: Theme.label; }
+                        LayoutFrame {
+                            height: 220px;
+                            VerticalLayout {
+                                padding-left: Theme.sp-4;
+                                padding-right: Theme.sp-4;
+                                padding-top: Theme.sp-2;
+                                SelectorBar {
+                                    label: Lang.t("Mục cài đặt", "Settings sections");
+                                    items: [Lang.t("Chung", "General"), Lang.t("Mạng", "Network"), Lang.t("Lịch", "Schedule"), Lang.t("Nâng cao", "Advanced")];
+                                    current <=> root.tab-pick;
+                                }
+                                Rectangle { height: 1px; background: Theme.separator; }
+                                Text {
+                                    vertical-stretch: 1;
+                                    text: Lang.t("Nội dung của tab ", "Content of tab ") + (root.tab-pick + 1) + Lang.t(". Trái và Phải đổi tab.", ". Left and Right switch tabs.");
+                                    color: Theme.label2;
+                                    font-size: Theme.fs-body;
+                                    vertical-alignment: center;
+                                    horizontal-alignment: center;
+                                }
+                            }
+                        }
+                        Text { text: Lang.t("Nội dung và bảng thuộc tính: thanh lệnh, SidePane bên phải", "Content and property pane: command bar, SidePane on the right"); font-size: Theme.fs-heading; font-weight: 600; color: Theme.label; }
+                        LayoutFrame {
+                            area := Rectangle {
+                                VerticalLayout {
+                                    x: 0px;
+                                    width: parent.width - pane.docked-width;
+                                    CommandBar {
+                                        CommandButton { icon: Fluent.add; text: Lang.t("Thêm", "Add"); }
+                                        CommandButton { icon: Fluent.edit; text: Lang.t("Thuộc tính", "Properties"); checked: root.pane-open; clicked => { root.pane-open = !root.pane-open; } }
+                                    }
+                                    Rectangle { height: 1px; background: Theme.separator; }
+                                    EmptyState {
+                                        vertical-stretch: 1;
+                                        icon: Fluent.document;
+                                        title: Lang.t("Chọn một tệp", "Pick a file");
+                                        body: Lang.t("Bảng bên phải nằm cạnh nội dung khi đủ rộng, hẹp hơn thì nổi lên trên.", "The pane sits beside the content when there is room and floats over it otherwise.");
+                                    }
+                                }
+                                pane := SidePane {
+                                    area-width: parent.width;
+                                    dock-from: 600px;
+                                    x: parent.width - self.width - (self.floating ? Theme.sp-2 : 0px);
+                                    y: self.floating ? Theme.sp-2 : 0px;
+                                    height: parent.height - (self.floating ? 2 * Theme.sp-2 : 0px);
+                                    pane-width: 260px;
+                                    title: Lang.t("Thuộc tính", "Properties");
+                                    open <=> root.pane-open;
+                                    Text { text: Lang.t("Tên", "Name"); color: Theme.label2; font-size: Theme.fs-sub; }
+                                    TextField { label: Lang.t("Tên", "Name"); text: "report.pdf"; }
+                                    Checkbox { text: Lang.t("Chỉ đọc", "Read-only"); }
+                                }
+                            }
+                        }
+                        Text { text: Lang.t("Trình hướng dẫn: thanh bước, thẻ giữa, thanh nút dưới", "Wizard: step bar, centred card, bottom button bar"); font-size: Theme.fs-heading; font-weight: 600; color: Theme.label; }
+                        LayoutFrame {
+                            VerticalLayout {
+                                VerticalLayout {
+                                    padding: Theme.sp-4;
+                                    WizardSteps {
+                                        steps: [Lang.t("Chọn thư mục", "Pick a folder"), Lang.t("Chọn tệp", "Pick files"), Lang.t("Xác nhận", "Confirm")];
+                                        current: root.wizard-step;
+                                    }
+                                }
+                                HorizontalLayout {
+                                    vertical-stretch: 1;
+                                    alignment: center;
+                                    padding-bottom: Theme.sp-4;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        GroupBox {
+                                            width: 420px;
+                                            title: Lang.t("Bước ", "Step ") + (root.wizard-step + 1);
+                                            Checkbox { text: Lang.t("Gồm cả thư mục con", "Include subfolders"); }
+                                            Checkbox { text: Lang.t("Bỏ qua tệp ẩn", "Skip hidden files"); checked: true; }
+                                        }
+                                    }
+                                }
+                                ActionBar {
+                                    hint: Lang.t("Có thể quay lại bất cứ lúc nào", "You can go back at any time");
+                                    PillButton { text: Lang.t("Quay lại", "Back"); enabled: root.wizard-step > 0; clicked => { root.wizard-step -= 1; } }
+                                    PillButton { text: Lang.t("Huỷ", "Cancel"); clicked => { root.wizard-step = 0; } }
+                                    PillButton { text: root.wizard-step == 2 ? Lang.t("Xong", "Finish") : Lang.t("Tiếp", "Next"); primary: true; clicked => { root.wizard-step = min(2, root.wizard-step + 1); } }
+                                }
+                            }
+                        }
+                        Text { text: Lang.t("Tiện ích gọn: cửa sổ nhỏ hoặc bảng khay 320x480", "Compact utility: small window or tray popover, 320x480"); font-size: Theme.fs-heading; font-weight: 600; color: Theme.label; }
+                        LayoutFrame {
+                            height: 500px;
+                            background: Theme.group-alt;
+                            HorizontalLayout {
+                                alignment: center;
+                                padding: Theme.sp-2;
+                                CompactShell {
+                                    width: 320px;
+                                    title: "Cino Tray";
+                                    status: Lang.t("Đã cập nhật lúc 16:58", "Updated at 16:58");
+                                    settings => { root.status = "compact-settings"; }
+                                    SearchBox { label: Lang.t("Tìm trong khay", "Search the tray"); }
+                                    for t[i] in [Lang.t("Tăng tốc mạng", "Network boost"), Lang.t("Chặn quảng cáo", "Ad blocking"), Lang.t("Chế độ tối", "Dark mode")]: ToggleRow {
+                                        title: t;
+                                        checked: i != 1;
+                                    }
+                                    Skeleton { height: 40px; radius: Theme.r-group; }
+                                }
+                            }
+                        }
+                    }
+                    if root.page == 6: Page {
+                        description: Lang.t("Thành phần giai đoạn D (0.12): hộp chọn, danh sách thả xuống, ô tìm, ô số, gợi ý, thẻ mở rộng, đường dẫn, thanh lệnh, trạng thái rỗng và đang tải.", "Phase D components (0.12): checkbox, drop-down, search, number box, tooltip, expander, breadcrumb, command bar, empty and loading states.");
+                        GroupBox {
+                            title: "Checkbox";
+                            VerticalLayout {
+                                padding-left: Theme.sp-4;
+                                padding-right: Theme.sp-4;
+                                padding-top: Theme.sp-2;
+                                padding-bottom: Theme.sp-2;
+                                Checkbox { text: Lang.t("Chọn tất cả", "Select all"); checked: root.check-a && root.check-b; indeterminate: root.check-all-mixed && root.check-a != root.check-b; toggled(v) => { root.check-a = v; root.check-b = v; root.check-all-mixed = false; } }
+                                HorizontalLayout {
+                                    padding-left: 28px;
+                                    VerticalLayout {
+                                        Checkbox { text: Lang.t("Tải lại khi lỗi", "Retry on error"); checked <=> root.check-a; toggled => { root.check-all-mixed = true; } }
+                                        Checkbox { text: Lang.t("Mở thư mục khi xong", "Open the folder when done"); checked <=> root.check-b; toggled => { root.check-all-mixed = true; } }
+                                    }
+                                }
+                                Checkbox { text: Lang.t("Không bấm được", "Disabled"); enabled: false; checked: true; }
+                            }
+                        }
+                        GroupBox {
+                            title: "ComboBox · SearchBox · NumberBox";
+                            Row {
+                                title: "ComboBox";
+                                subtitle: Lang.t("Mũi tên đổi ngay, Alt+Xuống mở danh sách", "Arrows change it at once, Alt+Down opens the list");
+                                ComboBox {
+                                    width: 200px;
+                                    label: Lang.t("Ngôn ngữ", "Language");
+                                    model: ["Tiếng Việt", "English", "日本語", "Français"];
+                                    current-index <=> root.combo-pick;
+                                    selected(i, v) => { root.status = v; }
+                                }
+                            }
+                            RowSeparator { }
+                            Row {
+                                title: Lang.t("ComboBox tắt", "Disabled ComboBox");
+                                ComboBox { width: 200px; enabled: false; model: ["A"]; placeholder: Lang.t("Chưa có", "None yet"); }
+                            }
+                            RowSeparator { }
+                            Row {
+                                title: "SearchBox";
+                                subtitle: Lang.t("Esc xoá chữ", "Esc clears the text");
+                                SearchBox {
+                                    width: 220px;
+                                    label: Lang.t("Tìm việc", "Search tasks");
+                                    text <=> root.search-text;
+                                    accepted(t) => { root.status = t; }
+                                }
+                            }
+                            RowSeparator { }
+                            Row {
+                                title: "NumberBox";
+                                subtitle: Lang.t("Lên, Xuống, Page Up, Page Down", "Up, Down, Page Up, Page Down");
+                                NumberBox {
+                                    label: Lang.t("Số luồng tải", "Download threads");
+                                    minimum: 1;
+                                    maximum: 32;
+                                    value <=> root.number;
+                                    edited(v) => { root.status = v; }
+                                }
+                            }
+                        }
+                        Expander {
+                            title: Lang.t("Giới hạn tốc độ", "Speed limit");
+                            subtitle: Lang.t("Expander: bấm tiêu đề để mở hoặc gập", "Expander: click the header to open or fold");
+                            icon: Fluent.flash;
+                            has-icon: true;
+                            expanded <=> root.expander-open;
+                            Checkbox { text: Lang.t("Chỉ giới hạn khi chạy pin", "Only on battery"); }
+                            Checkbox { text: Lang.t("Bỏ giới hạn ban đêm", "No limit at night"); }
+                        }
+                        GroupBox {
+                            title: "Breadcrumb · CommandBar · Tooltip · Avatar";
+                            VerticalLayout {
+                                padding: Theme.sp-3;
+                                spacing: Theme.sp-3;
+                                Breadcrumb {
+                                    items: [Lang.t("Dự án", "Projects"), "Cino UI", Lang.t("Cài đặt", "Settings")];
+                                    clicked(i) => { root.status = "crumb " + i; }
+                                }
+                                CommandBar {
+                                    CommandButton { icon: Fluent.add; text: Lang.t("Thêm", "Add"); clicked => { root.status = "add"; } }
+                                    CommandButton { icon: Fluent.edit; text: Lang.t("Sửa", "Edit"); }
+                                    CommandSeparator { }
+                                    CommandButton { icon: Fluent.delete; text: Lang.t("Xoá", "Delete"); show-label: false; }
+                                    CommandButton { icon: Fluent.filter; text: Lang.t("Lọc", "Filter"); show-label: false; checked: true; }
+                                    CommandButton { icon: Fluent.share; text: Lang.t("Chia sẻ", "Share"); enabled: false; }
+                                }
+                                HorizontalLayout {
+                                    spacing: Theme.sp-3;
+                                    alignment: start;
+                                    Avatar { name: "Cino"; initials: "C"; }
+                                    Avatar { name: "Lan Anh"; initials: "LA"; size: 40px; }
+                                    TooltipBubble { text: Lang.t("Gợi ý hiện khi rê chuột, sau một chút", "A tooltip shows on hover after a short delay"); }
+                                }
+                            }
+                        }
+                        GroupBox {
+                            title: "EmptyState · Skeleton";
+                            HorizontalLayout {
+                                padding: Theme.sp-3;
+                                spacing: Theme.sp-4;
+                                EmptyState {
+                                    horizontal-stretch: 1;
+                                    icon: Fluent.download;
+                                    title: Lang.t("Chưa có tệp nào", "No downloads yet");
+                                    body: Lang.t("Dán một liên kết để bắt đầu.", "Paste a link to start.");
+                                    action: Lang.t("Thêm liên kết", "Add a link");
+                                    activated => { root.status = "empty-action"; }
+                                }
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    alignment: center;
+                                    spacing: Theme.sp-2;
+                                    HorizontalLayout {
+                                        spacing: Theme.sp-3;
+                                        Skeleton { width: 40px; height: 40px; radius: 20px; }
+                                        VerticalLayout {
+                                            alignment: center;
+                                            spacing: Theme.sp-2;
+                                            Skeleton { height: 14px; }
+                                            Skeleton { height: 12px; width: 60%; }
+                                        }
+                                    }
+                                    Skeleton { height: 12px; }
+                                    Skeleton { height: 12px; width: 80%; }
                                 }
                             }
                         }
