@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi" data-font="be-vietnam-pro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cino-ui web tokens</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  main { max-width: var(--cino-content-max); margin: 0 auto; padding: var(--cino-sp-8) var(--cino-sp-4); }
+  .card { background: var(--cino-group); border: 1px solid var(--cino-separator); border-radius: var(--cino-r-group); padding: var(--cino-sp-4); margin-bottom: var(--cino-sp-4); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--cino-sp-2); }
+  button { font: inherit; font-weight: 600; min-height: var(--cino-target); padding: 0 var(--cino-sp-4); border-radius: var(--cino-r-control); border: 1px solid var(--cino-separator); background: var(--cino-pill-bg); color: var(--cino-label); cursor: pointer; }
+  button.primary { background: var(--cino-accent-fill); color: var(--cino-on-accent); border-color: transparent; }
+</style>
+</head>
+<body>
+<a class="cino-skip-link" href="#main">Bỏ qua tới nội dung</a>
+<main id="main">
+  <h1>Cino UI trên web</h1>
+  <p class="cino-secondary">Token, font và vòng focus giống bộ kit Slint.</p>
+  <div class="card">
+    <h2>Chủ đề</h2>
+    <div class="row">
+      <button onclick="document.documentElement.dataset.theme='light'">Sáng</button>
+      <button onclick="document.documentElement.dataset.theme='dark'">Tối</button>
+      <button onclick="delete document.documentElement.dataset.theme">Theo hệ thống</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Màu nhấn</h2>
+    <div class="row">
+      <button class="primary" onclick="delete document.documentElement.dataset.accent">Xanh dương</button>
+      <button onclick="document.documentElement.dataset.accent='green'">Xanh lá</button>
+      <button onclick="document.documentElement.dataset.accent='orange'">Cam</button>
+      <button onclick="document.documentElement.dataset.accent='pink'">Hồng</button>
+      <button onclick="document.documentElement.dataset.accent='purple'">Tím</button>
+    </div>
+    <p>Một <a href="#">liên kết</a> theo màu chữ nhấn.</p>
+  </div>
+</main>
+</body>
+</html>

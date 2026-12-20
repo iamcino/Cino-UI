@@ -1,0 +1,70 @@
+/* cino-ui web base: page text, links, focus ring, skip link, motion.
+   Load after tokens.css and fonts.css. Layouts and components come in 0.12. */
+
+:root[data-font="be-vietnam-pro"] {
+  --cino-font: "Be Vietnam Pro", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--cino-window-bg);
+  color: var(--cino-label);
+  font-family: var(--cino-font);
+  font-size: var(--cino-fs-body);
+  line-height: var(--cino-lh-body);
+}
+
+h1, h2, h3 { line-height: var(--cino-lh-title); margin: 0 0 var(--cino-sp-3); }
+h1 { font-size: var(--cino-fs-display); font-weight: 600; }
+h2 { font-size: var(--cino-fs-subtitle); font-weight: 600; }
+h3 { font-size: var(--cino-fs-title); font-weight: 600; }
+p { margin: 0 0 var(--cino-sp-3); }
+small, .cino-secondary { color: var(--cino-label2); }
+
+a { color: var(--cino-accent-text); text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+
+/* The kit's focus ring: a 2px band in focus-ring (3:1 on every surface and
+   on the accent fill), shown for keyboard focus only. */
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--cino-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--cino-r-control);
+}
+
+/* First focusable element: skip to the main content. */
+.cino-skip-link {
+  position: absolute;
+  left: var(--cino-sp-2);
+  top: var(--cino-sp-2);
+  z-index: 100;
+  min-height: var(--cino-target);
+  padding: var(--cino-sp-3) var(--cino-sp-4);
+  border-radius: var(--cino-r-control);
+  background: var(--cino-accent-fill);
+  color: var(--cino-on-accent);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.cino-skip-link:focus-visible { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+}
