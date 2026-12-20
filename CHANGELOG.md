@@ -6,6 +6,21 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-20
+
+Bản vá, không phá tương thích. / A patch release with no breaking change.
+
+### Fixed
+
+- Icon Liquid Glass kiểu Nét và Trong không còn răng cưa: nét icon vẽ từ SVG một màu (`ui/glyphs/line/`, sinh bằng `tools/line_svg.py` từ `parts`, CI kiểm) qua `Image.colorize`, resvg dựng ở đúng cỡ hiển thị nên mịn trên FemtoVG ở mọi tỉ lệ, thay cho `Path` chỉ có một pixel chuyển màu. Nét đậm hơn (1.8 trên lưới 24). / Liquid Glass icons in the Line and Clear styles no longer step: the outline is a one-colour SVG (`ui/glyphs/line/`, written by `tools/line_svg.py` from `parts`, checked in CI) tinted through `Image.colorize`, which resvg rasterises at the shown size, so it stays smooth on FemtoVG at every scale, instead of a `Path` with a one-pixel edge ramp. Strokes are heavier (1.8 on the 24 grid).
+- Kiểu Trong: nét icon dùng màu mực đặc (trước là 86%) và lớp bóng kính nằm dưới icon thay vì phủ lên, nên icon trên ô kính sáng đạt tương phản. / Clear style: the outline uses solid ink (was 86%) and the glass sheen sits under the glyph instead of over it, so icons on light glass tiles have proper contrast.
+- Gallery trên Windows không còn tràn stack khi mở (binary gallery xin stack 8 MB). / The gallery no longer overflows its stack on Windows at start (the gallery binary asks for an 8 MB stack).
+
+### Added
+
+- `IconData.line`, `IconData.line-fill`: ảnh nét một màu và nền duotone cho icon có `parts`. Icon riêng của app không có hai trường này vẫn vẽ bằng `parts` như cũ. / `IconData.line`, `IconData.line-fill`: the one-colour outline and duotone backdrop for an icon with `parts`. An app's own icons without them still draw from `parts` as before.
+- Gallery: `--glass` và `--icon-style line|clear|color` khi chụp; workflow `Gallery screenshots` chụp bộ ảnh gallery trên máy Windows của GitHub Actions. / Gallery: `--glass` and `--icon-style line|clear|color` for captures; a `Gallery screenshots` workflow takes the gallery set on a GitHub Actions Windows runner.
+
 ## [0.12.0] - 2026-12-20
 
 Thêm mới, không phá tương thích: app đang ở 0.11.x chỉ cần đổi số phiên bản (xem docs/UPGRADING.md nếu app có component trùng tên). / Additions only, no breaking change: apps on 0.11.x only change the version number (see docs/UPGRADING.md if the app has components with the same names).

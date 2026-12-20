@@ -218,6 +218,18 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
         .set_english(arg_value(args, "--lang").as_deref() == Some("en"));
     ui.global::<Motion>()
         .set_reduced(has_flag(args, "--freeze"));
+    // Liquid Glass shots: --glass, --icon-style line|clear|color.
+    if has_flag(args, "--glass") {
+        ui.global::<Theme>().set_family(1);
+    }
+    if let Some(style) = arg_value(args, "--icon-style") {
+        let index = match style.as_str() {
+            "clear" => 1,
+            "color" => 2,
+            _ => 0,
+        };
+        ui.global::<Theme>().set_glass_icon_style(index);
+    }
     let page = arg_value(args, "--page").unwrap_or_else(|| "controls".into());
     let (page_index, dialog, sheet) = gallery_capture_state(&page);
     ui.set_page(page_index);

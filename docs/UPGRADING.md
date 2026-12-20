@@ -8,6 +8,10 @@ python tools/upgrade_check.py <thư mục app>
 
 Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa), WARN (nên sửa) và INFO (tùy chọn). Thoát với mã 1 khi còn ERROR.
 
+## 0.12.0 lên 0.12.1
+
+Không phá tương thích, chỉ cần đổi số phiên bản. Icon kính kiểu Nét và Trong tự mịn hơn và rõ hơn. Icon riêng của app có `parts` có thể thêm `line` (và `line-fill`) là SVG một màu đen để được vẽ giống icon của kit; xem `tools/line_svg.py`.
+
 ## 0.11.x lên 0.12.0
 
 Không phá tương thích, chỉ cần đổi số phiên bản. `@cino-ui` có thêm các tên `Checkbox`, `ComboBox`, `SearchBox`, `NumberBox`, `TooltipBubble`, `Expander`, `SelectorBar`, `Breadcrumb`, `CommandBar`, `CommandButton`, `CommandSeparator`, `EmptyState`, `Skeleton`, `Avatar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`. Import theo tên nên không đụng component riêng của app, trừ khi app import cùng một tên từ hai nơi (ví dụ `ComboBox` của `std-widgets.slint`): đổi tên một bên bằng `as`. Gate G2 của `tools/gate_check.py` cũng báo lỗi nếu app tự `export component` trùng một tên mới. Có thể bật thêm:

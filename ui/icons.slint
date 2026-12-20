@@ -40,6 +40,12 @@ export struct IconData {
     // Fluent set (`Fluent` global, ui/fluent.slint). Takes precedence over
     // the other fields.
     glyph: string,
+    // One-colour line art of an icon with `parts` (ui/glyphs/line, written
+    // by tools/line_svg.py): Liquid Glass `Line` and `Clear` draw these
+    // through Image.colorize, which stays smooth on every renderer, instead
+    // of the `parts` paths. `line-fill` is the duotone backdrop.
+    line: image,
+    line-fill: image,
 }
 
 // Shared vivid inks. Read-only, derived from Theme.dark, no new Theme inputs
@@ -234,6 +240,8 @@ export global Cino {
     // Fluent-style name. Consumers updated in their own lanes.
     // 6-tooth mechanical gear mark (Settings). Fluent colored in Cinder; Line / Clear / Clear Colored in Liquid Glass.
     out property <IconData> settings: {
+        line: @image-url("glyphs/line/settings.svg"),
+        line-fill: @image-url("glyphs/line/settings-fill.svg"),
         asset: @image-url("glyphs/settings.svg"),
         uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
         parts: [
@@ -253,6 +261,8 @@ export global Cino {
     out property <IconData> add-circle: { asset: @image-url("glyphs/add-circle.png"), uses-asset: true };
     // Three bars (Lists).
     out property <IconData> lists: {
+        line: @image-url("glyphs/line/lists.svg"),
+        line-fill: @image-url("glyphs/line/lists-fill.svg"),
         asset: @image-url("glyphs/lists.png"),
         uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
         parts: [
@@ -262,6 +272,8 @@ export global Cino {
     };
     // Speech bubble (Dialogs).
     out property <IconData> dialogs: {
+        line: @image-url("glyphs/line/dialogs.svg"),
+        line-fill: @image-url("glyphs/line/dialogs-fill.svg"),
         asset: @image-url("glyphs/dialogs.png"),
         uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
         parts: [
@@ -271,6 +283,8 @@ export global Cino {
     };
     // Circle sector and rounded square (Icons catalog).
     out property <IconData> shapes: {
+        line: @image-url("glyphs/line/shapes.svg"),
+        line-fill: @image-url("glyphs/line/shapes-fill.svg"),
         asset: @image-url("glyphs/shapes.png"),
         uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
         parts: [
@@ -280,6 +294,7 @@ export global Cino {
     };
     // Appearance contrast orb.
     out property <IconData> theme: {
+        line: @image-url("glyphs/line/theme.svg"),
         asset: @image-url("glyphs/theme.svg"),
         uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
         parts: [
@@ -289,6 +304,8 @@ export global Cino {
     };
     // Shield (Engine / protection).
     out property <IconData> pack-shield: {
+        line: @image-url("glyphs/line/pack-shield.svg"),
+        line-fill: @image-url("glyphs/line/pack-shield-fill.svg"),
         asset: @image-url("glyphs/pack-shield.svg"),
         uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
         parts: [
@@ -298,6 +315,8 @@ export global Cino {
     };
     // Lightning bolt (TCP / speed).
     out property <IconData> pack-bolt: {
+        line: @image-url("glyphs/line/pack-bolt.svg"),
+        line-fill: @image-url("glyphs/line/pack-bolt-fill.svg"),
         asset: @image-url("glyphs/pack-bolt.svg"),
         uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
         parts: [
@@ -307,6 +326,8 @@ export global Cino {
     };
     // Globe (DNS / network).
     out property <IconData> pack-globe: {
+        line: @image-url("glyphs/line/pack-globe.svg"),
+        line-fill: @image-url("glyphs/line/pack-globe-fill.svg"),
         asset: @image-url("glyphs/pack-globe.svg"),
         uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
         parts: [
@@ -316,6 +337,8 @@ export global Cino {
     };
     // Octagon with a bar (Ad blocking).
     out property <IconData> pack-block: {
+        line: @image-url("glyphs/line/pack-block.svg"),
+        line-fill: @image-url("glyphs/line/pack-block-fill.svg"),
         asset: @image-url("glyphs/pack-block.svg"),
         uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
         parts: [
@@ -325,6 +348,8 @@ export global Cino {
     };
     // House (Home / overview).
     out property <IconData> pack-home: {
+        line: @image-url("glyphs/line/pack-home.svg"),
+        line-fill: @image-url("glyphs/line/pack-home-fill.svg"),
         asset: @image-url("glyphs/pack-home.svg"),
         uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
         parts: [
@@ -334,6 +359,8 @@ export global Cino {
     };
     // Router with signal arcs (Network).
     out property <IconData> pack-network: {
+        line: @image-url("glyphs/line/pack-network.svg"),
+        line-fill: @image-url("glyphs/line/pack-network-fill.svg"),
         asset: @image-url("glyphs/pack-network.svg"),
         uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
         parts: [
@@ -343,6 +370,8 @@ export global Cino {
     };
     // Document with a ribbon (License).
     out property <IconData> pack-license: {
+        line: @image-url("glyphs/line/pack-license.svg"),
+        line-fill: @image-url("glyphs/line/pack-license-fill.svg"),
         asset: @image-url("glyphs/pack-license.svg"),
         uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
         parts: [
@@ -399,6 +428,18 @@ export component Icon {
         drop-shadow-color: Theme.segment-shadow;
     }
 
+    // Subtle curved-glass specular sheen on the squircle tile, under the
+    // glyph: over it, the white sheen washed the glyph out in light mode.
+    if root.glass-tile: Rectangle {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: parent.height - 2px;
+        border-radius: max(0px, parent.width * 0.28 - 1px);
+        background: Theme.glass-pill-sheen;
+        opacity: root.frosted-mold ? (Theme.dark ? 0.22 : 0.42) : 0.14;
+    }
+
     // Mono Fluent glyph (`Fluent.*`): a filled 20-unit path in Icon.color.
     property <bool> mono: root.icon.glyph != "";
     if root.mono: Path {
@@ -453,8 +494,31 @@ export component Icon {
         colorize: Theme.high-contrast ? Theme.label : transparent;
     }
 
-    // Liquid Glass `Line` (0) and `Clear` frosted mold (1) vector parts.
-    if !root.mono && !root.show-asset && root.icon.parts.length > 0: Rectangle {
+    // Liquid Glass `Line` (0) and `Clear` frosted mold (1): the line SVGs,
+    // rasterised at the shown size and tinted, so edges stay smooth on
+    // FemtoVG too. The outline is solid ink (3:1 and more on the tile).
+    property <bool> line-art: !root.mono && !root.show-asset && root.icon.parts.length > 0 && root.icon.line.width > 0;
+    if root.line-art && root.icon.line-fill.width > 0 && !Theme.high-contrast: Image {
+        x: root.pad;
+        y: root.pad;
+        width: parent.width - root.pad * 2;
+        height: parent.height - root.pad * 2;
+        source: root.icon.line-fill;
+        image-fit: contain;
+        colorize: root.frosted-mold ? Theme.glass-icon-glyph-frosted : IconPalette.glass-fill;
+    }
+    if root.line-art: Image {
+        x: root.pad;
+        y: root.pad;
+        width: parent.width - root.pad * 2;
+        height: parent.height - root.pad * 2;
+        source: root.icon.line;
+        image-fit: contain;
+        colorize: Theme.high-contrast ? Theme.label : IconPalette.ink;
+    }
+
+    // Vector parts for an app's own icons without line SVGs.
+    if !root.mono && !root.show-asset && root.icon.parts.length > 0 && root.icon.line.width == 0: Rectangle {
         x: root.pad;
         y: root.pad;
         width: parent.width - root.pad * 2;
@@ -501,14 +565,4 @@ export component Icon {
         }
     }
 
-    // Subtle curved-glass specular sheen over the squircle tile.
-    if root.glass-tile: Rectangle {
-        x: 1px;
-        y: 1px;
-        width: parent.width - 2px;
-        height: parent.height - 2px;
-        border-radius: max(0px, parent.width * 0.28 - 1px);
-        background: Theme.glass-pill-sheen;
-        opacity: root.frosted-mold ? (Theme.dark ? 0.22 : 0.42) : 0.14;
-    }
 }

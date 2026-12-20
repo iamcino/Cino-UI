@@ -8,6 +8,10 @@ python tools/upgrade_check.py <app folder>
 
 It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (should fix) and INFO (optional). It exits 1 while an ERROR is left.
 
+## 0.12.0 to 0.12.1
+
+No breaking change; only the version number changes. Glass icons in the Line and Clear styles get smoother and clearer by themselves. An app's own icons with `parts` can add `line` (and `line-fill`), a black one-colour SVG, to be drawn like the kit's; see `tools/line_svg.py`.
+
 ## 0.11.x to 0.12.0
 
 No breaking change; only the version number changes. `@cino-ui` gains the names `Checkbox`, `ComboBox`, `SearchBox`, `NumberBox`, `TooltipBubble`, `Expander`, `SelectorBar`, `Breadcrumb`, `CommandBar`, `CommandButton`, `CommandSeparator`, `EmptyState`, `Skeleton`, `Avatar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`. Imports are by name, so an app's own components are untouched unless the app imports the same name from two places (say `ComboBox` from `std-widgets.slint`): rename one with `as`. Gate G2 in `tools/gate_check.py` also fails if the app itself does `export component` with one of the new names. Optional:

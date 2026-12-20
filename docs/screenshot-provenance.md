@@ -68,6 +68,10 @@ Kiểm thử âm chỉ chạy cục bộ hoặc lane GitLab, không tạo GitHub
 python tools/test_shots_fresh.py
 ```
 
+## Chụp trên GitHub Actions
+
+Workflow `Gallery screenshots` (`.github/workflows/screenshots.yml`) build gallery bản release trên máy Windows của GitHub Actions, chụp đủ bộ ảnh bằng `tools/os_capture.py`, kiểm bằng `tools/shots_fresh.py` rồi commit ảnh vào chính nhánh đó. Chạy từ tab Actions (Run workflow) trên nhánh phát hành.
+
 ## Chụp ảnh Liquid Glass
 
 Bật Liquid Glass để chụp gallery:

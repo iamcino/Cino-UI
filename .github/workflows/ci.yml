@@ -48,7 +48,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for tool in drift_check sync_vendor kit_version gate_check contrast a11y_check upgrade_check fluent_icons font_pack feature_check shadow_check lock_check deps_update github_release web_tokens web_fonts; do
+          for tool in drift_check sync_vendor kit_version gate_check contrast a11y_check upgrade_check fluent_icons font_pack feature_check shadow_check lock_check deps_update github_release web_tokens web_fonts line_svg; do
             python "tools/$tool.py" --selftest
           done
       - name: Contrast gate on the real theme (both families)
@@ -57,6 +57,8 @@ jobs:
         run: python tools/a11y_check.py
       - name: Web tokens match the theme
         run: python tools/web_tokens.py --check
+      - name: Line glyph SVGs match the icon parts
+        run: python tools/line_svg.py --check
 
   release-lock:
     name: Release bump lock guard

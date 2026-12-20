@@ -1,4 +1,16 @@
 fn main() {
+    // Every gallery page lives in one generated component, which Slint
+    // builds on the stack before boxing it: past Windows' default 1 MB
+    // main-thread stack (Linux gives 8 MB). Give the binary 8 MB.
+    let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+    let target_env = std::env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();
+    if target_os == "windows" {
+        if target_env == "msvc" {
+            println!("cargo:rustc-link-arg-bins=/STACK:8388608");
+        } else {
+            println!("cargo:rustc-link-arg-bins=-Wl,--stack,8388608");
+        }
+    }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let output = std::process::Command::new("git")
         .args(["rev-parse", "HEAD"])
