@@ -1,0 +1,20 @@
+{
+  "margin": 8,
+  "scale": 1.0,
+  "physical_width": 880,
+  "physical_height": 620,
+  "image_width": 896,
+  "image_height": 636,
+  "capture": "os",
+  "radius_dip": 8,
+  "backdrop_rgb": [
+    142,
+    183,
+    211
+  ],
+  "dpi": 96,
+  "commit": "cbb54faf5da8c4e986bd817d94d52f96fed25231",
+  "kit_version": "0.12.1",
+  "timestamp": "2026-12-20T12:30:47.877332+00:00",
+  "png_sha256": "9e6c6edf60f2d6fc554f775992663df3817b9fd9b08416723029421564cf8bbb"
+}
