@@ -124,6 +124,33 @@ fn text_size_grows_controls_instead_of_clipping() {
 }
 
 #[test]
+fn compact_density_shortens_controls_and_still_grows_with_text() {
+    i_slint_backend_testing::init_no_event_loop();
+    let ui = GalleryWindow::new().unwrap();
+    ui.global::<Lang>().set_english(true);
+    ui.show().unwrap();
+    for _ in 0..2 {
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    }
+    let theme = ui.global::<crate::Theme>();
+    let button = || labelled(&ui, AccessibleRole::Button, "Primary").expect("primary button");
+    assert!((button().size().height - 32.0).abs() < 0.5);
+    theme.set_compact(true);
+    assert_eq!(theme.get_h_control(), 28.0);
+    assert_eq!(theme.get_h_item(), 32.0);
+    assert_eq!(theme.get_h_bar(), 36.0);
+    let compact = button().size().height;
+    // Never below the 28px hit-target floor (docs/DESIGN.md).
+    assert!((compact - 28.0).abs() < 0.5, "compact: {compact}");
+    // Text size still adds its growth on top of the compact height.
+    theme.set_text_scale(2.0);
+    let grown = button().size().height;
+    assert!((grown - (28.0 + 18.2)).abs() < 0.5, "compact 200%: {grown}");
+    // Body text keeps its size: density changes heights only.
+    assert_eq!(theme.get_fs_body(), 28.0);
+}
+
+#[test]
 fn contrast_theme_paints_with_the_system_palette() {
     i_slint_backend_testing::init_no_event_loop();
     let ui = GalleryWindow::new().unwrap();

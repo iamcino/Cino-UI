@@ -187,7 +187,7 @@ Empty states use `EmptyState`, loading uses `Skeleton` (rule 10).
 6. **Actions where they belong.** Page-wide actions in the header. Row actions at the end of the row or in the context menu. Confirmation in the bottom button bar, Cancel left of the primary button.
 7. **One left edge.** Titles, groups and content start at the same edge. Numbers and units right-aligned in tables.
 8. **Only the content scrolls.** The title bar, navigation, page header and bottom bar stay put; each pane scrolls on its own. That is why `PageHeader` sits outside `Page`.
-9. **Density.** Standard: 40px rows, 32px buttons. One density per window. (A compact density comes in a later phase.)
+9. **Density.** Standard: 40px rows, 32px buttons. Compact (`Theme.compact: true`, 0.14): 28px buttons, 32px list items, 36px bars, never below the 28px hit-target floor. One density per window, set once at start. On the web, `cino-dense` gives the same sizes.
 10. **Empty, loading and error states.** An empty list has an icon, a sentence and a button. Loading longer than half a second shows a skeleton, not a spinner. Errors use a `NoticeStrip` right above the affected area.
 
 ## Windows 11 title bar

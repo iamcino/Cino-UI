@@ -195,7 +195,7 @@ component ListItem {
     in property <bool> highlighted;
     callback remove();
 
-    height: 36px + Theme.line-grow;
+    height: Theme.h-item + Theme.line-grow;
     accessible-role: list-item;
     accessible-label: root.text;
 
@@ -554,7 +554,7 @@ export component Flyout inherits Window {
         }
         t := Text {
             x: 12px + 40px + 14px;
-            y: 32px + Theme.line-grow - self.height + 1px;
+            y: Theme.h-control + Theme.line-grow - self.height + 1px;
             text: root.heading;
             font-size: Theme.fs-body * 16 / 14;
             font-weight: 600;
@@ -562,7 +562,7 @@ export component Flyout inherits Window {
         }
         d := Text {
             x: 12px + 40px + 14px;
-            y: 32px + Theme.line-grow + 2px;
+            y: Theme.h-control + Theme.line-grow + 2px;
             text: root.detail;
             font-size: Theme.fs-caption;
             color: Theme.label2;
@@ -771,7 +771,7 @@ export component CountdownPill inherits Rectangle {
         }
     }
 
-    height: 32px + Theme.line-grow;
+    height: Theme.h-control + Theme.line-grow;
     opacity: root.enabled ? 1 : 0.5;
     HorizontalLayout {
         padding-left: 12px;
@@ -832,7 +832,7 @@ export component PathPicker inherits Rectangle {
     column := VerticalLayout {
         spacing: 4px;
         Rectangle {
-            height: 44px + Theme.line-grow;
+            height: 44px - Theme.density-cut + Theme.line-grow;
 
             SmoothRect {
                 width: parent.width;
@@ -927,7 +927,7 @@ export component PathPicker inherits Rectangle {
         if root.recents-open: VerticalLayout {
             spacing: 2px;
             for item[ri] in root.recents: Rectangle {
-                height: 32px + Theme.line-grow;
+                height: Theme.h-control + Theme.line-grow;
                 accessible-role: list-item;
                 accessible-label: item;
                 accessible-item-index: ri;
@@ -1073,7 +1073,7 @@ export component ContextMenu inherits Rectangle {
         padding: 4px;
         spacing: 2px;
         for entry[i] in root.entries: Rectangle {
-            height: 32px + Theme.line-grow;
+            height: Theme.h-control + Theme.line-grow;
             accessible-role: list-item;
             accessible-label: entry.label;
             accessible-item-index: i;

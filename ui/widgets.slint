@@ -367,7 +367,7 @@ export component ListRow {
     in property <string> label;
     callback clicked();
     callback double-clicked();
-    min-height: 44px;
+    min-height: 44px - Theme.density-cut;
     accessible-role: list-item;
     accessible-label: root.label;
     accessible-item-selected: root.selected;
@@ -477,13 +477,13 @@ export component Row {
                 wrap: word-wrap;
             }
         }
-        // Keeps one-line rows at 48px. Set on the row itself, a min-height
+        // Keeps one-line rows at 48px (44px compact). Set on the row itself, a min-height
         // would replace the layout's own and wrapped subtitles would spill
         // out of the group.
         VerticalLayout {
             alignment: center;
             horizontal-stretch: 0;
-            min-height: 36px;
+            min-height: 36px - Theme.density-cut;
             HorizontalLayout {
                 spacing: 8px;
                 @children
@@ -531,7 +531,7 @@ export component Segmented {
         root.focus-to = j;
     }
 
-    height: 32px + Theme.line-grow;
+    height: Theme.h-control + Theme.line-grow;
     // Grows with the text size (equal-width segments would clip labels).
     min-width: (root.options.length > 2 ? 210px : 208px) * (Theme.fs-body / 14px);
     Rectangle {
@@ -720,7 +720,7 @@ export component PillButton {
 
     public function take-focus() { fs.focus(); }
 
-    height: 32px + Theme.line-grow;
+    height: Theme.h-control + Theme.line-grow;
     horizontal-stretch: 0;
     accessible-role: button;
     accessible-label: root.text;
@@ -1067,7 +1067,7 @@ export component TextField {
 
     public function focus-input() { input.focus(); }
 
-    height: 32px + Theme.line-grow;
+    height: Theme.h-control + Theme.line-grow;
     min-width: 120px;
     horizontal-stretch: 1;
     Rectangle {

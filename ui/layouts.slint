@@ -22,8 +22,8 @@ component HeaderButton {
     in property <IconData> icon;
     in property <string> label;
     callback clicked();
-    width: 32px + Theme.line-grow;
-    height: 32px + Theme.line-grow;
+    width: Theme.h-control + Theme.line-grow;
+    height: Theme.h-control + Theme.line-grow;
     accessible-role: button;
     accessible-label: root.label;
     accessible-action-default => { root.clicked(); }
@@ -129,7 +129,7 @@ export component SidePane inherits Rectangle {
         }
         VerticalLayout {
             HorizontalLayout {
-                height: 48px + Theme.line-grow;
+                height: 48px - Theme.density-cut + Theme.line-grow;
                 padding-left: Theme.sp-4;
                 padding-right: Theme.sp-2;
                 spacing: Theme.sp-2;
@@ -267,7 +267,7 @@ export component CompactShell inherits Rectangle {
     }
     VerticalLayout {
         HorizontalLayout {
-            height: 48px + Theme.line-grow;
+            height: 48px - Theme.density-cut + Theme.line-grow;
             padding-left: Theme.sp-4;
             padding-right: Theme.sp-2;
             spacing: Theme.sp-2;
@@ -306,7 +306,7 @@ export component CompactShell inherits Rectangle {
             }
         }
         if root.status != "": Rectangle {
-            height: 32px + Theme.line-grow;
+            height: Theme.h-control + Theme.line-grow;
             Rectangle { y: 0px; height: 1px; background: Theme.separator; }
             Text {
                 x: Theme.sp-4;

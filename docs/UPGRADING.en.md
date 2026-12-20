@@ -8,6 +8,13 @@ python tools/upgrade_check.py <app folder>
 
 It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (should fix) and INFO (optional). It exits 1 while an ERROR is left.
 
+## 0.13.x to 0.14.0
+
+- A compact density: `Theme.compact: true` takes 4px off every fixed height (28px buttons, 32px list items, 36px bars). It is off by default, so nothing changes unless the app turns it on.
+- New tokens `Theme.h-control`, `Theme.h-item`, `Theme.h-bar`: an app's own components should use them (plus `Theme.line-grow`) instead of literal 32px, 36px, 40px, so they follow the density.
+- `AppearanceGroup { show-density: true; }` adds a "Compact density" row; `bootstrap!` saves the choice (`compact = true|false` in the appearance file).
+- Small break: `prefs::Appearance` has a new `compact` field. Code that builds it with a struct literal needs `compact` or `..Default::default()`.
+
 ## 0.12.x to 0.13.0
 
 No code change, only the version number. What changes on its own:

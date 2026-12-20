@@ -6,6 +6,18 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-20
+
+Số giữa tăng vì `prefs::Appearance` có trường mới; mật độ gọn mặc định tắt nên giao diện app không đổi. / The middle number goes up because `prefs::Appearance` has a new field; the compact density is off by default, so apps look the same.
+
+### Added
+
+- Mật độ gọn (giai đoạn F): `Theme.compact` lấy 4px khỏi mọi chiều cao cố định của control, mục và thanh: nút, ô nhập, ô chọn 28px, mục sidebar, danh sách, dòng bảng 32px, SelectorBar, CommandBar 36px, dòng cài đặt 44px. Không thấp hơn ngưỡng 28px của vùng bấm; cỡ chữ không đổi và cỡ chữ hệ thống vẫn làm control cao thêm. Token `Theme.h-control`, `h-item`, `h-bar`, `density-cut` cho component của app. `AppearanceGroup.show-density` thêm dòng "Mật độ gọn"; `bootstrap!` lưu `compact`. Gallery: dòng ở trang Giao diện, `--compact` và `GALLERY_COMPACT=1`, `--render ... --compact`. / Compact density (phase F): `Theme.compact` takes 4px off every fixed control, item and bar height: buttons, fields, combo boxes 28px, sidebar items, list items, table rows 32px, SelectorBar, CommandBar 36px, settings rows 44px. Never below the 28px hit-target floor; text sizes stay and the system text size still grows controls. Tokens `Theme.h-control`, `h-item`, `h-bar`, `density-cut` for an app's own components. `AppearanceGroup.show-density` adds a "Compact density" row; `bootstrap!` saves `compact`. Gallery: a row on the Appearance page, `--compact` and `GALLERY_COMPACT=1`, `--render ... --compact`.
+
+### Changed
+
+- `prefs::Appearance` có trường `compact` (file appearance thêm dòng `compact = false`; file cũ vẫn đọc được). / `prefs::Appearance` has a `compact` field (the appearance file gains `compact = false`; old files still load).
+
 ## [0.13.1] - 2026-12-20
 
 Bản vá, không phá tương thích; chỉ thêm file web. / A patch release with no breaking change; it only adds web files.
@@ -620,7 +632,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.13.1...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/iamcino/Cino-UI/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/iamcino/Cino-UI/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/iamcino/Cino-UI/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/iamcino/Cino-UI/compare/v0.12.0...v0.12.1

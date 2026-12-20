@@ -68,7 +68,7 @@ export component SidebarBrand {
     in property <string> text;
     in property <bool> selected;
     callback clicked();
-    height: 44px + Theme.line-grow;
+    height: 44px - Theme.density-cut + Theme.line-grow;
     accessible-role: button;
     accessible-label: root.text;
     Rectangle {
@@ -143,7 +143,7 @@ export component SidebarSection {
         color: Theme.label2;
         vertical-alignment: bottom;
     }
-    height: 28px + Theme.line-grow;
+    height: 28px - Theme.density-cut + Theme.line-grow;
 }
 
 // Sidebar entry. The icon sits in a fixed 22px slot so every label starts
@@ -169,7 +169,7 @@ export component SidebarItem {
     // Optional Filled twin of `icon`, shown while the row is selected.
     in property <IconData> selected-icon;
     callback clicked();
-    height: 36px + Theme.line-grow;
+    height: Theme.h-item + Theme.line-grow;
     property <bool> has-selected-icon: root.selected-icon.uses-asset || root.selected-icon.stroke != "" || root.selected-icon.parts.length > 0;
     // A list item that reports the current page as selected.
     accessible-role: list-item;
@@ -441,7 +441,7 @@ component NavButton {
     in property <string> label;
     callback clicked();
     width: 40px;
-    height: 36px + Theme.line-grow;
+    height: Theme.h-item + Theme.line-grow;
     accessible-role: button;
     accessible-label: root.label;
     accessible-action-default => { root.clicked(); }
@@ -602,7 +602,7 @@ export component NavigationView {
     out property <NavPaneMode> mode: root.fit == NavPaneMode.expanded && root.collapsed ? NavPaneMode.compact : root.fit;
     out property <length> pane-width: root.mode == NavPaneMode.expanded ? 220px
         : root.mode == NavPaneMode.compact ? 48px : 0px;
-    property <length> top-row: root.mode == NavPaneMode.minimal ? 40px + Theme.line-grow : 0px;
+    property <length> top-row: root.mode == NavPaneMode.minimal ? Theme.h-bar + Theme.line-grow : 0px;
     callback item-selected(int);
     callback brand-clicked();
     // Empty pane areas drag a frameless window, like Sidebar.
@@ -819,7 +819,7 @@ export component Pane inherits Rectangle {
     clip: true;
     VerticalLayout {
         if root.title != "" || root.show-back: HorizontalLayout {
-            height: 44px + Theme.line-grow;
+            height: 44px - Theme.density-cut + Theme.line-grow;
             padding-left: root.show-back ? 4px : Theme.sp-4;
             padding-right: Theme.sp-4;
             spacing: 4px;

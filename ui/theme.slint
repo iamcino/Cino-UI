@@ -540,6 +540,22 @@ export global Theme {
     out property <length> r-control: 8px;
     out property <length> r-popup: 12px;
 
+    // --- Density (phase F) ---
+    // `compact: true` takes 4px off every fixed control, item and bar
+    // height: 28px controls, 32px list items, 36px bars, 44px rows. 28px
+    // is the kit's hit-target floor (docs/DESIGN.md), so compact never
+    // goes below it; it matches `cino-dense` in web/app.css. Text sizes,
+    // spacing and icons stay; text size still grows each height. One
+    // density per window: set it once at start, as the app's setting.
+    in-out property <bool> compact: false;
+    out property <length> density-cut: compact ? 4px : 0px;
+    // Buttons, fields, combo boxes, search, number box (32px / 28px).
+    out property <length> h-control: 32px - density-cut;
+    // Sidebar items, list items, table rows (36px / 32px).
+    out property <length> h-item: 36px - density-cut;
+    // Tab rows and command bars (40px / 36px).
+    out property <length> h-bar: 40px - density-cut;
+
     // --- Space (4px scale) ---
     out property <length> sp-1: 4px;
     out property <length> sp-2: 8px;

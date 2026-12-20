@@ -187,7 +187,7 @@ Trạng thái rỗng dùng `EmptyState`, đang tải dùng `Skeleton` (quy tắc
 6. **Hành động đặt đúng chỗ.** Hành động cho cả trang ở đầu trang. Hành động cho một dòng ở cuối dòng hoặc trong menu chuột phải. Bước xác nhận ở thanh nút dưới cùng, Huỷ bên trái nút chính.
 7. **Một đường canh trái.** Tiêu đề, nhóm và nội dung bắt đầu từ cùng một mép. Số và đơn vị canh phải trong bảng.
 8. **Chỉ vùng nội dung cuộn.** Thanh tiêu đề, thanh điều hướng, đầu trang và thanh nút dưới cùng đứng yên; mỗi khung cuộn riêng. Vì vậy `PageHeader` đứng ngoài `Page`.
-9. **Mật độ.** Chuẩn: dòng 40px, nút 32px. Một cửa sổ chỉ một mật độ. (Chế độ gọn làm ở giai đoạn sau.)
+9. **Mật độ.** Chuẩn: dòng 40px, nút 32px. Gọn (`Theme.compact: true`, 0.14): nút 28px, mục danh sách 32px, thanh 36px, không thấp hơn ngưỡng 28px của vùng bấm. Một cửa sổ chỉ một mật độ, đặt một lần lúc mở. Web dùng `cino-dense` cho cùng cỡ.
 10. **Trạng thái rỗng, đang tải và lỗi.** Danh sách rỗng có biểu tượng, một câu và một nút. Đang tải quá nửa giây thì dùng khung xương thay vì vòng xoay. Lỗi dùng `NoticeStrip` ngay trên vùng bị ảnh hưởng.
 
 ## Thanh tiêu đề kiểu Windows 11

@@ -8,6 +8,13 @@ python tools/upgrade_check.py <thư mục app>
 
 Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa), WARN (nên sửa) và INFO (tùy chọn). Thoát với mã 1 khi còn ERROR.
 
+## 0.13.x lên 0.14.0
+
+- Có chế độ mật độ gọn: `Theme.compact: true` lấy 4px khỏi mọi chiều cao cố định (nút 28px, mục danh sách 32px, thanh 36px). Mặc định tắt, nên app không đổi gì nếu không bật.
+- Token mới `Theme.h-control`, `Theme.h-item`, `Theme.h-bar`: component tự viết trong app nên dùng chúng (cộng `Theme.line-grow`) thay cho 32px, 36px, 40px viết cứng, để theo mật độ.
+- `AppearanceGroup { show-density: true; }` thêm dòng "Mật độ gọn"; `bootstrap!` lưu lựa chọn (`compact = true|false` trong file appearance).
+- Phá tương thích nhỏ: `prefs::Appearance` có trường mới `compact`. Code tạo struct này bằng literal cần thêm `compact` hoặc `..Default::default()`.
+
 ## 0.12.x lên 0.13.0
 
 Không cần sửa code, chỉ đổi số phiên bản. Những gì tự đổi:

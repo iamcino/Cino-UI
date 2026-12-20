@@ -722,6 +722,10 @@ fn interactive() -> Result<(), slint::PlatformError> {
     if let Some(v) = std::env::var("GALLERY_TEXT_SCALE").ok().and_then(|v| v.parse::<f32>().ok()) {
         theme.set_text_scale(v.clamp(1.0, 2.25));
     }
+    // GALLERY_COMPACT=1 (or --compact) shows the compact density.
+    if std::env::var("GALLERY_COMPACT").is_ok_and(|v| v == "1") || std::env::args().any(|a| a == "--compact") {
+        theme.set_compact(true);
+    }
     let showcase_cache: Rc<RefCell<HashMap<(bool, i32), slint::Image>>> = Default::default();
     let get_showcase = {
         let cache = showcase_cache.clone();
@@ -1004,6 +1008,7 @@ fn render_pages(args: &[String], dir: &Path) -> Result<(), slint::PlatformError>
             ui.global::<Theme>().set_dark(v.dark);
             ui.global::<Lang>().set_english(v.english);
             ui.global::<Motion>().set_reduced(true);
+            ui.global::<Theme>().set_compact(has_flag(args, "--compact"));
             let (index, dialog, sheet) = gallery_capture_state(page);
             ui.set_page(index);
             ui.set_dialog_open(dialog);

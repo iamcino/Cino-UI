@@ -57,6 +57,8 @@ pub struct Appearance {
     pub english: bool,
     /// `Theme.font`, the interface font family.
     pub font: String,
+    /// `Theme.compact`, the compact density.
+    pub compact: bool,
 }
 
 impl Default for Appearance {
@@ -71,6 +73,7 @@ impl Default for Appearance {
             frosted: false,
             english: false,
             font: DEFAULT_FONT.to_string(),
+            compact: false,
         }
     }
 }
@@ -110,6 +113,7 @@ impl Appearance {
                 "glass-icon-style" => a.glass_icon_style = int(2).unwrap_or(a.glass_icon_style),
                 "frosted" => a.frosted = flag().unwrap_or(a.frosted),
                 "english" => a.english = flag().unwrap_or(a.english),
+                "compact" => a.compact = flag().unwrap_or(a.compact),
                 // A family name: printable, one line, not too long.
                 "font" if !value.is_empty() && value.len() <= 64 && !value.chars().any(char::is_control) => {
                     a.font = value.to_string();
@@ -123,7 +127,7 @@ impl Appearance {
     /// The file's text, one `key = value` line each.
     pub fn to_text(&self) -> String {
         format!(
-            "# cino-ui appearance\nfamily = {}\ndark = {}\naccent = {}\nglass-style = {}\nglass-opacity = {:.2}\nglass-icon-style = {}\nfrosted = {}\nenglish = {}\nfont = {}\n",
+            "# cino-ui appearance\nfamily = {}\ndark = {}\naccent = {}\nglass-style = {}\nglass-opacity = {:.2}\nglass-icon-style = {}\nfrosted = {}\nenglish = {}\nfont = {}\ncompact = {}\n",
             self.family,
             self.dark,
             self.accent,
@@ -132,7 +136,8 @@ impl Appearance {
             self.glass_icon_style,
             self.frosted,
             self.english,
-            self.font
+            self.font,
+            self.compact
         )
     }
 
@@ -233,6 +238,7 @@ macro_rules! bootstrap {
             theme.set_glass_icon_style(appearance.glass_icon_style);
             theme.set_frosted(appearance.frosted);
             theme.set_font(appearance.font.as_str().into());
+            theme.set_compact(appearance.compact);
             ui.global::<Lang>().set_english(appearance.english);
         }
         let apply_os = {
@@ -269,6 +275,7 @@ macro_rules! bootstrap {
                     frosted: theme.get_frosted(),
                     english: ui.global::<Lang>().get_english(),
                     font: theme.get_font().to_string(),
+                    compact: theme.get_compact(),
                 };
                 // A failed save only loses the choice for the next start.
                 let _ = now.save(path);
@@ -311,6 +318,7 @@ mod tests {
             frosted: true,
             english: true,
             font: "Be Vietnam Pro".into(),
+            compact: true,
         };
         assert_eq!(Appearance::parse(&a.to_text()), a);
     }

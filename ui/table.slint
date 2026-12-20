@@ -110,7 +110,7 @@ export component DataTable inherits Rectangle {
     in property <string> empty-text: Lang.t("Chưa có dữ liệu", "Nothing to show yet");
     in property <string> sort-hint: Lang.t("Bấm để sắp xếp", "Select to sort");
     in property <bool> enabled: true;
-    in property <length> row-height: 36px + Theme.line-grow;
+    in property <length> row-height: Theme.h-item + Theme.line-grow;
     // A header click: the order the app should sort `column` in next
     // (ascending first, then it flips).
     callback sort-requested(int /* column */, SortOrder);
@@ -120,7 +120,7 @@ export component DataTable inherits Rectangle {
     out property <bool> has-focus: fs.has-focus;
     public function take-focus() { fs.focus(); }
 
-    private property <length> header-height: 32px + Theme.line-grow;
+    private property <length> header-height: Theme.h-control + Theme.line-grow;
     private property <int> page-rows: max(1, floor(body.height / root.row-height));
 
     function move-to(i: int) {

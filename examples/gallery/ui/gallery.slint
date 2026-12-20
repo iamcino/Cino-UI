@@ -414,7 +414,7 @@ export component GalleryWindow inherits Window {
                         GroupBox {
                             title: Lang.t("Bảng dữ liệu · DataTable", "Data table · DataTable");
                             DataTable {
-                                height: 268px;
+                                height: Theme.h-control + 6 * Theme.h-item + 7 * Theme.line-grow + 20px;
                                 label: Lang.t("Tệp đã tải", "Downloaded files");
                                 columns: [
                                     { title: Lang.t("Tên", "Name"), width: 0px, sortable: true },
@@ -717,6 +717,7 @@ export component GalleryWindow inherits Window {
                     if root.page == 4: Page {
                         AppearanceGroup {
                             show-frosted: true;
+                            show-density: true;
                             // Mica needs DWM to own the corners (Windows 11, Smooth).
                             mica-available: root.frame.native && root.frame.smooth;
                             frosted-changed(on) => { root.set-frosted(on); }

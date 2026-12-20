@@ -90,6 +90,9 @@ export component AppearanceGroup inherits GroupBox {
     // greyed out in Cinder with the reason.
     in property <bool> show-frosted: false;
     in property <bool> mica-available: false;
+    // A "Compact density" row bound to Theme.compact (phase F).
+    in property <bool> show-density: false;
+    callback density-changed(bool);
     callback family-changed(int);      // index into Theme.families
     callback glass-style-changed(int); // index into Theme.glass-styles
     callback glass-icon-style-changed(int); // index into Theme.glass-icon-styles
@@ -184,6 +187,13 @@ export component AppearanceGroup inherits GroupBox {
         toggled(on) => { root.frosted-changed(on); AppearanceEvents.changed(); }
     }
     if root.show-frosted: RowSeparator { }
+    if root.show-density: ToggleRow {
+        title: Lang.t("Mật độ gọn", "Compact density");
+        subtitle: Lang.t("Nút, danh sách và thanh thấp hơn để thấy nhiều hơn", "Shorter buttons, lists and bars to show more at once");
+        checked <=> Theme.compact;
+        toggled(on) => { root.density-changed(on); AppearanceEvents.changed(); }
+    }
+    if root.show-density: RowSeparator { }
     if !Theme.glass: ToggleRow {
         title: Lang.t("Chế độ tối", "Dark mode");
         checked <=> Theme.dark;

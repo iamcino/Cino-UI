@@ -36,7 +36,7 @@ export component Checkbox {
     }
 
     property <bool> on: root.checked || root.indeterminate;
-    min-height: 32px + Theme.line-grow;
+    min-height: Theme.h-control + Theme.line-grow;
     horizontal-stretch: 0;
     accessible-role: checkbox;
     accessible-label: root.text;
@@ -149,10 +149,10 @@ export component ComboBox {
 
     property <bool> popup-focused: false;
     property <int> hot: 0;
-    property <length> row-height: 32px + Theme.line-grow;
+    property <length> row-height: Theme.h-control + Theme.line-grow;
     property <int> shown-rows: min(root.visible-rows, root.model.length);
 
-    height: 32px + Theme.line-grow;
+    height: Theme.h-control + Theme.line-grow;
     min-width: 120px;
     horizontal-stretch: 1;
     accessible-role: combobox;
@@ -367,7 +367,7 @@ export component SearchBox {
         root.cleared();
     }
 
-    height: 32px + Theme.line-grow;
+    height: Theme.h-control + Theme.line-grow;
     min-width: 140px;
     horizontal-stretch: 1;
 
@@ -531,7 +531,7 @@ export component Expander inherits Rectangle {
     }
     column := VerticalLayout {
         header := Rectangle {
-            min-height: 52px + Theme.line-grow;
+            min-height: 52px - Theme.density-cut + Theme.line-grow;
             accessible-role: button;
             accessible-label: root.title;
             accessible-description: root.subtitle;
@@ -661,7 +661,7 @@ export component SelectorBar {
         root.selected(i);
     }
 
-    height: 40px + Theme.line-grow;
+    height: Theme.h-bar + Theme.line-grow;
     horizontal-stretch: 1;
     accessible-role: tab-list;
     accessible-label: root.label;
@@ -792,7 +792,7 @@ export component NumberBox {
         }
     }
 
-    height: 32px + Theme.line-grow;
+    height: Theme.h-control + Theme.line-grow;
     min-width: 120px;
     horizontal-stretch: 0;
     preferred-width: 140px;
@@ -1011,7 +1011,7 @@ export component Breadcrumb {
     callback clicked(int);
     accessible-role: list;
     accessible-label: Lang.t("Đường dẫn", "Breadcrumb");
-    min-height: 32px + Theme.line-grow;
+    min-height: Theme.h-control + Theme.line-grow;
 
     HorizontalLayout {
         alignment: start;
@@ -1086,8 +1086,8 @@ export component CommandButton {
 
     public function take-focus() { fs.focus(); }
 
-    height: 32px + Theme.line-grow;
-    min-width: 32px + Theme.line-grow;
+    height: Theme.h-control + Theme.line-grow;
+    min-width: Theme.h-control + Theme.line-grow;
     horizontal-stretch: 0;
     accessible-role: button;
     accessible-label: root.text;
@@ -1166,7 +1166,7 @@ export component CommandBar inherits Rectangle {
     in property <string> label: Lang.t("Lệnh", "Commands");
     accessible-role: groupbox;
     accessible-label: root.label;
-    height: 40px + Theme.line-grow;
+    height: Theme.h-bar + Theme.line-grow;
     HorizontalLayout {
         padding-left: Theme.sp-2;
         padding-right: Theme.sp-2;
