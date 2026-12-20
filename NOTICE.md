@@ -10,6 +10,8 @@ Anyone may use, copy, modify, and distribute cino-ui for noncommercial purposes.
 
 Commercial use requires the owner's prior written permission. Commercial use means selling products or services that incorporate cino-ui, or offering cino-ui as part of a paid offering.
 
+To ask for commercial permission, open an issue at https://github.com/iamcino/Cino-UI/issues or contact the owner through https://github.com/iamcino. A permission is given in writing (an email is enough) and names the product it covers.
+
 The owner's own products (UDM, Yeager, EasyKey) are the owner's and are unrestricted.
 
 The license and any dispute arising from it are governed by the laws of Vietnam.
@@ -27,6 +29,8 @@ cino-ui là mã nguồn công khai (source-available), không phải mã nguồn
 Mọi người được dùng, sao chép, sửa và phân phối cino-ui cho mục đích phi thương mại.
 
 Dùng thương mại cần phép viết trước của chủ sở hữu. Dùng thương mại nghĩa là bán sản phẩm hoặc dịch vụ có gắn cino-ui, hoặc đưa cino-ui vào một chào bán có thu tiền.
+
+Muốn xin phép dùng thương mại, mở issue tại https://github.com/iamcino/Cino-UI/issues hoặc liên hệ chủ sở hữu qua https://github.com/iamcino. Phép được cấp bằng văn bản (email là đủ) và ghi rõ sản phẩm được dùng.
 
 Sản phẩm của chính chủ sở hữu (UDM, Yeager, EasyKey) là của chủ sở hữu và không bị hạn chế này.
 
