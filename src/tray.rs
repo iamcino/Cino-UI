@@ -19,6 +19,8 @@
 //! // Follow the taskbar: a light tile and a dark ombre tip on a light taskbar.
 //! let bar = cino_ui::tray::Taskbar::from_light(cino_ui::windows::taskbar_prefers_light());
 //! let rgba = frame.render_on(&look, bar);
+//! // Or the Windows 11 style dot as the update mark:
+//! // let rgba = frame.render_badged(&look, bar, cino_ui::tray::Badge::Dot { fill: cino_ui::tray::DOT_BLUE });
 //! let icon = tray_icon::Icon::from_rgba(rgba, frame.size as u32, frame.size as u32)?;
 //! ```
 //!
@@ -61,7 +63,8 @@ pub struct Look {
     /// `Some(accent)` while the app is on: rim lit and logo recoloured.
     pub accent: Option<[u8; 3]>,
     pub recolor: Recolor,
-    /// A small green up arrow top right (an update is out).
+    /// An update mark top right (an update is out): the green arrow, or the
+    /// dot through `render_badged`.
     pub badge: bool,
 }
 
@@ -138,8 +141,15 @@ impl Frame<'_> {
     }
 
     /// The icon as RGBA for this look on `taskbar`. `Taskbar::Dark` gives the
-    /// same pixels as `render`.
+    /// same pixels as `render`. The update mark is the green arrow
+    /// ([`Badge::Arrow`]); [`Frame::render_badged`] picks another.
     pub fn render_on(&self, look: &Look, taskbar: Taskbar) -> Vec<u8> {
+        self.render_badged(look, taskbar, Badge::Arrow)
+    }
+
+    /// Like [`Frame::render_on`], but draws the update mark (when
+    /// `look.badge`) as `badge`.
+    pub fn render_badged(&self, look: &Look, taskbar: Taskbar, badge: Badge) -> Vec<u8> {
         let mut rgba = self.rgba.to_vec();
         match taskbar {
             Taskbar::Dark => {
@@ -161,11 +171,98 @@ impl Frame<'_> {
             }
         }
         if look.badge {
-            paint_update_badge(&mut rgba, self.size);
+            match badge {
+                Badge::Arrow => paint_update_badge(&mut rgba, self.size),
+                Badge::Dot { fill } => paint_update_dot(&mut rgba, self.size, fill),
+            }
         }
         rgba
     }
 }
+
+/// The look of the update mark.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Badge {
+    /// The green up arrow with a soft glow ([`paint_update_badge`]).
+    #[default]
+    Arrow,
+    /// A Windows 11 style dot in `fill` with a white up arrow, cut out of
+    /// the icon by a transparent gap ([`paint_update_dot`]).
+    Dot { fill: [u8; 3] },
+}
+
+/// Fluent's blue, the usual dot fill.
+pub const DOT_BLUE: [u8; 3] = [0x0f, 0x6c, 0xbd];
+
+/// Paints the "update available" mark the Windows 11 way: a solid dot with a
+/// white up arrow at the top right, cut out of the icon by a transparent gap
+/// so it stands off the tile on light and dark taskbars alike. Drawn per
+/// size, 4x4 supersampled, so it stays sharp at every DPI.
+pub fn paint_update_dot(rgba: &mut [u8], size: usize, fill: [u8; 3]) {
+    let n = size as f32;
+    let r = (n * 0.2).max(3.0);
+    let gap = (n / 16.0).max(1.0);
+    let (cx, cy) = (n - r - 0.2, r + 0.2);
+    let (h, w, stem) = (r * 1.15, r * 0.95, r * 0.36);
+    let arrow = [
+        (cx, cy - h / 2.0),
+        (cx + w / 2.0, cy),
+        (cx + stem / 2.0, cy),
+        (cx + stem / 2.0, cy + h / 2.0),
+        (cx - stem / 2.0, cy + h / 2.0),
+        (cx - stem / 2.0, cy),
+        (cx - w / 2.0, cy),
+    ];
+    let in_arrow = |x: f32, y: f32| {
+        let mut odd = false;
+        for i in 0..arrow.len() {
+            let (a, b) = (arrow[i], arrow[(i + 1) % arrow.len()]);
+            if (a.1 > y) != (b.1 > y) && x < a.0 + (y - a.1) * (b.0 - a.0) / (b.1 - a.1) {
+                odd = !odd;
+            }
+        }
+        odd
+    };
+    for py in 0..size {
+        for px in 0..size {
+            let (mut knock, mut dot, mut ink) = (0.0f32, 0.0f32, 0.0f32);
+            for sy in 0..4 {
+                for sx in 0..4 {
+                    let x = px as f32 + (sx as f32 + 0.5) / 4.0;
+                    let y = py as f32 + (sy as f32 + 0.5) / 4.0;
+                    let d = ((x - cx).powi(2) + (y - cy).powi(2)).sqrt();
+                    if d <= r + gap {
+                        knock += 1.0 / 16.0;
+                    }
+                    if d <= r {
+                        dot += 1.0 / 16.0;
+                        if in_arrow(x, y) {
+                            ink += 1.0 / 16.0;
+                        }
+                    }
+                }
+            }
+            if knock == 0.0 {
+                continue;
+            }
+            let p = &mut rgba[(py * size + px) * 4..][..4];
+            // Cut the gap, then lay the dot over what is left, then the arrow.
+            let under = p[3] as f32 / 255.0 * (1.0 - knock);
+            let alpha = dot + under * (1.0 - dot);
+            for k in 0..3 {
+                let c = if alpha > 0.0 {
+                    (fill[k] as f32 * dot + p[k] as f32 * under * (1.0 - dot)) / alpha
+                } else {
+                    p[k] as f32
+                };
+                let t = if dot > 0.0 { ink / dot } else { 0.0 };
+                p[k] = (c + (255.0 - c) * t).round().clamp(0.0, 255.0) as u8;
+            }
+            p[3] = (alpha * 255.0).round() as u8;
+        }
+    }
+}
+
 
 /// Each logo pixel is `a * logo + (1 - a) * tile`, so adding `a * (new - old)`
 /// swaps the logo colour and keeps the anti-aliased edge.
@@ -527,5 +624,68 @@ mod tests {
         let alpha = |x: usize, y: usize| px[(y * 32 + x) * 4 + 3];
         assert!(alpha(26, 4) > 0);
         assert_eq!(alpha(2, 30), 0);
+    }
+
+    fn dot_look() -> Look {
+        Look { accent: None, recolor: Recolor::None, badge: true }
+    }
+
+    // Opaque pure-blue-ish pixels and white pixels in the top-right quarter.
+    fn dot_counts(rgba: &[u8], size: usize) -> (usize, usize) {
+        let (mut blue, mut white) = (0, 0);
+        for y in 0..size / 2 {
+            for x in size / 2..size {
+                let p = &rgba[(y * size + x) * 4..][..4];
+                if p[3] == 255 && p[0] < 40 && p[2] > 150 {
+                    blue += 1;
+                }
+                if p[3] == 255 && p[0] > 230 && p[1] > 230 && p[2] > 230 {
+                    white += 1;
+                }
+            }
+        }
+        (blue, white)
+    }
+
+    #[test]
+    fn dot_is_blue_with_white_arrow_on_both_taskbars() {
+        let b = bin(&[16, 24, 32]);
+        let art = TrayArt::parse(&b).unwrap();
+        for size in [16, 24, 32] {
+            for bar in [Taskbar::Dark, Taskbar::Light] {
+                let f = art.pick(size);
+                let rgba = f.render_badged(&dot_look(), bar, Badge::Dot { fill: DOT_BLUE });
+                let (blue, white) = dot_counts(&rgba, size);
+                assert!(blue >= 6, "{size}px {bar:?}: {blue} blue");
+                assert!(white >= 1, "{size}px {bar:?}: {white} white");
+            }
+        }
+    }
+
+    #[test]
+    fn dot_cuts_a_gap() {
+        let b = bin(&[16, 24, 32]);
+        let art = TrayArt::parse(&b).unwrap();
+        for size in [16, 24, 32] {
+            for bar in [Taskbar::Dark, Taskbar::Light] {
+                let f = art.pick(size);
+                let rgba = f.render_badged(&dot_look(), bar, Badge::Dot { fill: DOT_BLUE });
+                // The test tile is opaque everywhere, so any clear pixel is the gap.
+                let clear = rgba.chunks(4).filter(|p| p[3] < 64).count();
+                assert!(clear >= 3, "{size}px {bar:?}: {clear} clear");
+            }
+        }
+    }
+
+    #[test]
+    fn render_on_is_the_arrow() {
+        let b = bin(&[16, 32]);
+        let art = TrayArt::parse(&b).unwrap();
+        for bar in [Taskbar::Dark, Taskbar::Light] {
+            let f = art.pick(32);
+            assert_eq!(f.render_on(&dot_look(), bar), f.render_badged(&dot_look(), bar, Badge::Arrow));
+            let dot = f.render_badged(&dot_look(), bar, Badge::Dot { fill: DOT_BLUE });
+            assert_ne!(f.render_on(&dot_look(), bar), dot);
+        }
     }
 }

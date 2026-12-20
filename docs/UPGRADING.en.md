@@ -8,6 +8,14 @@ python tools/upgrade_check.py <app folder>
 
 It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (should fix) and INFO (optional). It exits 1 while an ERROR is left.
 
+## 0.11.1 to 0.11.2
+
+No breaking change: only the version number changes. You can turn on:
+
+- **Windows 11 style update dot on the tray icon:** replace `frame.render_on(&look, bar)` with `frame.render_badged(&look, bar, cino_ui::tray::Badge::Dot { fill: cino_ui::tray::DOT_BLUE })`. An app that paints its own dot (a local `paint_update_dot`) drops it for the kit's. The old green arrow stays the `render_on` default.
+- **A name for text fields:** `TextField { label: Lang.t("...", "..."); }` instead of the screen reader reading the `placeholder`.
+- **Focus back when a dialog closes:** automatic with `PillButton`, `ValueRow`, `LinkRow`, `LinkText`. An app that calls `take-focus()` itself after closing a `Dialog` can drop that, or set `return-focus: false` to keep its own.
+
 ## 0.10 to 0.11
 
 ### Must change

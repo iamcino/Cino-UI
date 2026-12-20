@@ -8,6 +8,14 @@ python tools/upgrade_check.py <thư mục app>
 
 Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa), WARN (nên sửa) và INFO (tùy chọn). Thoát với mã 1 khi còn ERROR.
 
+## 0.11.1 lên 0.11.2
+
+Không phá tương thích, chỉ cần đổi số phiên bản. Có thể bật thêm:
+
+- **Chấm cập nhật kiểu Windows 11 trên icon khay:** thay `frame.render_on(&look, bar)` bằng `frame.render_badged(&look, bar, cino_ui::tray::Badge::Dot { fill: cino_ui::tray::DOT_BLUE })`. App đang tự vẽ chấm (hàm `paint_update_dot` riêng) xoá hàm đó và dùng của kit. Mũi tên xanh lá cũ vẫn là mặc định của `render_on`.
+- **Tên cho ô nhập:** `TextField { label: Lang.t("...", "..."); }` thay vì để trình đọc màn hình đọc `placeholder`.
+- **Trả focus khi đóng hộp thoại:** tự có với `PillButton`, `ValueRow`, `LinkRow`, `LinkText`. App đang tự gọi `take-focus()` sau khi đóng `Dialog` có thể bỏ đoạn đó, hoặc đặt `return-focus: false` để giữ cách cũ.
+
 ## 0.10 lên 0.11
 
 ### Phải sửa
