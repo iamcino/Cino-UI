@@ -31,15 +31,17 @@ jobs:
           python-version: '3.x'
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+      # Release build: the debug build of the full gallery overflows the
+      # 1 MB Windows main-thread stack.
       - name: Build gallery
-        run: cargo build -p cino-ui-gallery --locked
+        run: cargo build -p cino-ui-gallery --locked --release
       - name: Capture
         shell: pwsh
         env:
           SLINT_BACKEND: ${{ vars.SHOTS_BACKEND || 'winit-software' }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $exe = 'target/debug/cino-ui-gallery.exe'
+          $exe = 'target/release/cino-ui-gallery.exe'
           $shots = @(
             @('controls','dark','vi','880x620','controls-dark'),
             @('controls','light','vi','880x620','controls-light'),
