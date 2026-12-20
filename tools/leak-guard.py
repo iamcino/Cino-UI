@@ -22,7 +22,7 @@ import fnmatch, re, subprocess, sys
 from pathlib import PurePosixPath
 
 ROOT_FILES = {'.gitignore', 'Cargo.toml', 'README.en.md', 'AGENTS.md', 'README.md', '.gitlab-ci.yml', 'CHANGELOG.md', 'CONTRIBUTING.md', '.gitattributes', 'LICENSE', 'NOTICE.md', 'Cargo.lock'}
-TOP_DIRS = {'ui', 'docs', 'examples', 'assets', 'src', 'tests', 'tools', '.githooks', '.github', '.gitlab'}
+TOP_DIRS = {'ui', 'docs', 'examples', 'assets', 'src', 'tests', 'tools', 'web', '.githooks', '.github', '.gitlab'}
 BANNED_SEGMENTS = {".agents", ".claude", ".codex", ".cursor", ".signing"}
 BANNED_NAMES = ["note_for_agent*", "*-census.md", "*-scratch.md", "*-handoff.md"]
 SECRET_SUFFIXES = (".pfx", ".p12", ".pvk", ".pem", ".key", ".keystore", ".jks")

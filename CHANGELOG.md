@@ -6,6 +6,16 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.11.3] - 2026-12-20
+
+Bản vá, không đổi gì phía Slint hay Rust: thêm thư mục `web/` cho trang web. / A patch release with no Slint or Rust change: adds a `web/` folder for web pages.
+
+### Added
+
+- `web/tokens.css`: màu Cinder (tối, sáng), khoảng cách, bo góc, thang chữ dưới dạng biến `--cino-*`, sinh từ `ui/theme.slint` bằng `tools/web_tokens.py` nên luôn khớp màu kit vẽ; chọn theme bằng `data-theme`, không có thì theo hệ thống; `data-accent` cho bốn màu nhấn tuyển chọn còn lại (token suy ra giữ chuẩn WCAG AA như kit); `forced-colors` dùng màu hệ thống. CI kiểm file không bị cũ. / `web/tokens.css`: Cinder colours (dark, light), spacing, radii and the type ramp as `--cino-*` custom properties, generated from `ui/theme.slint` by `tools/web_tokens.py`, so they always match what the kit draws; `data-theme` picks the theme, else the system's; `data-accent` gives the other four curated accents (derived tokens keep WCAG AA as in the kit); `forced-colors` uses system colours. CI checks the file is not stale.
+- `web/fonts.css` và `web/fonts/`: Inter và Be Vietnam Pro 400/500/600/700 dạng WOFF2, cùng bộ ký tự Latin + tiếng Việt như font kit nhúng, tự host (`tools/web_fonts.py`). / `web/fonts.css` and `web/fonts/`: Inter and Be Vietnam Pro 400/500/600/700 as WOFF2, the same Latin + Vietnamese cut as the kit's fonts, self-hosted (`tools/web_fonts.py`).
+- `web/base.css`: chữ trang, liên kết, vòng focus của kit (chỉ khi dùng bàn phím), skip link `.cino-skip-link`, `prefers-reduced-motion`, `data-font="be-vietnam-pro"`. Hướng dẫn ở `web/README.md`, trang thử `web/demo.html`. Layout và component web để 0.12. / `web/base.css`: page text, links, the kit's focus ring (keyboard only), a `.cino-skip-link`, `prefers-reduced-motion`, `data-font="be-vietnam-pro"`. Guide in `web/README.md`, try-out page `web/demo.html`. Web layouts and components are planned for 0.12.
+
 ## [0.11.2] - 2026-12-20
 
 Bản vá, không phá tương thích: app đang ở 0.11.1 chỉ cần đổi số phiên bản. / A patch release with no breaking change: apps on 0.11.1 only change the version number.
@@ -559,7 +569,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.11.2...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.11.3...HEAD
+[0.11.3]: https://github.com/iamcino/Cino-UI/compare/v0.11.2...v0.11.3
 [0.11.2]: https://github.com/iamcino/Cino-UI/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/iamcino/Cino-UI/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/iamcino/Cino-UI/compare/v0.10.1...v0.11.0

@@ -13,7 +13,7 @@ Read first:
 cino-ui is a public, shared Slint design system for Windows 11 apps, in
 Vietnamese and English: Cinder and Liquid Glass themes (dark/light + accent),
 widgets, sidebar navigation, frameless window chrome, dialogs, and an accent
-tray icon. The crate is published on crates.io (current version 0.11.2) and
+tray icon. The crate is published on crates.io (current version 0.11.3) and
 built against Slint 1.19.1 with `compat-1-2`.
 
 - License: PolyForm Noncommercial 1.0.0, Copyright (c) 2026 Cino. Plain terms
@@ -82,6 +82,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `tools/upgrade_check.py` | Lists what an app must change before bumping cino-ui (docs/UPGRADING.md) |
 | `tools/lock_check.py` | Release-bump lock guard: fails when `Cargo.toml` and `Cargo.lock` disagree |
 | `tools/make_icons.py` | SVG to `.ico` and `tray.bin` |
+| `web/` | Plain CSS for web pages: `tokens.css` (from `tools/web_tokens.py`, CI checks it), `fonts.css` + WOFF2 (`tools/web_fonts.py`), `base.css` |
 
 More docs: [CHANGELOG.md](CHANGELOG.md), [docs/README.md](docs/README.md).
 
