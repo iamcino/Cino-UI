@@ -369,6 +369,9 @@ fn apply_gallery_backdrop(ui: &GalleryWindow) {
         BackdropMode::None
     };
     let applied = set_window_backdrop(ui.window(), mode, dark).is_ok();
+    if std::env::var_os("GALLERY_DIAGNOSTICS").is_some() {
+        eprintln!("KIT_BACKDROP {applied}");
+    }
     theme.set_mica_active(want_mica && applied);
 }
 
@@ -877,6 +880,22 @@ fn interactive() -> Result<(), slint::PlatformError> {
                 }
             });
         }
+    }
+    #[cfg(windows)]
+    if std::env::var_os("GALLERY_DIAGNOSTICS").is_some() {
+        let weak = ui.as_weak();
+        slint::Timer::single_shot(std::time::Duration::from_millis(500), move || {
+            if let Some(ui) = weak.upgrade() {
+                let t = ui.global::<Theme>();
+                let c = t.get_accent();
+                eprintln!(
+                    "KIT_STATE {} {} {} {} {:.2} {} {} #{:02x}{:02x}{:02x}",
+                    ui.get_page(), ui.global::<Lang>().get_english(), t.get_dark(),
+                    t.get_glass_style(), t.get_glass_opacity(), t.get_family(),
+                    t.get_reduced_transparency(), c.red(), c.green(), c.blue()
+                );
+            }
+        });
     }
     // GALLERY_SNAPSHOT=<file.png>: render the window as configured by the
     // GALLERY_* variables above, save Slint's own snapshot (alpha kept, so a

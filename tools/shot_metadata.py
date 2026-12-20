@@ -10,7 +10,8 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 # All inputs that can change a rendered gallery or its capture semantics.
 UI_PATHS = ('ui', 'src', 'examples/gallery', 'Cargo.toml', 'Cargo.lock',
-            'tools/os_capture.py', 'tools/shot_metadata.py', 'tools/win32_helpers.py')
+            'tools/kit_shots.py', 'tools/os_capture.py', 'tools/shot_metadata.py',
+            'tools/win32_helpers.py')
 
 
 def git(repo, *args):
