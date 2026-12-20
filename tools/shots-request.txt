@@ -1,1 +1,1 @@
-0.12.1 gallery recapture
+0.12.1 gallery recapture (PrintWindow)
