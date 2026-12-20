@@ -101,6 +101,8 @@ VerticalLayout {
 
 Cài đặt có vài nhóm ngang hàng, trình xem nhiều chế độ. Rộng tối thiểu 480px; hẹp hơn hàng tab cuộn ngang.
 
+Web (0.13.1): `cino-selector-bar` hoặc `cino-segmented` trong `web/app.css`.
+
 ```slint
 VerticalLayout {
     SelectorBar {
@@ -116,6 +118,8 @@ VerticalLayout {
 ### 5. Nội dung và bảng thuộc tính
 
 Trình sửa, trình quản lý tệp. Thanh lệnh trên, nội dung giữa, bảng thuộc tính 280-320px bên phải. Từ 1008px bảng nằm cạnh nội dung; hẹp hơn bảng nổi lên trên, Esc hoặc nút đóng tắt nó.
+
+Web (0.13.1): `cino-split` + `cino-side-pane` trong `web/app.css`, cùng điểm ngắt 1008px; ví dụ `web/examples/split.html`.
 
 ```slint
 area := Rectangle {
@@ -158,6 +162,8 @@ VerticalLayout {
 ### 7. Tiện ích gọn
 
 Cửa sổ nhỏ cỡ cố định hoặc bảng mở từ icon khay, một cột, khoảng 320x480.
+
+Web (0.13.1): `cino-compact` trong `web/app.css`, ví dụ `web/examples/compact.html` (376x454, `cino-dense`).
 
 ```slint
 CompactShell {

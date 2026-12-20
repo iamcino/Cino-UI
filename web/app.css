@@ -1,0 +1,502 @@
+/* cino-ui web app layer (0.13.1): app windows built from the kit's layouts.
+   Load after tokens.css, fonts.css and base.css. It does not need
+   components.css (that one is for landing pages); both can load together.
+
+   Layouts: 7 compact utility (.cino-compact), 5 content and property pane
+   (.cino-split + .cino-side-pane), 4 top tabs (.cino-selector-bar,
+   .cino-segmented), the action bar (.cino-action-bar). Controls: buttons,
+   field, select, switch, number, group, notice, dropzone, disclosure,
+   chip, swatch. Density: standard (32px controls, as the Slint kit), or
+   .cino-dense on any container (28px controls, 12px text) for small
+   windows such as plugin panels. Colours come from tokens.css only. */
+
+.cino-app {
+  --cino-app-h: 32px;
+  --cino-app-fs: var(--cino-fs-body);
+  --cino-app-pad: var(--cino-sp-4);
+  --cino-app-gap: var(--cino-sp-3);
+  background: var(--cino-window-bg);
+  color: var(--cino-label);
+  font-family: var(--cino-font);
+  font-size: var(--cino-app-fs);
+  line-height: var(--cino-lh-body);
+}
+.cino-dense {
+  --cino-app-h: 28px;
+  --cino-app-fs: var(--cino-fs-sub);
+  --cino-app-pad: var(--cino-sp-3);
+  --cino-app-gap: var(--cino-sp-2);
+  font-size: var(--cino-app-fs);
+}
+
+/* Text for screen readers only (same rule as components.css). */
+.cino-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Buttons ------------------------------------------------------------ */
+.cino-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cino-sp-2);
+  min-height: var(--cino-app-h, 32px);
+  padding: 0 var(--cino-sp-4);
+  border: 1px solid var(--cino-separator);
+  border-radius: var(--cino-r-control);
+  background: var(--cino-pill-bg);
+  color: var(--cino-label);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 90ms cubic-bezier(0.33, 0, 0.67, 1);
+}
+.cino-btn:hover { background: var(--cino-group-alt); }
+.cino-btn:active { background: var(--cino-sidebar-sel); }
+/* At most one primary button per screen (rule 5). */
+.cino-btn--primary { border-color: var(--cino-accent-fill); background: var(--cino-accent-fill); color: var(--cino-on-accent); }
+.cino-btn--primary:hover { background: var(--cino-accent-fill); filter: brightness(1.08); }
+.cino-btn--primary:active { filter: brightness(0.92); }
+.cino-btn--subtle { border-color: transparent; background: transparent; }
+.cino-btn--subtle:hover { background: var(--cino-sidebar-hover); }
+.cino-btn:disabled, .cino-btn[aria-disabled="true"] { opacity: 0.5; cursor: default; pointer-events: none; }
+.cino-btn svg { width: 16px; height: 16px; flex: none; fill: currentColor; }
+/* Square button for an icon alone: give it an aria-label. */
+.cino-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cino-app-h, 32px);
+  height: var(--cino-app-h, 32px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--cino-r-control);
+  background: transparent;
+  color: var(--cino-label);
+  cursor: pointer;
+}
+.cino-icon-btn:hover { background: var(--cino-sidebar-hover); }
+.cino-icon-btn svg { width: 16px; height: 16px; fill: currentColor; }
+
+/* ---- Layout 7: compact utility ----------------------------------------- */
+/* <div class="cino-app cino-compact">
+     <header class="cino-compact__header">...</header>
+     <main class="cino-compact__body">...</main>
+     <footer class="cino-compact__footer">... .cino-action-bar ...</footer>
+   </div>  The body scrolls on its own; header and footer stay put. */
+.cino-compact {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+.cino-compact > * { min-width: 0; }
+.cino-compact__header {
+  display: flex;
+  align-items: center;
+  gap: var(--cino-sp-2);
+  min-height: calc(var(--cino-app-h, 32px) + 2 * var(--cino-sp-2));
+  padding: var(--cino-sp-2) var(--cino-app-pad);
+  border-bottom: 1px solid var(--cino-separator);
+  overflow: hidden;
+}
+.cino-compact__header > * { flex-shrink: 0; }
+.cino-dense .cino-compact__header { gap: var(--cino-sp-1); }
+.cino-dense .cino-compact__header .cino-btn { padding: 0 var(--cino-sp-2); }
+.cino-compact__header > .cino-spacer, .cino-spacer { flex: 1 1 auto; min-width: 0; }
+.cino-compact__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cino-app-gap);
+  min-height: 0;
+  overflow: auto;
+  overflow-x: hidden;
+  padding: var(--cino-app-pad);
+}
+.cino-compact__body > * { min-width: 0; }
+.cino-compact__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cino-sp-2);
+  padding: 0 var(--cino-app-pad) var(--cino-app-pad);
+}
+.cino-logo { width: var(--cino-app-h, 32px); height: var(--cino-app-h, 32px); flex: none; border-radius: var(--cino-r-control); }
+
+/* ---- Action bar (rule 6: Cancel left of the primary button) ----------- */
+.cino-action-bar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--cino-sp-2); }
+/* Buttons share the full width; the primary one takes a little more. */
+.cino-action-bar--fill > .cino-btn { flex: 1 1 0; }
+.cino-action-bar--fill > .cino-btn--primary { flex-grow: 1.4; }
+
+/* ---- Layout 5: content and property pane ------------------------------ */
+/* <div class="cino-app cino-split [cino-split--pane-right] [cino-split--docked]">
+     <aside class="cino-side-pane" id="pane" aria-label="..."> [.cino-side-pane__close] ... </aside>
+     <main class="cino-split__content">...</main>
+   </div>
+   From 1008px of its own width the pane sits beside the content; narrower,
+   it floats over it and opens when it carries data-open (the optional
+   app.js toggles it and closes it on Esc). --docked keeps it beside the
+   content at every width, for fixed windows such as an 880px plugin. */
+.cino-split {
+  --cino-pane-w: 368px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--cino-pane-w) minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  container-type: inline-size;
+}
+.cino-split--pane-right { grid-template-columns: minmax(0, 1fr) var(--cino-pane-w); }
+.cino-split--pane-right > .cino-side-pane { order: 2; border-right: 0; border-left: 1px solid var(--cino-separator); }
+.cino-side-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cino-app-gap);
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--cino-app-pad);
+  border-right: 1px solid var(--cino-separator);
+  background: var(--cino-window-bg);
+}
+.cino-side-pane__close { display: none; align-self: flex-end; }
+/* Notice and action bar stay at the bottom of the pane while it scrolls. */
+.cino-side-pane__footer {
+  position: sticky;
+  bottom: calc(-1 * var(--cino-app-pad));
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cino-sp-2);
+  margin: auto calc(-1 * var(--cino-app-pad)) calc(-1 * var(--cino-app-pad));
+  padding: var(--cino-sp-2) var(--cino-app-pad) var(--cino-app-pad);
+  background: var(--cino-window-bg);
+}
+.cino-split__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cino-app-gap);
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--cino-app-pad);
+}
+@container (max-width: 1007px) {
+  .cino-split:not(.cino-split--docked) > .cino-side-pane {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 5;
+    width: min(var(--cino-pane-w), 100%);
+    box-shadow: 0 8px 32px var(--cino-shadow);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 200ms cubic-bezier(0.1, 0.9, 0.2, 1), visibility 0s 200ms;
+  }
+  .cino-split--pane-right:not(.cino-split--docked) > .cino-side-pane { inset: 0 0 0 auto; transform: translateX(100%); }
+  .cino-split:not(.cino-split--docked) > .cino-side-pane[data-open] { transform: none; visibility: visible; transition-delay: 0s; }
+  .cino-split:not(.cino-split--docked) > .cino-side-pane .cino-side-pane__close { display: inline-flex; }
+  .cino-split:not(.cino-split--docked) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---- Layout 4: top tabs and segmented choices ------------------------- */
+/* Tabs: <div class="cino-selector-bar" role="tablist" aria-label="...">
+     <button role="tab" aria-selected="true" aria-controls="p1">...</button>
+   Choices: <div class="cino-segmented" role="group" aria-label="...">
+     <button aria-pressed="true">...</button>  (or role="tablist"/"tab").
+   With role="tab", the optional app.js moves between them with the arrows. */
+.cino-selector-bar {
+  display: flex;
+  gap: var(--cino-sp-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cino-selector-bar > [role="tab"] {
+  position: relative;
+  min-height: var(--cino-app-h, 32px);
+  padding: 0 var(--cino-sp-3);
+  border: 0;
+  border-radius: var(--cino-r-control);
+  background: transparent;
+  color: var(--cino-label2);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cino-selector-bar > [role="tab"]:hover { background: var(--cino-sidebar-hover); color: var(--cino-label); }
+.cino-selector-bar > [role="tab"][aria-selected="true"] { color: var(--cino-label); font-weight: 600; }
+.cino-selector-bar > [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 16px;
+  height: 3px;
+  margin-left: -8px;
+  border-radius: 1.5px;
+  background: var(--cino-accent-fill);
+}
+
+.cino-segmented {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 2px;
+  border: 1px solid var(--cino-separator);
+  border-radius: calc(var(--cino-r-control) + 2px);
+  background: var(--cino-pill-bg);
+}
+.cino-segmented > button {
+  flex: 1 1 auto;
+  min-height: calc(var(--cino-app-h, 32px) - 4px);
+  padding: 0 var(--cino-sp-3);
+  border: 0;
+  border-radius: var(--cino-r-control);
+  background: transparent;
+  color: var(--cino-label2);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cino-segmented > button:hover { color: var(--cino-label); }
+.cino-segmented > [aria-pressed="true"], .cino-segmented > [aria-selected="true"] {
+  background: var(--cino-group-alt);
+  color: var(--cino-label);
+  font-weight: 600;
+  box-shadow: 0 1px 2px var(--cino-shadow);
+}
+
+/* ---- Group (card) ------------------------------------------------------ */
+.cino-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cino-app-gap);
+  padding: var(--cino-app-pad);
+  border: 1px solid var(--cino-separator);
+  border-radius: var(--cino-r-group);
+  background: var(--cino-group);
+}
+.cino-group__title { margin: 0; font-size: var(--cino-app-fs); font-weight: 600; }
+.cino-row { display: flex; flex-wrap: wrap; gap: var(--cino-app-gap); }
+.cino-row > * { flex: 1 1 140px; min-width: 0; }
+.cino-separator { height: 1px; border: 0; margin: 0; background: var(--cino-separator); }
+
+/* ---- Field: label above an input, select or textarea ------------------ */
+/* <label class="cino-field"><span class="cino-field__label">Name</span>
+     <input class="cino-input"> <span class="cino-field__hint">...</span></label> */
+.cino-field { display: flex; flex-direction: column; gap: var(--cino-sp-1); min-width: 0; }
+.cino-field__label { color: var(--cino-label2); font-size: var(--cino-app-fs); }
+.cino-field__hint { color: var(--cino-label2); font-size: var(--cino-fs-caption); }
+.cino-input, .cino-select > select, .cino-number > input {
+  width: 100%;
+  min-height: var(--cino-app-h, 32px);
+  padding: 0 var(--cino-sp-3);
+  border: 1px solid var(--cino-separator);
+  border-bottom-color: var(--cino-control-off-ring);
+  border-radius: var(--cino-r-control);
+  background: var(--cino-group-alt);
+  color: var(--cino-label);
+  font: inherit;
+}
+textarea.cino-input { min-height: 96px; padding: var(--cino-sp-2) var(--cino-sp-3); resize: vertical; }
+.cino-code { font-family: "Cascadia Mono", "Consolas", ui-monospace, monospace; font-size: var(--cino-fs-sub); line-height: 1.5; }
+.cino-input::placeholder { color: var(--cino-label3); }
+/* Fluent: the focused field shows an accent line along its bottom edge. */
+.cino-input:focus-visible, .cino-select > select:focus-visible, .cino-number > input:focus-visible,
+.cino-input:focus, .cino-select > select:focus, .cino-number > input:focus {
+  outline: none;
+  border-bottom: 2px solid var(--cino-accent-fill);
+  padding-bottom: 0;
+}
+.cino-input[aria-invalid="true"] { border-bottom: 2px solid var(--cino-danger); }
+.cino-input:disabled, .cino-select > select:disabled { opacity: 0.5; }
+
+.cino-select { position: relative; display: block; }
+.cino-select > select { appearance: none; padding-right: calc(var(--cino-sp-3) + 20px); cursor: pointer; }
+.cino-select::after {
+  content: "";
+  position: absolute;
+  right: var(--cino-sp-3);
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  background: currentColor;
+  pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.2 7.2a.75.75 0 0 1 1.06 0L10 11.94l4.74-4.74a.75.75 0 1 1 1.06 1.06l-5.27 5.27a.75.75 0 0 1-1.06 0L4.2 8.26a.75.75 0 0 1 0-1.06'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.2 7.2a.75.75 0 0 1 1.06 0L10 11.94l4.74-4.74a.75.75 0 1 1 1.06 1.06l-5.27 5.27a.75.75 0 0 1-1.06 0L4.2 8.26a.75.75 0 0 1 0-1.06'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.cino-select > select option { background: var(--cino-group); color: var(--cino-label); }
+
+/* Number with a unit: <span class="cino-number"><input type="number" ...><span>px</span></span> */
+.cino-number { position: relative; display: flex; align-items: center; }
+.cino-number > input { padding-right: calc(var(--cino-sp-3) + 3ch); font-variant-numeric: tabular-nums; }
+.cino-number > span { position: absolute; right: var(--cino-sp-3); color: var(--cino-label2); pointer-events: none; }
+
+/* ---- Switch: the Cinder Switch on a checkbox ---------------------------
+   <label class="cino-toggle"><span>Auto Layout</span>
+     <input type="checkbox" role="switch" class="cino-switch"></label> */
+.cino-toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--cino-sp-3); min-height: var(--cino-app-h, 32px); cursor: pointer; }
+.cino-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid var(--cino-control-off-ring);
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.33, 0, 0.67, 1), border-color 160ms;
+}
+.cino-switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--cino-label2);
+  transition: transform 160ms cubic-bezier(0.1, 0.9, 0.2, 1), background-color 160ms;
+}
+.cino-switch:checked { border-color: var(--cino-accent-fill); background: var(--cino-accent-fill); }
+.cino-switch:checked::before { transform: translateX(20px); background: var(--cino-on-accent); }
+.cino-switch:disabled { opacity: 0.5; cursor: default; }
+.cino-switch:focus-visible { border-radius: 10px; }
+
+/* ---- Notice: a status line with a coloured edge ------------------------
+   <div class="cino-notice cino-notice--success" role="status">...</div> */
+.cino-notice {
+  position: relative;
+  padding: var(--cino-sp-3) var(--cino-app-pad) var(--cino-sp-3) calc(var(--cino-app-pad) + 4px);
+  border: 1px solid var(--cino-separator);
+  border-radius: var(--cino-r-group);
+  background: var(--cino-group);
+  color: var(--cino-label);
+  overflow: hidden;
+}
+.cino-notice::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--cino-accent-fill); }
+.cino-notice--success::before { background: var(--cino-success); }
+.cino-notice--warning::before { background: var(--cino-warning); }
+.cino-notice--error::before { background: var(--cino-danger); }
+.cino-notice strong { display: block; }
+
+/* ---- Dropzone ----------------------------------------------------------
+   <div class="cino-dropzone"><div><strong>...</strong><span>...</span></div>
+     <button class="cino-btn">Open file</button></div>
+   Add data-drag while a file is over it. */
+.cino-dropzone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cino-app-gap);
+  padding: var(--cino-app-pad);
+  border: 1.5px dashed var(--cino-control-off-ring);
+  border-radius: var(--cino-r-group);
+}
+.cino-dropzone > div { display: flex; flex-direction: column; min-width: 0; flex: 1 1 160px; }
+.cino-dropzone strong { font-weight: 600; }
+.cino-dropzone span { color: var(--cino-label2); }
+.cino-dropzone[data-drag] { border-color: var(--cino-accent-fill); background: var(--cino-sidebar-hover); }
+
+/* ---- Disclosure: <details class="cino-disclosure"><summary>...</summary>... */
+.cino-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--cino-app-h, 32px);
+  list-style: none;
+  color: var(--cino-label2);
+  cursor: pointer;
+}
+.cino-disclosure > summary::-webkit-details-marker { display: none; }
+.cino-disclosure > summary::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  transition: transform 160ms cubic-bezier(0.33, 0, 0.67, 1);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.2 7.2a.75.75 0 0 1 1.06 0L10 11.94l4.74-4.74a.75.75 0 1 1 1.06 1.06l-5.27 5.27a.75.75 0 0 1-1.06 0L4.2 8.26a.75.75 0 0 1 0-1.06'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.2 7.2a.75.75 0 0 1 1.06 0L10 11.94l4.74-4.74a.75.75 0 1 1 1.06 1.06l-5.27 5.27a.75.75 0 0 1-1.06 0L4.2 8.26a.75.75 0 0 1 0-1.06'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.cino-disclosure[open] > summary::after { transform: rotate(180deg); }
+.cino-disclosure[open] > summary { color: var(--cino-label); }
+.cino-disclosure > :not(summary) { margin-top: var(--cino-sp-2); }
+
+/* ---- Chip, small badge, stats, swatch ---------------------------------- */
+.cino-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cino-sp-1);
+  min-height: 22px;
+  padding: 0 var(--cino-sp-2);
+  border-radius: 11px;
+  background: var(--cino-sidebar-sel);
+  color: var(--cino-label);
+  font-size: var(--cino-fs-caption);
+  white-space: nowrap;
+}
+.cino-chip--accent { background: var(--cino-accent-fill); color: var(--cino-on-accent); }
+.cino-stats { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cino-sp-2) var(--cino-sp-6); }
+.cino-stats b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.cino-stats span { color: var(--cino-label2); }
+.cino-dense .cino-stats { column-gap: var(--cino-sp-4); }
+/* Accent dots in a row: <div class="cino-swatches" role="group" aria-label="Accent">
+     <button class="cino-swatch" style="--swatch:#34c759" aria-label="Green" aria-pressed="false"> */
+.cino-swatches { display: flex; flex: none; align-items: center; gap: 6px; padding: 0 var(--cino-sp-1); }
+/* Accent dots: <button class="cino-swatch" style="--swatch:#34c759" aria-label="Green" aria-pressed="false"> */
+.cino-swatch {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--swatch, var(--cino-accent));
+  cursor: pointer;
+}
+.cino-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--cino-window-bg), 0 0 0 4px var(--swatch, var(--cino-accent)); }
+.cino-swatch:focus-visible { border-radius: 50%; }
+.cino-dense .cino-swatches { gap: 4px; padding: 0 var(--cino-sp-1); }
+.cino-dense .cino-segmented > button { padding: 0 var(--cino-sp-2); }
+.cino-dense .cino-swatch { width: 16px; height: 16px; }
+.cino-dense .cino-swatches { gap: 7px; }
+.cino-dense .cino-swatch[aria-pressed="true"] { box-shadow: 0 0 0 1.5px var(--cino-window-bg), 0 0 0 3px var(--swatch, var(--cino-accent)); }
+
+/* The preview surface: a dotted canvas. */
+.cino-canvas {
+  flex: 1 1 auto;
+  min-height: 160px;
+  border: 1px solid var(--cino-separator);
+  border-radius: var(--cino-r-group);
+  background-color: var(--cino-sidebar-bg);
+  background-image: radial-gradient(var(--cino-separator) 1px, transparent 1px);
+  background-size: 16px 16px;
+  overflow: auto;
+}
+
+/* ---- Windows contrast themes ------------------------------------------ */
+@media (forced-colors: active) {
+  .cino-btn, .cino-input, .cino-select > select, .cino-number > input, .cino-group, .cino-notice,
+  .cino-segmented, .cino-dropzone, .cino-canvas { border: 1px solid CanvasText; }
+  .cino-btn--primary { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .cino-segmented > [aria-pressed="true"], .cino-segmented > [aria-selected="true"],
+  .cino-selector-bar > [aria-selected="true"]::after, .cino-notice::before { background: Highlight; forced-color-adjust: none; }
+  .cino-segmented > [aria-pressed="true"], .cino-segmented > [aria-selected="true"] { color: HighlightText; }
+  .cino-switch { border-color: CanvasText; forced-color-adjust: none; background: Canvas; }
+  .cino-switch::before { background: CanvasText; }
+  .cino-switch:checked { background: Highlight; border-color: Highlight; }
+  .cino-switch:checked::before { background: HighlightText; }
+  .cino-select::after, .cino-disclosure > summary::after { background: CanvasText; forced-color-adjust: none; }
+  .cino-side-pane { box-shadow: none; border-color: CanvasText; }
+}

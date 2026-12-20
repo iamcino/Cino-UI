@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiện ích gọn - Cino UI web</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../app.css">
+<script src="../theme.js"></script>
+<script src="../app.js" defer></script>
+<style>html, body { height: 100%; } body { margin: 0; }</style>
+</head>
+<body class="cino-app cino-dense">
+<div class="cino-compact">
+  <header class="cino-compact__header">
+    <img class="cino-logo" src="../icons/cino-ui.svg" alt="Artifact to Figma">
+    <div class="cino-segmented" role="group" aria-label="Chế độ"><button type="button" aria-pressed="true">Import</button><button type="button" aria-pressed="false">Canvas</button></div>
+    <span class="cino-spacer"></span>
+    <div class="cino-swatches" role="group" aria-label="Màu nhấn">
+        <button class="cino-swatch" type="button" style="--swatch:#0a7aff" aria-label="Xanh dương" aria-pressed="true" data-accent=""></button>
+        <button class="cino-swatch" type="button" style="--swatch:#34c759" aria-label="Xanh lá" aria-pressed="false" data-accent="green"></button>
+        <button class="cino-swatch" type="button" style="--swatch:#ff9500" aria-label="Cam" aria-pressed="false" data-accent="orange"></button>
+        <button class="cino-swatch" type="button" style="--swatch:#ff375f" aria-label="Hồng" aria-pressed="false" data-accent="pink"></button>
+        <button class="cino-swatch" type="button" style="--swatch:#af52de" aria-label="Tím" aria-pressed="false" data-accent="purple"></button>
+      </div>
+      <button class="cino-btn cino-btn--subtle" type="button" lang="en" aria-label="English">VI</button>
+      <button class="cino-btn cino-btn--subtle" type="button" data-cino-theme-toggle aria-label="Giao diện tối" aria-pressed="false">Auto</button>
+  </header>
+  <main class="cino-compact__body" id="main">
+    <section class="cino-group" aria-label="Nguồn HTML">
+        <div class="cino-dropzone">
+          <div><strong>Chọn hoặc kéo thả file .html</strong><span>Hoặc dán trực tiếp mã HTML bên dưới</span></div>
+          <button class="cino-btn" type="button">Mở file</button>
+        </div>
+        <label class="cino-field"><span class="cino-visually-hidden">Mã HTML</span>
+          <textarea class="cino-input cino-code" rows="6" placeholder="Dán mã HTML (&lt;!DOCTYPE html&gt;&lt;html&gt;...&lt;/html&gt;)"></textarea></label>
+      </section>
+      <section class="cino-group" aria-label="Tùy chọn">
+        <div class="cino-row">
+          <label class="cino-field"><span class="cino-field__label">Độ phân giải</span>
+            <span class="cino-select"><select><option>Auto (Gốc)</option><option>1440 × 900</option><option>390 × 844</option></select></span></label>
+          <label class="cino-field"><span class="cino-field__label">Chế độ Layout</span>
+            <span class="cino-select"><select><option>Smart Auto Layout</option><option>Tuyệt đối</option></select></span></label>
+        </div>
+        <hr class="cino-separator">
+        <details class="cino-disclosure">
+          <summary>Tùy chọn nâng cao</summary>
+          <div class="cino-row">
+            <label class="cino-field"><span class="cino-field__label">Khoảng cách tối thiểu</span>
+              <span class="cino-number"><input type="number" value="8" min="0" max="64"><span>px</span></span></label>
+            <label class="cino-field"><span class="cino-field__label">Bố cục</span>
+              <span class="cino-segmented" role="group" aria-label="Hướng"><button type="button" aria-pressed="true">Tắt</button><button type="button" aria-pressed="false">Hàng</button><button type="button" aria-pressed="false">Cột</button></span></label>
+          </div>
+          <label class="cino-toggle"><span>Giữ chữ nhiều dòng trong một khối</span><input type="checkbox" role="switch" class="cino-switch" checked></label>
+        </details>
+      </section>
+  </main>
+  <footer class="cino-compact__footer">
+    <div class="cino-action-bar cino-action-bar--fill">
+      <button class="cino-btn" type="button">Xem trước</button>
+      <button class="cino-btn cino-btn--primary" type="button">Import vào Figma</button>
+    </div>
+  </footer>
+</div>
+<script>
+/* Example only: the accent dots set data-accent on <html>. */
+document.addEventListener("click", function (e) {
+  var b = e.target.closest(".cino-swatch");
+  if (!b) return;
+  var a = b.getAttribute("data-accent");
+  if (a) document.documentElement.setAttribute("data-accent", a); else document.documentElement.removeAttribute("data-accent");
+  document.querySelectorAll(".cino-swatch").forEach(function (s) { s.setAttribute("aria-pressed", s === b ? "true" : "false"); });
+});
+</script>
+</body>
+</html>

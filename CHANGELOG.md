@@ -6,6 +6,14 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-20
+
+Bản vá, không phá tương thích; chỉ thêm file web. / A patch release with no breaking change; it only adds web files.
+
+### Added
+
+- `web/app.css`: màn hình app chạy trong trình duyệt hoặc panel plugin, dùng cùng token với kit Slint. Bố cục 7 (`cino-compact`), 5 (`cino-split`, `cino-side-pane`, nổi lên dưới 1008px) và 4 (`cino-selector-bar`, `cino-segmented`), `cino-action-bar`, và các điều khiển nút, ô nhập, ô chọn, ô số, công tắc, nhóm, thông báo, vùng thả file, mục mở rộng, chip, chấm màu; mật độ chuẩn (32px) hoặc `cino-dense` (28px). `web/app.js` (không bắt buộc): phím mũi tên giữa các tab, nút chọn, mở/đóng bảng bên bằng Esc và trả focus. Ví dụ `web/examples/compact.html` (376x454) và `split.html` (880x616). / `web/app.css`: app screens in a browser or a plugin panel, from the same tokens as the Slint kit. Layouts 7 (`cino-compact`), 5 (`cino-split`, `cino-side-pane`, floating below 1008px) and 4 (`cino-selector-bar`, `cino-segmented`), `cino-action-bar`, and controls: button, field, select, number, switch, group, notice, drop zone, disclosure, chip, swatch; standard density (32px) or `cino-dense` (28px). `web/app.js` (optional): arrow keys between tabs, segmented buttons, opening and closing the side pane with Esc and focus return. Examples `web/examples/compact.html` (376x454) and `split.html` (880x616).
+
 ## [0.13.0] - 2026-12-20
 
 Không cần sửa code: app đang ở 0.12.x chỉ đổi số phiên bản. Số giữa tăng vì `Page` nay hiện lên có chuyển động (tắt bằng `entrance: false`) và các đường cong chuyển động đổi. / No code change needed: apps on 0.12.x only change the version number. The middle number goes up because `Page` now animates in (turn it off with `entrance: false`) and the motion curves change.
@@ -612,7 +620,11 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.11.3...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.13.1...HEAD
+[0.13.1]: https://github.com/iamcino/Cino-UI/compare/v0.13.0...v0.13.1
+[0.13.0]: https://github.com/iamcino/Cino-UI/compare/v0.12.1...v0.13.0
+[0.12.1]: https://github.com/iamcino/Cino-UI/compare/v0.12.0...v0.12.1
+[0.12.0]: https://github.com/iamcino/Cino-UI/compare/v0.11.3...v0.12.0
 [0.11.3]: https://github.com/iamcino/Cino-UI/compare/v0.11.2...v0.11.3
 [0.11.2]: https://github.com/iamcino/Cino-UI/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/iamcino/Cino-UI/compare/v0.11.0...v0.11.1

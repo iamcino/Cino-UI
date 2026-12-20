@@ -101,6 +101,8 @@ VerticalLayout {
 
 Settings with a few equal groups, a viewer with several modes. At least 480px wide; narrower, the tab row scrolls sideways.
 
+Web (0.13.1): `cino-selector-bar` or `cino-segmented` in `web/app.css`.
+
 ```slint
 VerticalLayout {
     SelectorBar {
@@ -116,6 +118,8 @@ VerticalLayout {
 ### 5. Content and property pane
 
 Editors, file managers. Command bar on top, content in the middle, a 280-320px property pane on the right. From 1008px the pane sits beside the content; narrower, it floats over it and Esc or its close button closes it.
+
+Web (0.13.1): `cino-split` + `cino-side-pane` in `web/app.css`, same 1008px switch; example `web/examples/split.html`.
 
 ```slint
 area := Rectangle {
@@ -158,6 +162,8 @@ VerticalLayout {
 ### 7. Compact utility
 
 A small fixed-size window or a popover from the tray icon, one column, about 320x480.
+
+Web (0.13.1): `cino-compact` in `web/app.css`, example `web/examples/compact.html` (376x454, `cino-dense`).
 
 ```slint
 CompactShell {
