@@ -1,0 +1,59 @@
+[package]
+name = "cino-ui-mobile"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "A phone and tablet app on cino-ui: Android build plus a desktop preview"
+
+# The library is the Android entry point (`android_main`, loaded by
+# NativeActivity); the binary is the same app in a desktop window.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "cino-ui-mobile"
+path = "src/main.rs"
+
+[features]
+# `cino-ui-mobile --render <dir>`: phone and tablet shots, headless.
+render = ["cino-ui/render"]
+
+[dependencies]
+cino-ui = { path = "../.." }
+
+# Desktop preview: the default winit backend, femtovg renderer. No Slint
+# default features (they pull the system tray, which the kit forbids).
+[target.'cfg(not(target_os = "android"))'.dependencies]
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg", "accessibility", "compat-1-2"] }
+
+# Android: android-activity (NativeActivity) and femtovg on OpenGL ES, so
+# no Skia download and any NDK the runner has will do.
+[target.'cfg(target_os = "android")'.dependencies]
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-android-activity-06", "renderer-femtovg", "accessibility", "compat-1-2"] }
+
+[build-dependencies]
+slint-build = "1.19.1"
+cino-ui = { path = "../..", default-features = false }
+
+[dev-dependencies]
+i-slint-backend-testing = "=1.19.1"
+
+# `cargo apk build -p cino-ui-mobile --lib --release` (see README.md).
+[package.metadata.android]
+package = "work.cino.ui.mobile"
+apk_name = "cino-ui-mobile"
+build_targets = ["aarch64-linux-android", "x86_64-linux-android"]
+resources = "android/res"
+
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 35
+
+[package.metadata.android.application]
+label = "Cino UI Mobile"
+icon = "@mipmap/ic_launcher"
+theme = "@android:style/Theme.DeviceDefault.NoActionBar"
+
+[package.metadata.android.application.activity]
+config_changes = "orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|smallestScreenSize"
+orientation = "unspecified"

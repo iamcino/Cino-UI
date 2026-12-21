@@ -1,0 +1,58 @@
+name: Android
+
+# Builds the mobile sample (examples/mobile) as an APK for arm64 phones and
+# x86_64 emulators, signed with a throwaway key: for trying the kit on a
+# device, not for a store.
+on:
+  pull_request:
+    paths:
+      - 'ui/**'
+      - 'src/**'
+      - 'examples/mobile/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/android.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'ui/**'
+      - 'examples/mobile/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+jobs:
+  apk:
+    name: APK (cino-ui-mobile)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: android
+      - name: Android platform 35 and build tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-35" "build-tools;35.0.0" > /dev/null
+      - name: Install cargo-apk
+        run: cargo install cargo-apk --locked
+      - name: Throwaway signing key
+        run: |
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/ci.keystore" -alias androiddebugkey \
+            -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 365 \
+            -dname "CN=cino-ui CI"
+          echo "CARGO_APK_RELEASE_KEYSTORE=$RUNNER_TEMP/ci.keystore" >> "$GITHUB_ENV"
+          echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=android" >> "$GITHUB_ENV"
+      - name: Build the APK
+        run: |
+          export ANDROID_NDK_ROOT="$ANDROID_NDK_LATEST_HOME" ANDROID_SDK_ROOT="$ANDROID_HOME"
+          cargo apk build -p cino-ui-mobile --lib --release
+      - name: List the APK
+        run: ls -la target/release/apk/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cino-ui-mobile-apk
+          path: target/release/apk/*.apk
+          if-no-files-found: error

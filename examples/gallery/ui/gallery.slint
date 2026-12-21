@@ -1121,8 +1121,8 @@ export component GalleryWindow inherits Window {
                                         Text { text: Lang.t("Chạm một tệp để hiện thanh công cụ nổi; nút + mở bottom sheet.", "Tap a file for the floating toolbar; the + button opens a bottom sheet."); color: Theme.label2; font-size: Theme.fs-sub; wrap: word-wrap; }
                                     }
                                     if root.selecting: FloatingToolbar {
-                                        x: (parent.width - self.width) / 2;
-                                        y: parent.height - self.height - 16px;
+                                        x: (phone2.content-width - self.width) / 2;
+                                        y: phone2.content-height - self.height - 16px;
                                         vibrant: true;
                                         ToolbarButton { icon: Fluent.share; label: Lang.t("Chia sẻ", "Share"); on-accent: true; }
                                         ToolbarButton { icon: Fluent.copy; label: Lang.t("Sao chép", "Copy"); on-accent: true; }

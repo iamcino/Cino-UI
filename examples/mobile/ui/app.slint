@@ -1,0 +1,202 @@
+// A phone and tablet app on cino-ui. MobileShell puts a bottom tab bar on
+// phones and a side rail on foldables and tablets; pages fold their large
+// title as they scroll and the floating bar shrinks while the page moves
+// down. Copy the folder to start a mobile app.
+
+import {
+    Theme, Lang, Fluent, MobileShell, MobilePage, NavDestination, FloatingToolbar, ToolbarButton,
+    BottomSheet, GroupBox, ListRow, ToggleRow, StatTile, ProgressBar, PillButton, TextField,
+    SearchBox, EmptyState, AppearanceGroup,
+} from "@cino-ui";
+import { Palette } from "std-widgets.slint";
+// bootstrap! drives these globals from Rust, so they are re-exported.
+export { Theme, Lang, AppearanceEvents } from "@cino-ui";
+
+export struct Download {
+    name: string,
+    size: string,
+    progress: float,
+    done: bool,
+}
+
+export component AppWindow inherits Window {
+    title: "Cino UI Mobile";
+    preferred-width: 400px;
+    preferred-height: 820px;
+    min-width: 320px;
+    min-height: 480px;
+    background: Theme.window-bg;
+    default-font-family: Theme.font;
+
+    // The system's own light/dark choice (Android: the quick setting).
+    out property <bool> system-dark: Palette.color-scheme == ColorScheme.dark;
+
+    in-out property <int> tab: 0;
+    in-out property <bool> adding: false;
+    in-out property <int> picked: -1;
+    in-out property <string> query;
+    in-out property <bool> wifi-only: true;
+    property <bool> scrolled-down: false;
+    in-out property <[Download]> downloads: [
+        { name: "report-2027.pdf", size: "24.6 MB", progress: 1, done: true },
+        { name: "photos.zip", size: "1.2 GB", progress: 0.42, done: false },
+        { name: "podcast-07.mp3", size: "64.3 MB", progress: 0.88, done: false },
+        { name: "dataset.csv", size: "310 MB", progress: 1, done: true },
+        { name: "setup.exe", size: "88 MB", progress: 1, done: true },
+        { name: "notes.md", size: "12 KB", progress: 1, done: true },
+        { name: "lecture-12.mp4", size: "720 MB", progress: 0.07, done: false },
+        { name: "fonts.zip", size: "8.1 MB", progress: 1, done: true },
+    ];
+    // Rust fills `results` on `search` (names that contain the text).
+    in property <[Download]> results;
+    callback search(string);
+    callback add-download(string);
+    callback remove-download(int);
+
+    property <[NavDestination]> tabs: [
+        { text: Lang.t("Trang chủ", "Home"), icon: Fluent.home, selected-icon: Fluent.home-filled },
+        { text: Lang.t("Tải về", "Downloads"), icon: Fluent.download, selected-icon: Fluent.download-filled, badge: "2" },
+        { text: Lang.t("Tìm", "Search"), icon: Fluent.search, selected-icon: Fluent.search-filled },
+        { text: Lang.t("Cài đặt", "Settings"), icon: Fluent.settings, selected-icon: Fluent.settings-filled },
+    ];
+
+    shell := MobileShell {
+        destinations: root.tabs;
+        current <=> root.tab;
+        inset-top: root.safe-area-insets.top;
+        inset-bottom: root.safe-area-insets.bottom;
+        inset-left: root.safe-area-insets.left;
+        inset-right: root.safe-area-insets.right;
+        // Pages report their scroll direction; the floating bar shrinks.
+        minimized: root.scrolled-down;
+        show-fab: root.tab == 1 && root.picked < 0;
+        fab-text: self.window-class > 0 ? Lang.t("Tải mới", "New download") : "";
+        fab-clicked => { root.adding = true; }
+        selected => { root.picked = -1; root.scrolled-down = false; }
+
+        if root.tab == 0: MobilePage {
+            title: Lang.t("Trang chủ", "Home");
+            top-inset: shell.content-top;
+            changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
+            bottom-space: shell.content-bottom;
+            HorizontalLayout {
+                spacing: Theme.sp-3;
+                StatTile { label: Lang.t("Tốc độ", "Speed"); value: "12.4"; unit: "MB/s"; }
+                StatTile { label: Lang.t("Đang tải", "Active"); value: "3"; unit: Lang.t("tệp", "files"); }
+            }
+            GroupBox {
+                title: Lang.t("Gần đây", "Recent");
+                for d[i] in root.downloads: ListRow {
+                    label: d.name;
+                    last: i == root.downloads.length - 1;
+                    clicked => { root.tab = 1; root.picked = i; }
+                    HorizontalLayout {
+                        spacing: Theme.sp-2;
+                        Text { text: d.name; color: Theme.label; font-size: Theme.fs-body; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                        Text { text: d.done ? d.size : round(d.progress * 100) + "%"; color: Theme.label2; font-size: Theme.fs-sub; vertical-alignment: center; }
+                    }
+                }
+            }
+        }
+
+        if root.tab == 1: MobilePage {
+            title: Lang.t("Tải về", "Downloads");
+            top-inset: shell.content-top;
+            changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
+            bottom-space: shell.content-bottom + (root.picked >= 0 ? 88px : 72px);
+            for d[i] in root.downloads: ListRow {
+                label: d.name;
+                selected: root.picked == i;
+                last: i == root.downloads.length - 1;
+                clicked => { root.picked = root.picked == i ? -1 : i; }
+                VerticalLayout {
+                    padding-top: Theme.sp-2;
+                    padding-bottom: Theme.sp-2;
+                    spacing: Theme.sp-1;
+                    HorizontalLayout {
+                        spacing: Theme.sp-2;
+                        Text { text: d.name; color: Theme.label; font-size: Theme.fs-body; overflow: elide; horizontal-stretch: 1; }
+                        Text { text: d.size; color: Theme.label2; font-size: Theme.fs-sub; }
+                    }
+                    if !d.done: ProgressBar { value: d.progress; }
+                }
+            }
+        }
+
+        if root.tab == 2: MobilePage {
+            title: Lang.t("Tìm", "Search");
+            top-inset: shell.content-top;
+            changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
+            bottom-space: shell.content-bottom;
+            SearchBox {
+                text <=> root.query;
+                label: Lang.t("Tìm tệp", "Search files");
+                edited(t) => { root.search(t); }
+                cleared => { root.search(""); }
+            }
+            for d[i] in root.results: ListRow {
+                label: d.name;
+                last: i == root.results.length - 1;
+                Text { text: d.name; color: Theme.label; font-size: Theme.fs-body; vertical-alignment: center; overflow: elide; }
+            }
+            if root.results.length == 0: EmptyState {
+                icon: Fluent.search;
+                title: root.query == "" ? Lang.t("Tìm trong các tệp đã tải", "Search your downloads") : Lang.t("Không có tệp nào khớp", "No matching files");
+                body: Lang.t("Gõ tên tệp, ví dụ \"zip\".", "Type a file name, like \"zip\".");
+            }
+        }
+
+        if root.tab == 3: MobilePage {
+            title: Lang.t("Cài đặt", "Settings");
+            top-inset: shell.content-top;
+            changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
+            bottom-space: shell.content-bottom;
+            GroupBox {
+                title: Lang.t("Tải về", "Downloads");
+                ToggleRow {
+                    title: Lang.t("Chỉ tải qua Wi-Fi", "Wi-Fi only");
+                    subtitle: Lang.t("Dừng khi dùng dữ liệu di động", "Pause on mobile data");
+                    checked <=> root.wifi-only;
+                }
+            }
+            // Every choice here is saved and restored by bootstrap!.
+            AppearanceGroup { }
+        }
+
+        if root.tab == 1 && root.picked >= 0: FloatingToolbar {
+            x: (shell.content-width - self.width) / 2;
+            y: shell.content-height - shell.content-bottom - self.height - 16px;
+            vibrant: true;
+            ToolbarButton { icon: Fluent.share; label: Lang.t("Chia sẻ", "Share"); on-accent: true; }
+            ToolbarButton { icon: Fluent.folder-open; label: Lang.t("Mở thư mục", "Open folder"); on-accent: true; }
+            ToolbarButton {
+                icon: Fluent.delete;
+                label: Lang.t("Xoá", "Delete");
+                on-accent: true;
+                clicked => { root.remove-download(root.picked); root.picked = -1; }
+            }
+            ToolbarButton { icon: Fluent.dismiss; label: Lang.t("Bỏ chọn", "Clear selection"); on-accent: true; clicked => { root.picked = -1; } }
+        }
+    }
+
+    sheet := BottomSheet {
+        open <=> root.adding;
+        title: Lang.t("Tải tệp mới", "New download");
+        bottom-inset: root.safe-area-insets.bottom;
+        url := TextField { label: Lang.t("Địa chỉ", "Address"); placeholder: "https://"; }
+        HorizontalLayout {
+            alignment: end;
+            spacing: Theme.sp-2;
+            PillButton { text: Lang.t("Huỷ", "Cancel"); clicked => { root.adding = false; } }
+            PillButton {
+                text: Lang.t("Tải", "Download");
+                primary: true;
+                clicked => {
+                    root.add-download(url.text);
+                    url.text = "";
+                    root.adding = false;
+                }
+            }
+        }
+    }
+}

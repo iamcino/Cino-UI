@@ -1,0 +1,183 @@
+//! A phone and tablet app on cino-ui. `run` is shared by the Android entry
+//! point (`android_main`, below) and the desktop preview (`src/main.rs`).
+
+use std::path::PathBuf;
+use std::rc::Rc;
+
+use slint::{ComponentHandle, Model, SharedString, VecModel};
+
+slint::include_modules!();
+
+/// The app's id: names the settings folder on desktop.
+pub const APP_ID: &str = "cino-ui-mobile";
+
+/// Build the window, wire it and run it. `prefs` is where the Appearance
+/// choices are saved (Android passes the app's internal data folder).
+pub fn run(prefs: Option<PathBuf>) -> Result<(), slint::PlatformError> {
+    let ui = AppWindow::new()?;
+    let _kit = wire(&ui, prefs);
+    ui.run()
+}
+
+/// Everything `run` does before the event loop; tests call it too.
+pub fn wire(ui: &AppWindow, prefs: Option<PathBuf>) -> cino_ui::prefs::Kit {
+    let first_run = prefs.as_ref().is_none_or(|p| !p.exists());
+    let kit = cino_ui::bootstrap!(ui, path: prefs);
+    let theme = ui.global::<Theme>();
+    // A touch app: 44px controls, 48px list items.
+    theme.set_touch(true);
+    // Until the person picks a mode, follow the system's light or dark.
+    if first_run {
+        theme.set_dark(ui.get_system_dark());
+    }
+
+    let downloads: Rc<VecModel<Download>> = Rc::new(VecModel::from_iter(ui.get_downloads().iter()));
+    ui.set_downloads(downloads.clone().into());
+
+    let weak = ui.as_weak();
+    let list = downloads.clone();
+    ui.on_search(move |text| {
+        let Some(ui) = weak.upgrade() else { return };
+        ui.set_results(filter(&list, &text).into());
+    });
+
+    let list = downloads.clone();
+    ui.on_add_download(move |url| {
+        let name = file_name(&url);
+        if !name.is_empty() {
+            list.insert(0, Download { name: name.into(), size: "-".into(), progress: 0.0, done: false });
+        }
+    });
+
+    let list = downloads;
+    ui.on_remove_download(move |i| {
+        if i >= 0 && (i as usize) < list.row_count() {
+            list.remove(i as usize);
+        }
+    });
+    kit
+}
+
+/// Rows whose name contains `text`, ignoring case. Empty text finds none.
+pub fn filter(list: &VecModel<Download>, text: &str) -> slint::ModelRc<Download> {
+    let needle = text.trim().to_lowercase();
+    let rows: Vec<Download> = if needle.is_empty() {
+        Vec::new()
+    } else {
+        list.iter().filter(|d| d.name.to_lowercase().contains(&needle)).collect()
+    };
+    Rc::new(VecModel::from(rows)).into()
+}
+
+/// The last path part of a URL, without query or fragment.
+pub fn file_name(url: &str) -> SharedString {
+    let url = url.trim();
+    let path = url.split(['?', '#']).next().unwrap_or("");
+    let path = path.split_once("://").map_or(path, |(_, rest)| rest);
+    let last = path.trim_end_matches('/').rsplit('/').next().unwrap_or("");
+    // A bare host ("example.com") is not a file name.
+    if !path.contains('/') {
+        return SharedString::default();
+    }
+    last.into()
+}
+
+/// Android entry point, called by NativeActivity on its own thread.
+#[cfg(target_os = "android")]
+#[unsafe(no_mangle)]
+fn android_main(app: slint::android::AndroidApp) {
+    let prefs = app.internal_data_path().map(|dir| dir.join(cino_ui::prefs::FILE_NAME));
+    slint::android::init(app).expect("Slint could not start on Android");
+    run(prefs).expect("the app stopped with an error");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use i_slint_backend_testing::{AccessibleRole, ElementQuery};
+    use slint::platform::PointerEventButton;
+
+    fn temp_prefs(name: &str) -> PathBuf {
+        std::env::temp_dir()
+            .join(format!("{APP_ID}-{}-{name}", std::process::id()))
+            .join(cino_ui::prefs::FILE_NAME)
+    }
+
+    fn click(ui: &AppWindow, role: AccessibleRole, label: &str) {
+        ElementQuery::from_root(ui)
+            .match_descendants()
+            .match_accessible_role(role)
+            .match_accessible_label(label)
+            .find_first()
+            .unwrap_or_else(|| panic!("{role:?} {label:?}"))
+            .mock_single_click(PointerEventButton::Left);
+    }
+
+    #[test]
+    fn file_names_come_from_the_url_path() {
+        assert_eq!(file_name("https://example.com/files/report.pdf?x=1#top"), "report.pdf");
+        assert_eq!(file_name("  https://example.com/a/b/  "), "b");
+        assert_eq!(file_name("https://example.com"), "");
+        assert_eq!(file_name(""), "");
+    }
+
+    #[test]
+    fn touch_density_and_tabs_work_on_a_phone() {
+        i_slint_backend_testing::init_no_event_loop();
+        let ui = AppWindow::new().unwrap();
+        let path = temp_prefs("tabs");
+        let _kit = wire(&ui, Some(path.clone()));
+        ui.global::<Lang>().set_english(true);
+        ui.window().set_size(slint::LogicalSize::new(390., 844.));
+        ui.show().unwrap();
+        assert_eq!(ui.global::<Theme>().get_h_control(), 44.0);
+        click(&ui, AccessibleRole::Tab, "Search");
+        assert_eq!(ui.get_tab(), 2);
+        ui.invoke_search("ZIP".into());
+        let names: Vec<_> = ui.get_results().iter().map(|d| d.name.to_string()).collect();
+        assert_eq!(names, ["photos.zip", "fonts.zip"]);
+        // Downloads: the FAB opens the sheet, and a new file lands on top.
+        click(&ui, AccessibleRole::Tab, "Downloads");
+        click(&ui, AccessibleRole::Button, "Add");
+        assert!(ui.get_adding());
+        ui.invoke_add_download("https://example.com/new.iso".into());
+        assert_eq!(ui.get_downloads().row_data(0).unwrap().name, "new.iso");
+        // Picking a row swaps the FAB for the toolbar, above the tab bar.
+        ui.set_adding(false);
+        ui.set_picked(1);
+        let find = |role, label: &str| {
+            ElementQuery::from_root(&ui)
+                .match_descendants()
+                .match_accessible_role(role)
+                .match_accessible_label(label)
+                .find_first()
+                .unwrap_or_else(|| panic!("{label}"))
+        };
+        let bar = find(AccessibleRole::TabList, "Navigation");
+        let tools = find(AccessibleRole::Groupbox, "Actions");
+        let tools_bottom = tools.absolute_position().y + tools.size().height;
+        assert!(tools_bottom <= bar.absolute_position().y - 8.0, "toolbar {tools_bottom} bar {:?}", bar.absolute_position());
+        ui.invoke_remove_download(0);
+        assert_eq!(ui.get_downloads().row_data(0).unwrap().name, "report-2027.pdf");
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn a_tablet_gets_the_rail() {
+        i_slint_backend_testing::init_no_event_loop();
+        let ui = AppWindow::new().unwrap();
+        let path = temp_prefs("rail");
+        let _kit = wire(&ui, Some(path.clone()));
+        ui.global::<Lang>().set_english(true);
+        ui.window().set_size(slint::LogicalSize::new(1000., 700.));
+        ui.show().unwrap();
+        // Expanded class (>= 840px): the rail opens with labels beside.
+        let collapse = ElementQuery::from_root(&ui)
+            .match_descendants()
+            .match_accessible_role(AccessibleRole::Button)
+            .match_accessible_label("Collapse navigation")
+            .find_first();
+        assert!(collapse.is_some(), "expanded rail");
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+}

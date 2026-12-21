@@ -565,20 +565,20 @@ export component MobilePage {
         large: root.large-title;
         show-back: root.show-back;
         top-inset: root.top-inset;
-        collapse: root.large-title ? clamp(-flick.viewport-y / root.fold, 0, 1) : (flick.viewport-y < 0 ? 1 : 0);
+        collapse: root.large-title ? clamp(-flick.content-y / root.fold, 0, 1) : (flick.content-y < 0 ? 1 : 0);
         back => { root.back(); }
     }
     flick := Flickable {
         y: bar.height;
         height: root.height - bar.height;
         content-height: max(self.height, col.preferred-height);
-        changed viewport-y => {
-            if (self.viewport-y < root.last-y - 4px) {
+        changed content-y => {
+            if (self.content-y < root.last-y - 4px) {
                 root.scrolled-down = true;
-                root.last-y = self.viewport-y;
-            } else if (self.viewport-y > root.last-y + 4px || self.viewport-y >= 0px) {
+                root.last-y = self.content-y;
+            } else if (self.content-y > root.last-y + 4px || self.content-y >= 0px) {
                 root.scrolled-down = false;
-                root.last-y = self.viewport-y;
+                root.last-y = self.content-y;
             }
         }
         col := VerticalLayout {
@@ -763,6 +763,10 @@ export component MobileShell {
     out property <length> content-bottom: root.window-class == 0 && root.floating-bar ? bar.occupied : 0px;
     // Top inset pages should apply (the rail already covers its own).
     out property <length> content-top: root.inset-top;
+    // Size of the content area, for overlays placed among the children
+    // (a FloatingToolbar at `content-height - content-bottom - 16px`).
+    out property <length> content-width: content.width;
+    out property <length> content-height: content.height;
     // Swipe left or right on the content to move between destinations.
     in property <bool> swipe-tabs: true;
     // The rail opens on expanded windows and folds on medium ones; the
@@ -793,6 +797,7 @@ export component MobileShell {
     }
     content := Rectangle {
         x: root.window-class == 0 ? root.inset-left : rail.x + rail.width;
+        y: 0px;
         width: root.width - self.x - root.inset-right;
         height: root.window-class == 0 && !root.floating-bar ? root.height - bar.occupied : root.height;
         swipe := SwipeGestureHandler {
