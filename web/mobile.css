@@ -106,7 +106,7 @@
   overflow: hidden;
 }
 .cino-m-list > li + li { border-top: 1px solid var(--cino-separator); margin-left: var(--cino-sp-4); }
-.cino-m-list > li + li > .cino-m-row { margin-left: calc(-1 * var(--cino-sp-4)); padding-left: var(--cino-sp-4); }
+.cino-m-list > li + li > .cino-m-row { width: calc(100% + var(--cino-sp-4)); margin-left: calc(-1 * var(--cino-sp-4)); padding-left: var(--cino-sp-4); }
 .cino-m-row {
   display: flex;
   align-items: center;
