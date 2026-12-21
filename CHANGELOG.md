@@ -6,6 +6,21 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-21
+
+Thêm component và thuộc tính, không phá tương thích. / New components and properties, no breaking change.
+
+### Added
+
+- Bố cục điện thoại và máy tính bảng (`ui/mobile.slint`), theo Material 3 Expressive và iOS 26: `MobileShell` (thanh tab dưới 600px, rail từ 600px, rail mở từ 840px, vùng an toàn, vuốt chuyển tab), `NavBar` (dính đáy hoặc viên nang nổi thu nhỏ khi cuộn xuống, nút tìm riêng, chấm/số trên icon, phím mũi tên), `NavRail` (96px / 220px, nút menu, FAB), `TopAppBar` và `MobilePage` (tiêu đề lớn gập lại khi cuộn, báo hướng cuộn), `FloatingToolbar` + `ToolbarButton`, `Fab`, `BottomSheet` (kéo thanh xuống, chạm nền mờ hoặc Esc để đóng), `MobileBreakpoints`. Gallery có trang "Di động" và cờ `--touch`. / Phone and tablet layouts (`ui/mobile.slint`), after Material 3 Expressive and iOS 26: `MobileShell` (tab bar under 600px, rail from 600px, open rail from 840px, safe area, swipe between tabs), `NavBar` (docked or a floating capsule that shrinks while the page scrolls down, separate search button, dot/count badges, arrow keys), `NavRail` (96px / 220px, menu button, FAB), `TopAppBar` and `MobilePage` (large title that folds on scroll, scroll direction), `FloatingToolbar` + `ToolbarButton`, `Fab`, `BottomSheet` (drag the grabber, tap the scrim or press Esc to close), `MobileBreakpoints`. The gallery has a "Mobile" page and a `--touch` flag.
+- Mật độ chạm `Theme.touch`: control 44px, mục danh sách 48px, thanh 52px, dòng 56px; thắng `compact`. / Touch density `Theme.touch`: 44px controls, 48px list items, 52px bars, 56px rows; it wins over `compact`.
+- App mẫu `examples/mobile` (`cino-ui-mobile`): chạy trên Android (`android_main`, NativeActivity, femtovg trên OpenGL ES) và xem thử trên máy tính; `--features render -- --render <thư mục>` vẽ các màn điện thoại và tablet. CI `android.yml` build APK (arm64 + x86_64). / Sample app `examples/mobile` (`cino-ui-mobile`): runs on Android (`android_main`, NativeActivity, femtovg on OpenGL ES) and as a desktop preview; `--features render -- --render <dir>` draws the phone and tablet screens. CI `android.yml` builds the APK (arm64 + x86_64).
+- Web: `web/mobile.css` và `web/mobile.js` (không bắt buộc) cho web app điện thoại và PWA: thanh tab dưới đáy (dính đáy hoặc viên nang nổi thu nhỏ khi cuộn, tìm riêng), rail từ 600px, rail mở từ 840px, thanh tiêu đề lớn, danh sách 48px, FAB, thanh công cụ nổi, bottom sheet trên `<dialog>`, vùng an toàn, vuốt chuyển tab; ví dụ `examples/mobile.html` + `mobile.webmanifest`, icon PWA trong `web/brand/`. / Web: `web/mobile.css` and `web/mobile.js` (optional) for phone web apps and PWAs: bottom tab bar (docked or a floating capsule that shrinks on scroll, search apart), rail from 600px, open rail from 840px, large-title app bar, 48px lists, FAB, floating toolbar, bottom sheet on `<dialog>`, safe area, swipe between tabs; example `examples/mobile.html` + `mobile.webmanifest`, PWA icons in `web/brand/`.
+
+### Changed
+
+- `web/app.js`: phím mũi tên bỏ qua tab đang ẩn. / `web/app.js`: arrow keys skip hidden tabs.
+
 ## [0.14.1] - 2026-12-21
 
 Bản vá, không phá tương thích; chỉ thêm file web. / A patch release with no breaking change; it only adds web files.
@@ -642,7 +657,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.14.1...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.14.2...HEAD
+[0.14.2]: https://github.com/iamcino/Cino-UI/compare/v0.14.1...v0.14.2
 [0.14.1]: https://github.com/iamcino/Cino-UI/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/iamcino/Cino-UI/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/iamcino/Cino-UI/compare/v0.13.0...v0.13.1

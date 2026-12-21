@@ -38,7 +38,7 @@ cino-ui = { path = "../..", default-features = false }
 [dev-dependencies]
 i-slint-backend-testing = "=1.19.1"
 
-# `cargo apk build -p cino-ui-mobile --lib --release` (see README.md).
+# `cargo apk build --lib --release` from this folder (see README.md).
 [package.metadata.android]
 package = "work.cino.ui.mobile"
 apk_name = "cino-ui-mobile"
@@ -57,3 +57,7 @@ theme = "@android:style/Theme.DeviceDefault.NoActionBar"
 [package.metadata.android.application.activity]
 config_changes = "orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|smallestScreenSize"
 orientation = "unspecified"
+
+# Its own workspace: cargo-apk cannot build a member of a workspace whose
+# root is also a package.
+[workspace]

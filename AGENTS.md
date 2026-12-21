@@ -13,7 +13,7 @@ Read first:
 cino-ui is a public, shared Slint design system for Windows 11 apps, in
 Vietnamese and English: Cinder and Liquid Glass themes (dark/light + accent),
 widgets, sidebar navigation, frameless window chrome, dialogs, and an accent
-tray icon. The crate is published on crates.io (current version 0.14.1) and
+tray icon. The crate is published on crates.io (current version 0.14.2) and
 built against Slint 1.19.1 with `compat-1-2`.
 
 - License: PolyForm Noncommercial 1.0.0, Copyright (c) 2026 Cino. Plain terms
@@ -49,13 +49,14 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 
 | Path | Role |
 |---|---|
-| `ui/theme.slint` | `Theme`: inputs `family`, `dark`, `accent`, `glass-style`, `glass-opacity`, `reduced-transparency`, `frosted`; everything else derived |
+| `ui/theme.slint` | `Theme`: inputs `family`, `dark`, `accent`, `glass-style`, `glass-opacity`, `reduced-transparency`, `frosted`, `compact` (0.14), `touch` (0.14.2); everything else derived |
 | `ui/lang.slint` | `Lang.t(vi, en)` |
 | `ui/icons.slint` | `Cino`, `Icon`, `IconData` |
 | `ui/widgets.slint` | Settings controls |
 | `ui/controls.slint` | Phase D controls (0.12): `Checkbox`, `ComboBox`, `SearchBox`, `NumberBox`, `TooltipBubble`, `Expander`, `SelectorBar`, `Breadcrumb`, `CommandBar`, `EmptyState`, `Skeleton`, `Avatar` |
 | `ui/layouts.slint` | Layout blocks (0.12): `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell` |
 | `ui/table.slint` | `DataTable`, `TableColumn`, `SortOrder` (0.13) |
+| `ui/mobile.slint` | Phone and tablet parts (0.14.2): `MobileShell`, `NavBar`, `NavRail`, `TopAppBar`, `MobilePage`, `FloatingToolbar`, `ToolbarButton`, `Fab`, `BottomSheet`, `MobileBreakpoints` |
 | `ui/navigation.slint` | `Sidebar`, `Page`, `NavigationView`, `Splitter`, `Pane`, `PageHeader`, `Breakpoints` |
 | `ui/chrome.slint` | Frameless window chrome |
 | `ui/dialogs.slint` | `Dialog`, `ListSheet`, `Flyout` |
@@ -79,6 +80,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `src/render.rs` | Headless screen renders to PNG + sidecar (feature `render`) |
 | `src/layout.rs` | Caption-strip height constant (44px) |
 | `examples/gallery/` | Crate `cino-ui-gallery` |
+| `examples/mobile/` | Crate `cino-ui-mobile`, its own workspace (cargo-apk needs that): phone and tablet sample, Android `android_main` + desktop preview; `.github/workflows/android.yml` tests it and builds the APK |
 | `docs/liquid-glass.md` | Liquid Glass guide (VI) |
 | `docs/screenshots/` | Gallery and real-app screenshots |
 | `tools/junk-guard.py` | Refuses tracked generated mass and scratch files |
@@ -88,7 +90,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `tools/make_icons.py` | SVG to `.ico` and `tray.bin` |
 | `tools/web_icons.py` | Kit icons as `currentColor` SVG in `web/icons/` from `ui/fluent.slint`, the line glyphs and the app icon; CI checks them |
 | `tools/line_svg.py` | One-colour line SVGs (`ui/glyphs/line/`) from the `parts` of glass icons; CI checks them |
-| `web/` | Plain CSS for web pages: `tokens.css` (from `tools/web_tokens.py`, CI checks it), `fonts.css` + WOFF2 (`tools/web_fonts.py`), `base.css`, `components.css` + `examples/` (0.12), optional `theme.js`, `app.css` + `app.js` (0.13.1), `carousel.js` (0.14.1) |
+| `web/` | Plain CSS for web pages: `tokens.css` (from `tools/web_tokens.py`, CI checks it), `fonts.css` + WOFF2 (`tools/web_fonts.py`), `base.css`, `components.css` + `examples/` (0.12), optional `theme.js`, `app.css` + `app.js` (0.13.1), `carousel.js` (0.14.1), `mobile.css` + `mobile.js` (0.14.2) |
 
 More docs: [CHANGELOG.md](CHANGELOG.md), [docs/README.md](docs/README.md).
 

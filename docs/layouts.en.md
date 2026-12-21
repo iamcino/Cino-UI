@@ -14,7 +14,7 @@ The kit has a navigation frame that follows the window width (`NavigationView`) 
 
 Esc, a click outside or picking an entry closes the overlaid pane. In the rail, each entry's label is still its screen reader name.
 
-## Eight layouts
+## Nine layouts
 
 ### 1. Sidebar and settings page
 
@@ -176,6 +176,34 @@ CompactShell {
 ```
 
 Empty states use `EmptyState`, loading uses `Skeleton` (rule 10).
+
+### 9. Phone and tablet (0.14.2)
+
+A Slint app on Android or a small touch screen, after Material 3 Expressive and iOS 26. `MobileShell` follows the width: under 600px a bottom tab bar (`NavBar`), 600-839px a collapsed rail (`NavRail`, 96px), from 840px an open rail (220px, labels beside the icons). Turn on `Theme.touch` for 44px controls and pass the window's safe area (`safe-area-insets`).
+
+- The floating tab bar (a capsule, the Liquid Glass default) shrinks to the current tab while the page scrolls down (`minimized` bound to `MobilePage.scrolled-down`); a round search button stands apart (`show-search`). The docked bar (Cinder) spans the width.
+- `MobilePage` has a 34px large title that folds into the `TopAppBar` as the page scrolls.
+- Contextual actions (an item picked) use a `FloatingToolbar` in place of the `Fab`; adding uses the `Fab` or a `BottomSheet`.
+- Swipe left or right on the content to change tabs (`swipe-tabs`).
+
+Web (0.14.2): `web/mobile.css` + `web/mobile.js`, example `web/examples/mobile.html` (installable, with a manifest). Android sample app: `examples/mobile`.
+
+```slint
+MobileShell {
+    destinations: [{ text: "Home", icon: Fluent.home, selected-icon: Fluent.home-filled }, ...];
+    current <=> root.tab;
+    inset-top: root.safe-area-insets.top;
+    inset-bottom: root.safe-area-insets.bottom;
+    minimized: root.scrolled-down;
+    if root.tab == 0: MobilePage {
+        title: "Home";
+        top-inset: shell.content-top;
+        bottom-space: shell.content-bottom;
+        changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
+        GroupBox { ... }
+    }
+}
+```
 
 ## Ten layout rules
 

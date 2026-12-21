@@ -1,4 +1,4 @@
-//! Mobile layouts (0.15): touch density, the bottom tab bar, the rail that
+//! Mobile layouts (0.14.2): touch density, the bottom tab bar, the rail that
 //! takes over from 600px, the bottom sheet and swipe-free keyboard use.
 
 use crate::{GalleryWindow, Lang, Theme};

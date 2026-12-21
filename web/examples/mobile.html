@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tải về - Cino UI web di động</title>
+<meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#202020" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="mobile.webmanifest">
+<link rel="icon" href="../icons/cino-ui.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../brand/cino-ui-180.png">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="../mobile.css">
+<script src="../theme.js"></script>
+<script src="../app.js" defer></script>
+<script src="../mobile.js" defer></script>
+</head>
+<body class="cino-app cino-mobile">
+<nav class="cino-m-nav cino-m-nav--floating" aria-label="Điều hướng">
+  <div class="cino-m-nav__rail-top">
+    <button class="cino-icon-btn cino-m-nav__toggle" type="button" aria-label="Mở rộng thanh điều hướng"><svg class="cino-m-icon--off" aria-hidden="true"><use href="../icons/sprite.svg#cino-menu"/></svg><svg class="cino-m-icon--on" aria-hidden="true"><use href="../icons/sprite.svg#cino-chevron-left"/></svg></button>
+    <button class="cino-m-fab" type="button" data-cino-sheet-open="add-sheet" aria-label="Tải mới" data-fab><svg aria-hidden="true"><use href="../icons/sprite.svg#cino-add"/></svg><span class="cino-m-fab__label">Tải mới</span></button>
+  </div>
+  <div class="cino-m-nav__tabs" role="tablist" aria-label="Trang">
+      <button class="cino-m-nav__item" type="button" role="tab" id="t-home" aria-controls="p-home" aria-selected="true"><span class="cino-m-nav__pill"><svg class="cino-m-icon--off" aria-hidden="true"><use href="../icons/sprite.svg#cino-home"/></svg><svg class="cino-m-icon--on" aria-hidden="true"><use href="../icons/sprite.svg#cino-home-filled"/></svg></span><span class="cino-m-nav__label">Trang chủ</span></button>
+      <button class="cino-m-nav__item" type="button" role="tab" id="t-downloads" aria-controls="p-downloads" aria-selected="false"><span class="cino-m-nav__pill"><svg class="cino-m-icon--off" aria-hidden="true"><use href="../icons/sprite.svg#cino-download"/></svg><svg class="cino-m-icon--on" aria-hidden="true"><use href="../icons/sprite.svg#cino-download-filled"/></svg><span class="cino-m-badge">2</span></span><span class="cino-m-nav__label">Tải về</span></button>
+      <button class="cino-m-nav__item cino-m-nav__item--search" type="button" role="tab" id="t-search" aria-controls="p-search" aria-selected="false"><span class="cino-m-nav__pill"><svg class="cino-m-icon--off" aria-hidden="true"><use href="../icons/sprite.svg#cino-search"/></svg><svg class="cino-m-icon--on" aria-hidden="true"><use href="../icons/sprite.svg#cino-search-filled"/></svg></span><span class="cino-m-nav__label">Tìm</span></button>
+      <button class="cino-m-nav__item" type="button" role="tab" id="t-settings" aria-controls="p-settings" aria-selected="false"><span class="cino-m-nav__pill"><svg class="cino-m-icon--off" aria-hidden="true"><use href="../icons/sprite.svg#cino-settings"/></svg><svg class="cino-m-icon--on" aria-hidden="true"><use href="../icons/sprite.svg#cino-settings-filled"/></svg><span class="cino-m-badge"><span class="cino-visually-hidden">Có mục mới</span></span></span><span class="cino-m-nav__label">Cài đặt</span></button>
+  </div>
+  <button class="cino-m-nav__search" type="button" data-cino-select="t-search" aria-label="Tìm kiếm"><svg aria-hidden="true"><use href="../icons/sprite.svg#cino-search"/></svg></button>
+</nav>
+
+<main class="cino-m-main" id="main">
+  <section class="cino-m-page" id="p-home" role="tabpanel" aria-labelledby="t-home">
+    <header class="cino-m-appbar cino-m-appbar--large">
+      <h2 class="cino-m-appbar__title" aria-hidden="true">Trang chủ</h2>
+      <div class="cino-m-appbar__actions">
+        <button class="cino-icon-btn" type="button" data-cino-theme-cycle aria-label="Giao diện: tự động"><svg aria-hidden="true"><use href="../icons/sprite.svg#cino-dark-theme"/></svg></button>
+      </div>
+    </header>
+    <h1 class="cino-m-large-title">Trang chủ</h1>
+    <div class="cino-m-content">
+      <div class="cino-m-stats">
+        <div class="cino-m-stat"><strong>12,4</strong> <span>MB/s</span><br><span>Tốc độ</span></div>
+        <div class="cino-m-stat"><strong>3</strong> <span>tệp</span><br><span>Đang tải</span></div>
+      </div>
+      <h2 class="cino-m-section">Gần đây</h2>
+      <ul class="cino-m-list">
+          <li><a class="cino-m-row" href="#t-downloads"><span class="cino-m-row__main"><span class="cino-m-row__title">report-2027.pdf</span></span><span class="cino-m-row__meta">24,6 MB</span></a></li>
+          <li><a class="cino-m-row" href="#t-downloads"><span class="cino-m-row__main"><span class="cino-m-row__title">photos.zip</span></span><span class="cino-m-row__meta">42%</span></a></li>
+          <li><a class="cino-m-row" href="#t-downloads"><span class="cino-m-row__main"><span class="cino-m-row__title">podcast-07.mp3</span></span><span class="cino-m-row__meta">88%</span></a></li>
+          <li><a class="cino-m-row" href="#t-downloads"><span class="cino-m-row__main"><span class="cino-m-row__title">dataset.csv</span></span><span class="cino-m-row__meta">310 MB</span></a></li>
+          <li><a class="cino-m-row" href="#t-downloads"><span class="cino-m-row__main"><span class="cino-m-row__title">setup.exe</span></span><span class="cino-m-row__meta">88 MB</span></a></li>
+          <li><a class="cino-m-row" href="#t-downloads"><span class="cino-m-row__main"><span class="cino-m-row__title">notes.md</span></span><span class="cino-m-row__meta">12 KB</span></a></li>
+          <li><a class="cino-m-row" href="#t-downloads"><span class="cino-m-row__main"><span class="cino-m-row__title">lecture-12.mp4</span></span><span class="cino-m-row__meta">7%</span></a></li>
+          <li><a class="cino-m-row" href="#t-downloads"><span class="cino-m-row__main"><span class="cino-m-row__title">fonts.zip</span></span><span class="cino-m-row__meta">8,1 MB</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cino-m-page" id="p-downloads" role="tabpanel" aria-labelledby="t-downloads" hidden>
+    <header class="cino-m-appbar cino-m-appbar--large">
+      <h2 class="cino-m-appbar__title" aria-hidden="true">Tải về</h2>
+      <div class="cino-m-appbar__actions"><button class="cino-icon-btn" type="button" aria-label="Lọc"><svg aria-hidden="true"><use href="../icons/sprite.svg#cino-filter"/></svg></button></div>
+    </header>
+    <h1 class="cino-m-large-title">Tải về</h1>
+    <div class="cino-m-content">
+      <ul class="cino-m-list" aria-label="Tệp đã tải">
+          <li><button class="cino-m-row" type="button" aria-pressed="false" data-file><span class="cino-m-row__main"><span class="cino-m-row__title">report-2027.pdf</span></span><span class="cino-m-row__meta">24,6 MB</span></button></li>
+          <li><button class="cino-m-row" type="button" aria-pressed="false" data-file><span class="cino-m-row__main"><span class="cino-m-row__title">photos.zip</span><span class="cino-m-progress" role="progressbar" aria-label="photos.zip" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100"><span style="--value:42%"></span></span></span><span class="cino-m-row__meta">1,2 GB</span></button></li>
+          <li><button class="cino-m-row" type="button" aria-pressed="false" data-file><span class="cino-m-row__main"><span class="cino-m-row__title">podcast-07.mp3</span><span class="cino-m-progress" role="progressbar" aria-label="podcast-07.mp3" aria-valuenow="88" aria-valuemin="0" aria-valuemax="100"><span style="--value:88%"></span></span></span><span class="cino-m-row__meta">64,3 MB</span></button></li>
+          <li><button class="cino-m-row" type="button" aria-pressed="false" data-file><span class="cino-m-row__main"><span class="cino-m-row__title">dataset.csv</span></span><span class="cino-m-row__meta">310 MB</span></button></li>
+          <li><button class="cino-m-row" type="button" aria-pressed="false" data-file><span class="cino-m-row__main"><span class="cino-m-row__title">setup.exe</span></span><span class="cino-m-row__meta">88 MB</span></button></li>
+          <li><button class="cino-m-row" type="button" aria-pressed="false" data-file><span class="cino-m-row__main"><span class="cino-m-row__title">notes.md</span></span><span class="cino-m-row__meta">12 KB</span></button></li>
+          <li><button class="cino-m-row" type="button" aria-pressed="false" data-file><span class="cino-m-row__main"><span class="cino-m-row__title">lecture-12.mp4</span><span class="cino-m-progress" role="progressbar" aria-label="lecture-12.mp4" aria-valuenow="7" aria-valuemin="0" aria-valuemax="100"><span style="--value:7%"></span></span></span><span class="cino-m-row__meta">720 MB</span></button></li>
+          <li><button class="cino-m-row" type="button" aria-pressed="false" data-file><span class="cino-m-row__main"><span class="cino-m-row__title">fonts.zip</span></span><span class="cino-m-row__meta">8,1 MB</span></button></li>
+      </ul>
+      <p class="cino-m-row__sub">Chạm một tệp để hiện thanh công cụ nổi.</p>
+    </div>
+  </section>
+
+  <section class="cino-m-page" id="p-search" role="tabpanel" aria-labelledby="t-search" hidden>
+    <header class="cino-m-appbar"><h1 class="cino-m-appbar__title">Tìm</h1></header>
+    <div class="cino-m-content">
+      <label class="cino-field"><span class="cino-visually-hidden">Tìm tệp</span>
+        <input class="cino-input" type="search" placeholder="Tìm trong các tệp đã tải" enterkeyhint="search"></label>
+      <ul class="cino-m-list" id="search-results" aria-live="polite"></ul>
+    </div>
+  </section>
+
+  <section class="cino-m-page" id="p-settings" role="tabpanel" aria-labelledby="t-settings" hidden>
+    <header class="cino-m-appbar cino-m-appbar--large">
+      <h2 class="cino-m-appbar__title" aria-hidden="true">Cài đặt</h2>
+    </header>
+    <h1 class="cino-m-large-title">Cài đặt</h1>
+    <div class="cino-m-content">
+      <h2 class="cino-m-section">Tải về</h2>
+      <ul class="cino-m-list">
+        <li><label class="cino-m-row"><span class="cino-m-row__main"><span class="cino-m-row__title">Chỉ tải qua Wi-Fi</span><span class="cino-m-row__sub">Dừng khi dùng dữ liệu di động</span></span><input type="checkbox" role="switch" class="cino-switch" checked></label></li>
+      </ul>
+      <h2 class="cino-m-section">Giao diện</h2>
+      <ul class="cino-m-list">
+        <li><label class="cino-m-row"><span class="cino-m-row__main"><span class="cino-m-row__title">Thanh tab nổi</span><span class="cino-m-row__sub">Viên nang nổi trên nội dung, thu nhỏ khi cuộn xuống</span></span><input type="checkbox" role="switch" class="cino-switch" id="floating" checked></label></li>
+        <li><div class="cino-m-row"><span class="cino-m-row__main"><span class="cino-m-row__title">Chế độ màu</span></span>
+          <div class="cino-segmented" role="group" aria-label="Chế độ màu"><button type="button" aria-pressed="true" data-mode-pick="auto">Tự động</button><button type="button" aria-pressed="false" data-mode-pick="light">Sáng</button><button type="button" aria-pressed="false" data-mode-pick="dark">Tối</button></div></div></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<div class="cino-m-toolbar" role="toolbar" aria-label="Thao tác với tệp" hidden>
+  <button class="cino-icon-btn" type="button" aria-label="Chia sẻ"><svg aria-hidden="true"><use href="../icons/sprite.svg#cino-share"/></svg></button>
+  <button class="cino-icon-btn" type="button" aria-label="Mở thư mục"><svg aria-hidden="true"><use href="../icons/sprite.svg#cino-folder-open"/></svg></button>
+  <button class="cino-icon-btn" type="button" aria-label="Xoá" data-delete><svg aria-hidden="true"><use href="../icons/sprite.svg#cino-delete"/></svg></button>
+  <button class="cino-icon-btn" type="button" aria-label="Bỏ chọn" data-clear><svg aria-hidden="true"><use href="../icons/sprite.svg#cino-dismiss"/></svg></button>
+</div>
+
+<dialog class="cino-m-sheet" id="add-sheet" aria-labelledby="add-title">
+  <button class="cino-m-sheet__grabber" type="button" data-cino-sheet-close aria-label="Đóng"></button>
+  <h2 class="cino-m-sheet__title" id="add-title">Tải tệp mới</h2>
+  <form method="dialog" class="cino-m-page">
+    <label class="cino-field"><span class="cino-field__label">Địa chỉ</span>
+      <input class="cino-input" type="url" name="url" placeholder="https://" inputmode="url" autocomplete="off"></label>
+    <div class="cino-action-bar">
+      <button class="cino-btn" value="" formnovalidate>Huỷ</button>
+      <button class="cino-btn cino-btn--primary" value="add">Tải</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// Demo wiring only: selection, search, the floating switch, colour mode.
+(function () {
+  var toolbar = document.querySelector(".cino-m-toolbar");
+  function setFab() {
+    var picked = document.querySelector("[data-file][aria-pressed=true]");
+    var onDownloads = !document.getElementById("p-downloads").hidden;
+    toolbar.hidden = !(picked && onDownloads);
+    // The FAB adds a download: it belongs to the Downloads page, and the
+    // toolbar takes its place on phones while a file is picked.
+    document.querySelector("[data-fab]").hidden = !onDownloads || (!!picked && window.innerWidth < 600);
+  }
+  document.addEventListener("click", function (e) {
+    var row = e.target.closest("[data-file]");
+    if (row) {
+      var on = row.getAttribute("aria-pressed") !== "true";
+      document.querySelectorAll("[data-file]").forEach(function (r) { r.setAttribute("aria-pressed", "false"); });
+      row.setAttribute("aria-pressed", on ? "true" : "false");
+      setFab();
+    }
+    if (e.target.closest("[data-clear]") || e.target.closest("[data-delete]")) {
+      var p = document.querySelector("[data-file][aria-pressed=true]");
+      if (p && e.target.closest("[data-delete]")) p.closest("li").remove();
+      else if (p) p.setAttribute("aria-pressed", "false");
+      setFab();
+    }
+    var link = e.target.closest('a[href="#t-downloads"]');
+    if (link) { e.preventDefault(); document.getElementById("t-downloads").click(); }
+    var mode = e.target.closest("[data-mode-pick]");
+    if (mode && window.CinoTheme) CinoTheme.set(mode.getAttribute("data-mode-pick"));
+  });
+  document.addEventListener("cino-tab", setFab);
+  document.addEventListener("DOMContentLoaded", setFab);
+  document.getElementById("floating").addEventListener("change", function (e) {
+    document.querySelector(".cino-m-nav").classList.toggle("cino-m-nav--floating", e.target.checked);
+  });
+  var names = Array.prototype.map.call(document.querySelectorAll("[data-file] .cino-m-row__title"), function (n) { return n.textContent; });
+  document.querySelector("#p-search input").addEventListener("input", function (e) {
+    var q = e.target.value.trim().toLowerCase();
+    var out = document.getElementById("search-results");
+    out.innerHTML = "";
+    names.filter(function (n) { return q && n.toLowerCase().indexOf(q) >= 0; }).forEach(function (n) {
+      var li = document.createElement("li");
+      li.innerHTML = '<div class="cino-m-row"><span class="cino-m-row__main"><span class="cino-m-row__title"></span></span></div>';
+      li.querySelector(".cino-m-row__title").textContent = n;
+      out.appendChild(li);
+    });
+  });
+})();
+</script>
+</body>
+</html>

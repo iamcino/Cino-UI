@@ -1,0 +1,450 @@
+/* cino-ui web mobile layer (0.14.2): phone web apps and PWAs, the web twin
+   of ui/mobile.slint. Load after tokens.css, fonts.css, base.css and
+   app.css; mobile.js is optional (scroll-aware bars, sheet, rail toggle).
+
+   Material 3 Expressive and iOS 26 patterns:
+   - .cino-m-nav     bottom navigation under 600px: docked (full width) or
+                     .cino-m-nav--floating (a capsule over the content that
+                     shrinks to the current tab while the page scrolls
+                     down), with an optional search button apart from the
+                     tabs. From 600px it becomes a rail on the left (96px,
+                     labels under the icons); from 840px an open rail
+                     (220px, labels beside), which data-collapsed folds.
+   - .cino-m-appbar  top app bar (sticky) with back and actions; with a
+                     .cino-m-large-title under it, the bar's own title
+                     appears once the large one scrolls away.
+   - .cino-m-fab     floating action button (extended with a label).
+   - .cino-m-toolbar floating toolbar for contextual actions.
+   - .cino-m-sheet   bottom sheet on <dialog> with a grabber.
+   Touch density: inside .cino-mobile (or .cino-touch) controls are 44px
+   and list rows 48px. The safe area (notch, gesture bar) pads every bar:
+   add viewport-fit=cover to the viewport meta. Colours come from
+   tokens.css only. */
+
+.cino-mobile, .cino-touch {
+  --cino-app-h: 44px;
+  --cino-m-row: 48px;
+  --cino-m-bar: 64px;
+  --cino-m-nav-h: 72px;
+  --cino-m-safe-top: env(safe-area-inset-top, 0px);
+  --cino-m-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --cino-m-safe-left: env(safe-area-inset-left, 0px);
+  --cino-m-safe-right: env(safe-area-inset-right, 0px);
+  --cino-m-ease: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --cino-m-glass: color-mix(in srgb, var(--cino-group) 78%, transparent);
+}
+.cino-mobile {
+  min-height: 100dvh;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+.cino-mobile .cino-icon-btn, .cino-touch .cino-icon-btn { width: 48px; height: 48px; border-radius: 50%; }
+.cino-mobile .cino-icon-btn svg, .cino-touch .cino-icon-btn svg { width: 22px; height: 22px; }
+
+/* ---- Page ---------------------------------------------------------------- */
+.cino-m-main {
+  padding-left: var(--cino-m-safe-left);
+  padding-right: var(--cino-m-safe-right);
+  /* Room for the bottom bar (and the floating gap) under the last item. */
+  padding-bottom: calc(var(--cino-m-nav-h) + var(--cino-m-safe-bottom) + var(--cino-sp-6));
+}
+.cino-m-page { display: flex; flex-direction: column; gap: var(--cino-sp-3); }
+.cino-m-page[hidden] { display: none; }
+.cino-m-content { display: flex; flex-direction: column; gap: var(--cino-sp-3); padding: 0 var(--cino-sp-4) var(--cino-sp-4); }
+
+/* ---- Top app bar --------------------------------------------------------- */
+.cino-m-appbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--cino-sp-1);
+  min-height: var(--cino-m-bar);
+  padding: var(--cino-m-safe-top) var(--cino-sp-1) 0 var(--cino-sp-4);
+  background: var(--cino-window-bg);
+  transition: background-color 200ms, box-shadow 200ms;
+}
+.cino-m-appbar > .cino-icon-btn:first-child { margin-left: calc(-1 * var(--cino-sp-3)); }
+.cino-m-appbar__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--cino-fs-title);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: opacity 160ms;
+}
+.cino-m-appbar__actions { display: flex; flex: none; }
+/* With a large title under it, the small title waits for it to scroll away. */
+.cino-m-appbar--large:not([data-collapsed]) .cino-m-appbar__title { opacity: 0; }
+.cino-m-appbar[data-collapsed], .cino-m-appbar[data-raised] {
+  background: var(--cino-m-glass);
+  box-shadow: 0 1px 0 var(--cino-separator);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+.cino-m-large-title {
+  margin: 0;
+  padding: var(--cino-sp-1) var(--cino-sp-4) var(--cino-sp-2);
+  font-size: clamp(30px, 8.5vw, 34px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+/* ---- Lists --------------------------------------------------------------- */
+.cino-m-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--cino-r-group);
+  background: var(--cino-group);
+  overflow: hidden;
+}
+.cino-m-list > li + li { border-top: 1px solid var(--cino-separator); margin-left: var(--cino-sp-4); }
+.cino-m-list > li + li > .cino-m-row { margin-left: calc(-1 * var(--cino-sp-4)); padding-left: var(--cino-sp-4); }
+.cino-m-row {
+  display: flex;
+  align-items: center;
+  gap: var(--cino-sp-3);
+  width: 100%;
+  min-height: var(--cino-m-row);
+  box-sizing: border-box;
+  padding: var(--cino-sp-2) var(--cino-sp-4);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+button.cino-m-row, a.cino-m-row, label.cino-m-row { cursor: pointer; }
+button.cino-m-row:active, a.cino-m-row:active { background: var(--cino-sidebar-sel); }
+.cino-m-row[aria-selected="true"], .cino-m-row[aria-pressed="true"] { background: var(--cino-sidebar-sel); }
+.cino-m-row__main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cino-m-row__title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cino-m-row__sub, .cino-m-row__meta { color: var(--cino-label2); font-size: var(--cino-fs-sub); }
+.cino-m-row__meta { flex: none; }
+.cino-m-row svg { width: 22px; height: 22px; flex: none; fill: currentColor; }
+.cino-m-progress { height: 4px; border-radius: 2px; background: var(--cino-separator); overflow: hidden; }
+.cino-m-progress > span { display: block; height: 100%; width: var(--value, 0%); border-radius: inherit; background: var(--cino-accent-fill); }
+.cino-m-section { margin: var(--cino-sp-2) 0 0; padding: 0 var(--cino-sp-1); color: var(--cino-label2); font-size: var(--cino-fs-sub); font-weight: 600; }
+.cino-m-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--cino-sp-3); }
+.cino-m-stat { padding: var(--cino-sp-3) var(--cino-sp-4); border-radius: var(--cino-r-group); background: var(--cino-group); }
+.cino-m-stat strong { font-size: 28px; font-weight: 600; }
+.cino-m-stat span { color: var(--cino-label2); font-size: var(--cino-fs-sub); }
+
+/* ---- Navigation bar (phones) ---------------------------------------------- */
+.cino-m-nav {
+  position: fixed;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: stretch;
+  gap: var(--cino-sp-3);
+  padding: 0 calc(var(--cino-sp-2) + var(--cino-m-safe-right)) var(--cino-m-safe-bottom) calc(var(--cino-sp-2) + var(--cino-m-safe-left));
+}
+/* The blur sits on a layer behind the bar, not on the bar: a filter on the
+   bar would make it the containing block of the fixed FAB inside it. */
+.cino-m-nav::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--cino-m-glass);
+  box-shadow: 0 -1px 0 var(--cino-separator);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+.cino-m-nav--floating::before { display: none; }
+.cino-m-nav__tabs { display: flex; flex: 1 1 auto; min-width: 0; }
+.cino-m-nav__item {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 48px;
+  min-height: var(--cino-m-nav-h);
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--cino-label2);
+  font: inherit;
+  font-size: var(--cino-fs-caption);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  transition: flex-grow 260ms var(--cino-m-ease), opacity 160ms, min-width 260ms var(--cino-m-ease), padding 260ms var(--cino-m-ease);
+}
+.cino-m-nav__pill {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 32px;
+  border-radius: 16px;
+  transition: background-color 200ms;
+}
+.cino-m-nav__item svg { width: 24px; height: 24px; fill: currentColor; }
+.cino-m-nav__item .cino-m-icon--on { display: none; }
+.cino-m-nav__item[aria-selected="true"] .cino-m-icon--on, .cino-m-nav__item[aria-current="page"] .cino-m-icon--on { display: block; }
+.cino-m-nav__item[aria-selected="true"] .cino-m-icon--off, .cino-m-nav__item[aria-current="page"] .cino-m-icon--off { display: none; }
+.cino-m-nav__label { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cino-m-nav__item:hover .cino-m-nav__pill { background: var(--cino-sidebar-hover); }
+.cino-m-nav__item[aria-selected="true"], .cino-m-nav__item[aria-current="page"] { color: var(--cino-label); font-weight: 700; }
+.cino-m-nav__item[aria-selected="true"] .cino-m-nav__pill, .cino-m-nav__item[aria-current="page"] .cino-m-nav__pill { background: var(--cino-sidebar-sel); color: var(--cino-accent-text); }
+.cino-m-nav__item:focus-visible { outline: none; }
+.cino-m-nav__item:focus-visible .cino-m-nav__pill { outline: 2px solid var(--cino-focus-ring); outline-offset: 2px; }
+.cino-m-badge {
+  position: absolute;
+  top: -4px;
+  left: calc(50% + 6px);
+  min-width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--cino-danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+.cino-m-badge:empty { top: 0; left: calc(50% + 8px); min-width: 8px; width: 8px; height: 8px; padding: 0; }
+.cino-m-nav__search { display: none; }
+
+/* Floating: a capsule over the content (iOS 26 / Liquid Glass look). */
+.cino-m-nav--floating {
+  left: calc(var(--cino-sp-4) + var(--cino-m-safe-left));
+  right: calc(var(--cino-sp-4) + var(--cino-m-safe-right));
+  bottom: calc(var(--cino-sp-4) + var(--cino-m-safe-bottom));
+  padding: 0;
+  pointer-events: none;
+}
+.cino-m-nav--floating > * { pointer-events: auto; }
+.cino-m-nav--floating .cino-m-nav__tabs, .cino-m-nav--floating .cino-m-nav__search {
+  border: 1px solid var(--cino-separator);
+  background: var(--cino-m-glass);
+  box-shadow: 0 6px 24px var(--cino-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+.cino-m-nav--floating .cino-m-nav__tabs {
+  flex: 0 1 100%;
+  padding: 0 6px;
+  border-radius: 32px;
+  transition: flex-basis 300ms var(--cino-m-ease);
+}
+.cino-m-nav--floating { --cino-m-nav-h: 64px; }
+.cino-m-nav--floating .cino-m-nav__search {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--cino-m-nav-h);
+  height: var(--cino-m-nav-h);
+  border-radius: 50%;
+  color: var(--cino-label);
+  cursor: pointer;
+}
+.cino-m-nav__search svg { width: 22px; height: 22px; fill: currentColor; }
+/* The floating bar shows search apart: its tab in the list steps aside. */
+.cino-m-nav--floating .cino-m-nav__item--search { display: none; }
+.cino-m-nav--floating:has(.cino-m-nav__item--search[aria-selected="true"]) .cino-m-nav__search { background: var(--cino-sidebar-sel); color: var(--cino-accent-text); }
+.cino-m-nav__search:focus-visible { outline: 2px solid var(--cino-focus-ring); outline-offset: 2px; }
+/* Minimized while the page scrolls down: only the current tab is left. */
+.cino-m-nav--floating[data-minimized] .cino-m-nav__tabs { flex-basis: calc(var(--cino-m-nav-h) + 12px); }
+.cino-m-nav--floating[data-minimized] .cino-m-nav__item:not([aria-selected="true"]):not([aria-current="page"]) {
+  flex-grow: 0;
+  min-width: 0;
+  padding: 0;
+  opacity: 0;
+}
+.cino-m-nav--floating[data-minimized] .cino-m-nav__label { display: none; }
+.cino-m-nav__rail-top { display: contents; }
+.cino-m-nav__toggle { display: none; }
+
+/* ---- FAB and floating toolbar --------------------------------------------- */
+.cino-m-fab {
+  position: fixed;
+  z-index: 25;
+  right: calc(var(--cino-sp-4) + var(--cino-m-safe-right));
+  bottom: calc(var(--cino-m-nav-h) + var(--cino-m-safe-bottom) + var(--cino-sp-4));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cino-sp-3);
+  min-width: 56px;
+  height: 56px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--cino-accent-fill);
+  color: var(--cino-on-accent);
+  font: inherit;
+  font-weight: 600;
+  box-shadow: 0 4px 12px var(--cino-shadow);
+  cursor: pointer;
+  transition: transform 200ms var(--cino-m-ease), box-shadow 200ms;
+}
+.cino-m-fab svg { width: 24px; height: 24px; fill: currentColor; }
+.cino-m-fab:active { transform: scale(0.96); box-shadow: 0 1px 4px var(--cino-shadow); }
+.cino-m-fab[hidden] { display: none; }
+.cino-mobile:has(.cino-m-nav--floating) .cino-m-fab { bottom: calc(var(--cino-m-nav-h) + var(--cino-m-safe-bottom) + var(--cino-sp-4) * 2); }
+.cino-m-toolbar {
+  position: fixed;
+  z-index: 26;
+  left: 50%;
+  bottom: calc(var(--cino-m-nav-h) + var(--cino-m-safe-bottom) + var(--cino-sp-4));
+  display: flex;
+  gap: var(--cino-sp-1);
+  padding: 8px;
+  border-radius: 40px;
+  background: var(--cino-accent-fill);
+  color: var(--cino-on-accent);
+  box-shadow: 0 6px 24px var(--cino-shadow);
+  transform: translateX(-50%);
+}
+.cino-mobile:has(.cino-m-nav--floating) .cino-m-toolbar { bottom: calc(var(--cino-m-nav-h) + var(--cino-m-safe-bottom) + var(--cino-sp-4) * 2); }
+.cino-m-toolbar[hidden] { display: none; }
+.cino-m-toolbar .cino-icon-btn { color: inherit; background: transparent; border: 0; }
+.cino-m-toolbar .cino-icon-btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.cino-m-toolbar--standard { background: var(--cino-m-glass); color: var(--cino-label); border: 1px solid var(--cino-separator); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+
+/* ---- Bottom sheet --------------------------------------------------------- */
+.cino-m-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: 640px;
+  max-height: 90dvh;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0 var(--cino-sp-4) calc(var(--cino-sp-4) + var(--cino-m-safe-bottom));
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--cino-group);
+  color: var(--cino-label);
+  box-shadow: 0 -4px 24px var(--cino-shadow);
+  overflow: auto;
+  transform: translateY(var(--cino-m-drag, 0px));
+}
+.cino-m-sheet[open] { display: flex; flex-direction: column; gap: var(--cino-sp-3); animation: cino-m-sheet-in 320ms var(--cino-m-ease); }
+.cino-m-sheet::backdrop { background: var(--cino-scrim); animation: cino-m-fade 320ms; }
+.cino-m-sheet__grabber {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  height: 32px;
+  margin: 0 calc(-1 * var(--cino-sp-4));
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.cino-m-sheet__grabber::before { content: ""; width: 32px; height: 4px; border-radius: 2px; background: var(--cino-label3); }
+.cino-m-sheet__title { margin: 0; font-size: var(--cino-fs-title); font-weight: 600; }
+@keyframes cino-m-sheet-in { from { transform: translateY(100%); } }
+@keyframes cino-m-fade { from { opacity: 0; } }
+
+/* ---- Rail (foldables and tablets, 600px and up) --------------------------- */
+@media (min-width: 600px) {
+  .cino-mobile { --cino-m-rail: 96px; }
+  .cino-m-nav, .cino-m-nav--floating {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--cino-sp-1);
+    width: calc(var(--cino-m-rail) + var(--cino-m-safe-left));
+    box-sizing: border-box;
+    padding: calc(var(--cino-m-safe-top) + var(--cino-sp-3)) var(--cino-sp-1) var(--cino-sp-3) calc(var(--cino-sp-1) + var(--cino-m-safe-left));
+    border: 0;
+    background: var(--cino-sidebar-bg);
+    box-shadow: 1px 0 0 var(--cino-separator);
+    pointer-events: auto;
+    transition: width 260ms var(--cino-m-ease);
+  }
+  .cino-m-nav::before { display: none; }
+  .cino-m-nav__rail-top { display: flex; flex-direction: column; align-items: center; gap: var(--cino-sp-3); padding-bottom: var(--cino-sp-3); }
+  .cino-m-nav__toggle { display: inline-flex; }
+  .cino-m-nav__tabs, .cino-m-nav--floating .cino-m-nav__tabs {
+    flex: none;
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .cino-m-nav__item { flex: none; min-height: 64px; }
+  .cino-m-nav--floating[data-minimized] .cino-m-nav__item:not([aria-selected="true"]):not([aria-current="page"]) { flex-grow: 0; min-width: 48px; padding: 0 2px; opacity: 1; }
+  .cino-m-nav--floating[data-minimized] .cino-m-nav__label { display: block; }
+  .cino-m-nav__search, .cino-m-nav--floating .cino-m-nav__search { display: none; }
+  .cino-m-nav--floating .cino-m-nav__item--search { display: flex; }
+  .cino-m-main { margin-left: var(--cino-m-rail); padding-bottom: calc(var(--cino-m-safe-bottom) + var(--cino-sp-6)); }
+  .cino-m-fab, .cino-mobile:has(.cino-m-nav--floating) .cino-m-fab { position: static; box-shadow: none; }
+  .cino-m-toolbar, .cino-mobile:has(.cino-m-nav--floating) .cino-m-toolbar { left: calc(50% + var(--cino-m-rail) / 2); bottom: calc(var(--cino-sp-6) + var(--cino-m-safe-bottom)); }
+  .cino-m-content { padding-left: var(--cino-sp-6); padding-right: var(--cino-sp-6); }
+  .cino-m-large-title { padding-left: var(--cino-sp-6); }
+  .cino-m-sheet { border-radius: 28px 28px 0 0; }
+}
+/* Open rail from 840px (labels beside), unless the person folded it. */
+@media (min-width: 840px) {
+  .cino-mobile:not([data-rail-collapsed]) { --cino-m-rail: 220px; }
+  .cino-mobile:not([data-rail-collapsed]) .cino-m-nav__rail-top { align-items: flex-start; padding-left: var(--cino-sp-3); }
+  .cino-mobile:not([data-rail-collapsed]) .cino-m-nav__item {
+    flex-direction: row;
+    justify-content: flex-start;
+    min-height: 56px;
+    padding: 0 var(--cino-sp-3);
+    font-size: var(--cino-fs-sub);
+    font-weight: 600;
+  }
+  .cino-mobile:not([data-rail-collapsed]) .cino-m-nav__pill { width: 100%; height: 48px; justify-items: start; padding-left: 16px; box-sizing: border-box; border-radius: 24px; }
+  .cino-mobile:not([data-rail-collapsed]) .cino-m-nav__label { position: absolute; left: calc(var(--cino-sp-3) + 56px); }
+  .cino-mobile:not([data-rail-collapsed]) .cino-m-badge { left: calc(var(--cino-sp-3) + 30px); top: 8px; }
+  .cino-mobile:not([data-rail-collapsed]) .cino-m-fab:not(:empty) { padding-right: 20px; }
+  .cino-m-content { max-width: 960px; }
+}
+@media (max-width: 839px) {
+  .cino-m-fab__label { display: none; }
+}
+.cino-mobile[data-rail-collapsed] .cino-m-fab__label { display: none; }
+.cino-m-nav__toggle .cino-m-icon--on { display: none; }
+@media (min-width: 840px) {
+  .cino-mobile:not([data-rail-collapsed]) .cino-m-nav__toggle .cino-m-icon--on { display: block; }
+  .cino-mobile:not([data-rail-collapsed]) .cino-m-nav__toggle .cino-m-icon--off { display: none; }
+}
+@media (max-width: 599px) {
+  .cino-m-fab__label { display: none; }
+}
+
+/* ---- Motion, contrast ----------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .cino-m-nav, .cino-m-nav *, .cino-m-appbar, .cino-m-appbar *, .cino-m-fab, .cino-m-sheet, .cino-m-sheet::backdrop { transition: none !important; animation: none !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .cino-mobile, .cino-touch { --cino-m-glass: var(--cino-group); }
+}
+@media (forced-colors: active) {
+  .cino-m-nav, .cino-m-nav--floating .cino-m-nav__tabs, .cino-m-nav--floating .cino-m-nav__search, .cino-m-appbar[data-collapsed], .cino-m-sheet, .cino-m-toolbar, .cino-m-fab { border: 1px solid CanvasText; }
+  .cino-m-nav__item[aria-selected="true"] .cino-m-nav__pill, .cino-m-nav__item[aria-current="page"] .cino-m-nav__pill { outline: 2px solid Highlight; }
+  .cino-m-badge { forced-color-adjust: none; background: Mark; color: MarkText; }
+  .cino-m-progress > span { background: Highlight; }
+}

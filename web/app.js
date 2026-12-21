@@ -8,10 +8,17 @@
      .cino-side-pane; Esc and .cino-side-pane__close close it and give the
      focus back to the toggle. */
 (function () {
-  function tabs(list) { return Array.prototype.slice.call(list.querySelectorAll('[role="tab"]')); }
+  // Tabs that are shown (a list can hide one, as mobile.css does with the
+  // search tab while a floating bar shows its own search button).
+  function allTabs(list) { return Array.prototype.slice.call(list.querySelectorAll('[role="tab"]')); }
+  function tabs(list) {
+    return allTabs(list).filter(function (t) {
+      return t.getClientRects().length > 0 || t.getAttribute("aria-selected") === "true";
+    });
+  }
   function select(tab) {
     var list = tab.closest('[role="tablist"]');
-    tabs(list).forEach(function (t) {
+    allTabs(list).forEach(function (t) {
       var on = t === tab;
       t.setAttribute("aria-selected", on ? "true" : "false");
       t.tabIndex = on ? 0 : -1;

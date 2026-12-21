@@ -50,7 +50,7 @@ It is built as a **foundation, not a style law**: apps compose their own screens
 
 ## Getting started
 
-`cino-ui` is published on crates.io (current version 0.14.1). Consumer apps declare a Cargo dependency on the crate instead of vendoring source. UDM uses an exact registry pin (`=x.y.z`) and never vendors; Yeager uses a similar registry pin and keeps an optional `[patch.crates-io]` to a tested main commit when needed. Current integration:
+`cino-ui` is published on crates.io (current version 0.14.2). Consumer apps declare a Cargo dependency on the crate instead of vendoring source. UDM uses an exact registry pin (`=x.y.z`) and never vendors; Yeager uses a similar registry pin and keeps an optional `[patch.crates-io]` to a tested main commit when needed. Current integration:
 
 1. Add `cino-ui` to `[dependencies]` in the app's `Cargo.toml` (with the Windows-side features it needs).
 2. In the app's `build.rs`, map `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()` and `slint_build::CompilerConfiguration::with_library_paths`.
@@ -273,6 +273,19 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 | `ActionBar` | Fixed bottom bar: a note on the left, buttons on the right (Back, Cancel, then the primary) | Layouts |
 | `CompactShell` | Compact utility or tray popover, about 320x480 (layout 7): header with name and settings button, scrolling body, status line | Layouts |
 
+### Mobile (`ui/mobile.slint`, 0.14.2)
+
+| Name | Purpose | Gallery page |
+|---|---|---|
+| `MobileShell`, `MobileBreakpoints` | Frame of a phone and tablet app: tab bar under 600px, rail from 600px, open rail from 840px; takes the safe area, swipes between tabs; `content-top`, `content-bottom` for pages | Mobile |
+| `NavBar`, `NavDestination` | Bottom tab bar, 3-5 items: docked or a floating capsule (`floating`) that shrinks on scroll (`minimized`), a separate search button (`show-search`), a dot or count on the icon (`badge`), arrow keys | Mobile |
+| `NavRail` | Side rail: collapsed 96px or open 220px (menu button), optional `Fab` | Mobile |
+| `TopAppBar` | 64px title bar: back button, title, action buttons; the large title folds with `collapse` | Mobile |
+| `MobilePage` | Scrolling page under a `TopAppBar` with a large title; reports `scrolled-down` | Mobile |
+| `FloatingToolbar`, `ToolbarButton` | Floating capsule toolbar (standard or `vibrant`), 48px round icon buttons | Mobile |
+| `Fab` | 56px floating action button; with `text` it is extended | Mobile |
+| `BottomSheet` | Sheet from the bottom with a grabber: drag down, tap the scrim or press Esc to close | Mobile |
+
 ### Dialogs and popups (`ui/dialogs.slint`)
 
 | Name | Purpose | Gallery page |
@@ -374,7 +387,7 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 ## FAQ
 
 **How is `cino-ui` distributed?**
-The crate is published on crates.io (current version 0.14.1), and the consumer apps UDM and Yeager both declare a Cargo dependency there: UDM pins exactly `=x.y.z` and never vendors, Yeager pins similarly with an optional `[patch.crates-io]` to a tested main commit. `build.rs` maps `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()`. Vendor-sync with `KIT-VERSION` is the legacy workflow for vendored copies.
+The crate is published on crates.io (current version 0.14.2), and the consumer apps UDM and Yeager both declare a Cargo dependency there: UDM pins exactly `=x.y.z` and never vendors, Yeager pins similarly with an optional `[patch.crates-io]` to a tested main commit. `build.rs` maps `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()`. Vendor-sync with `KIT-VERSION` is the legacy workflow for vendored copies.
 
 **How do the window frame and tray work?**
 The kit owns the window frame based on Yeager (no native Windows-drawn caption or border): `src/windows.rs` retains `WS_OVERLAPPEDWINDOW` and reclaims `WM_NCCALCSIZE` so the whole window is client area, while `WindowShell`, `TitleBar`, and `CaptionButton` paint the opaque `Theme.window-bg` with an 8px arc (`Theme.r-window`, or `Theme.r-window-small` 4px). Corners are clipped by a native window region (`CreateRoundRectRgn` + `SetWindowRgn`, 8 DIP scaled by DPI) with real `WM_NCHITTEST` hit-testing (caption drag, minimize, maximize, close, resize edges/corners, and `exclusions`), so **Snap** and **Snap Layouts** over the maximize button stay native. `CornerMode::Auto` hands corners to DWM on Windows 11 with a real GPU (smooth corners, with shadow). `FrameConfig.backdrop` defaults to `None`; Liquid Glass uses `ClearGlass` with `Smooth` or `Auto`. Switch backdrop at runtime with `set_window_backdrop`. The custom tray stays as before (`cino_ui::tray::TrayArt` recoloring `tray.bin` with the accent, `windows::tray_icon_size`, `windows::set_menu_theme`).

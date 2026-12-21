@@ -20,3 +20,4 @@ note_for_agent*
 .env
 .env.*
 !.env.example
+/examples/mobile/target

@@ -14,7 +14,7 @@ Kit có một khung điều hướng tự đổi theo bề rộng cửa sổ (`N
 
 Esc, bấm ra ngoài hoặc chọn một mục sẽ đóng thanh đang đè. Trong thanh icon, tên mục vẫn là tên đọc cho trình đọc màn hình.
 
-## Tám bố cục
+## Chín bố cục
 
 ### 1. Thanh bên và trang cài đặt
 
@@ -176,6 +176,34 @@ CompactShell {
 ```
 
 Trạng thái rỗng dùng `EmptyState`, đang tải dùng `Skeleton` (quy tắc 10).
+
+### 9. Điện thoại và máy tính bảng (0.14.2)
+
+App Slint trên Android hoặc màn hình cảm ứng nhỏ, theo Material 3 Expressive và iOS 26. `MobileShell` đổi theo bề rộng: dưới 600px là thanh tab dưới đáy (`NavBar`), 600-839px là rail thu gọn (`NavRail`, 96px), từ 840px là rail mở (220px, nhãn bên cạnh icon). Bật `Theme.touch` cho control 44px, truyền vùng an toàn của cửa sổ (`safe-area-insets`).
+
+- Thanh tab nổi (viên nang, mặc định ở Liquid Glass) thu nhỏ còn tab hiện tại khi trang cuộn xuống (`minimized` nối với `MobilePage.scrolled-down`); nút tìm kiếm tròn đứng riêng (`show-search`). Thanh dính đáy (Cinder) chiếm hết bề ngang.
+- `MobilePage` có tiêu đề lớn 34px, cuộn lên thì gập vào `TopAppBar`.
+- Thao tác theo ngữ cảnh (đã chọn một mục) dùng `FloatingToolbar` thay chỗ `Fab`; thêm mới dùng `Fab` hoặc `BottomSheet`.
+- Vuốt trái/phải trên nội dung để chuyển tab (`swipe-tabs`).
+
+Web (0.14.2): `web/mobile.css` + `web/mobile.js`, ví dụ `web/examples/mobile.html` (cài được như app, có manifest). App mẫu Android: `examples/mobile`.
+
+```slint
+MobileShell {
+    destinations: [{ text: "Trang chủ", icon: Fluent.home, selected-icon: Fluent.home-filled }, ...];
+    current <=> root.tab;
+    inset-top: root.safe-area-insets.top;
+    inset-bottom: root.safe-area-insets.bottom;
+    minimized: root.scrolled-down;
+    if root.tab == 0: MobilePage {
+        title: "Trang chủ";
+        top-inset: shell.content-top;
+        bottom-space: shell.content-bottom;
+        changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
+        GroupBox { ... }
+    }
+}
+```
 
 ## Mười quy tắc bố cục
 
