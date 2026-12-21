@@ -6,6 +6,14 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-21
+
+Bản vá, không phá tương thích; chỉ thêm file web. / A patch release with no breaking change; it only adds web files.
+
+### Added
+
+- Web: khung trượt `cino-carousel` (`web/components.css`) với `web/carousel.js` (không bắt buộc): nút Trước/Sau và chấm chọn slide (vùng bấm 44px, icon của kit, phím mũi tên), tự chuyển tùy chọn có nút Tạm dừng, dừng khi rê chuột hay focus bên trong, tắt hẳn khi giảm chuyển động hoặc tab bị ẩn; tên đọc "2 trên 3: ..." và `aria-roledescription`, slide khuất là `inert`; vuốt trên điện thoại; không JS thì các slide xếp dọc. `examples/home.html` có ví dụ ba app. / Web: a `cino-carousel` showcase (`web/components.css`) with `web/carousel.js` (optional): Previous / Next buttons and dots (44px targets, kit icons, arrow keys), optional rotation with a Pause button that waits on hover or focus inside and never runs under reduced motion or in a hidden tab; "2 of 3: ..." names and `aria-roledescription`, slides out of view are `inert`; swipe on touch screens; without JavaScript the slides stack. `examples/home.html` shows three apps.
+
 ## [0.14.0] - 2026-12-20
 
 Số giữa tăng vì `prefs::Appearance` có trường mới; mật độ gọn mặc định tắt nên giao diện app không đổi. / The middle number goes up because `prefs::Appearance` has a new field; the compact density is off by default, so apps look the same.
@@ -632,7 +640,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.14.1...HEAD
+[0.14.1]: https://github.com/iamcino/Cino-UI/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/iamcino/Cino-UI/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/iamcino/Cino-UI/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/iamcino/Cino-UI/compare/v0.12.1...v0.13.0
