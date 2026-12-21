@@ -149,6 +149,8 @@
 }
 .cino-brand:hover { text-decoration: none; }
 .cino-brand img, .cino-brand svg { width: 28px; height: 28px; }
+/* 0.14.1: the Cino logo pair (web/brand/), one image per theme. */
+.cino-brand__logo { flex: none; width: 28px; height: 28px; }
 .cino-nav { flex: 1; }
 .cino-nav ul { display: flex; gap: var(--cino-sp-1); margin: 0; padding: 0; list-style: none; }
 .cino-nav a {
