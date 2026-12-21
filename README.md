@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="ui/glyphs/grid.png" width="72" alt="cino-ui">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="web/brand/cino-logo-dark.svg">
+  <img src="web/brand/cino-logo-light.svg" width="72" alt="Cino">
+</picture>
 
 # cino-ui
 
