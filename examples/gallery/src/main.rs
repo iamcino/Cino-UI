@@ -18,6 +18,8 @@ mod layout_tests;
 mod font_tests;
 #[cfg(test)]
 mod logo_tests;
+#[cfg(test)]
+mod mobile_tests;
 
 slint::include_modules!();
 
@@ -238,6 +240,7 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
     ui.set_page(page_index);
     ui.set_dialog_open(dialog);
     ui.set_sheet_open(sheet);
+    ui.set_mobile_sheet_open(page == "mobile-sheet");
     let (width, height) =
         parse_size(&arg_value(args, "--size").unwrap_or_else(|| "880x620".into()));
     ui.window()
@@ -302,6 +305,7 @@ fn gallery_capture_state(page: &str) -> (i32, bool, bool) {
         "appearance" => 4,
         "layouts" => 5,
         "inputs" => 6,
+        "mobile" | "mobile-sheet" => 7,
         _ => 0,
     };
     (index, page == "dialog", page == "sheet")
@@ -726,6 +730,10 @@ fn interactive() -> Result<(), slint::PlatformError> {
     if std::env::var("GALLERY_COMPACT").is_ok_and(|v| v == "1") || std::env::args().any(|a| a == "--compact") {
         theme.set_compact(true);
     }
+    // GALLERY_TOUCH=1 (or --touch) shows the touch density (44px controls).
+    if std::env::var("GALLERY_TOUCH").is_ok_and(|v| v == "1") || std::env::args().any(|a| a == "--touch") {
+        theme.set_touch(true);
+    }
     let showcase_cache: Rc<RefCell<HashMap<(bool, i32), slint::Image>>> = Default::default();
     let get_showcase = {
         let cache = showcase_cache.clone();
@@ -993,7 +1001,7 @@ fn table_sort_number(column: i32, cell: &str) -> f64 {
 fn render_pages(args: &[String], dir: &Path) -> Result<(), slint::PlatformError> {
     cino_ui::render::init()?;
     let pages = arg_value(args, "--pages")
-        .unwrap_or_else(|| "controls,lists,dialogs,icons,appearance,layouts,inputs".into());
+        .unwrap_or_else(|| "controls,lists,dialogs,icons,appearance,layouts,inputs,mobile".into());
     let (width, height) = parse_size(&arg_value(args, "--size").unwrap_or_else(|| "1100x760".into()));
     let scale: f32 = arg_value(args, "--scale").and_then(|s| s.parse().ok()).unwrap_or(1.0);
     let meta = cino_ui::render::Meta {
@@ -1009,10 +1017,12 @@ fn render_pages(args: &[String], dir: &Path) -> Result<(), slint::PlatformError>
             ui.global::<Lang>().set_english(v.english);
             ui.global::<Motion>().set_reduced(true);
             ui.global::<Theme>().set_compact(has_flag(args, "--compact"));
+            ui.global::<Theme>().set_touch(has_flag(args, "--touch"));
             let (index, dialog, sheet) = gallery_capture_state(page);
             ui.set_page(index);
             ui.set_dialog_open(dialog);
             ui.set_sheet_open(sheet);
+            ui.set_mobile_sheet_open(page == "mobile-sheet");
             ui.show()?;
             let path = dir.join(v.file_name(page));
             let mut m = meta.with(v, width, height, scale);

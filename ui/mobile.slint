@@ -1,0 +1,835 @@
+// cino-ui 0.15: phone and tablet layouts (Android, a Slint app on a touch
+// screen). Built after Material 3 Expressive (flexible navigation bar,
+// navigation rail in place of the drawer, floating toolbar) and iOS 26
+// (floating tab bar that shrinks while the page scrolls down, a search
+// button apart from the tabs). Turn on `Theme.touch` for 44px controls.
+//
+//   MobileBreakpoints  window classes: compact (< 600px), medium
+//                      (600-839px), expanded (>= 840px).
+//   NavBar             bottom navigation for compact windows: docked
+//                      (full width) or floating (a capsule), labels under
+//                      or beside the icons, an optional search button.
+//   NavRail            side navigation for medium (collapsed, 96px) and
+//                      expanded (220px, labels beside) windows, with an
+//                      optional FAB on top.
+//   TopAppBar          title bar with back and actions; its large title
+//                      folds into the bar as the page scrolls.
+//   MobilePage         a scrolling page under a TopAppBar that reports
+//                      scroll direction (for NavBar.minimized).
+//   FloatingToolbar    contextual actions in a capsule over the content,
+//                      with ToolbarButton; Fab, a floating action button.
+//   BottomSheet        a modal sheet from the bottom with a grabber; drag
+//                      it down, tap the scrim or press Esc to close.
+//   MobileShell        puts it together: NavBar on phones, NavRail on
+//                      foldables and tablets, inside the safe area.
+
+import { Theme } from "theme.slint";
+import { SmoothRect } from "smooth.slint";
+import { Motion, Curves } from "motion.slint";
+import { InputModality, FocusRing } from "focus.slint";
+import { Icon, IconData } from "icons.slint";
+import { Fluent } from "fluent.slint";
+import { Lang } from "lang.slint";
+
+export struct NavDestination {
+    text: string,
+    icon: IconData,
+    // Optional Filled twin shown while selected.
+    selected-icon: IconData,
+    // Optional badge: "" none, "•" a dot, or a short count ("3", "99+").
+    badge: string,
+}
+
+export global MobileBreakpoints {
+    out property <length> medium: 600px;
+    out property <length> expanded: 840px;
+    // 0 compact (phones), 1 medium (foldables, small tablets), 2 expanded.
+    public pure function window-class(width: length) -> int {
+        return width >= expanded ? 2 : width >= medium ? 1 : 0;
+    }
+}
+
+// A round icon button for bars and toolbars, 48px (44px target at least).
+export component ToolbarButton {
+    in property <IconData> icon;
+    in property <string> label;
+    in property <bool> enabled: true;
+    in property <bool> on-accent: false;
+    callback clicked();
+    width: max(48px, Theme.h-control + Theme.line-grow);
+    height: self.width;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if (root.enabled) { root.clicked(); } }
+    opacity: root.enabled ? 1.0 : 0.5;
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: parent.height / 2;
+        fill: ta.pressed ? (root.on-accent ? Theme.on-accent.with-alpha(0.24) : Theme.sidebar-sel)
+            : ta.has-hover ? (root.on-accent ? Theme.on-accent.with-alpha(0.14) : Theme.sidebar-hover) : transparent;
+        animate fill { duration: Motion.fast; easing: Curves.standard; }
+    }
+    Icon { icon: root.icon; width: 22px; height: 22px; color: root.on-accent ? Theme.on-accent : Theme.label; }
+    fs := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) { root.clicked(); return accept; }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; x: -2px; y: -2px; width: parent.width + 4px; height: parent.height + 4px; }
+    ta := TouchArea {
+        enabled: root.enabled;
+        pointer-event(event) => { if (event.kind == PointerEventKind.down) { InputModality.pointer(); } }
+        clicked => { fs.focus(); root.clicked(); }
+    }
+}
+
+// Floating action button: 56px, or extended with `text`.
+export component Fab {
+    in property <IconData> icon: Fluent.add;
+    in property <string> text;
+    // Read when `text` is empty.
+    in property <string> label: root.text;
+    callback clicked();
+    height: max(56px, Theme.h-control + Theme.line-grow + 12px);
+    width: root.text == "" ? self.height : max(self.height, row.preferred-width);
+    horizontal-stretch: 0;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: 16px;
+        fill: ta.pressed ? Theme.accent-fill.darker(15%) : ta.has-hover ? Theme.accent-fill.darker(6%) : Theme.accent-fill;
+        shadow-blur: ta.pressed ? 4px : 10px;
+        shadow-offset-y: ta.pressed ? 1px : 3px;
+        shadow-color: Theme.shadow;
+        animate fill, shadow-blur { duration: Motion.fast; easing: Curves.standard; }
+    }
+    row := HorizontalLayout {
+        padding-left: 16px;
+        padding-right: root.text == "" ? 16px : 20px;
+        spacing: 12px;
+        alignment: center;
+        Icon { icon: root.icon; width: 24px; height: 24px; color: Theme.on-accent; y: (parent.height - self.height) / 2; }
+        if root.text != "": Text {
+            text: root.text;
+            vertical-alignment: center;
+            font-size: Theme.fs-heading;
+            font-weight: 600;
+            color: Theme.on-accent;
+        }
+    }
+    fs := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) { root.clicked(); return accept; }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; x: -3px; y: -3px; width: parent.width + 6px; height: parent.height + 6px; }
+    ta := TouchArea {
+        pointer-event(event) => { if (event.kind == PointerEventKind.down) { InputModality.pointer(); } }
+        clicked => { fs.focus(); root.clicked(); }
+    }
+}
+
+// One destination: icon in an indicator pill, label under it (stacked) or
+// beside it (inline). Used by NavBar and NavRail.
+component NavItem {
+    in property <NavDestination> item;
+    in property <bool> selected;
+    in property <bool> inline;
+    in property <bool> show-label: true;
+    in property <int> index;
+    in property <int> count;
+    callback clicked();
+    callback move(int);
+    out property <bool> has-focus: fs.has-focus;
+    public function take-focus() { fs.focus(); }
+    property <bool> has-selected-icon: root.item.selected-icon.uses-asset || root.item.selected-icon.stroke != "" || root.item.selected-icon.parts.length > 0 || root.item.selected-icon.glyph != "";
+    min-width: 48px;
+    min-height: 48px;
+    accessible-role: tab;
+    accessible-label: root.item.text;
+    accessible-description: root.item.badge == "" ? "" : root.item.badge == "•" ? Lang.t("Có mục mới", "New items") : root.item.badge;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-item-index: root.index;
+    accessible-item-count: root.count;
+    accessible-action-default => { root.clicked(); }
+
+    property <length> pill-w: root.inline ? (root.show-label ? 24px + 8px + label.preferred-width + 32px : 56px) : 56px;
+    property <length> pill-h: root.inline ? 40px : 32px;
+    property <length> stack-h: root.pill-h + (root.show-label ? 4px + label.preferred-height : 0px);
+
+    pill := Rectangle {
+        x: (parent.width - root.pill-w) / 2;
+        y: root.inline ? (parent.height - root.pill-h) / 2 : (parent.height - root.stack-h) / 2;
+        width: root.pill-w;
+        height: root.pill-h;
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: parent.height / 2;
+            fill: root.selected ? Theme.sidebar-sel : ta.pressed ? Theme.sidebar-hover.darker(5%) : ta.has-hover ? Theme.sidebar-hover : transparent;
+            stroke: root.selected && Theme.high-contrast ? Theme.sel-outline : transparent;
+            stroke-width: Theme.high-contrast ? 2px : 0px;
+            animate fill { duration: Motion.base; easing: Curves.decelerate; }
+        }
+        Icon {
+            x: root.inline && root.show-label ? 16px : (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: 24px;
+            height: 24px;
+            icon: root.selected && root.has-selected-icon ? root.item.selected-icon : root.item.icon;
+            color: root.selected ? Theme.accent-text : Theme.label2;
+        }
+        if root.inline && root.show-label: Text {
+            x: 16px + 24px + 8px;
+            height: parent.height;
+            vertical-alignment: center;
+            text: root.item.text;
+            font-size: Theme.fs-sub;
+            font-weight: 600;
+            color: root.selected ? Theme.label : Theme.label2;
+        }
+        // Badge on the icon's top-right corner.
+        if root.item.badge != "": Rectangle {
+            property <bool> dot: root.item.badge == "•";
+            x: (root.inline && root.show-label ? 16px : (parent.width - 24px) / 2) + 24px - (self.dot ? 6px : 8px);
+            y: (parent.height - 24px) / 2 - (self.dot ? 0px : 4px);
+            width: self.dot ? 8px : max(16px, badge-text.preferred-width + 8px);
+            height: self.dot ? 8px : 16px;
+            SmoothRect { width: parent.width; height: parent.height; radius: parent.height / 2; fill: Theme.danger; }
+            badge-text := Text {
+                visible: !parent.dot;
+                text: root.item.badge;
+                font-size: 11px;
+                font-weight: 700;
+                color: #ffffff;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+    }
+    label := Text {
+        visible: root.show-label && !root.inline;
+        x: (parent.width - self.width) / 2;
+        y: pill.y + root.pill-h + 4px;
+        width: min(self.preferred-width, parent.width - 4px);
+        text: root.item.text;
+        overflow: elide;
+        horizontal-alignment: center;
+        font-size: Theme.fs-caption;
+        font-weight: root.selected ? 700 : 500;
+        color: root.selected ? Theme.label : Theme.label2;
+    }
+    fs := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) { root.clicked(); return accept; }
+            if (event.text == Key.LeftArrow || event.text == Key.UpArrow) { root.move(-1); return accept; }
+            if (event.text == Key.RightArrow || event.text == Key.DownArrow) { root.move(1); return accept; }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; x: pill.x - 2px; y: pill.y - 2px; width: root.pill-w + 4px; height: root.pill-h + 4px; }
+    ta := TouchArea {
+        pointer-event(event) => { if (event.kind == PointerEventKind.down) { InputModality.pointer(); } }
+        clicked => { fs.focus(); root.clicked(); }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// NavBar: bottom navigation for compact windows (3 to 5 destinations).
+//
+//     NavBar {
+//         destinations: [{ text: "Trang chủ", icon: Fluent.home, selected-icon: Fluent.home-filled }, ...];
+//         current <=> root.tab;
+//         bottom-inset: root.safe-area-insets.bottom;
+//     }
+//
+// `floating`: a capsule over the content (iOS 26 / Liquid Glass look; the
+// default in the Liquid Glass family), else docked full width (Material 3
+// Expressive flexible bar). `minimized` (floating only) shrinks it to the
+// current destination while the page scrolls down; bind it to
+// MobilePage.scrolled-down. `show-search` adds a round search button
+// apart from the tabs. Arrow keys move between destinations.
+export component NavBar {
+    in property <[NavDestination]> destinations;
+    in-out property <int> current: 0;
+    in property <bool> floating: Theme.glass;
+    in property <bool> minimized: false;
+    // Labels beside the icons (medium widths). Auto from 600px.
+    in property <bool> inline: root.width >= MobileBreakpoints.medium;
+    in property <bool> show-search: false;
+    in property <string> search-label: Lang.t("Tìm kiếm", "Search");
+    in property <string> label: Lang.t("Điều hướng", "Navigation");
+    // Height of the system gesture bar or home indicator below the bar.
+    in property <length> bottom-inset: 0px;
+    callback selected(int);
+    callback search-clicked();
+    // Space the bar takes from the bottom of the window (content padding).
+    out property <length> occupied: root.floating ? bar-h + 16px + root.bottom-inset : bar-h + root.bottom-inset;
+
+    property <length> bar-h: root.inline ? 64px : (root.floating ? 64px : 72px) + 2 * Theme.line-grow;
+    property <bool> mini: root.floating && root.minimized;
+    property <length> side: 16px;
+    property <length> search-w: root.show-search ? bar-h : 0px;
+    property <length> full-w: root.width - 2 * root.side - (root.show-search ? root.search-w + 12px : 0px);
+    height: root.occupied;
+    accessible-role: tab-list;
+    accessible-label: root.label;
+
+    function pick(i: int) {
+        if (i >= 0 && i < root.destinations.length) {
+            root.current = i;
+            root.selected(i);
+        }
+    }
+
+    if !root.floating: Rectangle {
+        background: Theme.glass ? Theme.glass-popup : Theme.group;
+        Rectangle { y: 0px; height: 1px; background: Theme.separator; }
+        HorizontalLayout {
+            y: 0px;
+            height: root.bar-h;
+            padding-left: 8px;
+            padding-right: 8px;
+            for d[i] in root.destinations: NavItem {
+                item: d;
+                index: i;
+                count: root.destinations.length;
+                selected: i == root.current;
+                inline: root.inline;
+                clicked => { root.pick(i); }
+                move(step) => { root.pick(Math.mod(root.current + step + root.destinations.length, root.destinations.length)); }
+            }
+            if root.show-search: NavItem {
+                width: 72px;
+                item: { text: root.search-label, icon: Fluent.search };
+                show-label: !root.inline;
+                inline: root.inline;
+                clicked => { root.search-clicked(); }
+            }
+        }
+    }
+
+    if root.floating: capsule := Rectangle {
+        x: root.side;
+        y: 0px;
+        width: root.mini ? root.bar-h : root.full-w;
+        height: root.bar-h;
+        animate width { duration: Motion.base; easing: Curves.decelerate; }
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: parent.height / 2;
+            fill: Theme.glass ? Theme.glass-popup : Theme.group;
+            stroke: Theme.separator;
+            stroke-width: 1px;
+            shadow-blur: 18px;
+            shadow-offset-y: 4px;
+            shadow-color: Theme.shadow;
+        }
+        // Rounded clip, so the shadow above stays outside it.
+        Rectangle {
+            border-radius: parent.height / 2;
+            clip: true;
+            if !root.mini: HorizontalLayout {
+                padding-left: 6px;
+                padding-right: 6px;
+                for d[i] in root.destinations: NavItem {
+                    item: d;
+                    index: i;
+                    count: root.destinations.length;
+                    selected: i == root.current;
+                    inline: root.inline;
+                    clicked => { root.pick(i); }
+                    move(step) => { root.pick(Math.mod(root.current + step + root.destinations.length, root.destinations.length)); }
+                }
+            }
+            if root.mini && root.destinations.length > 0: NavItem {
+                item: root.destinations[root.current];
+                index: root.current;
+                count: root.destinations.length;
+                selected: true;
+                show-label: false;
+                clicked => { root.pick(root.current); }
+            }
+        }
+    }
+    if root.floating && root.show-search: Rectangle {
+        x: root.width - root.side - root.search-w;
+        y: 0px;
+        width: root.search-w;
+        height: root.bar-h;
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: parent.height / 2;
+            fill: Theme.glass ? Theme.glass-popup : Theme.group;
+            stroke: Theme.separator;
+            stroke-width: 1px;
+            shadow-blur: 18px;
+            shadow-offset-y: 4px;
+            shadow-color: Theme.shadow;
+        }
+        ToolbarButton {
+            icon: Fluent.search;
+            label: root.search-label;
+            clicked => { root.search-clicked(); }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// NavRail: side navigation for medium and expanded windows (Material 3
+// Expressive: it replaces the navigation drawer). Collapsed it is 96px with
+// labels under the icons; `expanded` widens it to 220px with labels beside
+// them. The menu button at the top toggles `expanded`; `show-fab` puts a
+// Fab under it.
+export component NavRail {
+    in property <[NavDestination]> destinations;
+    in-out property <int> current: 0;
+    in-out property <bool> expanded: false;
+    in property <bool> show-menu: true;
+    in property <bool> show-fab: false;
+    in property <IconData> fab-icon: Fluent.add;
+    in property <string> fab-text;
+    in property <string> menu-label: Lang.t("Mở rộng thanh điều hướng", "Expand navigation");
+    in property <string> label: Lang.t("Điều hướng", "Navigation");
+    in property <length> top-inset: 0px;
+    callback selected(int);
+    callback fab-clicked();
+    width: root.expanded ? 220px : 96px;
+    animate width { duration: Motion.base; easing: Curves.decelerate; }
+    accessible-role: tab-list;
+    accessible-label: root.label;
+    function pick(i: int) {
+        if (i >= 0 && i < root.destinations.length) {
+            root.current = i;
+            root.selected(i);
+        }
+    }
+    Rectangle { background: Theme.glass ? Theme.glass-popup : Theme.sidebar-bg; }
+    Rectangle { x: parent.width - 1px; width: 1px; background: Theme.separator; }
+    VerticalLayout {
+        padding-top: root.top-inset + 12px;
+        padding-bottom: 12px;
+        padding-left: root.expanded ? 12px : 4px;
+        padding-right: root.expanded ? 12px : 4px;
+        spacing: 4px;
+        alignment: start;
+        if root.show-menu: HorizontalLayout {
+            alignment: root.expanded ? start : center;
+            padding-left: root.expanded ? 8px : 0px;
+            ToolbarButton {
+                icon: root.expanded ? Fluent.chevron-left : Fluent.menu;
+                label: root.expanded ? Lang.t("Thu gọn thanh điều hướng", "Collapse navigation") : root.menu-label;
+                clicked => { root.expanded = !root.expanded; }
+            }
+        }
+        if root.show-fab: HorizontalLayout {
+            alignment: root.expanded ? start : center;
+            padding-left: root.expanded ? 4px : 0px;
+            padding-bottom: 12px;
+            Fab {
+                icon: root.fab-icon;
+                text: root.expanded ? root.fab-text : "";
+                label: root.fab-text == "" ? Lang.t("Thêm", "Add") : root.fab-text;
+                clicked => { root.fab-clicked(); }
+            }
+        }
+        for d[i] in root.destinations: NavItem {
+            height: root.expanded ? 56px : 64px + Theme.line-grow;
+            item: d;
+            index: i;
+            count: root.destinations.length;
+            selected: i == root.current;
+            inline: root.expanded;
+            clicked => { root.pick(i); }
+            move(step) => { root.pick(Math.mod(root.current + step + root.destinations.length, root.destinations.length)); }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// TopAppBar: 64px bar with an optional back button, the title and action
+// buttons (children, usually ToolbarButton). With `large`, a 34px title
+// sits under the bar and folds into it as `collapse` goes from 0 to 1
+// (MobilePage sets it from the scroll position).
+export component TopAppBar {
+    in property <string> title;
+    in property <bool> large: false;
+    in property <float> collapse: 0;
+    in property <bool> show-back: false;
+    in property <string> back-label: Lang.t("Quay lại", "Back");
+    in property <length> top-inset: 0px;
+    // Draw the bottom separator and fill once the content scrolls under.
+    in property <bool> raised: root.collapse > 0.98;
+    callback back();
+    property <length> bar-h: 64px + Theme.line-grow;
+    property <length> big-h: root.large ? (52px + 1.6 * Theme.line-grow) * (1 - clamp(root.collapse, 0, 1)) : 0px;
+    height: root.top-inset + root.bar-h + root.big-h;
+    Rectangle {
+        background: root.raised ? (Theme.glass ? Theme.glass-popup : Theme.group) : Theme.window-bg;
+        animate background { duration: Motion.base; easing: Curves.standard; }
+    }
+    if root.raised: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.separator; }
+    HorizontalLayout {
+        y: root.top-inset;
+        height: root.bar-h;
+        padding-left: root.show-back ? 4px : 16px;
+        padding-right: 4px;
+        spacing: 4px;
+        if root.show-back: VerticalLayout {
+            alignment: center;
+            ToolbarButton { icon: Fluent.back; label: root.back-label; clicked => { root.back(); } }
+        }
+        Text {
+            horizontal-stretch: 1;
+            text: root.title;
+            vertical-alignment: center;
+            overflow: elide;
+            font-size: Theme.fs-title;
+            font-weight: 600;
+            color: Theme.label;
+            opacity: root.large ? clamp((root.collapse - 0.6) / 0.4, 0, 1) : 1;
+            // The one title screen readers read; the large copy is silent.
+            accessible-role: text;
+            accessible-label: root.title;
+        }
+        HorizontalLayout {
+            alignment: end;
+            horizontal-stretch: 0;
+            VerticalLayout { alignment: center; HorizontalLayout { spacing: 0px; @children } }
+        }
+    }
+    if root.large: Text {
+        x: 16px;
+        y: root.top-inset + root.bar-h + root.big-h - self.height - 8px;
+        width: parent.width - 32px;
+        text: root.title;
+        overflow: elide;
+        font-size: 34px * clamp(Theme.fs-body / 14px, 1, 2.25);
+        font-weight: 700;
+        color: Theme.label;
+        opacity: clamp(1 - root.collapse * 1.6, 0, 1);
+        accessible-role: none;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// MobilePage: a scrolling column under a TopAppBar. The large title folds
+// as the page scrolls; `scrolled-down` turns true while the person scrolls
+// down and false when they scroll up (bind NavBar.minimized to it).
+// `bottom-space` keeps the last item above a floating NavBar.
+export component MobilePage {
+    in property <string> title;
+    in property <bool> large-title: true;
+    in property <bool> show-back: false;
+    in property <length> top-inset: 0px;
+    in property <length> bottom-space: 0px;
+    in property <length> page-padding: 16px;
+    in property <length> spacing: 12px;
+    out property <bool> scrolled-down: false;
+    callback back();
+    // Fills its parent unless sized.
+    width: 100%;
+    height: 100%;
+    property <length> fold: 52px + 1.6 * Theme.line-grow;
+    property <length> last-y: 0px;
+    accessible-role: groupbox;
+    accessible-label: root.title;
+    bar := TopAppBar {
+        y: 0px;
+        width: root.width;
+        z: 1;
+        title: root.title;
+        large: root.large-title;
+        show-back: root.show-back;
+        top-inset: root.top-inset;
+        collapse: root.large-title ? clamp(-flick.viewport-y / root.fold, 0, 1) : (flick.viewport-y < 0 ? 1 : 0);
+        back => { root.back(); }
+    }
+    flick := Flickable {
+        y: bar.height;
+        height: root.height - bar.height;
+        content-height: max(self.height, col.preferred-height);
+        changed viewport-y => {
+            if (self.viewport-y < root.last-y - 4px) {
+                root.scrolled-down = true;
+                root.last-y = self.viewport-y;
+            } else if (self.viewport-y > root.last-y + 4px || self.viewport-y >= 0px) {
+                root.scrolled-down = false;
+                root.last-y = self.viewport-y;
+            }
+        }
+        col := VerticalLayout {
+            width: flick.width;
+            padding: root.page-padding;
+            padding-bottom: root.page-padding + root.bottom-space;
+            spacing: root.spacing;
+            alignment: start;
+            @children
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// FloatingToolbar: contextual actions in a capsule above the content
+// (Material 3 Expressive). Children are ToolbarButtons; `vibrant` uses the
+// accent fill for an edit mode. Place it bottom-centre, above the NavBar.
+export component FloatingToolbar {
+    in property <bool> vibrant: false;
+    in property <string> label: Lang.t("Thao tác", "Actions");
+    height: 64px + Theme.line-grow;
+    width: row.preferred-width;
+    horizontal-stretch: 0;
+    accessible-role: groupbox;
+    accessible-label: root.label;
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: parent.height / 2;
+        fill: root.vibrant ? Theme.accent-fill : (Theme.glass ? Theme.glass-popup : Theme.group);
+        stroke: root.vibrant ? transparent : Theme.separator;
+        stroke-width: 1px;
+        shadow-blur: 18px;
+        shadow-offset-y: 4px;
+        shadow-color: Theme.shadow;
+    }
+    row := HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 4px;
+        alignment: center;
+        VerticalLayout { alignment: center; HorizontalLayout { spacing: 4px; @children } }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// BottomSheet: a modal sheet over the bottom of the window. Fill it like a
+// page (children stack vertically). Drag the grabber down, tap the scrim or
+// press Esc to close; `closed` fires after.
+export component BottomSheet {
+    in-out property <bool> open: false;
+    in property <string> title;
+    in property <length> bottom-inset: 0px;
+    // Highest the sheet grows, as a share of the window.
+    in property <float> max-share: 0.9;
+    in property <string> close-label: Lang.t("Đóng", "Close");
+    callback closed();
+    // Fills its parent unless sized.
+    width: 100%;
+    height: 100%;
+    property <length> drag: 0px;
+    property <length> sheet-h: min(root.height * root.max-share, body.preferred-height + 48px + root.bottom-inset);
+    property <bool> entered: false;
+    visible: root.open || sheet.y < root.height - 1px;
+    function close() {
+        root.open = false;
+        root.drag = 0px;
+        root.closed();
+    }
+    changed open => {
+        if (root.open) { root.entered = false; fs.focus(); }
+    }
+    Timer {
+        interval: 1ms;
+        running: root.open && !root.entered;
+        triggered => { root.entered = true; }
+    }
+    scrim := TouchArea {
+        clicked => { root.close(); }
+        Rectangle {
+            background: root.open && root.entered ? Theme.scrim : Theme.scrim.transparentize(100%);
+            animate background { duration: Motion.enter; easing: Curves.standard; }
+        }
+    }
+    sheet := Rectangle {
+        y: root.open && root.entered ? root.height - root.sheet-h + root.drag : root.height;
+        height: root.sheet-h + 40px;
+        animate y { duration: root.drag > 0px ? 0ms : Motion.enter; easing: root.open ? Curves.decelerate : Curves.accelerate; }
+        accessible-role: groupbox;
+        accessible-label: root.title;
+        TouchArea { }
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: 28px;
+            fill: Theme.glass ? Theme.glass-popup : Theme.group;
+            shadow-blur: 24px;
+            shadow-color: Theme.shadow;
+        }
+        grab := TouchArea {
+            y: 0px;
+            height: 32px;
+            moved => { root.drag = max(0px, self.mouse-y - self.pressed-y + root.drag); }
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.up) {
+                    if (root.drag > root.sheet-h * 0.3) { root.close(); } else { root.drag = 0px; }
+                }
+            }
+            Rectangle {
+                y: 12px;
+                width: 32px;
+                height: 4px;
+                border-radius: 2px;
+                background: Theme.label3;
+            }
+        }
+        body := VerticalLayout {
+            y: 32px;
+            height: root.sheet-h - 32px;
+            padding-left: 16px;
+            padding-right: 16px;
+            padding-bottom: 16px + root.bottom-inset;
+            spacing: 12px;
+            alignment: start;
+            if root.title != "": Text {
+                text: root.title;
+                font-size: Theme.fs-title;
+                font-weight: 600;
+                color: Theme.label;
+            }
+            @children
+        }
+    }
+    fs := FocusScope {
+        width: 0px;
+        height: 0px;
+        key-pressed(event) => {
+            if (event.text == Key.Escape) { root.close(); return accept; }
+            reject
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// MobileShell: the adaptive frame of a phone or tablet app. Pass the
+// window's safe area; the content (children) fills what is left.
+//
+//     MobileShell {
+//         destinations: [...];
+//         current <=> root.tab;
+//         inset-top: root.safe-area-insets.top;
+//         inset-bottom: root.safe-area-insets.bottom;
+//         minimized: page.scrolled-down;
+//         if root.tab == 0: page := MobilePage { title: "Trang chủ"; bottom-space: shell.content-bottom; ... }
+//     }
+//
+// Compact windows get a NavBar at the bottom (floating in Liquid Glass,
+// docked in Cinder; the content runs under a floating bar, so give pages
+// `bottom-space: content-bottom`); medium windows a collapsed NavRail;
+// expanded windows an expanded one.
+export component MobileShell {
+    in property <[NavDestination]> destinations;
+    in-out property <int> current: 0;
+    in property <length> inset-top: 0px;
+    in property <length> inset-bottom: 0px;
+    in property <length> inset-left: 0px;
+    in property <length> inset-right: 0px;
+    in property <bool> floating-bar: Theme.glass;
+    in property <bool> minimized: false;
+    in property <bool> show-search: false;
+    in property <bool> show-fab: false;
+    in property <IconData> fab-icon: Fluent.add;
+    in property <string> fab-text;
+    callback selected(int);
+    callback search-clicked();
+    callback fab-clicked();
+    // Fills its parent unless sized.
+    width: 100%;
+    height: 100%;
+    out property <int> window-class: MobileBreakpoints.window-class(root.width - root.inset-left - root.inset-right);
+    // Bottom padding pages need so their last item clears a floating bar.
+    out property <length> content-bottom: root.window-class == 0 && root.floating-bar ? bar.occupied : 0px;
+    // Top inset pages should apply (the rail already covers its own).
+    out property <length> content-top: root.inset-top;
+    // Swipe left or right on the content to move between destinations.
+    in property <bool> swipe-tabs: true;
+    // The rail opens on expanded windows and folds on medium ones; the
+    // menu button can still toggle it until the window class changes.
+    property <bool> rail-open: root.window-class == 2;
+    changed window-class => { root.rail-open = root.window-class == 2; }
+    function pick(i: int) {
+        if (i >= 0 && i < root.destinations.length && i != root.current) {
+            root.current = i;
+            root.selected(i);
+        }
+    }
+    Rectangle { background: Theme.window-bg; }
+    rail := NavRail {
+        visible: root.window-class > 0;
+        x: root.inset-left;
+        y: 0px;
+        height: root.height - root.inset-bottom;
+        destinations: root.destinations;
+        current <=> root.current;
+        expanded <=> root.rail-open;
+        top-inset: root.inset-top;
+        show-fab: root.show-fab;
+        fab-icon: root.fab-icon;
+        fab-text: root.fab-text;
+        selected(i) => { root.selected(i); }
+        fab-clicked => { root.fab-clicked(); }
+    }
+    content := Rectangle {
+        x: root.window-class == 0 ? root.inset-left : rail.x + rail.width;
+        width: root.width - self.x - root.inset-right;
+        height: root.window-class == 0 && !root.floating-bar ? root.height - bar.occupied : root.height;
+        swipe := SwipeGestureHandler {
+            width: 100%;
+            height: 100%;
+            handle-swipe-left: root.swipe-tabs && root.current < root.destinations.length - 1;
+            handle-swipe-right: root.swipe-tabs && root.current > 0;
+            swiped => {
+                if (self.current-position.x < self.pressed-position.x - 64px) {
+                    root.pick(root.current + 1);
+                } else if (self.current-position.x > self.pressed-position.x + 64px) {
+                    root.pick(root.current - 1);
+                }
+            }
+            @children
+        }
+    }
+    bar := NavBar {
+        visible: root.window-class == 0;
+        x: root.inset-left;
+        y: root.height - self.height;
+        width: root.width - root.inset-left - root.inset-right;
+        destinations: root.destinations;
+        current <=> root.current;
+        floating: root.floating-bar;
+        minimized: root.minimized;
+        show-search: root.show-search;
+        bottom-inset: root.inset-bottom;
+        selected(i) => { root.selected(i); }
+        search-clicked => { root.search-clicked(); }
+    }
+    if root.window-class == 0 && root.show-fab: Fab {
+        x: root.width - root.inset-right - self.width - 16px;
+        y: root.height - bar.occupied - self.height - 16px;
+        icon: root.fab-icon;
+        text: root.fab-text;
+        label: root.fab-text == "" ? Lang.t("Thêm", "Add") : root.fab-text;
+        clicked => { root.fab-clicked(); }
+    }
+}

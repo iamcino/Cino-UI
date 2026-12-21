@@ -13,6 +13,7 @@ import {
     Checkbox, ComboBox, SearchBox, TooltipBubble, Expander, SelectorBar, NumberBox, EmptyState, Skeleton, Avatar, Breadcrumb, CommandBar, CommandButton, CommandSeparator,
     SidePane, WizardSteps, ActionBar, CompactShell,
     DataTable, TableColumn, SortOrder,
+    NavDestination, MobileBreakpoints, ToolbarButton, Fab, NavBar, NavRail, TopAppBar, MobilePage, FloatingToolbar, BottomSheet, MobileShell,
 } from "@cino-ui";
 export { Theme, Lang, InputModality, Motion, FocusReturn } from "@cino-ui";
 // Every optional font pack, so the Appearance page can switch between them.
@@ -23,6 +24,17 @@ import { Lexend } from "@cino-ui-fonts/lexend.slint";
 import { Geist } from "@cino-ui-fonts/geist.slint";
 export { ProbeWindow, Dlg02bProbe, Dlg05bProbe } from "probes.slint";
 export { SidebarStretchProbe, SidebarFillerProbe, NavProbe, LogoProbe } from "layout_probes.slint";
+
+// A phone-sized, clipped frame for the mobile demos (320 x 640).
+component PhoneFrame inherits Rectangle {
+    width: 320px;
+    height: 640px;
+    border-radius: 28px;
+    border-width: 1px;
+    border-color: Theme.separator;
+    background: Theme.window-bg;
+    clip: true;
+}
 
 // A bordered, clipped box of fixed height for one layout demo.
 component LayoutFrame inherits Rectangle {
@@ -104,6 +116,18 @@ export component GalleryWindow inherits Window {
     in-out property <bool> pane-open: true;
     in-out property <bool> expander-open: true;
     in-out property <bool> loading: true;
+    // 0.15 mobile.
+    in-out property <int> phone-tab: 0;
+    in-out property <int> phone2-tab: 1;
+    in-out property <int> tablet-tab: 0;
+    in-out property <bool> mobile-sheet-open: false;
+    in-out property <bool> selecting: false;
+    property <[NavDestination]> phone-tabs: [
+        { text: Lang.t("Trang chủ", "Home"), icon: Fluent.home, selected-icon: Fluent.home-filled },
+        { text: Lang.t("Tải về", "Downloads"), icon: Fluent.download, selected-icon: Fluent.download-filled, badge: "3" },
+        { text: Lang.t("Thư viện", "Library"), icon: Fluent.library, selected-icon: Fluent.library-filled },
+        { text: Lang.t("Cài đặt", "Settings"), icon: Fluent.settings, selected-icon: Fluent.settings-filled, badge: "•" },
+    ];
 
     property <[{title: string, icon: IconData, filled: IconData}]> pages: [
         { title: Lang.t("Điều khiển", "Controls"), icon: Fluent.settings, filled: Fluent.settings-filled },
@@ -113,6 +137,7 @@ export component GalleryWindow inherits Window {
         { title: Lang.t("Giao diện", "Appearance"), icon: Fluent.dark-theme, filled: Fluent.dark-theme-filled },
         { title: Lang.t("Bố cục", "Layouts"), icon: Fluent.board, filled: Fluent.board-filled },
         { title: Lang.t("Nhập liệu", "Inputs"), icon: Fluent.edit, filled: Fluent.edit-filled },
+        { title: Lang.t("Di động", "Mobile"), icon: Fluent.apps, filled: Fluent.apps-filled },
     ];
 
     WindowShell {
@@ -1037,6 +1062,103 @@ export component GalleryWindow inherits Window {
                                         checked: i != 1;
                                     }
                                     Skeleton { height: 40px; radius: Theme.r-group; }
+                                }
+                            }
+                        }
+                    }
+                    if root.page == 7: Page {
+                        description: Lang.t("Bố cục điện thoại và máy tính bảng (0.15): thanh tab dưới đáy nổi hoặc dính đáy, rail bên cạnh từ 600px, tiêu đề lớn thu lại khi cuộn, thanh công cụ nổi, FAB và bottom sheet. Bật Theme.touch cho control 44px.", "Phone and tablet layouts (0.15): a floating or docked bottom tab bar, a side rail from 600px, a large title that folds on scroll, a floating toolbar, a FAB and a bottom sheet. Turn on Theme.touch for 44px controls.");
+                        HorizontalLayout {
+                            spacing: Theme.sp-4;
+                            alignment: start;
+                            PhoneFrame {
+                                phone := MobileShell {
+                                    destinations: root.phone-tabs;
+                                    current <=> root.phone-tab;
+                                    floating-bar: true;
+                                    show-search: true;
+                                    inset-top: 24px;
+                                    inset-bottom: 16px;
+                                    minimized: home.scrolled-down;
+                                    home := MobilePage {
+                                        title: root.phone-tabs[root.phone-tab].text;
+                                        top-inset: phone.content-top;
+                                        bottom-space: phone.content-bottom;
+                                        HorizontalLayout {
+                                            spacing: Theme.sp-3;
+                                            StatTile { label: Lang.t("Tốc độ", "Speed"); value: "12.4"; unit: "MB/s"; }
+                                            StatTile { label: Lang.t("Còn lại", "Left"); value: "3"; unit: Lang.t("tệp", "files"); }
+                                        }
+                                        for t[i] in [Lang.t("Báo cáo tuần", "Weekly report"), "photos.zip", "podcast-07.mp3", "dataset.csv", "setup.exe", "notes.md"]: ListRow {
+                                            label: t;
+                                            last: i == 5;
+                                            Text { text: t; color: Theme.label; font-size: Theme.fs-body; vertical-alignment: center; overflow: elide; }
+                                        }
+                                    }
+                                }
+                            }
+                            PhoneFrame {
+                                phone2 := MobileShell {
+                                    destinations: root.phone-tabs;
+                                    current <=> root.phone2-tab;
+                                    floating-bar: false;
+                                    show-fab: !root.selecting;
+                                    inset-top: 24px;
+                                    inset-bottom: 16px;
+                                    fab-clicked => { root.mobile-sheet-open = true; }
+                                    MobilePage {
+                                        title: Lang.t("Tải về", "Downloads");
+                                        large-title: false;
+                                        top-inset: phone2.content-top;
+                                        bottom-space: root.selecting ? 96px : 0px;
+                                        for t[i] in ["report-2027.pdf", "photos.zip", "podcast-07.mp3"]: ListRow {
+                                            label: t;
+                                            selected: root.selecting && i == 0;
+                                            last: i == 2;
+                                            clicked => { root.selecting = !root.selecting; }
+                                            Text { text: t; color: Theme.label; font-size: Theme.fs-body; vertical-alignment: center; overflow: elide; }
+                                        }
+                                        Text { text: Lang.t("Chạm một tệp để hiện thanh công cụ nổi; nút + mở bottom sheet.", "Tap a file for the floating toolbar; the + button opens a bottom sheet."); color: Theme.label2; font-size: Theme.fs-sub; wrap: word-wrap; }
+                                    }
+                                    if root.selecting: FloatingToolbar {
+                                        x: (parent.width - self.width) / 2;
+                                        y: parent.height - self.height - 16px;
+                                        vibrant: true;
+                                        ToolbarButton { icon: Fluent.share; label: Lang.t("Chia sẻ", "Share"); on-accent: true; }
+                                        ToolbarButton { icon: Fluent.copy; label: Lang.t("Sao chép", "Copy"); on-accent: true; }
+                                        ToolbarButton { icon: Fluent.delete; label: Lang.t("Xoá", "Delete"); on-accent: true; }
+                                        ToolbarButton { icon: Fluent.dismiss; label: Lang.t("Bỏ chọn", "Clear selection"); on-accent: true; clicked => { root.selecting = false; } }
+                                    }
+                                }
+                                BottomSheet {
+                                    open <=> root.mobile-sheet-open;
+                                    title: Lang.t("Tải tệp mới", "New download");
+                                    bottom-inset: 16px;
+                                    TextField { label: Lang.t("Địa chỉ", "Address"); placeholder: "https://"; }
+                                    HorizontalLayout {
+                                        alignment: end;
+                                        spacing: Theme.sp-2;
+                                        PillButton { text: Lang.t("Huỷ", "Cancel"); clicked => { root.mobile-sheet-open = false; } }
+                                        PillButton { text: Lang.t("Tải", "Download"); primary: true; clicked => { root.mobile-sheet-open = false; } }
+                                    }
+                                }
+                            }
+                        }
+                        Text { text: Lang.t("Máy gập / máy tính bảng (700px): rail thay thanh tab", "Foldable / tablet (700px): a rail in place of the tab bar"); font-size: Theme.fs-heading; font-weight: 600; color: Theme.label; }
+                        LayoutFrame {
+                            width: 700px;
+                            height: 380px;
+                            tablet := MobileShell {
+                                destinations: root.phone-tabs;
+                                current <=> root.tablet-tab;
+                                show-fab: true;
+                                MobilePage {
+                                    title: root.phone-tabs[root.tablet-tab].text;
+                                    for t[i] in [Lang.t("Báo cáo tuần", "Weekly report"), "photos.zip", "podcast-07.mp3"]: ListRow {
+                                        label: t;
+                                        last: i == 2;
+                                        Text { text: t; color: Theme.label; font-size: Theme.fs-body; vertical-alignment: center; overflow: elide; }
+                                    }
                                 }
                             }
                         }

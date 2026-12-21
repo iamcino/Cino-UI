@@ -548,12 +548,18 @@ export global Theme {
     // spacing and icons stay; text size still grows each height. One
     // density per window: set it once at start, as the app's setting.
     in-out property <bool> compact: false;
-    out property <length> density-cut: compact ? 4px : 0px;
-    // Buttons, fields, combo boxes, search, number box (32px / 28px).
+    // `touch: true` is the phone and tablet density: every fixed height
+    // grows by 12px, so controls are 44px, list items 48px, bars 52px
+    // and rows 56px (Apple HIG 44pt, Material 48dp targets). It wins over
+    // `compact`. Mobile parts in mobile.slint use it; set it once at start
+    // on touch-first devices (Android, small touch screens).
+    in-out property <bool> touch: false;
+    out property <length> density-cut: touch ? -12px : compact ? 4px : 0px;
+    // Buttons, fields, combo boxes, search, number box (32 / 28 / 44px).
     out property <length> h-control: 32px - density-cut;
-    // Sidebar items, list items, table rows (36px / 32px).
+    // Sidebar items, list items, table rows (36 / 32 / 48px).
     out property <length> h-item: 36px - density-cut;
-    // Tab rows and command bars (40px / 36px).
+    // Tab rows and command bars (40 / 36 / 52px).
     out property <length> h-bar: 40px - density-cut;
 
     // --- Space (4px scale) ---

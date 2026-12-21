@@ -56,7 +56,7 @@ fn every_reachable_control_has_a_name() {
     let ui = GalleryWindow::new().unwrap();
     ui.show().unwrap();
     let mut missing = Vec::new();
-    for page in 0..7 {
+    for page in 0..8 {
         ui.set_page(page);
         if page == 0 {
             // The controls page alone has well over 20: the check is not vacuous.
@@ -70,6 +70,11 @@ fn every_reachable_control_has_a_name() {
     ui.set_dialog_open(false);
     ui.set_sheet_open(true);
     missing.extend(unnamed(&ui).into_iter().map(|m| format!("sheet: {m}")));
+    ui.set_sheet_open(false);
+    ui.set_page(7);
+    ui.set_mobile_sheet_open(true);
+    ui.set_selecting(true);
+    missing.extend(unnamed(&ui).into_iter().map(|m| format!("mobile: {m}")));
     assert!(missing.is_empty(), "controls without a name: {missing:#?}");
 }
 
