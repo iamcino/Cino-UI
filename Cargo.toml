@@ -38,7 +38,7 @@ glass-optics = ["runtime"]
 slint = { version = "1.19.1", optional = true, default-features = false, features = ["std", "compat-1-2"] }
 raw-window-handle = { version = "0.6.2", optional = true }
 # PNG encoder for `render` (already in Slint's own dependency tree).
-png = { version = "0.18", optional = true }
+png = { version = "0.18.1", optional = true }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.101", optional = true, features = [
