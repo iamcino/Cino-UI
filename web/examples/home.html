@@ -24,8 +24,12 @@
       </ul>
     </nav>
     <div class="cino-header__tools">
-      <a class="cino-lang" href="#" hreflang="en" lang="en" aria-label="English version">EN</a>
-      <button class="cino-icon-button" type="button" data-cino-theme-toggle aria-label="Giao diện tối" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16V2z"/><path d="M10 1a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 1.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z"/></svg></button>
+      <a class="cino-lang cino-lang--tag" href="#" hreflang="en" lang="en" aria-label="English"><span>EN</span></a>
+      <button class="cino-icon-button" type="button" data-cino-theme-cycle>
+        <svg class="cino-icon" data-mode="auto" aria-hidden="true"><use href="../icons/sprite.svg#cino-dark-theme"/></svg>
+        <svg class="cino-icon" data-mode="light" aria-hidden="true"><use href="../icons/sprite.svg#cino-sun"/></svg>
+        <svg class="cino-icon" data-mode="dark" aria-hidden="true"><use href="../icons/sprite.svg#cino-moon"/></svg>
+      </button>
     </div>
   </div>
 </header>

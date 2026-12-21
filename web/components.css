@@ -195,6 +195,27 @@
   text-decoration: none;
 }
 .cino-lang:hover { background: var(--cino-sidebar-hover); text-decoration: none; }
+/* 0.14.1: the language as a small tag, the same 44px square as the theme
+   button: <a class="cino-lang cino-lang--tag" href="/en/" hreflang="en"
+   lang="en" aria-label="English"><span>EN</span></a> (VIE for Vietnamese). */
+.cino-lang--tag { width: var(--cino-target); padding: 0; }
+.cino-lang--tag > span {
+  display: inline-block;
+  min-width: 26px;
+  padding: 1px 3px;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  font-size: var(--cino-fs-caption);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+/* 0.14.1: the three-mode theme button (theme.js, data-cino-theme-cycle)
+   shows the icon for the current mode, read from data-theme. */
+[data-cino-theme-cycle] [data-mode] { display: none; }
+:root:not([data-theme]) [data-cino-theme-cycle] [data-mode="auto"],
+:root[data-theme="light"] [data-cino-theme-cycle] [data-mode="light"],
+:root[data-theme="dark"] [data-cino-theme-cycle] [data-mode="dark"] { display: block; }
 
 @media (max-width: 640px) {
   .cino-header__inner { flex-wrap: wrap; gap: 0 var(--cino-sp-2); min-height: 56px; }
