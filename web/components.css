@@ -425,3 +425,77 @@
   .cino-nav a[aria-current="page"]::after, .cino-features li::before { background: Highlight; forced-color-adjust: none; }
   .cino-header { backdrop-filter: none; }
 }
+
+/* ---- Carousel (0.14.1) ------------------------------------------------ */
+/* A rotating showcase, one slide at a time (for example one app each).
+   <section class="cino-carousel" data-cino-carousel aria-label="Ứng dụng"
+            data-autoplay="7000">              (autoplay is optional)
+     <div class="cino-carousel__track">
+       <article class="cino-carousel__slide" data-name="UDM">...</article>
+       ...
+     </div>
+   </section>
+   carousel.js adds aria-roledescription, the "2 trên 3: UDM" names, the
+   Previous / Next buttons, the dots and the Pause button, swipe, and
+   pauses on hover, on focus inside and under prefers-reduced-motion.
+   Without the script every slide shows, stacked, and nothing is lost.
+   The slide change uses the kit's motion: 200ms, Fluent decelerate
+   (ui/motion.slint Motion.enter, Curves.decelerate). */
+.cino-carousel {
+  --cino-motion-enter: 200ms;
+  --cino-ease-decelerate: cubic-bezier(0.1, 0.9, 0.2, 1);
+  position: relative;
+}
+.cino-carousel__track { display: grid; gap: var(--cino-sp-8); }
+.cino-carousel__slide { min-width: 0; }
+
+/* With the script: one slide in view, the others off to the side. */
+/* The slides get 24px of room on each side, so shadows of pictures at
+   their edges are not cut; the margin keeps the content aligned. */
+.cino-carousel[data-ready] { overflow: hidden; margin-inline: calc(-1 * var(--cino-sp-6)); }
+.cino-carousel[data-ready] .cino-carousel__slide { padding-inline: var(--cino-sp-6); }
+.cino-carousel[data-ready] .cino-carousel__track {
+  display: flex;
+  gap: 0;
+  transform: translateX(calc(var(--cino-carousel-index, 0) * -100%));
+  transition: transform var(--cino-motion-enter) var(--cino-ease-decelerate);
+  touch-action: pan-y;
+}
+.cino-carousel[data-ready] .cino-carousel__slide { flex: 0 0 100%; }
+.cino-carousel[data-dragging] .cino-carousel__track { transition: none; }
+
+.cino-carousel__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cino-sp-2);
+  margin-top: var(--cino-sp-4);
+}
+.cino-carousel__dots { display: flex; align-items: center; }
+/* Each dot is a 44px target with a small visible mark. */
+.cino-carousel__dot {
+  display: inline-grid;
+  place-items: center;
+  width: var(--cino-target);
+  height: var(--cino-target);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.cino-carousel__dot::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--cino-label2);
+  transition: width var(--cino-motion-enter) var(--cino-ease-decelerate), background-color var(--cino-motion-enter);
+}
+.cino-carousel__dot:hover::before { background: var(--cino-label2); }
+.cino-carousel__dot[aria-current="true"]::before { width: 24px; border-color: var(--cino-accent-fill); background: var(--cino-accent-fill); }
+
+@media (forced-colors: active) {
+  .cino-carousel__dot::before { border-color: ButtonText; }
+  .cino-carousel__dot[aria-current="true"]::before { background: Highlight; border-color: Highlight; }
+}
