@@ -13,6 +13,11 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 ### Added
 
 - `tools/docs_check.py`, chạy trong CI: báo lỗi khi link hỏng, thiếu component hay đầu vào `Theme` trong tài liệu, hoặc hai ngôn ngữ lệch nhau. / `tools/docs_check.py`, run in CI: fails on a broken link, a component or `Theme` input missing from the docs, or two languages that differ.
+- `Theme.pill-edge` và `--cino-pill-edge`: màu viền của nút phụ. / `Theme.pill-edge` and `--cino-pill-edge`: the edge of a secondary button.
+
+### Fixed
+
+- Nút phụ (`PillButton` không `primary`, `cino-btn` trên web) có viền mảnh. Trước đây ở Cinder sáng, nền nút chỉ lệch nền cửa sổ 1,02:1 nên khó thấy. Ở chế độ tương phản cao, nút phụ không có viền nào, giờ có viền rõ. Liquid Glass không đổi. / A secondary button (`PillButton` without `primary`, `cino-btn` on the web) has a thin edge. In light Cinder its fill was only 1.02:1 against the window, so it was hard to see. In high contrast it had no edge at all and now has a clear one. Liquid Glass is unchanged.
 
 ## [0.15.3] - 2026-12-22
 

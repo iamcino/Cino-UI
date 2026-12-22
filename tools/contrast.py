@@ -60,6 +60,7 @@ AA_FLOOR = 4.5
 LARGE_FLOOR = 3.0
 NON_TEXT_FLOOR = 3.0
 # Glass hairlines (separator on a card) sit on a moving backdrop, so they
+# and the edge of a secondary button (its label already carries the 4.5:1)
 # get a floor of their own: low enough to stay a hairline, high enough to
 # still split rows on the palest wallpaper.
 HAIRLINE_FLOOR = 1.3
@@ -618,6 +619,8 @@ def check_cinder(model, report):
                 ratio_on(scope, "switch-off-border", surf["group"]),
                 NON_TEXT_FLOOR,
             )
+            for bg in ("window-bg", "group"):
+                report.gate(f"{tag} pill-edge on {bg}", ratio_on(scope, "pill-edge", surf[bg]), HAIRLINE_FLOOR)
             report.info(f"{tag} separator on group", ratio_on(scope, "separator", surf["group"]))
             report.info(f"{tag} sidebar-sel on sidebar-bg", ratio_on(scope, "sidebar-sel", surf["sidebar-bg"]))
 
@@ -824,6 +827,7 @@ def check_high_contrast(model, report):
                 report.gate(f"{tag} {fg} on {bg}", ratio_on(scope, fg, surf[bg]), AA_FLOOR)
             for fg in ("accent-text", "success-text", "warning-text", "danger-text"):
                 report.gate(f"{tag} {fg} on group", ratio_on(scope, fg, surf["group"]), AA_FLOOR)
+            report.gate(f"{tag} pill-edge on window-bg", ratio_on(scope, "pill-edge", surf["window-bg"]), NON_TEXT_FLOOR)
             fill = _over(scope["accent-fill"], surf["group"])
             report.gate(f"{tag} on-accent on accent-fill", ratio_on(scope, "on-accent", fill), AA_FLOOR)
             report.gate(f"{tag} knob-on on accent-fill", ratio_on(scope, "knob-on", fill), NON_TEXT_FLOOR)

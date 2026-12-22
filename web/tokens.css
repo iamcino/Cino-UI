@@ -53,6 +53,7 @@
   --cino-accent-text: #64c5ff;
   --cino-on-accent: #000000;
   --cino-pill-bg: #323232;
+  --cino-pill-edge: rgb(255 255 255 / 0.141);
   --cino-pill-primary-bg: #4caeff;
   --cino-success: #34c759;
   --cino-success-text: #5de879;
@@ -83,6 +84,7 @@
   --cino-accent-text: #0047c9;
   --cino-on-accent: #ffffff;
   --cino-pill-bg: #f5f5f5;
+  --cino-pill-edge: rgb(0 0 0 / 0.149);
   --cino-pill-primary-bg: #004ed0;
   --cino-success: #34c759;
   --cino-success-text: #006e00;
@@ -115,6 +117,7 @@
     --cino-accent-text: #0047c9;
     --cino-on-accent: #ffffff;
     --cino-pill-bg: #f5f5f5;
+    --cino-pill-edge: rgb(0 0 0 / 0.149);
     --cino-pill-primary-bg: #004ed0;
     --cino-success: #34c759;
     --cino-success-text: #006e00;
@@ -245,7 +248,7 @@
     --cino-separator: CanvasText; --cino-control-off-ring: CanvasText;
     --cino-sidebar-sel: Highlight; --cino-sidebar-hover: Canvas; --cino-sel-outline: Highlight;
     --cino-accent: Highlight; --cino-accent-fill: Highlight; --cino-accent-text: LinkText; --cino-on-accent: HighlightText;
-    --cino-pill-bg: ButtonFace; --cino-pill-primary-bg: Highlight;
+    --cino-pill-bg: ButtonFace; --cino-pill-edge: ButtonText; --cino-pill-primary-bg: Highlight;
     --cino-focus-ring: Highlight; --cino-shadow: transparent; --cino-scrim: transparent;
   }
 }
