@@ -1,5 +1,5 @@
-import { Theme, Fluent, SidebarItem, StatTile } from "@cino-ui";
-export { Motion } from "@cino-ui";
+import { Theme, Fluent, SidebarItem, StatTile, Slider } from "@cino-ui";
+export { Motion, Theme } from "@cino-ui";
 
 // Tiles without a height of their own, and rows with the accent bar, drawn
 // by tests/drawn_parts.rs.
@@ -32,4 +32,11 @@ export component DrawnPartsProbe inherits Window {
         }
         Rectangle { vertical-stretch: 1; }
     }
+}
+
+// One slider thumb on a plain card, for its symmetry.
+export component ThumbProbe inherits Window {
+    in property <float> value: 0.45;
+    background: #3c4049;
+    Slider { x: 10px; y: 8px; value: root.value; }
 }

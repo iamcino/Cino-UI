@@ -26,6 +26,7 @@ Thêm thuộc tính, không phá tương thích; mặc định giữ giao diện
 
 ### Fixed
 
+- `Slider` và `Switch` trên Liquid Glass: nút tròn chỉ còn một vòng viền, trước đây hai vòng chồng nhau và lệch nửa pixel. / `Slider` and `Switch` on Liquid Glass: the round thumb has one ring; two overlapped before, half a pixel apart.
 - `SidebarItem` có `indicator: true`: viền focus không còn bị cắt mất khi đi bằng phím Tab. / `SidebarItem` with `indicator: true`: the focus ring is no longer clipped away when you move with Tab.
 
 ## [0.14.2] - 2026-12-22

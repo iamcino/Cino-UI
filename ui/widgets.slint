@@ -94,8 +94,6 @@ export component Switch {
                 height: parent.height - 2px;
                 border-radius: self.height / 2;
                 background: Theme.glass-pill-sheen;
-                border-width: 1px;
-                border-color: Theme.glass-pill-border;
             }
         }
     }
@@ -2214,7 +2212,9 @@ export component Slider {
     }
 
     Rectangle {
-        x: (parent.width - self.width) * root.ratio;
+        // Whole pixels, and one rim only: a second ring drawn as a plain
+        // Rectangle snaps to the pixel grid on its own and sits off centre.
+        x: round((parent.width - self.width) * root.ratio / 1px) * 1px;
         y: (parent.height - self.height) / 2;
         width: Theme.glass && ta.pressed ? 28px : 18px;
         height: Theme.glass && ta.pressed ? 24px : 18px;
@@ -2225,10 +2225,12 @@ export component Slider {
             width: parent.width;
             height: parent.height;
             fill: ta.pressed ? Theme.knob-pressed : Theme.slider-thumb;
-            stroke: Theme.knob-ring;
-            stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
+            // Dark glass: an even ring marks the dark disc on a dark card.
+            property <bool> even-ring: Theme.glass && Theme.dark && !Theme.high-contrast && !ta.pressed;
+            stroke: self.even-ring ? Theme.label2 : Theme.knob-ring;
+            stroke-width: Theme.glass && !Theme.high-contrast && !self.even-ring ? 0px : 1px;
             rim-stops: ta.pressed ? Theme.glass-pill-border-stops : Theme.glass-control-rim-stops;
-            rim-width: Theme.glass ? (ta.pressed ? 1.5px : 1px) : 0px;
+            rim-width: Theme.glass && !self.even-ring ? (ta.pressed ? 1.5px : 1px) : 0px;
             shadow-blur: Theme.glass && ta.pressed ? 12px : (Theme.glass ? 6px : 4px);
             shadow-offset-y: Theme.glass && ta.pressed ? 2px : 1px;
             shadow-color: Theme.glass && ta.pressed ? Theme.knob-pressed-glow : Theme.knob-shadow;
@@ -2243,8 +2245,6 @@ export component Slider {
             height: parent.height - 2px;
             border-radius: self.height / 2;
             background: Theme.glass-pill-sheen;
-            border-width: 1px;
-            border-color: Theme.glass-pill-border;
         }
 
         // WinUI thumb dot: carries the 3:1 the thumb needs on any card.
