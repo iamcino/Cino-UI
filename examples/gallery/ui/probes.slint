@@ -8,6 +8,8 @@ import {
     PillButton, Switch, TextField, LinkRow, ProgressBar, ProgressState,
     DialogFrame, DialogHeader, DialogBody, DialogFooter,
     NoticeKind, NoticeStrip, CountdownPill, PathPicker, ContextMenu,
+    Fluent, MobilePage, BackScope, SwipeRow, Snackbar, FilterChips, FilterChip, ActionSheet, NowBar, OtpField,
+    DatePicker, TimePicker, Calendar, CalendarDate, SubPage, SearchView, Onboarding, AuthPage, CardGrid,
 } from "@cino-ui";
 
 export component Dlg05bProbe inherits Window {
@@ -376,6 +378,103 @@ export component ProbeWindow inherits Window {
                 Icon { icon: Cino.chrome; color: Theme.label; enabled: false; }
                 Icon { icon: Cino.sliders; color: Theme.accent; }
             }
+        }
+    }
+}
+
+// A 360 x 760 phone with every overlay of the mobile round (0.14.2):
+// BackScope around tabs, a sub-page, a sheet, search, swipe rows, a code
+// field and pickers. `sect` picks what the page shows.
+export component MobileProbe inherits Window {
+    preferred-width: 360px;
+    preferred-height: 760px;
+    in-out property <int> sect: 0;
+    in-out property <int> tab: 0;
+    in-out property <bool> detail: false;
+    in-out property <bool> sheet: false;
+    in-out property <bool> search: false;
+    in-out property <string> query;
+    in-out property <string> code;
+    in-out property <string> log;
+    in-out property <bool> selecting: false;
+    in-out property <bool> refreshing: false;
+    in-out property <length> keyboard: 0px;
+    in-out property <CalendarDate> date: { year: 2028, month: 1, day: 31 };
+    in-out property <CalendarDate> minimum;
+    in-out property <int> hour: 23;
+    in-out property <int> minute: 55;
+    in-out property <int> page: 0;
+    in-out property <bool> snack: false;
+    in-out property <[FilterChip]> chips: [{ text: "All", selected: true }, { text: "Photos" }, { text: "PDF" }];
+    in-out property <[string]> history: ["alpha", "beta"];
+    out property <int> columns: 0;
+    pure public function weekday(y: int, m: int, d: int) -> int { return Calendar.weekday(y, m, d); }
+    pure public function month-days(y: int, m: int) -> int { return Calendar.days-in-month(y, m); }
+    background: Theme.window-bg;
+    BackScope {
+        depth: (root.tab != 0 ? 1 : 0);
+        back => { root.log += "back;"; root.tab = 0; }
+        if root.sect == 0: MobilePage {
+            title: "List";
+            refreshable: true;
+            refreshing: root.refreshing;
+            refresh => { root.log += "refresh;"; root.refreshing = true; }
+            VerticalLayout {
+                for t[i] in ["one", "two", "three"]: SwipeRow {
+                    label: t;
+                    selecting: root.selecting;
+                    leading: { icon: Fluent.share, label: "Share" };
+                    trailing: { icon: Fluent.delete, label: "Delete", danger: true };
+                    clicked => { root.log += "click-" + t + ";"; }
+                    held => { root.log += "held-" + t + ";"; }
+                    leading-action => { root.log += "share-" + t + ";"; }
+                    trailing-action => { root.log += "delete-" + t + ";"; root.snack = true; }
+                    Text { text: t; }
+                }
+            }
+        }
+        if root.sect == 1: AuthPage { title: "Code"; keyboard: root.keyboard; otp := OtpField { text <=> root.code; completed(c) => { root.log += "done-" + c + ";"; } } }
+        if root.sect == 2: VerticalLayout {
+            alignment: start;
+            DatePicker { value <=> root.date; minimum: root.minimum; picked(d) => { root.log += "date;"; } }
+            TimePicker { hour <=> root.hour; minute <=> root.minute; }
+            FilterChips { chips <=> root.chips; single: true; }
+        }
+        if root.sect == 3: Onboarding {
+            current <=> root.page;
+            pages: [{ title: "First" }, { title: "Second" }, { title: "Third" }];
+            done => { root.log += "onboarded;"; }
+        }
+        if root.sect == 4: VerticalLayout {
+            alignment: start;
+            CardGrid {
+                changed columns => { root.columns = self.columns; }
+                init => { root.columns = self.columns; }
+                cards: [{ title: "a" }, { title: "b" }, { title: "c" }];
+                clicked(i) => { root.log += "card-" + i + ";"; }
+                held(i) => { root.log += "card-held-" + i + ";"; }
+            }
+            NowBar { title: "Now"; action-label: "Stop"; clicked => { root.log += "now;"; } action => { root.log += "stop;"; } }
+        }
+        Snackbar { y: parent.height - 80px; text: "Deleted"; action: "Undo"; shown <=> root.snack; action-clicked => { root.log += "undo;"; } }
+        SubPage {
+            open <=> root.detail;
+            title: "Detail";
+            closed => { root.log += "detail-closed;"; }
+            TextField { label: "Name"; }
+        }
+        SearchView {
+            open <=> root.search;
+            text <=> root.query;
+            history: root.history;
+            edited(t) => { root.log += "edited-" + t + ";"; }
+            history-removed(i) => { root.log += "forget-" + i + ";"; }
+        }
+        ActionSheet {
+            open <=> root.sheet;
+            title: "Row";
+            entries: [{ text: "Open it", icon: Fluent.open }, { text: "Off", icon: Fluent.edit, disabled: true }, { text: "Remove", icon: Fluent.delete, danger: true }];
+            picked(i) => { root.log += "pick-" + i + ";"; }
         }
     }
 }

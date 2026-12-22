@@ -26,10 +26,11 @@
 import { Theme } from "theme.slint";
 import { SmoothRect } from "smooth.slint";
 import { Motion, Curves } from "motion.slint";
-import { InputModality, FocusRing } from "focus.slint";
+import { InputModality, FocusRing, OverlayStack } from "focus.slint";
 import { Icon, IconData } from "icons.slint";
 import { Fluent } from "fluent.slint";
 import { Lang } from "lang.slint";
+import { Haptics } from "haptics.slint";
 
 export struct NavDestination {
     text: string,
@@ -151,6 +152,9 @@ component NavItem {
     in property <NavDestination> item;
     in property <bool> selected;
     in property <bool> inline;
+    // The open rail: the pill fills the row, so icons and labels line up,
+    // and the badge goes to its end.
+    in property <bool> wide;
     in property <bool> show-label: true;
     in property <int> index;
     in property <int> count;
@@ -170,7 +174,7 @@ component NavItem {
     accessible-item-count: root.count;
     accessible-action-default => { root.clicked(); }
 
-    property <length> pill-w: root.inline ? (root.show-label ? 24px + 8px + label.preferred-width + 32px : 56px) : 56px;
+    property <length> pill-w: root.wide ? root.width : root.inline ? (root.show-label ? 24px + 8px + label.preferred-width + 32px : 56px) : 56px;
     property <length> pill-h: root.inline ? 40px : 32px;
     property <length> stack-h: root.pill-h + (root.show-label ? 4px + label.preferred-height : 0px);
 
@@ -197,7 +201,7 @@ component NavItem {
             color: root.selected ? Theme.accent-text : Theme.label2;
         }
         if root.inline && root.show-label: Text {
-            x: 16px + 24px + 8px;
+            x: 16px + 24px + (root.wide ? 12px : 8px);
             height: parent.height;
             vertical-alignment: center;
             text: root.item.text;
@@ -208,8 +212,8 @@ component NavItem {
         // Badge on the icon's top-right corner.
         if root.item.badge != "": Rectangle {
             property <bool> dot: root.item.badge == "•";
-            x: (root.inline && root.show-label ? 16px : (parent.width - 24px) / 2) + 24px - (self.dot ? 6px : 8px);
-            y: (parent.height - 24px) / 2 - (self.dot ? 0px : 4px);
+            x: root.wide ? parent.width - self.width - 16px : (root.inline && root.show-label ? 16px : (parent.width - 24px) / 2) + 24px - (self.dot ? 6px : 8px);
+            y: root.wide ? (parent.height - self.height) / 2 : (parent.height - 24px) / 2 - (self.dot ? 0px : 4px);
             width: self.dot ? 8px : max(16px, badge-text.preferred-width + 8px);
             height: self.dot ? 8px : 16px;
             SmoothRect { width: parent.width; height: parent.height; radius: parent.height / 2; fill: Theme.danger; }
@@ -298,6 +302,7 @@ export component NavBar {
 
     function pick(i: int) {
         if (i >= 0 && i < root.destinations.length) {
+            if (i != root.current) { Haptics.tick(); }
             root.current = i;
             root.selected(i);
         }
@@ -423,6 +428,7 @@ export component NavRail {
     accessible-label: root.label;
     function pick(i: int) {
         if (i >= 0 && i < root.destinations.length) {
+            if (i != root.current) { Haptics.tick(); }
             root.current = i;
             root.selected(i);
         }
@@ -463,6 +469,7 @@ export component NavRail {
             count: root.destinations.length;
             selected: i == root.current;
             inline: root.expanded;
+            wide: root.expanded;
             clicked => { root.pick(i); }
             move(step) => { root.pick(Math.mod(root.current + step + root.destinations.length, root.destinations.length)); }
         }
@@ -535,11 +542,16 @@ export component TopAppBar {
     }
 }
 
+export struct PageAction { icon: IconData, label: string }
+
 // ---------------------------------------------------------------------------
 // MobilePage: a scrolling column under a TopAppBar. The large title folds
 // as the page scrolls; `scrolled-down` turns true while the person scrolls
 // down and false when they scroll up (bind NavBar.minimized to it).
-// `bottom-space` keeps the last item above a floating NavBar.
+// `bottom-space` keeps the last item above a floating NavBar. `actions` are
+// the app bar's buttons. `refreshable` turns on pull to refresh: `refresh`
+// fires with `refreshing` true; set it back to false when done. Dragging
+// needs an alternative, so also offer a refresh action.
 export component MobilePage {
     in property <string> title;
     in property <bool> large-title: true;
@@ -548,13 +560,21 @@ export component MobilePage {
     in property <length> bottom-space: 0px;
     in property <length> page-padding: 16px;
     in property <length> spacing: 12px;
+    in property <[PageAction]> actions;
+    in property <bool> refreshable: false;
+    in-out property <bool> refreshing: false;
     out property <bool> scrolled-down: false;
     callback back();
+    callback action(int);
+    callback refresh();
     // Fills its parent unless sized.
     width: 100%;
     height: 100%;
     property <length> fold: 52px + 1.6 * Theme.line-grow;
     property <length> last-y: 0px;
+    property <length> pull: 0px;
+    property <bool> pull-ready: root.pull >= 56px;
+    changed pull-ready => { if (root.pull-ready) { Haptics.tick(); } }
     accessible-role: groupbox;
     accessible-label: root.title;
     bar := TopAppBar {
@@ -567,27 +587,70 @@ export component MobilePage {
         top-inset: root.top-inset;
         collapse: root.large-title ? clamp(-flick.content-y / root.fold, 0, 1) : (flick.content-y < 0 ? 1 : 0);
         back => { root.back(); }
+        for a[i] in root.actions: ToolbarButton {
+            icon: a.icon;
+            label: a.label;
+            clicked => { root.action(i); }
+        }
     }
-    flick := Flickable {
+    // Refresh mark: follows the pull, spins while refreshing.
+    if root.pull > 0px || root.refreshing: Rectangle {
+        y: bar.height + (root.refreshing ? 12px : root.pull / 2 - 12px);
+        width: 32px;
+        height: 32px;
+        accessible-role: text;
+        accessible-label: root.refreshing ? Lang.t("Đang làm mới", "Refreshing") : "";
+        accessible-live-region: polite;
+        Icon {
+            width: 22px;
+            height: 22px;
+            icon: Fluent.sync;
+            color: root.pull-ready || root.refreshing ? Theme.accent-text : Theme.label2;
+            opacity: root.refreshing ? 1 : clamp(root.pull / 56px, 0, 1);
+            transform-rotation: root.refreshing && !Motion.reduced ? 360deg * mod(animation-tick(), 1s) / 1s : 180deg * (root.pull / 56px);
+        }
+    }
+    puller := SwipeGestureHandler {
         y: bar.height;
+        width: root.width;
         height: root.height - bar.height;
-        content-height: max(self.height, col.preferred-height);
-        changed content-y => {
-            if (self.content-y < root.last-y - 4px) {
-                root.scrolled-down = true;
-                root.last-y = self.content-y;
-            } else if (self.content-y > root.last-y + 4px || self.content-y >= 0px) {
-                root.scrolled-down = false;
-                root.last-y = self.content-y;
+        enabled: root.refreshable && !root.refreshing;
+        handle-swipe-down: flick.content-y >= 0px;
+        moved => {
+            if (self.swiping) {
+                root.pull = clamp((self.current-position.y - self.pressed-position.y) / 2, 0px, 88px);
             }
         }
-        col := VerticalLayout {
-            width: flick.width;
-            padding: root.page-padding;
-            padding-bottom: root.page-padding + root.bottom-space;
-            spacing: root.spacing;
-            alignment: start;
-            @children
+        swiped => {
+            if (root.pull-ready) {
+                root.refreshing = true;
+                root.refresh();
+            }
+            root.pull = 0px;
+        }
+        changed swiping => { if (!self.swiping) { root.pull = 0px; } }
+        flick := Flickable {
+            y: root.refreshing ? 56px : root.pull;
+            height: parent.height;
+            animate y { duration: puller.swiping ? 0ms : Motion.base; easing: Curves.decelerate; }
+            content-height: max(self.height, col.preferred-height);
+            changed content-y => {
+                if (self.content-y < root.last-y - 4px) {
+                    root.scrolled-down = true;
+                    root.last-y = self.content-y;
+                } else if (self.content-y > root.last-y + 4px || self.content-y >= 0px) {
+                    root.scrolled-down = false;
+                    root.last-y = self.content-y;
+                }
+            }
+            col := VerticalLayout {
+                width: flick.width;
+                padding: root.page-padding;
+                padding-bottom: root.page-padding + root.bottom-space;
+                spacing: root.spacing;
+                alignment: start;
+                @children
+            }
         }
     }
 }
@@ -632,6 +695,9 @@ export component BottomSheet {
     in-out property <bool> open: false;
     in property <string> title;
     in property <length> bottom-inset: 0px;
+    // Height of the on-screen keyboard (Window.virtual-keyboard-size.height):
+    // the sheet sits on top of it.
+    in property <length> keyboard: 0px;
     // Highest the sheet grows, as a share of the window.
     in property <float> max-share: 0.9;
     in property <string> close-label: Lang.t("Đóng", "Close");
@@ -640,7 +706,7 @@ export component BottomSheet {
     width: 100%;
     height: 100%;
     property <length> drag: 0px;
-    property <length> sheet-h: min(root.height * root.max-share, body.preferred-height + 48px + root.bottom-inset);
+    property <length> sheet-h: min((root.height - root.keyboard) * root.max-share, body.preferred-height + 32px);
     property <bool> entered: false;
     visible: root.open || sheet.y < root.height - 1px;
     function close() {
@@ -648,76 +714,94 @@ export component BottomSheet {
         root.drag = 0px;
         root.closed();
     }
+    // This overlay's place in OverlayStack while it is open.
+    property <int> level: 0;
+    property <int> overlays: OverlayStack.depth;
+    property <int> seen: 0;
+    changed overlays => {
+        if (root.overlays < root.seen && root.level > 0 && root.overlays == root.level) { fs.focus(); }
+        root.seen = root.overlays;
+    }
     changed open => {
-        if (root.open) { root.entered = false; fs.focus(); }
+        if (root.open) {
+            root.entered = false;
+            root.level = OverlayStack.push();
+            fs.focus();
+        } else {
+            OverlayStack.pop(root.level);
+            root.level = 0;
+        }
     }
     Timer {
         interval: 1ms;
         running: root.open && !root.entered;
         triggered => { root.entered = true; }
     }
-    scrim := TouchArea {
-        clicked => { root.close(); }
-        Rectangle {
-            background: root.open && root.entered ? Theme.scrim : Theme.scrim.transparentize(100%);
-            animate background { duration: Motion.enter; easing: Curves.standard; }
+    // Wraps the sheet, so Esc and Android's Back close it from any field.
+    fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        key-pressed(event) => {
+            if (root.open && (event.text == Key.Escape || event.text == Key.Back)) { root.close(); return accept; }
+            reject
         }
-    }
-    sheet := Rectangle {
-        y: root.open && root.entered ? root.height - root.sheet-h + root.drag : root.height;
-        height: root.sheet-h + 40px;
-        animate y { duration: root.drag > 0px ? 0ms : Motion.enter; easing: root.open ? Curves.decelerate : Curves.accelerate; }
-        accessible-role: groupbox;
-        accessible-label: root.title;
-        TouchArea { }
-        SmoothRect {
-            width: parent.width;
-            height: parent.height;
-            radius: 28px;
-            fill: Theme.glass ? Theme.glass-popup : Theme.group;
-            shadow-blur: 24px;
-            shadow-color: Theme.shadow;
+        scrim := TouchArea {
+            clicked => { root.close(); }
+            Rectangle {
+                background: root.open && root.entered ? Theme.scrim : Theme.scrim.transparentize(100%);
+                animate background { duration: Motion.enter; easing: Curves.standard; }
+            }
         }
-        grab := TouchArea {
-            y: 0px;
-            height: 32px;
-            moved => { root.drag = max(0px, self.mouse-y - self.pressed-y + root.drag); }
-            pointer-event(event) => {
-                if (event.kind == PointerEventKind.up) {
-                    if (root.drag > root.sheet-h * 0.3) { root.close(); } else { root.drag = 0px; }
+        sheet := Rectangle {
+            y: root.open && root.entered ? root.height - root.keyboard - root.sheet-h + root.drag : root.height;
+            height: root.sheet-h + 40px + root.keyboard;
+            animate y { duration: root.drag > 0px ? 0ms : Motion.enter; easing: root.open ? Curves.decelerate : Curves.accelerate; }
+            accessible-role: groupbox;
+            accessible-label: root.title;
+            TouchArea { }
+            SmoothRect {
+                width: parent.width;
+                height: parent.height;
+                radius: 28px;
+                fill: Theme.glass ? Theme.glass-popup : Theme.group;
+                shadow-blur: 24px;
+                shadow-color: Theme.shadow;
+            }
+            grab := TouchArea {
+                y: 0px;
+                height: 32px;
+                moved => { root.drag = max(0px, self.mouse-y - self.pressed-y + root.drag); }
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.up) {
+                        if (root.drag > root.sheet-h * 0.3) { root.close(); } else { root.drag = 0px; }
+                    }
+                }
+                Rectangle {
+                    y: 12px;
+                    width: 32px;
+                    height: 4px;
+                    border-radius: 2px;
+                    background: Theme.label3;
                 }
             }
-            Rectangle {
-                y: 12px;
-                width: 32px;
-                height: 4px;
-                border-radius: 2px;
-                background: Theme.label3;
+            body := VerticalLayout {
+                y: 32px;
+                height: root.sheet-h - 32px;
+                padding-left: 16px;
+                padding-right: 16px;
+                padding-bottom: 16px + (root.keyboard > 0px ? 0px : root.bottom-inset);
+                spacing: 12px;
+                alignment: start;
+                if root.title != "": Text {
+                    text: root.title;
+                    font-size: Theme.fs-title;
+                    font-weight: 600;
+                    color: Theme.label;
+                }
+                @children
             }
-        }
-        body := VerticalLayout {
-            y: 32px;
-            height: root.sheet-h - 32px;
-            padding-left: 16px;
-            padding-right: 16px;
-            padding-bottom: 16px + root.bottom-inset;
-            spacing: 12px;
-            alignment: start;
-            if root.title != "": Text {
-                text: root.title;
-                font-size: Theme.fs-title;
-                font-weight: 600;
-                color: Theme.label;
-            }
-            @children
-        }
-    }
-    fs := FocusScope {
-        width: 0px;
-        height: 0px;
-        key-pressed(event) => {
-            if (event.text == Key.Escape) { root.close(); return accept; }
-            reject
         }
     }
 }
@@ -760,15 +844,23 @@ export component MobileShell {
     height: 100%;
     out property <int> window-class: MobileBreakpoints.window-class(root.width - root.inset-left - root.inset-right);
     // Bottom padding pages need so their last item clears a floating bar.
-    out property <length> content-bottom: root.window-class == 0 && root.floating-bar ? bar.occupied : 0px;
+    out property <length> content-bottom: root.window-class == 0 && root.floating-bar && root.keyboard <= 0px ? bar.occupied + root.accessory : root.accessory;
     // Top inset pages should apply (the rail already covers its own).
     out property <length> content-top: root.inset-top;
     // Size of the content area, for overlays placed among the children
     // (a FloatingToolbar at `content-height - content-bottom - 16px`).
     out property <length> content-width: content.width;
     out property <length> content-height: content.height;
+    // Turn it off on pages with SwipeRow, sliders or an open SubPage: this
+    // gesture is outermost and would win.
     // Swipe left or right on the content to move between destinations.
     in property <bool> swipe-tabs: true;
+    // Height of the on-screen keyboard (Window.virtual-keyboard-size.height):
+    // the bar and FAB step aside and the content ends above it.
+    in property <length> keyboard: 0px;
+    // Height of something kept over the bar (a NowBar): content-bottom and
+    // the FAB make room for it.
+    in property <length> accessory: 0px;
     // The rail opens on expanded windows and folds on medium ones; the
     // menu button can still toggle it until the window class changes.
     property <bool> rail-open: root.window-class == 2;
@@ -799,7 +891,8 @@ export component MobileShell {
         x: root.window-class == 0 ? root.inset-left : rail.x + rail.width;
         y: 0px;
         width: root.width - self.x - root.inset-right;
-        height: root.window-class == 0 && !root.floating-bar ? root.height - bar.occupied : root.height;
+        height: root.keyboard > 0px ? root.height - root.keyboard
+            : root.window-class == 0 && !root.floating-bar ? root.height - bar.occupied : root.height;
         swipe := SwipeGestureHandler {
             width: 100%;
             height: 100%;
@@ -816,7 +909,7 @@ export component MobileShell {
         }
     }
     bar := NavBar {
-        visible: root.window-class == 0;
+        visible: root.window-class == 0 && root.keyboard <= 0px;
         x: root.inset-left;
         y: root.height - self.height;
         width: root.width - root.inset-left - root.inset-right;
@@ -829,9 +922,9 @@ export component MobileShell {
         selected(i) => { root.selected(i); }
         search-clicked => { root.search-clicked(); }
     }
-    if root.window-class == 0 && root.show-fab: Fab {
+    if root.window-class == 0 && root.show-fab && root.keyboard <= 0px: Fab {
         x: root.width - root.inset-right - self.width - 16px;
-        y: root.height - bar.occupied - self.height - 16px;
+        y: root.height - bar.occupied - root.accessory - self.height - 16px;
         icon: root.fab-icon;
         text: root.fab-text;
         label: root.fab-text == "" ? Lang.t("Thêm", "Add") : root.fab-text;

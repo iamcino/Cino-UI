@@ -1,22 +1,62 @@
 // A phone and tablet app on cino-ui. MobileShell puts a bottom tab bar on
 // phones and a side rail on foldables and tablets; pages fold their large
 // title as they scroll and the floating bar shrinks while the page moves
-// down. Copy the folder to start a mobile app.
+// down. Around it: Android's Back, sub-pages, swipe rows with Undo, pull to
+// refresh, full-screen search, the first-run pages and a mini bar for the
+// running download. Copy the folder to start a mobile app.
 
 import {
-    Theme, Lang, Fluent, MobileShell, MobilePage, NavDestination, FloatingToolbar, ToolbarButton,
+    Theme, Lang, Fluent, MobileShell, MobilePage, NavDestination,
     BottomSheet, GroupBox, ListRow, ToggleRow, StatTile, ProgressBar, PillButton, TextField,
-    SearchBox, EmptyState, AppearanceGroup,
+    EmptyState, AppearanceGroup, BackScope, SubPage, ListDetail, SearchView, Onboarding, CardGrid,
+    SwipeRow, Snackbar, FilterChips, FilterChip, ActionSheet, NowBar, DatePicker, TimePicker, CalendarDate, Haptics,
 } from "@cino-ui";
 import { Palette } from "std-widgets.slint";
 // bootstrap! drives these globals from Rust, so they are re-exported.
-export { Theme, Lang, AppearanceEvents } from "@cino-ui";
+export { Theme, Lang, AppearanceEvents, Haptics, Motion, CalendarDate } from "@cino-ui";
 
 export struct Download {
     name: string,
     size: string,
     progress: float,
     done: bool,
+}
+
+// What the detail page shows, docked or full screen.
+component DownloadDetail inherits VerticalLayout {
+    in property <Download> item;
+    callback share();
+    callback remove();
+    spacing: Theme.sp-3;
+    HorizontalLayout {
+        spacing: Theme.sp-3;
+        StatTile { label: Lang.t("Dung lượng", "Size"); value: root.item.size; }
+        StatTile { label: Lang.t("Đã tải", "Done"); value: round(root.item.progress * 100); unit: "%"; }
+    }
+    if !root.item.done: ProgressBar { value: root.item.progress; }
+    HorizontalLayout {
+        alignment: start;
+        spacing: Theme.sp-2;
+        PillButton { text: Lang.t("Chia sẻ", "Share"); primary: true; clicked => { root.share(); } }
+        PillButton { text: Lang.t("Xoá", "Delete"); clicked => { root.remove(); } }
+    }
+}
+
+component FileRow inherits SwipeRow {
+    in property <Download> item;
+    label: root.item.name;
+    leading: { icon: Fluent.share, label: Lang.t("Chia sẻ", "Share") };
+    trailing: { icon: Fluent.delete, label: Lang.t("Xoá", "Delete"), danger: true };
+    VerticalLayout {
+        alignment: center;
+        spacing: Theme.sp-1;
+        HorizontalLayout {
+            spacing: Theme.sp-2;
+            Text { text: root.item.name; color: Theme.label; font-size: Theme.fs-body; overflow: elide; horizontal-stretch: 1; }
+            Text { text: root.item.size; color: Theme.label2; font-size: Theme.fs-sub; }
+        }
+        if !root.item.done: ProgressBar { value: root.item.progress; }
+    }
 }
 
 export component AppWindow inherits Window {
@@ -32,11 +72,35 @@ export component AppWindow inherits Window {
     out property <bool> system-dark: Palette.color-scheme == ColorScheme.dark;
 
     in-out property <int> tab: 0;
+    in-out property <bool> intro: false;
+    in-out property <int> intro-page: 0;
     in-out property <bool> adding: false;
+    in-out property <bool> searching: false;
+    in-out property <bool> planning: false;
+    in-out property <bool> menu: false;
+    in-out property <bool> undoing: false;
+    in-out property <bool> refreshing: false;
+    // The open download, -1 for none.
     in-out property <int> picked: -1;
+    in-out property <bool> detail: false;
     in-out property <string> query;
     in-out property <bool> wifi-only: true;
+    in-out property <CalendarDate> plan-date: { year: 2027, month: 1, day: 14 };
+    in-out property <int> plan-hour: 22;
+    in-out property <int> plan-minute: 0;
     property <bool> scrolled-down: false;
+    // The full-screen file page, phones only.
+    property <bool> page-open: false;
+    property <bool> wants-page: root.detail && root.tab == 1 && shell.window-class == 0;
+    changed wants-page => { root.page-open = root.wants-page; }
+    property <string> undo-text;
+    in-out property <[FilterChip]> kinds: [
+        { text: Lang.t("Tất cả", "All"), selected: true },
+        { text: Lang.t("Ảnh", "Photos") },
+        { text: "Video" },
+        { text: Lang.t("Tài liệu", "Documents") },
+    ];
+    in-out property <[string]> history: ["zip", "report", "podcast"];
     in-out property <[Download]> downloads: [
         { name: "report-2027.pdf", size: "24.6 MB", progress: 1, done: true },
         { name: "photos.zip", size: "1.2 GB", progress: 0.42, done: false },
@@ -52,88 +116,209 @@ export component AppWindow inherits Window {
     callback search(string);
     callback add-download(string);
     callback remove-download(int);
+    callback restore-download();
+    callback forget-search(int);
+    // Rust re-reads the list and sets `refreshing` back.
+    callback refresh();
 
+    property <Download> current: root.picked >= 0 && root.picked < root.downloads.length ? root.downloads[root.picked] : {};
+    property <length> keyboard: root.virtual-keyboard-size.height;
     property <[NavDestination]> tabs: [
         { text: Lang.t("Trang chủ", "Home"), icon: Fluent.home, selected-icon: Fluent.home-filled },
-        { text: Lang.t("Tải về", "Downloads"), icon: Fluent.download, selected-icon: Fluent.download-filled, badge: "2" },
-        { text: Lang.t("Tìm", "Search"), icon: Fluent.search, selected-icon: Fluent.search-filled },
+        { text: Lang.t("Tải về", "Downloads"), icon: Fluent.download, selected-icon: Fluent.download-filled, badge: "3" },
+        { text: Lang.t("Thư viện", "Library"), icon: Fluent.library, selected-icon: Fluent.library-filled },
         { text: Lang.t("Cài đặt", "Settings"), icon: Fluent.settings, selected-icon: Fluent.settings-filled },
     ];
 
-    shell := MobileShell {
-        destinations: root.tabs;
-        current <=> root.tab;
-        inset-top: root.safe-area-insets.top;
-        inset-bottom: root.safe-area-insets.bottom;
-        inset-left: root.safe-area-insets.left;
-        inset-right: root.safe-area-insets.right;
-        // Pages report their scroll direction; the floating bar shrinks.
-        minimized: root.scrolled-down;
-        show-fab: root.tab == 1 && root.picked < 0;
-        fab-text: self.window-class > 0 ? Lang.t("Tải mới", "New download") : "";
-        fab-clicked => { root.adding = true; }
-        selected => { root.picked = -1; root.scrolled-down = false; }
+    function show-item(i: int) {
+        root.picked = i;
+        root.detail = true;
+    }
+    public function remove(i: int) {
+        root.undo-text = Lang.t("Đã xoá ", "Deleted ") + root.downloads[i].name;
+        root.detail = false;
+        root.picked = -1;
+        root.remove-download(i);
+        root.undoing = true;
+        Haptics.warning();
+    }
 
-        if root.tab == 0: MobilePage {
-            title: Lang.t("Trang chủ", "Home");
-            top-inset: shell.content-top;
-            changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
-            bottom-space: shell.content-bottom;
-            HorizontalLayout {
-                spacing: Theme.sp-3;
-                StatTile { label: Lang.t("Tốc độ", "Speed"); value: "12.4"; unit: "MB/s"; }
-                StatTile { label: Lang.t("Đang tải", "Active"); value: "3"; unit: Lang.t("tệp", "files"); }
-            }
-            GroupBox {
-                title: Lang.t("Gần đây", "Recent");
-                for d[i] in root.downloads: ListRow {
-                    label: d.name;
-                    last: i == root.downloads.length - 1;
-                    clicked => { root.tab = 1; root.picked = i; }
-                    HorizontalLayout {
-                        spacing: Theme.sp-2;
-                        Text { text: d.name; color: Theme.label; font-size: Theme.fs-body; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
-                        Text { text: d.done ? d.size : round(d.progress * 100) + "%"; color: Theme.label2; font-size: Theme.fs-sub; vertical-alignment: center; }
+    // Android's Back: open overlays close first, then the first tab, then
+    // the app.
+    BackScope {
+        depth: root.tab != 0 ? 1 : 0;
+        back => { root.tab = 0; }
+
+        shell := MobileShell {
+            destinations: root.tabs;
+            current <=> root.tab;
+            inset-top: root.safe-area-insets.top;
+            inset-bottom: root.safe-area-insets.bottom;
+            inset-left: root.safe-area-insets.left;
+            inset-right: root.safe-area-insets.right;
+            keyboard: root.keyboard;
+            // Rows swipe on the Downloads tab.
+            swipe-tabs: root.tab != 1;
+            accessory: now.visible ? 72px : 0px;
+            // Pages report their scroll direction; the floating bar shrinks.
+            minimized: root.scrolled-down;
+            show-fab: root.tab == 1;
+            fab-text: self.window-class > 0 ? Lang.t("Tải mới", "New download") : "";
+            fab-clicked => { root.adding = true; }
+            selected => { root.detail = false; root.scrolled-down = false; }
+
+            if root.tab == 0: MobilePage {
+                title: Lang.t("Trang chủ", "Home");
+                top-inset: shell.content-top;
+                changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
+                bottom-space: shell.content-bottom;
+                actions: [{ icon: Fluent.search, label: Lang.t("Tìm", "Search") }];
+                action => { root.searching = true; }
+                HorizontalLayout {
+                    spacing: Theme.sp-3;
+                    StatTile { label: Lang.t("Tốc độ", "Speed"); value: "12.4"; unit: "MB/s"; }
+                    StatTile { label: Lang.t("Đang tải", "Active"); value: "3"; unit: Lang.t("tệp", "files"); }
+                }
+                GroupBox {
+                    title: Lang.t("Gần đây", "Recent");
+                    for d[i] in root.downloads: ListRow {
+                        label: d.name;
+                        last: i == root.downloads.length - 1;
+                        clicked => { root.tab = 1; root.show-item(i); }
+                        HorizontalLayout {
+                            spacing: Theme.sp-2;
+                            Text { text: d.name; color: Theme.label; font-size: Theme.fs-body; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                            Text { text: d.done ? d.size : round(d.progress * 100) + "%"; color: Theme.label2; font-size: Theme.fs-sub; vertical-alignment: center; }
+                        }
                     }
                 }
             }
-        }
 
-        if root.tab == 1: MobilePage {
-            title: Lang.t("Tải về", "Downloads");
-            top-inset: shell.content-top;
-            changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
-            bottom-space: shell.content-bottom + (root.picked >= 0 ? 88px : 72px);
-            for d[i] in root.downloads: ListRow {
-                label: d.name;
-                selected: root.picked == i;
-                last: i == root.downloads.length - 1;
-                clicked => { root.picked = root.picked == i ? -1 : i; }
-                VerticalLayout {
-                    padding-top: Theme.sp-2;
-                    padding-bottom: Theme.sp-2;
-                    spacing: Theme.sp-1;
-                    HorizontalLayout {
-                        spacing: Theme.sp-2;
-                        Text { text: d.name; color: Theme.label; font-size: Theme.fs-body; overflow: elide; horizontal-stretch: 1; }
-                        Text { text: d.size; color: Theme.label2; font-size: Theme.fs-sub; }
+            // One page on phones; the list and the open file side by side
+            // from 600px of content.
+            if root.tab == 1: ld := ListDetail {
+                MobilePage {
+                    x: 0px;
+                    width: ld.list-width;
+                    title: Lang.t("Tải về", "Downloads");
+                    top-inset: shell.content-top;
+                    changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
+                    bottom-space: shell.content-bottom + 72px;
+                    refreshable: true;
+                    refreshing <=> root.refreshing;
+                    refresh => { root.refreshing = true; root.refresh(); }
+                    VerticalLayout {
+                        for d[i] in root.downloads: FileRow {
+                            item: d;
+                            selected: ld.two-pane && i == root.picked;
+                            last: i == root.downloads.length - 1;
+                            clicked => { root.show-item(i); }
+                            held => { root.picked = i; root.menu = true; }
+                            trailing-action => { root.remove(i); }
+                        }
                     }
-                    if !d.done: ProgressBar { value: d.progress; }
+                    if root.downloads.length == 0: EmptyState {
+                        icon: Fluent.download;
+                        title: Lang.t("Chưa có tệp nào", "No downloads yet");
+                        body: Lang.t("Bấm nút + để dán một địa chỉ.", "Use the + button to paste an address.");
+                    }
+                }
+                if ld.two-pane: Rectangle {
+                    x: ld.list-width;
+                    width: parent.width - ld.list-width;
+                    if root.picked < 0: EmptyState { icon: Fluent.document; title: Lang.t("Chọn một tệp", "Pick a file"); body: Lang.t("Chi tiết hiện ở đây.", "Its details show here."); }
+                    if root.picked >= 0: MobilePage {
+                        title: root.current.name;
+                        large-title: false;
+                        top-inset: shell.content-top;
+                        DownloadDetail { item: root.current; remove => { root.remove(root.picked); } }
+                    }
                 }
             }
+
+            if root.tab == 2: library := MobilePage {
+                title: Lang.t("Thư viện", "Library");
+                top-inset: shell.content-top;
+                changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
+                bottom-space: shell.content-bottom;
+                FilterChips { chips <=> root.kinds; single: true; }
+                CardGrid {
+                    cards: [
+                        { title: Lang.t("Ảnh Đà Lạt", "Da Lat photos"), subtitle: Lang.t("128 ảnh", "128 photos"), icon: Fluent.grid },
+                        { title: Lang.t("Bài giảng", "Lectures"), subtitle: Lang.t("12 video", "12 videos"), icon: Fluent.play },
+                        { title: Lang.t("Tài liệu", "Documents"), subtitle: Lang.t("34 tệp", "34 files"), icon: Fluent.document },
+                        { title: Lang.t("Yêu thích", "Favourites"), subtitle: Lang.t("9 mục", "9 items"), icon: Fluent.heart },
+                        { title: Lang.t("Lịch sử", "History"), subtitle: Lang.t("30 ngày", "30 days"), icon: Fluent.history },
+                        { title: Lang.t("Riêng tư", "Private"), subtitle: Lang.t("Đã khoá", "Locked"), icon: Fluent.lock },
+                    ];
+                }
+            }
+
+            if root.tab == 3: MobilePage {
+                title: Lang.t("Cài đặt", "Settings");
+                top-inset: shell.content-top;
+                changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
+                bottom-space: shell.content-bottom;
+                GroupBox {
+                    title: Lang.t("Tải về", "Downloads");
+                    ToggleRow {
+                        title: Lang.t("Chỉ tải qua Wi-Fi", "Wi-Fi only");
+                        subtitle: Lang.t("Dừng khi dùng dữ liệu di động", "Pause on mobile data");
+                        checked <=> root.wifi-only;
+                    }
+                    ToggleRow {
+                        title: Lang.t("Rung khi chạm", "Touch feedback");
+                        subtitle: Lang.t("Rung nhẹ khi vuốt và nhấn giữ", "A light tick on swipes and long presses");
+                        checked <=> Haptics.enabled;
+                    }
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: Theme.sp-2;
+                    PillButton { text: Lang.t("Hẹn giờ tải", "Schedule"); clicked => { root.planning = true; } }
+                    PillButton { text: Lang.t("Xem lại giới thiệu", "Show the introduction"); clicked => { root.intro-page = 0; root.intro = true; } }
+                }
+                // Every choice here is saved and restored by bootstrap!.
+                AppearanceGroup { }
+            }
+
+            now := NowBar {
+                y: shell.content-height - shell.content-bottom;
+                visible: root.tab == 0 && root.keyboard <= 0px && root.downloads.length > 1 && !root.downloads[1].done;
+                title: root.downloads[1].name;
+                subtitle: round(root.downloads[1].progress * 100) + "% · 12.4 MB/s";
+                progress: root.downloads[1].progress;
+                clicked => { root.tab = 1; root.show-item(1); }
+            }
+            Snackbar {
+                // Above the FAB on phones.
+                y: shell.content-height - shell.content-bottom - self.height - 16px - (root.tab == 1 && shell.window-class == 0 ? 72px : 0px);
+                text: root.undo-text;
+                action: Lang.t("Hoàn tác", "Undo");
+                shown <=> root.undoing;
+                action-clicked => { root.restore-download(); }
+            }
         }
 
-        if root.tab == 2: MobilePage {
-            title: Lang.t("Tìm", "Search");
-            top-inset: shell.content-top;
-            changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
-            bottom-space: shell.content-bottom;
-            SearchBox {
-                text <=> root.query;
-                label: Lang.t("Tìm tệp", "Search files");
-                edited(t) => { root.search(t); }
-                cleared => { root.search(""); }
-            }
+        // On phones the open file covers the tab bar too.
+        SubPage {
+            open <=> root.page-open;
+            title: root.current.name;
+            top-inset: root.safe-area-insets.top;
+            bottom-space: root.safe-area-insets.bottom;
+            closed => { root.detail = false; }
+            DownloadDetail { item: root.current; remove => { root.remove(root.picked); } }
+        }
+
+        SearchView {
+            open <=> root.searching;
+            text <=> root.query;
+            placeholder: Lang.t("Tìm tệp", "Search files");
+            history: root.history;
+            top-inset: root.safe-area-insets.top;
+            keyboard: root.keyboard;
+            edited(t) => { root.search(t); }
+            history-removed(i) => { root.forget-search(i); }
             for d[i] in root.results: ListRow {
                 label: d.name;
                 last: i == root.results.length - 1;
@@ -141,62 +326,70 @@ export component AppWindow inherits Window {
             }
             if root.results.length == 0: EmptyState {
                 icon: Fluent.search;
-                title: root.query == "" ? Lang.t("Tìm trong các tệp đã tải", "Search your downloads") : Lang.t("Không có tệp nào khớp", "No matching files");
+                title: Lang.t("Không có tệp nào khớp", "No matching files");
                 body: Lang.t("Gõ tên tệp, ví dụ \"zip\".", "Type a file name, like \"zip\".");
             }
         }
 
-        if root.tab == 3: MobilePage {
-            title: Lang.t("Cài đặt", "Settings");
-            top-inset: shell.content-top;
-            changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
-            bottom-space: shell.content-bottom;
-            GroupBox {
-                title: Lang.t("Tải về", "Downloads");
-                ToggleRow {
-                    title: Lang.t("Chỉ tải qua Wi-Fi", "Wi-Fi only");
-                    subtitle: Lang.t("Dừng khi dùng dữ liệu di động", "Pause on mobile data");
-                    checked <=> root.wifi-only;
-                }
+        ActionSheet {
+            open <=> root.menu;
+            title: root.current.name;
+            bottom-inset: root.safe-area-insets.bottom;
+            entries: [
+                { text: Lang.t("Mở", "Open"), icon: Fluent.open },
+                { text: Lang.t("Chia sẻ", "Share"), icon: Fluent.share },
+                { text: Lang.t("Xoá", "Delete"), icon: Fluent.delete, danger: true },
+            ];
+            picked(i) => {
+                if (i == 0) { root.show-item(root.picked); }
+                if (i == 2) { root.remove(root.picked); }
             }
-            // Every choice here is saved and restored by bootstrap!.
-            AppearanceGroup { }
         }
 
-        if root.tab == 1 && root.picked >= 0: FloatingToolbar {
-            x: (shell.content-width - self.width) / 2;
-            y: shell.content-height - shell.content-bottom - self.height - 16px;
-            vibrant: true;
-            ToolbarButton { icon: Fluent.share; label: Lang.t("Chia sẻ", "Share"); on-accent: true; }
-            ToolbarButton { icon: Fluent.folder-open; label: Lang.t("Mở thư mục", "Open folder"); on-accent: true; }
-            ToolbarButton {
-                icon: Fluent.delete;
-                label: Lang.t("Xoá", "Delete");
-                on-accent: true;
-                clicked => { root.remove-download(root.picked); root.picked = -1; }
-            }
-            ToolbarButton { icon: Fluent.dismiss; label: Lang.t("Bỏ chọn", "Clear selection"); on-accent: true; clicked => { root.picked = -1; } }
-        }
-    }
-
-    sheet := BottomSheet {
-        open <=> root.adding;
-        title: Lang.t("Tải tệp mới", "New download");
-        bottom-inset: root.safe-area-insets.bottom;
-        url := TextField { label: Lang.t("Địa chỉ", "Address"); placeholder: "https://"; }
-        HorizontalLayout {
-            alignment: end;
-            spacing: Theme.sp-2;
-            PillButton { text: Lang.t("Huỷ", "Cancel"); clicked => { root.adding = false; } }
-            PillButton {
-                text: Lang.t("Tải", "Download");
-                primary: true;
-                clicked => {
-                    root.add-download(url.text);
-                    url.text = "";
-                    root.adding = false;
+        BottomSheet {
+            open <=> root.adding;
+            title: Lang.t("Tải tệp mới", "New download");
+            bottom-inset: root.safe-area-insets.bottom;
+            keyboard: root.keyboard;
+            url := TextField { label: Lang.t("Địa chỉ", "Address"); placeholder: "https://"; }
+            HorizontalLayout {
+                alignment: end;
+                spacing: Theme.sp-2;
+                PillButton { text: Lang.t("Huỷ", "Cancel"); clicked => { root.adding = false; } }
+                PillButton {
+                    text: Lang.t("Tải", "Download");
+                    primary: true;
+                    clicked => {
+                        root.add-download(url.text);
+                        url.text = "";
+                        root.adding = false;
+                    }
                 }
             }
+        }
+
+        BottomSheet {
+            open <=> root.planning;
+            title: Lang.t("Hẹn giờ tải", "Schedule downloads");
+            bottom-inset: root.safe-area-insets.bottom;
+            DatePicker { value <=> root.plan-date; }
+            TimePicker { hour <=> root.plan-hour; minute <=> root.plan-minute; }
+            HorizontalLayout {
+                alignment: end;
+                PillButton { text: Lang.t("Đặt giờ", "Set"); primary: true; clicked => { root.planning = false; Haptics.success(); } }
+            }
+        }
+
+        if root.intro: Onboarding {
+            current <=> root.intro-page;
+            top-inset: root.safe-area-insets.top;
+            bottom-inset: root.safe-area-insets.bottom;
+            pages: [
+                { icon: Fluent.download, title: Lang.t("Tải nhanh hơn", "Faster downloads"), body: Lang.t("Mỗi tệp chia thành nhiều phần và tải cùng lúc.", "Every file splits into parts that load together.") },
+                { icon: Fluent.share, title: Lang.t("Vuốt để thao tác", "Swipe to act"), body: Lang.t("Vuốt phải để chia sẻ, vuốt trái để xoá, nhấn giữ để xem thêm.", "Right to share, left to delete, long press for more.") },
+                { icon: Fluent.shield, title: Lang.t("Riêng tư", "Private"), body: Lang.t("Không có tài khoản, không có theo dõi.", "No account and no tracking.") },
+            ];
+            done => { root.intro = false; }
         }
     }
 }

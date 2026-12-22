@@ -1,0 +1,561 @@
+// cino-ui 0.14.2: whole-screen layouts for phone and tablet apps.
+//
+//   SubPage       a page that slides in over the current one, with a back
+//                 button, swipe and Android's Back; docks beside a list.
+//   ListDetail    list and detail: one page at a time on phones, two panes
+//                 from 600px (with SubPage as the detail).
+//   SearchView    full-screen search: history, chips, results.
+//   Onboarding    the first-run pages with dots, Skip and Next.
+//   AuthPage      sign-in or a code: logo, title, your fields.
+//   CardGrid      2 to 4 columns of cards or photos by width.
+
+import { Theme } from "theme.slint";
+import { SmoothRect } from "smooth.slint";
+import { Motion, Curves } from "motion.slint";
+import { InputModality, FocusRing, OverlayStack } from "focus.slint";
+import { Icon, IconData } from "icons.slint";
+import { Fluent } from "fluent.slint";
+import { Lang } from "lang.slint";
+import { Haptics } from "haptics.slint";
+import { PillButton } from "widgets.slint";
+import { SearchBox } from "controls.slint";
+import { MobileBreakpoints, MobilePage, PageAction, ToolbarButton } from "mobile.slint";
+import { FilterChip, FilterChips } from "mobile-parts.slint";
+
+// ---------------------------------------------------------------------------
+// SubPage: put it after the MobileShell (or the list) so it covers it.
+//
+//     SubPage { open <=> root.detail-open; title: "photos.zip"; top-inset: root.safe-area-insets.top; ... }
+//
+// The back button, a swipe to the right, Esc and Android's Back close it.
+// `docked` (from ListDetail.two-pane) turns it into the right-hand pane at
+// `pane-x`: always shown, no back button.
+export component SubPage {
+    in-out property <bool> open: false;
+    in property <string> title;
+    in property <bool> large-title: false;
+    in property <bool> docked: false;
+    in property <length> pane-x: 0px;
+    in property <length> top-inset: 0px;
+    in property <length> bottom-space: 0px;
+    in property <length> spacing: 12px;
+    in property <[PageAction]> actions;
+    callback action(int);
+    callback closed();
+    x: 0px;
+    y: 0px;
+    width: 100%;
+    height: 100%;
+    accessible-role: groupbox;
+    accessible-label: root.title;
+    property <bool> entered: false;
+    property <length> drag: 0px;
+    visible: root.docked || root.open || panel.x < root.width - 1px;
+    public function close() {
+        root.open = false;
+        root.drag = 0px;
+        root.closed();
+    }
+    // This overlay's place in OverlayStack while it is open.
+    property <int> level: 0;
+    property <int> overlays: OverlayStack.depth;
+    property <int> seen: 0;
+    changed overlays => {
+        if (root.overlays < root.seen && root.level > 0 && root.overlays == root.level) { fs.focus(); }
+        root.seen = root.overlays;
+    }
+    function enter() {
+        root.entered = false;
+        if (!root.docked) {
+            root.level = OverlayStack.push();
+            fs.focus();
+        }
+    }
+    init => { if (root.open) { root.enter(); } }
+    changed open => {
+        if (root.open) {
+            root.enter();
+        } else if (root.level > 0) {
+            OverlayStack.pop(root.level);
+            root.level = 0;
+        }
+    }
+    Timer { interval: 1ms; running: root.open && !root.entered; triggered => { root.entered = true; } }
+    // Dims the page under it while it slides.
+    if !root.docked: Rectangle {
+        background: Theme.scrim;
+        opacity: root.open && root.entered ? 1 - root.drag / max(1px, root.width) : 0;
+        animate opacity { duration: root.drag > 0px ? 0ms : Motion.slow; }
+        TouchArea { enabled: root.open; }
+    }
+    fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        key-pressed(event) => {
+            if (root.open && !root.docked && (event.text == Key.Escape || event.text == Key.Back)) { root.close(); return accept; }
+            reject
+        }
+        swipe := SwipeGestureHandler {
+            width: 100%;
+            height: 100%;
+            enabled: root.open && !root.docked;
+            handle-swipe-right: true;
+            moved => { if (self.swiping) { root.drag = max(0px, self.current-position.x - self.pressed-position.x); } }
+            swiped => { if (root.drag > root.width * 0.3) { root.close(); } else { root.drag = 0px; } }
+            changed swiping => { if (!self.swiping) { root.drag = 0px; } }
+            panel := Rectangle {
+                x: root.docked ? root.pane-x : root.open && root.entered ? root.drag : root.width;
+                y: 0px;
+                width: root.docked ? root.width - root.pane-x : root.width;
+                height: root.height;
+                background: Theme.window-bg;
+                clip: true;
+                animate x { duration: root.docked || root.drag > 0px ? 0ms : Motion.slow; easing: root.open ? Curves.decelerate : Curves.accelerate; }
+                // Taps on empty places stay on this page.
+                TouchArea { }
+                MobilePage {
+                    title: root.title;
+                    large-title: root.large-title;
+                    show-back: !root.docked;
+                    top-inset: root.top-inset;
+                    bottom-space: root.bottom-space;
+                    spacing: root.spacing;
+                    actions: root.actions;
+                    back => { root.close(); }
+                    action(i) => { root.action(i); }
+                    @children
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// ListDetail: gives the two panes their places.
+//
+//     ld := ListDetail {
+//         MobilePage { x: 0px; width: ld.list-width; ... }
+//         SubPage { docked: ld.two-pane; pane-x: ld.list-width; open <=> root.open; ... }
+//     }
+//
+// Under 600px the list fills the width and the SubPage slides over it.
+export component ListDetail {
+    width: 100%;
+    height: 100%;
+    in property <length> split-from: MobileBreakpoints.medium;
+    out property <bool> two-pane: root.width >= root.split-from;
+    out property <length> list-width: root.two-pane ? clamp(root.width * 0.38, 260px, 400px) : root.width;
+    @children
+    if root.two-pane: Rectangle { x: root.list-width; width: 1px; background: Theme.separator; }
+}
+
+// ---------------------------------------------------------------------------
+// SearchView: opens over the page with the field focused. While the field
+// is empty it lists `history`; then it shows its children, your results.
+// `chips` (optional) filter them. A tap on a past search puts it back in
+// the field and calls `edited`.
+export component SearchView {
+    in-out property <bool> open: false;
+    in-out property <string> text;
+    in property <string> placeholder: Lang.t("Tìm kiếm", "Search");
+    in property <[string]> history;
+    in-out property <[FilterChip]> chips;
+    in property <length> top-inset: 0px;
+    in property <length> keyboard: 0px;
+    callback edited(string);
+    callback accepted(string);
+    callback chip-toggled(int, bool);
+    callback history-removed(int);
+    callback closed();
+    x: 0px;
+    y: 0px;
+    width: 100%;
+    height: 100%;
+    opacity: root.open ? 1 : 0;
+    visible: self.opacity > 0;
+    animate opacity { duration: Motion.enter; easing: Curves.decelerate; }
+    public function close() {
+        root.open = false;
+        root.closed();
+    }
+    // This overlay's place in OverlayStack while it is open.
+    property <int> level: 0;
+    property <int> overlays: OverlayStack.depth;
+    property <int> seen: 0;
+    changed overlays => {
+        if (root.overlays < root.seen && root.level > 0 && root.overlays == root.level) { fs.focus(); }
+        root.seen = root.overlays;
+    }
+    changed open => {
+        if (root.open) {
+            root.level = OverlayStack.push();
+            field.focus-input();
+        } else {
+            OverlayStack.pop(root.level);
+            root.level = 0;
+        }
+    }
+    Rectangle { background: Theme.window-bg; }
+    TouchArea { }
+    fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        key-pressed(event) => {
+            if (root.open && (event.text == Key.Escape || event.text == Key.Back)) { root.close(); return accept; }
+            reject
+        }
+        head := VerticalLayout {
+            y: root.top-inset;
+            height: self.preferred-height;
+            padding: 8px;
+            padding-right: 16px;
+            HorizontalLayout {
+                spacing: 4px;
+                VerticalLayout { alignment: center; ToolbarButton { icon: Fluent.back; label: Lang.t("Đóng tìm kiếm", "Close search"); clicked => { root.close(); } } }
+                VerticalLayout {
+                    alignment: center;
+                    field := SearchBox {
+                        text <=> root.text;
+                        placeholder: root.placeholder;
+                        edited(t) => { root.edited(t); }
+                        accepted(t) => { root.accepted(t); }
+                    }
+                }
+            }
+            if root.chips.length > 0: HorizontalLayout {
+                padding-left: 4px;
+                FilterChips { chips <=> root.chips; toggled(i, on) => { root.chip-toggled(i, on); } }
+            }
+        }
+        Rectangle {
+            y: root.top-inset + head.preferred-height;
+            height: root.height - self.y - root.keyboard;
+            clip: true;
+            if root.text == "": Flickable {
+                content-height: max(self.height, past.preferred-height);
+                past := VerticalLayout {
+                    width: parent.width;
+                    alignment: start;
+                    if root.history.length > 0: HorizontalLayout {
+                        padding-left: 16px;
+                        padding-top: 8px;
+                        padding-bottom: 8px;
+                        Text { text: Lang.t("Tìm gần đây", "Recent searches"); font-size: Theme.fs-sub; font-weight: 600; color: Theme.label2; }
+                    }
+                    for h[i] in root.history: entry := Rectangle {
+                        height: 52px + Theme.line-grow;
+                        accessible-role: button;
+                        accessible-label: h;
+                        accessible-action-default => { entry.use(); }
+                        function use() {
+                            // The row goes away with the history list.
+                            fs.focus();
+                            root.text = h;
+                            root.edited(h);
+                        }
+                        Rectangle { background: ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent; }
+                        row-fs := FocusScope {
+                            focus-on-click: false;
+                            key-pressed(event) => {
+                                if (event.text == Key.Space || event.text == Key.Return) { entry.use(); return accept; }
+                                reject
+                            }
+                            focus-gained(reason) => { if (reason == FocusReason.tab-navigation) { InputModality.tab(); } }
+                        }
+                        FocusRing { focused: row-fs.has-focus; x: 4px; y: 2px; width: parent.width - 8px; height: parent.height - 4px; }
+                        ta := TouchArea { clicked => { InputModality.pointer(); entry.use(); } }
+                        HorizontalLayout {
+                            padding-left: 16px;
+                            padding-right: 4px;
+                            spacing: 16px;
+                            VerticalLayout { alignment: center; Icon { width: 22px; height: 22px; icon: Fluent.history; color: Theme.label2; } }
+                            Text { horizontal-stretch: 1; text: h; vertical-alignment: center; overflow: elide; font-size: Theme.fs-body; color: Theme.label; }
+                            VerticalLayout {
+                                alignment: center;
+                                ToolbarButton { icon: Fluent.dismiss; label: Lang.t("Xoá khỏi lịch sử: ", "Remove from history: ") + h; clicked => { fs.focus(); root.history-removed(i); } }
+                            }
+                        }
+                    }
+                }
+            }
+            Flickable {
+                visible: root.text != "";
+                content-height: max(self.height, found.preferred-height);
+                found := VerticalLayout {
+                    width: parent.width;
+                    alignment: start;
+                    @children
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+export struct OnboardingPage {
+    icon: IconData,
+    title: string,
+    body: string,
+    // Shown instead of the icon when set.
+    picture: image,
+}
+
+// Onboarding: a few pages before the app. Swipe, Next or the arrow keys
+// move; `done` fires from Skip and from the last page's button. Back goes
+// one page back.
+export component Onboarding {
+    in property <[OnboardingPage]> pages;
+    in-out property <int> current: 0;
+    in property <string> start-text: Lang.t("Bắt đầu", "Get started");
+    in property <length> top-inset: 0px;
+    in property <length> bottom-inset: 0px;
+    // Off when it is not the whole window (a demo next to other things).
+    in property <bool> auto-focus: true;
+    callback done();
+    width: 100%;
+    height: 100%;
+    accessible-role: groupbox;
+    accessible-label: Lang.t("Giới thiệu", "Introduction");
+    property <bool> at-end: root.current >= root.pages.length - 1;
+    function go(i: int) {
+        if (i >= root.pages.length) {
+            root.done();
+        } else if (i >= 0) {
+            if (i != root.current) { Haptics.tick(); }
+            root.current = i;
+        }
+    }
+    init => { if (root.auto-focus) { fs.focus(); } }
+    Rectangle { background: Theme.window-bg; }
+    fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        key-pressed(event) => {
+            if (event.text == Key.RightArrow) { if (!root.at-end) { root.go(root.current + 1); } return accept; }
+            if (event.text == Key.LeftArrow) { root.go(root.current - 1); return accept; }
+            if (event.text == Key.Back && root.current > 0) { root.go(root.current - 1); return accept; }
+            reject
+        }
+        SwipeGestureHandler {
+            width: 100%;
+            height: 100%;
+            handle-swipe-left: !root.at-end;
+            handle-swipe-right: root.current > 0;
+            swiped => {
+                if (self.current-position.x < self.pressed-position.x - 48px) { root.go(root.current + 1); }
+                else if (self.current-position.x > self.pressed-position.x + 48px) { root.go(root.current - 1); }
+            }
+            for p[i] in root.pages: Rectangle {
+                x: (i - root.current) * root.width;
+                y: 0px;
+                width: root.width;
+                height: root.height - foot.height;
+                visible: abs(self.x / 1px) < root.width / 1px;
+                animate x { duration: Motion.slow; easing: Curves.decelerate; }
+                VerticalLayout {
+                    x: (parent.width - self.width) / 2;
+                    width: min(parent.width - 48px, 420px);
+                    alignment: center;
+                    spacing: 16px;
+                    if p.picture.width == 0: HorizontalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 128px;
+                            height: 128px;
+                            SmoothRect { width: 128px; height: 128px; radius: 40px; fill: Theme.sidebar-sel; }
+                            Icon { width: 64px; height: 64px; icon: p.icon; color: Theme.accent-text; }
+                        }
+                    }
+                    if p.picture.width > 0: Image { height: 240px; source: p.picture; image-fit: ImageFit.contain; }
+                    Rectangle { height: 8px; }
+                    Text { text: p.title; horizontal-alignment: center; wrap: word-wrap; font-size: 28px * (Theme.fs-body / 14px); font-weight: 700; color: Theme.label; }
+                    Text { text: p.body; horizontal-alignment: center; wrap: word-wrap; font-size: 16px * (Theme.fs-body / 14px); color: Theme.label2; }
+                }
+            }
+        }
+        if !root.at-end: PillButton {
+            x: parent.width - self.width - 16px;
+            y: root.top-inset + 12px;
+            text: Lang.t("Bỏ qua", "Skip");
+            clicked => { root.done(); }
+        }
+        foot := VerticalLayout {
+            x: (parent.width - self.width) / 2;
+            y: root.height - self.height;
+            width: min(parent.width, 468px);
+            height: self.preferred-height;
+            padding: 24px;
+            padding-bottom: 24px + root.bottom-inset;
+            spacing: 24px;
+            HorizontalLayout {
+                alignment: center;
+                spacing: 8px;
+                accessible-role: text;
+                accessible-label: Lang.t("Trang ", "Page ") + (root.current + 1) + "/" + root.pages.length;
+                accessible-live-region: polite;
+                for p[i] in root.pages: SmoothRect {
+                    width: i == root.current ? 24px : 8px;
+                    height: 8px;
+                    radius: 4px;
+                    fill: i == root.current ? Theme.accent-fill : Theme.control-off-ring;
+                    animate width { duration: Motion.base; easing: Curves.decelerate; }
+                }
+            }
+            PillButton {
+                primary: true;
+                text: root.at-end ? root.start-text : Lang.t("Tiếp", "Next");
+                clicked => { root.go(root.current + 1); }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// AuthPage: a centred column for signing in or typing a code. Children are
+// the fields and buttons (TextField, OtpField, PillButton).
+export component AuthPage {
+    in property <image> logo;
+    in property <IconData> icon: Fluent.lock;
+    in property <string> title;
+    in property <string> body;
+    in property <length> top-inset: 0px;
+    in property <length> bottom-inset: 0px;
+    in property <length> keyboard: 0px;
+    width: 100%;
+    height: 100%;
+    accessible-role: groupbox;
+    accessible-label: root.title;
+    Rectangle { background: Theme.window-bg; }
+    flick := Flickable {
+        y: root.top-inset;
+        height: root.height - root.top-inset - max(root.keyboard, root.bottom-inset);
+        content-height: max(self.height, col.preferred-height);
+        col := VerticalLayout {
+            x: (flick.width - self.width) / 2;
+            width: min(flick.width, 420px);
+            height: flick.content-height;
+            padding: 24px;
+            spacing: 16px;
+            alignment: center;
+            HorizontalLayout {
+                alignment: center;
+                if root.logo.width > 0: Image { width: 72px; height: 72px; source: root.logo; }
+                if root.logo.width == 0: Rectangle {
+                    width: 72px;
+                    height: 72px;
+                    SmoothRect { width: 72px; height: 72px; radius: 22px; fill: Theme.sidebar-sel; }
+                    Icon { width: 36px; height: 36px; icon: root.icon; color: Theme.accent-text; }
+                }
+            }
+            Text { text: root.title; horizontal-alignment: center; wrap: word-wrap; font-size: 28px * (Theme.fs-body / 14px); font-weight: 700; color: Theme.label; }
+            if root.body != "": Text { text: root.body; horizontal-alignment: center; wrap: word-wrap; font-size: Theme.fs-body; color: Theme.label2; }
+            @children
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+export struct GridCard {
+    title: string,
+    subtitle: string,
+    icon: IconData,
+    picture: image,
+    selected: bool,
+}
+
+// CardGrid: 2 to `max-columns` columns, as many as fit `min-card`. `photo`
+// makes square tiles without text for a gallery. A long press calls
+// `held(i)`.
+export component CardGrid {
+    in property <[GridCard]> cards;
+    in property <length> min-card: 160px;
+    in property <int> max-columns: 4;
+    in property <bool> photo: false;
+    in property <length> gap: root.photo ? 4px : 12px;
+    callback clicked(int);
+    callback held(int);
+    out property <int> columns: clamp(Math.floor((root.width + root.gap) / (root.min-card + root.gap)), 2, root.max-columns);
+    property <length> card-w: (root.width - (root.columns - 1) * root.gap) / root.columns;
+    property <length> picture-h: root.photo ? root.card-w : root.card-w * 0.62;
+    property <length> card-h: root.picture-h + (root.photo ? 0px : 60px + 2 * Theme.line-grow);
+    height: Math.ceil(root.cards.length / root.columns) * (root.card-h + root.gap) - root.gap;
+    accessible-role: list;
+    for c[i] in root.cards: card := Rectangle {
+        x: Math.mod(i, root.columns) * (root.card-w + root.gap);
+        y: Math.floor(i / root.columns) * (root.card-h + root.gap);
+        width: root.card-w;
+        height: root.card-h;
+        property <bool> press-fired: false;
+        accessible-role: list-item;
+        accessible-label: c.title;
+        accessible-description: c.subtitle;
+        accessible-item-selectable: true;
+        accessible-item-selected: c.selected;
+        accessible-item-index: i;
+        accessible-item-count: root.cards.length;
+        accessible-action-default => { root.clicked(i); }
+        Rectangle {
+            border-radius: root.photo ? 4px : Theme.r-group;
+            background: Theme.group;
+            clip: true;
+            Rectangle {
+                y: 0px;
+                height: root.picture-h;
+                background: Theme.sidebar-sel;
+                if c.picture.width > 0: Image { width: 100%; height: 100%; source: c.picture; image-fit: ImageFit.cover; }
+                if c.picture.width == 0: Icon { width: 32px; height: 32px; icon: c.icon; color: Theme.accent-text; }
+            }
+            if !root.photo: VerticalLayout {
+                y: root.picture-h;
+                height: parent.height - root.picture-h;
+                padding-left: 12px;
+                padding-right: 12px;
+                alignment: center;
+                spacing: 2px;
+                Text { text: c.title; overflow: elide; font-size: Theme.fs-body; font-weight: 600; color: Theme.label; }
+                if c.subtitle != "": Text { text: c.subtitle; overflow: elide; font-size: Theme.fs-sub; color: Theme.label2; }
+            }
+            Rectangle { background: ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent; }
+        }
+        Rectangle {
+            border-radius: root.photo ? 4px : Theme.r-group;
+            border-width: c.selected ? 3px : root.photo ? 0px : 1px;
+            border-color: c.selected ? Theme.accent-text : Theme.separator;
+        }
+        if c.selected: Rectangle {
+            x: parent.width - 32px;
+            y: 8px;
+            width: 24px;
+            height: 24px;
+            SmoothRect { width: 24px; height: 24px; radius: 12px; fill: Theme.accent-fill; }
+            Icon { width: 16px; height: 16px; icon: Fluent.checkmark; color: Theme.on-accent; }
+        }
+        fs := FocusScope {
+            focus-on-click: false;
+            key-pressed(event) => {
+                if (event.text == Key.Space || event.text == Key.Return) { root.clicked(i); return accept; }
+                if (event.text == Key.Menu || (event.text == Key.F10 && event.modifiers.shift)) { root.held(i); return accept; }
+                reject
+            }
+            focus-gained(reason) => { if (reason == FocusReason.tab-navigation) { InputModality.tab(); } }
+        }
+        FocusRing { focused: fs.has-focus; x: -3px; y: -3px; width: parent.width + 6px; height: parent.height + 6px; }
+        ta := TouchArea {
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) { InputModality.pointer(); card.press-fired = false; }
+            }
+            clicked => { if (!card.press-fired) { root.clicked(i); } }
+        }
+        Timer {
+            interval: 500ms;
+            running: ta.pressed && !card.press-fired;
+            triggered => { card.press-fired = true; Haptics.long-press(); root.held(i); }
+        }
+    }
+}

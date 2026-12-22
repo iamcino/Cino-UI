@@ -19,6 +19,8 @@ mod font_tests;
 #[cfg(test)]
 mod logo_tests;
 #[cfg(test)]
+mod mobile_parts_tests;
+#[cfg(test)]
 mod mobile_tests;
 
 slint::include_modules!();

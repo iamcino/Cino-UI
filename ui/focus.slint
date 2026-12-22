@@ -35,6 +35,20 @@ export global FocusReturn {
     }
 }
 
+// Which full-screen overlays (BottomSheet, SubPage, SearchView) are open, in
+// order. When the top one closes, the one below it, or the BackScope, takes
+// the focus, so Android's Back and Esc always reach the right one.
+export global OverlayStack {
+    in-out property <int> depth: 0;
+    public function push() -> int {
+        OverlayStack.depth += 1;
+        return OverlayStack.depth;
+    }
+    public function pop(level: int) {
+        OverlayStack.depth = max(0, min(OverlayStack.depth, level - 1));
+    }
+}
+
 export component FocusRing inherits Rectangle {
     in property <bool> focused;
     in property <length> radius: Theme.r-control + 2px;

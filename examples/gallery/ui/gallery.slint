@@ -14,15 +14,17 @@ import {
     SidePane, WizardSteps, ActionBar, CompactShell,
     DataTable, TableColumn, SortOrder,
     NavDestination, MobileBreakpoints, ToolbarButton, Fab, NavBar, NavRail, TopAppBar, MobilePage, FloatingToolbar, BottomSheet, MobileShell,
+    SwipeRow, Snackbar, FilterChips, FilterChip, ActionSheet, NowBar, OtpField, DatePicker, TimePicker, CalendarDate,
+    SubPage, ListDetail, SearchView, Onboarding, AuthPage, CardGrid, GridCard,
 } from "@cino-ui";
-export { Theme, Lang, InputModality, Motion, FocusReturn } from "@cino-ui";
+export { Theme, Lang, InputModality, Motion, FocusReturn, Haptics } from "@cino-ui";
 // Every optional font pack, so the Appearance page can switch between them.
 import { BeVietnamPro } from "@cino-ui-fonts/be-vietnam-pro.slint";
 import { IbmPlexSans } from "@cino-ui-fonts/ibm-plex-sans.slint";
 import { NotoSans } from "@cino-ui-fonts/noto-sans.slint";
 import { Lexend } from "@cino-ui-fonts/lexend.slint";
 import { Geist } from "@cino-ui-fonts/geist.slint";
-export { ProbeWindow, Dlg02bProbe, Dlg05bProbe } from "probes.slint";
+export { ProbeWindow, Dlg02bProbe, Dlg05bProbe, MobileProbe } from "probes.slint";
 export { SidebarStretchProbe, SidebarFillerProbe, NavProbe, LogoProbe } from "layout_probes.slint";
 
 // A phone-sized, clipped frame for the mobile demos (320 x 640).
@@ -122,6 +124,24 @@ export component GalleryWindow inherits Window {
     in-out property <int> tablet-tab: 0;
     in-out property <bool> mobile-sheet-open: false;
     in-out property <bool> selecting: false;
+    in-out property <bool> m-detail: false;
+    in-out property <bool> m-menu: false;
+    in-out property <bool> m-undo: true;
+    in-out property <bool> m-refreshing: false;
+    in-out property <bool> m-search: true;
+    in-out property <string> m-query;
+    in-out property <[FilterChip]> m-chips: [
+        { text: Lang.t("Tất cả", "All"), selected: true },
+        { text: Lang.t("Ảnh", "Photos"), selected: false },
+        { text: "PDF", selected: false },
+        { text: Lang.t("Âm thanh", "Audio"), selected: false },
+    ];
+    in-out property <string> m-code: "4071";
+    in-out property <CalendarDate> m-date: { year: 2027, month: 1, day: 14 };
+    in-out property <int> m-hour: 8;
+    in-out property <int> m-minute: 30;
+    in-out property <int> m-page: 0;
+    in-out property <int> m-picked: 0;
     property <[NavDestination]> phone-tabs: [
         { text: Lang.t("Trang chủ", "Home"), icon: Fluent.home, selected-icon: Fluent.home-filled },
         { text: Lang.t("Tải về", "Downloads"), icon: Fluent.download, selected-icon: Fluent.download-filled, badge: "3" },
@@ -1159,6 +1179,137 @@ export component GalleryWindow inherits Window {
                                         last: i == 2;
                                         Text { text: t; color: Theme.label; font-size: Theme.fs-body; vertical-alignment: center; overflow: elide; }
                                     }
+                                }
+                            }
+                        }
+                        Text { text: Lang.t("Danh sách với thao tác vuốt, tìm kiếm toàn màn hình", "A list with swipe actions, full-screen search"); font-size: Theme.fs-heading; font-weight: 600; color: Theme.label; }
+                        HorizontalLayout {
+                            spacing: Theme.sp-4;
+                            alignment: start;
+                            PhoneFrame {
+                                MobilePage {
+                                    title: Lang.t("Hộp tải", "Inbox");
+                                    top-inset: 24px;
+                                    bottom-space: 96px;
+                                    refreshable: true;
+                                    refreshing: root.m-refreshing;
+                                    refresh => { root.m-refreshing = true; }
+                                    FilterChips { chips <=> root.m-chips; single: true; }
+                                    VerticalLayout {
+                                        for t[i] in ["report-2027.pdf", "photos.zip", "podcast-07.mp3", "dataset.csv"]: SwipeRow {
+                                            label: t;
+                                            last: i == 3;
+                                            leading: { icon: Fluent.share, label: Lang.t("Chia sẻ", "Share") };
+                                            trailing: { icon: Fluent.delete, label: Lang.t("Xoá", "Delete"), danger: true };
+                                            clicked => { root.m-detail = true; }
+                                            held => { root.m-menu = true; }
+                                            trailing-action => { root.m-undo = true; }
+                                            Text { text: t; color: Theme.label; font-size: Theme.fs-body; vertical-alignment: center; overflow: elide; }
+                                        }
+                                    }
+                                    Timer { interval: 1.5s; running: root.m-refreshing; triggered => { root.m-refreshing = false; } }
+                                }
+                                Snackbar { y: parent.height - self.height - 96px; text: Lang.t("Đã xoá setup.exe", "Deleted setup.exe"); action: Lang.t("Hoàn tác", "Undo"); duration: 3600s; shown <=> root.m-undo; }
+                                NowBar { y: parent.height - self.height - 16px; title: "photos.zip"; subtitle: "42% · 12.4 MB/s"; progress: 0.42; clicked => { root.m-detail = true; } }
+                                SubPage {
+                                    open <=> root.m-detail;
+                                    title: "photos.zip";
+                                    top-inset: 24px;
+                                    actions: [{ icon: Fluent.share, label: Lang.t("Chia sẻ tệp", "Share file") }];
+                                    StatTile { label: Lang.t("Đã tải", "Done"); value: "42"; unit: "%"; }
+                                }
+                                ActionSheet {
+                                    open <=> root.m-menu;
+                                    title: "photos.zip";
+                                    bottom-inset: 16px;
+                                    entries: [
+                                        { text: Lang.t("Mở", "Open"), icon: Fluent.folder-open },
+                                        { text: Lang.t("Đổi tên", "Rename"), icon: Fluent.edit, disabled: true },
+                                        { text: Lang.t("Xoá tệp", "Delete file"), icon: Fluent.delete, danger: true },
+                                    ];
+                                }
+                            }
+                            PhoneFrame {
+                                SearchView {
+                                    open <=> root.m-search;
+                                    text <=> root.m-query;
+                                    top-inset: 24px;
+                                    placeholder: Lang.t("Tìm tệp", "Search files");
+                                    chips <=> root.m-chips;
+                                    history: ["photos", "report 2027", "podcast"];
+                                    for t[i] in ["photos.zip", "photos-2026.zip"]: ListRow {
+                                        label: t;
+                                        last: i == 1;
+                                        Text { text: t; color: Theme.label; font-size: Theme.fs-body; vertical-alignment: center; }
+                                    }
+                                }
+                                if !root.m-search: PillButton { text: Lang.t("Mở tìm kiếm", "Open search"); clicked => { root.m-search = true; } }
+                            }
+                        }
+                        Text { text: Lang.t("Giới thiệu lần đầu, đăng nhập bằng mã", "First run, sign-in with a code"); font-size: Theme.fs-heading; font-weight: 600; color: Theme.label; }
+                        HorizontalLayout {
+                            spacing: Theme.sp-4;
+                            alignment: start;
+                            PhoneFrame {
+                                Onboarding {
+                                    auto-focus: false;
+                                    current <=> root.m-page;
+                                    top-inset: 24px;
+                                    pages: [
+                                        { icon: Fluent.download, title: Lang.t("Tải nhanh hơn", "Faster downloads"), body: Lang.t("Chia tệp thành nhiều phần và tải cùng lúc.", "Files split into parts that load together.") },
+                                        { icon: Fluent.shield, title: Lang.t("Riêng tư", "Private"), body: Lang.t("Không có tài khoản, không có theo dõi.", "No account and no tracking.") },
+                                        { icon: Fluent.checkmark, title: Lang.t("Sẵn sàng", "Ready"), body: Lang.t("Dán một địa chỉ để bắt đầu.", "Paste an address to begin.") },
+                                    ];
+                                    done => { root.m-page = 0; }
+                                }
+                            }
+                            PhoneFrame {
+                                AuthPage {
+                                    title: Lang.t("Nhập mã", "Enter the code");
+                                    body: Lang.t("Mã 6 số đã gửi đến email của bạn.", "We sent a 6-digit code to your email.");
+                                    OtpField { text <=> root.m-code; }
+                                    PillButton { primary: true; text: Lang.t("Xác nhận", "Verify"); enabled: root.m-code.character-count == 6; }
+                                }
+                            }
+                        }
+                        Text { text: Lang.t("Chọn ngày, chọn giờ, lưới thẻ", "Date, time and a card grid"); font-size: Theme.fs-heading; font-weight: 600; color: Theme.label; }
+                        HorizontalLayout {
+                            spacing: Theme.sp-6;
+                            alignment: start;
+                            DatePicker { width: 336px; value <=> root.m-date; today: { year: 2027, month: 1, day: 8 }; minimum: { year: 2027, month: 1, day: 4 }; }
+                            VerticalLayout { alignment: center; TimePicker { hour <=> root.m-hour; minute <=> root.m-minute; } }
+                        }
+                        CardGrid {
+                            clicked(i) => { root.m-picked = i; }
+                            cards: [
+                                { title: Lang.t("Ảnh Đà Lạt", "Da Lat photos"), subtitle: Lang.t("128 ảnh", "128 photos"), icon: Fluent.grid, selected: root.m-picked == 0 },
+                                { title: Lang.t("Bài giảng", "Lectures"), subtitle: Lang.t("12 video", "12 videos"), icon: Fluent.play, selected: root.m-picked == 1 },
+                                { title: Lang.t("Tài liệu", "Documents"), subtitle: Lang.t("34 tệp", "34 files"), icon: Fluent.document, selected: root.m-picked == 2 },
+                                { title: Lang.t("Nhạc", "Music"), subtitle: Lang.t("210 bài", "210 songs"), icon: Fluent.star, selected: root.m-picked == 3 },
+                            ];
+                        }
+                        Text { text: Lang.t("Danh sách và chi tiết: hai khung từ 600px", "List and detail: two panes from 600px"); font-size: Theme.fs-heading; font-weight: 600; color: Theme.label; }
+                        LayoutFrame {
+                            width: 700px;
+                            ld := ListDetail {
+                                MobilePage {
+                                    x: 0px;
+                                    width: ld.list-width;
+                                    title: Lang.t("Tệp", "Files");
+                                    large-title: false;
+                                    for t[i] in ["report-2027.pdf", "photos.zip", "podcast-07.mp3"]: ListRow {
+                                        label: t;
+                                        selected: root.m-picked == i;
+                                        last: i == 2;
+                                        clicked => { root.m-picked = i; }
+                                        Text { text: t; color: Theme.label; font-size: Theme.fs-body; vertical-alignment: center; overflow: elide; }
+                                    }
+                                }
+                                SubPage {
+                                    docked: ld.two-pane;
+                                    pane-x: ld.list-width;
+                                    title: ["report-2027.pdf", "photos.zip", "podcast-07.mp3"][min(root.m-picked, 2)];
+                                    StatTile { label: Lang.t("Dung lượng", "Size"); value: "24.6"; unit: "MB"; }
                                 }
                             }
                         }

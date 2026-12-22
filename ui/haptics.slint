@@ -1,0 +1,17 @@
+// Touch feedback. The kit's mobile parts call these when a gesture passes
+// its threshold; nothing happens until the app wires `play`:
+//
+//     ui.global::<Haptics>().on_play(cino_ui::haptics::play);
+//
+// Export Haptics from the app's main .slint to reach it from Rust. Only
+// Android vibrates (crate feature `android`); elsewhere it is silent.
+export global Haptics {
+    // Off: the kit stays quiet (offer it as a setting).
+    in-out property <bool> enabled: true;
+    // 0 tick, 1 long press, 2 success, 3 warning.
+    callback play(int);
+    public function tick() { if (root.enabled) { root.play(0); } }
+    public function long-press() { if (root.enabled) { root.play(1); } }
+    public function success() { if (root.enabled) { root.play(2); } }
+    public function warning() { if (root.enabled) { root.play(3); } }
+}

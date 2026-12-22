@@ -186,6 +186,11 @@ A Slint app on Android or a small touch screen, after Material 3 Expressive and 
 - Contextual actions (an item picked) use a `FloatingToolbar` in place of the `Fab`; adding uses the `Fab` or a `BottomSheet`.
 - Swipe left or right on the content to change tabs (`swipe-tabs`).
 
+- Wrap the app in `BackScope` so Android's Back closes the top layer first (sheet, sub-page, search), then returns to the first tab, then exits.
+- Opening an item: a `SubPage` slides in on phones; from 600px use `ListDetail` so the list and the detail sit side by side.
+- On-screen keyboard: bind `keyboard: root.virtual-keyboard-size.height` on `MobileShell`, `BottomSheet`, `SearchView` and `AuthPage`.
+- Deleting with a `SwipeRow` comes with a `Snackbar` that has Undo, and with the same command in an `ActionSheet` on long press, since not everyone can swipe. Turn `swipe-tabs` off on pages with swipe rows.
+
 Web (0.14.2): `web/mobile.css` + `web/mobile.js`, example `web/examples/mobile.html` (installable, with a manifest). Android sample app: `examples/mobile`.
 
 ```slint

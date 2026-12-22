@@ -5,7 +5,13 @@ bar on phones, a rail on foldables (600px) and an open rail on tablets
 (840px), large titles that fold as the page scrolls, a floating toolbar
 for a picked row, a FAB and a bottom sheet. `Theme.touch` is on (44px
 controls), the window's safe area pads the bars, and the first start
-follows the system's light or dark mode.
+follows the system's light or dark mode and shows the introduction.
+
+It also shows Android's Back (`BackScope`), a file page that slides in on
+phones and docks from 600px, swipe rows with Undo, long press, pull to
+refresh, full-screen search, a mini bar for the running download, date and
+time pickers, the on-screen keyboard space and touch feedback (the VIBRATE
+permission in `Cargo.toml`).
 
 ## Desktop preview
 

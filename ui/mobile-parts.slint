@@ -1,0 +1,801 @@
+// cino-ui 0.14.2: small parts and gestures for phone apps.
+//
+//   BackScope     Android's Back (and Esc): innermost overlay first, then
+//                 your `back`, then the system closes the app.
+//   SwipeRow      a list row with swipe actions, long press and selection.
+//   Snackbar      a short message with one action (Undo).
+//   FilterChips   a scrolling row of on/off chips.
+//   ActionSheet   a BottomSheet of commands.
+//   NowBar        a mini bar over the tab bar (playing, downloading).
+//   OtpField      a one-time code of 4 to 6 digits.
+//   DatePicker, TimePicker
+
+import { Theme } from "theme.slint";
+import { SmoothRect } from "smooth.slint";
+import { Motion, Curves } from "motion.slint";
+import { InputModality, FocusRing, OverlayStack } from "focus.slint";
+import { Icon, IconData } from "icons.slint";
+import { Fluent } from "fluent.slint";
+import { Lang } from "lang.slint";
+import { Haptics } from "haptics.slint";
+import { ToolbarButton, BottomSheet } from "mobile.slint";
+
+// Keyboard focus and press handling shared by the parts below.
+component Pressable {
+    in property <bool> enabled: true;
+    in property <length> ring-radius: Theme.r-control;
+    out property <bool> pressed: ta.pressed;
+    out property <bool> hovered: ta.has-hover;
+    callback clicked();
+    width: 100%;
+    height: 100%;
+    fs := FocusScope {
+        enabled: root.enabled;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) { root.clicked(); return accept; }
+            reject
+        }
+        focus-gained(reason) => { if (reason == FocusReason.tab-navigation) { InputModality.tab(); } }
+    }
+    FocusRing { focused: fs.has-focus; x: -2px; y: -2px; width: parent.width + 4px; height: parent.height + 4px; }
+    ta := TouchArea {
+        enabled: root.enabled;
+        pointer-event(event) => { if (event.kind == PointerEventKind.down) { InputModality.pointer(); } }
+        clicked => { fs.focus(); root.clicked(); }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// BackScope: wrap the app's content in it. Android sends Back as a key to
+// the focused element; an open BottomSheet or SubPage inside takes it
+// first. What is left reaches this scope: with `depth` above 0 it calls
+// `back`, at 0 it lets the key through and Android closes the app.
+//
+// `depth` counts what Back can undo besides those overlays, e.g.
+// `tab != 0 ? 1 : 0`. When it drops, or the last overlay closes, the scope
+// takes the focus again, so the key always has somewhere to go.
+export component BackScope {
+    in property <int> depth: 0;
+    callback back();
+    width: 100%;
+    height: 100%;
+    property <int> last-depth: 0;
+    changed depth => {
+        if (root.depth < root.last-depth) { fs.focus(); }
+        root.last-depth = root.depth;
+    }
+    property <int> overlays: OverlayStack.depth;
+    changed overlays => { if (root.overlays == 0) { fs.focus(); } }
+    init => { fs.focus(); }
+    fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        key-pressed(event) => {
+            if (root.depth > 0 && (event.text == Key.Back || event.text == Key.Escape)) {
+                root.back();
+                return accept;
+            }
+            reject
+        }
+        @children
+    }
+}
+
+// ---------------------------------------------------------------------------
+export struct SwipeAction {
+    icon: IconData,
+    // Empty: no action on this side.
+    label: string,
+    danger: bool,
+}
+
+// SwipeRow: a 56px row. Swipe right for `leading`, left for `trailing`; past
+// 80px the action fires on release. A long press (or the menu key,
+// Shift+F10) calls `held`: start a selection there, or open an ActionSheet
+// with the same actions, since not everyone can swipe. Delete runs a
+// `danger` trailing action. With `selecting` a tick shows and swipes rest.
+// Inside MobileShell set `swipe-tabs: false`.
+export component SwipeRow inherits Rectangle {
+    in property <string> label;
+    in property <SwipeAction> leading;
+    in property <SwipeAction> trailing;
+    in property <bool> selecting: false;
+    in property <bool> selected: false;
+    in property <bool> last: false;
+    // What shows under the content; set it to the list's own colour.
+    in property <color> surface: Theme.window-bg;
+    callback clicked();
+    callback held();
+    callback leading-action();
+    callback trailing-action();
+    min-height: max(56px, Theme.h-item) + Theme.line-grow;
+    preferred-height: max(root.min-height, content.preferred-height);
+    vertical-stretch: 0;
+    clip: true;
+    accessible-role: list-item;
+    accessible-label: root.label;
+    accessible-item-selectable: root.selecting;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { root.clicked(); }
+
+    property <length> offset: 0px;
+    property <bool> armed: abs(root.offset / 1px) >= 80;
+    property <bool> press-fired: false;
+    changed armed => { if (root.armed) { Haptics.tick(); } }
+    // A swipe that ends without a release (the page took over) springs back.
+    changed selecting => { root.offset = 0px; }
+
+    if root.offset > 0px: Rectangle {
+        background: root.leading.danger ? Theme.danger-text : Theme.accent-fill;
+        HorizontalLayout {
+            x: 20px;
+            width: self.preferred-width;
+            spacing: 8px;
+            opacity: root.armed ? 1 : 0.7;
+            VerticalLayout { alignment: center; Icon { width: 22px; height: 22px; icon: root.leading.icon; color: self.ink; property <color> ink: root.leading.danger ? Theme.window-bg : Theme.on-accent; } }
+            Text { text: root.leading.label; vertical-alignment: center; font-size: Theme.fs-sub; font-weight: 600; color: root.leading.danger ? Theme.window-bg : Theme.on-accent; }
+        }
+    }
+    if root.offset < 0px: Rectangle {
+        background: root.trailing.danger ? Theme.danger-text : Theme.accent-fill;
+        HorizontalLayout {
+            x: parent.width - self.width - 20px;
+            width: self.preferred-width;
+            spacing: 8px;
+            opacity: root.armed ? 1 : 0.7;
+            Text { text: root.trailing.label; vertical-alignment: center; font-size: Theme.fs-sub; font-weight: 600; color: root.trailing.danger ? Theme.window-bg : Theme.on-accent; }
+            VerticalLayout { alignment: center; Icon { width: 22px; height: 22px; icon: root.trailing.icon; color: root.trailing.danger ? Theme.window-bg : Theme.on-accent; } }
+        }
+    }
+    swipe := SwipeGestureHandler {
+        width: 100%;
+        height: 100%;
+        enabled: !root.selecting && (root.leading.label != "" || root.trailing.label != "");
+        handle-swipe-right: root.leading.label != "";
+        handle-swipe-left: root.trailing.label != "";
+        moved => {
+            if (self.swiping) {
+                root.offset = clamp(self.current-position.x - self.pressed-position.x,
+                    root.trailing.label != "" ? -root.width : 0px,
+                    root.leading.label != "" ? root.width : 0px);
+            }
+        }
+        swiped => {
+            if (root.armed) {
+                if (root.offset > 0px) { root.leading-action(); } else { root.trailing-action(); }
+            }
+            root.offset = 0px;
+        }
+        changed swiping => { if (!self.swiping) { root.offset = 0px; } }
+        slide := Rectangle {
+            x: root.offset;
+            width: root.width;
+            background: root.surface;
+            animate x { duration: swipe.swiping ? 0ms : Motion.base; easing: Curves.decelerate; }
+            Rectangle {
+                background: root.selected ? Theme.sidebar-sel : ta.pressed || ta.has-hover ? Theme.sidebar-hover : transparent;
+            }
+            fs := FocusScope {
+                focus-on-click: false;
+                key-pressed(event) => {
+                    if (event.text == Key.Space || event.text == Key.Return) { root.clicked(); return accept; }
+                    if (event.text == Key.Menu || (event.text == Key.F10 && event.modifiers.shift)) { root.held(); return accept; }
+                    if (event.text == Key.Delete && root.trailing.danger && root.trailing.label != "" && !root.selecting) {
+                        root.trailing-action();
+                        return accept;
+                    }
+                    reject
+                }
+                focus-gained(reason) => { if (reason == FocusReason.tab-navigation) { InputModality.tab(); } }
+            }
+            ta := TouchArea {
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down) { InputModality.pointer(); root.press-fired = false; }
+                }
+                clicked => { if (!root.press-fired) { root.clicked(); } }
+            }
+            Timer {
+                interval: 500ms;
+                running: ta.pressed && !root.press-fired;
+                triggered => {
+                    root.press-fired = true;
+                    Haptics.long-press();
+                    root.held();
+                }
+            }
+            content := HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                padding-top: 8px;
+                padding-bottom: 8px;
+                spacing: 12px;
+                if root.selecting: VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 24px;
+                        height: 24px;
+                        SmoothRect {
+                            width: 24px;
+                            height: 24px;
+                            radius: 12px;
+                            fill: root.selected ? Theme.accent-fill : transparent;
+                            stroke: root.selected ? transparent : Theme.control-off-ring;
+                            stroke-width: 1.5px;
+                        }
+                        if root.selected: Icon { width: 16px; height: 16px; icon: Fluent.checkmark; color: Theme.on-accent; }
+                    }
+                }
+                HorizontalLayout { horizontal-stretch: 1; spacing: 12px; @children }
+            }
+            if !root.last: Rectangle { x: 16px; y: parent.height - 1px; width: parent.width - 16px; height: 1px; background: Theme.separator; }
+            FocusRing { focused: fs.has-focus; x: 2px; y: 2px; width: parent.width - 4px; height: parent.height - 4px; }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Snackbar: a message with one optional action, for undoing what a swipe or
+// a delete did. Place it bottom-centre over the bar; it hides by itself,
+// and waits while the pointer rests on it or the action has the focus.
+export component Snackbar {
+    in property <string> text;
+    in property <string> action;
+    in-out property <bool> shown: false;
+    in property <duration> duration: 6s;
+    callback action-clicked();
+    width: 100%;
+    height: max(52px, row.preferred-height);
+    property <length> bar-w: min(root.width - 32px, max(280px, row.preferred-width), 600px);
+    opacity: root.shown ? 1 : 0;
+    visible: self.opacity > 0;
+    animate opacity { duration: Motion.enter; easing: Curves.decelerate; }
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+    accessible-live-region: polite;
+    SmoothRect {
+        width: root.bar-w;
+        height: parent.height;
+        radius: Theme.glass ? parent.height / 2 : Theme.r-group;
+        fill: Theme.toast-bg;
+        stroke: Theme.separator;
+        stroke-width: 1px;
+        shadow-blur: 20px;
+        shadow-offset-y: 6px;
+        shadow-color: Theme.shadow;
+    }
+    hold := TouchArea { width: root.bar-w; }
+    Timer {
+        interval: root.duration;
+        running: root.shown && !hold.has-hover;
+        triggered => { root.shown = false; }
+    }
+    row := HorizontalLayout {
+        x: (root.width - self.width) / 2;
+        width: root.bar-w;
+        padding-left: 20px;
+        padding-right: root.action == "" ? 20px : 8px;
+        spacing: 12px;
+        Text {
+            horizontal-stretch: 1;
+            text: root.text;
+            wrap: word-wrap;
+            vertical-alignment: center;
+            font-size: Theme.fs-body;
+            color: Theme.label;
+        }
+        if root.action != "": VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: undo.preferred-width + 24px;
+                height: 44px;
+                accessible-role: button;
+                accessible-label: root.action;
+                accessible-action-default => { root.shown = false; root.action-clicked(); }
+                undo := Text { text: root.action; font-size: Theme.fs-body; font-weight: 600; color: Theme.accent-text; }
+                Pressable { clicked => { root.shown = false; root.action-clicked(); } }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+export struct FilterChip {
+    text: string,
+    selected: bool,
+}
+
+// FilterChips: a row of on/off chips that scrolls sideways. A tap flips the
+// chip in `chips` and calls `toggled`; `single` keeps at most one on.
+export component FilterChips {
+    in-out property <[FilterChip]> chips;
+    in property <bool> single: false;
+    in property <string> label: Lang.t("Bộ lọc", "Filters");
+    callback toggled(int, bool);
+    height: Theme.h-control + Theme.line-grow + 8px;
+    horizontal-stretch: 1;
+    accessible-role: groupbox;
+    accessible-label: root.label;
+    function flip(i: int) {
+        root.chips[i].selected = !root.chips[i].selected;
+        if (root.chips[i].selected) { root.only = i; }
+        Haptics.tick();
+        root.toggled(i, root.chips[i].selected);
+    }
+    property <int> only: -1;
+    Flickable {
+        content-width: max(self.width, chip-row.preferred-width);
+        content-height: self.height;
+        chip-row := HorizontalLayout {
+            x: 0px;
+            padding: 4px;
+            spacing: 8px;
+            alignment: start;
+            for c[i] in root.chips: Rectangle {
+                height: Theme.h-control + Theme.line-grow;
+                width: chip.preferred-width;
+                accessible-role: button;
+                accessible-label: c.text;
+                accessible-checkable: true;
+                accessible-checked: c.selected;
+                accessible-action-default => { root.flip(i); }
+                // `single`: another chip was turned on, so this one goes off.
+                property <int> only: root.only;
+                changed only => {
+                    if (root.single && root.only != i && c.selected) { c.selected = false; }
+                }
+                SmoothRect {
+                    width: parent.width;
+                    height: parent.height;
+                    radius: Theme.glass ? parent.height / 2 : Theme.r-control;
+                    fill: c.selected ? Theme.accent-fill : press.pressed ? Theme.sidebar-sel : press.hovered ? Theme.sidebar-hover : transparent;
+                    stroke: c.selected ? transparent : Theme.control-off-ring;
+                    stroke-width: 1px;
+                }
+                chip := HorizontalLayout {
+                    padding-left: c.selected ? 10px : 14px;
+                    padding-right: 14px;
+                    spacing: 6px;
+                    if c.selected: VerticalLayout { alignment: center; Icon { width: 16px; height: 16px; icon: Fluent.checkmark; color: Theme.on-accent; } }
+                    Text { text: c.text; vertical-alignment: center; font-size: Theme.fs-body; font-weight: 500; color: c.selected ? Theme.on-accent : Theme.label; }
+                }
+                press := Pressable { clicked => { root.flip(i); } }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+export struct SheetEntry {
+    text: string,
+    icon: IconData,
+    danger: bool,
+    disabled: bool,
+}
+
+// ActionSheet: commands for one item, from a long press or a More button.
+// A tap closes the sheet and calls `picked`.
+export component ActionSheet {
+    in-out property <bool> open: false;
+    in property <string> title;
+    in property <[SheetEntry]> entries;
+    in property <length> bottom-inset: 0px;
+    callback picked(int);
+    callback closed();
+    width: 100%;
+    height: 100%;
+    BottomSheet {
+        open <=> root.open;
+        title: root.title;
+        bottom-inset: root.bottom-inset;
+        closed => { root.closed(); }
+        VerticalLayout {
+            for e[i] in root.entries: Rectangle {
+                height: 56px + Theme.line-grow;
+                opacity: e.disabled ? 0.5 : 1;
+                accessible-role: button;
+                accessible-label: e.text;
+                accessible-enabled: !e.disabled;
+                accessible-action-default => { if (!e.disabled) { root.choose(i); } }
+                Rectangle {
+                    x: -8px;
+                    width: parent.width + 16px;
+                    border-radius: Theme.r-group;
+                    background: press.pressed ? Theme.sidebar-sel : press.hovered ? Theme.sidebar-hover : transparent;
+                }
+                HorizontalLayout {
+                    spacing: 16px;
+                    VerticalLayout { alignment: center; Icon { width: 24px; height: 24px; icon: e.icon; color: e.danger ? Theme.danger-text : Theme.label; } }
+                    Text { horizontal-stretch: 1; text: e.text; vertical-alignment: center; overflow: elide; font-size: Theme.fs-body; color: e.danger ? Theme.danger-text : Theme.label; }
+                }
+                press := Pressable { enabled: !e.disabled; clicked => { root.choose(i); } }
+            }
+        }
+    }
+    function choose(i: int) {
+        root.open = false;
+        root.picked(i);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// NowBar: what is going on (playing, downloading), in a 64px capsule over
+// the tab bar. A tap opens it, usually as a SubPage; the button on the
+// right acts on it. It fills its parent's width with a 16px margin. Give
+// MobileShell `accessory: 72px` while it shows.
+export component NowBar {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <IconData> icon: Fluent.download;
+    in property <image> cover;
+    // 0 to 1; below 0 hides the line.
+    in property <float> progress: -1;
+    in property <IconData> action-icon: Fluent.pause;
+    in property <string> action-label: Lang.t("Tạm dừng", "Pause");
+    callback clicked();
+    callback action();
+    width: 100%;
+    property <length> bar-w: min(root.width - 32px, 600px);
+    height: 64px + Theme.line-grow;
+    accessible-role: button;
+    accessible-label: root.title;
+    accessible-description: root.subtitle;
+    accessible-action-default => { root.clicked(); }
+    Rectangle {
+        width: root.bar-w;
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: Theme.glass ? parent.height / 2 : 16px;
+            fill: Theme.toast-bg;
+            stroke: Theme.separator;
+            stroke-width: 1px;
+            shadow-blur: 18px;
+            shadow-offset-y: 4px;
+            shadow-color: Theme.shadow;
+        }
+        Pressable { clicked => { root.clicked(); } }
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 8px;
+            spacing: 12px;
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 40px;
+                    height: 40px;
+                    border-radius: Theme.glass ? 20px : 10px;
+                    background: Theme.sidebar-sel;
+                    clip: true;
+                    if root.cover.width == 0: Icon { width: 22px; height: 22px; icon: root.icon; color: Theme.accent-text; }
+                    if root.cover.width > 0: Image { width: 100%; height: 100%; source: root.cover; image-fit: ImageFit.cover; }
+                }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 2px;
+                Text { text: root.title; overflow: elide; font-size: Theme.fs-body; font-weight: 600; color: Theme.label; }
+                if root.subtitle != "": Text { text: root.subtitle; overflow: elide; font-size: Theme.fs-sub; color: Theme.label2; }
+            }
+            VerticalLayout {
+                alignment: center;
+                ToolbarButton { icon: root.action-icon; label: root.action-label; clicked => { root.action(); } }
+            }
+        }
+        if root.progress >= 0: Rectangle {
+            x: 24px;
+            y: parent.height - 5px;
+            width: parent.width - 48px;
+            height: 3px;
+            border-radius: 1.5px;
+            background: Theme.separator;
+            Rectangle { x: 0px; width: parent.width * clamp(root.progress, 0, 1); border-radius: 1.5px; background: Theme.accent-fill; }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// OtpField: a one-time code, 4 to 6 digits, one box each. It is a single
+// field underneath, so typing, deleting and pasting the whole code work.
+export component OtpField {
+    in property <int> length: 6;
+    in-out property <string> text;
+    in property <bool> error: false;
+    in property <string> label: Lang.t("Mã xác nhận", "Verification code");
+    callback completed(string);
+    public function focus-input() { input.focus(); }
+    property <string> last;
+    property <length> gap: 8px;
+    property <length> box-w: min(52px, (root.width - (root.length - 1) * root.gap) / root.length);
+    height: 56px + Theme.line-grow;
+    min-width: root.length * 40px + (root.length - 1) * root.gap;
+    // Digit `i` of the code, read off its numeric value.
+    pure function digit(i: int) -> string {
+        if (i >= root.text.character-count) { return ""; }
+        return Math.mod(Math.floor(root.text.to-float() / Math.pow(10, root.text.character-count - 1 - i)), 10);
+    }
+    for i in root.length: cell := Rectangle {
+        x: (root.width - root.length * root.box-w - (root.length - 1) * root.gap) / 2 + i * (root.box-w + root.gap);
+        y: 0px;
+        width: root.box-w;
+        height: root.height;
+        property <bool> here: input.has-focus && i == min(root.text.character-count, root.length - 1);
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: Theme.r-control;
+            fill: Theme.group-alt;
+            stroke: root.error ? Theme.danger-text : cell.here ? Theme.accent-text : Theme.control-off-ring;
+            stroke-width: cell.here || root.error ? 2px : 1px;
+        }
+        Text {
+            text: root.digit(i);
+            font-size: 24px * (Theme.fs-body / 14px);
+            font-weight: 600;
+            color: Theme.label;
+        }
+    }
+    input := TextInput {
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        single-line: true;
+        input-type: number;
+        text <=> root.text;
+        accessible-role: text-input;
+        accessible-label: root.label;
+        accessible-description: root.error ? Lang.t("Mã chưa đúng", "Wrong code") : "";
+        edited => {
+            if (root.text != "" && (!root.text.is-float() || root.text.character-count > root.length)) {
+                root.text = root.last;
+            } else {
+                root.last = root.text;
+                if (root.text.character-count == root.length) { root.completed(root.text); }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+export struct CalendarDate {
+    year: int,
+    month: int,
+    day: int,
+}
+
+// Gregorian calendar arithmetic for the pickers.
+export global Calendar {
+    public pure function days-in-month(year: int, month: int) -> int {
+        if (month == 2) {
+            return (Math.mod(year, 4) == 0 && Math.mod(year, 100) != 0) || Math.mod(year, 400) == 0 ? 29 : 28;
+        }
+        return month == 4 || month == 6 || month == 9 || month == 11 ? 30 : 31;
+    }
+    property <[int]> shift: [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
+    // 0 Monday to 6 Sunday.
+    public pure function weekday(year: int, month: int, day: int) -> int {
+        return Math.mod(root.sakamoto(month < 3 ? year - 1 : year, month, day) + 6, 7);
+    }
+    pure function sakamoto(y: int, month: int, day: int) -> int {
+        return Math.mod(y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) + root.shift[month - 1] + day, 7);
+    }
+    // Days since year 0 as one ordered number, for comparing dates.
+    public pure function order(d: CalendarDate) -> int { return d.year * 372 + (d.month - 1) * 31 + d.day; }
+    // `days` may be negative, up to 28 either way.
+    public pure function add-days(d: CalendarDate, days: int) -> CalendarDate {
+        if (d.day + days < 1) {
+            return d.month == 1 ? { year: d.year - 1, month: 12, day: 31 + d.day + days }
+                : { year: d.year, month: d.month - 1, day: root.days-in-month(d.year, d.month - 1) + d.day + days };
+        }
+        if (d.day + days > root.days-in-month(d.year, d.month)) {
+            return d.month == 12 ? { year: d.year + 1, month: 1, day: d.day + days - 31 }
+                : { year: d.year, month: d.month + 1, day: d.day + days - root.days-in-month(d.year, d.month) };
+        }
+        return { year: d.year, month: d.month, day: d.day + days };
+    }
+    // The same day in another month, or that month's last day.
+    public pure function add-month(d: CalendarDate, step: int) -> CalendarDate {
+        return root.clamp-day({
+            year: d.month + step < 1 ? d.year - 1 : d.month + step > 12 ? d.year + 1 : d.year,
+            month: d.month + step < 1 ? 12 : d.month + step > 12 ? 1 : d.month + step,
+            day: d.day,
+        });
+    }
+    pure function clamp-day(d: CalendarDate) -> CalendarDate {
+        return { year: d.year, month: d.month, day: min(d.day, root.days-in-month(d.year, d.month)) };
+    }
+    in property <[string]> months: Lang.english
+        ? ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+        : ["Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"];
+    in property <[string]> weekdays: Lang.english
+        ? ["M", "T", "W", "T", "F", "S", "S"]
+        : ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+}
+
+// DatePicker: one month, weeks from Monday. Arrow keys move the day, Page
+// Up/Down the month. Give it `value` and, to mark it, `today`; a `minimum`
+// or `maximum` with a year of 0 is no limit. Often shown in a BottomSheet.
+export component DatePicker {
+    in-out property <CalendarDate> value: { year: 2027, month: 1, day: 1 };
+    in property <CalendarDate> today;
+    in property <CalendarDate> minimum;
+    in property <CalendarDate> maximum;
+    callback picked(CalendarDate);
+    property <int> year: root.value.year;
+    property <int> month: root.value.month;
+    property <int> first: Calendar.weekday(root.year, root.month, 1);
+    property <int> days: Calendar.days-in-month(root.year, root.month);
+    property <length> cell-h: 44px + Theme.line-grow;
+    min-width: 7 * 40px;
+    preferred-width: 7 * 48px;
+    height: 48px + 28px + Theme.line-grow + 6 * root.cell-h;
+    accessible-role: groupbox;
+    accessible-label: Lang.t("Chọn ngày", "Choose a date");
+    pure function allowed(d: CalendarDate) -> bool {
+        return (root.minimum.year == 0 || Calendar.order(d) >= Calendar.order(root.minimum))
+            && (root.maximum.year == 0 || Calendar.order(d) <= Calendar.order(root.maximum));
+    }
+    function pick(d: CalendarDate) {
+        if (root.allowed(d)) {
+            root.value = d;
+            root.year = d.year;
+            root.month = d.month;
+            Haptics.tick();
+            root.picked(d);
+        }
+    }
+    function turn(step: int) {
+        root.show(Calendar.add-month({ year: root.year, month: root.month, day: 1 }, step));
+    }
+    function show(d: CalendarDate) {
+        root.year = d.year;
+        root.month = d.month;
+    }
+    // The app set another date: show its month.
+    changed value => { root.show(root.value); }
+    HorizontalLayout {
+        y: 0px;
+        height: 48px;
+        ToolbarButton { icon: Fluent.chevron-left; label: Lang.t("Tháng trước", "Previous month"); clicked => { root.turn(-1); } }
+        Text {
+            horizontal-stretch: 1;
+            text: Calendar.months[root.month - 1] + (Lang.english ? " " : ", ") + root.year;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            font-size: Theme.fs-title;
+            font-weight: 600;
+            color: Theme.label;
+            accessible-role: AccessibleRole.text;
+            accessible-label: self.text;
+            accessible-live-region: polite;
+        }
+        ToolbarButton { icon: Fluent.chevron-right; label: Lang.t("Tháng sau", "Next month"); clicked => { root.turn(1); } }
+    }
+    for w[i] in Calendar.weekdays: Text {
+        x: i * root.width / 7;
+        y: 48px;
+        width: root.width / 7;
+        height: 28px + Theme.line-grow;
+        text: w;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        font-size: Theme.fs-sub;
+        color: Theme.label2;
+        accessible-role: none;
+    }
+    grid := FocusScope {
+        y: 76px + Theme.line-grow;
+        height: 6 * root.cell-h;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.LeftArrow) { root.pick(Calendar.add-days(root.value, -1)); return accept; }
+            if (event.text == Key.RightArrow) { root.pick(Calendar.add-days(root.value, 1)); return accept; }
+            if (event.text == Key.UpArrow) { root.pick(Calendar.add-days(root.value, -7)); return accept; }
+            if (event.text == Key.DownArrow) { root.pick(Calendar.add-days(root.value, 7)); return accept; }
+            if (event.text == Key.PageUp) { root.pick(Calendar.add-month(root.value, -1)); return accept; }
+            if (event.text == Key.PageDown) { root.pick(Calendar.add-month(root.value, 1)); return accept; }
+            reject
+        }
+        focus-gained(reason) => { if (reason == FocusReason.tab-navigation) { InputModality.tab(); } }
+        for n in root.days: day := Rectangle {
+            property <CalendarDate> date: { year: root.year, month: root.month, day: n + 1 };
+            property <bool> on: Calendar.order(self.date) == Calendar.order(root.value);
+            property <bool> is-today: Calendar.order(self.date) == Calendar.order(root.today);
+            property <bool> open: root.allowed(self.date);
+            x: Math.mod(root.first + n, 7) * root.width / 7;
+            y: Math.floor((root.first + n) / 7) * root.cell-h;
+            width: root.width / 7;
+            height: root.cell-h;
+            opacity: self.open ? 1 : 0.4;
+            accessible-role: button;
+            accessible-label: Lang.english ? Calendar.months[root.month - 1] + " " + (n + 1) + ", " + root.year : "Ngày " + (n + 1) + " tháng " + root.month + " năm " + root.year;
+            accessible-enabled: self.open;
+            accessible-checkable: true;
+            accessible-checked: self.on;
+            accessible-action-default => { root.pick(self.date); }
+            SmoothRect {
+                width: min(parent.width, parent.height) - 4px;
+                height: self.width;
+                radius: self.width / 2;
+                fill: day.on ? Theme.accent-fill : touch.pressed ? Theme.sidebar-sel : touch.has-hover ? Theme.sidebar-hover : transparent;
+                stroke: day.is-today && !day.on ? Theme.accent-text : transparent;
+                stroke-width: 1.5px;
+            }
+            FocusRing { focused: grid.has-focus && day.on; width: min(parent.width, parent.height); height: self.width; }
+            Text { text: n + 1; font-size: Theme.fs-body; font-weight: day.on || day.is-today ? 600 : 400; color: day.on ? Theme.on-accent : day.is-today ? Theme.accent-text : Theme.label; }
+            touch := TouchArea {
+                enabled: day.open;
+                clicked => { InputModality.pointer(); grid.focus(); root.pick(day.date); }
+            }
+        }
+    }
+}
+
+component TimeWheel {
+    in property <string> label;
+    in property <int> value;
+    in property <int> limit;
+    in property <int> step: 1;
+    callback changed-to(int);
+    width: 96px;
+    height: 48px + 64px + Theme.line-grow + 48px;
+    accessible-role: spinbox;
+    accessible-label: root.label;
+    accessible-value: root.value;
+    accessible-value-minimum: 0;
+    accessible-value-maximum: root.limit - 1;
+    accessible-value-step: root.step;
+    accessible-action-increment => { root.move(1); }
+    accessible-action-decrement => { root.move(-1); }
+    function move(n: int) {
+        Haptics.tick();
+        root.changed-to(Math.mod(root.value + n * root.step + root.limit, root.limit));
+    }
+    fs := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.UpArrow) { root.move(1); return accept; }
+            if (event.text == Key.DownArrow) { root.move(-1); return accept; }
+            reject
+        }
+        focus-gained(reason) => { if (reason == FocusReason.tab-navigation) { InputModality.tab(); } }
+    }
+    TouchArea { y: 0px; height: 48px; clicked => { root.move(1); } Icon { width: 22px; height: 22px; icon: Fluent.chevron-up; color: Theme.label2; } }
+    Rectangle {
+        y: 48px;
+        height: 64px + Theme.line-grow;
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: Theme.r-group;
+            fill: Theme.group-alt;
+            stroke: Theme.control-off-ring;
+            stroke-width: 1px;
+        }
+        Text { text: (root.value < 10 ? "0" : "") + root.value; font-size: 34px * (Theme.fs-body / 14px); font-weight: 600; color: Theme.label; }
+        FocusRing { focused: fs.has-focus; x: -3px; y: -3px; width: parent.width + 6px; height: parent.height + 6px; }
+    }
+    TouchArea { y: parent.height - 48px; height: 48px; clicked => { root.move(-1); } Icon { width: 22px; height: 22px; icon: Fluent.chevron-down; color: Theme.label2; } }
+}
+
+// TimePicker: hours and minutes, 24-hour. Tap the arrows, or use Up and
+// Down; both wrap around.
+export component TimePicker {
+    in-out property <int> hour: 8;
+    in-out property <int> minute: 0;
+    in property <int> minute-step: 5;
+    callback picked(int, int);
+    preferred-width: 224px;
+    height: row.preferred-height;
+    accessible-role: groupbox;
+    accessible-label: Lang.t("Chọn giờ", "Choose a time");
+    row := HorizontalLayout {
+        alignment: center;
+        spacing: 8px;
+        TimeWheel { label: Lang.t("Giờ", "Hour"); value: root.hour; limit: 24; changed-to(v) => { root.hour = v; root.picked(root.hour, root.minute); } }
+        Text { text: ":"; vertical-alignment: center; font-size: 34px; font-weight: 600; color: Theme.label2; accessible-role: none; }
+        TimeWheel { label: Lang.t("Phút", "Minute"); value: root.minute; limit: 60; step: root.minute-step; changed-to(v) => { root.minute = v; root.picked(root.hour, root.minute); } }
+    }
+}

@@ -10,7 +10,8 @@
 //!   the accent), [`layout`] (caption-strip contract), with features `winit` /
 //!   `windows` the frameless window helpers and Windows chrome,
 //!   [`accessibility`] (contrast theme palette, text size), [`prefs`] (saved
-//!   Appearance choices and the `bootstrap!` macro), and, with
+//!   Appearance choices and the `bootstrap!` macro), [`haptics`] (touch
+//!   feedback, Android with feature `android`), and, with
 //!   feature `glass-optics`, [`glass`] (CPU lens renderer for showcases).
 //!
 //! See README.md for the step-by-step guide.
@@ -28,6 +29,7 @@ pub mod color;
 pub mod glass;
 #[cfg(feature = "render")]
 pub mod render;
+pub mod haptics;
 pub mod layout;
 pub mod tray;
 

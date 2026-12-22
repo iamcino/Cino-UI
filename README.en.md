@@ -273,7 +273,7 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 | `ActionBar` | Fixed bottom bar: a note on the left, buttons on the right (Back, Cancel, then the primary) | Layouts |
 | `CompactShell` | Compact utility or tray popover, about 320x480 (layout 7): header with name and settings button, scrolling body, status line | Layouts |
 
-### Mobile (`ui/mobile.slint`, 0.14.2)
+### Mobile (`ui/mobile.slint`, `mobile-parts.slint`, `mobile-pages.slint`, 0.14.2)
 
 | Name | Purpose | Gallery page |
 |---|---|---|
@@ -281,10 +281,20 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 | `NavBar`, `NavDestination` | Bottom tab bar, 3-5 items: docked or a floating capsule (`floating`) that shrinks on scroll (`minimized`), a separate search button (`show-search`), a dot or count on the icon (`badge`), arrow keys | Mobile |
 | `NavRail` | Side rail: collapsed 96px or open 220px (menu button), optional `Fab` | Mobile |
 | `TopAppBar` | 64px title bar: back button, title, action buttons; the large title folds with `collapse` | Mobile |
-| `MobilePage` | Scrolling page under a `TopAppBar` with a large title; reports `scrolled-down` | Mobile |
+| `MobilePage` | Scrolling page under a `TopAppBar` with a large title; reports `scrolled-down`; pull to refresh (`refreshable`), buttons in the title bar (`actions`) | Mobile |
 | `FloatingToolbar`, `ToolbarButton` | Floating capsule toolbar (standard or `vibrant`), 48px round icon buttons | Mobile |
 | `Fab` | 56px floating action button; with `text` it is extended | Mobile |
 | `BottomSheet` | Sheet from the bottom with a grabber: drag down, tap the scrim or press Esc to close | Mobile |
+| `BackScope` | Android's Back (and Esc): the open layer closes first, then the app's own `back`, then the app exits | Sample app |
+| `SubPage`, `ListDetail` | A page that slides in from the right (back button, swipe right, Back); list + detail: one page on phones, two panes from 600px | Mobile |
+| `SearchView` | Full-screen search: history, filter chips, results | Mobile |
+| `Onboarding`, `AuthPage`, `OtpField` | First-run pages with dots; a sign-in page; a one-time code of 4-6 digits that takes a pasted code | Mobile |
+| `NowBar` | A small bar over the tab bar for what is running (a download, playback), with progress and one button | Mobile |
+| `CardGrid` | Cards or photos in 2-4 columns by width, long press to select | Mobile |
+| `SwipeRow`, `Snackbar` | A row with swipe actions on both sides, long press and selection; a short message with Undo | Mobile |
+| `FilterChips`, `ActionSheet` | A row of filter chips; a sheet of commands from the bottom | Mobile |
+| `DatePicker`, `TimePicker`, `Calendar` | A month (weeks from Monday, arrow keys, `minimum`/`maximum`); hours and minutes, 24-hour | Mobile |
+| `Haptics` | Light touch feedback on swipes and long presses; wire it to `cino_ui::haptics::play` (feature `android`) | Sample app |
 
 ### Dialogs and popups (`ui/dialogs.slint`)
 

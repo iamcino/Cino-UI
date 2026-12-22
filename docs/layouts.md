@@ -186,6 +186,11 @@ App Slint trên Android hoặc màn hình cảm ứng nhỏ, theo Material 3 Exp
 - Thao tác theo ngữ cảnh (đã chọn một mục) dùng `FloatingToolbar` thay chỗ `Fab`; thêm mới dùng `Fab` hoặc `BottomSheet`.
 - Vuốt trái/phải trên nội dung để chuyển tab (`swipe-tabs`).
 
+- Bọc app trong `BackScope` để nút Back của Android đóng lớp trên cùng trước (bảng trượt, trang con, tìm kiếm), rồi mới về tab đầu và thoát.
+- Mở một mục: `SubPage` trượt vào trên điện thoại; từ 600px dùng `ListDetail` để danh sách và chi tiết nằm cạnh nhau.
+- Bàn phím ảo: nối `keyboard: root.virtual-keyboard-size.height` cho `MobileShell`, `BottomSheet`, `SearchView`, `AuthPage`.
+- Xoá bằng `SwipeRow` thì kèm `Snackbar` có Hoàn tác, và cùng lệnh đó trong `ActionSheet` khi nhấn giữ, vì không phải ai cũng vuốt được. Tắt `swipe-tabs` ở trang có dòng vuốt.
+
 Web (0.14.2): `web/mobile.css` + `web/mobile.js`, ví dụ `web/examples/mobile.html` (cài được như app, có manifest). App mẫu Android: `examples/mobile`.
 
 ```slint

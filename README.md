@@ -273,7 +273,7 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 | `ActionBar` | Thanh nút dưới cùng đứng yên: ghi chú trái, nút phải (Quay lại, Huỷ, rồi nút chính) | Bố cục |
 | `CompactShell` | Tiện ích gọn hoặc bảng khay khoảng 320x480 (bố cục 7): đầu có tên và nút cài đặt, thân cuộn, dòng trạng thái dưới | Bố cục |
 
-### Di động (`ui/mobile.slint`, 0.14.2)
+### Di động (`ui/mobile.slint`, `mobile-parts.slint`, `mobile-pages.slint`, 0.14.2)
 
 | Tên | Công dụng | Trang gallery |
 |---|---|---|
@@ -281,10 +281,20 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 | `NavBar`, `NavDestination` | Thanh tab dưới đáy, 3-5 mục: dính đáy hoặc viên nang nổi (`floating`) thu nhỏ khi cuộn (`minimized`), nút tìm riêng (`show-search`), chấm hoặc số trên icon (`badge`), phím mũi tên | Di động |
 | `NavRail` | Rail bên cạnh: thu gọn 96px hoặc mở 220px (nút menu), `Fab` tùy chọn | Di động |
 | `TopAppBar` | Thanh tiêu đề 64px: nút quay lại, tiêu đề, nút thao tác; tiêu đề lớn gập lại theo `collapse` | Di động |
-| `MobilePage` | Trang cuộn dưới `TopAppBar` có tiêu đề lớn; báo `scrolled-down` khi cuộn xuống | Di động |
+| `MobilePage` | Trang cuộn dưới `TopAppBar` có tiêu đề lớn; báo `scrolled-down` khi cuộn xuống; kéo xuống để làm mới (`refreshable`), nút trên thanh tiêu đề (`actions`) | Di động |
 | `FloatingToolbar`, `ToolbarButton` | Thanh công cụ nổi dạng viên nang (thường hoặc `vibrant`), nút icon tròn 48px | Di động |
 | `Fab` | Nút hành động nổi 56px; có `text` thì là nút mở rộng | Di động |
 | `BottomSheet` | Tấm trượt từ dưới lên có thanh kéo: kéo xuống, chạm nền mờ hoặc Esc để đóng | Di động |
+| `BackScope` | Nút Back của Android (và Esc): lớp đang mở đóng trước, rồi tới `back` của app, hết thì thoát app | App mẫu |
+| `SubPage`, `ListDetail` | Trang con trượt vào từ phải (nút quay lại, vuốt phải, Back); danh sách + chi tiết: một trang trên điện thoại, hai khung từ 600px | Di động |
+| `SearchView` | Tìm kiếm toàn màn hình: lịch sử, chip lọc, kết quả | Di động |
+| `Onboarding`, `AuthPage`, `OtpField` | Giới thiệu lần đầu có chấm trang; trang đăng nhập; ô mã một lần 4-6 số, dán được cả mã | Di động |
+| `NowBar` | Thanh nhỏ trên thanh tab cho việc đang chạy (tải, phát), có tiến độ và một nút | Di động |
+| `CardGrid` | Lưới thẻ hoặc ảnh 2-4 cột theo bề rộng, nhấn giữ để chọn | Di động |
+| `SwipeRow`, `Snackbar` | Dòng vuốt hai bên, nhấn giữ, chọn nhiều; thông báo ngắn có nút Hoàn tác | Di động |
+| `FilterChips`, `ActionSheet` | Hàng chip lọc; bảng lệnh trượt từ dưới lên | Di động |
+| `DatePicker`, `TimePicker`, `Calendar` | Lịch tháng (tuần từ thứ Hai, phím mũi tên, `minimum`/`maximum`); giờ phút 24 giờ | Di động |
+| `Haptics` | Rung nhẹ khi vuốt, nhấn giữ; nối với `cino_ui::haptics::play` (feature `android`) | App mẫu |
 
 ### Hộp thoại và popup (`ui/dialogs.slint`)
 

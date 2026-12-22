@@ -1,8 +1,10 @@
 //! A phone and tablet app on cino-ui. `run` is shared by the Android entry
 //! point (`android_main`, below) and the desktop preview (`src/main.rs`).
 
+use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::time::Duration;
 
 use slint::{ComponentHandle, Model, SharedString, VecModel};
 
@@ -29,7 +31,10 @@ pub fn wire(ui: &AppWindow, prefs: Option<PathBuf>) -> cino_ui::prefs::Kit {
     // Until the person picks a mode, follow the system's light or dark.
     if first_run {
         theme.set_dark(ui.get_system_dark());
+        ui.set_intro(true);
     }
+    // Vibrates on Android, silent elsewhere.
+    ui.global::<Haptics>().on_play(cino_ui::haptics::play);
 
     let downloads: Rc<VecModel<Download>> = Rc::new(VecModel::from_iter(ui.get_downloads().iter()));
     ui.set_downloads(downloads.clone().into());
@@ -49,10 +54,37 @@ pub fn wire(ui: &AppWindow, prefs: Option<PathBuf>) -> cino_ui::prefs::Kit {
         }
     });
 
-    let list = downloads;
+    // The last removed row, for the snackbar's Undo.
+    let removed: Rc<RefCell<Option<(usize, Download)>>> = Rc::default();
+    let (list, last) = (downloads.clone(), removed.clone());
     ui.on_remove_download(move |i| {
         if i >= 0 && (i as usize) < list.row_count() {
-            list.remove(i as usize);
+            *last.borrow_mut() = Some((i as usize, list.remove(i as usize)));
+        }
+    });
+    let list = downloads;
+    ui.on_restore_download(move || {
+        if let Some((i, row)) = removed.borrow_mut().take() {
+            list.insert(i.min(list.row_count()), row);
+        }
+    });
+
+    // A real app would re-read its list here.
+    let weak = ui.as_weak();
+    ui.on_refresh(move || {
+        let weak = weak.clone();
+        slint::Timer::single_shot(Duration::from_millis(1200), move || {
+            if let Some(ui) = weak.upgrade() {
+                ui.set_refreshing(false);
+            }
+        });
+    });
+
+    let history: Rc<VecModel<SharedString>> = Rc::new(VecModel::from_iter(ui.get_history().iter()));
+    ui.set_history(history.clone().into());
+    ui.on_forget_search(move |i| {
+        if i >= 0 && (i as usize) < history.row_count() {
+            history.remove(i as usize);
         }
     });
     kit
@@ -95,7 +127,7 @@ fn android_main(app: slint::android::AndroidApp) {
 mod tests {
     use super::*;
     use i_slint_backend_testing::{AccessibleRole, ElementQuery};
-    use slint::platform::PointerEventButton;
+    use slint::platform::{PointerEventButton, WindowEvent};
 
     fn temp_prefs(name: &str) -> PathBuf {
         std::env::temp_dir()
@@ -121,44 +153,104 @@ mod tests {
         assert_eq!(file_name(""), "");
     }
 
-    #[test]
-    fn touch_density_and_tabs_work_on_a_phone() {
+    fn phone(name: &str) -> (AppWindow, cino_ui::prefs::Kit, PathBuf) {
         i_slint_backend_testing::init_no_event_loop();
         let ui = AppWindow::new().unwrap();
-        let path = temp_prefs("tabs");
-        let _kit = wire(&ui, Some(path.clone()));
+        let path = temp_prefs(name);
+        let kit = wire(&ui, Some(path.clone()));
         ui.global::<Lang>().set_english(true);
         ui.window().set_size(slint::LogicalSize::new(390., 844.));
         ui.show().unwrap();
+        (ui, kit, path)
+    }
+
+    fn settle() {
+        for _ in 0..4 {
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(300));
+        }
+    }
+
+    fn back(ui: &AppWindow) {
+        let text: SharedString = slint::platform::Key::Back.into();
+        ui.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+        ui.window().dispatch_event(WindowEvent::KeyReleased { text });
+        settle();
+    }
+
+    #[test]
+    fn first_start_shows_the_introduction_once() {
+        let (ui, _kit, path) = phone("intro");
+        assert!(ui.get_intro());
+        settle();
+        click(&ui, AccessibleRole::Button, "Skip");
+        assert!(!ui.get_intro());
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn touch_density_tabs_search_and_new_downloads() {
+        let (ui, _kit, path) = phone("tabs");
+        ui.set_intro(false);
         assert_eq!(ui.global::<Theme>().get_h_control(), 44.0);
-        click(&ui, AccessibleRole::Tab, "Search");
-        assert_eq!(ui.get_tab(), 2);
+        click(&ui, AccessibleRole::Button, "Search");
+        assert!(ui.get_searching());
         ui.invoke_search("ZIP".into());
         let names: Vec<_> = ui.get_results().iter().map(|d| d.name.to_string()).collect();
         assert_eq!(names, ["photos.zip", "fonts.zip"]);
+        settle();
+        back(&ui);
+        assert!(!ui.get_searching());
         // Downloads: the FAB opens the sheet, and a new file lands on top.
         click(&ui, AccessibleRole::Tab, "Downloads");
+        settle();
         click(&ui, AccessibleRole::Button, "Add");
         assert!(ui.get_adding());
         ui.invoke_add_download("https://example.com/new.iso".into());
         assert_eq!(ui.get_downloads().row_data(0).unwrap().name, "new.iso");
-        // Picking a row swaps the FAB for the toolbar, above the tab bar.
-        ui.set_adding(false);
-        ui.set_picked(1);
-        let find = |role, label: &str| {
-            ElementQuery::from_root(&ui)
-                .match_descendants()
-                .match_accessible_role(role)
-                .match_accessible_label(label)
-                .find_first()
-                .unwrap_or_else(|| panic!("{label}"))
-        };
-        let bar = find(AccessibleRole::TabList, "Navigation");
-        let tools = find(AccessibleRole::Groupbox, "Actions");
-        let tools_bottom = tools.absolute_position().y + tools.size().height;
-        assert!(tools_bottom <= bar.absolute_position().y - 8.0, "toolbar {tools_bottom} bar {:?}", bar.absolute_position());
-        ui.invoke_remove_download(0);
-        assert_eq!(ui.get_downloads().row_data(0).unwrap().name, "report-2027.pdf");
+        settle();
+        back(&ui);
+        assert!(!ui.get_adding());
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn back_leaves_the_file_then_the_tab() {
+        let (ui, _kit, path) = phone("back");
+        ui.set_intro(false);
+        settle();
+        click(&ui, AccessibleRole::Tab, "Downloads");
+        settle();
+        click(&ui, AccessibleRole::ListItem, "photos.zip");
+        settle();
+        assert!(ui.get_detail());
+        back(&ui);
+        assert!(!ui.get_detail());
+        assert_eq!(ui.get_tab(), 1);
+        // The page opens again after Back.
+        click(&ui, AccessibleRole::ListItem, "photos.zip");
+        settle();
+        assert!(ui.get_detail());
+        back(&ui);
+        assert_eq!((ui.get_detail(), ui.get_tab()), (false, 1));
+        back(&ui);
+        assert_eq!(ui.get_tab(), 0);
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn undo_puts_a_removed_file_back_in_place() {
+        let (ui, _kit, path) = phone("undo");
+        ui.set_intro(false);
+        ui.set_tab(1);
+        settle();
+        click(&ui, AccessibleRole::ListItem, "photos.zip");
+        settle();
+        click(&ui, AccessibleRole::Button, "Delete");
+        settle();
+        assert_eq!(ui.get_downloads().row_data(1).unwrap().name, "podcast-07.mp3");
+        assert!(!ui.get_detail() && ui.get_undoing());
+        click(&ui, AccessibleRole::Button, "Undo");
+        assert_eq!(ui.get_downloads().row_data(1).unwrap().name, "photos.zip");
         let _ = std::fs::remove_dir_all(path.parent().unwrap());
     }
 

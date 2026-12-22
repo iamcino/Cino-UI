@@ -21,8 +21,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "ui"
 # Pure painting or layout helpers: no focus, no meaning of their own.
-EXEMPT = {"FocusRing", "ResizeEdge", "ResizeFrame", "WindowShell", "AppLayout", "Flyout", "SmoothRect"}
-LIVE = {"Toast", "NoticeStrip"}
+EXEMPT = {"FocusRing", "ResizeEdge", "ResizeFrame", "WindowShell", "AppLayout", "Flyout", "SmoothRect",
+          # Passes Back on and takes no input of its own.
+          "BackScope"}
+LIVE = {"Toast", "NoticeStrip", "Snackbar"}
 
 _COMPONENT = re.compile(r"^export component ([A-Za-z]+)", re.M)
 

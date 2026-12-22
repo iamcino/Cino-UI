@@ -31,6 +31,8 @@ renderer-software = ["slint/renderer-software"]
 render = ["runtime", "slint/renderer-software", "slint/software-renderer-path", "dep:png"]
 # Windows-only extras: system backdrop (None/Mica/Acrylic/Tabbed/ClearGlass/CrystalAcrylic), DWM corner preference, dark tray menu, DPI tray size.
 windows = ["winit", "dep:windows-sys"]
+# Android touch feedback (`cino_ui::haptics`); needs android.permission.VIBRATE.
+android = ["dep:jni", "dep:ndk-context"]
 # Opt-in CPU optical Liquid Glass lens renderer (`cino_ui::glass`, showcase/demo).
 glass-optics = ["runtime"]
 
@@ -39,6 +41,11 @@ slint = { version = "1.19.1", optional = true, default-features = false, feature
 raw-window-handle = { version = "0.6.2", optional = true }
 # PNG encoder for `render` (already in Slint's own dependency tree).
 png = { version = "0.18.1", optional = true }
+
+# The versions Slint's Android backend uses.
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { version = "0.22.5", optional = true }
+ndk-context = { version = "0.1.1", optional = true }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.101", optional = true, features = [

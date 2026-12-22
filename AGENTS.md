@@ -57,6 +57,9 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `ui/layouts.slint` | Layout blocks (0.12): `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell` |
 | `ui/table.slint` | `DataTable`, `TableColumn`, `SortOrder` (0.13) |
 | `ui/mobile.slint` | Phone and tablet parts (0.14.2): `MobileShell`, `NavBar`, `NavRail`, `TopAppBar`, `MobilePage`, `FloatingToolbar`, `ToolbarButton`, `Fab`, `BottomSheet`, `MobileBreakpoints` |
+| `ui/mobile-parts.slint` | Phone gestures and small parts (0.14.2): `BackScope`, `SwipeRow`, `Snackbar`, `FilterChips`, `ActionSheet`, `NowBar`, `OtpField`, `DatePicker`, `TimePicker`, `Calendar` |
+| `ui/mobile-pages.slint` | Whole-screen phone layouts (0.14.2): `SubPage`, `ListDetail`, `SearchView`, `Onboarding`, `AuthPage`, `CardGrid` |
+| `ui/haptics.slint` | `Haptics` global; `src/haptics.rs` plays it on Android (feature `android`) |
 | `ui/navigation.slint` | `Sidebar`, `Page`, `NavigationView`, `Splitter`, `Pane`, `PageHeader`, `Breakpoints` |
 | `ui/chrome.slint` | Frameless window chrome |
 | `ui/dialogs.slint` | `Dialog`, `ListSheet`, `Flyout` |
