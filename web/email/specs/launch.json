@@ -1,0 +1,55 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "New product or version: a picture and three points",
+  "group": "news",
+  "advertising": true,
+  "subject": "{{headline}}",
+  "preheader": "{{preheader}}",
+  "blocks": [
+    {
+      "type": "eyebrow",
+      "text": {
+        "vi": "Có gì mới",
+        "en": "What's new"
+      }
+    },
+    {
+      "type": "title",
+      "text": "{{headline}}"
+    },
+    {
+      "type": "text",
+      "text": "{{summary}}"
+    },
+    {
+      "type": "image",
+      "src": "{{image_url}}",
+      "alt": "{{image_alt}}"
+    },
+    {
+      "type": "list",
+      "items": [
+        {
+          "title": "{{point_1_title}}",
+          "text": "{{point_1_text}}"
+        },
+        {
+          "title": "{{point_2_title}}",
+          "text": "{{point_2_text}}"
+        },
+        {
+          "title": "{{point_3_title}}",
+          "text": "{{point_3_text}}"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "label": {
+        "vi": "Xem bản mới",
+        "en": "See what's new"
+      },
+      "url": "{{cta_url}}"
+    }
+  ]
+}

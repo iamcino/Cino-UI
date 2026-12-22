@@ -1,0 +1,45 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "Ask for an honest review",
+  "group": "after",
+  "advertising": false,
+  "subject": {
+    "vi": "Bạn dùng {{product}} thấy sao?",
+    "en": "How is {{product}} working for you?"
+  },
+  "preheader": {
+    "vi": "Vài dòng thật lòng là đủ.",
+    "en": "A few honest lines are enough."
+  },
+  "blocks": [
+    {
+      "type": "title",
+      "text": {
+        "vi": "Bạn dùng {{product}} thấy sao?",
+        "en": "How is {{product}} working for you?"
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "vi": "Vài dòng thật lòng, khen hay chê, đều giúp người khác chọn đúng.",
+        "en": "A few honest lines, good or bad, help others choose."
+      }
+    },
+    {
+      "type": "button",
+      "label": {
+        "vi": "Viết đánh giá",
+        "en": "Write a review"
+      },
+      "url": "{{cta_url}}"
+    },
+    {
+      "type": "note",
+      "text": {
+        "vi": "Cần giúp với {{product}}? Trả lời thư này.",
+        "en": "Need help with {{product}}? Reply to this email."
+      }
+    }
+  ]
+}

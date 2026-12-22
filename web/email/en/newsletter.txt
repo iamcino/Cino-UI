@@ -1,0 +1,31 @@
+{{issue}}
+{{headline}}
+============
+
+{{summary}}
+
+Read the main story: {{cta_url}}
+
+Also in this issue
+------------------
+
+{{story_2_title}}
+{{story_2_text}}
+{{story_2_url}}
+
+{{story_3_title}}
+{{story_3_text}}
+{{story_3_url}}
+
+--
+You get this email because {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Phone: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+You can refuse all advertising email from {{sender_name}} at any time: use a link below, reply to this email, or call the number above.
+Unsubscribe from all: {{unsubscribe_url}}
+Choose topics or get fewer: {{preferences_url}}

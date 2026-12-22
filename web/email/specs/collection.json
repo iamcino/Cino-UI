@@ -1,0 +1,60 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "Four products, two a row",
+  "group": "offers",
+  "advertising": true,
+  "subject": "{{collection_title}}",
+  "preheader": "{{collection_summary}}",
+  "blocks": [
+    {
+      "type": "eyebrow",
+      "text": "{{collection_label}}"
+    },
+    {
+      "type": "title",
+      "text": "{{collection_title}}"
+    },
+    {
+      "type": "text",
+      "text": "{{collection_summary}}"
+    },
+    {
+      "type": "products",
+      "layout": "grid",
+      "items": [
+        {
+          "name": "{{item_1_name}}",
+          "price": "{{item_1_price}}",
+          "image": "{{item_1_image_url}}",
+          "url": "{{item_1_url}}"
+        },
+        {
+          "name": "{{item_2_name}}",
+          "price": "{{item_2_price}}",
+          "image": "{{item_2_image_url}}",
+          "url": "{{item_2_url}}"
+        },
+        {
+          "name": "{{item_3_name}}",
+          "price": "{{item_3_price}}",
+          "image": "{{item_3_image_url}}",
+          "url": "{{item_3_url}}"
+        },
+        {
+          "name": "{{item_4_name}}",
+          "price": "{{item_4_price}}",
+          "image": "{{item_4_image_url}}",
+          "url": "{{item_4_url}}"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "label": {
+        "vi": "Xem tất cả",
+        "en": "See all"
+      },
+      "url": "{{cta_url}}"
+    }
+  ]
+}

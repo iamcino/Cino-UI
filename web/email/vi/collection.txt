@@ -1,0 +1,32 @@
+{{collection_label}}
+{{collection_title}}
+====================
+
+{{collection_summary}}
+
+{{item_1_name}}: {{item_1_price}}
+{{item_1_url}}
+
+{{item_2_name}}: {{item_2_price}}
+{{item_2_url}}
+
+{{item_3_name}}: {{item_3_price}}
+{{item_3_url}}
+
+{{item_4_name}}: {{item_4_price}}
+{{item_4_url}}
+
+Xem tất cả: {{cta_url}}
+
+--
+Bạn nhận thư này vì {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Điện thoại: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+Bạn có thể từ chối mọi email quảng cáo của {{sender_name}} bất cứ lúc nào: bấm một liên kết dưới đây, trả lời thư này, hoặc gọi số ở trên.
+Hủy nhận tất cả: {{unsubscribe_url}}
+Chọn loại thư hoặc nhận ít hơn: {{preferences_url}}

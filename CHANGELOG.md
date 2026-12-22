@@ -6,6 +6,12 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-22
+
+### Added
+
+- `web/email/`: 19 mẫu email theo giao diện của kit: đăng ký và hủy nhận, tin tức, ưu đãi, sau khi mua, khảo sát, tiếng Việt và tiếng Anh, bản HTML và bản chữ thuần, nền sáng và tối. Màu lấy từ `ui/theme.slint` qua `tools/web_email.py`; CI kiểm tra tương phản, nút hủy nhận và phần thông tin người gửi. Email mới viết bằng một file JSON ngắn (`--spec`), lỗi báo theo từng khối; trợ lý AI đọc `tools/skills/email-templates`. `--design` xuất trang để xem hoặc nhập vào Figma bằng Artifact to Figma, layer có tên và có biến màu sáng, tối. / `web/email/`: nineteen email templates in the kit's look: joining and leaving, news, offers, after buying, surveys, in Vietnamese and English, HTML and plain text, light and dark. Colours come from `ui/theme.slint` through `tools/web_email.py`; CI checks contrast, the opt-out and the sender details. A new mail is one short JSON file (`--spec`), with errors named by block; AI assistants read `tools/skills/email-templates`. `--design` writes pages to look at or to import into Figma with Artifact to Figma, with named layers and light and dark colour variables.
+
 ## [0.15.0] - 2026-12-22
 
 Xem [UPGRADING](docs/UPGRADING.md) nếu app tạo `prefs::Appearance` bằng literal. / See [UPGRADING](docs/UPGRADING.en.md) if the app builds `prefs::Appearance` with a literal.

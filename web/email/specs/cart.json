@@ -1,0 +1,73 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "What was left in the cart, sent once",
+  "group": "offers",
+  "advertising": true,
+  "subject": {
+    "vi": "Giỏ hàng của bạn vẫn còn đây",
+    "en": "Your cart is still here"
+  },
+  "preheader": {
+    "vi": "{{item_1_name}} và các món khác.",
+    "en": "{{item_1_name}} and more."
+  },
+  "blocks": [
+    {
+      "type": "title",
+      "text": {
+        "vi": "Giỏ hàng của bạn vẫn còn đây",
+        "en": "Your cart is still here"
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "vi": "Chúng tôi giữ lại để bạn không phải chọn lại từ đầu.",
+        "en": "We kept it so you don't have to start over."
+      }
+    },
+    {
+      "type": "products",
+      "layout": "rows",
+      "items": [
+        {
+          "name": "{{item_1_name}}",
+          "price": "{{item_1_price}}",
+          "image": "{{item_1_image_url}}"
+        },
+        {
+          "name": "{{item_2_name}}",
+          "price": "{{item_2_price}}",
+          "image": "{{item_2_image_url}}"
+        }
+      ]
+    },
+    {
+      "type": "facts",
+      "rows": [
+        {
+          "label": {
+            "vi": "Tổng cộng",
+            "en": "Total"
+          },
+          "value": "{{cart_total}}"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "label": {
+        "vi": "Xem giỏ hàng",
+        "en": "View cart"
+      },
+      "url": "{{cta_url}}"
+    },
+    {
+      "type": "note",
+      "text": {
+        "vi": "Không cần nữa? Bỏ qua thư này. Chúng tôi chỉ nhắc một lần.",
+        "en": "Changed your mind? Ignore this email. We only remind you once."
+      }
+    }
+  ]
+}

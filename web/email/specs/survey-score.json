@@ -1,0 +1,45 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "Would you recommend, 0 to 10",
+  "group": "surveys",
+  "advertising": false,
+  "subject": {
+    "vi": "Một câu hỏi về {{product}}",
+    "en": "One question about {{product}}"
+  },
+  "preheader": {
+    "vi": "Bấm một số là xong.",
+    "en": "Tap a number and you're done."
+  },
+  "blocks": [
+    {
+      "type": "title",
+      "text": {
+        "vi": "Bạn có giới thiệu {{product}} cho bạn bè không?",
+        "en": "Would you recommend {{product}} to a friend?"
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "vi": "Bấm một số để trả lời. 0 là chắc chắn không, 10 là chắc chắn có.",
+        "en": "Tap a number to answer. 0 is not at all likely, 10 is very likely."
+      }
+    },
+    {
+      "type": "score",
+      "url": "{{survey_url}}"
+    },
+    {
+      "type": "note",
+      "text": {
+        "vi": "Chỉ một câu hỏi. Trang mở ra có ô để viết thêm nếu bạn muốn.",
+        "en": "Just one question. The page that opens has room to say more if you like."
+      }
+    },
+    {
+      "type": "note",
+      "text": "{{privacy_note}}"
+    }
+  ]
+}

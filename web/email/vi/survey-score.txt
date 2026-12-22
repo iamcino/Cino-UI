@@ -1,0 +1,33 @@
+Bạn có giới thiệu {{product}} cho bạn bè không?
+===============================================
+
+Bấm một số để trả lời. 0 là chắc chắn không, 10 là chắc chắn có.
+
+0: {{survey_url}}0
+1: {{survey_url}}1
+2: {{survey_url}}2
+3: {{survey_url}}3
+4: {{survey_url}}4
+5: {{survey_url}}5
+6: {{survey_url}}6
+7: {{survey_url}}7
+8: {{survey_url}}8
+9: {{survey_url}}9
+10: {{survey_url}}10
+
+Chỉ một câu hỏi. Trang mở ra có ô để viết thêm nếu bạn muốn.
+
+{{privacy_note}}
+
+--
+Bạn nhận thư này vì {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Điện thoại: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+Bạn có thể từ chối mọi email quảng cáo của {{sender_name}} bất cứ lúc nào: bấm một liên kết dưới đây, trả lời thư này, hoặc gọi số ở trên.
+Hủy nhận tất cả: {{unsubscribe_url}}
+Chọn loại thư hoặc nhận ít hơn: {{preferences_url}}

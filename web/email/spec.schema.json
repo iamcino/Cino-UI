@@ -1,0 +1,481 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cino UI email",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "use": {
+      "$ref": "#/$defs/text"
+    },
+    "group": {
+      "$ref": "#/$defs/text"
+    },
+    "advertising": {
+      "type": "boolean"
+    },
+    "subject": {
+      "$ref": "#/$defs/text"
+    },
+    "preheader": {
+      "$ref": "#/$defs/text"
+    },
+    "opt_out": {
+      "type": "boolean"
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 14,
+      "items": {
+        "oneOf": [
+          {
+            "description": "A small line above the title",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "eyebrow"
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The one heading of the mail",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "title"
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "A heading further down",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "heading"
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "A paragraph",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "text"
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Small print: terms, help, a promise",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "note"
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "The main action, one at most",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "button"
+              },
+              "label": {
+                "$ref": "#/$defs/text"
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^(https://[^\\s\\\"<>]+|\\{\\{[a-z][a-z0-9_]*\\}\\}[\\w./?=&%-]*)$"
+              }
+            },
+            "required": [
+              "type",
+              "label",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "A second, quieter action",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "link"
+              },
+              "label": {
+                "$ref": "#/$defs/text"
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^(https://[^\\s\\\"<>]+|\\{\\{[a-z][a-z0-9_]*\\}\\}[\\w./?=&%-]*)$"
+              }
+            },
+            "required": [
+              "type",
+              "label",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "A wide picture, 1104x620",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "image"
+              },
+              "src": {
+                "type": "string",
+                "pattern": "^(https://[^\\s\\\"<>]+|\\{\\{[a-z][a-z0-9_]*\\}\\}[\\w./?=&%-]*)$"
+              },
+              "alt": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "required": [
+              "type",
+              "src",
+              "alt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Two to four points",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "list"
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "text": {
+                      "$ref": "#/$defs/text"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "numbered": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Labels and values: price, date, code",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "facts"
+              },
+              "rows": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/text"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "type",
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Two or three big numbers",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "stats"
+              },
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "label": {
+                      "$ref": "#/$defs/text"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "type",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "A linked headline with one line of text",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "story"
+              },
+              "title": {
+                "$ref": "#/$defs/text"
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^(https://[^\\s\\\"<>]+|\\{\\{[a-z][a-z0-9_]*\\}\\}[\\w./?=&%-]*)$"
+              }
+            },
+            "required": [
+              "type",
+              "title",
+              "text",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Products: rows with a price, or a grid of two a row",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "products"
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "price": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "image": {
+                      "type": "string",
+                      "pattern": "^(https://[^\\s\\\"<>]+|\\{\\{[a-z][a-z0-9_]*\\}\\}[\\w./?=&%-]*)$"
+                    },
+                    "url": {
+                      "type": "string",
+                      "pattern": "^(https://[^\\s\\\"<>]+|\\{\\{[a-z][a-z0-9_]*\\}\\}[\\w./?=&%-]*)$"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "price",
+                    "image"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "layout": {
+                "enum": [
+                  "rows",
+                  "grid"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "One answer per row, two to six",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "choices"
+              },
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 6,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "url": {
+                      "type": "string",
+                      "pattern": "^(https://[^\\s\\\"<>]+|\\{\\{[a-z][a-z0-9_]*\\}\\}[\\w./?=&%-]*)$"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "type",
+              "options"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "0 to 10. The number is added to the end of url",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "score"
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^(https://[^\\s\\\"<>]+|\\{\\{[a-z][a-z0-9_]*\\}\\}[\\w./?=&%-]*)$"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "description": "Who wrote a letter",
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "signature"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "role": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "required": [
+              "type",
+              "name",
+              "role"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "use",
+    "group",
+    "advertising",
+    "subject",
+    "preheader",
+    "blocks"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "vi": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "vi",
+            "en"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

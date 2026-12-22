@@ -1,0 +1,28 @@
+Three tips to get more from {{product}}
+=======================================
+
+1. {{tip_1_title}}
+  {{tip_1_text}}
+
+2. {{tip_2_title}}
+  {{tip_2_text}}
+
+3. {{tip_3_title}}
+  {{tip_3_text}}
+
+Open the guide: {{cta_url}}
+
+Something not right? Reply to this email and we'll help.
+
+--
+You get this email because {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Phone: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+You can refuse all advertising email from {{sender_name}} at any time: use a link below, reply to this email, or call the number above.
+Unsubscribe from all: {{unsubscribe_url}}
+Choose topics or get fewer: {{preferences_url}}

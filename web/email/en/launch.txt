@@ -1,0 +1,29 @@
+What's new
+{{headline}}
+============
+
+{{summary}}
+
+- {{point_1_title}}
+  {{point_1_text}}
+
+- {{point_2_title}}
+  {{point_2_text}}
+
+- {{point_3_title}}
+  {{point_3_text}}
+
+See what's new: {{cta_url}}
+
+--
+You get this email because {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Phone: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+You can refuse all advertising email from {{sender_name}} at any time: use a link below, reply to this email, or call the number above.
+Unsubscribe from all: {{unsubscribe_url}}
+Choose topics or get fewer: {{preferences_url}}

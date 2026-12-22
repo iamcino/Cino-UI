@@ -1,0 +1,27 @@
+Ưu đãi
+Giảm {{discount}} cho {{product}}
+=================================
+
+{{summary}}
+
+Giá thường: {{price_before}}
+Giá ưu đãi: {{price_after}}
+Mã: {{code}}
+Hết hạn: {{end_date}}
+
+Dùng ưu đãi: {{cta_url}}
+
+Điều kiện: {{terms}}
+
+--
+Bạn nhận thư này vì {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Điện thoại: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+Bạn có thể từ chối mọi email quảng cáo của {{sender_name}} bất cứ lúc nào: bấm một liên kết dưới đây, trả lời thư này, hoặc gọi số ở trên.
+Hủy nhận tất cả: {{unsubscribe_url}}
+Chọn loại thư hoặc nhận ít hơn: {{preferences_url}}

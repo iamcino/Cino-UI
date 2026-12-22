@@ -1,0 +1,36 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "A note from a person, no pictures",
+  "group": "news",
+  "advertising": true,
+  "subject": "{{letter_title}}",
+  "preheader": "{{preheader}}",
+  "blocks": [
+    {
+      "type": "title",
+      "text": "{{letter_title}}"
+    },
+    {
+      "type": "text",
+      "text": "{{paragraph_1}}"
+    },
+    {
+      "type": "text",
+      "text": "{{paragraph_2}}"
+    },
+    {
+      "type": "text",
+      "text": "{{paragraph_3}}"
+    },
+    {
+      "type": "link",
+      "label": "{{link_label}}",
+      "url": "{{cta_url}}"
+    },
+    {
+      "type": "signature",
+      "name": "{{signer_name}}",
+      "role": "{{signer_role}}"
+    }
+  ]
+}

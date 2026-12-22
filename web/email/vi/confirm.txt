@@ -1,0 +1,17 @@
+Xác nhận email của bạn
+======================
+
+Bấm nút dưới đây để bắt đầu nhận {{list_name}}. Tần suất: {{frequency}}.
+
+Xác nhận: {{confirm_url}}
+
+Không phải bạn đăng ký? Bỏ qua thư này, chúng tôi sẽ không gửi gì thêm.
+
+--
+Bạn nhận thư này vì {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Điện thoại: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}

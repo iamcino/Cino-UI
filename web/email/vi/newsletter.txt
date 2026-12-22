@@ -1,0 +1,31 @@
+{{issue}}
+{{headline}}
+============
+
+{{summary}}
+
+Đọc bài chính: {{cta_url}}
+
+Cũng trong số này
+-----------------
+
+{{story_2_title}}
+{{story_2_text}}
+{{story_2_url}}
+
+{{story_3_title}}
+{{story_3_text}}
+{{story_3_url}}
+
+--
+Bạn nhận thư này vì {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Điện thoại: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+Bạn có thể từ chối mọi email quảng cáo của {{sender_name}} bất cứ lúc nào: bấm một liên kết dưới đây, trả lời thư này, hoặc gọi số ở trên.
+Hủy nhận tất cả: {{unsubscribe_url}}
+Chọn loại thư hoặc nhận ít hơn: {{preferences_url}}

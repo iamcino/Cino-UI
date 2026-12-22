@@ -1,0 +1,49 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "The reader's own month or year in three numbers",
+  "group": "news",
+  "advertising": false,
+  "subject": {
+    "vi": "{{period}} của bạn với {{product}}",
+    "en": "Your {{period}} with {{product}}"
+  },
+  "preheader": "{{stat_1_value}} {{stat_1_label}}.",
+  "blocks": [
+    {
+      "type": "title",
+      "text": {
+        "vi": "{{period}} của bạn với {{product}}",
+        "en": "Your {{period}} with {{product}}"
+      }
+    },
+    {
+      "type": "stats",
+      "items": [
+        {
+          "value": "{{stat_1_value}}",
+          "label": "{{stat_1_label}}"
+        },
+        {
+          "value": "{{stat_2_value}}",
+          "label": "{{stat_2_label}}"
+        },
+        {
+          "value": "{{stat_3_value}}",
+          "label": "{{stat_3_label}}"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "{{recap_note}}"
+    },
+    {
+      "type": "button",
+      "label": {
+        "vi": "Xem chi tiết",
+        "en": "See the details"
+      },
+      "url": "{{cta_url}}"
+    }
+  ]
+}

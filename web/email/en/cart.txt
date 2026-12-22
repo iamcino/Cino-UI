@@ -1,0 +1,27 @@
+Your cart is still here
+=======================
+
+We kept it so you don't have to start over.
+
+{{item_1_name}}: {{item_1_price}}
+
+{{item_2_name}}: {{item_2_price}}
+
+Total: {{cart_total}}
+
+View cart: {{cta_url}}
+
+Changed your mind? Ignore this email. We only remind you once.
+
+--
+You get this email because {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Phone: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+You can refuse all advertising email from {{sender_name}} at any time: use a link below, reply to this email, or call the number above.
+Unsubscribe from all: {{unsubscribe_url}}
+Choose topics or get fewer: {{preferences_url}}

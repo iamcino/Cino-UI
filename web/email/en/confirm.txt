@@ -1,0 +1,17 @@
+Confirm your email
+==================
+
+Use the button below to start getting {{list_name}}. How often: {{frequency}}.
+
+Confirm: {{confirm_url}}
+
+Not you? Ignore this email and we won't send anything else.
+
+--
+You get this email because {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Phone: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}

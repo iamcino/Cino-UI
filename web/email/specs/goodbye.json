@@ -1,0 +1,58 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "Confirm an opt-out, with both times and no offers",
+  "group": "joining",
+  "advertising": false,
+  "opt_out": false,
+  "subject": {
+    "vi": "Bạn đã hủy nhận {{list_name}}",
+    "en": "You're unsubscribed from {{list_name}}"
+  },
+  "preheader": {
+    "vi": "Ngừng gửi từ {{stop_time}}.",
+    "en": "Stops from {{stop_time}}."
+  },
+  "blocks": [
+    {
+      "type": "title",
+      "text": {
+        "vi": "Bạn đã hủy nhận thư",
+        "en": "You're unsubscribed"
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "vi": "Chúng tôi đã nhận yêu cầu của bạn và sẽ không gửi {{list_name}} nữa.",
+        "en": "We got your request and won't send {{list_name}} any more."
+      }
+    },
+    {
+      "type": "facts",
+      "rows": [
+        {
+          "label": {
+            "vi": "Nhận yêu cầu",
+            "en": "Received"
+          },
+          "value": "{{request_time}}"
+        },
+        {
+          "label": {
+            "vi": "Ngừng gửi từ",
+            "en": "Stops from"
+          },
+          "value": "{{stop_time}}"
+        }
+      ]
+    },
+    {
+      "type": "link",
+      "label": {
+        "vi": "Bấm nhầm? Nhận lại thư",
+        "en": "Unsubscribed by mistake? Undo"
+      },
+      "url": "{{resubscribe_url}}"
+    }
+  ]
+}

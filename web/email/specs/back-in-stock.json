@@ -1,0 +1,69 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "The alert a reader asked for, sent once",
+  "group": "offers",
+  "advertising": true,
+  "subject": {
+    "vi": "{{product}} đã có hàng lại",
+    "en": "{{product}} is back in stock"
+  },
+  "preheader": {
+    "vi": "Bạn đã nhờ chúng tôi báo tin này.",
+    "en": "You asked us to tell you."
+  },
+  "blocks": [
+    {
+      "type": "eyebrow",
+      "text": {
+        "vi": "Bạn đã nhờ báo tin",
+        "en": "You asked us to tell you"
+      }
+    },
+    {
+      "type": "title",
+      "text": {
+        "vi": "{{product}} đã có hàng lại",
+        "en": "{{product}} is back in stock"
+      }
+    },
+    {
+      "type": "image",
+      "src": "{{image_url}}",
+      "alt": "{{image_alt}}"
+    },
+    {
+      "type": "facts",
+      "rows": [
+        {
+          "label": {
+            "vi": "Giá",
+            "en": "Price"
+          },
+          "value": "{{price}}"
+        },
+        {
+          "label": {
+            "vi": "Tình trạng",
+            "en": "Availability"
+          },
+          "value": "{{availability}}"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "label": {
+        "vi": "Xem sản phẩm",
+        "en": "View the product"
+      },
+      "url": "{{cta_url}}"
+    },
+    {
+      "type": "note",
+      "text": {
+        "vi": "Chúng tôi chỉ báo một lần cho mỗi yêu cầu.",
+        "en": "We send this once per request."
+      }
+    }
+  ]
+}

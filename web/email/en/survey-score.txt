@@ -1,0 +1,33 @@
+Would you recommend {{product}} to a friend?
+============================================
+
+Tap a number to answer. 0 is not at all likely, 10 is very likely.
+
+0: {{survey_url}}0
+1: {{survey_url}}1
+2: {{survey_url}}2
+3: {{survey_url}}3
+4: {{survey_url}}4
+5: {{survey_url}}5
+6: {{survey_url}}6
+7: {{survey_url}}7
+8: {{survey_url}}8
+9: {{survey_url}}9
+10: {{survey_url}}10
+
+Just one question. The page that opens has room to say more if you like.
+
+{{privacy_note}}
+
+--
+You get this email because {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Phone: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+You can refuse all advertising email from {{sender_name}} at any time: use a link below, reply to this email, or call the number above.
+Unsubscribe from all: {{unsubscribe_url}}
+Choose topics or get fewer: {{preferences_url}}

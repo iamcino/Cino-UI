@@ -1,0 +1,74 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "One question, five answers in words",
+  "group": "surveys",
+  "advertising": false,
+  "subject": {
+    "vi": "Bạn thấy {{topic}} thế nào?",
+    "en": "How was {{topic}}?"
+  },
+  "preheader": {
+    "vi": "Một câu hỏi, trả lời ngay trong thư.",
+    "en": "One question, answered right in the email."
+  },
+  "blocks": [
+    {
+      "type": "title",
+      "text": {
+        "vi": "Bạn thấy {{topic}} thế nào?",
+        "en": "How was {{topic}}?"
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "vi": "Bấm câu đúng nhất với bạn.",
+        "en": "Tap the answer that fits best."
+      }
+    },
+    {
+      "type": "choices",
+      "options": [
+        {
+          "label": {
+            "vi": "Rất tốt",
+            "en": "Very good"
+          },
+          "url": "{{survey_url}}5"
+        },
+        {
+          "label": {
+            "vi": "Tốt",
+            "en": "Good"
+          },
+          "url": "{{survey_url}}4"
+        },
+        {
+          "label": {
+            "vi": "Bình thường",
+            "en": "Okay"
+          },
+          "url": "{{survey_url}}3"
+        },
+        {
+          "label": {
+            "vi": "Chưa tốt",
+            "en": "Poor"
+          },
+          "url": "{{survey_url}}2"
+        },
+        {
+          "label": {
+            "vi": "Rất tệ",
+            "en": "Very poor"
+          },
+          "url": "{{survey_url}}1"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": "{{privacy_note}}"
+    }
+  ]
+}

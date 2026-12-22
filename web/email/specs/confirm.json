@@ -1,0 +1,46 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "Ask a new subscriber to confirm, and say how often you write",
+  "group": "joining",
+  "advertising": false,
+  "opt_out": false,
+  "subject": {
+    "vi": "Xác nhận email để nhận {{list_name}}",
+    "en": "Confirm your email to get {{list_name}}"
+  },
+  "preheader": {
+    "vi": "Bấm một nút là xong.",
+    "en": "One button and you're done."
+  },
+  "blocks": [
+    {
+      "type": "title",
+      "text": {
+        "vi": "Xác nhận email của bạn",
+        "en": "Confirm your email"
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "vi": "Bấm nút dưới đây để bắt đầu nhận {{list_name}}. Tần suất: {{frequency}}.",
+        "en": "Use the button below to start getting {{list_name}}. How often: {{frequency}}."
+      }
+    },
+    {
+      "type": "button",
+      "label": {
+        "vi": "Xác nhận",
+        "en": "Confirm"
+      },
+      "url": "{{confirm_url}}"
+    },
+    {
+      "type": "note",
+      "text": {
+        "vi": "Không phải bạn đăng ký? Bỏ qua thư này, chúng tôi sẽ không gửi gì thêm.",
+        "en": "Not you? Ignore this email and we won't send anything else."
+      }
+    }
+  ]
+}

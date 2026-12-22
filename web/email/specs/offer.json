@@ -1,0 +1,82 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "A discount: both prices, code, end date and terms in plain sight",
+  "group": "offers",
+  "advertising": true,
+  "subject": {
+    "vi": "Giảm {{discount}} cho {{product}} đến {{end_date}}",
+    "en": "{{discount}} off {{product}} until {{end_date}}"
+  },
+  "preheader": {
+    "vi": "Còn {{price_after}}, giá thường {{price_before}}.",
+    "en": "Now {{price_after}}, regular price {{price_before}}."
+  },
+  "blocks": [
+    {
+      "type": "eyebrow",
+      "text": {
+        "vi": "Ưu đãi",
+        "en": "Offer"
+      }
+    },
+    {
+      "type": "title",
+      "text": {
+        "vi": "Giảm {{discount}} cho {{product}}",
+        "en": "{{discount}} off {{product}}"
+      }
+    },
+    {
+      "type": "text",
+      "text": "{{summary}}"
+    },
+    {
+      "type": "facts",
+      "rows": [
+        {
+          "label": {
+            "vi": "Giá thường",
+            "en": "Regular price"
+          },
+          "value": "{{price_before}}"
+        },
+        {
+          "label": {
+            "vi": "Giá ưu đãi",
+            "en": "Offer price"
+          },
+          "value": "{{price_after}}"
+        },
+        {
+          "label": {
+            "vi": "Mã",
+            "en": "Code"
+          },
+          "value": "{{code}}"
+        },
+        {
+          "label": {
+            "vi": "Hết hạn",
+            "en": "Ends"
+          },
+          "value": "{{end_date}}"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "label": {
+        "vi": "Dùng ưu đãi",
+        "en": "Use the offer"
+      },
+      "url": "{{cta_url}}"
+    },
+    {
+      "type": "note",
+      "text": {
+        "vi": "Điều kiện: {{terms}}",
+        "en": "Terms: {{terms}}"
+      }
+    }
+  ]
+}

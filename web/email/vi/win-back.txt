@@ -1,0 +1,23 @@
+Bạn còn muốn nhận thư này không?
+================================
+
+Đã lâu bạn chưa ghé lại, nên chúng tôi hỏi thay vì cứ gửi tiếp.
+
+Có, giữ như cũ: {{keep_url}}
+Chỉ một thư mỗi tháng: {{monthly_url}}
+Không, dừng hẳn: {{unsubscribe_url}}
+
+Nếu bạn không chọn, chúng tôi sẽ ngừng gửi từ {{stop_date}}.
+
+--
+Bạn nhận thư này vì {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Điện thoại: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+Bạn có thể từ chối mọi email quảng cáo của {{sender_name}} bất cứ lúc nào: bấm một liên kết dưới đây, trả lời thư này, hoặc gọi số ở trên.
+Hủy nhận tất cả: {{unsubscribe_url}}
+Chọn loại thư hoặc nhận ít hơn: {{preferences_url}}

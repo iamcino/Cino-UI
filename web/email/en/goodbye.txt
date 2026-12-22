@@ -1,0 +1,18 @@
+You're unsubscribed
+===================
+
+We got your request and won't send {{list_name}} any more.
+
+Received: {{request_time}}
+Stops from: {{stop_time}}
+
+Unsubscribed by mistake? Undo: {{resubscribe_url}}
+
+--
+You get this email because {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Phone: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}

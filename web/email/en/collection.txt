@@ -1,0 +1,32 @@
+{{collection_label}}
+{{collection_title}}
+====================
+
+{{collection_summary}}
+
+{{item_1_name}}: {{item_1_price}}
+{{item_1_url}}
+
+{{item_2_name}}: {{item_2_price}}
+{{item_2_url}}
+
+{{item_3_name}}: {{item_3_price}}
+{{item_3_url}}
+
+{{item_4_name}}: {{item_4_price}}
+{{item_4_url}}
+
+See all: {{cta_url}}
+
+--
+You get this email because {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Phone: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+You can refuse all advertising email from {{sender_name}} at any time: use a link below, reply to this email, or call the number above.
+Unsubscribe from all: {{unsubscribe_url}}
+Choose topics or get fewer: {{preferences_url}}

@@ -1,0 +1,63 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "A longer survey: length, minutes and the first question",
+  "group": "surveys",
+  "advertising": false,
+  "subject": {
+    "vi": "Khảo sát {{minutes}} phút về {{product}}",
+    "en": "A {{minutes}}-minute survey about {{product}}"
+  },
+  "preheader": "{{question}}",
+  "blocks": [
+    {
+      "type": "title",
+      "text": {
+        "vi": "Giúp chúng tôi làm {{product}} tốt hơn",
+        "en": "Help us make {{product}} better"
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "vi": "{{question_count}} câu hỏi, khoảng {{minutes}} phút. Câu đầu tiên ở ngay đây, bấm một câu trả lời để bắt đầu.",
+        "en": "{{question_count}} questions, about {{minutes}} minutes. The first one is right here: tap an answer to start."
+      }
+    },
+    {
+      "type": "heading",
+      "text": "{{question}}"
+    },
+    {
+      "type": "choices",
+      "options": [
+        {
+          "label": "{{answer_1}}",
+          "url": "{{survey_url}}1"
+        },
+        {
+          "label": "{{answer_2}}",
+          "url": "{{survey_url}}2"
+        },
+        {
+          "label": "{{answer_3}}",
+          "url": "{{survey_url}}3"
+        },
+        {
+          "label": "{{answer_4}}",
+          "url": "{{survey_url}}4"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "vi": "Khảo sát mở đến {{end_date}}.",
+        "en": "The survey is open until {{end_date}}."
+      }
+    },
+    {
+      "type": "note",
+      "text": "{{privacy_note}}"
+    }
+  ]
+}

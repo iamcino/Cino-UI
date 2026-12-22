@@ -1,0 +1,77 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "An invitation: when, where, length and cost",
+  "group": "offers",
+  "advertising": true,
+  "subject": {
+    "vi": "Mời bạn: {{event_name}}",
+    "en": "You're invited: {{event_name}}"
+  },
+  "preheader": "{{event_time}}, {{event_place}}.",
+  "blocks": [
+    {
+      "type": "eyebrow",
+      "text": {
+        "vi": "Lời mời",
+        "en": "Invitation"
+      }
+    },
+    {
+      "type": "title",
+      "text": "{{event_name}}"
+    },
+    {
+      "type": "text",
+      "text": "{{event_summary}}"
+    },
+    {
+      "type": "facts",
+      "rows": [
+        {
+          "label": {
+            "vi": "Khi nào",
+            "en": "When"
+          },
+          "value": "{{event_time}}"
+        },
+        {
+          "label": {
+            "vi": "Ở đâu",
+            "en": "Where"
+          },
+          "value": "{{event_place}}"
+        },
+        {
+          "label": {
+            "vi": "Thời lượng",
+            "en": "Length"
+          },
+          "value": "{{event_length}}"
+        },
+        {
+          "label": {
+            "vi": "Chi phí",
+            "en": "Cost"
+          },
+          "value": "{{event_cost}}"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "label": {
+        "vi": "Giữ chỗ",
+        "en": "Save my seat"
+      },
+      "url": "{{cta_url}}"
+    },
+    {
+      "type": "link",
+      "label": {
+        "vi": "Thêm vào lịch",
+        "en": "Add to calendar"
+      },
+      "url": "{{calendar_url}}"
+    }
+  ]
+}

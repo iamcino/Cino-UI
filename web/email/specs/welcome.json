@@ -1,0 +1,63 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "First mail after sign-up: three steps",
+  "group": "joining",
+  "advertising": false,
+  "subject": {
+    "vi": "Chào mừng bạn đến với {{product}}",
+    "en": "Welcome to {{product}}"
+  },
+  "preheader": {
+    "vi": "Ba bước để bắt đầu.",
+    "en": "Three steps to get started."
+  },
+  "blocks": [
+    {
+      "type": "title",
+      "text": {
+        "vi": "Chào mừng bạn đến với {{product}}",
+        "en": "Welcome to {{product}}"
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "vi": "Tài khoản của bạn đã sẵn sàng. Ba bước dưới đây là đủ để bắt đầu.",
+        "en": "Your account is ready. These three steps are all you need to start."
+      }
+    },
+    {
+      "type": "list",
+      "items": [
+        {
+          "title": "{{step_1_title}}",
+          "text": "{{step_1_text}}"
+        },
+        {
+          "title": "{{step_2_title}}",
+          "text": "{{step_2_text}}"
+        },
+        {
+          "title": "{{step_3_title}}",
+          "text": "{{step_3_text}}"
+        }
+      ],
+      "numbered": true
+    },
+    {
+      "type": "button",
+      "label": {
+        "vi": "Bắt đầu",
+        "en": "Get started"
+      },
+      "url": "{{cta_url}}"
+    },
+    {
+      "type": "note",
+      "text": {
+        "vi": "Cần giúp? Trả lời thư này, chúng tôi đọc từng thư.",
+        "en": "Need help? Reply to this email. We read every one."
+      }
+    }
+  ]
+}

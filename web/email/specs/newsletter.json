@@ -1,0 +1,54 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "One main story and two short ones",
+  "group": "news",
+  "advertising": true,
+  "subject": "{{issue}}: {{headline}}",
+  "preheader": "{{preheader}}",
+  "blocks": [
+    {
+      "type": "eyebrow",
+      "text": "{{issue}}"
+    },
+    {
+      "type": "title",
+      "text": "{{headline}}"
+    },
+    {
+      "type": "image",
+      "src": "{{image_url}}",
+      "alt": "{{image_alt}}"
+    },
+    {
+      "type": "text",
+      "text": "{{summary}}"
+    },
+    {
+      "type": "button",
+      "label": {
+        "vi": "Đọc bài chính",
+        "en": "Read the main story"
+      },
+      "url": "{{cta_url}}"
+    },
+    {
+      "type": "heading",
+      "text": {
+        "vi": "Cũng trong số này",
+        "en": "Also in this issue"
+      }
+    },
+    {
+      "type": "story",
+      "title": "{{story_2_title}}",
+      "text": "{{story_2_text}}",
+      "url": "{{story_2_url}}"
+    },
+    {
+      "type": "story",
+      "title": "{{story_3_title}}",
+      "text": "{{story_3_text}}",
+      "url": "{{story_3_url}}"
+    }
+  ]
+}

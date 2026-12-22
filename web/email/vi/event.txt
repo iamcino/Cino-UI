@@ -1,0 +1,27 @@
+Lời mời
+{{event_name}}
+==============
+
+{{event_summary}}
+
+Khi nào: {{event_time}}
+Ở đâu: {{event_place}}
+Thời lượng: {{event_length}}
+Chi phí: {{event_cost}}
+
+Giữ chỗ: {{cta_url}}
+
+Thêm vào lịch: {{calendar_url}}
+
+--
+Bạn nhận thư này vì {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Điện thoại: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+Bạn có thể từ chối mọi email quảng cáo của {{sender_name}} bất cứ lúc nào: bấm một liên kết dưới đây, trả lời thư này, hoặc gọi số ở trên.
+Hủy nhận tất cả: {{unsubscribe_url}}
+Chọn loại thư hoặc nhận ít hơn: {{preferences_url}}

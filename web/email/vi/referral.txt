@@ -1,0 +1,24 @@
+Giới thiệu bạn bè
+Bạn bè được {{friend_reward}}, bạn được {{your_reward}}
+=======================================================
+
+Gửi liên kết của bạn cho ai đang cần {{product}}. Phần thưởng đến khi người đó {{reward_condition}}.
+
+Mã của bạn: {{referral_code}}
+
+Lấy liên kết để gửi: {{cta_url}}
+
+Điều kiện: {{terms}}
+
+--
+Bạn nhận thư này vì {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Điện thoại: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+Bạn có thể từ chối mọi email quảng cáo của {{sender_name}} bất cứ lúc nào: bấm một liên kết dưới đây, trả lời thư này, hoặc gọi số ở trên.
+Hủy nhận tất cả: {{unsubscribe_url}}
+Chọn loại thư hoặc nhận ít hơn: {{preferences_url}}

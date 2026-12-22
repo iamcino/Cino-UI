@@ -1,0 +1,25 @@
+Bạn thấy {{topic}} thế nào?
+===========================
+
+Bấm câu đúng nhất với bạn.
+
+Rất tốt: {{survey_url}}5
+Tốt: {{survey_url}}4
+Bình thường: {{survey_url}}3
+Chưa tốt: {{survey_url}}2
+Rất tệ: {{survey_url}}1
+
+{{privacy_note}}
+
+--
+Bạn nhận thư này vì {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Điện thoại: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+Bạn có thể từ chối mọi email quảng cáo của {{sender_name}} bất cứ lúc nào: bấm một liên kết dưới đây, trả lời thư này, hoặc gọi số ở trên.
+Hủy nhận tất cả: {{unsubscribe_url}}
+Chọn loại thư hoặc nhận ít hơn: {{preferences_url}}

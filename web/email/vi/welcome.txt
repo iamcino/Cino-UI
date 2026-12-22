@@ -1,0 +1,30 @@
+Chào mừng bạn đến với {{product}}
+=================================
+
+Tài khoản của bạn đã sẵn sàng. Ba bước dưới đây là đủ để bắt đầu.
+
+1. {{step_1_title}}
+  {{step_1_text}}
+
+2. {{step_2_title}}
+  {{step_2_text}}
+
+3. {{step_3_title}}
+  {{step_3_text}}
+
+Bắt đầu: {{cta_url}}
+
+Cần giúp? Trả lời thư này, chúng tôi đọc từng thư.
+
+--
+Bạn nhận thư này vì {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Điện thoại: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+Bạn có thể từ chối mọi email quảng cáo của {{sender_name}} bất cứ lúc nào: bấm một liên kết dưới đây, trả lời thư này, hoặc gọi số ở trên.
+Hủy nhận tất cả: {{unsubscribe_url}}
+Chọn loại thư hoặc nhận ít hơn: {{preferences_url}}

@@ -1,0 +1,25 @@
+How was {{topic}}?
+==================
+
+Tap the answer that fits best.
+
+Very good: {{survey_url}}5
+Good: {{survey_url}}4
+Okay: {{survey_url}}3
+Poor: {{survey_url}}2
+Very poor: {{survey_url}}1
+
+{{privacy_note}}
+
+--
+You get this email because {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Phone: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+You can refuse all advertising email from {{sender_name}} at any time: use a link below, reply to this email, or call the number above.
+Unsubscribe from all: {{unsubscribe_url}}
+Choose topics or get fewer: {{preferences_url}}

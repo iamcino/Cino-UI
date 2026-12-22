@@ -1,0 +1,23 @@
+Do you still want these emails?
+===============================
+
+It has been a while, so we're asking instead of just sending more.
+
+Yes, keep them as they are: {{keep_url}}
+Just one a month: {{monthly_url}}
+No, stop them: {{unsubscribe_url}}
+
+If you don't choose, we'll stop on {{stop_date}}.
+
+--
+You get this email because {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Phone: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+You can refuse all advertising email from {{sender_name}} at any time: use a link below, reply to this email, or call the number above.
+Unsubscribe from all: {{unsubscribe_url}}
+Choose topics or get fewer: {{preferences_url}}

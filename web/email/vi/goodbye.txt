@@ -1,0 +1,18 @@
+Bạn đã hủy nhận thư
+===================
+
+Chúng tôi đã nhận yêu cầu của bạn và sẽ không gửi {{list_name}} nữa.
+
+Nhận yêu cầu: {{request_time}}
+Ngừng gửi từ: {{stop_time}}
+
+Bấm nhầm? Nhận lại thư: {{resubscribe_url}}
+
+--
+Bạn nhận thư này vì {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Điện thoại: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}

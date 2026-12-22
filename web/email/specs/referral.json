@@ -1,0 +1,64 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "Invite a friend: both rewards and the condition up front",
+  "group": "offers",
+  "advertising": true,
+  "subject": {
+    "vi": "Bạn bè được {{friend_reward}}, bạn được {{your_reward}}",
+    "en": "They get {{friend_reward}}, you get {{your_reward}}"
+  },
+  "preheader": {
+    "vi": "Mã của bạn: {{referral_code}}.",
+    "en": "Your code: {{referral_code}}."
+  },
+  "blocks": [
+    {
+      "type": "eyebrow",
+      "text": {
+        "vi": "Giới thiệu bạn bè",
+        "en": "Refer a friend"
+      }
+    },
+    {
+      "type": "title",
+      "text": {
+        "vi": "Bạn bè được {{friend_reward}}, bạn được {{your_reward}}",
+        "en": "They get {{friend_reward}}, you get {{your_reward}}"
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "vi": "Gửi liên kết của bạn cho ai đang cần {{product}}. Phần thưởng đến khi người đó {{reward_condition}}.",
+        "en": "Send your link to someone who needs {{product}}. The reward arrives when they {{reward_condition}}."
+      }
+    },
+    {
+      "type": "facts",
+      "rows": [
+        {
+          "label": {
+            "vi": "Mã của bạn",
+            "en": "Your code"
+          },
+          "value": "{{referral_code}}"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "label": {
+        "vi": "Lấy liên kết để gửi",
+        "en": "Get your link"
+      },
+      "url": "{{cta_url}}"
+    },
+    {
+      "type": "note",
+      "text": {
+        "vi": "Điều kiện: {{terms}}",
+        "en": "Terms: {{terms}}"
+      }
+    }
+  ]
+}

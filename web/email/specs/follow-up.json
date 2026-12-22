@@ -1,0 +1,53 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "Three tips after a purchase or install",
+  "group": "after",
+  "advertising": false,
+  "subject": {
+    "vi": "Ba mẹo khi dùng {{product}}",
+    "en": "Three tips for {{product}}"
+  },
+  "preheader": "{{tip_1_title}}.",
+  "blocks": [
+    {
+      "type": "title",
+      "text": {
+        "vi": "Dùng {{product}} dễ hơn với ba mẹo",
+        "en": "Three tips to get more from {{product}}"
+      }
+    },
+    {
+      "type": "list",
+      "items": [
+        {
+          "title": "{{tip_1_title}}",
+          "text": "{{tip_1_text}}"
+        },
+        {
+          "title": "{{tip_2_title}}",
+          "text": "{{tip_2_text}}"
+        },
+        {
+          "title": "{{tip_3_title}}",
+          "text": "{{tip_3_text}}"
+        }
+      ],
+      "numbered": true
+    },
+    {
+      "type": "button",
+      "label": {
+        "vi": "Xem hướng dẫn",
+        "en": "Open the guide"
+      },
+      "url": "{{cta_url}}"
+    },
+    {
+      "type": "note",
+      "text": {
+        "vi": "Có gì chưa ổn? Trả lời thư này, chúng tôi sẽ giúp.",
+        "en": "Something not right? Reply to this email and we'll help."
+      }
+    }
+  ]
+}

@@ -1,0 +1,639 @@
+{
+  "confirm": {
+    "use": "Ask a new subscriber to confirm, and say how often you write",
+    "group": "joining",
+    "advertising": false,
+    "vi": {
+      "subject": "Xác nhận email để nhận {{list_name}}",
+      "preheader": "Bấm một nút là xong."
+    },
+    "en": {
+      "subject": "Confirm your email to get {{list_name}}",
+      "preheader": "One button and you're done."
+    },
+    "fields": [
+      "brand",
+      "confirm_url",
+      "frequency",
+      "list_name",
+      "logo_dark_url",
+      "logo_light_url",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site"
+    ]
+  },
+  "goodbye": {
+    "use": "Confirm an opt-out, with both times and no offers",
+    "group": "joining",
+    "advertising": false,
+    "vi": {
+      "subject": "Bạn đã hủy nhận {{list_name}}",
+      "preheader": "Ngừng gửi từ {{stop_time}}."
+    },
+    "en": {
+      "subject": "You're unsubscribed from {{list_name}}",
+      "preheader": "Stops from {{stop_time}}."
+    },
+    "fields": [
+      "brand",
+      "list_name",
+      "logo_dark_url",
+      "logo_light_url",
+      "reason",
+      "request_time",
+      "resubscribe_url",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "stop_time"
+    ]
+  },
+  "welcome": {
+    "use": "First mail after sign-up: three steps",
+    "group": "joining",
+    "advertising": false,
+    "vi": {
+      "subject": "Chào mừng bạn đến với {{product}}",
+      "preheader": "Ba bước để bắt đầu."
+    },
+    "en": {
+      "subject": "Welcome to {{product}}",
+      "preheader": "Three steps to get started."
+    },
+    "fields": [
+      "brand",
+      "cta_url",
+      "logo_dark_url",
+      "logo_light_url",
+      "preferences_url",
+      "product",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "step_1_text",
+      "step_1_title",
+      "step_2_text",
+      "step_2_title",
+      "step_3_text",
+      "step_3_title",
+      "unsubscribe_url"
+    ]
+  },
+  "win-back": {
+    "use": "Ask a quiet subscriber: keep, one a month, or stop",
+    "group": "joining",
+    "advertising": true,
+    "vi": {
+      "subject": "[QC] Bạn còn muốn nhận thư này không?",
+      "preheader": "Giữ, nhận ít hơn, hoặc dừng hẳn."
+    },
+    "en": {
+      "subject": "[AD] Do you still want these emails?",
+      "preheader": "Keep them, get fewer, or stop."
+    },
+    "fields": [
+      "brand",
+      "keep_url",
+      "logo_dark_url",
+      "logo_light_url",
+      "monthly_url",
+      "preferences_url",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "stop_date",
+      "unsubscribe_url"
+    ]
+  },
+  "launch": {
+    "use": "New product or version: a picture and three points",
+    "group": "news",
+    "advertising": true,
+    "vi": {
+      "subject": "[QC] {{headline}}",
+      "preheader": "{{preheader}}"
+    },
+    "en": {
+      "subject": "[AD] {{headline}}",
+      "preheader": "{{preheader}}"
+    },
+    "fields": [
+      "brand",
+      "cta_url",
+      "headline",
+      "image_alt",
+      "image_url",
+      "logo_dark_url",
+      "logo_light_url",
+      "point_1_text",
+      "point_1_title",
+      "point_2_text",
+      "point_2_title",
+      "point_3_text",
+      "point_3_title",
+      "preferences_url",
+      "preheader",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "summary",
+      "unsubscribe_url"
+    ]
+  },
+  "letter": {
+    "use": "A note from a person, no pictures",
+    "group": "news",
+    "advertising": true,
+    "vi": {
+      "subject": "[QC] {{letter_title}}",
+      "preheader": "{{preheader}}"
+    },
+    "en": {
+      "subject": "[AD] {{letter_title}}",
+      "preheader": "{{preheader}}"
+    },
+    "fields": [
+      "brand",
+      "cta_url",
+      "letter_title",
+      "link_label",
+      "logo_dark_url",
+      "logo_light_url",
+      "paragraph_1",
+      "paragraph_2",
+      "paragraph_3",
+      "preferences_url",
+      "preheader",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "signer_name",
+      "signer_role",
+      "unsubscribe_url"
+    ]
+  },
+  "newsletter": {
+    "use": "One main story and two short ones",
+    "group": "news",
+    "advertising": true,
+    "vi": {
+      "subject": "[QC] {{issue}}: {{headline}}",
+      "preheader": "{{preheader}}"
+    },
+    "en": {
+      "subject": "[AD] {{issue}}: {{headline}}",
+      "preheader": "{{preheader}}"
+    },
+    "fields": [
+      "brand",
+      "cta_url",
+      "headline",
+      "image_alt",
+      "image_url",
+      "issue",
+      "logo_dark_url",
+      "logo_light_url",
+      "preferences_url",
+      "preheader",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "story_2_text",
+      "story_2_title",
+      "story_2_url",
+      "story_3_text",
+      "story_3_title",
+      "story_3_url",
+      "summary",
+      "unsubscribe_url"
+    ]
+  },
+  "recap": {
+    "use": "The reader's own month or year in three numbers",
+    "group": "news",
+    "advertising": false,
+    "vi": {
+      "subject": "{{period}} của bạn với {{product}}",
+      "preheader": "{{stat_1_value}} {{stat_1_label}}."
+    },
+    "en": {
+      "subject": "Your {{period}} with {{product}}",
+      "preheader": "{{stat_1_value}} {{stat_1_label}}."
+    },
+    "fields": [
+      "brand",
+      "cta_url",
+      "logo_dark_url",
+      "logo_light_url",
+      "period",
+      "preferences_url",
+      "product",
+      "reason",
+      "recap_note",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "stat_1_label",
+      "stat_1_value",
+      "stat_2_label",
+      "stat_2_value",
+      "stat_3_label",
+      "stat_3_value",
+      "unsubscribe_url"
+    ]
+  },
+  "back-in-stock": {
+    "use": "The alert a reader asked for, sent once",
+    "group": "offers",
+    "advertising": true,
+    "vi": {
+      "subject": "[QC] {{product}} đã có hàng lại",
+      "preheader": "Bạn đã nhờ chúng tôi báo tin này."
+    },
+    "en": {
+      "subject": "[AD] {{product}} is back in stock",
+      "preheader": "You asked us to tell you."
+    },
+    "fields": [
+      "availability",
+      "brand",
+      "cta_url",
+      "image_alt",
+      "image_url",
+      "logo_dark_url",
+      "logo_light_url",
+      "preferences_url",
+      "price",
+      "product",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "unsubscribe_url"
+    ]
+  },
+  "cart": {
+    "use": "What was left in the cart, sent once",
+    "group": "offers",
+    "advertising": true,
+    "vi": {
+      "subject": "[QC] Giỏ hàng của bạn vẫn còn đây",
+      "preheader": "{{item_1_name}} và các món khác."
+    },
+    "en": {
+      "subject": "[AD] Your cart is still here",
+      "preheader": "{{item_1_name}} and more."
+    },
+    "fields": [
+      "brand",
+      "cart_total",
+      "cta_url",
+      "item_1_image_url",
+      "item_1_name",
+      "item_1_price",
+      "item_2_image_url",
+      "item_2_name",
+      "item_2_price",
+      "logo_dark_url",
+      "logo_light_url",
+      "preferences_url",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "unsubscribe_url"
+    ]
+  },
+  "collection": {
+    "use": "Four products, two a row",
+    "group": "offers",
+    "advertising": true,
+    "vi": {
+      "subject": "[QC] {{collection_title}}",
+      "preheader": "{{collection_summary}}"
+    },
+    "en": {
+      "subject": "[AD] {{collection_title}}",
+      "preheader": "{{collection_summary}}"
+    },
+    "fields": [
+      "brand",
+      "collection_label",
+      "collection_summary",
+      "collection_title",
+      "cta_url",
+      "item_1_image_url",
+      "item_1_name",
+      "item_1_price",
+      "item_1_url",
+      "item_2_image_url",
+      "item_2_name",
+      "item_2_price",
+      "item_2_url",
+      "item_3_image_url",
+      "item_3_name",
+      "item_3_price",
+      "item_3_url",
+      "item_4_image_url",
+      "item_4_name",
+      "item_4_price",
+      "item_4_url",
+      "logo_dark_url",
+      "logo_light_url",
+      "preferences_url",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "unsubscribe_url"
+    ]
+  },
+  "event": {
+    "use": "An invitation: when, where, length and cost",
+    "group": "offers",
+    "advertising": true,
+    "vi": {
+      "subject": "[QC] Mời bạn: {{event_name}}",
+      "preheader": "{{event_time}}, {{event_place}}."
+    },
+    "en": {
+      "subject": "[AD] You're invited: {{event_name}}",
+      "preheader": "{{event_time}}, {{event_place}}."
+    },
+    "fields": [
+      "brand",
+      "calendar_url",
+      "cta_url",
+      "event_cost",
+      "event_length",
+      "event_name",
+      "event_place",
+      "event_summary",
+      "event_time",
+      "logo_dark_url",
+      "logo_light_url",
+      "preferences_url",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "unsubscribe_url"
+    ]
+  },
+  "offer": {
+    "use": "A discount: both prices, code, end date and terms in plain sight",
+    "group": "offers",
+    "advertising": true,
+    "vi": {
+      "subject": "[QC] Giảm {{discount}} cho {{product}} đến {{end_date}}",
+      "preheader": "Còn {{price_after}}, giá thường {{price_before}}."
+    },
+    "en": {
+      "subject": "[AD] {{discount}} off {{product}} until {{end_date}}",
+      "preheader": "Now {{price_after}}, regular price {{price_before}}."
+    },
+    "fields": [
+      "brand",
+      "code",
+      "cta_url",
+      "discount",
+      "end_date",
+      "logo_dark_url",
+      "logo_light_url",
+      "preferences_url",
+      "price_after",
+      "price_before",
+      "product",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "summary",
+      "terms",
+      "unsubscribe_url"
+    ]
+  },
+  "referral": {
+    "use": "Invite a friend: both rewards and the condition up front",
+    "group": "offers",
+    "advertising": true,
+    "vi": {
+      "subject": "[QC] Bạn bè được {{friend_reward}}, bạn được {{your_reward}}",
+      "preheader": "Mã của bạn: {{referral_code}}."
+    },
+    "en": {
+      "subject": "[AD] They get {{friend_reward}}, you get {{your_reward}}",
+      "preheader": "Your code: {{referral_code}}."
+    },
+    "fields": [
+      "brand",
+      "cta_url",
+      "friend_reward",
+      "logo_dark_url",
+      "logo_light_url",
+      "preferences_url",
+      "product",
+      "reason",
+      "referral_code",
+      "reward_condition",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "terms",
+      "unsubscribe_url",
+      "your_reward"
+    ]
+  },
+  "follow-up": {
+    "use": "Three tips after a purchase or install",
+    "group": "after",
+    "advertising": false,
+    "vi": {
+      "subject": "Ba mẹo khi dùng {{product}}",
+      "preheader": "{{tip_1_title}}."
+    },
+    "en": {
+      "subject": "Three tips for {{product}}",
+      "preheader": "{{tip_1_title}}."
+    },
+    "fields": [
+      "brand",
+      "cta_url",
+      "logo_dark_url",
+      "logo_light_url",
+      "preferences_url",
+      "product",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "tip_1_text",
+      "tip_1_title",
+      "tip_2_text",
+      "tip_2_title",
+      "tip_3_text",
+      "tip_3_title",
+      "unsubscribe_url"
+    ]
+  },
+  "review": {
+    "use": "Ask for an honest review",
+    "group": "after",
+    "advertising": false,
+    "vi": {
+      "subject": "Bạn dùng {{product}} thấy sao?",
+      "preheader": "Vài dòng thật lòng là đủ."
+    },
+    "en": {
+      "subject": "How is {{product}} working for you?",
+      "preheader": "A few honest lines are enough."
+    },
+    "fields": [
+      "brand",
+      "cta_url",
+      "logo_dark_url",
+      "logo_light_url",
+      "preferences_url",
+      "product",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "unsubscribe_url"
+    ]
+  },
+  "survey-rating": {
+    "use": "One question, five answers in words",
+    "group": "surveys",
+    "advertising": false,
+    "vi": {
+      "subject": "Bạn thấy {{topic}} thế nào?",
+      "preheader": "Một câu hỏi, trả lời ngay trong thư."
+    },
+    "en": {
+      "subject": "How was {{topic}}?",
+      "preheader": "One question, answered right in the email."
+    },
+    "fields": [
+      "brand",
+      "logo_dark_url",
+      "logo_light_url",
+      "preferences_url",
+      "privacy_note",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "survey_url",
+      "topic",
+      "unsubscribe_url"
+    ]
+  },
+  "survey-score": {
+    "use": "Would you recommend, 0 to 10",
+    "group": "surveys",
+    "advertising": false,
+    "vi": {
+      "subject": "Một câu hỏi về {{product}}",
+      "preheader": "Bấm một số là xong."
+    },
+    "en": {
+      "subject": "One question about {{product}}",
+      "preheader": "Tap a number and you're done."
+    },
+    "fields": [
+      "brand",
+      "logo_dark_url",
+      "logo_light_url",
+      "preferences_url",
+      "privacy_note",
+      "product",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "survey_url",
+      "unsubscribe_url"
+    ]
+  },
+  "survey-start": {
+    "use": "A longer survey: length, minutes and the first question",
+    "group": "surveys",
+    "advertising": false,
+    "vi": {
+      "subject": "Khảo sát {{minutes}} phút về {{product}}",
+      "preheader": "{{question}}"
+    },
+    "en": {
+      "subject": "A {{minutes}}-minute survey about {{product}}",
+      "preheader": "{{question}}"
+    },
+    "fields": [
+      "answer_1",
+      "answer_2",
+      "answer_3",
+      "answer_4",
+      "brand",
+      "end_date",
+      "logo_dark_url",
+      "logo_light_url",
+      "minutes",
+      "preferences_url",
+      "privacy_note",
+      "product",
+      "question",
+      "question_count",
+      "reason",
+      "sender_address",
+      "sender_email",
+      "sender_name",
+      "sender_phone",
+      "sender_site",
+      "survey_url",
+      "unsubscribe_url"
+    ]
+  }
+}

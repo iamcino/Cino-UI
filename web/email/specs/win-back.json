@@ -1,0 +1,63 @@
+{
+  "$schema": "../spec.schema.json",
+  "use": "Ask a quiet subscriber: keep, one a month, or stop",
+  "group": "joining",
+  "advertising": true,
+  "subject": {
+    "vi": "Bạn còn muốn nhận thư này không?",
+    "en": "Do you still want these emails?"
+  },
+  "preheader": {
+    "vi": "Giữ, nhận ít hơn, hoặc dừng hẳn.",
+    "en": "Keep them, get fewer, or stop."
+  },
+  "blocks": [
+    {
+      "type": "title",
+      "text": {
+        "vi": "Bạn còn muốn nhận thư này không?",
+        "en": "Do you still want these emails?"
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "vi": "Đã lâu bạn chưa ghé lại, nên chúng tôi hỏi thay vì cứ gửi tiếp.",
+        "en": "It has been a while, so we're asking instead of just sending more."
+      }
+    },
+    {
+      "type": "choices",
+      "options": [
+        {
+          "label": {
+            "vi": "Có, giữ như cũ",
+            "en": "Yes, keep them as they are"
+          },
+          "url": "{{keep_url}}"
+        },
+        {
+          "label": {
+            "vi": "Chỉ một thư mỗi tháng",
+            "en": "Just one a month"
+          },
+          "url": "{{monthly_url}}"
+        },
+        {
+          "label": {
+            "vi": "Không, dừng hẳn",
+            "en": "No, stop them"
+          },
+          "url": "{{unsubscribe_url}}"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "vi": "Nếu bạn không chọn, chúng tôi sẽ ngừng gửi từ {{stop_date}}.",
+        "en": "If you don't choose, we'll stop on {{stop_date}}."
+      }
+    }
+  ]
+}

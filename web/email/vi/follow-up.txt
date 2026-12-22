@@ -1,0 +1,28 @@
+Dùng {{product}} dễ hơn với ba mẹo
+==================================
+
+1. {{tip_1_title}}
+  {{tip_1_text}}
+
+2. {{tip_2_title}}
+  {{tip_2_text}}
+
+3. {{tip_3_title}}
+  {{tip_3_text}}
+
+Xem hướng dẫn: {{cta_url}}
+
+Có gì chưa ổn? Trả lời thư này, chúng tôi sẽ giúp.
+
+--
+Bạn nhận thư này vì {{reason}}.
+
+{{sender_name}}
+{{sender_address}}
+Điện thoại: {{sender_phone}}
+Email: {{sender_email}}
+Web: {{sender_site}}
+
+Bạn có thể từ chối mọi email quảng cáo của {{sender_name}} bất cứ lúc nào: bấm một liên kết dưới đây, trả lời thư này, hoặc gọi số ở trên.
+Hủy nhận tất cả: {{unsubscribe_url}}
+Chọn loại thư hoặc nhận ít hơn: {{preferences_url}}
