@@ -50,7 +50,7 @@ It is built as a **foundation, not a style law**: apps compose their own screens
 
 ## Getting started
 
-`cino-ui` is published on crates.io (current version 0.14.2). Consumer apps declare a Cargo dependency on the crate instead of vendoring source. UDM uses an exact registry pin (`=x.y.z`) and never vendors; Yeager uses a similar registry pin and keeps an optional `[patch.crates-io]` to a tested main commit when needed. Current integration:
+`cino-ui` is published on crates.io (current version 0.14.3). Consumer apps declare a Cargo dependency on the crate instead of vendoring source. UDM uses an exact registry pin (`=x.y.z`) and never vendors; Yeager uses a similar registry pin and keeps an optional `[patch.crates-io]` to a tested main commit when needed. Current integration:
 
 1. Add `cino-ui` to `[dependencies]` in the app's `Cargo.toml` (with the Windows-side features it needs).
 2. In the app's `build.rs`, map `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()` and `slint_build::CompilerConfiguration::with_library_paths`.
@@ -230,13 +230,13 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 | `LinkRow` | Link row with icon, title, and subtitle | Controls |
 | `PowerButton` | Large round power button, glows with accent when active | Controls |
 | `ScrollBar` | Thin scrollbar for `Flickable` | Lists / Page |
-| `Badge` | Small pill label; `tone` picks a status token color | Controls |
+| `Badge` | Small pill label; `tone` picks a status token color; `icon` puts a 12px icon before the text | Controls |
 | `BadgeTone` | Badge tone enum: `accent`, `success`, `warning`, `danger`, `neutral` | Controls |
-| `StatTile` | Figure tile: one large value and a label; `idle` dims it until a value exists. Inherits `GlassSurface`, so its edge and shadow match group cards in both themes | Controls |
+| `StatTile` | Figure tile: one large value and a label; `idle` dims it until a value exists. Inherits `GlassSurface`, so its edge and shadow match group cards in both themes; `icon`, `note`, `value-color`, and `dense` for a small tile | Controls |
 | `SummaryCard` | Clickable summary card: icon, title, detail, status badge, chevron | Controls |
 | `LinkText` | Accent-colored link text | Controls |
-| `ProgressBar` | Determinate or indeterminate progress bar; `glass-droplet` (on by default in Liquid Glass) puts a glass bead at the tip | Probe `components` |
-| `ProgressState` | State enum: `normal`, `paused`, `error`, `indeterminate` | Probe `components` |
+| `ProgressBar` | Determinate or indeterminate progress bar; `glass-droplet` (on by default in Liquid Glass) puts a glass bead at the tip; `bar-height` sets the thickness | Probe `components` |
+| `ProgressState` | State enum: `normal`, `paused`, `error`, `indeterminate`, `success` | Probe `components` |
 | `RingProgress` | Progress ring: `value` 0 to 1, `center-text` in the middle (percent by default), `size`, `stroke-width`, `color`; `glass-droplet` as on `ProgressBar` | Controls |
 | `BarDatum` | One bar: `label`, `value` (0 to 1), `highlight` | Controls |
 | `MiniBarChart` | Small bar chart from `bars: [BarDatum]`; `highlight` bars use the accent. `title` names the chart for screen readers (default "Bar chart"), `value-texts` gives the spoken value per bar (percent by default) | Controls |
@@ -334,7 +334,7 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 | `Sidebar` | `ui/navigation.slint` | Full-height navigation sidebar, same layout in both themes (Liquid Glass uses a translucent glass fill and adds the `sidebar-edge` line); fills the window height, entries stack from the top | All pages |
 | `SidebarBrand` | `ui/navigation.slint` | App name and mark at the top of the sidebar | All pages |
 | `SidebarSection` | `ui/navigation.slint` | Small group label between sidebar entries | All pages |
-| `SidebarItem` | `ui/navigation.slint` | Single sidebar entry; `dot` shows a status dot; `indicator` adds a short accent bar on the selected entry (for a Settings page rail); `compact` shows the icon only (the 48px rail), `selected-icon` is the Filled twin while selected | All pages, Lists |
+| `SidebarItem` | `ui/navigation.slint` | Single sidebar entry; `dot` shows a status dot; `indicator` adds a short accent bar on the selected entry (for a Settings page rail); `compact` shows the icon only (the 48px rail), `selected-icon` is the Filled twin while selected; `badge` shows a count at the end of the row | All pages, Lists |
 | `Page` | `ui/navigation.slint` | Self-scrolling content page; `title` sets a page heading for windows without a unified title row, `description` sets a lead sentence, the column is capped at `content-max` and centered | All pages |
 | `NavigationView` | `ui/navigation.slint` | Navigation frame that follows the window width: a 220px labelled pane from 1008px, a 48px icon rail from 641px, a menu button below that; `footer-items` pinned to the bottom; `pane-width` to paint the caption strip. See [docs/layouts.en.md](docs/layouts.en.md) | Layouts |
 | `NavItem` | `ui/navigation.slint` | One entry: `text`, `icon`, `selected-icon` (the Filled twin while selected), `dot`, `section` | Layouts |
@@ -342,7 +342,7 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 | `Breakpoints` | `ui/navigation.slint` | Global with the Fluent breakpoints (641px, 1008px), `size-class(w)`, and `columns(...)` / `cell-width(...)` for card grids | Layouts |
 | `Splitter` | `ui/navigation.slint` | Draggable pane divider kept within `minimum`/`maximum`; arrow keys, Home/End | Layouts |
 | `Pane` | `ui/navigation.slint` | One pane (list, detail) with a header row and a back arrow in narrow windows | Layouts |
-| `PageHeader` | `ui/navigation.slint` | Fixed page header: title, breadcrumb (`parent`), description, right-aligned actions | Layouts |
+| `PageHeader` | `ui/navigation.slint` | Fixed page header: title, breadcrumb (`parent`), description, right-aligned actions; `inset: false` drops its padding inside a padded column | Layouts |
 | `AccentPicker` | `ui/appearance.slint` | Row of accent swatches | Appearance |
 | `AppearanceGroup` | `ui/appearance.slint` | Appearance group: theme, glass style, icon style and opacity (Liquid Glass), frosted background (`show-frosted`), dark/light (`ThemeSwitch` in Liquid Glass), accent, language | Appearance |
 | `AccentLogo` | `ui/logo.slint` | Logo drawn from an SVG path with an accent ombre on a tile that follows the theme: graphite in Cinder dark, light in light mode (the ombre tip turns to dark ink, `tip-light`), the glass tile in Liquid Glass, one colour in high contrast; `follow-theme: false` keeps the old graphite look | Gallery sidebar, Icons |
@@ -397,7 +397,7 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 ## FAQ
 
 **How is `cino-ui` distributed?**
-The crate is published on crates.io (current version 0.14.2), and the consumer apps UDM and Yeager both declare a Cargo dependency there: UDM pins exactly `=x.y.z` and never vendors, Yeager pins similarly with an optional `[patch.crates-io]` to a tested main commit. `build.rs` maps `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()`. Vendor-sync with `KIT-VERSION` is the legacy workflow for vendored copies.
+The crate is published on crates.io (current version 0.14.3), and the consumer apps UDM and Yeager both declare a Cargo dependency there: UDM pins exactly `=x.y.z` and never vendors, Yeager pins similarly with an optional `[patch.crates-io]` to a tested main commit. `build.rs` maps `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()`. Vendor-sync with `KIT-VERSION` is the legacy workflow for vendored copies.
 
 **How do the window frame and tray work?**
 The kit owns the window frame based on Yeager (no native Windows-drawn caption or border): `src/windows.rs` retains `WS_OVERLAPPEDWINDOW` and reclaims `WM_NCCALCSIZE` so the whole window is client area, while `WindowShell`, `TitleBar`, and `CaptionButton` paint the opaque `Theme.window-bg` with an 8px arc (`Theme.r-window`, or `Theme.r-window-small` 4px). Corners are clipped by a native window region (`CreateRoundRectRgn` + `SetWindowRgn`, 8 DIP scaled by DPI) with real `WM_NCHITTEST` hit-testing (caption drag, minimize, maximize, close, resize edges/corners, and `exclusions`), so **Snap** and **Snap Layouts** over the maximize button stay native. `CornerMode::Auto` hands corners to DWM on Windows 11 with a real GPU (smooth corners, with shadow). `FrameConfig.backdrop` defaults to `None`; Liquid Glass uses `ClearGlass` with `Smooth` or `Auto`. Switch backdrop at runtime with `set_window_backdrop`. The custom tray stays as before (`cino_ui::tray::TrayArt` recoloring `tray.bin` with the accent, `windows::tray_icon_size`, `windows::set_menu_theme`).

@@ -24,7 +24,7 @@ import { IbmPlexSans } from "@cino-ui-fonts/ibm-plex-sans.slint";
 import { NotoSans } from "@cino-ui-fonts/noto-sans.slint";
 import { Lexend } from "@cino-ui-fonts/lexend.slint";
 import { Geist } from "@cino-ui-fonts/geist.slint";
-export { ProbeWindow, Dlg02bProbe, Dlg05bProbe, MobileProbe } from "probes.slint";
+export { ProbeWindow, Dlg02bProbe, Dlg05bProbe, MobileProbe, DataPartsProbe } from "probes.slint";
 export { SidebarStretchProbe, SidebarFillerProbe, NavProbe, LogoProbe } from "layout_probes.slint";
 
 // A phone-sized, clipped frame for the mobile demos (320 x 640).
@@ -289,6 +289,7 @@ export component GalleryWindow inherits Window {
                                 Badge { text: Lang.t("Chờ", "Pending"); tone: BadgeTone.warning; }
                                 Badge { text: Lang.t("Lỗi", "Error"); tone: BadgeTone.danger; }
                                 Badge { text: Lang.t("Tắt", "Off"); tone: BadgeTone.neutral; }
+                                Badge { text: Lang.t("Xong", "Done"); tone: BadgeTone.success; icon: Fluent.checkmark; }
                             }
                             RowSeparator { }
                             Row {
@@ -327,6 +328,12 @@ export component GalleryWindow inherits Window {
                                     sparkline-commands: "M 2 10 C 18 18 28 8 44 20 C 58 28 70 10 84 16 C 90 18 94 24 98 22";
                                 }
                                 StatTile { value: "12 ms"; unit: "/50"; label: Lang.t("Độ trễ", "Latency"); }
+                            }
+                            HorizontalLayout {
+                                spacing: Theme.sp-3;
+                                StatTile { dense: true; icon: Fluent.download; label: Lang.t("Đã tải", "Downloaded"); value: "128.4"; unit: "KiB"; note: Lang.t("trên 335.3 KiB", "of 335.3 KiB"); }
+                                StatTile { dense: true; icon: Fluent.flash; label: Lang.t("Tốc độ", "Speed"); value: "12.4 MB/s"; value-color: Theme.success-text; }
+                                StatTile { dense: true; icon: Fluent.history; label: Lang.t("Còn lại", "Time left"); value: Lang.t("18 giây", "18 seconds"); note: Lang.t("xong lúc 16:58", "done at 16:58"); }
                             }
                             HorizontalLayout {
                                 spacing: Theme.sp-4;
@@ -487,13 +494,14 @@ export component GalleryWindow inherits Window {
                                 padding: Theme.sp-1;
                                 spacing: 2px;
                                 for r[i] in [
-                                    { title: Lang.t("Chung", "General"), icon: Cino.settings },
-                                    { title: Lang.t("Giao diện", "Appearance"), icon: Cino.theme },
+                                    { title: Lang.t("Chung", "General"), icon: Cino.settings, count: "" },
+                                    { title: Lang.t("Giao diện", "Appearance"), icon: Cino.theme, count: "12" },
                                 ]: SidebarItem {
                                     height: 32px;
                                     indicator: true;
                                     text: r.title;
                                     icon: r.icon;
+                                    badge: r.count;
                                     selected: root.rail-pick == i;
                                     clicked => { root.rail-pick = i; }
                                 }
@@ -568,6 +576,8 @@ export component GalleryWindow inherits Window {
                                     recents: ["C:\\Users\\Cino\\Downloads", "D:\\Data"];
                                 }
                                 ProgressBar { value: 0.45; label: "45%"; }
+                                ProgressBar { value: 1; state: ProgressState.success; label: Lang.t("Đã xong", "Finished"); }
+                                ProgressBar { value: 0.6; bar-height: 6px; glass-droplet: false; }
                                 ProgressBar { state: ProgressState.indeterminate; label: Lang.t("Đang chạy", "Running"); }
                                 ProgressBar { state: ProgressState.paused; value: 0.4; label: Lang.t("Tạm dừng", "Paused"); enabled: false; }
                                 ContextMenu {

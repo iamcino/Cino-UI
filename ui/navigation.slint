@@ -158,6 +158,9 @@ export component SidebarItem {
     // Optional status dot at the trailing edge (e.g. green while a service
     // runs). Transparent hides it.
     in property <color> dot: transparent;
+    // Optional count at the trailing edge ("12"). Empty takes no room; a
+    // long label elides before it. Screen readers read it after the label.
+    in property <string> badge;
     // Optional short accent bar inside the left edge of the selected row,
     // like Windows 11 Settings. Off by default; turn it on for a page rail
     // (set `height: 32px` there for a denser list). The row clips so the bar
@@ -173,7 +176,7 @@ export component SidebarItem {
     property <bool> has-selected-icon: root.selected-icon.uses-asset || root.selected-icon.stroke != "" || root.selected-icon.parts.length > 0;
     // A list item that reports the current page as selected.
     accessible-role: list-item;
-    accessible-label: root.text;
+    accessible-label: root.badge == "" ? root.text : root.text + ", " + root.badge;
     accessible-item-selectable: true;
     accessible-item-selected: root.selected;
     accessible-action-default => { root.clicked(); }
@@ -244,6 +247,14 @@ export component SidebarItem {
                 color: Theme.label;
                 horizontal-stretch: 1;
                 overflow: elide;
+            }
+            if !root.compact && root.badge != "": Text {
+                text: root.badge;
+                font-size: Theme.fs-sub;
+                font-weight: root.selected ? 600 : 400;
+                vertical-alignment: center;
+                horizontal-stretch: 0;
+                color: root.selected ? Theme.label : Theme.label2;
             }
             if !root.compact && root.dot != transparent: VerticalLayout {
                 alignment: center;
@@ -859,16 +870,19 @@ export component PageHeader {
     in property <string> description;
     in property <string> parent;
     in property <length> column-max: Theme.content-max;
+    // Off inside a column that has its own padding: no side or top padding,
+    // so the title lines up with the cards below it.
+    in property <bool> inset: true;
     callback parent-clicked();
     accessible-role: groupbox;
     accessible-label: root.title;
     // As tall as its text: the page below takes the rest.
     vertical-stretch: 0;
-    property <length> side: max(Theme.sp-6, (root.width - root.column-max) / 2);
+    property <length> side: !root.inset ? 0px : max(Theme.sp-6, (root.width - root.column-max) / 2);
     HorizontalLayout {
         padding-left: root.side;
         padding-right: root.side;
-        padding-top: Theme.sp-6;
+        padding-top: root.inset ? Theme.sp-6 : 0px;
         padding-bottom: Theme.sp-3;
         spacing: Theme.sp-3;
         VerticalLayout {

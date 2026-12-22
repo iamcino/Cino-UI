@@ -9,6 +9,7 @@ import {
     DialogFrame, DialogHeader, DialogBody, DialogFooter,
     NoticeKind, NoticeStrip, CountdownPill, PathPicker, ContextMenu,
     Fluent, MobilePage, BackScope, SwipeRow, Snackbar, FilterChips, FilterChip, ActionSheet, NowBar, OtpField,
+    StatTile, Badge, BadgeTone, SidebarItem, PageHeader,
     DatePicker, TimePicker, Calendar, CalendarDate, SubPage, SearchView, Onboarding, AuthPage, CardGrid,
 } from "@cino-ui";
 
@@ -476,5 +477,63 @@ export component MobileProbe inherits Window {
             entries: [{ text: "Open it", icon: Fluent.open }, { text: "Off", icon: Fluent.edit, disabled: true }, { text: "Remove", icon: Fluent.delete, danger: true }];
             picked(i) => { root.log += "pick-" + i + ";"; }
         }
+    }
+}
+
+// The optional parts of SidebarItem, Badge, StatTile, PageHeader and
+// ProgressBar (0.14.3), at the tightest sizes an app uses.
+export component DataPartsProbe inherits Window {
+    in-out property <float> progress: 0;
+    in property <bool> large-values: false;
+    out property <length> tile-1: t1.height;
+    out property <length> tile-2: t2.height;
+    out property <length> tile-3: t3.height;
+    out property <length> tile-width: t1.width;
+    out property <length> tile-min: t1.min-width;
+    out property <length> bar: thin.height;
+    out property <length> bar-default: plain.height;
+    out property <length> header-inset: h1.preferred-height;
+    out property <length> header-flush: h2.preferred-height;
+    out property <length> badge-plain: b1.preferred-width;
+    out property <length> badge-icon: b2.preferred-width;
+    preferred-width: 520px;
+    preferred-height: 620px;
+    background: Theme.window-bg;
+    VerticalLayout {
+        padding: 0px;
+        spacing: 12px;
+        alignment: start;
+        HorizontalLayout {
+            spacing: 8px;
+            t1 := StatTile { dense: true; horizontal-stretch: 1; preferred-width: 0px; icon: Fluent.download; label: Lang.t("Đã tải", "Downloaded"); value: root.large-values ? "1,234,567,890,123,456.7 KiB" : "128.4 KiB"; note: "of 335.3 KiB"; }
+            t2 := StatTile { dense: true; horizontal-stretch: 1; preferred-width: 0px; icon: Fluent.flash; label: Lang.t("Tốc độ", "Speed"); value: "12.4 MB/s"; value-color: Theme.success-text; }
+            t3 := StatTile { dense: true; horizontal-stretch: 1; preferred-width: 0px; icon: Fluent.history; label: Lang.t("Còn lại", "Time left"); value: "18 s"; note: "done at 16:58"; }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            StatTile { icon: Fluent.folder; label: "Files"; value: "34"; note: "2 new"; delta: "+6%"; delta-tone: BadgeTone.success; sparkline-commands: "M 2 24 L 98 6"; }
+            StatTile { label: "Files"; value: "34"; }
+        }
+        VerticalLayout {
+            padding-left: 12px;
+            padding-right: 300px;
+            SidebarItem { text: "Active"; icon: Fluent.download; badge: "3"; selected: true; }
+            SidebarItem { text: "A category with a very long name"; icon: Fluent.folder; badge: "1204"; }
+            SidebarItem { text: "Plain"; icon: Fluent.folder; }
+        }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 8px;
+            b1 := Badge { text: "Done"; tone: BadgeTone.success; }
+            b2 := Badge { text: "Done"; tone: BadgeTone.success; icon: Fluent.checkmark; }
+            Badge { text: "Failed"; tone: BadgeTone.danger; icon: Fluent.dismiss; }
+            Badge { text: "Paused"; tone: BadgeTone.warning; icon: Fluent.pause; }
+            Badge { text: "Queued"; icon: Fluent.history; }
+        }
+        thin := ProgressBar { value: root.progress; bar-height: 6px; glass-droplet: false; }
+        plain := ProgressBar { value: root.progress; glass-droplet: false; }
+        ProgressBar { value: 1; state: ProgressState.success; label: "Finished"; }
+        h1 := PageHeader { title: "Header"; }
+        h2 := PageHeader { title: "Header"; inset: false; }
     }
 }

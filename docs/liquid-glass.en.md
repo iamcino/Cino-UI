@@ -30,7 +30,7 @@ slint = { version = "1.19.1", default-features = false, features = [
     "accessibility",
     "compat-1-2",
 ] }
-cino-ui = { version = "0.14.2", features = ["windows", "renderer-femtovg", "renderer-skia"] }
+cino-ui = { version = "0.14.3", features = ["windows", "renderer-femtovg", "renderer-skia"] }
 ```
 
 > The CPU optical module `cino_ui::glass` (for lens showcase scenes) is behind the opt-in `glass-optics` feature and won't bloat your binary if unused.

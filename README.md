@@ -50,7 +50,7 @@ Thư viện được thiết kế theo hướng **nền móng, không phải lu�
 
 ## Bắt đầu
 
-`cino-ui` đã phát hành trên crates.io (phiên bản hiện hành 0.14.2). Ứng dụng tiêu thụ khai báo dependency Cargo tới crate thay vì vendor code nguồn. UDM dùng ghim registry chính xác (`=x.y.z`) và không bao giờ vendor; Yeager dùng ghim registry tương tự và giữ một `[patch.crates-io]` tùy chọn tới commit đã kiểm thử trên main khi cần. Cách tích hợp hiện hành:
+`cino-ui` đã phát hành trên crates.io (phiên bản hiện hành 0.14.3). Ứng dụng tiêu thụ khai báo dependency Cargo tới crate thay vì vendor code nguồn. UDM dùng ghim registry chính xác (`=x.y.z`) và không bao giờ vendor; Yeager dùng ghim registry tương tự và giữ một `[patch.crates-io]` tùy chọn tới commit đã kiểm thử trên main khi cần. Cách tích hợp hiện hành:
 
 1. Thêm `cino-ui` vào `[dependencies]` trong `Cargo.toml` của ứng dụng (kèm feature phía Windows cần thiết).
 2. Trong `build.rs` của ứng dụng, ánh xạ khóa thư viện `@cino-ui` tới `ui/index.slint` của crate qua `cino_ui::library_paths()` và `slint_build::CompilerConfiguration::with_library_paths`.
@@ -230,13 +230,13 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 | `LinkRow` | Dòng liên kết gồm icon, tiêu đề, phụ đề | Controls |
 | `PowerButton` | Nút nguồn tròn cỡ lớn, sáng màu nhấn khi bật | Controls |
 | `ScrollBar` | Thanh cuộn mảnh cho `Flickable` | Lists / Page |
-| `Badge` | Nhãn viên nhỏ; `tone` chọn màu theo token trạng thái | Controls |
+| `Badge` | Nhãn viên nhỏ; `tone` chọn màu theo token trạng thái; `icon` thêm icon 12px trước chữ | Controls |
 | `BadgeTone` | Enum tông nhãn: `accent`, `success`, `warning`, `danger`, `neutral` | Controls |
-| `StatTile` | Ô số liệu: một con số lớn và nhãn; `idle` làm mờ khi chưa có số. Kế thừa `GlassSurface` nên viền và bóng giống thẻ nhóm ở cả hai theme | Controls |
+| `StatTile` | Ô số liệu: một con số lớn và nhãn; `idle` làm mờ khi chưa có số. Kế thừa `GlassSurface` nên viền và bóng giống thẻ nhóm ở cả hai theme; `icon`, `note`, `value-color`, và `dense` cho ô nhỏ | Controls |
 | `SummaryCard` | Thẻ tóm tắt bấm được: icon, tiêu đề, mô tả, nhãn trạng thái, mũi tên | Controls |
 | `LinkText` | Chữ dạng liên kết theo màu nhấn | Controls |
-| `ProgressBar` | Thanh tiến độ xác định hoặc không xác định; `glass-droplet` (mặc định bật ở Liquid Glass) gắn giọt kính ở đầu thanh | Probe `components` |
-| `ProgressState` | Enum trạng thái: `normal`, `paused`, `error`, `indeterminate` | Probe `components` |
+| `ProgressBar` | Thanh tiến độ xác định hoặc không xác định; `glass-droplet` (mặc định bật ở Liquid Glass) gắn giọt kính ở đầu thanh; `bar-height` đổi độ dày | Probe `components` |
+| `ProgressState` | Enum trạng thái: `normal`, `paused`, `error`, `indeterminate`, `success` | Probe `components` |
 | `RingProgress` | Vòng tiến độ: `value` 0 đến 1, `center-text` ở giữa (mặc định phần trăm), `size`, `stroke-width`, `color`; `glass-droplet` như `ProgressBar` | Controls |
 | `BarDatum` | Struct một cột: `label`, `value` (0 đến 1), `highlight` | Controls |
 | `MiniBarChart` | Biểu đồ cột nhỏ từ `bars: [BarDatum]`; cột `highlight` tô màu nhấn. `title` là tên biểu đồ cho trình đọc màn hình (mặc định "Biểu đồ cột"), `value-texts` là chữ đọc cho từng cột (mặc định phần trăm) | Controls |
@@ -334,7 +334,7 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 | `Sidebar` | `ui/navigation.slint` | Thanh bên đầy chiều cao, cùng bố cục ở cả hai theme (Liquid Glass dùng nền kính trong và thêm vạch `sidebar-edge`); tự giãn hết chiều cao cửa sổ, các mục xếp từ trên xuống | Tất cả trang |
 | `SidebarBrand` | `ui/navigation.slint` | Tên và dấu ứng dụng trên đầu thanh bên | Tất cả trang |
 | `SidebarSection` | `ui/navigation.slint` | Nhãn nhóm nhỏ chia các mục thanh bên | Tất cả trang |
-| `SidebarItem` | `ui/navigation.slint` | Một mục điều hướng trên thanh bên; `dot` hiện chấm trạng thái; `indicator` thêm vạch nhấn ngắn ở mục đang chọn (dùng cho thanh trang Cài đặt); `compact` chỉ hiện icon (thanh icon 48px), `selected-icon` là bản Filled khi chọn | Tất cả trang, Danh sách |
+| `SidebarItem` | `ui/navigation.slint` | Một mục điều hướng trên thanh bên; `dot` hiện chấm trạng thái; `indicator` thêm vạch nhấn ngắn ở mục đang chọn (dùng cho thanh trang Cài đặt); `compact` chỉ hiện icon (thanh icon 48px), `selected-icon` là bản Filled khi chọn; `badge` hiện số đếm ở cuối dòng | Tất cả trang, Danh sách |
 | `Page` | `ui/navigation.slint` | Trang nội dung tự cuộn; `title` đặt tiêu đề trang khi cửa sổ không có hàng tiêu đề hợp nhất, `description` đặt câu mô tả đầu trang, cột rộng tối đa `content-max` và canh giữa | Tất cả trang |
 | `NavigationView` | `ui/navigation.slint` | Khung điều hướng tự đổi theo bề rộng cửa sổ: thanh 220px có nhãn từ 1008px, thanh icon 48px từ 641px, nút menu khi hẹp hơn; mục cuối (`footer-items`) ghim dưới cùng; `pane-width` để tô dải tiêu đề. Xem [docs/layouts.md](docs/layouts.md) | Bố cục |
 | `NavItem` | `ui/navigation.slint` | Struct một mục: `text`, `icon`, `selected-icon` (bản Filled khi chọn), `dot`, `section` | Bố cục |
@@ -342,7 +342,7 @@ Token dùng cho hiển thị dữ liệu và mép thanh bên (đều suy ra, app
 | `Breakpoints` | `ui/navigation.slint` | Global điểm ngắt Fluent (641px, 1008px), `size-class(w)`, `columns(...)` và `cell-width(...)` cho lưới thẻ | Bố cục |
 | `Splitter` | `ui/navigation.slint` | Thanh kéo đổi cỡ khung, giữ trong `minimum`/`maximum`; mũi tên, Home/End | Bố cục |
 | `Pane` | `ui/navigation.slint` | Một khung (danh sách, chi tiết) có hàng tiêu đề và mũi tên quay lại khi cửa sổ hẹp | Bố cục |
-| `PageHeader` | `ui/navigation.slint` | Đầu trang cố định: tiêu đề, breadcrumb (`parent`), mô tả, nút hành động canh phải | Bố cục |
+| `PageHeader` | `ui/navigation.slint` | Đầu trang cố định: tiêu đề, breadcrumb (`parent`), mô tả, nút hành động canh phải; `inset: false` bỏ lề khi nằm trong cột đã có lề | Bố cục |
 | `AccentPicker` | `ui/appearance.slint` | Hàng ô chọn màu nhấn | Appearance |
 | `AppearanceGroup` | `ui/appearance.slint` | Nhóm Giao diện: chủ đề, kiểu kính, kiểu biểu tượng và độ đục (khi Liquid Glass), nền mờ (`show-frosted`), tối/sáng (`ThemeSwitch` khi Liquid Glass), màu nhấn, ngôn ngữ | Appearance |
 | `AccentLogo` | `ui/logo.slint` | Logo vẽ từ SVG path, tô ombre từ màu nhấn, ô nền theo theme: than ở Cinder tối, sáng ở chế độ sáng (đầu ombre đổi sang mực tối `tip-light`), ô kính ở Liquid Glass, một màu ở tương phản cao; `follow-theme: false` giữ kiểu than cũ | Thanh bên gallery, Biểu tượng |
@@ -398,7 +398,7 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 ## Câu hỏi thường gặp
 
 **`cino-ui` được phân phối thế nào?**
-Crate đã phát hành trên crates.io (phiên bản hiện hành 0.14.2) và ứng dụng tiêu thụ UDM, Yeager đều khai báo dependency Cargo ở đó: UDM ghim chính xác `=x.y.z` và không vendor, Yeager ghim tương tự kèm một `[patch.crates-io]` tùy chọn tới commit main đã kiểm thử. `build.rs` trỏ `with_library_paths` tới `ui/index.slint` của crate qua `cino_ui::library_paths()`. Vendor-sync với `KIT-VERSION` là quy trình legacy cho bản sao được vendor hóa.
+Crate đã phát hành trên crates.io (phiên bản hiện hành 0.14.3) và ứng dụng tiêu thụ UDM, Yeager đều khai báo dependency Cargo ở đó: UDM ghim chính xác `=x.y.z` và không vendor, Yeager ghim tương tự kèm một `[patch.crates-io]` tùy chọn tới commit main đã kiểm thử. `build.rs` trỏ `with_library_paths` tới `ui/index.slint` của crate qua `cino_ui::library_paths()`. Vendor-sync với `KIT-VERSION` là quy trình legacy cho bản sao được vendor hóa.
 
 **Khung cửa sổ và khay hệ thống hoạt động thế nào?**
 Kit tự vẽ toàn bộ khung cửa sổ theo hướng Yeager (không dùng khung cửa sổ gốc của Windows): `src/windows.rs` giữ `WS_OVERLAPPEDWINDOW` và thu hồi toàn bộ `WM_NCCALCSIZE` làm vùng client, còn `WindowShell`, `TitleBar` và `CaptionButton` vẽ nền đặc `Theme.window-bg` với cung bo 8px (`Theme.r-window`, hoặc `Theme.r-window-small` 4px). Các góc được cắt bằng window region native (`CreateRoundRectRgn` + `SetWindowRgn`, bán kính 8 DIP theo DPI) kèm hit-test thật (`WM_NCHITTEST`: kéo tiêu đề, thu nhỏ, phóng to, đóng, cạnh/góc đổi cỡ và vùng loại trừ `exclusions`) nên **Snap** và **Snap Layouts** trên nút phóng to vẫn hoạt động tự nhiên như cửa sổ Windows gốc. `CornerMode::Auto` giao góc cho DWM trên Windows 11 có GPU thật (góc mịn, có bóng). `FrameConfig.backdrop` mặc định `None`; Liquid Glass dùng `ClearGlass` cùng `Smooth` hoặc `Auto`. Thay backdrop lúc chạy bằng `set_window_backdrop`. Khay hệ thống vẫn dùng icon vẽ riêng (`cino_ui::tray::TrayArt` tô `tray.bin` theo màu nhấn, `windows::tray_icon_size`, `windows::set_menu_theme`).

@@ -6,6 +6,23 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.14.3] - 2026-12-22
+
+Thêm thuộc tính, không phá tương thích; mặc định giữ giao diện cũ trừ hai mục ở phần Changed. / New properties, no breaking change; the defaults keep today's look except for the two entries under Changed.
+
+### Added
+
+- `SidebarItem.badge`: số đếm ở cuối dòng; nhãn dài rút gọn trước số, trình đọc màn hình đọc "Đang tải, 3". / `SidebarItem.badge`: a count at the end of the row; a long label elides before it, screen readers read "Active, 3".
+- `Badge.icon`: icon 12px đứng trước chữ, cùng màu chữ. / `Badge.icon`: a 12px icon before the text, in its colour.
+- `StatTile`: `icon` cạnh nhãn, `note` là dòng nhạt dưới số, `value-color`, và ô nhỏ `dense` (nhãn ở trên, số 17px, cao dưới 79px ở cỡ chữ 100%). / `StatTile`: an `icon` beside the label, a muted `note` under the number, `value-color`, and a small `dense` tile (label on top, 17px number, under 79px tall at 100% text).
+- `PageHeader.inset`: đặt `false` khi tiêu đề nằm trong cột đã có lề, để thẳng mép với thẻ bên dưới. / `PageHeader.inset`: set it to `false` inside a column with its own padding, so the title lines up with the cards below.
+- `ProgressState.success` (màu `success-text`, đọc là "Xong") và `ProgressBar.bar-height` (mặc định 8px). / `ProgressState.success` (`success-text`, read as "Done") and `ProgressBar.bar-height` (8px by default).
+
+### Changed
+
+- `ProgressBar`: độ dài thanh chuyển động 200ms khi `value` đổi, tắt khi giảm chuyển động. / `ProgressBar`: the bar moves over 200ms when `value` changes, not under reduced motion.
+- `Badge` trên Liquid Glass sáng: nền gần đặc, chữ giữ trên 4,5:1 dù hình nền phía sau tối. / `Badge` on light Liquid Glass: a nearly solid fill, so the text stays above 4.5:1 even over a dark wallpaper.
+
 ## [0.14.2] - 2026-12-22
 
 Thêm component và thuộc tính, không phá tương thích. / New components and properties, no breaking change.
