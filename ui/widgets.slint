@@ -1496,10 +1496,10 @@ export component Badge {
         SmoothRect {
             width: parent.width;
             height: parent.height;
-            fill: root.tone == BadgeTone.neutral ? Theme.group-alt 
-                // Light glass: nearly solid, or the wallpaper shows through
-                // and the text loses its contrast.
-                : Theme.glass && !Theme.dark && !Theme.high-contrast ? root.color.mix(#ffffff, 0.10).with-alpha(0.86)
+            fill: root.tone == BadgeTone.neutral ? Theme.group-alt
+                // Glass: nearly solid, or the wallpaper shows through and
+                // the text loses its contrast.
+                : Theme.glass && !Theme.high-contrast ? root.color.mix(Theme.badge-base, 0.10).with-alpha(0.90)
                 : root.color.with-alpha(0.10);
             stroke: root.tone == BadgeTone.neutral ? Theme.separator : root.color.with-alpha(0.32);
             stroke-width: Theme.glass ? 1px : 0px;

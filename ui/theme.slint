@@ -327,6 +327,9 @@ export global Theme {
         : (glass
         ? (solid-surfaces ? glass-solid-alt : #ffffff.with-alpha(glass-alt-alpha))
         : (cinder-mica ? cinder-mica-alt : cinder-alt));
+    // Under a status badge on glass: Badge mixes its tint into this nearly
+    // solid card tone, so the text keeps 4.5:1 over any wallpaper.
+    out property <color> badge-base: hc ? sc.window : glass ? glass-card-base : cinder-card;
     // Hairlines and selection: light Liquid Glass uses Cinder's thin black
     // ink, because white on a near-white card is about 1:1 (invisible).
     // Glass ink is a step deeper than Cinder's because a translucent card

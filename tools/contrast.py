@@ -34,8 +34,8 @@ Gates (exit 1 when any misses):
     danger-text on group, group-alt and their 10% badge tint, 4.5:1;
     accent-fill on group and on the track, knob-on on the fill, the slider
     dot on its thumb, status inks on the track, focus ring, 3:1. The
-    solid pairs (text and knob on the fill, the slider dot) are gated in
-    every glass case, since the wallpaper cannot reach them.
+    solid pairs (text and knob on the fill, the slider dot) and the badges
+    are gated in every glass case, since the wallpaper cannot reach them.
   Sweep: every Oklch hue, chroma and lightness as the accent, Cinder roles
     on-accent / accent-fill / accent-text, so an app's own accent is safe.
   Contrast themes (Windows High Contrast, Aquatic and Desert), both
@@ -639,6 +639,7 @@ GLASS_PAIRS = (
 # sit on opaque fills, so the backdrop cannot move them; `glass` roles sit on
 # the translucent card or window.
 BADGE_TINT = 0.10
+BADGE_GLASS_ALPHA = 0.90
 
 
 def _on(scope, fg, under):
@@ -646,8 +647,15 @@ def _on(scope, fg, under):
 
 
 def _tinted(scope, ink, surf):
-    under = _over(scope[ink].with_alpha(BADGE_TINT), surf["group"])
-    return _on(scope, ink, under)
+    """Badge text on its own fill (ui/widgets.slint, Badge). On glass the fill
+    is the tint mixed into `badge-base` at BADGE_GLASS_ALPHA, and the badge
+    may sit on a card or straight on the window: the worse one counts."""
+    tint, base = scope[ink], scope["badge-base"]
+    if scope["glass"] and not scope["high-contrast"]:
+        rgb = [t * BADGE_TINT + b * (1 - BADGE_TINT) for t, b in zip(tint.rgb, base.rgb)]
+        fill = Color(rgb, BADGE_GLASS_ALPHA)
+        return min(_on(scope, ink, _over(fill, surf[name])) for name in ("group", "window-bg"))
+    return _on(scope, ink, _over(tint.with_alpha(BADGE_TINT), surf["group"]))
 
 
 SOLID_ROLES = (
@@ -715,7 +723,8 @@ def check_accent_roles(model, report):
             for label, floor, fn in SOLID_ROLES + SURFACE_ROLES + STATUS_ROLES:
                 r, floor, accent, back = worst[label]
                 where = f" worst {accent!r}"[:-2] + (f" on {back}" if len(backdrops) > 1 else "")
-                if label in dict((x[0], 1) for x in SOLID_ROLES) or gate_surface:
+                # A badge brings its own nearly solid fill, so it is gated too.
+                if label in dict((x[0], 1) for x in SOLID_ROLES) or label.endswith(" badge") or gate_surface:
                     report.gate(f"{tag} {label}{where}", r, floor)
                 else:
                     report.info(f"{tag} {label}{where}", r)

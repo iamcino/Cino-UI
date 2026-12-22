@@ -22,7 +22,7 @@ Thêm thuộc tính, không phá tương thích; mặc định giữ giao diện
 ### Changed
 
 - `ProgressBar`: độ dài thanh chuyển động 200ms khi `value` đổi, tắt khi giảm chuyển động. / `ProgressBar`: the bar moves over 200ms when `value` changes, not under reduced motion.
-- `Badge` trên Liquid Glass sáng: nền gần đặc, chữ giữ trên 4,5:1 dù hình nền phía sau tối. / `Badge` on light Liquid Glass: a nearly solid fill, so the text stays above 4.5:1 even over a dark wallpaper.
+- `Badge` trên Liquid Glass (sáng và tối): nền gần đặc, chữ giữ từ 4,5:1 trên mọi hình nền; `tools/contrast.py` kiểm tra điều này. / `Badge` on Liquid Glass (light and dark): a nearly solid fill, so the text stays at 4.5:1 or more over any wallpaper; `tools/contrast.py` gates it.
 
 ### Fixed
 
