@@ -2,7 +2,7 @@
 
 [Tiếng Việt](DESIGN.md) · **English**
 
-> `Cargo.toml`: `cino-ui` `0.15.2` (`v0.15.2`). Slint `1.19.1` (`compat-1-2`). Windows 11 native.
+> `Cargo.toml`: `cino-ui` `0.15.3` (`v0.15.3`). Slint `1.19.1` (`compat-1-2`). Windows 11 native.
 
 This document explains the design decisions behind `cino-ui`: token model, type scale, icon grid, window chrome rules, motion routing, naming freeze, and integration conventions. Usage lives in [README.en.md](../README.en.md); build and gate commands live in [BUILD.en.md](BUILD.en.md).
 

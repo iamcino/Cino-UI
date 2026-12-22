@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.15.3] - 2026-12-22
+
 ### Changed
 
 - Trên Windows, "Tự động" và các cài đặt trợ năng (độ trong suốt, tương phản, cỡ chữ) đổi theo khi Windows báo có thay đổi, thay vì kit đọc lại mỗi 1 và 3 giây. App nằm ở khay ít bị đánh thức hơn. Vẫn có một lần đọc dự phòng mỗi 30 giây (`prefs::FALLBACK_POLL`). `bootstrap!`, `prefs::watch_os`, `prefs::watch_look` dùng như cũ, app không phải sửa gì. / On Windows, Auto and the accessibility settings (transparency, contrast, text size) follow when Windows announces a change, instead of being read again every 1 and 3 seconds. An app in the tray is woken less. A fallback read stays every 30 seconds (`prefs::FALLBACK_POLL`). `bootstrap!`, `prefs::watch_os` and `prefs::watch_look` are used as before; apps change nothing.
@@ -723,7 +725,12 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.14.2...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.15.3...HEAD
+[0.15.3]: https://github.com/iamcino/Cino-UI/compare/v0.15.2...v0.15.3
+[0.15.2]: https://github.com/iamcino/Cino-UI/compare/v0.15.1...v0.15.2
+[0.15.1]: https://github.com/iamcino/Cino-UI/compare/v0.15.0...v0.15.1
+[0.15.0]: https://github.com/iamcino/Cino-UI/compare/v0.14.3...v0.15.0
+[0.14.3]: https://github.com/iamcino/Cino-UI/compare/v0.14.2...v0.14.3
 [0.14.2]: https://github.com/iamcino/Cino-UI/compare/v0.14.1...v0.14.2
 [0.14.1]: https://github.com/iamcino/Cino-UI/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/iamcino/Cino-UI/compare/v0.13.1...v0.14.0
