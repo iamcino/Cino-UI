@@ -1708,6 +1708,37 @@ pub fn windows_prefers_dark() -> bool {
     rc == 0 && value == 0
 }
 
+/// The accent colour chosen in Windows (Personalisation > Colours), as
+/// `[r, g, b]`; `None` when Windows has not stored one.
+pub fn windows_accent() -> Option<[u8; 3]> {
+    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_DWORD};
+    let key: Vec<u16> = "Software\\Microsoft\\Windows\\DWM\0".encode_utf16().collect();
+    let name: Vec<u16> = "AccentColor\0".encode_utf16().collect();
+    let mut value: u32 = 0;
+    let mut size = std::mem::size_of::<u32>() as u32;
+    // SAFETY: NUL-terminated strings and a u32 out buffer of `size` bytes.
+    let rc = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            key.as_ptr(),
+            name.as_ptr(),
+            RRF_RT_REG_DWORD,
+            std::ptr::null_mut(),
+            &mut value as *mut _ as *mut _,
+            &mut size,
+        )
+    };
+    (rc == 0).then(|| crate::color::from_abgr(value))
+}
+
+/// Whether the Windows display language is Vietnamese. The kit speaks
+/// Vietnamese and English, so any other language counts as English.
+pub fn windows_is_vietnamese() -> bool {
+    // SAFETY: no arguments, no failure mode.
+    let langid = unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() };
+    crate::prefs::langid_is_vietnamese(langid)
+}
+
 /// Whether the taskbar and Start are light (`SystemUsesLightTheme` = 1), as
 /// set under Personalisation > Colours > "Choose your default Windows mode".
 /// Apps can be dark while the taskbar is light, so pick the tray art from

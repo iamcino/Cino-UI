@@ -10,43 +10,144 @@
 
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
+import { InputModality } from "focus.slint";
+import { Fluent } from "fluent.slint";
 import { Swatch, Slider, GroupBox, ToggleRow, Row, RowSeparator, Segmented, ThemeSwitch, RadioRow } from "widgets.slint";
 
 // One place Rust can listen to every Appearance change, whatever component
 // the app put the rows in: `cino_ui::bootstrap!` saves the choices here and
 // applies a picked accent. Apps that wire AppearanceGroup's own callbacks
 // keep working; the global only adds a second listener.
+//
+// It also holds the "Auto" choices. Rust fills in what the system uses
+// (`os-*`, and `has-os-*` for the values it could read), then calls
+// `follow-os()`. AppearanceGroup offers Auto only for values it has, so an
+// app that feeds nothing sees the rows it always had. An app with its own
+// switch for Theme.dark, Theme.accent or Lang.english sets the matching
+// `auto-*` to false when the user moves it.
 export global AppearanceEvents {
     // Any setting in AppearanceGroup changed (Theme / Lang already updated).
     callback changed();
     // A swatch was picked. Theme.accent is not set by the kit: the app (or
     // bootstrap!) sets it, so Rust stays the single source of truth.
     callback accent-picked(color);
+
+    in-out property <bool> auto-dark: false;
+    in-out property <bool> auto-language: false;
+    in-out property <bool> auto-accent: false;
+    in-out property <bool> has-os-dark: false;
+    in-out property <bool> has-os-language: false;
+    in-out property <bool> has-os-accent: false;
+    in-out property <bool> os-dark: false;
+    in-out property <bool> os-english: false;
+    in-out property <color> os-accent: #0a7aff;
+    // The system changed a value that is on Auto; Theme / Lang already have
+    // the new one. For what lives outside Slint: tray art, window backdrop,
+    // strings built in Rust.
+    callback os-changed();
+
+    // Puts the system's values into Theme and Lang where Auto is on.
+    // Returns whether anything changed.
+    public function apply-auto() -> bool {
+        let dark = self.auto-dark && self.has-os-dark && Theme.dark != self.os-dark;
+        let language = self.auto-language && self.has-os-language && Lang.english != self.os-english;
+        let accent = self.auto-accent && self.has-os-accent && Theme.accent != self.os-accent;
+        if (dark) { Theme.dark = self.os-dark; }
+        if (language) { Lang.english = self.os-english; }
+        if (accent) { Theme.accent = self.os-accent; }
+        return dark || language || accent;
+    }
+    // Call after setting new `os-*` values.
+    public function follow-os() {
+        if (self.apply-auto()) { self.os-changed(); }
+    }
 }
 
-// A row of accent swatches; the ring marks the current Theme.accent.
+// A row of accent swatches; the ring marks the current Theme.accent. Where
+// the system's accent is known (AppearanceEvents.has-os-accent) the row
+// starts with a labelled Auto swatch in that colour.
 export component AccentPicker {
     in property <[color]> accents: Theme.accents;
     // Names read by screen readers, in `accents` order. Left empty, the
     // curated five are named by colour and any other swatch "Màu nhấn N".
     in property <[string]> names;
     callback picked(color);
+    // Auto was chosen (Theme.accent already has the system's colour) or left
+    // for a swatch: AppearanceEvents.auto-accent has the new state.
+    callback auto-changed();
     accessible-role: radio-group;
     accessible-label: Lang.t("Màu nhấn", "Accent colour");
-    // Keyboard: one Tab stop (the current accent, else the first swatch);
-    // the arrow keys pick the neighbour and the focus follows.
+    property <bool> show-auto: AppearanceEvents.has-os-accent;
+    property <bool> on-auto: root.show-auto && AppearanceEvents.auto-accent;
+    // Keyboard: one Tab stop (the current accent, else the first choice);
+    // the arrow keys pick the neighbour and the focus follows. Index -1 is
+    // Auto; `current` is -1 when no swatch is the current one.
     private property <int> current: -1;
-    private property <int> focus-to: -1;
+    private property <int> focus-to: -2;
+    function choose(index: int) {
+        let was-auto = AppearanceEvents.auto-accent;
+        AppearanceEvents.auto-accent = index < 0;
+        if (was-auto != AppearanceEvents.auto-accent) { root.auto-changed(); }
+        if (index < 0) {
+            AppearanceEvents.apply-auto();
+            AppearanceEvents.changed();
+        } else {
+            root.picked(root.accents[index]);
+        }
+    }
+    function step-to(index: int) {
+        let j = clamp(index, root.show-auto ? -1 : 0, root.accents.length - 1);
+        root.choose(j);
+        root.focus-to = j;
+    }
     HorizontalLayout {
         spacing: 8px;
         alignment: end;
+        if root.show-auto: HorizontalLayout {
+            padding-right: 8px;
+            spacing: 6px;
+            VerticalLayout {
+                alignment: center;
+                auto := Swatch {
+                    property <bool> wanted: root.focus-to == -1;
+                    swatch-color: AppearanceEvents.os-accent;
+                    selected: root.on-auto;
+                    tab-stop: root.on-auto || root.current < 0;
+                    name: Lang.t("Tự động", "Auto");
+                    changed wanted => {
+                        if (self.wanted) {
+                            self.take-focus();
+                            root.focus-to = -2;
+                        }
+                    }
+                    arrow(step) => { root.step-to(-1 + step); }
+                    clicked => { root.choose(-1); }
+                }
+            }
+            Text {
+                // The swatch already carries the name.
+                accessible-role: none;
+                text: Lang.t("Tự động", "Auto");
+                font-size: Theme.fs-body;
+                font-weight: root.on-auto ? 600 : 400;
+                color: Theme.label;
+                vertical-alignment: center;
+                TouchArea {
+                    clicked => {
+                        InputModality.pointer();
+                        auto.take-focus();
+                        root.choose(-1);
+                    }
+                }
+            }
+        }
         for c[i] in root.accents: VerticalLayout {
             alignment: center;
             Swatch {
                 property <bool> wanted: root.focus-to == i;
                 swatch-color: c;
-                selected: Theme.accent == c;
-                tab-stop: root.current < 0 ? i == 0 : root.current == i;
+                selected: !root.on-auto && Theme.accent == c;
+                tab-stop: root.current < 0 ? i == 0 && !root.show-auto : root.current == i;
                 init => { if (self.selected) { root.current = i; } }
                 changed selected => {
                     if (self.selected) { root.current = i; } else if (root.current == i) { root.current = -1; }
@@ -54,14 +155,10 @@ export component AccentPicker {
                 changed wanted => {
                     if (self.wanted) {
                         self.take-focus();
-                        root.focus-to = -1;
+                        root.focus-to = -2;
                     }
                 }
-                arrow(step) => {
-                    let j = clamp(i + step, 0, root.accents.length - 1);
-                    root.picked(root.accents[j]);
-                    root.focus-to = j;
-                }
+                arrow(step) => { root.step-to(i + step); }
                 name: i < root.names.length ? root.names[i]
                     : c == #0a7aff ? Lang.t("Xanh dương", "Blue")
                     : c == #34c759 ? Lang.t("Xanh lá", "Green")
@@ -69,7 +166,7 @@ export component AccentPicker {
                     : c == #ff375f ? Lang.t("Hồng", "Pink")
                     : c == #af52de ? Lang.t("Tím", "Purple")
                     : Lang.t("Màu nhấn " + (i + 1), "Accent " + (i + 1));
-                clicked => { root.picked(c); }
+                clicked => { root.choose(i); }
             }
         }
     }
@@ -101,6 +198,9 @@ export component AppearanceGroup inherits GroupBox {
     callback frosted-changed(bool);
     callback accent-picked(color);
     callback language-changed(bool);   // true = English
+    // Auto was chosen or left for dark mode, language or accent: save
+    // AppearanceEvents.auto-dark, auto-language and auto-accent.
+    callback auto-changed();
     // Font families the app embeds (import their packs from
     // "@cino-ui-fonts/..."), e.g. ["Inter", "Be Vietnam Pro"]. With two or
     // more, a Font choice sets Theme.font; each name shows in its own font.
@@ -161,7 +261,7 @@ export component AppearanceGroup inherits GroupBox {
                 text: Math.round(Theme.glass-opacity * 100) + "%";
                 font-size: Theme.fs-sub;
                 color: Theme.label2;
-                width: 36px;
+                width: 36px * (Theme.fs-body / 14px);
                 horizontal-alignment: right;
                 vertical-alignment: center;
             }
@@ -194,18 +294,43 @@ export component AppearanceGroup inherits GroupBox {
         toggled(on) => { root.density-changed(on); AppearanceEvents.changed(); }
     }
     if root.show-density: RowSeparator { }
-    if !Theme.glass: ToggleRow {
+    if AppearanceEvents.has-os-dark: Row {
+        title: Lang.t("Chế độ màu", "Colour mode");
+        Segmented {
+            accessible-label: Lang.t("Chế độ màu", "Colour mode");
+            // The text grows with the text size, icons and padding do not.
+            // A narrow window shortens the labels instead of cutting the row.
+            preferred-width: 102px + 180px * (Theme.fs-body / 14px);
+            min-width: 210px;
+            options: [Lang.t("Tự động", "Auto"), Lang.t("Sáng", "Light"), Lang.t("Tối", "Dark")];
+            icons: [Fluent.dark-theme, Fluent.sun, Fluent.moon];
+            // Segmented writes `current` on a click, which ends a plain
+            // binding: follow later changes from Rust by hand.
+            property <int> mode: AppearanceEvents.auto-dark ? 0 : Theme.dark ? 2 : 1;
+            current: self.mode;
+            changed mode => { self.current = self.mode; }
+            selected(i) => {
+                let was-auto = AppearanceEvents.auto-dark;
+                AppearanceEvents.auto-dark = i == 0;
+                if (i == 0) { AppearanceEvents.apply-auto(); } else { Theme.dark = i == 2; }
+                if (was-auto != AppearanceEvents.auto-dark) { root.auto-changed(); }
+                root.dark-changed(Theme.dark);
+                AppearanceEvents.changed();
+            }
+        }
+    }
+    if !Theme.glass && !AppearanceEvents.has-os-dark: ToggleRow {
         title: Lang.t("Chế độ tối", "Dark mode");
         checked <=> Theme.dark;
-        toggled(on) => { root.dark-changed(on); AppearanceEvents.changed(); }
+        toggled(on) => { AppearanceEvents.auto-dark = false; root.dark-changed(on); AppearanceEvents.changed(); }
     }
-    if Theme.glass: Row {
+    if Theme.glass && !AppearanceEvents.has-os-dark: Row {
         title: Lang.t("Chế độ tối", "Dark mode");
         ThemeSwitch {
             dark <=> Theme.dark;
             light-label: Lang.t("Sáng", "Light");
             dark-label: Lang.t("Tối", "Dark");
-            toggled(on) => { root.dark-changed(on); AppearanceEvents.changed(); }
+            toggled(on) => { AppearanceEvents.auto-dark = false; root.dark-changed(on); AppearanceEvents.changed(); }
         }
     }
     RowSeparator { }
@@ -213,6 +338,7 @@ export component AppearanceGroup inherits GroupBox {
         title: Lang.t("Màu nhấn", "Accent colour");
         AccentPicker {
             accents: root.accents;
+            auto-changed => { root.auto-changed(); }
             picked(c) => { root.accent-picked(c); AppearanceEvents.accent-picked(c); }
         }
     }
@@ -233,13 +359,34 @@ export component AppearanceGroup inherits GroupBox {
         }
     }
     if root.show-language: RowSeparator { }
-    if root.show-language: Row {
+    if root.show-language && AppearanceEvents.has-os-language: Row {
+        title: Lang.t("Ngôn ngữ", "Language");
+        Segmented {
+            accessible-label: Lang.t("Ngôn ngữ", "Language");
+            preferred-width: 36px + 228px * (Theme.fs-body / 14px);
+            min-width: 210px;
+            options: [Lang.t("Tự động", "Auto"), "Tiếng Việt", "English"];
+            property <int> mode: AppearanceEvents.auto-language ? 0 : Lang.english ? 2 : 1;
+            current: self.mode;
+            changed mode => { self.current = self.mode; }
+            selected(i) => {
+                let was-auto = AppearanceEvents.auto-language;
+                AppearanceEvents.auto-language = i == 0;
+                if (i == 0) { AppearanceEvents.apply-auto(); } else { Lang.english = i == 2; }
+                if (was-auto != AppearanceEvents.auto-language) { root.auto-changed(); }
+                root.language-changed(Lang.english);
+                AppearanceEvents.changed();
+            }
+        }
+    }
+    if root.show-language && !AppearanceEvents.has-os-language: Row {
         title: Lang.t("Ngôn ngữ", "Language");
         Segmented {
             accessible-label: Lang.t("Ngôn ngữ", "Language");
             options: ["Tiếng Việt", "English"];
             current: Lang.english ? 1 : 0;
             selected(i) => {
+                AppearanceEvents.auto-language = false;
                 Lang.english = i == 1;
                 root.language-changed(i == 1);
                 AppearanceEvents.changed();

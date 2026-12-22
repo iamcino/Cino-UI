@@ -16,14 +16,18 @@
 //! contrast theme, text size) and checks them again every few seconds;
 //! saves the choices whenever `AppearanceGroup` changes one
 //! (`AppearanceEvents.changed`), and applies a picked accent
-//! (`AppearanceEvents.accent-picked`). The window frame and the Mica /
+//! (`AppearanceEvents.accent-picked`). It also follows the system's dark
+//! mode, display language and accent ([`os_look`]) for whichever of them the
+//! user left on Auto, and calls `AppearanceEvents.os-changed` when that
+//! changes one while the app runs. The window frame and the Mica /
 //! glass backdrop stay with the app (`windows::bind_frame`,
 //! `windows::set_window_backdrop`).
 //!
 //! The file is a few `key = value` lines in `%APPDATA%\<app>\appearance.ini`
 //! on Windows, `$XDG_CONFIG_HOME/<app>/` or `~/.config/<app>/` elsewhere.
 //! Unknown keys and bad values are ignored, so an older or newer kit can
-//! read it.
+//! read it. Without a file (the first start) everything is on Auto
+//! ([`Appearance::first_run`]); a file from before Auto keeps its choices.
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -37,6 +41,10 @@ pub const FILE_NAME: &str = "appearance.ini";
 
 /// How often [`watch_os`] checks the OS settings again.
 pub const OS_POLL: Duration = Duration::from_secs(3);
+
+/// How often [`watch_look`] checks the system's dark mode, language and
+/// accent. Three small reads, so often enough to feel immediate.
+pub const LOOK_POLL: Duration = Duration::from_secs(1);
 
 /// The family `Theme.font` starts with: Inter, bundled with the kit.
 pub const DEFAULT_FONT: &str = "Inter";
@@ -59,6 +67,13 @@ pub struct Appearance {
     pub font: String,
     /// `Theme.compact`, the compact density.
     pub compact: bool,
+    /// Follow the system's dark mode; `dark` then only counts where the
+    /// system's value is not known.
+    pub auto_dark: bool,
+    /// Follow the system's display language, as `auto_dark`.
+    pub auto_language: bool,
+    /// Follow the system's accent, as `auto_dark`.
+    pub auto_accent: bool,
 }
 
 impl Default for Appearance {
@@ -74,11 +89,20 @@ impl Default for Appearance {
             english: false,
             font: DEFAULT_FONT.to_string(),
             compact: false,
+            auto_dark: false,
+            auto_language: false,
+            auto_accent: false,
         }
     }
 }
 
 impl Appearance {
+    /// The choices of a user who has not made any: the defaults, with dark
+    /// mode, language and accent on Auto.
+    pub fn first_run() -> Self {
+        Self { auto_dark: true, auto_language: true, auto_accent: true, ..Self::default() }
+    }
+
     /// Reads `key = value` lines over the defaults. Anything it cannot use
     /// is skipped.
     pub fn parse(text: &str) -> Self {
@@ -114,6 +138,9 @@ impl Appearance {
                 "frosted" => a.frosted = flag().unwrap_or(a.frosted),
                 "english" => a.english = flag().unwrap_or(a.english),
                 "compact" => a.compact = flag().unwrap_or(a.compact),
+                "auto-dark" => a.auto_dark = flag().unwrap_or(a.auto_dark),
+                "auto-language" => a.auto_language = flag().unwrap_or(a.auto_language),
+                "auto-accent" => a.auto_accent = flag().unwrap_or(a.auto_accent),
                 // A family name: printable, one line, not too long.
                 "font" if !value.is_empty() && value.len() <= 64 && !value.chars().any(char::is_control) => {
                     a.font = value.to_string();
@@ -127,7 +154,7 @@ impl Appearance {
     /// The file's text, one `key = value` line each.
     pub fn to_text(&self) -> String {
         format!(
-            "# cino-ui appearance\nfamily = {}\ndark = {}\naccent = {}\nglass-style = {}\nglass-opacity = {:.2}\nglass-icon-style = {}\nfrosted = {}\nenglish = {}\nfont = {}\ncompact = {}\n",
+            "# cino-ui appearance\nfamily = {}\ndark = {}\naccent = {}\nglass-style = {}\nglass-opacity = {:.2}\nglass-icon-style = {}\nfrosted = {}\nenglish = {}\nfont = {}\ncompact = {}\nauto-dark = {}\nauto-language = {}\nauto-accent = {}\n",
             self.family,
             self.dark,
             self.accent,
@@ -137,13 +164,21 @@ impl Appearance {
             self.frosted,
             self.english,
             self.font,
-            self.compact
+            self.compact,
+            self.auto_dark,
+            self.auto_language,
+            self.auto_accent
         )
     }
 
-    /// Reads the file, or the defaults when it is missing or unreadable.
+    /// Reads the file. Missing gives [`Appearance::first_run`], unreadable
+    /// the defaults.
     pub fn load(path: &Path) -> Self {
-        std::fs::read_to_string(path).map(|t| Self::parse(&t)).unwrap_or_default()
+        match std::fs::read_to_string(path) {
+            Ok(text) => Self::parse(&text),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Self::first_run(),
+            Err(_) => Self::default(),
+        }
     }
 
     /// Writes the file (and its folder) through a temporary file, so a
@@ -194,18 +229,86 @@ pub fn watch_os(initial: OsSettings, apply: impl Fn(OsSettings) + 'static) -> sl
     timer
 }
 
+/// What the system uses for the choices that can be on Auto. `None`: not
+/// known here, so `AppearanceGroup` does not offer Auto for it.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct OsLook {
+    pub dark: Option<bool>,
+    pub english: Option<bool>,
+    pub accent: Option<[u8; 3]>,
+}
+
+/// Reads [`OsLook`] from Windows (feature `windows`). Elsewhere, or without
+/// the feature, nothing is known.
+pub fn os_look() -> OsLook {
+    #[cfg(all(windows, feature = "windows"))]
+    {
+        OsLook {
+            dark: Some(crate::windows::windows_prefers_dark()),
+            english: Some(!crate::windows::windows_is_vietnamese()),
+            accent: crate::windows::windows_accent(),
+        }
+    }
+    #[cfg(not(all(windows, feature = "windows")))]
+    {
+        OsLook::default()
+    }
+}
+
+/// Whether a Windows language id is Vietnamese, whatever the region.
+pub fn langid_is_vietnamese(langid: u16) -> bool {
+    langid & 0x3ff == 0x2a
+}
+
+/// Calls `apply` with the system's look whenever it changes, checking every
+/// [`LOOK_POLL`]. Keep the returned timer alive (the [`Kit`] does).
+pub fn watch_look(initial: OsLook, apply: impl Fn(OsLook) + 'static) -> slint::Timer {
+    let last = std::cell::Cell::new(initial);
+    let timer = slint::Timer::default();
+    timer.start(slint::TimerMode::Repeated, LOOK_POLL, move || {
+        let now = os_look();
+        if last.replace(now) != now {
+            apply(now);
+        }
+    });
+    timer
+}
+
+/// Hands an [`OsLook`] to the app's `AppearanceEvents` global. For apps that
+/// do not use [`bootstrap!`]; call `invoke_follow_os()` after it.
+///
+/// `cino_ui::set_os_look!(ui.global::<AppearanceEvents>(), look)`
+#[macro_export]
+macro_rules! set_os_look {
+    ($events:expr, $look:expr) => {{
+        let (events, look): (_, $crate::prefs::OsLook) = ($events, $look);
+        events.set_has_os_dark(look.dark.is_some());
+        events.set_has_os_language(look.english.is_some());
+        events.set_has_os_accent(look.accent.is_some());
+        if let Some(dark) = look.dark {
+            events.set_os_dark(dark);
+        }
+        if let Some(english) = look.english {
+            events.set_os_english(english);
+        }
+        if let Some([r, g, b]) = look.accent {
+            events.set_os_accent(::slint::Color::from_rgb_u8(r, g, b));
+        }
+    }};
+}
+
 /// What [`bootstrap!`] returns: the choices it loaded, where it saves them,
 /// and the OS watch. Drop it to stop watching.
 pub struct Kit {
     pub appearance: Appearance,
     pub path: Option<PathBuf>,
-    _os_watch: slint::Timer,
+    _watches: [slint::Timer; 2],
 }
 
 impl Kit {
     #[doc(hidden)]
-    pub fn new(appearance: Appearance, path: Option<PathBuf>, os_watch: slint::Timer) -> Self {
-        Self { appearance, path, _os_watch: os_watch }
+    pub fn new(appearance: Appearance, path: Option<PathBuf>, watches: [slint::Timer; 2]) -> Self {
+        Self { appearance, path, _watches: watches }
     }
 }
 
@@ -225,7 +328,7 @@ macro_rules! bootstrap {
         let appearance = path
             .as_deref()
             .map($crate::prefs::Appearance::load)
-            .unwrap_or_default();
+            .unwrap_or_else($crate::prefs::Appearance::first_run);
         {
             let theme = ui.global::<Theme>();
             theme.set_family(appearance.family);
@@ -241,6 +344,24 @@ macro_rules! bootstrap {
             theme.set_compact(appearance.compact);
             ui.global::<Lang>().set_english(appearance.english);
         }
+        let first_look = $crate::prefs::os_look();
+        {
+            let events = ui.global::<AppearanceEvents>();
+            events.set_auto_dark(appearance.auto_dark);
+            events.set_auto_language(appearance.auto_language);
+            events.set_auto_accent(appearance.auto_accent);
+            $crate::set_os_look!(&events, first_look);
+            events.invoke_apply_auto();
+        }
+        let apply_look = {
+            let weak = ui.as_weak();
+            move |look: $crate::prefs::OsLook| {
+                let Some(ui) = weak.upgrade() else { return };
+                let events = ui.global::<AppearanceEvents>();
+                $crate::set_os_look!(&events, look);
+                events.invoke_follow_os();
+            }
+        };
         let apply_os = {
             let weak = ui.as_weak();
             move |os: $crate::accessibility::OsSettings| {
@@ -265,6 +386,7 @@ macro_rules! bootstrap {
             move || {
                 let (Some(ui), Some(path)) = (weak.upgrade(), path.as_deref()) else { return };
                 let theme = ui.global::<Theme>();
+                let events = ui.global::<AppearanceEvents>();
                 let now = $crate::prefs::Appearance {
                     family: theme.get_family(),
                     dark: theme.get_dark(),
@@ -276,6 +398,9 @@ macro_rules! bootstrap {
                     english: ui.global::<Lang>().get_english(),
                     font: theme.get_font().to_string(),
                     compact: theme.get_compact(),
+                    auto_dark: events.get_auto_dark(),
+                    auto_language: events.get_auto_language(),
+                    auto_accent: events.get_auto_accent(),
                 };
                 // A failed save only loses the choice for the next start.
                 let _ = now.save(path);
@@ -295,7 +420,11 @@ macro_rules! bootstrap {
                 save();
             }
         });
-        $crate::prefs::Kit::new(appearance, path, $crate::prefs::watch_os(first, apply_os))
+        $crate::prefs::Kit::new(
+            appearance,
+            path,
+            [$crate::prefs::watch_os(first, apply_os), $crate::prefs::watch_look(first_look, apply_look)],
+        )
     }};
     ($ui:expr, $app_id:expr) => {
         $crate::bootstrap!($ui, path: $crate::prefs::default_path($app_id))
@@ -319,6 +448,9 @@ mod tests {
             english: true,
             font: "Be Vietnam Pro".into(),
             compact: true,
+            auto_dark: true,
+            auto_language: true,
+            auto_accent: true,
         };
         assert_eq!(Appearance::parse(&a.to_text()), a);
     }
@@ -335,6 +467,24 @@ mod tests {
         assert_eq!(a.glass_opacity, 1.0); // clamped, not dropped
         assert_eq!(Appearance::parse("font =\n").font, DEFAULT_FONT);
         assert_eq!(Appearance::parse(&format!("font = {}\n", "x".repeat(65))).font, DEFAULT_FONT);
+    }
+
+    #[test]
+    fn only_a_missing_file_starts_on_auto() {
+        let none = Path::new("no-such-folder").join(FILE_NAME);
+        let a = Appearance::load(&none);
+        assert!(a.auto_dark && a.auto_language && a.auto_accent);
+        // A file from before Auto keeps what the user chose.
+        let old = Appearance::parse("dark = false\nenglish = true\naccent = #ff9500\n");
+        assert!(!old.auto_dark && !old.auto_language && !old.auto_accent);
+        assert_eq!((old.dark, old.english, old.accent.as_str()), (false, true, "#ff9500"));
+    }
+
+    #[test]
+    fn vietnamese_language_ids() {
+        assert!(langid_is_vietnamese(0x042a)); // vi-VN
+        assert!(!langid_is_vietnamese(0x0409)); // en-US
+        assert!(!langid_is_vietnamese(0x0411)); // ja-JP
     }
 
     #[test]

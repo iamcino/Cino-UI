@@ -758,6 +758,17 @@ fn interactive() -> Result<(), slint::PlatformError> {
     ui.set_glass_showcase(get_showcase(saved_dark, start_style));
     ui.global::<Lang>()
         .set_english(std::env::var("GALLERY_EN").is_ok());
+    // Auto for dark mode, language and accent, where the system tells them.
+    let look = cino_ui::prefs::os_look();
+    cino_ui::set_os_look!(ui.global::<AppearanceEvents>(), look);
+    let w = ui.as_weak();
+    let _look_watch = cino_ui::prefs::watch_look(look, move |look| {
+        if let Some(ui) = w.upgrade() {
+            let events = ui.global::<AppearanceEvents>();
+            cino_ui::set_os_look!(&events, look);
+            events.invoke_follow_os();
+        }
+    });
     // GALLERY_FONT="Be Vietnam Pro": start in another font family.
     if let Ok(font) = std::env::var("GALLERY_FONT") {
         ui.global::<Theme>().set_font(font.into());

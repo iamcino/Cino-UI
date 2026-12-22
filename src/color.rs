@@ -25,6 +25,11 @@ pub fn to_hex([r, g, b]: [u8; 3]) -> String {
     format!("#{r:02x}{g:02x}{b:02x}")
 }
 
+/// Windows stores its accent as `0xAABBGGRR`; the alpha is dropped.
+pub fn from_abgr(v: u32) -> [u8; 3] {
+    [v as u8, (v >> 8) as u8, (v >> 16) as u8]
+}
+
 /// Parses a `#rrggbb` string into a `slint::Color`.
 #[cfg(feature = "runtime")]
 pub fn parse_slint(s: &str) -> Option<slint::Color> {
@@ -47,6 +52,12 @@ mod tests {
             assert_eq!(to_hex(parse_hex(a).unwrap()), a);
         }
         assert_eq!(parse_hex("0A7AFF"), Some([0x0a, 0x7a, 0xff]));
+    }
+
+    #[test]
+    fn windows_accent_is_blue_first() {
+        // Windows' default blue, #0078d4.
+        assert_eq!(to_hex(from_abgr(0xffd4_7800)), "#0078d4");
     }
 
     #[test]

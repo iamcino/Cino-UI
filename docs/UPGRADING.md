@@ -8,6 +8,14 @@ python tools/upgrade_check.py <thư mục app>
 
 Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa), WARN (nên sửa) và INFO (tùy chọn). Thoát với mã 1 khi còn ERROR.
 
+## 0.14.x lên 0.15.0
+
+- `AppearanceGroup` có thêm "Tự động" cho chế độ màu, ngôn ngữ và màu nhấn. App dùng `bootstrap!` trên Windows không phải sửa gì: file cũ giữ nguyên lựa chọn, chỉ máy chưa có file mới bắt đầu ở "Tự động".
+- App dùng `bootstrap!` mà đổi thứ gì ngoài Slint theo tối/sáng, ngôn ngữ hay màu nhấn (icon khay, nền cửa sổ, chuỗi bên Rust): đọc giá trị sau khi gọi `bootstrap!`, vì "Tự động" có thể đã đổi nó, rồi nối thêm `ui.global::<AppearanceEvents>().on_os_changed(...)`.
+- App tự lưu cài đặt: lưu thêm `AppearanceEvents.auto-dark`, `auto-language`, `auto-accent` (nối `AppearanceGroup.auto-changed`). Lúc mở, đặt lại ba giá trị đó, gọi `cino_ui::set_os_look!(ui.global::<AppearanceEvents>(), cino_ui::prefs::os_look())` rồi `invoke_apply_auto()`. Giữ timer của `cino_ui::prefs::watch_look` để theo thay đổi, trong đó gọi `set_os_look!` và `invoke_follow_os()`. Không làm thì giao diện giữ như cũ.
+- App có công tắc riêng cho `Theme.dark`, `Theme.accent` hay `Lang.english`: đặt `AppearanceEvents.auto-...` tương ứng về `false` khi người dùng đổi.
+- Phá tương thích nhỏ: `prefs::Appearance` có ba trường mới `auto_dark`, `auto_language`, `auto_accent`. Code tạo struct này bằng literal cần thêm chúng hoặc `..Default::default()` (cả ba tắt). `Appearance::load` trả về `Appearance::first_run()` khi chưa có file.
+
 ## 0.13.x lên 0.14.0
 
 - Có chế độ mật độ gọn: `Theme.compact: true` lấy 4px khỏi mọi chiều cao cố định (nút 28px, mục danh sách 32px, thanh 36px). Mặc định tắt, nên app không đổi gì nếu không bật.

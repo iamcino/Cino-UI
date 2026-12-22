@@ -50,12 +50,12 @@ It is built as a **foundation, not a style law**: apps compose their own screens
 
 ## Getting started
 
-`cino-ui` is published on crates.io (current version 0.14.3). Consumer apps declare a Cargo dependency on the crate instead of vendoring source. UDM uses an exact registry pin (`=x.y.z`) and never vendors; Yeager uses a similar registry pin and keeps an optional `[patch.crates-io]` to a tested main commit when needed. Current integration:
+`cino-ui` is published on crates.io (current version 0.15.0). Consumer apps declare a Cargo dependency on the crate instead of vendoring source. UDM uses an exact registry pin (`=x.y.z`) and never vendors; Yeager uses a similar registry pin and keeps an optional `[patch.crates-io]` to a tested main commit when needed. Current integration:
 
 1. Add `cino-ui` to `[dependencies]` in the app's `Cargo.toml` (with the Windows-side features it needs).
 2. In the app's `build.rs`, map `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()` and `slint_build::CompilerConfiguration::with_library_paths`.
 3. In the app's `.slint` files, import from `@cino-ui` and re-export the globals so Rust can access them.
-4. In `main.rs`, call `let _kit = cino_ui::bootstrap!(ui, "app-name");` right after creating the window. It loads the saved Appearance choices (theme, dark/light, accent, glass, frosted, language), follows the Windows accessibility settings (less transparency, high contrast, text size) and saves every change the user makes in `AppearanceGroup` to `%APPDATA%\app-name\appearance.ini`. The root `.slint` needs `export { Theme, Lang, AppearanceEvents } from "@cino-ui";`. The window frame and the Mica/glass backdrop stay with the app (`windows::bind_frame`, `windows::set_window_backdrop`).
+4. In `main.rs`, call `let _kit = cino_ui::bootstrap!(ui, "app-name");` right after creating the window. It loads the saved Appearance choices (theme, dark/light, accent, glass, frosted, language), follows the Windows accessibility settings (less transparency, high contrast, text size), follows Windows' colour mode, language and accent while the user leaves them on "Auto" (the default on the first start) and saves every change the user makes in `AppearanceGroup` to `%APPDATA%\app-name\appearance.ini`. The root `.slint` needs `export { Theme, Lang, AppearanceEvents } from "@cino-ui";`. The window frame and the Mica/glass backdrop stay with the app (`windows::bind_frame`, `windows::set_window_backdrop`).
 
 The smallest app is in [`examples/starter`](examples/starter): copy the folder to start a new app. Before bumping cino-ui, read [docs/UPGRADING.en.md](docs/UPGRADING.en.md) and run `python tools/upgrade_check.py <app folder>`.
 
@@ -221,7 +221,7 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 | `ListRow` | One row of a flat list (downloads, files, history): no card per row, a hairline between rows, a soft fill on hover or selection, and a short accent bar inside the selected row's left edge | Lists |
 | `Row` | Title, subtitle, and trailing slot | Controls |
 | `ToggleRow` | Row with a `Switch` | Controls |
-| `Segmented` | Horizontal segmented selector | Controls |
+| `Segmented` | Horizontal segmented selector; `icons` puts an icon before each label | Controls |
 | `PillButton` | Pill button; `primary` uses accent fill, supports `loading` | Controls |
 | `RadioRow` | Vertical single-choice row; `logo` replaces the name with a logo, `icon` puts a square icon before the name | Lists |
 | `Swatch` | Accent color chip | Appearance |
@@ -343,8 +343,8 @@ The lowest `label2` contrast ratio on light surfaces is **6.03:1** on `window-bg
 | `Splitter` | `ui/navigation.slint` | Draggable pane divider kept within `minimum`/`maximum`; arrow keys, Home/End | Layouts |
 | `Pane` | `ui/navigation.slint` | One pane (list, detail) with a header row and a back arrow in narrow windows | Layouts |
 | `PageHeader` | `ui/navigation.slint` | Fixed page header: title, breadcrumb (`parent`), description, right-aligned actions; `inset: false` drops its padding inside a padded column | Layouts |
-| `AccentPicker` | `ui/appearance.slint` | Row of accent swatches | Appearance |
-| `AppearanceGroup` | `ui/appearance.slint` | Appearance group: theme, glass style, icon style and opacity (Liquid Glass), frosted background (`show-frosted`), dark/light (`ThemeSwitch` in Liquid Glass), accent, language | Appearance |
+| `AccentPicker` | `ui/appearance.slint` | Row of accent swatches; starts with "Auto" when the system's accent is known | Appearance |
+| `AppearanceGroup` | `ui/appearance.slint` | Appearance group: theme, glass style, icon style and opacity (Liquid Glass), frosted background (`show-frosted`), colour mode, accent, language (each with "Auto" when the app hands the kit the system's value; `bootstrap!` does so on Windows) | Appearance |
 | `AccentLogo` | `ui/logo.slint` | Logo drawn from an SVG path with an accent ombre on a tile that follows the theme: graphite in Cinder dark, light in light mode (the ombre tip turns to dark ink, `tip-light`), the glass tile in Liquid Glass, one colour in high contrast; `follow-theme: false` keeps the old graphite look | Gallery sidebar, Icons |
 | `GlassSurface` | `ui/glass.slint` | Shared card surface: in Liquid Glass it blurs the backdrop and adds a specular rim and, on light glass, an ambient ring; in Cinder it is a solid card. `GroupBox`, `StatTile` and `SummaryCard` are built on it | Controls |
 | `SmoothRect` | `ui/smooth.slint` | Circle, pill or rounded rectangle with a smooth edge on every renderer: the edge is drawn with gradient stops instead of a path, so FemtoVG at 125-200% no longer steps. `fill`, `stroke`/`stroke-width` (solid colours), `rim-stops`/`rim-width` (gradient border given as `RimGradient` colour stops, drawn smooth; the older `rim` brush still works but is drawn as an ordinary border), `radius`, `shadow-*`. The kit's controls, cards and dialogs use it | Controls |
@@ -397,7 +397,7 @@ cargo run -p cino-ui-gallery -- --page chrome --theme dark --lang en --size 1280
 ## FAQ
 
 **How is `cino-ui` distributed?**
-The crate is published on crates.io (current version 0.14.3), and the consumer apps UDM and Yeager both declare a Cargo dependency there: UDM pins exactly `=x.y.z` and never vendors, Yeager pins similarly with an optional `[patch.crates-io]` to a tested main commit. `build.rs` maps `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()`. Vendor-sync with `KIT-VERSION` is the legacy workflow for vendored copies.
+The crate is published on crates.io (current version 0.15.0), and the consumer apps UDM and Yeager both declare a Cargo dependency there: UDM pins exactly `=x.y.z` and never vendors, Yeager pins similarly with an optional `[patch.crates-io]` to a tested main commit. `build.rs` maps `@cino-ui` to the crate's `ui/index.slint` via `cino_ui::library_paths()`. Vendor-sync with `KIT-VERSION` is the legacy workflow for vendored copies.
 
 **How do the window frame and tray work?**
 The kit owns the window frame based on Yeager (no native Windows-drawn caption or border): `src/windows.rs` retains `WS_OVERLAPPEDWINDOW` and reclaims `WM_NCCALCSIZE` so the whole window is client area, while `WindowShell`, `TitleBar`, and `CaptionButton` paint the opaque `Theme.window-bg` with an 8px arc (`Theme.r-window`, or `Theme.r-window-small` 4px). Corners are clipped by a native window region (`CreateRoundRectRgn` + `SetWindowRgn`, 8 DIP scaled by DPI) with real `WM_NCHITTEST` hit-testing (caption drag, minimize, maximize, close, resize edges/corners, and `exclusions`), so **Snap** and **Snap Layouts** over the maximize button stay native. `CornerMode::Auto` hands corners to DWM on Windows 11 with a real GPU (smooth corners, with shadow). `FrameConfig.backdrop` defaults to `None`; Liquid Glass uses `ClearGlass` with `Smooth` or `Auto`. Switch backdrop at runtime with `set_window_backdrop`. The custom tray stays as before (`cino_ui::tray::TrayArt` recoloring `tray.bin` with the accent, `windows::tray_icon_size`, `windows::set_menu_theme`).

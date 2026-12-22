@@ -509,6 +509,8 @@ export component ToggleRow inherits Row {
 // Segmented control.
 export component Segmented {
     in property <[string]> options;
+    // Optional icon before each label, in `options` order.
+    in property <[IconData]> icons;
     in-out property <int> current;
     in property <bool> enabled: true;
     callback selected(int);
@@ -628,6 +630,11 @@ export component Segmented {
                     alignment: center;
                     padding-left: 6px;
                     padding-right: 6px;
+                    spacing: 6px;
+                    if i < root.icons.length: VerticalLayout {
+                        alignment: center;
+                        Icon { width: 16px; height: 16px; icon: root.icons[i]; color: Theme.label; }
+                    }
                     Text {
                         text: opt;
                         vertical-alignment: center;
@@ -852,8 +859,8 @@ export component RadioRow {
         }
 
         HorizontalLayout {
-            padding-left: 14px;
-            padding-right: 14px;
+            padding-left: Theme.sp-4;
+            padding-right: Theme.sp-4;
             padding-top: 6px;
             padding-bottom: 6px;
             spacing: 12px;

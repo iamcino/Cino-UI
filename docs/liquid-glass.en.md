@@ -30,7 +30,7 @@ slint = { version = "1.19.1", default-features = false, features = [
     "accessibility",
     "compat-1-2",
 ] }
-cino-ui = { version = "0.14.3", features = ["windows", "renderer-femtovg", "renderer-skia"] }
+cino-ui = { version = "0.15.0", features = ["windows", "renderer-femtovg", "renderer-skia"] }
 ```
 
 > The CPU optical module `cino_ui::glass` (for lens showcase scenes) is behind the opt-in `glass-optics` feature and won't bloat your binary if unused.
@@ -58,7 +58,7 @@ cargo run -p cino-ui-gallery
 - `Theme.glass-icon-style`: how icons are drawn on glass (`Theme.glass-icon-styles`, named through `Lang`: "Line", "Clear", "Color" / Vietnamese "Nét", "Trong", "Màu"). `0` line icons with no tile, `1` (default) icons on a frosted glass tile, `2` colour glyphs on a glass tile. Cinder is unaffected.
 - `Theme.reduced-transparency`: set via `cino_ui::windows::should_reduce_transparency()`; when on, blur is removed and solid backgrounds with sufficient contrast are used.
 
-`AppearanceGroup` includes **Theme**, **Glass Style**, **Icon Style** and a **Glass Opacity** slider (only visible when `Liquid Glass` is selected). In Liquid Glass the Dark mode row uses `ThemeSwitch` (a sun/moon switch) instead of `Switch`:
+`AppearanceGroup` includes **Theme**, **Glass Style**, **Icon Style** and a **Glass Opacity** slider (only visible when `Liquid Glass` is selected). When the app hands the kit the system's mode (`bootstrap!` does so on Windows), the Colour mode row offers Auto, Light and Dark. Otherwise, in Liquid Glass the Dark mode row uses `ThemeSwitch` (a sun/moon switch) instead of `Switch`:
 
 ```slint
 import { Theme, AppearanceGroup } from "@cino-ui";

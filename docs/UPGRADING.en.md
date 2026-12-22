@@ -8,6 +8,14 @@ python tools/upgrade_check.py <app folder>
 
 It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (should fix) and INFO (optional). It exits 1 while an ERROR is left.
 
+## 0.14.x to 0.15.0
+
+- `AppearanceGroup` gains "Auto" for colour mode, language and accent. An app that uses `bootstrap!` on Windows changes nothing: an older file keeps its choices, and only a machine without a file starts on Auto.
+- An app that uses `bootstrap!` and changes something outside Slint with the colour mode, language or accent (tray art, window backdrop, Rust strings): read the value after `bootstrap!`, because Auto may have changed it, and connect `ui.global::<AppearanceEvents>().on_os_changed(...)`.
+- An app that saves its own settings: also save `AppearanceEvents.auto-dark`, `auto-language` and `auto-accent` (connect `AppearanceGroup.auto-changed`). At start, set those three, call `cino_ui::set_os_look!(ui.global::<AppearanceEvents>(), cino_ui::prefs::os_look())`, then `invoke_apply_auto()`. Keep the timer from `cino_ui::prefs::watch_look` to follow changes, and call `set_os_look!` and `invoke_follow_os()` in it. Without this the rows stay as they were.
+- An app with its own switch for `Theme.dark`, `Theme.accent` or `Lang.english`: set the matching `AppearanceEvents.auto-...` to `false` when the user moves it.
+- Small break: `prefs::Appearance` has three new fields, `auto_dark`, `auto_language` and `auto_accent`. Code that builds it with a struct literal needs them or `..Default::default()` (all three off). `Appearance::load` returns `Appearance::first_run()` when there is no file.
+
 ## 0.13.x to 0.14.0
 
 - A compact density: `Theme.compact: true` takes 4px off every fixed height (28px buttons, 32px list items, 36px bars). It is off by default, so nothing changes unless the app turns it on.

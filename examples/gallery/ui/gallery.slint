@@ -17,7 +17,7 @@ import {
     SwipeRow, Snackbar, FilterChips, FilterChip, ActionSheet, NowBar, OtpField, DatePicker, TimePicker, CalendarDate,
     SubPage, ListDetail, SearchView, Onboarding, AuthPage, CardGrid, GridCard,
 } from "@cino-ui";
-export { Theme, Lang, InputModality, Motion, FocusReturn, Haptics } from "@cino-ui";
+export { Theme, Lang, InputModality, Motion, FocusReturn, Haptics, AppearanceEvents } from "@cino-ui";
 // Every optional font pack, so the Appearance page can switch between them.
 import { BeVietnamPro } from "@cino-ui-fonts/be-vietnam-pro.slint";
 import { IbmPlexSans } from "@cino-ui-fonts/ibm-plex-sans.slint";
@@ -260,6 +260,8 @@ export component GalleryWindow inherits Window {
                                 title: "Segmented";
                                 Segmented {
                                     options: [Lang.t("Tự động", "Auto"), Lang.t("Nhanh", "Fast"), Lang.t("Chắc", "Safe")];
+                                    icons: [Fluent.sync, Fluent.flash, Fluent.shield];
+                                    min-width: 282px * (Theme.fs-body / 14px);
                                     current <=> root.segment;
                                 }
                             }

@@ -6,6 +6,27 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-22
+
+Xem [UPGRADING](docs/UPGRADING.md) nếu app tạo `prefs::Appearance` bằng literal. / See [UPGRADING](docs/UPGRADING.en.md) if the app builds `prefs::Appearance` with a literal.
+
+### Added
+
+- Lựa chọn "Tự động" cho chế độ màu, ngôn ngữ và màu nhấn trong `AppearanceGroup`. Kit đọc giá trị của Windows và đổi theo trong khoảng 1 giây. `bootstrap!` tự nối; app tự nối thì dùng `prefs::os_look`, `prefs::watch_look` và `set_os_look!`. Không có giá trị của hệ thống thì các hàng giữ như cũ. / An "Auto" choice for colour mode, language and accent in `AppearanceGroup`. The kit reads Windows' values and follows a change within about a second. `bootstrap!` wires it; an app with its own wiring uses `prefs::os_look`, `prefs::watch_look` and `set_os_look!`. Without a system value the rows stay as they were.
+- `AppearanceEvents.os-changed`: báo app khi hệ thống làm giá trị đổi, để đổi icon khay, nền cửa sổ và chuỗi bên Rust. `AppearanceGroup.auto-changed`: người dùng bật hoặc tắt "Tự động". / `AppearanceEvents.os-changed` tells the app that the system changed a value, for tray art, the window backdrop and Rust strings. `AppearanceGroup.auto-changed`: the user turned Auto on or off.
+- `Segmented.icons`: icon đứng trước nhãn. / `Segmented.icons`: an icon before each label.
+- `windows::windows_accent`, `windows::windows_is_vietnamese`.
+
+### Changed
+
+- Lần mở đầu (chưa có file appearance), `bootstrap!` để cả ba mục ở "Tự động". File cũ giữ nguyên lựa chọn đã lưu. / On the first start (no appearance file yet) `bootstrap!` puts all three on Auto. An older file keeps the saved choices.
+- `prefs::Appearance` có thêm `auto_dark`, `auto_language`, `auto_accent`. / `prefs::Appearance` gains `auto_dark`, `auto_language`, `auto_accent`.
+
+### Fixed
+
+- `RadioRow` lề ngang 16px như `Row`, trước đây lệch 2px. / `RadioRow` has 16px side padding like `Row`; it was 2px off.
+- Số phần trăm của hàng "Độ đục kính" không còn bị cắt ở cỡ chữ lớn. / The percentage in the "Glass opacity" row is no longer cut off at large text sizes.
+
 ## [0.14.3] - 2026-12-22
 
 Thêm thuộc tính, không phá tương thích; mặc định giữ giao diện cũ trừ hai mục ở phần Changed. / New properties, no breaking change; the defaults keep today's look except for the two entries under Changed.

@@ -28,7 +28,7 @@ slint = { version = "1.19.1", default-features = false, features = [
     "accessibility",
     "compat-1-2",
 ] }
-cino-ui = { version = "0.14.3", features = ["windows", "renderer-femtovg", "renderer-skia"] }
+cino-ui = { version = "0.15.0", features = ["windows", "renderer-femtovg", "renderer-skia"] }
 ```
 
 > Module quang học CPU `cino_ui::glass` (dùng cho cảnh showcase thấu kính) nằm sau feature opt-in `glass-optics` nên không làm phình binary của ứng dụng nếu không bật.
@@ -56,7 +56,7 @@ cargo run -p cino-ui-gallery
 - `Theme.glass-icon-style`: cách vẽ icon trên kính (`Theme.glass-icon-styles`, tên qua `Lang`: "Nét", "Trong", "Màu" / "Line", "Clear", "Color"). `0` icon nét không ô nền, `1` (mặc định) icon trên ô kính mờ, `2` glyph màu trên ô kính. Cinder không bị ảnh hưởng.
 - `Theme.reduced-transparency`: đặt theo `cino_ui::windows::should_reduce_transparency()`; khi bật, kính bỏ blur và dùng nền đặc đủ tương phản.
 
-`AppearanceGroup` đã tích hợp sẵn **Chủ đề**, **Kiểu kính**, **Kiểu biểu tượng** và thanh trượt **Độ đục kính** (chỉ hiện khi chọn `Liquid Glass`). Ở Liquid Glass, hàng Chế độ tối dùng `ThemeSwitch` (công tắc mặt trời/mặt trăng) thay cho `Switch`:
+`AppearanceGroup` đã tích hợp sẵn **Chủ đề**, **Kiểu kính**, **Kiểu biểu tượng** và thanh trượt **Độ đục kính** (chỉ hiện khi chọn `Liquid Glass`). Khi app cho kit biết chế độ của hệ thống (`bootstrap!` tự làm trên Windows), hàng Chế độ màu có ba lựa chọn Tự động, Sáng, Tối. Không thì ở Liquid Glass, hàng Chế độ tối dùng `ThemeSwitch` (công tắc mặt trời/mặt trăng) thay cho `Switch`:
 
 ```slint
 import { Theme, AppearanceGroup } from "@cino-ui";
