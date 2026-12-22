@@ -144,7 +144,7 @@ match cino_ui::windows::contrast_palette() {
 theme.set_text_scale(cino_ui::windows::text_scale_factor());
 ```
 
-The `ContrastColors` struct is generated in Rust once the app re-exports `Theme`. `cino_ui::bootstrap!` (Getting started) does all of the above and checks the settings again every 3 seconds. `tools/contrast.py` checks the Aquatic (dark) and Desert (light) palettes for both themes.
+The `ContrastColors` struct is generated in Rust once the app re-exports `Theme`. `cino_ui::bootstrap!` (Getting started) does all of the above and follows a change as soon as Windows announces it. `tools/contrast.py` checks the Aquatic (dark) and Desert (light) palettes for both themes.
 
 | Group | Token | Dark (`dark: true`) | Light (`dark: false`) |
 |---|---|---|---|
