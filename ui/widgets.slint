@@ -1745,87 +1745,17 @@ export component StatTile inherits GlassSurface {
     accessible-label: root.value + (root.unit != "" ? " " + root.unit : "") + " " + root.label;
     accessible-description: root.note + (root.note != "" && root.delta != "" ? ", " : "") + root.delta;
 
-    if root.dense: VerticalLayout {
-        padding-left: Theme.sp-3;
-        padding-right: Theme.sp-3;
-        padding-top: Theme.sp-2;
-        padding-bottom: Theme.sp-2;
-        alignment: start;
-        HorizontalLayout {
-            spacing: 6px;
-            if root.has-icon: VerticalLayout {
-                alignment: center;
-                Icon { width: 14px; height: 14px; icon: root.icon; color: Theme.label2; }
-            }
-            Text {
-                horizontal-stretch: 1;
-                text: root.label;
-                font-size: Theme.fs-sub;
-                color: Theme.label2;
-                overflow: elide;
-            }
-        }
-        HorizontalLayout {
-            spacing: 4px;
+    // An `if` directly under the surface would not give the tile a size.
+    VerticalLayout {
+        if root.dense: VerticalLayout {
+            padding-left: Theme.sp-3;
+            padding-right: Theme.sp-3;
+            padding-top: Theme.sp-2;
+            padding-bottom: Theme.sp-2;
             alignment: start;
-            Text {
-                text: root.value;
-                font-size: Theme.fs-title - 1px;
-                font-weight: 600;
-                color: root.value-color;
-                overflow: elide;
-            }
-            if root.unit != "": Text {
-                text: root.unit;
-                font-size: Theme.fs-sub;
-                color: Theme.label2;
-                vertical-alignment: center;
-            }
-        }
-        if root.note != "": Text {
-            text: root.note;
-            font-size: Theme.fs-sub;
-            color: Theme.label2;
-            overflow: elide;
-        }
-    }
-    if !root.dense: HorizontalLayout {
-        padding-left: Theme.sp-4;
-        padding-right: Theme.sp-4;
-        padding-top: Theme.sp-3;
-        padding-bottom: Theme.sp-3;
-        spacing: Theme.sp-2;
-        VerticalLayout {
-            horizontal-stretch: 1;
-            alignment: center;
-            spacing: 2px;
             HorizontalLayout {
-                alignment: start;
-                spacing: 4px;
-                Text {
-                    text: root.value;
-                    font-size: Theme.fs-display - 2px;
-                    font-weight: 600;
-                    color: root.value-color;
-                    overflow: elide;
-                    vertical-alignment: bottom;
-                }
-                if root.unit != "": Text {
-                    text: root.unit;
-                    font-size: Theme.fs-sub;
-                    color: Theme.label2;
-                    vertical-alignment: bottom;
-                }
-            }
-            if root.note != "": Text {
-                text: root.note;
-                font-size: Theme.fs-sub;
-                color: Theme.label2;
-                overflow: elide;
-            }
-            if root.has-icon: HorizontalLayout {
                 spacing: 6px;
-                VerticalLayout {
+                if root.has-icon: VerticalLayout {
                     alignment: center;
                     Icon { width: 14px; height: 14px; icon: root.icon; color: Theme.label2; }
                 }
@@ -1837,37 +1767,110 @@ export component StatTile inherits GlassSurface {
                     overflow: elide;
                 }
             }
-            if !root.has-icon: Text {
-                text: root.label;
+            HorizontalLayout {
+                spacing: 4px;
+                alignment: start;
+                Text {
+                    text: root.value;
+                    font-size: Theme.fs-title - 1px;
+                    font-weight: 600;
+                    color: root.value-color;
+                    overflow: elide;
+                }
+                if root.unit != "": Text {
+                    text: root.unit;
+                    font-size: Theme.fs-sub;
+                    color: Theme.label2;
+                    vertical-alignment: center;
+                }
+            }
+            if root.note != "": Text {
+                text: root.note;
                 font-size: Theme.fs-sub;
-                line-height-factor: Theme.lh-sub;
                 color: Theme.label2;
-                wrap: word-wrap;
+                overflow: elide;
             }
         }
-        if root.sparkline-commands != "" || root.delta != "": VerticalLayout {
-            alignment: center;
-            spacing: 4px;
-            if root.sparkline-commands != "": Path {
-                width: 56px;
-                height: 22px;
-                viewbox-x: 0;
-                viewbox-y: 0;
-                viewbox-width: 100;
-                viewbox-height: 32;
-                commands: root.sparkline-commands;
-                stroke: root.delta-color;
-                stroke-width: 2px;
-                stroke-line-cap: round;
-                stroke-line-join: round;
-                fill: transparent;
+        if !root.dense: HorizontalLayout {
+            padding-left: Theme.sp-4;
+            padding-right: Theme.sp-4;
+            padding-top: Theme.sp-3;
+            padding-bottom: Theme.sp-3;
+            spacing: Theme.sp-2;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 2px;
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 4px;
+                    Text {
+                        text: root.value;
+                        font-size: Theme.fs-display - 2px;
+                        font-weight: 600;
+                        color: root.value-color;
+                        overflow: elide;
+                        vertical-alignment: bottom;
+                    }
+                    if root.unit != "": Text {
+                        text: root.unit;
+                        font-size: Theme.fs-sub;
+                        color: Theme.label2;
+                        vertical-alignment: bottom;
+                    }
+                }
+                if root.note != "": Text {
+                    text: root.note;
+                    font-size: Theme.fs-sub;
+                    color: Theme.label2;
+                    overflow: elide;
+                }
+                if root.has-icon: HorizontalLayout {
+                    spacing: 6px;
+                    VerticalLayout {
+                        alignment: center;
+                        Icon { width: 14px; height: 14px; icon: root.icon; color: Theme.label2; }
+                    }
+                    Text {
+                        horizontal-stretch: 1;
+                        text: root.label;
+                        font-size: Theme.fs-sub;
+                        color: Theme.label2;
+                        overflow: elide;
+                    }
+                }
+                if !root.has-icon: Text {
+                    text: root.label;
+                    font-size: Theme.fs-sub;
+                    line-height-factor: Theme.lh-sub;
+                    color: Theme.label2;
+                    wrap: word-wrap;
+                }
             }
-            if root.delta != "": Text {
-                text: root.delta;
-                font-size: Theme.fs-caption;
-                font-weight: 600;
-                color: root.delta-color;
-                horizontal-alignment: right;
+            if root.sparkline-commands != "" || root.delta != "": VerticalLayout {
+                alignment: center;
+                spacing: 4px;
+                if root.sparkline-commands != "": Path {
+                    width: 56px;
+                    height: 22px;
+                    viewbox-x: 0;
+                    viewbox-y: 0;
+                    viewbox-width: 100;
+                    viewbox-height: 32;
+                    commands: root.sparkline-commands;
+                    stroke: root.delta-color;
+                    stroke-width: 2px;
+                    stroke-line-cap: round;
+                    stroke-line-join: round;
+                    fill: transparent;
+                }
+                if root.delta != "": Text {
+                    text: root.delta;
+                    font-size: Theme.fs-caption;
+                    font-weight: 600;
+                    color: root.delta-color;
+                    horizontal-alignment: right;
+                }
             }
         }
     }

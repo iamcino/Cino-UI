@@ -72,7 +72,6 @@ export component SidebarBrand {
     accessible-role: button;
     accessible-label: root.text;
     Rectangle {
-
         SmoothRect {
             width: parent.width;
             height: parent.height;
@@ -163,14 +162,16 @@ export component SidebarItem {
     in property <string> badge;
     // Optional short accent bar inside the left edge of the selected row,
     // like Windows 11 Settings. Off by default; turn it on for a page rail
-    // (set `height: 32px` there for a denser list). The row clips so the bar
-    // sits inside the rounded corner instead of poking out of it.
+    // (set `height: 32px` there for a denser list). The bar is clipped to the
+    // row's rounded corner; the focus ring around the row is not.
     in property <bool> indicator: false;
     // Icon only, for the 48px rail of a NavigationView. The label stays the
     // accessible name.
     in property <bool> compact: false;
     // Optional Filled twin of `icon`, shown while the row is selected.
     in property <IconData> selected-icon;
+    // Whether the row holds keyboard focus.
+    out property <bool> has-focus: fs.has-focus;
     callback clicked();
     height: Theme.h-item + Theme.line-grow;
     property <bool> has-selected-icon: root.selected-icon.uses-asset || root.selected-icon.stroke != "" || root.selected-icon.parts.length > 0;
@@ -181,8 +182,6 @@ export component SidebarItem {
     accessible-item-selected: root.selected;
     accessible-action-default => { root.clicked(); }
     Rectangle {
-        border-radius: Theme.r-control;
-        clip: root.indicator;
 
         SmoothRect {
             width: parent.width;
@@ -204,21 +203,26 @@ export component SidebarItem {
         }
         // The bar grows from the middle when the row becomes selected and
         // shrinks away when it stops being selected.
+        // Its own clip, so the focus ring outside the row is not cut off.
         if root.indicator: Rectangle {
-            x: 3px;
-            y: (parent.height - self.height) / 2;
-            width: 3px;
-            height: root.selected ? min(16px, parent.height - 12px) : 0px;
-            visible: self.height > 0.5px;
-            animate height {
-                duration: Motion.base;
-                easing: root.selected ? Curves.decelerate : Curves.accelerate;
-            }
+            border-radius: Theme.r-control;
+            clip: true;
+            Rectangle {
+                x: 3px;
+                y: (parent.height - self.height) / 2;
+                width: 3px;
+                height: root.selected ? min(16px, parent.height - 12px) : 0px;
+                visible: self.height > 0.5px;
+                animate height {
+                    duration: Motion.base;
+                    easing: root.selected ? Curves.decelerate : Curves.accelerate;
+                }
 
-            SmoothRect {
-                width: parent.width;
-                height: parent.height;
-                fill: Theme.accent-fill;
+                SmoothRect {
+                    width: parent.width;
+                    height: parent.height;
+                    fill: Theme.accent-fill;
+                }
             }
         }
         HorizontalLayout {
@@ -865,6 +869,9 @@ export component Pane inherits Rectangle {
 // `top-inset: Theme.sp-2`. `parent` turns the title into a breadcrumb
 // ("Parent › Title"); clicking the parent emits `parent-clicked`. Put the
 // action buttons inside (at most one primary).
+// Give it a full row of a VerticalLayout and put the actions inside it: next
+// to other items in a HorizontalLayout, its side padding follows its width and
+// Slint reports a binding loop.
 export component PageHeader {
     in property <string> title;
     in property <string> description;

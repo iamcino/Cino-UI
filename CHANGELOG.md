@@ -13,6 +13,7 @@ Thêm thuộc tính, không phá tương thích; mặc định giữ giao diện
 ### Added
 
 - `SidebarItem.badge`: số đếm ở cuối dòng; nhãn dài rút gọn trước số, trình đọc màn hình đọc "Đang tải, 3". / `SidebarItem.badge`: a count at the end of the row; a long label elides before it, screen readers read "Active, 3".
+- `SidebarItem.has-focus` (chỉ đọc): dòng đang giữ focus bàn phím. / `SidebarItem.has-focus` (read-only): the row holds keyboard focus.
 - `Badge.icon`: icon 12px đứng trước chữ, cùng màu chữ. / `Badge.icon`: a 12px icon before the text, in its colour.
 - `StatTile`: `icon` cạnh nhãn, `note` là dòng nhạt dưới số, `value-color`, và ô nhỏ `dense` (nhãn ở trên, số 17px, cao dưới 79px ở cỡ chữ 100%). / `StatTile`: an `icon` beside the label, a muted `note` under the number, `value-color`, and a small `dense` tile (label on top, 17px number, under 79px tall at 100% text).
 - `PageHeader.inset`: đặt `false` khi tiêu đề nằm trong cột đã có lề, để thẳng mép với thẻ bên dưới. / `PageHeader.inset`: set it to `false` inside a column with its own padding, so the title lines up with the cards below.
@@ -22,6 +23,10 @@ Thêm thuộc tính, không phá tương thích; mặc định giữ giao diện
 
 - `ProgressBar`: độ dài thanh chuyển động 200ms khi `value` đổi, tắt khi giảm chuyển động. / `ProgressBar`: the bar moves over 200ms when `value` changes, not under reduced motion.
 - `Badge` trên Liquid Glass sáng: nền gần đặc, chữ giữ trên 4,5:1 dù hình nền phía sau tối. / `Badge` on light Liquid Glass: a nearly solid fill, so the text stays above 4.5:1 even over a dark wallpaper.
+
+### Fixed
+
+- `SidebarItem` có `indicator: true`: viền focus không còn bị cắt mất khi đi bằng phím Tab. / `SidebarItem` with `indicator: true`: the focus ring is no longer clipped away when you move with Tab.
 
 ## [0.14.2] - 2026-12-22
 

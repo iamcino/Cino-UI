@@ -1,0 +1,35 @@
+import { Theme, Fluent, SidebarItem, StatTile } from "@cino-ui";
+export { Motion } from "@cino-ui";
+
+// Tiles without a height of their own, and rows with the accent bar, drawn
+// by tests/drawn_parts.rs.
+export component DrawnPartsProbe inherits Window {
+    in property <bool> indicator: true;
+    out property <length> dense-height: dense.height;
+    out property <length> full-height: full.height;
+    out property <length> dense-row-height: dense-row.height;
+    out property <bool> row-focused: row.has-focus;
+    out property <length> row-x: row.absolute-position.x;
+    out property <length> row-y: row.absolute-position.y;
+    out property <length> row-height: row.height;
+    preferred-width: 320px;
+    preferred-height: 400px;
+    background: Theme.window-bg;
+    forward-focus: before;
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+        before := FocusScope { height: 1px; }
+        row := SidebarItem { text: "Downloads"; icon: Fluent.download; indicator: root.indicator; }
+        dense-row := HorizontalLayout {
+            vertical-stretch: 0;
+            spacing: 8px;
+            dense := StatTile { dense: true; label: "Speed"; value: "12"; note: "MB/s"; }
+        }
+        HorizontalLayout {
+            vertical-stretch: 0;
+            full := StatTile { label: "Files"; value: "34"; }
+        }
+        Rectangle { vertical-stretch: 1; }
+    }
+}
