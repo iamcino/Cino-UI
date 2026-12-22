@@ -1,0 +1,321 @@
+// The pictures in the README and docs: small made-up apps built only from
+// kit parts, on a drawn wallpaper. Not part of the interactive gallery.
+//
+//     cino-ui-gallery --showcase docs/screenshots
+
+import {
+    Theme, Lang, Fluent, Cino, Icon, NavigationView, NavItem, AppLayout, WindowShell,
+    PageHeader, Page, PillButton, GroupBox, StatTile, DataTable, SortOrder, RingProgress,
+    ProgressBar, Badge, BadgeTone, Row, ToggleRow, AppearanceGroup, SearchBox, Pane,
+    ListRow, Avatar, RowSeparator, SmoothRect,
+} from "@cino-ui";
+
+component Wallpaper inherits Rectangle {
+    background: Theme.dark
+        ? @linear-gradient(145deg, #0b1530 0%, #1b2f6b 38%, #4a2f7d 70%, #12182e 100%)
+        : @linear-gradient(145deg, #cfe3ff 0%, #a9c8ff 35%, #d9c6fb 70%, #fbe3ec 100%);
+    clip: true;
+    Rectangle {
+        x: parent.width * 0.52;
+        y: -parent.height * 0.35;
+        width: parent.height * 1.1;
+        height: self.width;
+        background: Theme.dark
+            ? @radial-gradient(circle, #3f7bff80 0%, #3f7bff30 38%, #3f7bff00 70%)
+            : @radial-gradient(circle, #ffffffc0 0%, #ffffff50 38%, #ffffff00 70%);
+    }
+    Rectangle {
+        x: -parent.height * 0.3;
+        y: parent.height * 0.4;
+        width: parent.height * 1.1;
+        height: self.width;
+        background: Theme.dark
+            ? @radial-gradient(circle, #19b6c670 0%, #19b6c628 38%, #19b6c600 70%)
+            : @radial-gradient(circle, #6fb4ffa0 0%, #6fb4ff40 38%, #6fb4ff00 70%);
+    }
+}
+
+component Overview inherits VerticalLayout {
+    PageHeader {
+        title: Lang.t("Tổng quan", "Overview");
+        description: Lang.t("Mọi thứ đang chạy tốt. Sao lưu gần nhất lúc 09:12.", "Everything is running well. Last backup at 09:12.");
+        column-max: Theme.content-wide;
+        PillButton { text: Lang.t("Lịch sử", "History"); }
+        PillButton { text: Lang.t("Sao lưu ngay", "Back up now"); primary: true; }
+    }
+    Page {
+        column-max: Theme.content-wide;
+        top-inset: Theme.sp-2;
+        entrance: false;
+        HorizontalLayout {
+            spacing: Theme.sp-3;
+            StatTile { horizontal-stretch: 1; icon: Fluent.document; value: Lang.t("12.480", "12,480"); label: Lang.t("Tệp đã lưu", "Files kept"); }
+            StatTile { horizontal-stretch: 1; icon: Fluent.folder; value: "318"; unit: "GB"; label: Lang.t("Dung lượng", "Storage used"); }
+            StatTile { horizontal-stretch: 1; icon: Fluent.flash; value: "94"; unit: "MB/s"; label: Lang.t("Tốc độ", "Speed"); }
+            StatTile { horizontal-stretch: 1; icon: Fluent.shield; value: "30"; unit: Lang.t("ngày", "days"); label: Lang.t("Không có lỗi", "Without an error"); }
+        }
+        HorizontalLayout {
+            spacing: Theme.sp-3;
+            GroupBox {
+                horizontal-stretch: 3;
+                title: Lang.t("Đang sao lưu", "Backing up");
+                for job[i] in [
+                    { name: Lang.t("Ảnh gia đình", "Family photos"), note: Lang.t("Còn 2 phút", "2 minutes left"), icon: Cino.images, value: 0.72, size: Lang.t("1,2 trong 1,7 GB", "1.2 of 1.7 GB") },
+                    { name: Lang.t("Tài liệu công việc", "Work documents"), note: Lang.t("Còn 40 giây", "40 seconds left"), icon: Cino.documents, value: 0.91, size: Lang.t("410 trong 450 MB", "410 of 450 MB") },
+                    { name: Lang.t("Video du lịch", "Travel videos"), note: Lang.t("Còn 11 phút", "11 minutes left"), icon: Cino.videos, value: 0.34, size: Lang.t("6,5 trong 19 GB", "6.5 of 19 GB") },
+                ]: HorizontalLayout {
+                    padding: Theme.sp-3;
+                    spacing: Theme.sp-3;
+                    VerticalLayout {
+                        alignment: center;
+                        Icon { icon: job.icon; width: 28px; height: 28px; }
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        spacing: 6px;
+                        HorizontalLayout {
+                            Text { text: job.name; color: Theme.label; font-size: Theme.fs-body; font-weight: 600; }
+                            Text { text: job.note; color: Theme.label2; font-size: Theme.fs-sub; horizontal-alignment: right; vertical-alignment: center; }
+                        }
+                        ProgressBar { value: job.value; bar-height: 6px; label: job.size; }
+                    }
+                }
+            }
+            GroupBox {
+                horizontal-stretch: 1;
+                title: Lang.t("Ổ đĩa", "Drive");
+                VerticalLayout {
+                    alignment: center;
+                    spacing: Theme.sp-3;
+                    padding: Theme.sp-4;
+                    min-height: 176px;
+                    HorizontalLayout {
+                        alignment: center;
+                        RingProgress { value: 0.64; size: 96px; stroke-width: 9px; label: Lang.t("Đã dùng", "Used"); }
+                    }
+                    Text { text: Lang.t("318 trong 500 GB", "318 of 500 GB"); color: Theme.label2; font-size: Theme.fs-sub; horizontal-alignment: center; }
+                }
+            }
+        }
+        GroupBox {
+            title: Lang.t("Gần đây", "Recent");
+            DataTable {
+                height: Theme.h-control + 5 * Theme.h-item + 20px;
+                label: Lang.t("Gần đây", "Recent");
+                current-row: 1;
+                columns: [
+                    { title: Lang.t("Tên", "Name"), width: 0px, sortable: true },
+                    { title: Lang.t("Nơi lưu", "Saved to"), width: 170px, sortable: true },
+                    { title: Lang.t("Dung lượng", "Size"), width: 120px, sortable: true, end: true },
+                    { title: Lang.t("Lúc", "Time"), width: 110px, sortable: true, end: true },
+                ];
+                sort-column: 3;
+                sort-order: SortOrder.descending;
+                rows: [
+                    [Lang.t("Hợp đồng thuê nhà.pdf", "Lease agreement.pdf"), Lang.t("Ổ cứng ngoài", "External drive"), Lang.t("2,4 MB", "2.4 MB"), "09:12"],
+                    [Lang.t("Đà Lạt 2026.zip", "Da Lat 2026.zip"), Lang.t("Máy chủ ở nhà", "Home server"), Lang.t("1,8 GB", "1.8 GB"), "09:05"],
+                    [Lang.t("Bản thiết kế.fig", "Design draft.fig"), Lang.t("Máy chủ ở nhà", "Home server"), "46 MB", "08:47"],
+                    [Lang.t("Sổ chi tiêu.xlsx", "Household budget.xlsx"), Lang.t("Ổ cứng ngoài", "External drive"), "312 KB", "08:30"],
+                    [Lang.t("Ghi âm họp.m4a", "Meeting recording.m4a"), Lang.t("Máy chủ ở nhà", "Home server"), "58 MB", "08:02"],
+                ];
+            }
+        }
+    }
+}
+
+component Settings inherits Page {
+    title: Lang.t("Cài đặt", "Settings");
+    entrance: false;
+    AppearanceGroup { show-density: true; fonts: ["Inter", "Be Vietnam Pro"]; }
+    GroupBox {
+        title: Lang.t("Sao lưu", "Backup");
+        ToggleRow { title: Lang.t("Chạy khi mở máy", "Start with the computer"); checked: true; }
+        RowSeparator { }
+        ToggleRow { title: Lang.t("Dừng khi dùng pin", "Pause on battery"); subtitle: Lang.t("Tự chạy tiếp khi cắm sạc", "Continues when plugged in"); checked: true; }
+    }
+}
+
+// Placed by hand: a PageHeader needs a full row of its own.
+component Notes inherits Rectangle {
+    Pane {
+        x: 0px;
+        width: 320px;
+        height: 100%;
+        title: Lang.t("Ghi chú", "Notes");
+        raised: true;
+        VerticalLayout {
+            padding: Theme.sp-3;
+            padding-top: 0px;
+            spacing: Theme.sp-2;
+            alignment: start;
+            SearchBox { }
+            for n[i] in [
+                { title: Lang.t("Kế hoạch tháng Một", "January plan"), note: Lang.t("Ba việc cần xong trước Tết", "Three things to finish early") },
+                { title: Lang.t("Họp với nhóm thiết kế", "Design team meeting"), note: Lang.t("Chốt màu và cỡ chữ", "Settle colours and type sizes") },
+                { title: Lang.t("Sách muốn đọc", "Books to read"), note: Lang.t("Năm cuốn, hai cuốn đang dở", "Five books, two under way") },
+                { title: Lang.t("Công thức phở bò", "Beef pho recipe"), note: Lang.t("Ninh xương sáu tiếng", "Simmer the bones for six hours") },
+                { title: Lang.t("Ý tưởng quà tặng", "Gift ideas"), note: Lang.t("Mẹ, Linh và anh Nam", "Mum, Linh and Nam") },
+                { title: Lang.t("Lịch tập chạy", "Running schedule"), note: Lang.t("Ba buổi mỗi tuần", "Three runs a week") },
+                { title: Lang.t("Sửa nhà", "Home repairs"), note: Lang.t("Gọi thợ điện thứ Năm", "Call the electrician on Thursday") },
+                { title: Lang.t("Phim cuối tuần", "Weekend films"), note: Lang.t("Hai phim Việt, một phim Nhật", "Two Vietnamese, one Japanese") },
+            ]: ListRow {
+                height: 60px;
+                selected: i == 1;
+                label: n.title;
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 3px;
+                    padding-left: Theme.sp-3;
+                    Text { text: n.title; color: Theme.label; font-size: Theme.fs-body; font-weight: 600; overflow: elide; }
+                    Text { text: n.note; color: Theme.label2; font-size: Theme.fs-sub; overflow: elide; }
+                }
+            }
+        }
+    }
+    VerticalLayout {
+        x: 320px;
+        width: parent.width - 320px;
+        height: 100%;
+        PageHeader {
+            title: Lang.t("Họp với nhóm thiết kế", "Design team meeting");
+            description: Lang.t("Sửa lần cuối hôm nay, 09:41", "Last edited today, 09:41");
+            PillButton { text: Lang.t("Chia sẻ", "Share"); primary: true; }
+        }
+        Page {
+            top-inset: Theme.sp-2;
+            entrance: false;
+            HorizontalLayout {
+                spacing: Theme.sp-2;
+                alignment: start;
+                Badge { text: Lang.t("Công việc", "Work"); }
+                Badge { text: Lang.t("Đã chốt", "Settled"); tone: BadgeTone.success; icon: Fluent.checkmark; }
+                Badge { text: Lang.t("Hạn thứ Sáu", "Due Friday"); tone: BadgeTone.warning; }
+            }
+            Text {
+                text: Lang.t("Nhóm thống nhất dùng một bảng màu cho cả bản sáng và bản tối. Chữ chính 14px, chữ phụ 12px, không chỗ nào nhỏ hơn.", "The team agreed on one palette for light and dark. Body text is 14px, secondary text 12px, and nothing is smaller.");
+                color: Theme.label;
+                font-size: Theme.fs-body;
+                line-height-factor: Theme.lh-body;
+                wrap: word-wrap;
+            }
+            GroupBox {
+                title: Lang.t("Việc cần làm", "To do");
+                ToggleRow { title: Lang.t("Gửi bảng màu cho cả nhóm", "Send the palette to everyone"); subtitle: Lang.t("Trước 17:00", "Before 17:00"); checked: true; }
+                RowSeparator { }
+                ToggleRow { title: Lang.t("Thử trên màn hình nhỏ", "Try it on a small screen"); subtitle: Lang.t("Rộng 640px trở xuống", "640px wide and below"); checked: false; }
+                RowSeparator { }
+                ToggleRow { title: Lang.t("Hẹn buổi xem lại", "Book the review"); subtitle: Lang.t("Sáng thứ Sáu, phòng 3", "Friday morning, room 3"); checked: false; }
+            }
+            GroupBox {
+                title: Lang.t("Người tham gia", "People");
+                for p in [
+                    { name: "Minh Anh", initials: "MA", role: Lang.t("Thiết kế", "Design") },
+                    { name: "Quốc Bảo", initials: "QB", role: Lang.t("Lập trình", "Engineering") },
+                    { name: "Thu Hà", initials: "TH", role: Lang.t("Nội dung", "Writing") },
+                ]: HorizontalLayout {
+                    padding: Theme.sp-3;
+                    spacing: Theme.sp-3;
+                    Avatar { name: p.name; initials: p.initials; }
+                    Text { text: p.name; color: Theme.label; font-size: Theme.fs-body; font-weight: 500; vertical-alignment: center; horizontal-stretch: 1; }
+                    Text { text: p.role; color: Theme.label2; font-size: Theme.fs-sub; vertical-alignment: center; }
+                }
+            }
+        }
+    }
+}
+
+export component ShowcaseWindow inherits Window {
+    title: "Cino UI showcase";
+    default-font-family: Theme.font;
+    preferred-width: 1360px;
+    preferred-height: 880px;
+    // 0 overview, 1 notes, 2 settings, 3 phones.
+    in property <int> scene: 0;
+    // Scene 3: screens drawn by `cino-ui-mobile --render`.
+    in property <[image]> phones;
+
+    Wallpaper { width: 100%; height: 100%; }
+    if root.scene == 3: HorizontalLayout {
+        padding-top: 48px;
+        padding-bottom: 48px;
+        spacing: 36px;
+        alignment: center;
+        for shot in root.phones: Rectangle {
+            width: 362px;
+            SmoothRect {
+                width: 100%;
+                height: 100%;
+                radius: 36px;
+                fill: Theme.window-bg;
+                shadow-color: Theme.dark ? #00000090 : #1b2f6b40;
+                shadow-blur: 32px;
+                shadow-offset-y: 14px;
+            }
+            Rectangle {
+                border-radius: 36px;
+                clip: true;
+                Image { width: 100%; height: 100%; source: shot; image-fit: cover; }
+            }
+            Rectangle {
+                border-radius: 36px;
+                border-width: 1px;
+                border-color: Theme.dark ? #ffffff30 : #00000018;
+            }
+        }
+    }
+    if root.scene != 3: SmoothRect {
+        x: 48px;
+        y: 40px;
+        width: parent.width - 96px;
+        height: parent.height - 80px;
+        fill: Theme.window-bg;
+        stroke: Theme.glass ? (Theme.dark ? #ffffff38 : #ffffffb0) : Theme.separator;
+        stroke-width: 1px;
+        radius: Theme.r-window;
+        // Glass is see-through: a shadow would show inside the window.
+        shadow-color: Theme.glass ? transparent : Theme.dark ? #00000080 : #1b2f6b40;
+        shadow-blur: 40px;
+        shadow-offset-y: 16px;
+    }
+    if root.scene != 3: Rectangle {
+        x: 48px;
+        y: 40px;
+        width: parent.width - 96px;
+        height: parent.height - 80px;
+        border-radius: Theme.r-window;
+        clip: true;
+        AppLayout {
+            width: 100%;
+            height: 100%;
+            title: root.scene == 1 ? "Notes" : "Backup";
+            sidebar-width: 220px;
+            show-maximize: true;
+            // `x` and `y` keep the pages from sizing the stage around them.
+            Rectangle { NavigationView {
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: 100%;
+                brand: root.scene == 1 ? "Notes" : "Backup";
+                logo: @image-url("../../../assets/cino-ui-icon.png");
+                selected: root.scene == 2 ? 4 : root.scene == 1 ? 1 : 0;
+                items: root.scene == 1 ? [
+                    { text: Lang.t("Hôm nay", "Today"), icon: Fluent.calendar, selected-icon: Fluent.calendar-filled },
+                    { text: Lang.t("Tất cả ghi chú", "All notes"), icon: Fluent.document, selected-icon: Fluent.document-filled },
+                    { text: Lang.t("Yêu thích", "Favourites"), icon: Fluent.star, selected-icon: Fluent.star-filled },
+                    { text: Lang.t("Đã xóa", "Deleted"), icon: Fluent.delete, selected-icon: Fluent.delete-filled },
+                ] : [
+                    { text: Lang.t("Tổng quan", "Overview"), icon: Fluent.home, selected-icon: Fluent.home-filled },
+                    { text: Lang.t("Thư mục", "Folders"), icon: Fluent.folder, selected-icon: Fluent.folder-filled },
+                    { text: Lang.t("Lịch chạy", "Schedule"), icon: Fluent.calendar, selected-icon: Fluent.calendar-filled },
+                    { text: Lang.t("Nhật ký", "Activity"), icon: Fluent.history, selected-icon: Fluent.history-filled, dot: Theme.success },
+                ];
+                footer-items: [{ text: Lang.t("Cài đặt", "Settings"), icon: Fluent.settings, selected-icon: Fluent.settings-filled }];
+                if root.scene == 0: Overview { }
+                if root.scene == 1: Notes { }
+                if root.scene == 2: Settings { }
+            } }
+        }
+    }
+}

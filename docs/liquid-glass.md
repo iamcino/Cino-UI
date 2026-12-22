@@ -1,10 +1,15 @@
-# Liquid Glass Theme
+# Liquid Glass
+
+**Tiếng Việt** · [English](liquid-glass.en.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/glass-dark-vi.webp">
+  <img src="images/glass-light-vi.webp" alt="Một app ở Liquid Glass">
+</picture>
 
 Hướng dẫn kích hoạt và sử dụng chủ đề **Liquid Glass** (`Theme.family == 1`) trong `cino-ui`.
 
 `Cinder` vẫn giữ nguyên chỉ số `0` (mặc định), không làm thay đổi giao diện của các ứng dụng hiện có.
-
----
 
 ## 1. Cấu hình `Cargo.toml` (FemtoVG vs Skia)
 
@@ -39,8 +44,6 @@ Khi chạy bản có Skia:
 $env:SLINT_BACKEND = "winit-skia"
 cargo run -p cino-ui-gallery
 ```
-
----
 
 ## 2. Kích hoạt trong Slint (`Theme` & `AppearanceGroup`)
 
@@ -111,8 +114,6 @@ MiniBarChart {
     value-texts: root.week-labels;   // ví dụ ["1,2 GB", "800 MB", ...]
 }
 ```
-
----
 
 ## 3. Cấu hình khung cửa sổ xuyên thấu trên Windows 11 (`src/windows.rs`)
 
@@ -238,8 +239,6 @@ fn apply_backdrop(ui: &MainWindow) {
 
 Gọi hàm này trong `on_set_family`, `on_set_frosted`, và trong `on_set_dark` khi `mica-active` đang bật (Mica chọn tông sáng hoặc tối lúc được áp). Gallery làm đúng như vậy (`apply_gallery_backdrop` trong `examples/gallery/src/main.rs`).
 
----
-
 ## 4. Thấu kính quang học vật lý (`cino_ui::glass`)
 
 Module này chỉ có khi bật feature `glass-optics`. Dựng hiệu ứng khúc xạ quang học vật lý trực tiếp vào `slint::Image`:
@@ -256,8 +255,6 @@ use cino_ui::glass::{render_showcase_scene_styled, GlassMaterial};
 let img = render_showcase_scene_styled(640, 240, true, GlassMaterial::Crystal);
 ui.set_glass_showcase(img);
 ```
-
----
 
 ## 5. Chạy thử nhanh với Gallery
 

@@ -1,8 +1,8 @@
 # Bố cục app
 
-Kit có một khung điều hướng tự đổi theo bề rộng cửa sổ (`NavigationView`) và vài khối dựng sẵn (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`, từ 0.12 thêm `SelectorBar`, `CommandBar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`). Các bố cục dưới đây ghép từ chúng; app chọn một rồi đặt nội dung vào. Gallery có bản chạy được ở trang **Bố cục**, app mẫu `examples/starter` dùng bố cục 1.
+**Tiếng Việt** · [English](layouts.en.md)
 
-[English](layouts.en.md)
+Kit có một khung điều hướng tự đổi theo bề rộng cửa sổ (`NavigationView`) và vài khối dựng sẵn (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`, `SelectorBar`, `CommandBar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`). Các bố cục dưới đây ghép từ chúng; app chọn một rồi đặt nội dung vào. Gallery có bản chạy được ở trang **Bố cục**, app mẫu `examples/starter` dùng bố cục 1.
 
 ## Điểm ngắt
 
@@ -18,6 +18,11 @@ Esc, bấm ra ngoài hoặc chọn một mục sẽ đóng thanh đang đè. Tro
 
 ### 1. Thanh bên và trang cài đặt
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/settings-dark-vi.webp">
+  <img src="images/settings-light-vi.webp" alt="Trang cài đặt với thanh bên">
+</picture>
+
 Dùng cho cài đặt và tiện ích nhỏ. Mục Cài đặt nằm dưới cùng (`footer-items`).
 
 ```slint
@@ -25,8 +30,8 @@ nav := NavigationView {
     brand: "Tên app";
     title: root.page-title;           // hiện cạnh nút menu khi cửa sổ hẹp
     selected <=> root.page;
-    items: [{ text: "Tổng quan", icon: Cino.home, section: "Ứng dụng" }];
-    footer-items: [{ text: "Cài đặt", icon: Cino.settings }];
+    items: [{ text: "Tổng quan", icon: Fluent.home, section: "Ứng dụng" }];
+    footer-items: [{ text: "Cài đặt", icon: Fluent.settings }];
     if root.page == 0: Page { ... }
     if root.page == 1: Page { title: "Cài đặt"; AppearanceGroup { } }
 }
@@ -35,6 +40,11 @@ nav := NavigationView {
 `selected` đếm `items` trước rồi tới `footer-items`, nên mục Cài đặt ở trên là số 1. Trong cửa sổ không viền, đặt `AppLayout.sidebar-width: nav.pane-width` để màu thanh điều hướng chạy lên tới mép trên.
 
 ### 2. Dashboard
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark-vi.webp">
+  <img src="images/overview-light-vi.webp" alt="Trang tổng quan">
+</picture>
 
 Đầu trang cố định, lưới thẻ tự chọn số cột, cột nội dung rộng tối đa `Theme.content-wide` (1200px).
 
@@ -58,6 +68,11 @@ VerticalLayout {
 
 ### 3. Ba khung: danh sách và chi tiết
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/notes-dark-vi.webp">
+  <img src="images/notes-light-vi.webp" alt="Danh sách ghi chú và nội dung đang chọn">
+</picture>
+
 Thư, trình tải xuống, ghi chú. `Splitter` giữ cỡ danh sách trong giới hạn; lưu `position` vào cài đặt của app để nhớ cỡ người dùng chọn.
 
 ```slint
@@ -80,28 +95,11 @@ HorizontalLayout {
 
 Khi cửa sổ hẹp chỉ một khung hiện; khung chi tiết có mũi tên quay lại (`show-back`).
 
-### 8. Danh sách việc
-
-Thanh điều hướng, breadcrumb và nút ở đầu trang, ô tìm, danh sách.
-
-```slint
-VerticalLayout {
-    PageHeader {
-        parent: "Dự án";               // "Dự án › Cino UI", bấm "Dự án" gọi parent-clicked
-        title: "Cino UI";
-        parent-clicked => { root.page = 0; }
-        TextField { width: 180px; placeholder: "Tìm"; }
-        PillButton { text: "Thêm việc"; primary: true; }
-    }
-    Page { top-inset: Theme.sp-2; column-max: Theme.content-wide; ... }
-}
-```
-
 ### 4. Tab trên cùng
 
 Cài đặt có vài nhóm ngang hàng, trình xem nhiều chế độ. Rộng tối thiểu 480px; hẹp hơn hàng tab cuộn ngang.
 
-Web (0.13.1): `cino-selector-bar` hoặc `cino-segmented` trong `web/app.css`.
+Web: `cino-selector-bar` hoặc `cino-segmented` trong `web/app.css`.
 
 ```slint
 VerticalLayout {
@@ -119,7 +117,7 @@ VerticalLayout {
 
 Trình sửa, trình quản lý tệp. Thanh lệnh trên, nội dung giữa, bảng thuộc tính 280-320px bên phải. Từ 1008px bảng nằm cạnh nội dung; hẹp hơn bảng nổi lên trên, Esc hoặc nút đóng tắt nó.
 
-Web (0.13.1): `cino-split` + `cino-side-pane` trong `web/app.css`, cùng điểm ngắt 1008px; ví dụ `web/examples/split.html`.
+Web: `cino-split` + `cino-side-pane` trong `web/app.css`, cùng điểm ngắt 1008px; ví dụ `web/examples/split.html`.
 
 ```slint
 area := Rectangle {
@@ -163,7 +161,7 @@ VerticalLayout {
 
 Cửa sổ nhỏ cỡ cố định hoặc bảng mở từ icon khay, một cột, khoảng 320x480.
 
-Web (0.13.1): `cino-compact` trong `web/app.css`, ví dụ `web/examples/compact.html` (376x454, `cino-dense`).
+Web: `cino-compact` trong `web/app.css`, ví dụ `web/examples/compact.html` (376x454, `cino-dense`).
 
 ```slint
 CompactShell {
@@ -177,7 +175,29 @@ CompactShell {
 
 Trạng thái rỗng dùng `EmptyState`, đang tải dùng `Skeleton` (quy tắc 10).
 
-### 9. Điện thoại và máy tính bảng (0.14.2)
+### 8. Danh sách việc
+
+Thanh điều hướng, breadcrumb và nút ở đầu trang, ô tìm, danh sách.
+
+```slint
+VerticalLayout {
+    PageHeader {
+        parent: "Dự án";               // "Dự án › Cino UI", bấm "Dự án" gọi parent-clicked
+        title: "Cino UI";
+        parent-clicked => { root.page = 0; }
+        TextField { width: 180px; placeholder: "Tìm"; }
+        PillButton { text: "Thêm việc"; primary: true; }
+    }
+    Page { top-inset: Theme.sp-2; column-max: Theme.content-wide; ... }
+}
+```
+
+### 9. Điện thoại và máy tính bảng
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/phones-dark-vi.webp">
+  <img src="images/phones-light-vi.webp" alt="Ba màn hình điện thoại">
+</picture>
 
 App Slint trên Android hoặc màn hình cảm ứng nhỏ, theo Material 3 Expressive và iOS 26. `MobileShell` đổi theo bề rộng: dưới 600px là thanh tab dưới đáy (`NavBar`), 600-839px là rail thu gọn (`NavRail`, 96px), từ 840px là rail mở (220px, nhãn bên cạnh icon). Bật `Theme.touch` cho control 44px, truyền vùng an toàn của cửa sổ (`safe-area-insets`).
 
@@ -185,16 +205,15 @@ App Slint trên Android hoặc màn hình cảm ứng nhỏ, theo Material 3 Exp
 - `MobilePage` có tiêu đề lớn 34px, cuộn lên thì gập vào `TopAppBar`.
 - Thao tác theo ngữ cảnh (đã chọn một mục) dùng `FloatingToolbar` thay chỗ `Fab`; thêm mới dùng `Fab` hoặc `BottomSheet`.
 - Vuốt trái/phải trên nội dung để chuyển tab (`swipe-tabs`).
-
 - Bọc app trong `BackScope` để nút Back của Android đóng lớp trên cùng trước (bảng trượt, trang con, tìm kiếm), rồi mới về tab đầu và thoát.
 - Mở một mục: `SubPage` trượt vào trên điện thoại; từ 600px dùng `ListDetail` để danh sách và chi tiết nằm cạnh nhau.
 - Bàn phím ảo: nối `keyboard: root.virtual-keyboard-size.height` cho `MobileShell`, `BottomSheet`, `SearchView`, `AuthPage`.
 - Xoá bằng `SwipeRow` thì kèm `Snackbar` có Hoàn tác, và cùng lệnh đó trong `ActionSheet` khi nhấn giữ, vì không phải ai cũng vuốt được. Tắt `swipe-tabs` ở trang có dòng vuốt.
 
-Web (0.14.2): `web/mobile.css` + `web/mobile.js`, ví dụ `web/examples/mobile.html` (cài được như app, có manifest). App mẫu Android: `examples/mobile`.
+Web: `web/mobile.css` + `web/mobile.js`, ví dụ `web/examples/mobile.html` (cài được như app, có manifest). App mẫu Android: `examples/mobile`.
 
 ```slint
-MobileShell {
+shell := MobileShell {
     destinations: [{ text: "Trang chủ", icon: Fluent.home, selected-icon: Fluent.home-filled }, ...];
     current <=> root.tab;
     inset-top: root.safe-area-insets.top;
@@ -220,9 +239,9 @@ MobileShell {
 6. **Hành động đặt đúng chỗ.** Hành động cho cả trang ở đầu trang. Hành động cho một dòng ở cuối dòng hoặc trong menu chuột phải. Bước xác nhận ở thanh nút dưới cùng, Huỷ bên trái nút chính.
 7. **Một đường canh trái.** Tiêu đề, nhóm và nội dung bắt đầu từ cùng một mép. Số và đơn vị canh phải trong bảng.
 8. **Chỉ vùng nội dung cuộn.** Thanh tiêu đề, thanh điều hướng, đầu trang và thanh nút dưới cùng đứng yên; mỗi khung cuộn riêng. Vì vậy `PageHeader` đứng ngoài `Page`.
-9. **Mật độ.** Chuẩn: dòng 40px, nút 32px. Gọn (`Theme.compact: true`, 0.14): nút 28px, mục danh sách 32px, thanh 36px, không thấp hơn ngưỡng 28px của vùng bấm. Một cửa sổ chỉ một mật độ, đặt một lần lúc mở. Web dùng `cino-dense` cho cùng cỡ.
+9. **Mật độ.** Chuẩn: nút 32px, mục danh sách 36px, thanh 40px. Gọn (`Theme.compact: true`): nút 28px, mục danh sách 32px, thanh 36px, không thấp hơn ngưỡng 28px của vùng bấm. Một cửa sổ chỉ một mật độ, đặt một lần lúc mở. Web dùng `cino-dense` cho cùng cỡ.
 10. **Trạng thái rỗng, đang tải và lỗi.** Danh sách rỗng có biểu tượng, một câu và một nút. Đang tải quá nửa giây thì dùng khung xương thay vì vòng xoay. Lỗi dùng `NoticeStrip` ngay trên vùng bị ảnh hưởng.
 
 ## Thanh tiêu đề kiểu Windows 11
 
-`AppLayout` và `TitleBar` nhận `title-alignment: left`, `icon` (icon app 16px trước tiêu đề) và `title-inset`. Mặc định vẫn là tiêu đề ở giữa như trước. Hàng tiêu đề chỉ có chữ để cả dải vẫn kéo được cửa sổ: nút quay lại, ô tìm và nút lệnh đặt ở `PageHeader` ngay dưới.
+`AppLayout` và `TitleBar` nhận `title-alignment: left`, `icon` (icon app 16px trước tiêu đề) và `title-inset`. Mặc định tiêu đề ở giữa. Hàng tiêu đề chỉ có chữ để cả dải vẫn kéo được cửa sổ: nút quay lại, ô tìm và nút lệnh đặt ở `PageHeader` ngay dưới.

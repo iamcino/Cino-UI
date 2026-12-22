@@ -83,7 +83,7 @@ addition to provenance checks. New changelog text passed language/byte gates;
 the full historical changelog retains an existing 0.3.2 category-order error.
 
 The entire W1 acceptance is still pending actual 100% and 200% captures.
-See the [verification skill](tooling/window-frame/SKILL.md) for the defect
+See the [verification skill](../tooling/window-frame/SKILL.md) for the defect
 classes and countermeasures carried in this package.
 
 References: [Microsoft Snap Layouts guidance](https://learn.microsoft.com/windows/apps/desktop/modernize/ui/apply-snap-layout-menu),

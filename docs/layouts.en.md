@@ -1,8 +1,8 @@
 # App layouts
 
-The kit has a navigation frame that follows the window width (`NavigationView`) and a few building blocks (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`, and from 0.12 `SelectorBar`, `CommandBar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`). The layouts below are built from them; an app picks one and fills it. The gallery runs them on its **Layouts** page, and the starter app (`examples/starter`) uses layout 1.
+[Tiếng Việt](layouts.md) · **English**
 
-[Tiếng Việt](layouts.md)
+The kit has a navigation frame that follows the window width (`NavigationView`) and a few building blocks (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`, `SelectorBar`, `CommandBar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`). The layouts below are built from them; an app picks one and fills it. The gallery runs them on its **Layouts** page, and the starter app (`examples/starter`) uses layout 1.
 
 ## Breakpoints
 
@@ -18,6 +18,11 @@ Esc, a click outside or picking an entry closes the overlaid pane. In the rail, 
 
 ### 1. Sidebar and settings page
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/settings-dark-en.webp">
+  <img src="images/settings-light-en.webp" alt="A settings page with a sidebar">
+</picture>
+
 For settings and small utilities. Settings sits at the bottom (`footer-items`).
 
 ```slint
@@ -25,8 +30,8 @@ nav := NavigationView {
     brand: "App name";
     title: root.page-title;           // shown next to the menu button in narrow windows
     selected <=> root.page;
-    items: [{ text: "Overview", icon: Cino.home, section: "App" }];
-    footer-items: [{ text: "Settings", icon: Cino.settings }];
+    items: [{ text: "Overview", icon: Fluent.home, section: "App" }];
+    footer-items: [{ text: "Settings", icon: Fluent.settings }];
     if root.page == 0: Page { ... }
     if root.page == 1: Page { title: "Settings"; AppearanceGroup { } }
 }
@@ -35,6 +40,11 @@ nav := NavigationView {
 `selected` counts `items` first, then `footer-items`, so Settings above is 1. In a frameless window set `AppLayout.sidebar-width: nav.pane-width` so the pane colour runs up to the top edge.
 
 ### 2. Dashboard
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark-en.webp">
+  <img src="images/overview-light-en.webp" alt="An overview page">
+</picture>
 
 A fixed header, a card grid that picks its column count, and a content column up to `Theme.content-wide` (1200px).
 
@@ -58,6 +68,11 @@ VerticalLayout {
 
 ### 3. Three panes: list and detail
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/notes-dark-en.webp">
+  <img src="images/notes-light-en.webp" alt="A list of notes and the selected one">
+</picture>
+
 Mail, a download manager, notes. `Splitter` keeps the list inside its limits; store `position` in the app's settings to keep the user's size.
 
 ```slint
@@ -80,28 +95,11 @@ HorizontalLayout {
 
 In a narrow window one pane shows at a time; the detail pane has a back arrow (`show-back`).
 
-### 8. Task list
-
-Navigation, a breadcrumb and actions in the header, a search field, the list.
-
-```slint
-VerticalLayout {
-    PageHeader {
-        parent: "Projects";            // "Projects › Cino UI"; clicking "Projects" calls parent-clicked
-        title: "Cino UI";
-        parent-clicked => { root.page = 0; }
-        TextField { width: 180px; placeholder: "Search"; }
-        PillButton { text: "Add task"; primary: true; }
-    }
-    Page { top-inset: Theme.sp-2; column-max: Theme.content-wide; ... }
-}
-```
-
 ### 4. Top tabs
 
 Settings with a few equal groups, a viewer with several modes. At least 480px wide; narrower, the tab row scrolls sideways.
 
-Web (0.13.1): `cino-selector-bar` or `cino-segmented` in `web/app.css`.
+Web: `cino-selector-bar` or `cino-segmented` in `web/app.css`.
 
 ```slint
 VerticalLayout {
@@ -119,7 +117,7 @@ VerticalLayout {
 
 Editors, file managers. Command bar on top, content in the middle, a 280-320px property pane on the right. From 1008px the pane sits beside the content; narrower, it floats over it and Esc or its close button closes it.
 
-Web (0.13.1): `cino-split` + `cino-side-pane` in `web/app.css`, same 1008px switch; example `web/examples/split.html`.
+Web: `cino-split` + `cino-side-pane` in `web/app.css`, same 1008px switch; example `web/examples/split.html`.
 
 ```slint
 area := Rectangle {
@@ -163,7 +161,7 @@ VerticalLayout {
 
 A small fixed-size window or a popover from the tray icon, one column, about 320x480.
 
-Web (0.13.1): `cino-compact` in `web/app.css`, example `web/examples/compact.html` (376x454, `cino-dense`).
+Web: `cino-compact` in `web/app.css`, example `web/examples/compact.html` (376x454, `cino-dense`).
 
 ```slint
 CompactShell {
@@ -177,7 +175,29 @@ CompactShell {
 
 Empty states use `EmptyState`, loading uses `Skeleton` (rule 10).
 
-### 9. Phone and tablet (0.14.2)
+### 8. Task list
+
+Navigation, a breadcrumb and actions in the header, a search field, the list.
+
+```slint
+VerticalLayout {
+    PageHeader {
+        parent: "Projects";            // "Projects › Cino UI"; clicking "Projects" calls parent-clicked
+        title: "Cino UI";
+        parent-clicked => { root.page = 0; }
+        TextField { width: 180px; placeholder: "Search"; }
+        PillButton { text: "Add task"; primary: true; }
+    }
+    Page { top-inset: Theme.sp-2; column-max: Theme.content-wide; ... }
+}
+```
+
+### 9. Phone and tablet
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/phones-dark-en.webp">
+  <img src="images/phones-light-en.webp" alt="Three phone screens">
+</picture>
 
 A Slint app on Android or a small touch screen, after Material 3 Expressive and iOS 26. `MobileShell` follows the width: under 600px a bottom tab bar (`NavBar`), 600-839px a collapsed rail (`NavRail`, 96px), from 840px an open rail (220px, labels beside the icons). Turn on `Theme.touch` for 44px controls and pass the window's safe area (`safe-area-insets`).
 
@@ -185,16 +205,15 @@ A Slint app on Android or a small touch screen, after Material 3 Expressive and 
 - `MobilePage` has a 34px large title that folds into the `TopAppBar` as the page scrolls.
 - Contextual actions (an item picked) use a `FloatingToolbar` in place of the `Fab`; adding uses the `Fab` or a `BottomSheet`.
 - Swipe left or right on the content to change tabs (`swipe-tabs`).
-
 - Wrap the app in `BackScope` so Android's Back closes the top layer first (sheet, sub-page, search), then returns to the first tab, then exits.
 - Opening an item: a `SubPage` slides in on phones; from 600px use `ListDetail` so the list and the detail sit side by side.
 - On-screen keyboard: bind `keyboard: root.virtual-keyboard-size.height` on `MobileShell`, `BottomSheet`, `SearchView` and `AuthPage`.
 - Deleting with a `SwipeRow` comes with a `Snackbar` that has Undo, and with the same command in an `ActionSheet` on long press, since not everyone can swipe. Turn `swipe-tabs` off on pages with swipe rows.
 
-Web (0.14.2): `web/mobile.css` + `web/mobile.js`, example `web/examples/mobile.html` (installable, with a manifest). Android sample app: `examples/mobile`.
+Web: `web/mobile.css` + `web/mobile.js`, example `web/examples/mobile.html` (installable, with a manifest). Android sample app: `examples/mobile`.
 
 ```slint
-MobileShell {
+shell := MobileShell {
     destinations: [{ text: "Home", icon: Fluent.home, selected-icon: Fluent.home-filled }, ...];
     current <=> root.tab;
     inset-top: root.safe-area-insets.top;
@@ -220,9 +239,9 @@ MobileShell {
 6. **Actions where they belong.** Page-wide actions in the header. Row actions at the end of the row or in the context menu. Confirmation in the bottom button bar, Cancel left of the primary button.
 7. **One left edge.** Titles, groups and content start at the same edge. Numbers and units right-aligned in tables.
 8. **Only the content scrolls.** The title bar, navigation, page header and bottom bar stay put; each pane scrolls on its own. That is why `PageHeader` sits outside `Page`.
-9. **Density.** Standard: 40px rows, 32px buttons. Compact (`Theme.compact: true`, 0.14): 28px buttons, 32px list items, 36px bars, never below the 28px hit-target floor. One density per window, set once at start. On the web, `cino-dense` gives the same sizes.
+9. **Density.** Standard: 32px buttons, 36px list items, 40px bars. Compact (`Theme.compact: true`): 28px buttons, 32px list items, 36px bars, never below the 28px hit-target floor. One density per window, set once at start. On the web, `cino-dense` gives the same sizes.
 10. **Empty, loading and error states.** An empty list has an icon, a sentence and a button. Loading longer than half a second shows a skeleton, not a spinner. Errors use a `NoticeStrip` right above the affected area.
 
 ## Windows 11 title bar
 
-`AppLayout` and `TitleBar` take `title-alignment: left`, `icon` (the 16px app icon before the title) and `title-inset`. The default is still the centred title. The title row holds text only, so the whole strip keeps dragging the window: put the back button, search field and commands in the `PageHeader` right below.
+`AppLayout` and `TitleBar` take `title-alignment: left`, `icon` (the 16px app icon before the title) and `title-inset`. The title is centred by default. The title row holds text only, so the whole strip keeps dragging the window: put the back button, search field and commands in the `PageHeader` right below.

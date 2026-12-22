@@ -1,0 +1,138 @@
+# Cửa sổ Windows
+
+**Tiếng Việt** · [English](windows.en.md)
+
+Trang này dành cho app dùng khung cửa sổ của kit trên Windows 11: thanh tiêu đề riêng, góc bo, Mica, kính và icon khay. App chạy được với cửa sổ thường của hệ thống thì không cần trang này. Cần feature `windows`.
+
+Ví dụ đầy đủ, chạy được là gallery: `apply_gallery_frame` và `apply_gallery_backdrop` trong [`examples/gallery/src/main.rs`](../examples/gallery/src/main.rs).
+
+## Khung cửa sổ làm được gì
+
+Kit vẽ toàn bộ khung, nhưng Windows vẫn hiểu đâu là thanh tiêu đề, nút và cạnh. Vì vậy kéo cửa sổ, đổi cỡ và Snap Layouts trên nút phóng to vẫn chạy như cửa sổ thường.
+
+## Các bước nối
+
+**1. Chọn backend** trước khi tạo cửa sổ đầu tiên:
+
+```rust
+#[cfg(windows)]
+cino_ui::windows::select_backend();
+```
+
+**2. Trong `.slint`,** cho cửa sổ một thuộc tính `frame` và truyền nó cho cả `WindowShell`, `AppLayout` (hoặc `TitleBar`) và `ResizeFrame`:
+
+```slint
+import { WindowFrame, WindowShell, AppLayout, ResizeFrame } from "@cino-ui";
+export { WindowFrame } from "@cino-ui";
+```
+
+Thêm `in property <WindowFrame> frame;` và `no-frame: true;` vào `Window`. Nối các callback thu nhỏ, phóng to và đóng của thanh tiêu đề, vì bàn phím và các hệ khác dùng chúng.
+
+**3. Sau `show()`,** gắn khung và giữ timer trả về cho tới khi cửa sổ đóng:
+
+```rust
+#[cfg(windows)]
+fn bind_window(ui: &AppWindow) -> slint::Timer {
+    use cino_ui::windows::{bind_frame, CornerMode, FrameConfig};
+    let config = FrameConfig {
+        radius: ui.global::<Theme>().get_r_window() as i32,
+        corners: CornerMode::Auto,
+        ..Default::default()
+    };
+    bind_frame(ui, config, |ui, config, state| {
+        ui.set_frame(WindowFrame {
+            native: state.native,
+            active: state.active,
+            maximized: state.maximized,
+            resizable: config.resizable,
+            minimize: config.minimize,
+            maximize: config.maximize,
+            radius: config.radius as f32,
+            caption_height: config.caption_height as f32,
+            button_width: config.button_width as f32,
+            button_height: config.button_height as f32,
+            hover_hit: state.hover_hit,
+            pressed_hit: state.pressed_hit,
+            smooth: state.smooth,
+        });
+    })
+}
+```
+
+Mỗi cửa sổ chỉ gắn một lần. Muốn đổi cấu hình thì bỏ timer cũ rồi gắn lại.
+
+## Quy tắc của thanh tiêu đề
+
+- Hàng tiêu đề chỉ có tên app hoặc tên trang, icon app 16px và các nút cửa sổ. Menu, ô tìm và nút lệnh nằm bên dưới, trong `PageHeader`.
+- Nếu buộc phải đặt thứ bấm được trong hàng này, khai báo vùng đó trong `FrameConfig.exclusions` theo pixel logic. Không khai báo thì bấm vào đó là kéo cửa sổ.
+- Thanh bên được tô màu lên tới mép trên bằng `AppLayout.sidebar-width`, nhưng phần nằm trong hàng tiêu đề chỉ để kéo.
+- Bán kính trong `FrameConfig` và trong `Theme` phải giống nhau, như ví dụ trên.
+
+## Góc cửa sổ
+
+| `CornerMode` | Kết quả |
+|---|---|
+| `Classic` (mặc định) | Kit tự cắt góc. Tròn trên mọi máy, nhưng mép hơi răng cưa và không có bóng |
+| `Smooth` | Windows bo góc: mép mịn, có bóng. Vuông trên Windows 10 và máy ảo |
+| `Auto` (nên dùng) | `Smooth` khi máy có Windows 11 và card đồ họa thật, ngược lại `Classic` |
+
+Kính và Mica cần `Smooth` hoặc `Auto`.
+
+## Nền cửa sổ
+
+| `BackdropMode` | Dùng cho |
+|---|---|
+| `None` (mặc định) | Cinder, nền đặc |
+| `ClearGlass` | Liquid Glass, nên dùng |
+| `CrystalAcrylic` | Liquid Glass có lớp phủ màu nhẹ |
+| `Mica`, `Acrylic`, `Tabbed` | Vật liệu có sẵn của Windows 11 |
+
+`ClearGlass` và `CrystalAcrylic` dùng một hàm Windows không công bố, nên có thể đổi sau một bản cập nhật Windows. Hãy thử lại trên nền sáng và tối.
+
+### Nền mờ và Mica
+
+Ở Cinder, tùy chọn "Nền mờ" cho màu hình nền hiện qua Mica. Kit chỉ làm nền trong suốt khi app báo Mica đã áp xong, để cửa sổ không bao giờ trống nền. Hàm sau lo cả hai chủ đề:
+
+```rust
+#[cfg(windows)]
+fn apply_backdrop(ui: &AppWindow) {
+    use cino_ui::windows::{set_window_backdrop, should_reduce_transparency, BackdropMode};
+    let theme = ui.global::<Theme>();
+    let reduce = should_reduce_transparency();
+    let want_mica = theme.get_family() == 0 && theme.get_frosted() && !reduce
+        && ui.get_frame().native && ui.get_frame().smooth;
+    let mode = if theme.get_family() == 1 && !reduce {
+        BackdropMode::ClearGlass
+    } else if want_mica {
+        BackdropMode::Mica
+    } else {
+        BackdropMode::None
+    };
+    let applied = set_window_backdrop(ui.window(), mode, theme.get_dark()).is_ok();
+    theme.set_mica_active(want_mica && applied);
+}
+```
+
+Gọi nó khi người dùng đổi chủ đề, nền mờ hoặc chế độ màu, và khi hệ thống đổi (`on_os_changed`). Hiện hàng này trong cài đặt bằng `AppearanceGroup { show-frosted: true; mica-available: root.frame.native && root.frame.smooth; }`.
+
+## Icon khay
+
+`cino_ui::tray` tô icon khay theo màu nhấn và theo thanh tác vụ sáng hay tối. Thanh tác vụ có thể sáng trong khi app tối, nên đọc nó riêng:
+
+```rust
+use cino_ui::tray::{Taskbar, TrayArt};
+
+let art = TrayArt::parse(TRAY_BIN).expect("tray.bin");
+let frame = art.pick(cino_ui::windows::tray_icon_size());  // cỡ hợp với DPI
+let bar = Taskbar::from_light(cino_ui::windows::taskbar_prefers_light());
+let rgba = frame.render_on(&look, bar);
+```
+
+- `tray.bin` tạo từ SVG của app bằng `tools/make_icons.py`.
+- Chấm báo bản cập nhật kiểu Windows 11: `render_badged` với `Badge::Dot { fill: DOT_BLUE }`.
+- Vẽ lại khi `on_os_changed` chạy hoặc khi người dùng đổi màu nhấn. Kit không theo dõi riêng thanh tác vụ, nên app cần vẽ lại khi nhận `WM_SETTINGCHANGE` nếu muốn theo sát nó.
+- `cino_ui::windows::set_menu_theme(dark)` đổi menu khay sang tối hoặc sáng.
+
+## Khi có lỗi
+
+Không hàm nào ở đây làm app dừng. Nếu gắn khung thất bại, kit ghi log, `frame.native` vẫn là `false`, và thanh tiêu đề dùng cách kéo của Slint.

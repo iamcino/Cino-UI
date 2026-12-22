@@ -47,6 +47,9 @@ fn main() -> Result<(), slint::PlatformError> {
     if let Some(dir) = arg_value(&args, "--render") {
         return render_pages(&args, Path::new(&dir));
     }
+    if let Some(dir) = arg_value(&args, "--showcase") {
+        return render_showcase(&args, Path::new(&dir));
+    }
     if arg_value(&args, "--out").is_some() {
         if has_flag(&args, "--gallery") {
             return capture_gallery(&args);
@@ -1013,6 +1016,57 @@ fn table_sort_number(column: i32, cell: &str) -> f64 {
 /// `--render <dir> [--pages controls,inputs] [--size 1100x760] [--scale 1]`:
 /// every page in light/dark x vi/en through `cino_ui::render`, headless (no
 /// display server), as `<page>-<light|dark>-<vi|en>.png` with sidecars.
+/// The README and docs pictures: `--showcase <dir> [--only <name>]`.
+/// `--phones <dir>` adds the phone picture from the screens that
+/// `cino-ui-mobile --render <dir>` drew.
+fn render_showcase(args: &[String], dir: &Path) -> Result<(), slint::PlatformError> {
+    cino_ui::render::init()?;
+    let only = arg_value(args, "--only").unwrap_or_default();
+    let (width, height) = (1360, 880);
+    let meta = cino_ui::render::Meta {
+        app: "cino-ui-showcase".into(),
+        app_version: env!("CARGO_PKG_VERSION").into(),
+        commit: env!("CINO_UI_CAPTURE_COMMIT").into(),
+        ..Default::default()
+    };
+    // (name, scene, Liquid Glass)
+    let phones = arg_value(args, "--phones").map(PathBuf::from);
+    let mut scenes = vec![("overview", 0, false), ("notes", 1, false), ("settings", 2, false), ("glass", 0, true)];
+    if phones.is_some() {
+        scenes.push(("phones", 3, false));
+    }
+    for (name, scene, glass) in scenes.into_iter().filter(|s| s.0.contains(&only)) {
+        for v in cino_ui::render::VARIANTS {
+            let ui = ShowcaseWindow::new()?;
+            let theme = ui.global::<Theme>();
+            theme.set_dark(v.dark);
+            theme.set_family(i32::from(glass));
+            ui.global::<Lang>().set_english(v.english);
+            ui.global::<Motion>().set_reduced(true);
+            ui.set_scene(scene);
+            if name == "settings" {
+                theme.set_accent(slint::Color::from_rgb_u8(0xaf, 0x52, 0xde));
+            }
+            if let (3, Some(from)) = (scene, &phones) {
+                let shots = ["phone-home", "phone-library", "phone-schedule"]
+                    .map(|screen| slint::Image::load_from_path(&from.join(v.file_name(screen))));
+                let shots = shots.into_iter().collect::<Result<Vec<_>, _>>();
+                let shots = shots.map_err(|e| slint::PlatformError::Other(e.to_string()))?;
+                ui.set_phones(slint::ModelRc::new(slint::VecModel::from(shots)));
+            }
+            ui.show()?;
+            let path = dir.join(v.file_name(name));
+            let mut m = meta.with(v, width, height, 1.5);
+            m.screen = name.into();
+            cino_ui::render::save(ui.window(), &path, &m)
+                .map_err(|e| slint::PlatformError::Other(e.to_string()))?;
+            println!("{}", path.display());
+            ui.hide()?;
+        }
+    }
+    Ok(())
+}
+
 fn render_pages(args: &[String], dir: &Path) -> Result<(), slint::PlatformError> {
     cino_ui::render::init()?;
     let pages = arg_value(args, "--pages")

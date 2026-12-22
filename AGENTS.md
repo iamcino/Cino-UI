@@ -49,7 +49,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 
 | Path | Role |
 |---|---|
-| `ui/theme.slint` | `Theme`: inputs `family`, `dark`, `accent`, `glass-style`, `glass-opacity`, `reduced-transparency`, `frosted`, `compact` (0.14), `touch` (0.14.2); everything else derived |
+| `ui/theme.slint` | `Theme`: its inputs are listed in [docs/theming.en.md](docs/theming.en.md); everything else is derived |
 | `ui/lang.slint` | `Lang.t(vi, en)` |
 | `ui/icons.slint` | `Cino`, `Icon`, `IconData` |
 | `ui/widgets.slint` | Settings controls |
@@ -84,8 +84,10 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `src/layout.rs` | Caption-strip height constant (44px) |
 | `examples/gallery/` | Crate `cino-ui-gallery` |
 | `examples/mobile/` | Crate `cino-ui-mobile`, its own workspace (cargo-apk needs that): phone and tablet sample, Android `android_main` + desktop preview; `.github/workflows/android.yml` tests it and builds the APK |
-| `docs/liquid-glass.md` | Liquid Glass guide (VI) |
+| `docs/` | One page per task, each in Vietnamese (`x.md`) and English (`x.en.md`) with the same headings; index in `docs/README.md`. `docs/history/` is an archive |
+| `docs/images/` | README and docs pictures, drawn by `tools/docs_images.py` from `examples/gallery/ui/showcase.slint` |
 | `docs/screenshots/` | Gallery and real-app screenshots |
+| `tools/docs_check.py` | Docs gate: links, component names, `Theme` inputs, matching languages |
 | `tools/junk-guard.py` | Refuses tracked generated mass and scratch files |
 | `tools/a11y_check.py` | Screen-reader gate: every interactive component declares `accessible-role` and a name; status components a live region |
 | `tools/upgrade_check.py` | Lists what an app must change before bumping cino-ui (docs/UPGRADING.md) |
@@ -128,8 +130,8 @@ Cargo example target named `gallery`. CI additionally runs
   owner's agreement.
 - A new component needs a gallery cell in
   `examples/gallery/ui/gallery.slint` covering its normal, disabled, and
-  selected states where those exist, plus a README catalog row and a
-  CHANGELOG entry. Rust-side logic needs a characterization test.
+  selected states where those exist, plus a row in `docs/components.md`
+  and `docs/components.en.md` and a CHANGELOG entry. Rust-side logic needs a characterization test.
 - Windows-only Rust stays behind `#[cfg(windows)]` and the `windows`
   feature, and must not panic on bad input.
 - SemVer as in the CHANGELOG: adding a component or property bumps the last
@@ -139,7 +141,7 @@ Cargo example target named `gallery`. CI additionally runs
 ## Consuming the kit
 
 Consumer apps take a Cargo dependency on the published crates.io crate with
-exact pins (for example `cino-ui = { version = "=0.9.1" }`). Vendored copies
+exact pins (for example `cino-ui = "=x.y.z"`). Vendored copies
 with `KIT-VERSION` pinning are the legacy workflow: never edit a vendored
 copy silently; promote documented extensions upstream here, then sync the
 app back.

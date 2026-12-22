@@ -1,5 +1,7 @@
 # Upgrading cino-ui
 
+[Tiếng Việt](UPGRADING.md) · **English**
+
 Every release with a breaking change has a section here: what an app has to change, should change, and can turn on. Before bumping, run:
 
 ```bash
@@ -7,6 +9,14 @@ python tools/upgrade_check.py <app folder>
 ```
 
 It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (should fix) and INFO (optional). It exits 1 while an ERROR is left.
+
+## 0.15.0 to 0.15.3
+
+No code changes, only the version number. What changes by itself:
+
+- **Auto follows Windows faster:** the kit listens for Windows' own notices instead of asking every second. The app does nothing.
+- **`NumberBox` takes a value the app sets after the user has edited it.** Binding both ways, `value <=> root.x`, is enough. If the app recreated the field to force an update, that can go.
+- 0.15.1 adds email templates in `web/email`; Slint apps are not affected.
 
 ## 0.14.x to 0.15.0
 
