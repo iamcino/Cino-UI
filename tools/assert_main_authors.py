@@ -55,8 +55,13 @@ OWNER_EMAILS = (
     "techlab.cino@gmail.com",
     "iamcino@live.com",
 )
-OWNER_IDENTITIES = {("Cino", email) for email in OWNER_EMAILS} | {
+# The owner's GitHub account keeps its email private (2026-12-22), so web
+# merges and edits are authored with the account's own noreply address. The
+# number is the account id: no other account can have this address.
+OWNER_NOREPLY = "3177672+iamcino@users.noreply.github.com"
+OWNER_IDENTITIES = {("Cino", email) for email in (*OWNER_EMAILS, OWNER_NOREPLY)} | {
     ("iamcino", "iamcino@yahoo.com"),
+    ("iamcino", OWNER_NOREPLY),
 }
 # Committer of a GitHub web squash-merge; acceptable only because the
 # author check binds the commit to the owner first.
