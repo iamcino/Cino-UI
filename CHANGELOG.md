@@ -6,6 +6,10 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Fixed
+
+- `NumberBox` hiện đúng số khi app tự đổi `value` sau lần sửa đầu của người dùng, ví dụ nút "Khôi phục mặc định". Trước đây ô giữ số cũ, và rời ô thì số cũ ghi đè lại. Số đang gõ dở không bị mất. Nối bằng `value <=> ...`: nối một chiều `value: ...` vẫn mất sau lần sửa đầu. / `NumberBox` shows the right number when the app changes `value` itself after the user's first edit, such as "Restore defaults". It used to keep the old number, and leaving the box wrote that number back. A number being typed is not lost. Bind with `value <=> ...`: a one-way `value: ...` still ends at the first edit.
+
 ## [0.15.1] - 2026-12-22
 
 ### Added

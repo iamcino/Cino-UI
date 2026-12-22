@@ -104,3 +104,72 @@ fn slider_dot_is_centred_in_its_ring() {
         }
     }
 }
+
+/// The app sets the number itself, such as "Restore defaults", after the user
+/// has edited it once. Seen in UDM: the box kept the old number.
+#[test]
+fn number_box_follows_the_app_after_an_edit() {
+    cino_ui::render::init().unwrap();
+    let ui = NumberProbe::new().unwrap();
+    ui.global::<Motion>().set_reduced(true);
+    ui.show().unwrap();
+    let digit = || {
+        // Change handlers run between two frames.
+        let frame = || {
+            cino_ui::render::render(ui.window(), 180, 60, 1.0, Duration::from_millis(50)).unwrap()
+        };
+        frame();
+        frame();
+        let image = frame();
+        (22..46)
+            .flat_map(|y| (16..34).map(move |x| (x, y)))
+            .map(|(x, y)| image.as_slice()[y * 180 + x])
+            .collect::<Vec<_>>()
+    };
+    let press = |text: slint::SharedString| {
+        ui.window()
+            .dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+        ui.window()
+            .dispatch_event(WindowEvent::KeyReleased { text });
+    };
+    let five = digit();
+    ui.window()
+        .dispatch_event(WindowEvent::WindowActiveChanged(true));
+
+    // Set after the box has lost the keyboard.
+    press(Key::Tab.into());
+    assert!(ui.get_box_focused());
+    press(Key::UpArrow.into());
+    assert_eq!(ui.get_value(), 6.0);
+    press(Key::Tab.into());
+    assert!(!ui.get_box_focused());
+    assert!(digit() != five, "the edit shows");
+    ui.set_value(5.0);
+    assert!(digit() == five, "the app's number shows");
+
+    // Set while the box still has the keyboard: leaving it must not bring the
+    // old number back.
+    press(Key::Tab.into());
+    press(Key::UpArrow.into());
+    digit();
+    ui.set_value(5.0);
+    digit();
+    press(Key::Tab.into());
+    assert!(digit() == five, "the old number came back");
+    assert_eq!(ui.get_value(), 5.0);
+
+    // A number being typed is the user's: it stays and counts on leaving.
+    press(Key::Tab.into());
+    press(Key::End.into());
+    press("7".into());
+    digit();
+    ui.set_value(4.0);
+    digit();
+    press(Key::Tab.into());
+    digit();
+    assert!(
+        ui.get_value().to_string().ends_with('7'),
+        "{}",
+        ui.get_value()
+    );
+}

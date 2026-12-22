@@ -73,7 +73,9 @@ fn main() {
     slint_build::compile_with_config("ui/gallery.slint", config)
         .expect("Slint UI failed to compile");
     // Its own small module: tests/drawn_parts.rs would otherwise compile the
-    // whole gallery a second time, which runs out of memory.
+    // whole gallery a second time, which runs out of memory. This call does
+    // not name its source to cargo, so an edit there needs the line below.
+    println!("cargo:rerun-if-changed=ui/drawn_parts.slint");
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
     let config =
         slint_build::CompilerConfiguration::new().with_library_paths(cino_ui::library_paths());

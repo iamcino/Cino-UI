@@ -1,4 +1,4 @@
-import { Theme, Fluent, SidebarItem, StatTile, Slider } from "@cino-ui";
+import { Theme, Fluent, SidebarItem, StatTile, Slider, NumberBox } from "@cino-ui";
 export { Motion, Theme } from "@cino-ui";
 
 // Tiles without a height of their own, and rows with the accent bar, drawn
@@ -39,4 +39,17 @@ export component ThumbProbe inherits Window {
     in property <float> value: 0.45;
     background: #3c4049;
     Slider { x: 10px; y: 8px; value: root.value; }
+}
+
+// A number the app also sets by itself, such as "Restore defaults".
+export component NumberProbe inherits Window {
+    in-out property <float> value: 5;
+    out property <bool> box-focused: box.has-focus;
+    background: #3c4049;
+    forward-focus: before;
+    VerticalLayout {
+        padding: 8px;
+        before := FocusScope { height: 1px; }
+        box := NumberBox { label: "Speed"; value <=> root.value; }
+    }
 }

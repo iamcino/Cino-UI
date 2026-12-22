@@ -764,6 +764,7 @@ export component NumberBox {
     in property <float> maximum: 100;
     in property <float> step: 1;
     in property <int> decimals: 0;
+    // Bind with `<=>`: an edit assigns it, which ends a one-way binding.
     in-out property <float> value: 0;
     in property <string> label;
     // Short unit after the number, e.g. "MB/s" or "%".
@@ -776,9 +777,21 @@ export component NumberBox {
     function shown(v: float) -> string {
         return v.to-fixed(root.decimals);
     }
+    // The text the box last wrote itself. Anything else is a number being
+    // typed.
+    property <string> written: root.shown(root.value);
+    function write(v: float) {
+        root.written = root.shown(v);
+        input.text = root.written;
+    }
+    // The first edit drops the binding of `text`, so a number the app sets
+    // later is written here. One being typed is left alone.
+    changed value => {
+        if (!input.has-focus || input.text == root.written) { root.write(root.value); }
+    }
     function set(v: float) {
         let c = max(root.minimum, min(root.maximum, v));
-        input.text = root.shown(c);
+        root.write(c);
         if (c != root.value) {
             root.value = c;
             root.edited(c);
@@ -788,7 +801,7 @@ export component NumberBox {
         if (input.text.is-float()) {
             root.set(input.text.to-float());
         } else {
-            input.text = root.shown(root.value);
+            root.write(root.value);
         }
     }
 
