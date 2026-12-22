@@ -6,6 +6,11 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Changed
+
+- Trên Windows, "Tự động" và các cài đặt trợ năng (độ trong suốt, tương phản, cỡ chữ) đổi theo khi Windows báo có thay đổi, thay vì kit đọc lại mỗi 1 và 3 giây. App nằm ở khay ít bị đánh thức hơn. Vẫn có một lần đọc dự phòng mỗi 30 giây (`prefs::FALLBACK_POLL`). `bootstrap!`, `prefs::watch_os`, `prefs::watch_look` dùng như cũ, app không phải sửa gì. / On Windows, Auto and the accessibility settings (transparency, contrast, text size) follow when Windows announces a change, instead of being read again every 1 and 3 seconds. An app in the tray is woken less. A fallback read stays every 30 seconds (`prefs::FALLBACK_POLL`). `bootstrap!`, `prefs::watch_os` and `prefs::watch_look` are used as before; apps change nothing.
+- `haptics` mượn `Context` của Android thay vì bọc nó như tham chiếu cục bộ. Cách rung không đổi. / `haptics` borrows the Android `Context` instead of wrapping it as a local reference. The feedback itself is the same.
+
 ## [0.15.2] - 2026-12-22
 
 ### Fixed

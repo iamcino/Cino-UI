@@ -84,7 +84,9 @@ mod android {
     fn play(env: &mut Env, haptic: Haptic) -> jni::errors::Result<()> {
         // SAFETY: android-activity stores a global reference to the
         // application here, valid for the life of the process.
-        let context = unsafe { JObject::from_raw(env, ndk_context::android_context().context().cast()) };
+        // Borrowed, because it is not a local reference of ours to own.
+        let context = ndk_context::android_context().context().cast();
+        let context = unsafe { env.as_cast_raw::<JObject>(&context)? };
         let name = env.new_string("vibrator")?;
         let vibrator = env
             .call_method(

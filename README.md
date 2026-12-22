@@ -144,7 +144,7 @@ match cino_ui::windows::contrast_palette() {
 theme.set_text_scale(cino_ui::windows::text_scale_factor());
 ```
 
-Struct `ContrastColors` có sẵn trong Rust khi app re-export `Theme`. `cino_ui::bootstrap!` (mục Bắt đầu) làm sẵn cả đoạn trên và đọc lại cài đặt mỗi 3 giây. `tools/contrast.py` kiểm hai bảng Aquatic (tối) và Desert (sáng) cho cả hai theme.
+Struct `ContrastColors` có sẵn trong Rust khi app re-export `Theme`. `cino_ui::bootstrap!` (mục Bắt đầu) làm sẵn cả đoạn trên và đổi theo ngay khi Windows báo cài đặt thay đổi. `tools/contrast.py` kiểm hai bảng Aquatic (tối) và Desert (sáng) cho cả hai theme.
 
 | Nhóm | Token | Cinder tối (`dark: true`) | Cinder sáng (`dark: false`) |
 |---|---|---|---|

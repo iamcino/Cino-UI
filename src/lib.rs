@@ -23,6 +23,8 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 #[cfg(feature = "runtime")]
 pub mod accessibility;
 #[cfg(feature = "runtime")]
+mod os_events;
+#[cfg(feature = "runtime")]
 pub mod prefs;
 pub mod color;
 #[cfg(feature = "glass-optics")]

@@ -13,7 +13,7 @@
 //! What it does, in order: loads the saved [`Appearance`] (or the defaults)
 //! and sets `Theme` and `Lang` from it; applies the OS settings the Theme
 //! follows ([`crate::accessibility::os_settings`]: less transparency, a
-//! contrast theme, text size) and checks them again every few seconds;
+//! contrast theme, text size) and follows them when they change;
 //! saves the choices whenever `AppearanceGroup` changes one
 //! (`AppearanceEvents.changed`), and applies a picked accent
 //! (`AppearanceEvents.accent-picked`). It also follows the system's dark
@@ -39,12 +39,29 @@ use crate::accessibility::{os_settings, OsSettings};
 /// File name inside the app's config folder.
 pub const FILE_NAME: &str = "appearance.ini";
 
-/// How often [`watch_os`] checks the OS settings again.
+/// How often [`watch_os`] checks the OS settings again where nothing tells
+/// about a change. On Windows see [`FALLBACK_POLL`].
 pub const OS_POLL: Duration = Duration::from_secs(3);
 
 /// How often [`watch_look`] checks the system's dark mode, language and
-/// accent. Three small reads, so often enough to feel immediate.
+/// accent where nothing tells about a change. On Windows see
+/// [`FALLBACK_POLL`].
 pub const LOOK_POLL: Duration = Duration::from_secs(1);
+
+/// How often both check on Windows (feature `windows`), where a changed
+/// setting already starts a check: only for a change that was not announced.
+pub const FALLBACK_POLL: Duration = Duration::from_secs(30);
+
+/// Runs `check` when the system announces a change, and on a timer: every
+/// [`FALLBACK_POLL`], or every `poll` where nothing is announced.
+fn watch(poll: Duration, check: impl Fn() + 'static) -> slint::Timer {
+    // The timer owns the check, so dropping the timer ends both.
+    let check: Rc<dyn Fn()> = Rc::new(check);
+    let every = if crate::os_events::listen(&check) { FALLBACK_POLL } else { poll };
+    let timer = slint::Timer::default();
+    timer.start(slint::TimerMode::Repeated, every, move || check());
+    timer
+}
 
 /// The family `Theme.font` starts with: Inter, bundled with the kit.
 pub const DEFAULT_FONT: &str = "Inter";
@@ -214,19 +231,17 @@ pub fn default_path(app_id: &str) -> Option<PathBuf> {
     Some(base.join(app_id).join(FILE_NAME))
 }
 
-/// Calls `apply` with the OS settings whenever they change, checking every
-/// [`OS_POLL`]. Keep the returned timer alive (the [`Kit`] does).
+/// Calls `apply` with the OS settings whenever they change: right after the
+/// change on Windows, else checking every [`OS_POLL`]. Keep the returned timer alive (the [`Kit`] does).
 pub fn watch_os(initial: OsSettings, apply: impl Fn(OsSettings) + 'static) -> slint::Timer {
     let last = Rc::new(RefCell::new(initial));
-    let timer = slint::Timer::default();
-    timer.start(slint::TimerMode::Repeated, OS_POLL, move || {
+    watch(OS_POLL, move || {
         let now = os_settings();
         if *last.borrow() != now {
             *last.borrow_mut() = now;
             apply(now);
         }
-    });
-    timer
+    })
 }
 
 /// What the system uses for the choices that can be on Auto. `None`: not
@@ -260,18 +275,16 @@ pub fn langid_is_vietnamese(langid: u16) -> bool {
     langid & 0x3ff == 0x2a
 }
 
-/// Calls `apply` with the system's look whenever it changes, checking every
-/// [`LOOK_POLL`]. Keep the returned timer alive (the [`Kit`] does).
+/// Calls `apply` with the system's look whenever it changes: right after the
+/// change on Windows, else checking every [`LOOK_POLL`]. Keep the returned timer alive (the [`Kit`] does).
 pub fn watch_look(initial: OsLook, apply: impl Fn(OsLook) + 'static) -> slint::Timer {
     let last = std::cell::Cell::new(initial);
-    let timer = slint::Timer::default();
-    timer.start(slint::TimerMode::Repeated, LOOK_POLL, move || {
+    watch(LOOK_POLL, move || {
         let now = os_look();
         if last.replace(now) != now {
             apply(now);
         }
-    });
-    timer
+    })
 }
 
 /// Hands an [`OsLook`] to the app's `AppearanceEvents` global. For apps that
