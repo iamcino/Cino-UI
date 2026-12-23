@@ -2,9 +2,11 @@
 
 Thư viện lớn lên từ các app thật. Khi một app (UDM, Yeager, EasyKey, hoặc app sau này) làm ra một component dùng lại được, đưa nó về đây để app khác cùng dùng. Đó là vòng hai chiều: app ăn từ thư viện, và nuôi trở lại thư viện.
 
+Kit là bộ mở. App tự chọn layout và component theo mục tiêu và tầm nhìn thiết kế của mình, không có cái nào bắt buộc. Khi kit chưa có thứ app cần, app tự thiết kế rồi bổ sung vào đây: layout, component, material, animation, âm thanh, icon hay một thể loại hoàn toàn mới.
+
 ## Cái gì nên vào thư viện
 
-Nên: control, hộp thoại, bố cục, icon, hiệu ứng, phần Rust đi kèm giao diện (màu, cửa sổ, khay) mà ít nhất hai app dùng được, hoặc chắc chắn sẽ dùng lại.
+Nên: control, hộp thoại, bố cục, icon, hiệu ứng, phần Rust đi kèm giao diện (màu, cửa sổ, khay) mà app khác dùng lại được. Mới có một app dùng cũng được, miễn là viết tổng quát như phần dưới.
 
 Không nên: màn hình nghiệp vụ của một app, chữ hoặc logic riêng của app, bất cứ gì thuộc engine, khoá API, hay bí mật.
 

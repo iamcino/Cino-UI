@@ -2,7 +2,7 @@
 
 [Tiếng Việt](layouts.md) · **English**
 
-The kit has a navigation frame that follows the window width (`NavigationView`) and a few building blocks (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`, `SelectorBar`, `CommandBar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`). The layouts below are built from them; an app picks one and fills it. The gallery runs them on its **Layouts** page, and the starter app (`examples/starter`) uses layout 1.
+The kit has a navigation frame that follows the window width (`NavigationView`) and a few building blocks (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`, `SelectorBar`, `CommandBar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`). The layouts below are built from them. None is mandatory: an app picks by its own goal and design vision, or designs a new one and [adds it to the kit](../CONTRIBUTING.md). The gallery runs them on its **Layouts** page, and the starter app (`examples/starter`) uses layout 1.
 
 ## Breakpoints
 

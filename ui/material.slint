@@ -23,6 +23,10 @@ export enum MaterialPart {
     card,
     // A sunk place: the tray under keys, the row that is chosen.
     well,
+    // The painting on the top card: waves in porcelain, hills in ink. Nothing in the others.
+    scene,
+    // Only the shadow around a floating panel.
+    frame,
 }
 
 struct MaterialInk {
@@ -130,10 +134,10 @@ export component MaterialSurface inherits Rectangle {
         width: root.width + 48px;
         height: root.height + 48px;
         image-fit: ImageFit.fill;
-        source: Material.surface(Material.kind, root.part == MaterialPart.key ? 0 : root.part == MaterialPart.card ? 1 : 2,
+        source: Material.surface(Material.kind, root.part == MaterialPart.key ? 0 : root.part == MaterialPart.card ? 1 : root.part == MaterialPart.well ? 2 : root.part == MaterialPart.scene ? 3 : 4,
             root.width, root.height, root.radius, Theme.dark, Material.fill, root.on, root.press, root.glow, root.touch-x, root.touch-y, root.seed, 1px / 1phx);
     }
-    if !Material.drawn: SmoothRect {
+    if !Material.drawn && root.part != MaterialPart.scene && root.part != MaterialPart.frame: SmoothRect {
         width: root.width;
         height: root.height;
         radius: root.radius;

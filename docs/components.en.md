@@ -148,14 +148,14 @@ This page says what each component is for. The full list of properties is at the
 |---|---|
 | `Material` | Global: which material (`kind`), its text colours, corners and times, and the sounds |
 | `MaterialGround` | The ground of a window; `see-through` for real glass |
-| `MaterialSurface`, `MaterialPart` | One surface, sized by the app: `card`, `well` (sunk) or `key` |
+| `MaterialSurface`, `MaterialPart` | One surface, sized by the app: `card`, `well` (sunk), `key`, `scene` (waves in porcelain, hills in ink) or `frame` (only the shadow around a panel) |
 | `MaterialRule` | The line between rows: a groove, a lit edge, a fold, a brush stroke |
 | `MaterialKey`, `KeyFace` | A key that stays on, or does something with `checkable: false`; text or `icon`. `KeyFace` is only its drawing, for a key of your own |
 | `MaterialButton` | Button, `primary` for the main one; `progress` fills it in place and shows the percent |
 | `MaterialSwitch` | On or off, at once |
-| `KeyPicker`, `KeyChoice` | Two or three keys, one of them down; arrow keys, Home/End |
+| `KeyPicker`, `KeyChoice` | Two or three keys, one of them down; arrow keys, Home/End; `legend-size` about 14px when the keys carry whole words |
 | `KeyCaps` | A shortcut drawn as its keys, to look at |
-| `ModeCard` | The top of a small window: the mode in large words and its `KeyPicker`; `note` says what stands in the way |
+| `ModeCard` | The top of a small window: the mode in large words and its `KeyPicker`; `note` says what stands in the way, `scene: false` leaves out the painting |
 | `MaterialRow`, `MaterialOption` | Row with icon, name and value; `expandable` opens it in place onto its options, Esc shuts it |
 | `TrayPanel` | Panel beside the tray icon: state, modes, and rows put inside; `dismissed` on Esc |
 | `UpdateBlock`, `UpdateState` | A new version: what, how large, what is new, progress in the button, reopen, or why it failed |

@@ -146,6 +146,12 @@ Cargo example target named `gallery`. CI additionally runs
 
 ## Consuming the kit
 
+The kit is open, not a fence. No layout or component is mandatory: an app picks
+by its own goal and design vision, or designs something new. New layouts, parts,
+materials, motion, sounds and whole new kinds are welcome in the kit once they
+are written for reuse ([CONTRIBUTING.md](CONTRIBUTING.md)). Docs say when a
+layout fits, never which app must use it.
+
 Consumer apps take a Cargo dependency on the published crates.io crate with
 exact pins (for example `cino-ui = "=x.y.z"`). Vendored copies
 with `KIT-VERSION` pinning are the legacy workflow: never edit a vendored

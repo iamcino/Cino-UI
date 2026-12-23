@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](layouts.en.md)
 
-Kit có một khung điều hướng tự đổi theo bề rộng cửa sổ (`NavigationView`) và vài khối dựng sẵn (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`, `SelectorBar`, `CommandBar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`). Các bố cục dưới đây ghép từ chúng; app chọn một rồi đặt nội dung vào. Gallery có bản chạy được ở trang **Bố cục**, app mẫu `examples/starter` dùng bố cục 1.
+Kit có một khung điều hướng tự đổi theo bề rộng cửa sổ (`NavigationView`) và vài khối dựng sẵn (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`, `SelectorBar`, `CommandBar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`). Các bố cục dưới đây ghép từ chúng. Không bố cục nào bắt buộc: app chọn theo mục tiêu và tầm nhìn thiết kế của mình, hoặc tự thiết kế cái mới rồi [bổ sung vào kit](../CONTRIBUTING.md). Gallery có bản chạy được ở trang **Bố cục**, app mẫu `examples/starter` dùng bố cục 1.
 
 ## Điểm ngắt
 

@@ -37,6 +37,8 @@ export component KeyPicker {
     in property <string> label;
     in property <length> key-width: 48px;
     in property <length> key-height: 47px;
+    // Size of the text on the keys, before the user's text scale. Whole words want about 14px.
+    in property <length> legend-size: 17px;
     // Touch sound of the first key; the next keys take the cues after it.
     // 8 gives Vietnamese, mixed, English. 4 is the plain one, for every key.
     in property <int> cue: 4;
@@ -116,7 +118,7 @@ export component KeyPicker {
             height: 100%;
             text: c.key;
             color: Material.on-fill.mix(Material.ink, face.legend);
-            font-size: 17px;
+            font-size: min(root.legend-size * (Theme.fs-body / 14px), root.key-height * 0.6);
             font-weight: 500;
             letter-spacing: -0.2px;
             horizontal-alignment: center;
@@ -176,8 +178,17 @@ export component ModeCard inherits MaterialSurface {
     // Said under the name when something stands in the way: "Đang tắt trong Notepad".
     in property <string> note;
     callback selected(int);
+    // The painting behind the words: waves in porcelain, hills in ink.
+    in property <bool> scene: true;
     height: 98px;
     min-width: 40px + 150px + picker.width;
+    if root.scene && (Material.porcelain || Material.ink-kind): MaterialSurface {
+        width: 100%;
+        height: 100%;
+        part: MaterialPart.scene;
+        // Quieter under small text.
+        opacity: root.note == "" ? 1 : 0.45;
+    }
     for c[i] in root.choices: Text {
         x: 20px;
         y: (root.note == "" ? 30px : 18px) + (i == root.current ? 0px : i < root.current ? -Motion.rise : Motion.rise);
@@ -428,6 +439,8 @@ export component TrayPanel {
     // One line in place of the usual state: "Đang tắt vì ứng dụng chạy toàn màn hình".
     in property <string> note;
     in property <bool> see-through: false;
+    // The painting behind the title: waves in porcelain, hills in ink.
+    in property <bool> scene: true;
     callback selected(int);
     callback dismissed();
     out property <bool> has-focus: fs.has-focus;
@@ -444,15 +457,18 @@ export component TrayPanel {
     width: 320px;
     height: body.preferred-height;
     if Material.porcelain || Material.paper || !Material.drawn: MaterialSurface { width: 100%; height: 100%; seed: 7; }
+    if root.scene && Material.porcelain: MaterialSurface { x: 0px; y: 0px; width: 100%; height: 75px; part: MaterialPart.scene; radius: 0px; opacity: root.note == "" ? 1 : 0.45; }
+    if Material.glass || Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.frame; radius: root.frame-radius; }
     if Material.glass || Material.ink-kind: Rectangle {
         border-radius: root.frame-radius;
         clip: true;
         MaterialGround { width: 100%; height: 100%; see-through: root.see-through; }
+        if root.scene && Material.ink-kind: MaterialSurface { x: 0px; y: 0px; width: 100%; height: 75px; part: MaterialPart.scene; opacity: root.note == "" ? 1 : 0.45; }
     }
     if Material.glass || Material.ink-kind: Rectangle {
         border-radius: root.frame-radius;
         border-width: 1px;
-        border-color: Material.glass ? #ffffff.with-alpha(Theme.dark ? 0.22 : 0.75) : Material.ink.with-alpha(0.12);
+        border-color: Material.glass ? #ffffff.with-alpha(Theme.dark ? 0.22 : 0.75) : Material.ink.with-alpha(Theme.dark ? 0.2 : 0.12);
     }
     body := VerticalLayout {
         padding-bottom: 8px;

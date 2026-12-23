@@ -46,12 +46,19 @@ pub enum Part {
     Card,
     /// A sunk place: the tray under the keys, the row that is chosen.
     Well,
+    /// The painting on the top card: waves under porcelain glaze, hills in ink wash.
+    /// Clear in the other two. With no corner radius the waves fade at the foot.
+    Scene,
+    /// Only the shadow around a floating panel, nothing inside it.
+    Frame,
 }
 impl Part {
     fn from_index(i: i32) -> Self {
         match i {
             1 => Self::Card,
             2 => Self::Well,
+            3 => Self::Scene,
+            4 => Self::Frame,
             _ => Self::Key,
         }
     }
@@ -150,7 +157,11 @@ impl Fibre {
         let mut v = vec![0f32; T * T];
         for k in 0..n {
             let h = |i| hash(k as i32, i, 77);
-            let (mut x, mut y, mut a) = (h(1) * T as f32, h(2) * T as f32, h(3) * std::f32::consts::TAU);
+            let (mut x, mut y, mut a) = (
+                h(1) * T as f32,
+                h(2) * T as f32,
+                h(3) * std::f32::consts::TAU,
+            );
             let c = (h(4) - 0.5) * 0.05;
             let d = 0.25 + 0.75 * h(5) * h(5);
             let len = 50 + (h(6) * 130.) as i32;
@@ -206,6 +217,72 @@ fn mirror(n: V) -> (f32, f32) {
     let win = sm(-1.05, -0.84, v) * (1. - sm(-0.74, -0.42, v)) * (1. - sm(0.22, 0.66, u.abs()));
     (win, sm(0.35, -0.9, r[1]))
 }
+/// Rows of wave scales as painted on blue and white ware, each row in front of the one above.
+/// Returns how much cobalt is on this spot.
+fn waves(q: &Surface, x: f32, y: f32, d: f32) -> f32 {
+    const R: f32 = 31.;
+    let step = R * 0.5;
+    let first = q.height - R * 2.4;
+    let mut line = 0.;
+    let mut k = ((q.height + R - first) / step) as i32;
+    while k >= 0 {
+        let up = first + k as f32 * step - y;
+        if (0. ..=R).contains(&up) {
+            let shift = if k % 2 == 0 { 0. } else { R };
+            let dx = (x - shift + R).rem_euclid(2. * R) - R;
+            let r = (dx * dx + up * up).sqrt();
+            if r <= R {
+                for (i, ring) in [1., 0.76, 0.52, 0.28].into_iter().enumerate() {
+                    let half = if i == 0 { 0.85 } else { 0.5 };
+                    let off = (r - (R * ring - half)).abs() - half;
+                    line = f32::max(line, 1. - sm(-0.35, 0.65, off));
+                }
+                break;
+            }
+        }
+        k -= 1;
+    }
+    let rise = ((y - (q.height - 59.)) / 59.).clamp(0., 1.).powf(1.1);
+    let side = (1.05 - x / q.width * 0.75).clamp(0., 1.);
+    let foot = if q.radius > 0. {
+        1.
+    } else {
+        ((q.height - y) / 26.).clamp(0., 1.).powf(1.2)
+    };
+    line * rise * side * foot * (0.55 + 0.9 * noise(x / 12., y / 12., 2)) * sm(1., 3., -d)
+}
+/// Three ridges in ink wash: dark along the crest, gone further down, mist between them.
+fn hills(q: &Surface, x: f32, y: f32) -> f32 {
+    let h = q.height;
+    let mut out = 0.;
+    for (i, (base, tone)) in [(0.60, 0.34), (0.74, 0.50), (0.89, 0.76)]
+        .into_iter()
+        .enumerate()
+    {
+        let peak = (-((x - q.width * 0.86) / (q.width * 0.17)).powi(2)).exp();
+        let mut crest = h * base - h * 0.34 * peak * (1. - i as f32 * 0.36);
+        for (j, (a, f)) in [
+            (0.07, 75.),
+            (0.07, 35.),
+            (0.032, 16.5),
+            (0.012, 7.5),
+            (0.005, 3.5),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let turn = hash(i as i32, j as i32, 11) * std::f32::consts::TAU;
+            crest -= h * a * (x / f + turn).sin();
+        }
+        let t = y - crest;
+        let a = (t + 0.5).clamp(0., 1.) * (-t.max(0.) / (h * 0.26)).exp() * tone;
+        out = out * (1. - (t / 4.).clamp(0., 1.) * 0.75) + a * (1. - out);
+    }
+    let foot = ((h - y) / 26.).clamp(0., 1.).powf(1.2);
+    // it runs on past the card and thins out before the picture ends
+    let out_x = (-x).max(x - q.width).max(0.);
+    out * foot * (1. - sm(4., PAD - 1., out_x))
+}
 /// One pixel of a surface; `sx`, `sy` count logical pixels from the corner of the picture.
 fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
     let ox = (q.seed as f32 * 37.) % 300.;
@@ -231,6 +308,28 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
     let reach = (q.width.max(q.height)) * 1.25;
     let (gx, gy) = (sx * GRAIN + ox, sy * GRAIN + ox * 0.7);
     match (q.kind, q.part) {
+        // ---- the painting on the top card ------------------------------------------------
+        (Kind::Porcelain, Part::Scene) => {
+            let c = if dark {
+                m3(fill, [0.62, 0.84, 1.], 0.7)
+            } else {
+                fill
+            };
+            p.over(c, waves(q, x, y, d) * if dark { 0.26 } else { 0.36 });
+        }
+        (Kind::Ink, Part::Scene) => {
+            let c = if dark { [1.; 3] } else { [0.08, 0.082, 0.094] };
+            p.over(c, hills(q, x, y) * if dark { 0.17 } else { 0.34 });
+        }
+        (_, Part::Scene) => {}
+        // ---- the shadow around a floating panel ------------------------------------------
+        (_, Part::Frame) => {
+            let out = 1. - cov(d);
+            let c = [0.03, 0.04, 0.08];
+            let (far, near) = if dark { (0.80, 0.60) } else { (0.42, 0.26) };
+            p.over(c, out * shade(f(x, y - 5.), 17.) * far);
+            p.over(c, out * shade(f(x, y - 1.), 3.) * near);
+        }
         // ---- porcelain: a hard white body under a clear glaze -------------------------
         (Kind::Porcelain, Part::Key) | (Kind::Porcelain, Part::Card) => {
             let key = q.part == Part::Key;
@@ -1142,6 +1241,39 @@ mod tests {
             let p = b.as_slice()[(b.width() * (b.height() * 6 / 10) + b.width() / 2) as usize];
             assert!(p.b as i32 - p.r as i32 > 60, "{k:?} {p:?}");
         }
+    }
+    #[test]
+    fn the_scene_is_drawn_in_porcelain_and_ink_only() {
+        for (k, drawn) in [
+            (Kind::Porcelain, true),
+            (Kind::Glass, false),
+            (Kind::Paper, false),
+            (Kind::Ink, true),
+        ] {
+            let q = Surface {
+                part: Part::Scene,
+                width: 400.,
+                height: 98.,
+                radius: 18.,
+                ..key(k, 0.)
+            };
+            let b = surface(&q, 1.);
+            assert_eq!(b.as_slice().iter().any(|p| p.a > 20), drawn, "{k:?}");
+        }
+    }
+    #[test]
+    fn a_frame_is_empty_inside() {
+        let q = Surface {
+            part: Part::Frame,
+            width: 200.,
+            height: 100.,
+            ..key(Kind::Glass, 0.)
+        };
+        let b = surface(&q, 1.);
+        let at = |x: u32, y: u32| b.as_slice()[(y * b.width() + x) as usize].a;
+        assert_eq!(at(124, 74), 0);
+        assert!(at(124, 24 + 100 + 4) > 20);
+        assert!(at(124, 147) < 8, "the shadow must end inside the picture");
     }
     #[test]
     fn a_still_surface_is_kept_and_the_store_is_bounded() {
