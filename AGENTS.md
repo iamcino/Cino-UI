@@ -85,6 +85,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `src/windows.rs` | Feature `windows` |
 | `src/glass.rs` | CPU lens renderer (feature `glass-optics`) |
 | `src/material.rs` | Per-pixel painter of the four materials, `bind_materials!` (feature `materials`) |
+| `src/wool.rs` | Knitted wool, the material of the Christmas theme: stitches, jumper pattern, keys |
 | `src/scene/` | The five setup scenes. `story.rs` turns a pose into a list of things to draw, `cpu.rs` and `gpu.rs` (feature `gl`) draw the same list, `stage.rs` moves the pose and holds `bind_setup!` |
 | `src/sound.rs` | Their sounds, computed; plays on Windows (feature `materials`) |
 | `src/render.rs` | Headless screen renders to PNG + sidecar (feature `render`) |

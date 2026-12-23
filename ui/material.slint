@@ -75,9 +75,9 @@ export global Material {
 
     out property <bool> porcelain: root.drawn && root.kind == 0;
     out property <bool> glass: root.drawn && root.kind == 1;
-    // The season is paper too, in other colours.
-    out property <bool> paper: root.drawn && (root.kind == 2 || root.kind == 4);
+    out property <bool> paper: root.drawn && root.kind == 2;
     out property <bool> ink-kind: root.drawn && root.kind == 3;
+    // Knitted wool.
     out property <bool> christmas: root.drawn && root.kind == 4;
 
     private property <[MaterialInk]> light: [
@@ -85,14 +85,14 @@ export global Material {
         { fill: #0a58d8, on-fill: #ffffff, ink: #0e1626, ink2: #2b3547, words: #0a50c4 },
         { fill: #b23a22, on-fill: #fffaf0, ink: #2a1c10, ink2: #665039, words: #a5341d },
         { fill: #15161a, on-fill: #ffffff, ink: #121317, ink2: #53545a, words: #121317 },
-        { fill: #b8261b, on-fill: #ffffff, ink: #0d2b3c, ink2: #3d5a6a, words: #a82015 },
+        { fill: #b3221a, on-fill: #ffffff, ink: #14302a, ink2: #45605a, words: #a3201a },
     ];
     private property <[MaterialInk]> night: [
         { fill: #2f62c4, on-fill: #ffffff, ink: #eff3fa, ink2: #a9b4c6, words: #86b2ff },
         { fill: #55adff, on-fill: #04101f, ink: #f4f7fd, ink2: #dbe2ee, words: #9fd0ff },
         { fill: #f09a55, on-fill: #2a1003, ink: #f6ead6, ink2: #c4b097, words: #ffb878 },
         { fill: #eeeff2, on-fill: #0c0d10, ink: #f0f0f2, ink2: #a9a9b0, words: #f0f0f2 },
-        { fill: #d8362a, on-fill: #ffffff, ink: #f4f7ff, ink2: #b9c7de, words: #ff9d90 },
+        { fill: #b8281f, on-fill: #ffffff, ink: #f6f3ea, ink2: #b7ccc3, words: #ffa294 },
     ];
     private property <int> at: clamp(root.kind, 0, 4);
     private property <MaterialInk> set: Theme.dark ? root.night[root.at] : root.light[root.at];
@@ -107,17 +107,18 @@ export global Material {
 
     // Corners: hard glaze and glass are round, cut paper is nearly square,
     // ink has no box at all.
-    out property <length> r-card: root.paper ? 5px : root.ink-kind ? 0px : 18px;
-    out property <length> r-well: root.paper ? 4px : root.ink-kind ? 0px : 13px;
-    out property <length> r-key: root.paper ? 5px : root.ink-kind ? 13px : 14px;
+    out property <length> r-card: root.paper ? 5px : root.ink-kind ? 0px : root.christmas ? 14px : 18px;
+    out property <length> r-well: root.paper ? 4px : root.ink-kind ? 0px : root.christmas ? 12px : 13px;
+    out property <length> r-key: root.paper ? 5px : root.ink-kind ? 13px : root.christmas ? 11px : 14px;
     out property <length> r-small: root.paper ? 3.5px : root.ink-kind ? 8px : 9.5px;
 
     // How each material answers a finger. Glaze is hard: a short, dead stop.
     // Glass lights up from the touch. Paper is printed at once. Ink runs into
-    // the fibres and slows as the root of time.
-    out property <duration> press-time: Motion.reduced ? 0ms : root.paper ? 110ms : root.glass ? 90ms : 60ms;
-    out property <duration> on-time: Motion.reduced ? 0ms : root.porcelain ? 190ms : root.glass ? 300ms : root.ink-kind ? 430ms : root.paper ? 0ms : 160ms;
-    out property <duration> off-time: Motion.reduced ? 0ms : root.porcelain ? 170ms : root.glass ? 220ms : root.ink-kind ? 400ms : root.paper ? 240ms : 160ms;
+    // the fibres and slows as the root of time. Wool gives way softly, and its
+    // colour runs from stitch to stitch.
+    out property <duration> press-time: Motion.reduced ? 0ms : root.paper || root.christmas ? 110ms : root.glass ? 90ms : 60ms;
+    out property <duration> on-time: Motion.reduced ? 0ms : root.porcelain ? 190ms : root.glass ? 300ms : root.ink-kind ? 430ms : root.christmas ? 280ms : root.paper ? 0ms : 160ms;
+    out property <duration> off-time: Motion.reduced ? 0ms : root.porcelain ? 170ms : root.glass ? 220ms : root.ink-kind ? 400ms : root.paper || root.christmas ? 240ms : 160ms;
     out property <duration> wet-time: Motion.reduced ? 0ms : root.ink-kind ? 1300ms : 420ms;
 }
 
@@ -206,12 +207,12 @@ export component KeyFace inherits Rectangle {
     // 0 to 1, for the legend's colour.
     out property <float> legend: Material.paper ? root.spread : root.on ? clamp((root.spread - (Material.ink-kind ? 0.42 : 0.2)) / (Material.ink-kind ? 0.22 : 0.5), 0, 1) : root.fade;
     // How far the legend sinks with the key.
-    out property <length> sink: Material.porcelain ? root.push * 1.6px : 0px;
+    out property <length> sink: Material.porcelain ? root.push * 1.6px : Material.christmas ? root.push * 1px : 0px;
 
     property <float> spread: root.on ? 1 : 0;
     property <float> fade: root.on ? 1 : 0;
     // A glazed or paper key that is on stays pushed in.
-    property <float> push: root.down || (root.on && root.latches && (Material.porcelain || Material.paper)) ? 1 : 0;
+    property <float> push: root.down || (root.on && root.latches && (Material.porcelain || Material.paper || Material.christmas)) ? 1 : 0;
     property <float> light: Material.glass && root.down ? 1 : 0;
     property <float> wet: root.on ? 0 : 1;
     animate spread { duration: root.on ? Material.on-time : 0ms; easing: ease-out; }

@@ -71,7 +71,7 @@ Every part is listed in [Components](components.en.md#materials).
 
 ## The season
 
-`Material.kind: 4` is Christmas: paper under snow, pine and red, and bells. It stands beside the four materials as a fifth choice and replaces none of them. `Material.season-name` is the name to show. The app decides when to offer it and when to put it away; remember the material people had before, and go back to it when the season ends.
+`Material.kind: 4` is Christmas, a material of its own: knitted wool. Cards and keys are knitted stitch by stitch, the colour of a chosen key runs from stitch to stitch, lines are running stitches, the foot of a window has firs and a reindeer as on a Christmas jumper, and the sounds are bells. It stands beside the four materials as a fifth choice and replaces none of them. `Material.season-name` is the name to show. The app decides when to offer it and when to put it away; remember the material people had before, and go back to it when the season ends.
 
 ## Setup
 

@@ -71,7 +71,7 @@ Danh sách đủ các thành phần nằm ở [Component](components.md#chất-l
 
 ## Theme mùa lễ
 
-`Material.kind: 4` là Giáng sinh: giấy phủ tuyết, màu thông và đỏ, tiếng chuông. Nó đứng cạnh bốn chất liệu như lựa chọn thứ năm, không thay chúng. `Material.season-name` là tên để hiện. App tự quyết định khi nào đưa ra và khi nào cất đi; nhớ chất liệu người dùng chọn trước đó để trả lại khi hết mùa.
+`Material.kind: 4` là Giáng sinh, một chất liệu riêng: len đan. Thẻ và phím là len đan từng mũi, phím đang chọn đổi màu lan theo từng mũi, đường ngăn là mũi khâu, chân cửa sổ có cây thông và tuần lộc như trên áo len Noel, tiếng là tiếng chuông. Nó đứng cạnh bốn chất liệu như lựa chọn thứ năm, không thay chúng. `Material.season-name` là tên để hiện. App tự quyết định khi nào đưa ra và khi nào cất đi; nhớ chất liệu người dùng chọn trước đó để trả lại khi hết mùa.
 
 ## Bộ cài
 

@@ -155,6 +155,11 @@ pub(crate) fn one(slot: usize, look: Look, dark: bool, scale: f32, mark: &Mark) 
                 None => picture(mark, look, dark, part, side as usize, fib),
             };
             let when = match part {
+                // Knitting grows by whole stitches.
+                MarkPart::Body if look == Look::Christmas => times([256.0; 2], 0.75, |x, y| {
+                    let ([a, b], late) = mark.stitch(x, y);
+                    reached(&mark.flow, a, b) + late
+                }),
                 MarkPart::Body => times([256.0; 2], 0.75, |x, y| reached(&mark.flow, x, y)),
                 MarkPart::Tip if look == Look::Ink => times([256.0; 2], 0.75, |x, y| {
                     // Not a true circle: the paper drinks unevenly.
@@ -166,12 +171,12 @@ pub(crate) fn one(slot: usize, look: Look, dark: bool, scale: f32, mark: &Mark) 
             Picture { image, when }
         }
         (slot::HAT | slot::SNOW, _) => {
-            let at = christmas::hat(fib);
+            let at = christmas::hat();
             let k = 256.0 / MARK[2];
             let hat = slot == slot::HAT;
             // Both are one drawing; each picture shows its own side of it.
             plain(paint([MARK[2]; 2], scale, |x, y| {
-                if (x * k < 148.0) == hat {
+                if (x * k < 126.0) == hat {
                     at(x * k, y * k, k / scale)
                 } else {
                     clear()
@@ -195,10 +200,10 @@ pub(crate) fn one(slot: usize, look: Look, dark: bool, scale: f32, mark: &Mark) 
         },
         (5, Look::Ink) => plain(paint([BOAT[2], BOAT[3]], scale, ink::boat(dark))),
         (0..=3, Look::Christmas) => {
-            let at = christmas::night(slot, if dark { 2 } else { 0 }, fib);
+            let at = christmas::night(slot, if dark { 2 } else { 0 });
             plain(paint([HILLS[2], HILLS[3]], scale, |x, y| at(x + HILLS[0], y)))
         }
-        (6..=9, Look::Christmas) => plain(paint(full, scale, christmas::wrap(slot - 6, fib, mark))),
+        (6..=9, Look::Christmas) => plain(paint(full, scale, christmas::wrap(slot - 6, mark))),
         (10 | 11, Look::Christmas) => plain(paint(full, scale, christmas::band(slot == 11))),
         (12, Look::Christmas) => plain(paint([BOW[2], BOW[3]], scale, christmas::bow())),
         _ => plain(Canvas::new(1.0, 1.0, 1.0)),
