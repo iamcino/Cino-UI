@@ -436,6 +436,11 @@ export global Theme {
         : (glass ? accent.with-alpha(dark ? 0.40 : 0.28) : transparent);
     out property <color> pill-bg: hc ? sc.button-face
         : (glass ? (dark ? #ffffff16 : #ffffff88) : group-alt);
+    // Hairline around a secondary button. In light Cinder its fill is only
+    // 1.02:1 on the window, so the edge is what shows a button is there.
+    // Glass has its own rim.
+    out property <color> pill-edge: hc ? sc.button-text
+        : (glass ? transparent : (dark ? #ffffff24 : #00000026));
     out property <color> knob: hc ? sc.button-text
         : (glass ? (dark ? #ffffffd8 : #fffffff2) : #ffffff);
     // Knob of an on switch: it sits on `accent-fill`, so it takes the

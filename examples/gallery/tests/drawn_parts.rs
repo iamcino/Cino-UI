@@ -173,3 +173,37 @@ fn number_box_follows_the_app_after_an_edit() {
         ui.get_value()
     );
 }
+
+/// WCAG contrast of two opaque pixels.
+fn contrast(a: Rgba8Pixel, b: Rgba8Pixel) -> f64 {
+    let light = |p: Rgba8Pixel| {
+        let f = |v: u8| {
+            let v = f64::from(v) / 255.0;
+            if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+        };
+        0.2126 * f(p.r) + 0.7152 * f(p.g) + 0.0722 * f(p.b)
+    };
+    let (a, b) = (light(a), light(b));
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
+}
+
+/// The fill of a secondary button is nearly the window's own colour in light
+/// Cinder: its edge has to show where the button is.
+#[test]
+fn secondary_button_has_a_visible_edge() {
+    cino_ui::render::init().unwrap();
+    for (dark, high_contrast, floor) in [(false, false, 1.3), (true, false, 1.3), (true, true, 3.0)] {
+        for scale in [1.0, 1.5, 2.0] {
+            let ui = ButtonProbe::new().unwrap();
+            ui.global::<Motion>().set_reduced(true);
+            ui.global::<Theme>().set_dark(dark);
+            ui.global::<Theme>().set_high_contrast(high_contrast);
+            ui.show().unwrap();
+            let image = cino_ui::render::render(ui.window(), 140, 80, scale, Duration::from_millis(50)).unwrap();
+            let px = |v: f32| (v * scale) as usize;
+            let row = &image.as_slice()[px(36.0) * image.width() as usize..];
+            let best = (px(18.0)..px(23.0)).map(|x| contrast(row[x], row[px(10.0)])).fold(0.0, f64::max);
+            assert!(best >= floor, "dark {dark}, high contrast {high_contrast}, scale {scale}: {best:.2}");
+        }
+    }
+}

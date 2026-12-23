@@ -48,7 +48,7 @@
   gap: var(--cino-sp-2);
   min-height: var(--cino-app-h, 32px);
   padding: 0 var(--cino-sp-4);
-  border: 1px solid var(--cino-separator);
+  border: 1px solid var(--cino-pill-edge);
   border-radius: var(--cino-r-control);
   background: var(--cino-pill-bg);
   color: var(--cino-label);

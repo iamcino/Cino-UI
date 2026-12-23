@@ -743,6 +743,8 @@ export component PillButton {
             fill: root.primary
                 ? (ta.pressed ? Theme.pill-primary-bg.darker(15%) : Theme.pill-primary-bg)
                 : (ta.pressed ? Theme.pill-bg.darker(8%) : Theme.pill-bg);
+            stroke: root.primary ? transparent : Theme.pill-edge;
+            stroke-width: root.primary || Theme.glass ? 0px : 1px;
             rim-stops: Theme.glass-control-rim-stops;
             rim-width: Theme.glass ? 1px : 0px;
             shadow-blur: Theme.glass ? (ta.pressed ? 3px : 6px) : 0px;

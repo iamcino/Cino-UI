@@ -31,7 +31,7 @@ COLORS = [
     "label", "label2", "label3",
     "separator", "control-off-ring", "sidebar-sel", "sidebar-hover", "sel-outline",
     "accent", "accent-fill", "accent-text", "on-accent",
-    "pill-bg", "pill-primary-bg",
+    "pill-bg", "pill-edge", "pill-primary-bg",
     "success", "success-text", "warning", "warning-text", "danger", "danger-text",
     "scrim", "shadow", "focus-ring",
 ]
@@ -129,7 +129,7 @@ def render(text: str) -> str:
         "    --cino-separator: CanvasText; --cino-control-off-ring: CanvasText;",
         "    --cino-sidebar-sel: Highlight; --cino-sidebar-hover: Canvas; --cino-sel-outline: Highlight;",
         "    --cino-accent: Highlight; --cino-accent-fill: Highlight; --cino-accent-text: LinkText; --cino-on-accent: HighlightText;",
-        "    --cino-pill-bg: ButtonFace; --cino-pill-primary-bg: Highlight;",
+        "    --cino-pill-bg: ButtonFace; --cino-pill-edge: ButtonText; --cino-pill-primary-bg: Highlight;",
         "    --cino-focus-ring: Highlight; --cino-shadow: transparent; --cino-scrim: transparent;",
         "  }",
         "}",
