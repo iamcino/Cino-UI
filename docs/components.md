@@ -93,7 +93,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `NumberBox` | Ô số có nút tăng giảm. Lên/Xuống theo `step`, Page Up/Down gấp 10. Chữ sai thì trả giá trị cũ, ngoài khoảng thì kẹp lại. `unit`, `decimals`. Nối hai chiều: `value <=> root.x` |
 | `TooltipBubble` | Hình dạng gợi ý theo kit, đặt trong phần tử `Tooltip` có sẵn của Slint |
 | `Expander` | Thẻ có tiêu đề mở hoặc gập phần nội dung con |
-| `SelectorBar` | Hàng tab trên cùng trang (bố cục 4); Trái/Phải đổi tab ngay, Home/End; hẹp thì cuộn ngang và giữ tab đang chọn trong khung; vạch đánh dấu trượt sang tab mới |
+| `SelectorBar` | Hàng tab trên cùng trang (bố cục 4); Trái/Phải đổi tab ngay, Home/End; hẹp thì cuộn ngang và giữ tab đang chọn trong khung; indicator trượt sang tab mới |
 | `Breadcrumb` | Đường dẫn "Dự án › Cino UI › Cài đặt"; bấm mục trước gọi `clicked(i)`, mục cuối là trang hiện tại |
 | `CommandBar`, `CommandButton`, `CommandSeparator` | Hàng lệnh trên nội dung (bố cục 5); `show-label: false` chỉ hiện icon, tên thành gợi ý; `checked` cho nút bật tắt |
 | `EmptyState` | Trạng thái rỗng (quy tắc 10): icon, một câu, một nút chính |
@@ -126,7 +126,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `CountdownPill` | Nhãn đếm ngược; callback `expired` bắn một lần khi chạm 0 |
 | `PathPicker` | Ô chọn đường dẫn kèm tooltip và danh sách gần đây |
 | `ContextEntry` | Struct một dòng menu: `key`, `label`, `enabled` |
-| `ContextMenu` | Menu ngữ cảnh trong cửa sổ; mũi tên lên xuống vòng quanh, Esc gọi `dismissed()`; một vệt sáng trượt tới hàng dưới con trỏ. Danh sách tuỳ chọn theo thứ tự của `entries`: `icons`, `notes` (dòng thứ hai), `danger` |
+| `ContextMenu` | Menu ngữ cảnh trong cửa sổ; mũi tên lên xuống vòng quanh, Esc gọi `dismissed()`; highlight trượt tới hàng dưới con trỏ. Danh sách tuỳ chọn theo thứ tự của `entries`: `icons`, `notes` (dòng thứ hai), `danger` |
 | `Toast` | Báo ngắn nổi, tự ẩn sau `duration` (mặc định 3 giây) |
 
 ## Khối bố cục
@@ -148,7 +148,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 |---|---|
 | `Material` | Global: đang dùng chất liệu nào (`kind`), màu chữ, bo góc, thời lượng và âm thanh của nó |
 | `MaterialGround` | Nền cửa sổ; `see-through` cho kính thật |
-| `MaterialSurface`, `MaterialPart` | Một bề mặt, app đặt kích thước: `card` (thẻ), `well` (lõm) hoặc `key` (phím) |
+| `MaterialSurface`, `MaterialPart` | Một surface, app đặt kích thước: `card` (thẻ), `well` (lõm) hoặc `key` (phím) |
 | `MaterialRule` | Đường giữa hai hàng: rãnh men, cạnh sáng, nếp gấp, nét bút |
 | `MaterialKey`, `KeyFace` | Phím giữ trạng thái bật, hoặc chỉ làm một việc khi `checkable: false`; chữ hoặc `icon`. `KeyFace` chỉ là phần vẽ, dùng cho phím tự làm |
 | `MaterialButton` | Nút, `primary` cho nút chính; `progress` tô dần ngay trong nút và hiện phần trăm |
@@ -171,7 +171,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `StateCard` | Đầu cửa sổ nhỏ: trạng thái bằng chữ lớn, trượt khi đổi, một dòng chi tiết và một điều khiển đặt bên trong |
 | `RollingNumber` | Số nguyên tới 7 chữ số; chỉ chữ số thay đổi mới lăn. `unit` nhạt hơn số |
 | `SplitBar`, `SplitPart` | Một thanh chia thành các phần, mỗi phần có tên và giá trị; `total` là cả thanh |
-| `TickMeter` | Thước vạch, vạch sáng cuối cao hơn, kèm con số |
+| `TickMeter` | Gauge dạng tick, tick sáng cuối cao hơn, kèm con số |
 
 ## Điện thoại và máy tính bảng
 

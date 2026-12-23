@@ -2,9 +2,9 @@
 
 **Tiếng Việt** · [English](materials.en.md)
 
-Bốn giao diện cho cửa sổ nhỏ, mỗi giao diện dựng theo một vật thật: **Sứ**, **Kính**, **Giấy** và **Mực**. Bề mặt được tính ngay trên máy theo đúng kích thước, tỉ lệ màn hình và màu đang dùng, nên không kèm file ảnh nào và sắc nét ở mọi tỉ lệ. Mười chín tiếng động cũng được tính ra.
+Bốn theme cho cửa sổ nhỏ, mỗi cái dựng theo một vật thật: **Sứ**, **Kính**, **Giấy** và **Mực**. Surface được tính ngay trên máy theo đúng kích thước, screen scale và màu đang dùng, nên không kèm file ảnh nào và sắc nét ở mọi mức scale. Mười chín tiếng động cũng được tính ra.
 
-Chúng đứng cạnh Cinder và Liquid Glass, không thay đổi hai giao diện đó. App không bật feature `materials` thì không mang theo phần vẽ này.
+Chúng đứng cạnh Cinder và Liquid Glass, không thay đổi hai theme đó. App không bật feature `materials` thì không mang theo phần vẽ này.
 
 ## Bật lên
 
@@ -18,7 +18,7 @@ Export global từ file `.slint` chính của app:
 export { Theme, Lang, Material } from "@cino-ui";
 ```
 
-Nối ngay sau khi tạo cửa sổ, rồi chọn chất liệu (0 Sứ, 1 Kính, 2 Giấy, 3 Mực):
+Nối ngay sau khi tạo cửa sổ, rồi chọn material (0 Sứ, 1 Kính, 2 Giấy, 3 Mực):
 
 ```rust
 let ui = MainWindow::new()?;
@@ -71,9 +71,9 @@ Danh sách đủ các thành phần nằm ở [Component](components.md#chất-l
 
 ## Màu
 
-Chữ trên chất liệu dùng `Material.ink`, `Material.ink2` (chữ phụ), `Material.words` (màu nhấn) và `Material.on-fill` (trên phím đang bật). Các màu này đạt 4,5:1 trên bề mặt đã vẽ, cả sáng lẫn tối, và có bài thử trong gallery giữ mức đó.
+Chữ trên material dùng `Material.ink`, `Material.ink2` (chữ phụ), `Material.words` (màu accent) và `Material.on-fill` (trên phím đang bật). Các màu này đạt 4,5:1 trên surface đã vẽ, cả sáng lẫn tối, và có bài thử trong gallery giữ mức đó.
 
-Phím đang bật mang màu của chính chất liệu: xanh cobalt, kính xanh, dấu son, mực đen. `Material.theme-accent: true` thì dùng màu nhấn của app. Cặp màu đó chưa được đo với mọi màu nhấn.
+Phím đang bật mang màu của chính material: xanh cobalt, kính xanh, dấu son, mực đen. `Material.theme-accent: true` thì dùng accent của app. Cặp màu đó chưa được đo với mọi accent.
 
 ## Kính thật
 
@@ -90,7 +90,7 @@ Số của từng tiếng theo thứ tự trong `cino_ui::sound::Cue`. Từ Rust
 
 ## Tốn bao nhiêu
 
-- Bề mặt được giữ lại sau lần vẽ đầu, tối đa 24 MB, cái cũ nhất bị bỏ trước. `cino_ui::material::forget()` xoá sạch khi cửa sổ đóng.
+- Surface được cache sau lần vẽ đầu, tối đa 24 MB, cái cũ nhất bị bỏ trước. `cino_ui::material::forget()` xoá sạch khi cửa sổ đóng.
 - Cửa sổ đứng yên thì không vẽ gì. Khi một phím đang đổi, chỉ phím đó được vẽ lại.
-- Đưa logo (`art`, hình trong `MaterialPicker`) đúng kích thước điểm ảnh khi hiện. Bộ vẽ phần mềm không làm mịn ảnh bị thu nhỏ.
-- Đừng cho chiều rộng hay chiều cao của bề mặt chuyển động: mỗi bước là một hình mới.
+- Đưa logo (`art`, hình trong `MaterialPicker`) đúng kích thước pixel khi hiện. Software renderer không làm mịn ảnh bị thu nhỏ.
+- Đừng cho chiều rộng hay chiều cao của surface chạy animation: mỗi bước là một hình mới.
