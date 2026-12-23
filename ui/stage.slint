@@ -27,6 +27,10 @@ export global Tone {
     private property <float> hue: Theme.accent.to-oklch().hue;
     // How much of the hue the surfaces take: none for a grey accent.
     private property <float> tint: min(1.0, Theme.accent.to-oklch().chroma / 0.12);
+    // Any other surface of the same tone: lightness, and chroma at full tint.
+    public pure function shade(lightness: float, chroma: float) -> color {
+        return oklch(lightness, chroma * tint, hue);
+    }
 
     // The window.
     out property <color> canvas: hc ? Theme.window-bg
@@ -49,7 +53,7 @@ export global Tone {
     private property <bool> bright: !hc && (Theme.dark || Theme.accent.to-oklch().lightness >= 0.65);
     out property <color> flood: bright && !Theme.dark
         ? oklch(max(Theme.accent.to-oklch().lightness, 0.70), Theme.accent.to-oklch().chroma, hue)
-        : Theme.accent-fill;
+        : hc || Theme.dark ? Theme.accent-fill : oklch(0.55, Theme.accent.to-oklch().chroma * 1.06, hue);
     out property <color> on-flood: hc ? Theme.on-accent
         : bright ? oklch(0.2, 0.05 * tint, hue) : #ffffff;
     // A quieter fill, for things that are on around the Stage.
