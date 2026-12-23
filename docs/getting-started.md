@@ -35,6 +35,7 @@ Các feature của kit:
 | `android` | Rung nhẹ khi chạm trên Android |
 | `render` | Vẽ màn hình ra file PNG, không cần màn hình thật |
 | `materials` | Dùng Sứ, Kính, Giấy, Mực hoặc âm thanh của chúng. Xem [Chất liệu và âm thanh](materials.md) |
+| `gl` | Cho card đồ hoạ vẽ cảnh của [bộ cài](setup.md). Kéo theo `materials` và `renderer-femtovg` |
 | `glass-optics` | Thấu kính vẽ bằng CPU để trình diễn. App thường không cần |
 
 Feature `windows` không làm gì trên hệ khác, nên để chung một dòng cũng được.
@@ -146,7 +147,7 @@ Nếu dùng struct `prefs::Appearance`, lưu ý `..Default::default()` để c�
 | `renderer-skia` | Đủ hiệu ứng kính trong app. Chạy với `SLINT_BACKEND=winit-skia` | File exe lớn hơn, build lâu, cần toolchain C++ |
 | `renderer-software` | Không cần GPU | Tốn CPU khi cuộn và chuyển động |
 
-Bật cùng một renderer ở cả `slint` và `cino-ui`. Chưa rõ chọn gì thì lấy FemtoVG.
+Bật cùng một renderer ở cả `slint` và `cino-ui`. Chưa rõ chọn gì thì bật FemtoVG kèm `renderer-software`: Slint thử GPU trước, không được mới dùng CPU.
 
 ## Slint edition
 

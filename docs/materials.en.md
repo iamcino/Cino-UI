@@ -18,7 +18,7 @@ Export the global from the app's main `.slint`:
 export { Theme, Lang, Material } from "@cino-ui";
 ```
 
-Connect it right after the window is made, and choose the material (0 porcelain, 1 glass, 2 paper, 3 ink):
+Connect it right after the window is made, and choose the material (0 porcelain, 1 glass, 2 paper, 3 ink, 4 the season):
 
 ```rust
 let ui = MainWindow::new()?;
@@ -68,6 +68,14 @@ MaterialGround {
 ```
 
 Every part is listed in [Components](components.en.md#materials).
+
+## The season
+
+`Material.kind: 4` is Christmas: paper under snow, pine and red, and bells. It stands beside the four materials as a fifth choice and replaces none of them. `Material.season-name` is the name to show. The app decides when to offer it and when to put it away; remember the material people had before, and go back to it when the season ends.
+
+## Setup
+
+The large scene of each material is in `SetupLayout`. See [Setup window](setup.en.md).
 
 ## Colour
 

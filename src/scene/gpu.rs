@@ -109,7 +109,7 @@ impl Gpu {
             // SAFETY: called between two draws, with the context current.
             unsafe {
                 let kept = texture(&self.gl, glow::CLAMP_TO_EDGE).ok();
-                if let Some(old) = std::mem::replace(&mut self.kept, Some(self.target)) {
+                if let Some(old) = self.kept.replace(self.target) {
                     self.gl.delete_texture(old);
                 }
                 match kept {
@@ -438,10 +438,8 @@ impl Drop for Gpu {
                 self.gl.delete_vertex_array(layout);
             }
             self.gl.delete_buffer(self.buffer);
-            for t in [Some(self.target), Some(self.behind), self.kept, self.washi] {
-                if let Some(t) = t {
-                    self.gl.delete_texture(t);
-                }
+            for t in [Some(self.target), Some(self.behind), self.kept, self.washi].into_iter().flatten() {
+                self.gl.delete_texture(t);
             }
             self.gl.delete_framebuffer(self.frame);
         }

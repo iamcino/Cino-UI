@@ -49,13 +49,27 @@ says when every point is reached. One number from 0 to 1 then reveals the layer.
   range and the colour wash the second.
 - Ink: the map follows the brush and the grain of the paper. The front is dark and
   wet, and pales behind.
-- Paper: no map. The layer turns on a hinge at its foot, and its tone changes with
-  the angle.
-- Cut glass: no map. A few dozen small solids, turned and drawn as triangles, with
-  one lamp that moves. They stream in with the work and stop when it is done.
+- Paper: no map. The ground is one sheet of triangles in real 3D that folds up;
+  each face takes its tone from the angle to the lamp.
+- Glass: no map. One long sheet flows through the window in a single gesture. A
+  few loose shards beside it look like litter; many look like noise.
+- A mark of glass bends what moves behind it, so draw it last, over the scene.
+- People and animals: polygons with joints, drawn fresh for each frame. A finished
+  picture that slides looks like a sticker.
 
-A few layers, one number each, nothing drawn while nothing moves. Proven in a web
-prototype only; measure it before relying on it in Slint.
+A few layers, one number each, nothing drawn while nothing moves.
+
+### In the kit (`src/scene/`)
+
+- A scene is a pure function of a pose (how far the work, the end, the removal).
+  Any moment can be drawn alone, so it can be tested and photographed.
+- `story.rs` lists what to draw; the graphics card (`gl`) and the CPU draw the same
+  list. The CPU is the fallback, so it must keep up: 10 to 35 ms a frame at
+  760x500 on four cores.
+- Words follow the scene, not the program: "done" shows when the last piece lands,
+  and their colour changes when the picture behind them does.
+- Paint pictures on a thread, the largest thing first. Until a small picture is
+  there, show its colour, never an empty white disc.
 
 ## By material
 

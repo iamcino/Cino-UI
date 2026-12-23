@@ -664,6 +664,36 @@ fn send_tabs(key: &str, count: u32) -> String {
     }
 }
 
+/// A window that shows `SetupLayout`: 0 install, 1 update with the season, 2 remove.
+fn setup_window(from: &GalleryWindow, what: i32) -> Result<(SetupWindow, cino_ui::scene::stage::Stage), slint::PlatformError> {
+    let setup = SetupWindow::new()?;
+    cino_ui::bind_materials!(setup.global::<Material>());
+    setup.global::<Theme>().set_dark(from.global::<Theme>().get_dark());
+    setup.global::<Lang>().set_english(from.global::<Lang>().get_english());
+    setup.global::<Motion>().set_reduced(from.global::<Motion>().get_reduced());
+    let kind = if what == 1 { 4 } else { from.global::<Material>().get_kind() };
+    setup.global::<Material>().set_kind(kind);
+    setup.set_state(match what {
+        1 => SetupState::Upgrade,
+        2 => SetupState::Remove,
+        _ => SetupState::Start,
+    });
+    let stage = cino_ui::bind_setup!(setup, SetupStage, cino_ui::scene::mark::Mark::default());
+    let weak = setup.as_weak();
+    setup.on_close(move || {
+        if let Some(ui) = weak.upgrade() {
+            let _ = ui.hide();
+        }
+    });
+    let weak = setup.as_weak();
+    setup.on_drag(move || {
+        if let Some(ui) = weak.upgrade() {
+            cino_ui::window::drag(ui.window());
+        }
+    });
+    Ok((setup, stage))
+}
+
 fn interactive() -> Result<(), slint::PlatformError> {
     #[cfg(windows)]
     cino_ui::windows::select_backend();
@@ -800,6 +830,19 @@ fn interactive() -> Result<(), slint::PlatformError> {
         }
     });
     let w = ui.as_weak();
+    let from = ui.as_weak();
+    // The last setup window that was opened, and its scenes.
+    let opened = RefCell::new(None);
+    ui.on_open_setup(move |what| {
+        let Some(ui) = from.upgrade() else { return };
+        match setup_window(&ui, what) {
+            Ok(setup) => {
+                let _ = setup.0.show();
+                opened.replace(Some(setup));
+            }
+            Err(e) => eprintln!("setup window: {e}"),
+        }
+    });
     ui.on_drag_window(move || {
         if let Some(ui) = w.upgrade() {
             cino_ui::window::drag(ui.window());
@@ -1024,19 +1067,47 @@ fn table_sort_number(column: i32, cell: &str) -> f64 {
 /// The README and docs pictures: `--showcase <dir> [--only <name>]`.
 /// `--phones <dir>` adds the phone picture from the screens that
 /// `cino-ui-mobile --render <dir>` drew.
+/// The setup window at the end of its work, in the season and in each material.
+fn render_setups(only: &str, dir: &Path, meta: &cino_ui::render::Meta) -> Result<(), slint::PlatformError> {
+    let looks = [("setup", 4), ("setup-porcelain", 0), ("setup-glass", 1), ("setup-paper", 2), ("setup-ink", 3)];
+    for (name, kind) in looks.into_iter().filter(|s| only.is_empty() || s.0 == only) {
+        for v in cino_ui::render::VARIANTS {
+            let ui = SetupWindow::new()?;
+            ui.global::<Theme>().set_dark(v.dark);
+            ui.global::<Lang>().set_english(v.english);
+            ui.global::<Motion>().set_reduced(true);
+            ui.global::<Material>().set_kind(kind);
+            ui.set_state(SetupState::Done);
+            let stage = cino_ui::bind_setup!(ui, SetupStage, cino_ui::scene::mark::Mark::default());
+            ui.window().dispatch_event(slint::platform::WindowEvent::ScaleFactorChanged { scale_factor: 1.5 });
+            ui.show()?;
+            stage.still();
+            let path = dir.join(v.file_name(name));
+            let mut m = meta.with(v, 760, 500, 1.5);
+            m.screen = name.into();
+            cino_ui::render::save(ui.window(), &path, &m).map_err(|e| slint::PlatformError::Other(e.to_string()))?;
+            println!("{}", path.display());
+            ui.hide()?;
+        }
+    }
+    Ok(())
+}
+
 fn render_showcase(args: &[String], dir: &Path) -> Result<(), slint::PlatformError> {
     cino_ui::render::init()?;
     let only = arg_value(args, "--only").unwrap_or_default();
-    let (width, height) = (1360, 880);
     let meta = cino_ui::render::Meta {
         app: "cino-ui-showcase".into(),
         app_version: env!("CARGO_PKG_VERSION").into(),
         commit: env!("CINO_UI_CAPTURE_COMMIT").into(),
         ..Default::default()
     };
+    if only.is_empty() || only.starts_with("setup") {
+        render_setups(&only, dir, &meta)?;
+    }
     // (name, scene, Liquid Glass)
     let phones = arg_value(args, "--phones").map(PathBuf::from);
-    let mut scenes = vec![("overview", 0, false), ("notes", 1, false), ("settings", 2, false), ("glass", 0, true)];
+    let mut scenes = vec![("overview", 0, false), ("notes", 1, false), ("settings", 2, false), ("glass", 0, true), ("small", 4, false)];
     if phones.is_some() {
         scenes.push(("phones", 3, false));
     }
@@ -1049,6 +1120,11 @@ fn render_showcase(args: &[String], dir: &Path) -> Result<(), slint::PlatformErr
             ui.global::<Lang>().set_english(v.english);
             ui.global::<Motion>().set_reduced(true);
             ui.set_scene(scene);
+            let (width, height) = if scene == 4 { (960, 520) } else { (1360, 880) };
+            if scene == 4 {
+                cino_ui::bind_materials!(ui.global::<Material>());
+                ui.global::<Material>().set_kind(4);
+            }
             if name == "settings" {
                 theme.set_accent(slint::Color::from_rgb_u8(0xaf, 0x52, 0xde));
             }

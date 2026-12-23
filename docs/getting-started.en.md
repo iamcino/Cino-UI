@@ -35,6 +35,7 @@ The kit's features:
 | `android` | You want light touch feedback on Android |
 | `render` | You draw screens to PNG files without a display |
 | `materials` | You use porcelain, glass, paper and ink, or their sounds. See [Materials and sounds](materials.en.md) |
+| `gl` | The graphics card draws the scenes of the [setup window](setup.en.md). Brings `materials` and `renderer-femtovg` |
 | `glass-optics` | You show the CPU lens demo. Ordinary apps do not need it |
 
 The `windows` feature does nothing on other systems, so one line is enough.
@@ -146,7 +147,7 @@ If you use the `prefs::Appearance` struct, note that `..Default::default()` leav
 | `renderer-skia` | Every glass effect inside the app. Run with `SLINT_BACKEND=winit-skia` | Larger exe, slow build, needs a C++ toolchain |
 | `renderer-software` | Needs no GPU | Uses the CPU when scrolling and animating |
 
-Turn on the same renderer in both `slint` and `cino-ui`. If in doubt, take FemtoVG.
+Turn on the same renderer in both `slint` and `cino-ui`. If in doubt, turn on FemtoVG together with `renderer-software`: Slint tries the graphics card first and uses the CPU when that fails.
 
 ## Slint edition
 

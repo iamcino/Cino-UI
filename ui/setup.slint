@@ -1,0 +1,540 @@
+// The setup window (0.16): one scene that the work itself brings to life. The
+// mark takes its colour while files are copied, the scene grows around it, and
+// the last piece falls into place when it is done.
+//
+// Connect it once from Rust and keep what it returns (crate feature
+// `materials`, and `gl` to let the graphics card draw):
+//
+//     let _stage = cino_ui::bind_setup!(ui, SetupStage, mark);
+
+import { Theme } from "theme.slint";
+import { Lang } from "lang.slint";
+import { Motion, Curves } from "motion.slint";
+import { Icon } from "icons.slint";
+import { Fluent } from "fluent.slint";
+import { FocusRing, InputModality } from "focus.slint";
+import { SmoothRect } from "smooth.slint";
+import { Material, MaterialGround } from "material.slint";
+
+export enum SetupState {
+    start,
+    // An older version is there: its settings are kept.
+    upgrade,
+    working,
+    done,
+    failed,
+    // Taking the app off again: the question, the work, the end.
+    remove,
+    removing,
+    removed,
+}
+
+// Between `SetupLayout` and the scenes in Rust. Apps only re-export it.
+export global SetupStage {
+    in-out property <bool> bound: false;
+    in-out property <int> look;
+    in-out property <bool> dark;
+    in-out property <int> state;
+    in-out property <float> progress: -1;
+    in-out property <bool> reduced;
+    in-out property <bool> sounds: true;
+    in-out property <float> from-x;
+    in-out property <float> from-y;
+    // From Rust: the picture, the small round ones, and what the words may say.
+    in-out property <image> scene;
+    in-out property <[image]> thumbs;
+    in-out property <int> shown;
+    in-out property <int> seen: -1;
+    in-out property <bool> seen-dark;
+    in-out property <bool> covered;
+    callback wake();
+}
+
+struct SetupInk {
+    ink: color,
+    ink2: color,
+    fill: color,
+    on-fill: color,
+}
+
+component Appear inherits Rectangle {
+    // Changes with the words, so new ones come in from below.
+    in property <int> turn;
+    property <float> t: 1;
+    property <bool> armed: true;
+    // For the content: how far below its place it still is.
+    out property <length> rise: (1 - root.t) * 10px;
+    opacity: root.t;
+    animate t { duration: root.armed ? Motion.slow : 0ms; easing: Curves.decelerate; }
+    changed turn => {
+        root.armed = false;
+        root.t = 0;
+        start.running = true;
+    }
+    start := Timer {
+        interval: 1ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            root.armed = true;
+            root.t = 1;
+        }
+    }
+    @children
+}
+
+component PlainButton inherits Rectangle {
+    in property <string> label;
+    in property <color> tint;
+    callback clicked();
+    background: ta.pressed ? root.tint.with-alpha(0.22) : ta.has-hover ? root.tint.with-alpha(0.12) : transparent;
+    border-radius: 8px;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    @children
+    fs := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; radius: 10px; x: -2px; y: -2px; width: parent.width + 4px; height: parent.height + 4px; }
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+// A setup on one screen, 760 x 500: a name, one sentence, one option, one
+// button, and a scene. No "next, next".
+export component SetupLayout inherits Rectangle {
+    in property <SetupState> state: SetupState.start;
+    in property <string> app;
+    in property <string> version;
+    // One short sentence: what the app is.
+    in property <string> about;
+    // 0 to 1, or below 0 when the work cannot say.
+    in property <float> progress: -1;
+    // 0 to 3 a material, 4 the season.
+    in-out property <int> material: 0;
+    // Offers the season as a fifth choice. Take it away when the season is over.
+    in property <bool> season: false;
+    in property <string> option: Lang.t("Mở cùng Windows", "Start with Windows");
+    in-out property <bool> option-on: true;
+    // The box shown when the app is being removed. Empty hides it.
+    in property <string> remove-option: Lang.t("Xoá cả dữ liệu đã lưu", "Delete saved data too");
+    in-out property <bool> remove-option-on: false;
+    in property <string> remove-about: Lang.t("Gỡ cho mọi tài khoản trên máy.", "Removes it for everyone on this PC.");
+    // What to do first with the app, and one short sentence, once it is there.
+    in property <string> done-title: Lang.t("Xong rồi", "All set");
+    in property <string> done-text;
+    in property <string> error: Lang.t("Máy bạn không bị thay đổi.", "Nothing on your PC changed.");
+    in property <bool> sounds: true;
+    // The button that switches between Vietnamese and English.
+    in property <bool> languages: true;
+    // Enter installs at once: the button takes the focus when the window opens.
+    in property <bool> focus-first: true;
+    // Install, update or try again.
+    callback install();
+    callback remove();
+    callback open-app();
+    callback close();
+    callback drag();
+    callback material-chosen(int);
+    callback language-chosen(bool);
+
+    // The words follow the scene, so they never say "done" too early.
+    property <int> asked: root.state == SetupState.start ? 0 : root.state == SetupState.upgrade ? 1
+        : root.state == SetupState.working ? 2 : root.state == SetupState.done ? 3 : root.state == SetupState.failed ? 4
+        : root.state == SetupState.remove ? 5 : root.state == SetupState.removing ? 6 : 7;
+    out property <int> shown: SetupStage.bound && root.drawn && !(root.asked < 2) ? SetupStage.shown : root.asked;
+    property <bool> drawn: !Theme.high-contrast;
+    property <bool> waiting: root.shown == 0 || root.shown == 1;
+    property <bool> removes: root.shown >= 5;
+    property <bool> busy: root.shown == 2 || root.shown == 6;
+    // The colours of the words change together with the scene, not before it.
+    property <bool> staged: SetupStage.bound && root.drawn && SetupStage.seen >= 0;
+    property <int> look: clamp(root.staged ? SetupStage.seen : root.material, 0, 4);
+    property <bool> dim: root.staged ? SetupStage.seen-dark : Theme.dark;
+    property <bool> wrapped: root.drawn && root.look == 4 && root.waiting;
+    property <string> title: root.shown == 0 ? root.app
+        : root.shown == 1 ? (root.version != "" ? Lang.t("Bản ", "Version ") + root.version : Lang.t("Có bản mới", "New version"))
+        : root.shown == 2 ? (root.old ? Lang.t("Đang cập nhật", "Updating") : Lang.t("Đang cài", "Installing"))
+        : root.shown == 3 ? (root.old && root.version != "" ? Lang.t("Đã lên ", "Now on ") + root.version : root.done-title)
+        : root.shown == 4 ? Lang.t("Chưa cài được", "Not installed")
+        : root.shown == 5 ? Lang.t("Gỡ ", "Remove ") + root.app + "?"
+        : root.shown == 6 ? Lang.t("Đang gỡ", "Removing") : Lang.t("Đã gỡ", "Removed");
+    property <string> detail: root.shown == 0 ? root.about
+        : root.shown == 1 ? Lang.t("Cài đặt của bạn giữ nguyên.", "Your settings stay as they are.")
+        : root.shown == 3 ? (root.old ? (root.picks ? Lang.t("Chọn theme bạn thích.", "Pick a theme you like.") : "") : root.done-text)
+        : root.shown == 4 ? root.error : root.shown == 5 ? root.remove-about : "";
+    property <string> action: root.shown == 0 ? (root.wrapped ? Lang.t("Mở quà", "Open gift") : Lang.t("Cài đặt", "Install"))
+        : root.shown == 1 ? Lang.t("Cập nhật", "Update")
+        : root.shown == 3 ? Lang.t("Mở ", "Open ") + root.app
+        : root.shown == 4 ? Lang.t("Thử lại", "Try again")
+        : root.shown == 5 ? Lang.t("Gỡ", "Remove") : root.shown == 7 ? Lang.t("Đóng", "Close") : "";
+    property <string> box: root.waiting ? root.option : root.shown == 5 ? root.remove-option : "";
+    // An update that carries the season ends with the choice of a theme.
+    property <bool> old: false;
+    property <bool> festive: false;
+    property <bool> picks: root.shown == 0 || root.shown == 4 || (root.shown == 1 && !root.festive) || (root.shown == 3 && root.old && root.festive);
+
+    property <[SetupInk]> day: [
+        { ink: #0f2350, ink2: #34476f, fill: #1747b0, on-fill: #ffffff },
+        { ink: #0a1c40, ink2: #22365e, fill: #0a58d8, on-fill: #ffffff },
+        { ink: #3a150b, ink2: #6a3c2c, fill: #b23a22, on-fill: #fff8ec },
+        { ink: #131418, ink2: #45464d, fill: #15161a, on-fill: #ffffff },
+        { ink: #0d2b3c, ink2: #2c4a5c, fill: #c22a1c, on-fill: #ffffff },
+    ];
+    property <[SetupInk]> night: [
+        { ink: #eef4ff, ink2: #b7c8ee, fill: #dfe9ff, on-fill: #10255e },
+        { ink: #f4f7ff, ink2: #d3dff6, fill: #7cbcff, on-fill: #04101f },
+        { ink: #ffe9cd, ink2: #e4bf97, fill: #ffb158, on-fill: #2a1003 },
+        { ink: #f2f3f6, ink2: #b6b8c1, fill: #f2f3f6, on-fill: #0c0d10 },
+        { ink: #f4f7ff, ink2: #ccd8ec, fill: #d22f23, on-fill: #ffffff },
+    ];
+    // On the paper card of the present the words are always dark.
+    property <SetupInk> set: !root.drawn ? { ink: Theme.label, ink2: Theme.label2, fill: Theme.accent-fill, on-fill: Theme.on-accent }
+        : root.wrapped ? { ink: #2a1a12, ink2: #67503f, fill: #b8261b, on-fill: #ffffff }
+        : root.dim || (root.staged && root.busy && SetupStage.covered) ? root.night[root.look] : root.day[root.look];
+    property <color> top: root.wrapped ? #ffffff : root.set.ink;
+
+    function tell() {
+        SetupStage.look = root.material;
+        SetupStage.dark = Theme.dark;
+        SetupStage.state = root.asked;
+        SetupStage.progress = root.progress;
+        SetupStage.reduced = Motion.reduced;
+        SetupStage.sounds = root.sounds;
+        SetupStage.wake();
+    }
+    function act() {
+        if (root.busy) { return; }
+        if (root.shown == 3) {
+            root.open-app();
+        } else if (root.shown == 5) {
+            root.remove();
+        } else if (root.shown == 7) {
+            root.close();
+        } else {
+            root.old = root.shown == 1 || (root.shown == 4 && root.old);
+            root.festive = root.material == 4;
+            root.install();
+        }
+    }
+    function choose(i: int) {
+        if (i < 0 || i >= (root.season ? 5 : 4) || i == root.material || !root.picks) { return; }
+        SetupStage.from-x = (picker.x + (i + 0.5) * picker.cell) / 1px;
+        SetupStage.from-y = (picker.y + picker.height / 2) / 1px;
+        root.material = i;
+        root.material-chosen(i);
+        Material.touched(4);
+    }
+    property <int> given: root.material + 10 * root.asked + (Theme.dark ? 1000 : 0) + (Motion.reduced ? 2000 : 0) + (root.sounds ? 4000 : 0);
+    changed given => { root.tell(); }
+    changed progress => { root.tell(); }
+    changed state => {
+        if (root.state == SetupState.upgrade) { root.old = true; root.festive = root.season && root.material == 4; }
+        if (root.state == SetupState.start) { root.old = false; }
+    }
+
+    min-width: 760px;
+    min-height: 500px;
+    clip: true;
+    background: root.drawn ? (Theme.dark ? #0a0d14 : #f3f6fb) : Theme.window-bg;
+    if root.drawn && SetupStage.bound: Image {
+        x: 0px;
+        y: 0px;
+        width: 760px;
+        height: 500px;
+        image-fit: ImageFit.fill;
+        source: SetupStage.scene;
+    }
+    TouchArea {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 44px;
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) { root.drag(); }
+        }
+    }
+
+    // The card on the present; it slides away as the present opens.
+    card := Rectangle {
+        property <bool> on: root.wrapped;
+        x: self.on ? 34px : -400px;
+        y: 34px;
+        width: 352px;
+        height: words.y + words.height - 34px + 22px;
+        opacity: self.on ? 1 : 0;
+        background: #fbf3e2;
+        border-radius: 5px;
+        drop-shadow-blur: 22px;
+        drop-shadow-offset-y: 12px;
+        drop-shadow-color: #00000080;
+        animate x { duration: Motion.reduced ? 0ms : 500ms; easing: Curves.standard; }
+        animate opacity { duration: Motion.reduced ? 0ms : 400ms; }
+        SmoothRect { x: parent.width - 28px; y: 12px; width: 18px; height: 18px; radius: 9px; fill: #123c2b; stroke: #cfa24f; stroke-width: 3px; }
+    }
+
+    words := Rectangle {
+        property <length> small: root.wrapped ? 27px : root.title.character-count > 15 ? 34px : root.shown == 0 && root.title.character-count < 10 ? 54px : 40px;
+        x: root.wrapped ? 58px : 44px;
+        y: root.wrapped ? 52px : 58px;
+        width: root.wrapped ? 296px : 330px;
+        height: column.preferred-height;
+        column := VerticalLayout {
+            alignment: start;
+            lines := Appear {
+                turn: root.shown;
+                height: head.preferred-height;
+                accessible-role: text;
+                accessible-label: root.title + (root.detail != "" ? ". " + root.detail : "");
+                accessible-live-region: polite;
+                head := VerticalLayout {
+                    x: 0px;
+                    y: lines.rise;
+                    width: 100%;
+                    Text { text: root.title; color: root.set.ink; font-size: words.small; font-weight: 600; letter-spacing: -0.045 * words.small; wrap: word-wrap; animate color { duration: Motion.base; } }
+                    if root.detail != "": VerticalLayout {
+                        padding-top: 6px;
+                        Text { text: root.detail; color: root.set.ink2; font-size: Theme.fs-body + 1px; line-height-factor: 1.4; wrap: word-wrap; animate color { duration: Motion.base; } }
+                    }
+                    Rectangle { height: 14px; }
+                }
+            }
+            if root.box != "": tick := Rectangle {
+                property <bool> on: root.removes ? root.remove-option-on : root.option-on;
+                height: 40px;
+                accessible-role: checkbox;
+                accessible-label: root.box;
+                accessible-checkable: true;
+                accessible-checked: self.on;
+                accessible-action-default => { self.turn(); }
+                function turn() {
+                    if (root.removes) { root.remove-option-on = !root.remove-option-on; } else { root.option-on = !root.option-on; }
+                    Material.touched(self.on ? 2 : 3);
+                }
+                SmoothRect {
+                    x: 0px;
+                    y: 6px;
+                    width: 20px;
+                    height: 20px;
+                    radius: 6px;
+                    fill: tick.on ? root.set.fill : transparent;
+                    stroke: tick.on ? root.set.fill : root.set.ink2;
+                    stroke-width: 1.5px;
+                }
+                if tick.on: Icon { x: 3px; y: 9px; width: 14px; height: 14px; icon: Fluent.checkmark-filled; color: root.set.on-fill; }
+                label := Text { x: 30px; y: 0px; height: 32px; text: root.box; color: root.set.ink; font-size: Theme.fs-body + 1px; font-weight: 500; vertical-alignment: center; }
+                fs := FocusScope {
+                    x: 0px;
+                    y: 0px;
+                    width: 30px + label.preferred-width;
+                    height: 32px;
+                    key-pressed(event) => {
+                        if (event.text == Key.Space) {
+                            tick.turn();
+                            return accept;
+                        }
+                        reject
+                    }
+                    focus-gained(reason) => {
+                        if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                        if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+                    }
+                }
+                FocusRing { focused: fs.has-focus; radius: 8px; x: -6px; y: -1px; width: fs.width + 14px; height: 34px; }
+                TouchArea {
+                    x: 0px;
+                    y: 0px;
+                    width: fs.width;
+                    height: 32px;
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+                    }
+                    clicked => {
+                        fs.focus();
+                        tick.turn();
+                    }
+                }
+            }
+            HorizontalLayout {
+                alignment: start;
+                go := Rectangle {
+                    visible: root.action != "";
+                    width: name.preferred-width + 56px;
+                    height: 48px + Theme.line-grow;
+                    accessible-role: button;
+                    accessible-label: root.action;
+                    accessible-enabled: !root.busy;
+                    accessible-action-default => { root.act(); }
+                    property <bool> down: gt.pressed || gf.held;
+                    property <length> sink: self.down ? 2px : 0px;
+                    animate sink { duration: Motion.reduced ? 0ms : 90ms; }
+                    SmoothRect {
+                        x: 0px;
+                        y: go.sink;
+                        width: 100%;
+                        height: 100%;
+                        radius: root.look == 2 || root.wrapped ? 7px : go.height / 2;
+                        fill: gt.has-hover && !go.down ? root.set.fill.mix(root.set.on-fill, 90%) : root.set.fill;
+                    }
+                    name := Text { x: 0px; y: go.sink; width: 100%; height: 100%; text: root.action; color: root.set.on-fill; font-size: Theme.fs-body + 3px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
+                    gf := FocusScope {
+                        property <bool> held: false;
+                        enabled: root.action != "";
+                        x: 0px;
+                        y: 0px;
+                        width: parent.width;
+                        height: parent.height;
+                        key-pressed(event) => {
+                            if (event.text == Key.Space || event.text == Key.Return) {
+                                if (!event.repeat) {
+                                    self.held = true;
+                                    root.act();
+                                }
+                                return accept;
+                            }
+                            reject
+                        }
+                        key-released(event) => {
+                            self.held = false;
+                            reject
+                        }
+                        focus-lost(reason) => { self.held = false; }
+                        focus-gained(reason) => {
+                            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+                        }
+                    }
+                    FocusRing { focused: gf.has-focus; radius: root.look == 2 || root.wrapped ? 11px : go.height / 2 + 4px; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+                    gt := TouchArea {
+                        enabled: root.action != "";
+                        pointer-event(event) => {
+                            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+                        }
+                        clicked => {
+                            gf.focus();
+                            root.act();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // The themes, each a small round view into its scene.
+    picker := Rectangle {
+        property <length> cell: 62px;
+        property <int> count: root.season ? 5 : 4;
+        property <bool> live: root.picks && root.drawn;
+        x: 37px;
+        y: parent.height - 78px;
+        width: self.count * self.cell;
+        height: 56px;
+        visible: self.live || self.opacity > 0;
+        opacity: self.live ? 1 : 0;
+        animate opacity { duration: Motion.base; }
+        accessible-role: radio-group;
+        accessible-label: "Theme";
+        ps := FocusScope {
+            enabled: picker.live;
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
+            key-pressed(event) => {
+                if (event.text == Key.LeftArrow || event.text == Key.UpArrow) {
+                    InputModality.tab();
+                    root.choose(root.material - 1);
+                    return accept;
+                }
+                if (event.text == Key.RightArrow || event.text == Key.DownArrow) {
+                    InputModality.tab();
+                    root.choose(root.material + 1);
+                    return accept;
+                }
+                reject
+            }
+            focus-gained(reason) => {
+                if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+            }
+        }
+        for i in picker.count: Rectangle {
+            property <bool> on: i == root.material;
+            property <length> side: self.on ? 52px : 48px;
+            x: i * picker.cell;
+            width: picker.cell;
+            height: picker.height;
+            accessible-role: radio-button;
+            accessible-label: i == 4 ? Material.season-name : Material.names[i];
+            accessible-checkable: true;
+            accessible-checked: self.on;
+            accessible-item-index: i;
+            accessible-item-count: picker.count;
+            accessible-enabled: picker.live;
+            accessible-action-default => { root.choose(i); }
+            animate side { duration: Motion.base; easing: Curves.decelerate; }
+            if self.on: SmoothRect { width: parent.side + 10px; height: self.width; radius: self.width / 2; fill: root.set.fill; }
+            SmoothRect { width: parent.side + 4px; height: self.width; radius: self.width / 2; fill: white; }
+            // Until its picture is painted.
+            SmoothRect { width: parent.side; height: self.width; radius: self.width / 2; fill: [#9fb6e4, #bfe0ee, #e6a878, #8d8f96, #1c4a34][i]; }
+            if i < SetupStage.thumbs.length: Image { width: parent.side; height: parent.side; source: SetupStage.thumbs[i]; image-rendering: smooth; }
+            FocusRing { focused: ps.has-focus && parent.on; radius: 33px; width: parent.side + 16px; height: self.width; }
+            pt := TouchArea {
+                enabled: picker.live;
+                mouse-cursor: pointer;
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+                }
+                clicked => {
+                    ps.focus();
+                    root.choose(i);
+                }
+            }
+        }
+    }
+
+    if root.languages: PlainButton {
+        x: root.width - 96px;
+        y: 8px;
+        width: 44px;
+        height: 32px;
+        tint: root.top;
+        label: Lang.english ? "Tiếng Việt" : "English";
+        clicked => {
+            Lang.english = !Lang.english;
+            root.language-chosen(Lang.english);
+        }
+        Text { text: Lang.english ? "VI" : "EN"; color: root.top; font-size: Theme.fs-sub; font-weight: 500; }
+    }
+    PlainButton {
+        x: root.width - 48px;
+        y: 8px;
+        width: 40px;
+        height: 32px;
+        tint: root.top;
+        label: Lang.t("Đóng", "Close");
+        clicked => { root.close(); }
+        Icon { width: 14px; height: 14px; icon: Fluent.dismiss; color: root.top; }
+    }
+    init => {
+        if (root.state == SetupState.upgrade) { root.old = true; root.festive = root.season && root.material == 4; }
+        root.tell();
+        if (root.focus-first) { gf.focus(); }
+    }
+}

@@ -43,7 +43,7 @@ pub fn wrap(q: usize, fib: &Fibre) -> impl Fn(f32, f32) -> Px + Sync + '_ {
     move |x, y| {
         let mut p = clear();
         let (cx, cy) = (548., 214.);
-        let dx = if q % 2 == 0 { x - cx } else { cx - x };
+        let dx = if q.is_multiple_of(2) { x - cx } else { cx - x };
         let dy = if q < 2 { y - cy } else { cy - y };
         let d = dx.max(dy);
         if d > 24. {
@@ -319,7 +319,7 @@ fn caps(x: f32, y: f32, a: P, b: P, r: f32) -> f32 { let (dx, dy) = (b.0 - a.0, 
 fn brim(x: f32, y: f32) -> f32 { caps(x, y, (35., 61.), (99., 55.), 11.5) }
 fn pom(x: f32, y: f32) -> f32 { ((x - 21.).powi(2) + (y - 37.).powi(2)).sqrt() - 12.5 }
 /// Snow lying on the accent: round above, hanging in lobes below.
-fn cap(x: f32, y: f32) -> f32 { let u = (x - 189.5) / 36.; let top = 34. + 6. * u * u + 1.5 * (x * 0.13).sin(); let bot = 50. - 5. * u * u + 6. * (x * 0.23 + 1.2).sin().max(-0.4) + 3. * (x * 0.10).sin(); let e = caps(x, y, (161., 45.), (218., 45.), 11.5).min((top - y).max(y - bot).max((x - 189.5).abs() - 33.)); e }
+fn cap(x: f32, y: f32) -> f32 { let u = (x - 189.5) / 36.; let top = 34. + 6. * u * u + 1.5 * (x * 0.13).sin(); let bot = 50. - 5. * u * u + 6. * (x * 0.23 + 1.2).sin().max(-0.4) + 3. * (x * 0.10).sin(); caps(x, y, (161., 45.), (218., 45.), 11.5).min((top - y).max(y - bot).max((x - 189.5).abs() - 33.)) }
 fn sheet(p: &mut Px, d: f32, ds: f32, col: V, x: f32, y: f32, z: f32, fib: &Fibre, sha: f32) { p.over([0.05, 0.02, 0.03], (1. - sm(-7., 9., ds)) * sha); let (gx, gy) = (x * 2.2 + 300., y * 2.2 + 90.); let f = fib.at(gx, gy); let fs = f - fib.at(gx + 2., gy + 2.); let cl = fbm(gx * 0.014, gy * 0.014, 9) - 0.5; let c = col.map(|v| v * (1. + cl * 0.10 + fs * 0.09)); let cov = (0.5 - d / z).clamp(0., 1.); p.over(c, cov); p.over([1., 0.96, 0.9], (1. - ((d + 1.2).abs() / 1.2)).clamp(0., 1.) * cov * 0.35); }
 /// The hat, and the snow on the accent beside it, in a square 256 wide. `z` is one pixel.
 pub fn hat(fib: &Fibre) -> impl Fn(f32, f32, f32) -> Px + Sync + '_ {

@@ -78,7 +78,7 @@ fn text_reads_on_every_surface() {
     let m = ui.global::<Material>();
     m.set_bound(true);
     let mut bad = Vec::new();
-    for (index, kind) in [Kind::Porcelain, Kind::Glass, Kind::Paper, Kind::Ink].into_iter().enumerate() {
+    for (index, kind) in [Kind::Porcelain, Kind::Glass, Kind::Paper, Kind::Ink, Kind::Christmas].into_iter().enumerate() {
         for dark in [false, true] {
             ui.global::<Theme>().set_dark(dark);
             m.set_kind(index as i32);
@@ -215,4 +215,37 @@ fn numbers_are_read_whole() {
     first(&ui, AccessibleRole::Text, "Downloaded 1284 MB");
     first(&ui, AccessibleRole::Button, "More").mock_single_click(PointerEventButton::Left);
     first(&ui, AccessibleRole::Text, "Downloaded 1801 MB");
+}
+
+#[test]
+fn a_setup_goes_from_one_button_to_the_app() {
+    use crate::{SetupState, SetupWindow};
+    i_slint_backend_testing::init_no_event_loop();
+    let ui = SetupWindow::new().unwrap();
+    ui.global::<Lang>().set_english(true);
+    ui.show().unwrap();
+    let find = |role, label: &str| {
+        let query = ElementQuery::from_root(&ui).match_descendants().match_accessible_role(role);
+        query.match_accessible_label(label).find_first()
+    };
+    // The four materials and the season, one of them chosen.
+    let themes = ["Porcelain", "Glass", "Paper", "Ink", "Christmas"];
+    let chosen = themes.map(|name| find(AccessibleRole::RadioButton, name).unwrap().accessible_checked());
+    assert_eq!(chosen, [Some(true), Some(false), Some(false), Some(false), Some(false)]);
+    // The button has the focus, so Enter installs.
+    ui.window().dispatch_event(WindowEvent::KeyPressed { text: Key::Return.into() });
+    assert_eq!(ui.get_state(), SetupState::Working);
+    assert!(find(AccessibleRole::Text, "Installing").is_some());
+    assert!(find(AccessibleRole::Button, "Install").is_none());
+    ui.set_state(SetupState::Done);
+    assert!(find(AccessibleRole::Button, "Open Cino Notes").is_some());
+    ui.set_state(SetupState::Failed);
+    find(AccessibleRole::Button, "Try again").unwrap().invoke_accessible_default_action();
+    assert_eq!(ui.get_state(), SetupState::Working);
+    // Taking it off: the box is off until someone ticks it.
+    ui.set_state(SetupState::Remove);
+    let data = find(AccessibleRole::Checkbox, "Delete saved data too").unwrap();
+    assert_eq!(data.accessible_checked(), Some(false));
+    find(AccessibleRole::Button, "Remove").unwrap().invoke_accessible_default_action();
+    assert_eq!(ui.get_state(), SetupState::Removing);
 }

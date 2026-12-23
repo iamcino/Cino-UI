@@ -20,7 +20,6 @@ struct Sh {
     lo: P,
     hi: P,
     id: u32,
-    far: f32,
 }
 fn bez(a: P, c: P, b: P, t: f32) -> P {
     let u = 1. - t;
@@ -43,7 +42,7 @@ fn wide(k: Kind, u: f32, w: f32) -> f32 {
 }
 pub struct Scroll(Vec<Sh>);
 impl Scroll {
-    fn put(&mut self, p: Vec<P>, w: f32, kind: Kind, at: f32, span: f32, far: f32) {
+    fn put(&mut self, p: Vec<P>, w: f32, kind: Kind, at: f32, span: f32) {
         let m = w + 4.;
         let lo = p
             .iter()
@@ -61,20 +60,19 @@ impl Scroll {
             lo,
             hi,
             id,
-            far,
         });
     }
-    fn leaf(&mut self, a: P, ang: f32, len: f32, bend: f32, w: f32, at: f32, far: f32) {
+    fn leaf(&mut self, a: P, ang: f32, len: f32, bend: f32, w: f32, at: f32) {
         let (s, c) = ang.sin_cos();
         let b = (a.0 + c * len, a.1 + s * len);
         let m = (
             a.0 + c * len * 0.5 - s * bend,
             a.1 + s * len * 0.5 + c * bend,
         );
-        self.put(curve(a, m, b, 16), w, Kind::Leaf, at, 0.05, far);
+        self.put(curve(a, m, b, 16), w, Kind::Leaf, at, 0.05);
     }
     /// Three lobes that curl one way, as the leaf of the scroll is always drawn.
-    fn spray(&mut self, a: P, ang: f32, s: f32, side: f32, at: f32, far: f32) {
+    fn spray(&mut self, a: P, ang: f32, s: f32, side: f32, at: f32) {
         self.leaf(
             a,
             ang - 0.95 * side,
@@ -82,7 +80,6 @@ impl Scroll {
             11. * side * s,
             7.2 * s,
             at + 0.02,
-            far,
         );
         self.leaf(
             a,
@@ -91,11 +88,10 @@ impl Scroll {
             -12. * side * s,
             7.4 * s,
             at + 0.03,
-            far,
         );
-        self.leaf(a, ang, 56. * s, 16. * side * s, 10. * s, at + 0.01, far);
+        self.leaf(a, ang, 56. * s, 16. * side * s, 10. * s, at + 0.01);
     }
-    fn curl(&mut self, a: P, ang: f32, r: f32, side: f32, at: f32, far: f32) {
+    fn curl(&mut self, a: P, ang: f32, r: f32, side: f32, at: f32) {
         let mut p = vec![];
         let (mut x, mut y, mut t) = (a.0, a.1, ang);
         for i in 0..46 {
@@ -105,9 +101,9 @@ impl Scroll {
             y += t.sin() * r * 0.115;
             t += side * k * r * 0.115;
         }
-        self.put(p, 2.0, Kind::Stem, at, 0.06, far);
+        self.put(p, 2.0, Kind::Stem, at, 0.06);
     }
-    fn lotus(&mut self, c: P, up: f32, s: f32, at: f32, far: f32) {
+    fn lotus(&mut self, c: P, up: f32, s: f32, at: f32) {
         let mut petal = |ang: f32, len: f32, w: f32, bend: f32, base: f32, t: f32| {
             let a = up + ang;
             let (sn, cs) = a.sin_cos();
@@ -117,7 +113,7 @@ impl Scroll {
                 o.0 + cs * len * s * 0.5 - sn * bend * s,
                 o.1 + sn * len * s * 0.5 + cs * bend * s,
             );
-            self.put(curve(o, m, b, 16), w * s, Kind::Petal, at + t, 0.05, far);
+            self.put(curve(o, m, b, 16), w * s, Kind::Petal, at + t, 0.05);
         };
         for a in [-1.22f32, 1.22, -0.62, 0.62, 0.] {
             petal(
@@ -152,7 +148,6 @@ impl Scroll {
             Kind::Pod,
             at,
             0.03,
-            far,
         );
     }
     pub fn new() -> Self {
@@ -199,13 +194,13 @@ impl Scroll {
         let pi = std::f32::consts::PI;
         p.reverse();
         let p = p;
-        z.put(p.clone(), 2.9, Kind::Stem, 0., 0.80, 0.);
+        z.put(p.clone(), 2.9, Kind::Stem, 0., 0.80);
         let on = |u: f32| {
             let i = (((1. - u) * n as f32) as usize).clamp(1, n - 1);
             let (a, b) = (p[i], p[i - 1]);
             (a, (b.1 - a.1).atan2(b.0 - a.0))
         };
-        for (_, &(u, side, s)) in [
+        for &(u, side, s) in [
             (0.055f32, 1f32, 0.8f32),
             (0.15, -1., 0.95),
             (0.225, -1., 0.8),
@@ -220,10 +215,9 @@ impl Scroll {
             (0.925, 1., 0.9),
         ]
         .iter()
-        .enumerate()
         {
             let (a, t) = on(u);
-            z.spray(a, t + side * 0.85, s, side, (1. - u) * 0.80, 0.);
+            z.spray(a, t + side * 0.85, s, side, (1. - u) * 0.80);
             {
                 z.curl(
                     a,
@@ -231,7 +225,6 @@ impl Scroll {
                     15. * s,
                     -side,
                     (1. - u) * 0.80 + 0.01,
-                    0.,
                 );
             }
         }
@@ -250,12 +243,11 @@ impl Scroll {
                 Kind::Stem,
                 (1. - u) * 0.80,
                 0.03,
-                0.,
             );
-            z.lotus(c, up, s, (1. - u) * 0.80 + 0.03, 0.);
+            z.lotus(c, up, s, (1. - u) * 0.80 + 0.03);
         }
         let (a, t) = on(0.995);
-        z.spray(a, t, 1.05, -1., 0., 0.);
+        z.spray(a, t, 1.05, -1., 0.);
         z.0.sort_by_key(|s| (s.kind != Kind::Stem) as u8);
         z
     }

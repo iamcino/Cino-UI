@@ -4,25 +4,25 @@
 import {
     Theme, Lang, Fluent, Page, GroupBox, Segmented, Switch, ToggleRow, PillButton, SelectorBar, ContextMenu,
     Material, MaterialGround, MaterialSurface, MaterialKey, MaterialButton, MaterialSwitch,
-    KeyPicker, ModeCard, MaterialRow, MaterialOption, TrayPanel, UpdateBlock, UpdateState, SetupLayout, SetupState,
+    KeyPicker, ModeCard, MaterialRow, MaterialOption, TrayPanel, UpdateBlock, UpdateState,
     RollingNumber, SplitBar, TickMeter, StateCard,
 } from "@cino-ui";
 
 export component MaterialsPage inherits Page {
     callback status(string);
+    // 0 install, 1 update, 2 remove: each opens in a window of its own.
+    callback open-setup(int);
     in-out property <int> mode: 0;
     in-out property <string> method: "Telex";
     in-out property <UpdateState> update: UpdateState.available;
-    in-out property <SetupState> setup: SetupState.start;
     property <float> done: 0;
     Timer {
         interval: 60ms;
-        running: root.update == UpdateState.downloading || root.setup == SetupState.working;
+        running: root.update == UpdateState.downloading;
         triggered => {
             root.done = min(1, root.done + 0.02);
             if (root.done >= 1) {
                 if (root.update == UpdateState.downloading) { root.update = UpdateState.ready; }
-                if (root.setup == SetupState.working) { root.setup = SetupState.done; }
                 root.done = 0;
             }
         }
@@ -127,30 +127,19 @@ export component MaterialsPage inherits Page {
             }
         }
     }
-    Rectangle {
-        height: 500px;
-        SetupLayout {
-            x: 0px;
-            width: 620px;
-            height: 500px;
-            app: "Cino UI";
-            about: Lang.t("Bộ giao diện cho ứng dụng Windows 11.", "A set of interface parts for Windows 11 apps.");
-            art: @image-url("../../../assets/cino-ui-icon.png");
-            focus-first: false;
-            state: root.setup;
-            progress: root.done;
-            material <=> Material.kind;
-            materials: [
-                { name: Material.names[0], art: @image-url("../../../assets/cino-ui-icon.png") },
-                { name: Material.names[1], art: @image-url("../../../assets/cino-ui-icon.png") },
-                { name: Material.names[2], art: @image-url("../../../assets/cino-ui-icon.png") },
-                { name: Material.names[3], art: @image-url("../../../assets/cino-ui-icon.png") },
-            ];
-            install => {
-                root.done = 0;
-                root.setup = SetupState.working;
+    GroupBox {
+        title: "SetupLayout";
+        VerticalLayout {
+            padding: Theme.sp-4;
+            spacing: Theme.sp-3;
+            Text { text: Lang.t("Một màn hình, một nút. Cảnh dựng lên theo tiến trình.", "One screen, one button. The scene grows with the progress."); color: Theme.label2; font-size: Theme.fs-body; wrap: word-wrap; }
+            HorizontalLayout {
+                alignment: start;
+                spacing: Theme.sp-2;
+                PillButton { text: Lang.t("Cài đặt", "Install"); primary: true; clicked => { root.open-setup(0); } }
+                PillButton { text: Lang.t("Cập nhật", "Update"); clicked => { root.open-setup(1); } }
+                PillButton { text: Lang.t("Gỡ", "Remove"); clicked => { root.open-setup(2); } }
             }
-            open-app => { root.setup = SetupState.start; }
         }
     }
 }

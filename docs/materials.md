@@ -18,7 +18,7 @@ Export global từ file `.slint` chính của app:
 export { Theme, Lang, Material } from "@cino-ui";
 ```
 
-Nối ngay sau khi tạo cửa sổ, rồi chọn material (0 Sứ, 1 Kính, 2 Giấy, 3 Mực):
+Nối ngay sau khi tạo cửa sổ, rồi chọn material (0 Sứ, 1 Kính, 2 Giấy, 3 Mực, 4 mùa lễ):
 
 ```rust
 let ui = MainWindow::new()?;
@@ -68,6 +68,14 @@ MaterialGround {
 ```
 
 Danh sách đủ các thành phần nằm ở [Component](components.md#chất-liệu).
+
+## Theme mùa lễ
+
+`Material.kind: 4` là Giáng sinh: giấy phủ tuyết, màu thông và đỏ, tiếng chuông. Nó đứng cạnh bốn chất liệu như lựa chọn thứ năm, không thay chúng. `Material.season-name` là tên để hiện. App tự quyết định khi nào đưa ra và khi nào cất đi; nhớ chất liệu người dùng chọn trước đó để trả lại khi hết mùa.
+
+## Bộ cài
+
+Cảnh lớn của từng chất liệu nằm trong `SetupLayout`. Xem [Bộ cài](setup.md).
 
 ## Màu
 

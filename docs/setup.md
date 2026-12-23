@@ -1,0 +1,99 @@
+# Bộ cài
+
+**Tiếng Việt** · [English](setup.en.md)
+
+Lần gặp đầu tiên của người dùng với app. `SetupLayout` gói cả lần gặp đó trong một màn hình 760x500: một tên, một câu, một nút. Bấm nút thì cảnh bắt đầu lớn lên, logo lấy màu theo tiến trình, và miếng cuối rơi vào chỗ khi xong.
+
+Không có "Tiếp, Tiếp, Xong".
+
+## Nối vào
+
+```toml
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2"] }
+cino-ui = { version = "0.15.4", features = ["windows", "gl", "renderer-software"] }
+```
+
+`gl` cho card đồ hoạ vẽ cảnh. Máy không có card phù hợp thì CPU vẽ đúng cảnh đó.
+
+```slint
+import { SetupLayout, SetupState, Material, Lang } from "@cino-ui";
+export { Theme, Lang, Material, SetupStage, SetupState } from "@cino-ui";
+
+export component SetupWindow inherits Window {
+    in property <SetupState> state;
+    in property <float> progress: -1;
+    callback install <=> layout.install;
+    callback close <=> layout.close;
+    callback drag <=> layout.drag;
+    width: 760px;
+    height: 500px;
+    no-frame: true;
+    layout := SetupLayout {
+        app: "Cino Notes";
+        about: Lang.t("Ghi chú nhanh trên Windows.", "Quick notes on Windows.");
+        done-title: Lang.t("Ghi thôi", "Start writing");
+        state: root.state;
+        progress: root.progress;
+        material <=> Material.kind;
+    }
+}
+```
+
+```rust
+let ui = SetupWindow::new()?;
+cino_ui::bind_materials!(ui.global::<Material>());
+// Giữ `_stage` trong lúc cửa sổ còn mở.
+let _stage = cino_ui::bind_setup!(ui, SetupStage, cino_ui::scene::mark::Mark::default());
+```
+
+`bind_setup!` dùng rendering notifier của cửa sổ. Slint chỉ cho mỗi cửa sổ một cái, nên app đừng đặt thêm.
+
+## Kể từng đoạn
+
+App chỉ đổi `state`. Chữ, cảnh và tiếng đi theo.
+
+| `SetupState` | Người dùng thấy |
+|---|---|
+| `start` | Tên app, `about`, một ô chọn, nút Cài đặt |
+| `upgrade` | Phiên bản mới, và cài đặt được giữ nguyên |
+| `working` | Cảnh lớn lên theo `progress`. Để `-1` khi không biết còn bao lâu |
+| `done` | `done-title`, nút mở app |
+| `failed` | `error`, nút Thử lại. Cảnh lùi về lúc đầu |
+| `remove`, `removing`, `removed` | Hỏi lại, cảnh gỡ dần, rồi trống |
+
+Chữ "xong" chờ cảnh tới nơi mới hiện, nên hai thứ không bao giờ nói lệch nhau. `SetupLayout.shown` cho biết đoạn đang hiện.
+
+## Mùa lễ
+
+`season: true` thêm Giáng sinh làm lựa chọn thứ năm (`material: 4`). Bộ cài thành hộp quà: mở nơ, ông già Noel giao từng mảnh logo.
+
+Với bản cập nhật mang theo mùa, mở ở `state: upgrade` và `material: 4`. Cảnh mùa lo phần cập nhật, xong thì người dùng chọn theme họ thích. Hết mùa thì bỏ `season`.
+
+## Logo của bạn
+
+`Mark` là hình của logo trong ô vuông 256: các thanh, và đường màu chạy qua chúng. Thanh cuối là thanh rơi vào chỗ. Kit tự vẽ các thanh bằng sứ, kính, giấy, mực.
+
+```rust
+use cino_ui::scene::mark::{Bar, Mark};
+
+let bar = |from, to| Bar { from, to, radius: 26.0, above: -999.0, below: 999.0, tint: [[0.02, 0.20, 0.86], [0.09, 0.30, 1.0]] };
+let mark = Mark {
+    bars: vec![bar([66.0, 60.0], [66.0, 196.0]), bar([190.0, 60.0], [190.0, 196.0])],
+    flow: vec![[66.0, 34.0], [66.0, 196.0], [190.0, 34.0]],
+    hat: None,
+    ..Mark::default()
+};
+```
+
+Đã có hình vẽ riêng thì trả chúng qua `paint`: mỗi chất liệu ba hình, `Mold` (chưa có màu), `Body` và `Tip` (miếng cuối). `hat` và `snow` đặt chỗ cho mũ và tuyết của Giáng sinh; `None` là không có.
+
+## Sẵn có
+
+- Tiếng Việt và tiếng Anh, có nút đổi ngay trên cửa sổ (`languages`).
+- Sáng và tối, theo `Theme.dark`.
+- Bàn phím, trình đọc màn hình. Tương phản cao thì cảnh nhường chỗ cho màu của Windows.
+- `Motion.reduced`: không chạy cảnh, tới thẳng kết quả.
+- Âm thanh riêng cho từng chất liệu, tắt bằng `sounds: false`.
+- Cảnh đứng yên thì không vẽ gì thêm.
+
+Cần ảnh tĩnh cho tài liệu hoặc test thì gọi `_stage.still()`.

@@ -7,7 +7,8 @@
 
 # cino-ui
 
-Bộ giao diện Slint cho app Rust: Windows, Android và web, tiếng Việt và tiếng Anh.
+**Mỗi app một câu chuyện.** Bộ này lo phần còn lại: component, chuyển động, âm thanh.<br>
+Viết bằng Slint cho app Rust trên Windows và Android, kèm CSS cùng màu cho web.
 
 **Tiếng Việt** · [English](README.en.md)
 
@@ -18,25 +19,40 @@ Bộ giao diện Slint cho app Rust: Windows, Android và web, tiếng Việt v�
 [Bắt đầu](docs/getting-started.md) · [Component](docs/components.md) · [Có gì mới](CHANGELOG.md) · [Báo lỗi](https://github.com/iamcino/Cino-UI/issues)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark-vi.webp">
-  <img src="docs/images/overview-light-vi.webp" alt="Một app ghép từ component của cino-ui">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/setup-dark-vi.webp">
+  <img src="docs/images/setup-light-vi.webp" alt="Bộ cài mùa Giáng sinh: logo vừa ghép xong, ông già Noel dừng xe bên dưới">
 </picture>
+
+Đây là một bộ cài. Logo lấy màu theo tiến trình, miếng cuối rơi vào chỗ khi xong.
 
 </div>
 
 ---
 
-## Có gì trong bộ này
+## Bốn chất liệu, một mùa lễ
 
-- **Hai chủ đề, chung một bố cục.** Cinder có bề mặt đặc kiểu Windows 11, Liquid Glass có bề mặt kính trong. Cả hai có chế độ sáng, tối và màu nhấn tùy chọn.
-- **Component đủ cho một app.** Nút, ô nhập, danh sách, bảng, hộp thoại, điều hướng, khung cửa sổ, và bộ riêng cho điện thoại.
-- **Bố cục dựng sẵn.** Mười một bố cục, phần lớn tự đổi theo bề rộng cửa sổ.
-- **Nối với app bằng một lệnh.** `bootstrap!` nạp và lưu lựa chọn giao diện, theo chế độ màu, ngôn ngữ, màu nhấn và cài đặt trợ năng của Windows.
-- **Trợ năng có sẵn.** Bàn phím, trình đọc màn hình, tương phản cao và cỡ chữ lớn. CI kiểm độ tương phản và tên đọc.
-- **Hai ngôn ngữ.** Mọi chữ có sẵn đều có cặp tiếng Việt và tiếng Anh.
-- **Không theo dõi, không quảng cáo.**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/materials-dark-vi.webp">
+  <img src="docs/images/materials-light-vi.webp" alt="Bộ cài ở bốn chất liệu: Sứ, Kính, Giấy, Mực">
+</picture>
 
-Bộ này là nền móng, không phải khuôn. App tự dựng màn hình của mình từ các khối có sẵn.
+**Sứ** nở sen Thanh Hoa. **Kính** uốn một dải pha lê. **Giấy** gấp núi, thả hạc. **Mực** loang thành sơn thuỷ. **Giáng sinh** là lựa chọn thứ năm, hết mùa thì cất đi.
+
+Mọi hình và tiếng đều tính ra trên máy. Không kèm file ảnh, không kèm file âm thanh. [Chất liệu và âm thanh](docs/materials.md) · [Bộ cài](docs/setup.md)
+
+## App nhỏ, nằm cạnh khay
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/small-dark-vi.webp">
+  <img src="docs/images/small-light-vi.webp" alt="Một app nhỏ và bảng cạnh khay, theme Giáng sinh">
+</picture>
+
+## App lớn, đủ mọi thứ
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark-vi.webp">
+  <img src="docs/images/overview-light-vi.webp" alt="Một app sao lưu ghép từ component của kit">
+</picture>
 
 <table>
 <tr>
@@ -49,11 +65,23 @@ Bộ này là nền móng, không phải khuôn. App tự dựng màn hình củ
 </tr>
 </table>
 
-Ảnh vẽ thẳng từ kit, với dữ liệu mẫu. Hai app thật đang dùng cino-ui là [Yeager](docs/screenshots/yeager-dark.png) và [UDM](docs/screenshots/udm-light.png).
+Ảnh vẽ thẳng từ kit, với dữ liệu mẫu. App thật đang chạy: [Yeager](docs/screenshots/yeager-dark.png) và [UDM](docs/screenshots/udm-light.png).
+
+## Lo sẵn cho bạn
+
+| | |
+|---|---|
+| **Một lệnh là nối xong** | `bootstrap!` lưu lựa chọn, theo màu, ngôn ngữ và trợ năng của Windows |
+| **Ai cũng dùng được** | Bàn phím, trình đọc màn hình, tương phản cao, chữ lớn. CI kiểm mỗi lần sửa |
+| **Hai thứ tiếng** | Mọi chữ có sẵn đều có tiếng Việt và tiếng Anh |
+| **Nhẹ** | Vẽ bằng GPU, máy không có thì CPU vẽ thay |
+| **Riêng tư** | Không theo dõi, không quảng cáo |
+
+Không có bố cục nào bắt buộc. App tự chọn, tự thêm, tự kể chuyện của mình.
 
 ## Bắt đầu nhanh
 
-Cách nhanh nhất là chép thư mục [`examples/starter`](examples/starter). Nếu thêm vào app đang có, cần bốn chỗ:
+Chép thư mục [`examples/starter`](examples/starter) rồi sửa. Hoặc thêm vào app đang có, ở bốn chỗ:
 
 **`Cargo.toml`** (phiên bản hiện hành 0.15.4)
 
@@ -113,41 +141,40 @@ fn main() -> Result<(), slint::PlatformError> {
 }
 ```
 
-Chạy `cargo run` là có một trang cài đặt đổi được chủ đề, màu và ngôn ngữ, và nhớ lựa chọn cho lần sau. Giải thích từng bước ở [Bắt đầu](docs/getting-started.md).
+Chạy `cargo run`: một trang cài đặt đổi được theme, màu, ngôn ngữ, và nhớ cho lần sau. Từng bước ở [Bắt đầu](docs/getting-started.md).
 
-## Tài liệu
-
-| Bạn muốn | Đọc |
-|---|---|
-| Dựng app đầu tiên, chọn renderer, giảm dung lượng | [Bắt đầu](docs/getting-started.md) |
-| Tìm một component và xem nó làm gì | [Component](docs/components.md) |
-| Đổi màu, phông chữ, biểu tượng, mật độ | [Giao diện](docs/theming.md) |
-| Chọn bố cục cho màn hình | [Bố cục](docs/layouts.md) |
-| Cửa sổ không viền, Mica, kính, icon khay | [Cửa sổ Windows](docs/windows.md) |
-| Dùng chủ đề kính | [Liquid Glass](docs/liquid-glass.md) |
-| Làm app Android | [App mẫu Android](examples/mobile/README.md) |
-| Làm trang web hoặc web app cùng giao diện | [Web](web/README.md) |
-| Viết email cùng giao diện | [Mẫu email](web/email/README.md) |
-| Nâng lên phiên bản mới | [Nâng phiên bản](docs/UPGRADING.md) |
-| Hiểu vì sao thiết kế như vậy | [Thiết kế](docs/DESIGN.md) |
-| Build, kiểm tra và đóng góp | [Build](docs/BUILD.md), [Đóng góp](CONTRIBUTING.md) |
-
-## Xem thử
+Xem mọi component:
 
 ```bash
 cargo run -p cino-ui-gallery
 ```
 
-Gallery có tám trang, bày gần hết component ở chế độ sáng, tối, tiếng Việt và tiếng Anh. Ảnh chụp nằm ở [docs/screenshots](docs/screenshots/).
+## Tài liệu
+
+| Bạn muốn | Đọc |
+|---|---|
+| Dựng app đầu tiên | [Bắt đầu](docs/getting-started.md) |
+| Tìm component | [Component](docs/components.md) |
+| Chọn bố cục | [Bố cục](docs/layouts.md) |
+| Dùng Sứ, Kính, Giấy, Mực, âm thanh | [Chất liệu](docs/materials.md) |
+| Làm bộ cài | [Bộ cài](docs/setup.md) |
+| Đổi màu, phông chữ, mật độ | [Giao diện](docs/theming.md) |
+| Dùng khung cửa sổ, Mica, icon khay | [Cửa sổ Windows](docs/windows.md) |
+| Dùng theme Liquid Glass | [Liquid Glass](docs/liquid-glass.md) |
+| Làm app Android | [App mẫu](examples/mobile/README.md) |
+| Làm web, landing, email | [Web](web/README.md), [Email](web/email/README.md) |
+| Lên bản mới | [Nâng phiên bản](docs/UPGRADING.md) |
+| Hiểu vì sao kit làm vậy | [Thiết kế](docs/DESIGN.md), [Skill thiết kế](tools/skills/README.md) |
+| Build, sửa, đóng góp | [Build](docs/BUILD.md), [Đóng góp](CONTRIBUTING.md) |
 
 ## Nền tảng
 
-| Nền tảng | Tình trạng |
+| | |
 |---|---|
-| Windows 11 | Nền tảng chính. Có khung cửa sổ, Mica, kính và icon khay riêng |
-| Android 8 trở lên | Có component và app mẫu, CI build APK. Chưa thử trên điện thoại thật |
-| Web | CSS và JavaScript thuần trong `web/`, dùng cùng màu và cỡ chữ |
-| Linux | CI build và test ở mỗi thay đổi. Không có phần khung cửa sổ và khay |
+| **Windows 11** | Nền tảng chính: khung cửa sổ, Mica, kính, icon khay |
+| **Android 8+** | Component và app mẫu, CI build APK. Chưa thử trên máy thật |
+| **Web** | CSS và JavaScript thuần trong `web/` |
+| **Linux** | CI build và test mỗi lần sửa. Không có khung cửa sổ và khay |
 
 Cần Rust 1.95 trở lên và Slint 1.19.1.
 

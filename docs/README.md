@@ -9,6 +9,7 @@
 | Dùng khung cửa sổ, Mica, icon khay / Use the window frame, Mica, tray icon | [Cửa sổ Windows](windows.md) | [Windows](windows.en.md) |
 | Dùng kính / Use glass | [Liquid Glass](liquid-glass.md) | [Liquid Glass](liquid-glass.en.md) |
 | Dùng Sứ, Kính, Giấy, Mực và âm thanh / Use porcelain, glass, paper, ink and sounds | [Chất liệu](materials.md) | [Materials](materials.en.md) |
+| Làm bộ cài / Make a setup | [Bộ cài](setup.md) | [Setup window](setup.en.md) |
 | Lên bản mới / Move to a new version | [Nâng phiên bản](UPGRADING.md) | [Upgrading](UPGRADING.en.md) |
 | Hiểu vì sao kit làm vậy / See why the kit is this way | [Thiết kế](DESIGN.md) | [Design](DESIGN.en.md) |
 | Build và sửa kit / Build and change the kit | [Build](BUILD.md) | [Build](BUILD.en.md) |

@@ -393,7 +393,7 @@ pub(crate) fn village(out: &mut Shapes, p: f32, alpha: f32, dark: bool) {
             let side = if i % 2 == 0 { 0.0 } else { 200.0 };
             let at = [
                 x - 40.0 - w * 70.0 * run + chance(n + 5.0) * side,
-                y + 24.0 - (w * 3.14).sin() * 20.0 * chance(n + 2.0),
+                y + 24.0 - (w * std::f32::consts::PI).sin() * 20.0 * chance(n + 2.0),
             ];
             let puff = Place {
                 alpha: (1.0 - w) * run * 0.9 * alpha,

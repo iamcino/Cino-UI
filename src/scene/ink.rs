@@ -113,7 +113,7 @@ pub fn mount(b: usize, dark: bool, fib: &Fibre) -> impl Fn(f32, f32) -> Px + Syn
 pub fn mount_when(b: usize, fib: &Fibre) -> impl Fn(f32, f32) -> f32 + Sync + '_ {
     move |x, y| {
         let d = (y - crest(b, x)).max(0.);
-        let run = if b % 2 == 0 { 1. - x / 760. } else { x / 760. };
+        let run = if b.is_multiple_of(2) { 1. - x / 760. } else { x / 760. };
         run * 0.50
             + (d / 210.).sqrt() * 0.34
             + (fbm(x * 0.045, y * 0.045, 61 + b as u32) - 0.5) * 0.22

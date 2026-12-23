@@ -8,6 +8,7 @@ import {
     PageHeader, Page, PillButton, GroupBox, StatTile, DataTable, SortOrder, RingProgress,
     ProgressBar, Badge, BadgeTone, Row, ToggleRow, AppearanceGroup, SearchBox, Pane,
     ListRow, Avatar, RowSeparator, SmoothRect,
+    Material, MaterialGround, MaterialSurface, MaterialPart, ModeCard, MaterialRow, TrayPanel, UpdateBlock, UpdateState,
 } from "@cino-ui";
 
 component Wallpaper inherits Rectangle {
@@ -225,6 +226,80 @@ component Notes inherits Rectangle {
     }
 }
 
+// A small app in one of the materials, and its panel beside the tray.
+component Small inherits Rectangle {
+    HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        padding: 48px;
+        spacing: 40px;
+        alignment: center;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 440px;
+                height: 418px;
+                border-radius: Theme.r-window;
+                drop-shadow-blur: 36px;
+                drop-shadow-offset-y: 14px;
+                drop-shadow-color: Theme.dark ? #00000090 : #1b2f6b50;
+                clip: true;
+                MaterialGround {
+                    width: 100%;
+                    height: 100%;
+                    // The wood of the season at the foot of the window.
+                    MaterialSurface { x: 0px; y: parent.height - self.height; width: 100%; height: 104px; part: MaterialPart.scene; radius: Theme.r-window; }
+                    VerticalLayout {
+                        x: 0px;
+                        y: 0px;
+                        width: 100%;
+                        height: self.preferred-height;
+                        padding: 22px;
+                        spacing: 16px;
+                        Text { text: "Cino Focus"; color: Material.ink; font-size: 17px; font-weight: 600; }
+                        ModeCard {
+                            label: Lang.t("Chế độ", "Mode");
+                            scene: false;
+                            choices: [{ key: "F", name: Lang.t("Tập trung", "Focus") }, { key: "R", name: Lang.t("Nghỉ", "Rest") }];
+                        }
+                        MaterialSurface {
+                            height: rows.preferred-height + 6px;
+                            seed: 5;
+                            rows := VerticalLayout {
+                                y: 3px;
+                                width: 100%;
+                                height: self.preferred-height;
+                                MaterialRow { text: Lang.t("Chuyển nhanh", "Quick switch"); icon: Fluent.keyboard; keys: ["Ctrl", "Alt", "F"]; }
+                                MaterialRow { text: Lang.t("Mỗi lượt", "Each round"); icon: Fluent.history; value: Lang.t("25 phút", "25 minutes"); }
+                                MaterialRow { text: Lang.t("Tiếng báo", "Sound"); icon: Fluent.alert; value: Lang.t("Chuông", "Bells"); rule: false; }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: end;
+            padding-bottom: 14px;
+            TrayPanel {
+                title: Lang.t("Tập trung", "Focus");
+                label: Lang.t("Chế độ", "Mode");
+                keys: ["Ctrl", "Alt", "F"];
+                choices: [{ key: "F", name: Lang.t("Tập trung", "Focus") }, { key: "R", name: Lang.t("Nghỉ", "Rest") }];
+                UpdateBlock {
+                    app: "Cino Focus";
+                    version: "2.1";
+                    size: Lang.t("6,2 MB", "6.2 MB");
+                    state: UpdateState.available;
+                    notes: [Lang.t("Theme Giáng sinh", "Christmas theme"), Lang.t("Mở nhanh hơn", "Opens faster")];
+                }
+            }
+        }
+    }
+}
+
 export component ShowcaseWindow inherits Window {
     title: "Cino UI showcase";
     default-font-family: Theme.font;
@@ -236,6 +311,7 @@ export component ShowcaseWindow inherits Window {
     in property <[image]> phones;
 
     Wallpaper { width: 100%; height: 100%; }
+    if root.scene == 4: Small { width: 100%; height: 100%; }
     if root.scene == 3: HorizontalLayout {
         padding-top: 48px;
         padding-bottom: 48px;
@@ -264,7 +340,7 @@ export component ShowcaseWindow inherits Window {
             }
         }
     }
-    if root.scene != 3: SmoothRect {
+    if root.scene < 3: SmoothRect {
         x: 48px;
         y: 40px;
         width: parent.width - 96px;
@@ -278,7 +354,7 @@ export component ShowcaseWindow inherits Window {
         shadow-blur: 40px;
         shadow-offset-y: 16px;
     }
-    if root.scene != 3: Rectangle {
+    if root.scene < 3: Rectangle {
         x: 48px;
         y: 40px;
         width: parent.width - 96px;
