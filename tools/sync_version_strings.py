@@ -2,7 +2,7 @@
 import re, pathlib
 root=pathlib.Path(__file__).resolve().parents[1]
 ver=re.search(r'^version = "([^"]+)"',(root/'Cargo.toml').read_text(),re.M).group(1)
-for name in ['README.md','README.en.md','AGENTS.md','CONTRIBUTING.md','docs/getting-started.md','docs/getting-started.en.md','docs/DESIGN.md','docs/DESIGN.en.md','docs/liquid-glass.md','docs/liquid-glass.en.md']:
+for name in ['README.md','README.en.md','AGENTS.md','CONTRIBUTING.md','docs/getting-started.md','docs/getting-started.en.md','docs/DESIGN.md','docs/DESIGN.en.md','docs/liquid-glass.md','docs/liquid-glass.en.md','docs/materials.md','docs/materials.en.md']:
     p=root/name
     if not p.exists(): continue
     s=p.read_text()

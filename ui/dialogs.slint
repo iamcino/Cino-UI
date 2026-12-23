@@ -5,7 +5,7 @@ import { Theme } from "theme.slint";
 import { SmoothRect } from "smooth.slint";
 import { Lang } from "lang.slint";
 import { Motion, Curves } from "motion.slint";
-import { Cino, Icon } from "icons.slint";
+import { Cino, Icon, IconData } from "icons.slint";
 import { Fluent } from "fluent.slint";
 import { InputModality, FocusRing, FocusReturn } from "focus.slint";
 import { PillButton, TextField, ScrollBar, LinkText } from "widgets.slint";
@@ -136,7 +136,7 @@ export component Dialog inherits Rectangle {
         content := VerticalLayout {
             padding: 20px;
             spacing: 10px;
-            Text { text: root.heading; font-size: Theme.fs-title; font-weight: 700; color: Theme.label; wrap: word-wrap; }
+            Text { text: root.heading; font-size: Theme.fs-title; font-weight: 600; color: Theme.label; wrap: word-wrap; }
             if root.body != "": Text { text: root.body; font-size: Theme.fs-body; color: Theme.label2; wrap: word-wrap; }
             @children
             if root.link != "": HorizontalLayout {
@@ -365,7 +365,7 @@ export component ListSheet {
                     Text {
                         text: root.title;
                         font-size: Theme.fs-title;
-                        font-weight: 700;
+                        font-weight: 600;
                         color: Theme.label;
                         horizontal-stretch: 1;
                         overflow: elide;
@@ -546,7 +546,7 @@ export component Flyout inherits Window {
             Text {
                 text: root.badge;
                 font-size: root.badge.character-count > 1 ? 14.5px : 17px;
-                font-weight: 700;
+                font-weight: 600;
                 color: root.badge-on ? Theme.on-accent : Theme.label;
                 horizontal-alignment: center;
                 vertical-alignment: center;
@@ -999,6 +999,15 @@ export struct ContextEntry {
 // or selected. Arrows move the selection. Enter invokes the selected row.
 export component ContextMenu inherits Rectangle {
     in property <[ContextEntry]> entries;
+    // Optional, in the order of `entries`: an icon, a second line for a
+    // command that needs one, and which commands destroy something.
+    in property <[IconData]> icons;
+    in property <[string]> notes;
+    in property <[bool]> danger;
+    property <int> pointed: -1;
+    // The one row that is lit. The light glides from row to row.
+    property <int> lit: root.pointed >= 0 && root.pointed < root.entries.length ? root.pointed : root.selected;
+    property <length> row-height: Theme.h-control + Theme.line-grow + (root.notes.length > 0 ? 20px : 0px);
     in-out property <int> selected: -1;
     in property <bool> open: true;
     callback invoked(string);
@@ -1069,13 +1078,26 @@ export component ContextMenu inherits Rectangle {
     }
     FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
 
+    if root.lit >= 0 && root.lit < root.entries.length: SmoothRect {
+        x: 4px;
+        y: 4px + root.lit * (root.row-height + 2px);
+        width: parent.width - 8px;
+        height: root.row-height;
+        radius: Theme.r-control;
+        fill: root.danger[root.lit] ? Theme.danger-text.with-alpha(0.12) : Theme.sidebar-sel;
+        stroke: Theme.sel-outline;
+        stroke-width: Theme.high-contrast ? 2px : 0px;
+        animate y { duration: Motion.base; easing: Curves.decelerate; }
+        animate fill { duration: Motion.fast; easing: Curves.standard; }
+    }
     menu := VerticalLayout {
         padding: 4px;
         spacing: 2px;
         for entry[i] in root.entries: Rectangle {
-            height: Theme.h-control + Theme.line-grow;
+            height: root.row-height;
             accessible-role: list-item;
             accessible-label: entry.label;
+            accessible-description: root.notes[i];
             accessible-item-index: i;
             accessible-item-count: root.entries.length;
             accessible-item-selected: i == root.selected;
@@ -1086,25 +1108,40 @@ export component ContextMenu inherits Rectangle {
                     root.invoked(entry.key);
                 }
             }
-            border-radius: Theme.r-control;
             opacity: entry.enabled ? 1 : 0.45;
-            background: i == root.selected ? Theme.sidebar-sel : row.has-hover ? Theme.sidebar-sel.with-alpha(0.55) : transparent;
-            border-color: i == root.selected || row.has-hover ? Theme.sel-outline : transparent;
-            border-width: Theme.high-contrast ? (i == root.selected ? 2px : 1px) : 0px;
             HorizontalLayout {
                 padding-left: 10px;
                 padding-right: 10px;
-                Text {
-                    text: entry.label;
-                    color: Theme.label;
-                    font-size: Theme.fs-body;
-                    line-height-factor: Theme.lh-body;
-                    vertical-alignment: center;
-                    overflow: elide;
+                spacing: 10px;
+                if i < root.icons.length: VerticalLayout {
+                    alignment: center;
+                    Icon { width: 16px; height: 16px; icon: root.icons[i]; color: root.danger[i] ? Theme.danger-text : Theme.label2; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text {
+                        text: entry.label;
+                        color: root.danger[i] ? Theme.danger-text : Theme.label;
+                        font-size: Theme.fs-body;
+                        line-height-factor: Theme.lh-body;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    if root.notes[i] != "": Text {
+                        text: root.notes[i];
+                        color: Theme.label2;
+                        font-size: Theme.fs-sub;
+                        line-height-factor: Theme.lh-sub;
+                        overflow: elide;
+                    }
                 }
             }
             row := TouchArea {
                 enabled: entry.enabled;
+                changed has-hover => {
+                    if (self.has-hover) { root.pointed = i; } else if (root.pointed == i) { root.pointed = -1; }
+                }
                 pointer-event(event) => {
                     if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
                 }

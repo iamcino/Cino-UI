@@ -1,0 +1,217 @@
+// Two gallery pages: the four materials, and data that moves. Kept in their
+// own components so the main gallery stays small enough to compile.
+
+import {
+    Theme, Lang, Fluent, Page, GroupBox, Segmented, Switch, ToggleRow, PillButton, SelectorBar, ContextMenu,
+    Material, MaterialGround, MaterialSurface, MaterialKey, MaterialButton, MaterialSwitch,
+    KeyPicker, ModeCard, MaterialRow, MaterialOption, TrayPanel, UpdateBlock, UpdateState, SetupLayout, SetupState,
+    RollingNumber, SplitBar, TickMeter, StateCard,
+} from "@cino-ui";
+
+export component MaterialsPage inherits Page {
+    callback status(string);
+    in-out property <int> mode: 0;
+    in-out property <string> method: "Telex";
+    in-out property <UpdateState> update: UpdateState.available;
+    in-out property <SetupState> setup: SetupState.start;
+    property <float> done: 0;
+    Timer {
+        interval: 60ms;
+        running: root.update == UpdateState.downloading || root.setup == SetupState.working;
+        triggered => {
+            root.done = min(1, root.done + 0.02);
+            if (root.done >= 1) {
+                if (root.update == UpdateState.downloading) { root.update = UpdateState.ready; }
+                if (root.setup == SetupState.working) { root.setup = SetupState.done; }
+                root.done = 0;
+            }
+        }
+    }
+    GroupBox {
+        title: Lang.t("Chất liệu", "Material");
+        VerticalLayout {
+            padding: Theme.sp-3;
+            spacing: Theme.sp-3;
+            Segmented {
+                accessible-label: Lang.t("Chất liệu", "Material");
+                options: Material.names;
+                current <=> Material.kind;
+            }
+            ToggleRow {
+                title: Lang.t("Tiếng khi chạm", "Touch sounds");
+                checked <=> Material.touch-sounds;
+            }
+            ToggleRow {
+                title: Lang.t("Theo màu nhấn của ứng dụng", "Use the app's accent");
+                checked <=> Material.theme-accent;
+            }
+        }
+    }
+    MaterialGround {
+        height: ground.preferred-height;
+        ground := VerticalLayout {
+            width: 100%;
+            height: self.preferred-height;
+            padding: 24px;
+            spacing: 18px;
+            alignment: start;
+            ModeCard {
+                label: Lang.t("Kiểu gõ tiếng", "Typing mode");
+                cue: 8;
+                choices: [{ key: "V", name: Lang.t("Tiếng Việt", "Vietnamese") }, { key: "EV", name: Lang.t("Anh-Việt", "Mixed") }, { key: "E", name: Lang.t("Tiếng Anh", "English") }];
+                current <=> root.mode;
+                selected(i) => { root.status("mode-" + i); }
+            }
+            card := MaterialSurface {
+                height: rows.preferred-height + 6px;
+                seed: 5;
+                rows := VerticalLayout {
+                    y: 3px;
+                    width: 100%;
+                    height: self.preferred-height;
+                    MaterialRow { text: Lang.t("Chuyển bằng phím", "Switch keys"); icon: Fluent.key; keys: ["Ctrl", "Alt", "Shift"]; clicked => { root.status("keys"); } }
+                    method-row := MaterialRow {
+                        text: Lang.t("Kiểu gõ", "Input method");
+                        icon: Fluent.edit;
+                        value: root.method;
+                        expandable: true;
+                        seed: 15;
+                        for m in ["Telex", "VNI"]: MaterialOption {
+                            text: m;
+                            checked: m == root.method;
+                            clicked => {
+                                root.method = m;
+                                root.status("method-" + m);
+                            }
+                        }
+                    }
+                    MaterialRow { text: Lang.t("Gõ tắt", "Shortcuts"); icon: Fluent.flash; value: Lang.t("24 mục", "24 items"); enabled: false; rule: false; }
+                }
+            }
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                MaterialKey { width: 48px; text: "V"; checked: true; }
+                MaterialKey { width: 48px; text: "E"; }
+                MaterialKey { width: 48px; icon: Fluent.settings; name: Lang.t("Cài đặt", "Settings"); checkable: false; clicked => { root.status("settings"); } }
+                MaterialKey { width: 48px; text: "X"; enabled: false; }
+                VerticalLayout { alignment: center; MaterialSwitch { label: Lang.t("Gõ tiếng Việt", "Vietnamese typing"); checked: true; toggled(on) => { root.status(on ? "switch-on" : "switch-off"); } } }
+                VerticalLayout { alignment: center; MaterialButton { text: Lang.t("Lưu", "Save"); primary: true; clicked => { root.status("save"); } } }
+                VerticalLayout { alignment: center; MaterialButton { text: Lang.t("Đang lưu", "Saving"); primary: true; progress: 0.46; } }
+                VerticalLayout { alignment: center; MaterialButton { text: Lang.t("Hủy", "Cancel"); enabled: false; } }
+            }
+            HorizontalLayout {
+                alignment: start;
+                TrayPanel {
+                    title: Lang.t("Tiếng Việt", "Vietnamese");
+                    label: Lang.t("Kiểu gõ tiếng ở khay", "Typing mode in the tray");
+                    keys: ["Ctrl", "Alt", "Shift"];
+                    choices: [{ key: "V", name: Lang.t("Tiếng Việt", "Vietnamese") }, { key: "E", name: Lang.t("Tiếng Anh", "English") }];
+                    selected(i) => { root.status("tray-" + i); }
+                    dismissed => { root.status("tray-closed"); }
+                    UpdateBlock {
+                        app: "Cino UI";
+                        version: "1.2.3";
+                        size: "8,4 MB";
+                        state: root.update;
+                        progress: root.done;
+                        notes: [Lang.t("Mở nhanh hơn", "Opens faster"), Lang.t("Nhẹ hơn 3 MB", "3 MB lighter")];
+                        update => {
+                            root.done = 0;
+                            root.update = UpdateState.downloading;
+                        }
+                        later => { root.status("update-later"); }
+                        reopen => { root.update = UpdateState.available; }
+                    }
+                }
+            }
+        }
+    }
+    Rectangle {
+        height: 500px;
+        SetupLayout {
+            x: 0px;
+            width: 620px;
+            height: 500px;
+            app: "Cino UI";
+            about: Lang.t("Bộ giao diện cho ứng dụng Windows 11.", "A set of interface parts for Windows 11 apps.");
+            art: @image-url("../../../assets/cino-ui-icon.png");
+            focus-first: false;
+            state: root.setup;
+            progress: root.done;
+            material <=> Material.kind;
+            materials: [
+                { name: Material.names[0], art: @image-url("../../../assets/cino-ui-icon.png") },
+                { name: Material.names[1], art: @image-url("../../../assets/cino-ui-icon.png") },
+                { name: Material.names[2], art: @image-url("../../../assets/cino-ui-icon.png") },
+                { name: Material.names[3], art: @image-url("../../../assets/cino-ui-icon.png") },
+            ];
+            install => {
+                root.done = 0;
+                root.setup = SetupState.working;
+            }
+            open-app => { root.setup = SetupState.start; }
+        }
+    }
+}
+
+export component LivePage inherits Page {
+    fade-edges: true;
+    callback status(string);
+    in-out property <int> amount: 1284;
+    in-out property <bool> on: true;
+    in-out property <int> tab: 0;
+    StateCard {
+        title: root.on ? Lang.t("Đang bảo vệ", "Protected") : Lang.t("Đang tắt", "Off");
+        detail: root.on ? Lang.t("14 ngày không có gì lạ", "14 quiet days") : Lang.t("Bật lại bất cứ lúc nào", "Turn it on again any time");
+        Switch { checked <=> root.on; accessible-label: Lang.t("Bảo vệ", "Protection"); }
+    }
+    GroupBox {
+        title: "RollingNumber · SplitBar · TickMeter";
+        VerticalLayout {
+            padding: Theme.sp-4;
+            spacing: Theme.sp-4;
+            HorizontalLayout {
+                spacing: Theme.sp-4;
+                alignment: start;
+                RollingNumber { value: root.amount; unit: "MB"; label: Lang.t("Đã tải", "Downloaded"); }
+                PillButton { text: Lang.t("Thêm", "More"); clicked => { root.amount += 517; } }
+            }
+            SplitBar {
+                label: Lang.t("Dung lượng tệp", "What the file is made of");
+                total: 10;
+                parts: [
+                    { label: Lang.t("Hình", "Video"), text: "5,2 GB", value: 5.2, color: Theme.accent-fill },
+                    { label: Lang.t("Tiếng", "Audio"), text: "2,1 GB", value: 2.1, color: Theme.success },
+                    { label: Lang.t("Phụ đề", "Subtitles"), text: "0,4 GB", value: 0.4, color: Theme.warning },
+                ];
+            }
+            TickMeter { label: Lang.t("Sức khỏe đường truyền", "Connection health"); value: mod(root.amount, 100) / 100; text: mod(root.amount, 100) + "%"; }
+        }
+    }
+    GroupBox {
+        title: "PillButton · SelectorBar · ContextMenu";
+        VerticalLayout {
+            padding: Theme.sp-4;
+            spacing: Theme.sp-3;
+            HorizontalLayout {
+                spacing: Theme.sp-2;
+                alignment: start;
+                PillButton { text: Lang.t("Tải về", "Download"); primary: true; progress: 0.46; }
+                PillButton { text: Lang.t("Xóa tệp", "Delete the file"); confirm: Lang.t("Xóa thật?", "Really delete?"); clicked => { root.status("deleted"); } }
+            }
+            SelectorBar { label: Lang.t("Lọc", "Filter"); items: [Lang.t("Tất cả", "All"), Lang.t("Đang tải", "Active"), Lang.t("Đã xong", "Done")]; current <=> root.tab; }
+            ContextMenu {
+                entries: [
+                    { key: "open", label: Lang.t("Mở thư mục", "Open the folder"), enabled: true },
+                    { key: "pause", label: Lang.t("Tạm dừng", "Pause"), enabled: true },
+                    { key: "erase", label: Lang.t("Xóa", "Delete"), enabled: true },
+                ];
+                icons: [Fluent.open, Fluent.pause, Fluent.delete];
+                notes: ["", Lang.t("Giữ phần đã tải", "Keeps what is there"), Lang.t("Xóa cả tệp trên máy", "Removes the file too")];
+                danger: [false, false, true];
+                invoked(k) => { root.status("menu-" + k); }
+            }
+        }
+    }
+}

@@ -1,0 +1,96 @@
+# Chất liệu và âm thanh
+
+**Tiếng Việt** · [English](materials.en.md)
+
+Bốn giao diện cho cửa sổ nhỏ, mỗi giao diện dựng theo một vật thật: **Sứ**, **Kính**, **Giấy** và **Mực**. Bề mặt được tính ngay trên máy theo đúng kích thước, tỉ lệ màn hình và màu đang dùng, nên không kèm file ảnh nào và sắc nét ở mọi tỉ lệ. Mười chín tiếng động cũng được tính ra.
+
+Chúng đứng cạnh Cinder và Liquid Glass, không thay đổi hai giao diện đó. App không bật feature `materials` thì không mang theo phần vẽ này.
+
+## Bật lên
+
+```toml
+cino-ui = { version = "0.15.4", features = ["windows", "renderer-femtovg", "materials"] }
+```
+
+Export global từ file `.slint` chính của app:
+
+```slint
+export { Theme, Lang, Material } from "@cino-ui";
+```
+
+Nối ngay sau khi tạo cửa sổ, rồi chọn chất liệu (0 Sứ, 1 Kính, 2 Giấy, 3 Mực):
+
+```rust
+let ui = MainWindow::new()?;
+cino_ui::bind_materials!(ui.global::<Material>());
+ui.global::<Material>().set_kind(0);
+```
+
+Khi chưa gọi dòng này, hoặc khi Windows ở chế độ tương phản cao, các thành phần vẽ hình phẳng theo `Theme`.
+
+Nếu bản release dùng `opt-level = "z"`, cho phần vẽ chạy nhanh bằng đoạn này ở gốc workspace:
+
+```toml
+[profile.release.package.cino-ui]
+opt-level = 3
+```
+
+## Một cửa sổ nhỏ
+
+```slint
+import { MaterialGround, MaterialSurface, ModeCard, MaterialRow, MaterialOption, Fluent } from "@cino-ui";
+
+MaterialGround {
+    VerticalLayout {
+        padding: 16px;
+        spacing: 14px;
+        ModeCard {
+            label: "Chế độ gõ";
+            choices: [{ key: "V", name: "Tiếng Việt" }, { key: "E", name: "Tiếng Anh" }];
+        }
+        MaterialSurface {
+            height: rows.preferred-height;
+            rows := VerticalLayout {
+                height: self.preferred-height;
+                MaterialRow {
+                    text: "Kiểu gõ";
+                    value: "Telex";
+                    icon: Fluent.edit;
+                    expandable: true;
+                    MaterialOption { text: "Telex"; checked: true; }
+                    MaterialOption { text: "VNI"; }
+                }
+                MaterialRow { text: "Gõ tắt"; value: "24 mục"; icon: Fluent.flash; rule: false; }
+            }
+        }
+    }
+}
+```
+
+Danh sách đủ các thành phần nằm ở [Component](components.md#chất-liệu).
+
+## Màu
+
+Chữ trên chất liệu dùng `Material.ink`, `Material.ink2` (chữ phụ), `Material.words` (màu nhấn) và `Material.on-fill` (trên phím đang bật). Các màu này đạt 4,5:1 trên bề mặt đã vẽ, cả sáng lẫn tối, và có bài thử trong gallery giữ mức đó.
+
+Phím đang bật mang màu của chính chất liệu: xanh cobalt, kính xanh, dấu son, mực đen. `Material.theme-accent: true` thì dùng màu nhấn của app. Cặp màu đó chưa được đo với mọi màu nhấn.
+
+## Kính thật
+
+`MaterialGround` và `TrayPanel` có `see-through`. Chỉ bật khi cửa sổ thật sự trong suốt và có lớp mờ phía sau, như ở [Cửa sổ Windows](windows.md#nền-cửa-sổ) với `BackdropMode::ClearGlass`, và `cino_ui::windows::should_reduce_transparency()` trả về false. Các trường hợp khác, kính là một tấm nền trơn và chữ vẫn dễ đọc.
+
+## Âm thanh
+
+| Khi nào | Cách dùng | Lúc đầu |
+|---|---|---|
+| Thông báo, lỗi, việc dài đã xong | `Material.notify(cue)`, tắt bằng `notice-sounds: false` | bật |
+| Chạm, đổi chế độ | thành phần tự phát, bật bằng `touch-sounds: true` | tắt |
+
+Số của từng tiếng theo thứ tự trong `cino_ui::sound::Cue`. Từ Rust: `cino_ui::sound::play(Kind::Paper, Cue::Notify)`. Tiếng phát trên Windows khi có feature `windows`, dưới dạng âm thanh hệ thống; trên hệ khác `play` trả về `false`, còn `sound::wav` cho cùng tiếng đó dưới dạng file WAV để app tự phát.
+
+## Tốn bao nhiêu
+
+- Bề mặt được giữ lại sau lần vẽ đầu, tối đa 24 MB, cái cũ nhất bị bỏ trước. `cino_ui::material::forget()` xoá sạch khi cửa sổ đóng.
+- Cửa sổ đứng yên thì không vẽ gì. Khi một phím đang đổi, chỉ phím đó được vẽ lại.
+- Đưa logo (`art`, hình trong `MaterialPicker`) đúng kích thước điểm ảnh khi hiện. Bộ vẽ phần mềm không làm mịn ảnh bị thu nhỏ.
+- Đừng cho chiều rộng hay chiều cao của bề mặt chuyển động: mỗi bước là một hình mới.

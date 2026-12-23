@@ -85,7 +85,7 @@ Text is a string, or `{"vi": ..., "en": ...}`. A `url` is an https address or a 
 | `score` | 0 to 10. The number is added to the end of url | `url` |
 | `signature` | Who wrote a letter | `name`, `role` |
 
-An AI assistant should start from [the skill](../../tools/skills/email-templates/SKILL.md).
+An AI assistant should start from [the skill](../../tools/skills/cino-ui-email/SKILL.md).
 
 ## Into Figma
 

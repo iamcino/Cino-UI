@@ -20,7 +20,9 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | Chọn rồi mới xác nhận | `Checkbox` |
 | Chọn một trong 2 đến 4 mục ngắn | `Segmented` |
 | Chọn một trong nhiều mục | `ComboBox`, hoặc `RadioRow` khi cần mô tả từng mục |
-| Hỏi trước khi làm việc không quay lại được | `Dialog` |
+| Hỏi trước khi làm việc không quay lại được | `Dialog`; việc nhỏ thì `PillButton` với `confirm` |
+| Cửa sổ nhỏ, cài một lần rồi quên | `ModeCard` hoặc `StateCard`, `MaterialRow`, `TrayPanel` |
+| Cửa sổ bộ cài | `SetupLayout` |
 | Báo xong việc, không cần trả lời | `Toast`, trên điện thoại là `Snackbar` |
 | Báo lỗi ngay chỗ xảy ra | `NoticeStrip` |
 | Danh sách chưa có gì | `EmptyState` |
@@ -36,7 +38,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `SidebarBrand` | Tên và dấu ứng dụng trên đầu thanh bên |
 | `SidebarSection` | Nhãn nhóm nhỏ chia các mục thanh bên |
 | `SidebarItem` | Một mục điều hướng trên thanh bên; `dot` hiện chấm trạng thái; `indicator` thêm vạch nhấn ngắn ở mục đang chọn (dùng cho thanh trang Cài đặt); `compact` chỉ hiện icon (thanh icon 48px), `selected-icon` là bản Filled khi chọn; `badge` hiện số đếm ở cuối dòng; `has-focus` báo dòng đang giữ focus |
-| `Page` | Trang nội dung tự cuộn; `title` đặt tiêu đề trang khi cửa sổ không có hàng tiêu đề hợp nhất, `description` đặt câu mô tả đầu trang, cột rộng tối đa `content-max` và canh giữa |
+| `Page` | Trang nội dung tự cuộn; `title` đặt tiêu đề trang khi cửa sổ không có hàng tiêu đề hợp nhất, `description` đặt câu mô tả đầu trang, cột rộng tối đa `content-max` và canh giữa; `fade-edges` cho nội dung mờ dần ở mép còn cuộn được |
 | `NavigationView` | Khung điều hướng tự đổi theo bề rộng cửa sổ: thanh 220px có nhãn từ 1008px, thanh icon 48px từ 641px, nút menu khi hẹp hơn; mục cuối (`footer-items`) ghim dưới cùng; `pane-width` để tô dải tiêu đề. Xem [layouts.md](layouts.md) |
 | `NavItem` | Struct một mục: `text`, `icon`, `selected-icon` (bản Filled khi chọn), `dot`, `section` |
 | `NavPaneMode` | Enum: `auto`, `expanded`, `compact`, `minimal` |
@@ -60,7 +62,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `Row` | Dòng tiêu đề, phụ đề và nội dung đuôi |
 | `ToggleRow` | Dòng có sẵn `Switch` |
 | `Segmented` | Chọn một trong vài lựa chọn nằm ngang; `icons` thêm icon trước nhãn |
-| `PillButton` | Nút viên; `primary` tô màu nhấn, hỗ trợ `loading` |
+| `PillButton` | Nút viên; `primary` tô màu nhấn, hỗ trợ `loading`; `progress` tô dần ngay trong nút, `confirm` hỏi lại ngay trên nút rồi mới gọi `clicked` |
 | `RadioRow` | Dòng lựa chọn dọc; `logo` thay tên bằng logo, `icon` đặt biểu tượng vuông trước tên |
 | `Swatch` | Ô chọn màu nhấn |
 | `TextField` | Ô nhập văn bản một dòng; `label` là tên cho trình đọc màn hình (mặc định là `placeholder`) |
@@ -91,7 +93,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `NumberBox` | Ô số có nút tăng giảm. Lên/Xuống theo `step`, Page Up/Down gấp 10. Chữ sai thì trả giá trị cũ, ngoài khoảng thì kẹp lại. `unit`, `decimals`. Nối hai chiều: `value <=> root.x` |
 | `TooltipBubble` | Hình dạng gợi ý theo kit, đặt trong phần tử `Tooltip` có sẵn của Slint |
 | `Expander` | Thẻ có tiêu đề mở hoặc gập phần nội dung con |
-| `SelectorBar` | Hàng tab trên cùng trang (bố cục 4); Trái/Phải đổi tab ngay, Home/End; hẹp thì cuộn ngang và giữ tab đang chọn trong khung |
+| `SelectorBar` | Hàng tab trên cùng trang (bố cục 4); Trái/Phải đổi tab ngay, Home/End; hẹp thì cuộn ngang và giữ tab đang chọn trong khung; vạch đánh dấu trượt sang tab mới |
 | `Breadcrumb` | Đường dẫn "Dự án › Cino UI › Cài đặt"; bấm mục trước gọi `clicked(i)`, mục cuối là trang hiện tại |
 | `CommandBar`, `CommandButton`, `CommandSeparator` | Hàng lệnh trên nội dung (bố cục 5); `show-label: false` chỉ hiện icon, tên thành gợi ý; `checked` cho nút bật tắt |
 | `EmptyState` | Trạng thái rỗng (quy tắc 10): icon, một câu, một nút chính |
@@ -124,7 +126,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `CountdownPill` | Nhãn đếm ngược; callback `expired` bắn một lần khi chạm 0 |
 | `PathPicker` | Ô chọn đường dẫn kèm tooltip và danh sách gần đây |
 | `ContextEntry` | Struct một dòng menu: `key`, `label`, `enabled` |
-| `ContextMenu` | Menu ngữ cảnh trong cửa sổ; mũi tên lên xuống vòng quanh, Esc gọi `dismissed()` |
+| `ContextMenu` | Menu ngữ cảnh trong cửa sổ; mũi tên lên xuống vòng quanh, Esc gọi `dismissed()`; một vệt sáng trượt tới hàng dưới con trỏ. Danh sách tuỳ chọn theo thứ tự của `entries`: `icons`, `notes` (dòng thứ hai), `danger` |
 | `Toast` | Báo ngắn nổi, tự ẩn sau `duration` (mặc định 3 giây) |
 
 ## Khối bố cục
@@ -137,6 +139,39 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `WizardSteps` | Tên bước, "Bước 2/4" và thanh chia đoạn dưới tiêu đề trình hướng dẫn (bố cục 6) |
 | `ActionBar` | Thanh nút dưới cùng đứng yên: ghi chú trái, nút phải (Quay lại, Huỷ, rồi nút chính) |
 | `CompactShell` | Tiện ích gọn hoặc bảng khay khoảng 320x480 (bố cục 7): đầu có tên và nút cài đặt, thân cuộn, dòng trạng thái dưới |
+
+## Chất liệu
+
+`ui/material.slint`, `ui/material-parts.slint`. Gallery: **Chất liệu**. Cần feature `materials`, xem [Chất liệu và âm thanh](materials.md).
+
+| Tên | Công dụng |
+|---|---|
+| `Material` | Global: đang dùng chất liệu nào (`kind`), màu chữ, bo góc, thời lượng và âm thanh của nó |
+| `MaterialGround` | Nền cửa sổ; `see-through` cho kính thật |
+| `MaterialSurface`, `MaterialPart` | Một bề mặt, app đặt kích thước: `card` (thẻ), `well` (lõm) hoặc `key` (phím) |
+| `MaterialRule` | Đường giữa hai hàng: rãnh men, cạnh sáng, nếp gấp, nét bút |
+| `MaterialKey`, `KeyFace` | Phím giữ trạng thái bật, hoặc chỉ làm một việc khi `checkable: false`; chữ hoặc `icon`. `KeyFace` chỉ là phần vẽ, dùng cho phím tự làm |
+| `MaterialButton` | Nút, `primary` cho nút chính; `progress` tô dần ngay trong nút và hiện phần trăm |
+| `MaterialSwitch` | Bật hoặc tắt ngay |
+| `KeyPicker`, `KeyChoice` | Hai hoặc ba phím, một phím đang nhấn; phím mũi tên, Home/End |
+| `KeyCaps` | Phím tắt vẽ thành các phím, chỉ để xem |
+| `ModeCard` | Đầu cửa sổ nhỏ: chế độ bằng chữ lớn và `KeyPicker`; `note` nói điều đang cản trở |
+| `MaterialRow`, `MaterialOption` | Hàng có icon, tên và giá trị; `expandable` mở các lựa chọn ngay tại chỗ, Esc đóng lại |
+| `TrayPanel` | Bảng nhỏ cạnh icon khay: trạng thái, các chế độ và hàng đặt bên trong; Esc gọi `dismissed` |
+| `UpdateBlock`, `UpdateState` | Có bản mới: bản nào, nặng bao nhiêu, có gì mới, tiến trình trong nút, mở lại, hoặc vì sao lỗi |
+| `MaterialPicker`, `MaterialChoice` | Chọn chất liệu bằng cách nhìn logo của app trong từng loại |
+| `SetupLayout`, `SetupState` | Bộ cài một màn hình (620x500): logo, một lựa chọn, một tuỳ chọn, một nút |
+
+## Số liệu và trạng thái
+
+`ui/live.slint`. Gallery: **Chuyển động**.
+
+| Tên | Công dụng |
+|---|---|
+| `StateCard` | Đầu cửa sổ nhỏ: trạng thái bằng chữ lớn, trượt khi đổi, một dòng chi tiết và một điều khiển đặt bên trong |
+| `RollingNumber` | Số nguyên tới 7 chữ số; chỉ chữ số thay đổi mới lăn. `unit` nhạt hơn số |
+| `SplitBar`, `SplitPart` | Một thanh chia thành các phần, mỗi phần có tên và giá trị; `total` là cả thanh |
+| `TickMeter` | Thước vạch, vạch sáng cuối cao hơn, kèm con số |
 
 ## Điện thoại và máy tính bảng
 

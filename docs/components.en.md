@@ -20,7 +20,9 @@ This page says what each component is for. The full list of properties is at the
 | A choice confirmed later | `Checkbox` |
 | One of 2 to 4 short choices | `Segmented` |
 | One of many choices | `ComboBox`, or `RadioRow` when each needs a description |
-| To ask before something that cannot be undone | `Dialog` |
+| To ask before something that cannot be undone | `Dialog`; for a small thing `PillButton` with `confirm` |
+| A small set-and-forget window | `ModeCard` or `StateCard`, `MaterialRow`, `TrayPanel` |
+| An installer window | `SetupLayout` |
 | To say a job is done, with no answer needed | `Toast`, or `Snackbar` on a phone |
 | To show an error where it happened | `NoticeStrip` |
 | A list with nothing in it | `EmptyState` |
@@ -36,7 +38,7 @@ This page says what each component is for. The full list of properties is at the
 | `SidebarBrand` | App name and mark at the top of the sidebar |
 | `SidebarSection` | Small group label between sidebar entries |
 | `SidebarItem` | Single sidebar entry; `dot` shows a status dot; `indicator` adds a short accent bar on the selected entry (for a Settings page rail); `compact` shows the icon only (the 48px rail), `selected-icon` is the Filled twin while selected; `badge` shows a count at the end of the row; `has-focus` tells whether it holds focus |
-| `Page` | Self-scrolling content page; `title` sets a page heading for windows without a unified title row, `description` sets a lead sentence, the column is capped at `content-max` and centered |
+| `Page` | Self-scrolling content page; `title` sets a page heading for windows without a unified title row, `description` sets a lead sentence, the column is capped at `content-max` and centered; `fade-edges` lets the content fade out where there is more to scroll |
 | `NavigationView` | Navigation frame that follows the window width: a 220px labelled pane from 1008px, a 48px icon rail from 641px, a menu button below that; `footer-items` pinned to the bottom; `pane-width` to paint the caption strip. See [layouts.en.md](layouts.en.md) |
 | `NavItem` | One entry: `text`, `icon`, `selected-icon` (the Filled twin while selected), `dot`, `section` |
 | `NavPaneMode` | Enum: `auto`, `expanded`, `compact`, `minimal` |
@@ -60,7 +62,7 @@ This page says what each component is for. The full list of properties is at the
 | `Row` | Title, subtitle, and trailing slot |
 | `ToggleRow` | Row with a `Switch` |
 | `Segmented` | Pick one of a few choices side by side; `icons` puts an icon before each label |
-| `PillButton` | Pill button; `primary` uses accent fill, supports `loading` |
+| `PillButton` | Pill button; `primary` uses accent fill, supports `loading`; `progress` fills it in place, `confirm` asks again on the button before it calls `clicked` |
 | `RadioRow` | Vertical single-choice row; `logo` replaces the name with a logo, `icon` puts a square icon before the name |
 | `Swatch` | Accent color chip |
 | `TextField` | Single-line text input; `label` is the screen-reader name (defaults to `placeholder`) |
@@ -91,7 +93,7 @@ This page says what each component is for. The full list of properties is at the
 | `NumberBox` | Number field with step buttons. Up/Down move by `step`, Page Up/Down by ten steps. Bad text restores the last value, out of range is clamped. `unit`, `decimals`. Bind both ways: `value <=> root.x` |
 | `TooltipBubble` | The kit's tooltip look, placed inside Slint's built-in `Tooltip` element |
 | `Expander` | Card whose header folds its content in and out |
-| `SelectorBar` | Tabs along the top of a page (layout 4); Left/Right switch at once, Home/End; scrolls sideways when narrow and keeps the current tab in view |
+| `SelectorBar` | Tabs along the top of a page (layout 4); Left/Right switch at once, Home/End; scrolls sideways when narrow and keeps the current tab in view; the mark glides to the new tab |
 | `Breadcrumb` | "Projects › Cino UI › Settings"; earlier entries call `clicked(i)`, the last is the current page |
 | `CommandBar`, `CommandButton`, `CommandSeparator` | Command row above the content (layout 5); `show-label: false` shows the icon only, the name as a tooltip; `checked` for toggles |
 | `EmptyState` | Empty state (rule 10): an icon, one sentence, one primary button |
@@ -124,7 +126,7 @@ This page says what each component is for. The full list of properties is at the
 | `CountdownPill` | Presentational countdown; `expired` fires once at 0 |
 | `PathPicker` | Path field with tooltip and recents list |
 | `ContextEntry` | Menu row struct: `key`, `label`, `enabled` |
-| `ContextMenu` | In-window context menu; Up/Down wrap, Esc calls `dismissed()` |
+| `ContextMenu` | In-window context menu; Up/Down wrap, Esc calls `dismissed()`; one light glides to the row under the pointer. Optional lists in the order of `entries`: `icons`, `notes` (a second line), `danger` |
 | `Toast` | Short floating notice that hides itself after `duration` (default 3 seconds) |
 
 ## Layout blocks
@@ -137,6 +139,39 @@ This page says what each component is for. The full list of properties is at the
 | `WizardSteps` | Step name, "Step 2 of 4" and a segmented bar under a wizard's title (layout 6) |
 | `ActionBar` | Fixed bottom bar: a note on the left, buttons on the right (Back, Cancel, then the primary) |
 | `CompactShell` | Compact utility or tray popover, about 320x480 (layout 7): header with name and settings button, scrolling body, status line |
+
+## Materials
+
+`ui/material.slint`, `ui/material-parts.slint`. Gallery: **Materials**. Needs the `materials` feature, see [Materials and sounds](materials.en.md).
+
+| Name | What it does |
+|---|---|
+| `Material` | Global: which material (`kind`), its text colours, corners and times, and the sounds |
+| `MaterialGround` | The ground of a window; `see-through` for real glass |
+| `MaterialSurface`, `MaterialPart` | One surface, sized by the app: `card`, `well` (sunk) or `key` |
+| `MaterialRule` | The line between rows: a groove, a lit edge, a fold, a brush stroke |
+| `MaterialKey`, `KeyFace` | A key that stays on, or does something with `checkable: false`; text or `icon`. `KeyFace` is only its drawing, for a key of your own |
+| `MaterialButton` | Button, `primary` for the main one; `progress` fills it in place and shows the percent |
+| `MaterialSwitch` | On or off, at once |
+| `KeyPicker`, `KeyChoice` | Two or three keys, one of them down; arrow keys, Home/End |
+| `KeyCaps` | A shortcut drawn as its keys, to look at |
+| `ModeCard` | The top of a small window: the mode in large words and its `KeyPicker`; `note` says what stands in the way |
+| `MaterialRow`, `MaterialOption` | Row with icon, name and value; `expandable` opens it in place onto its options, Esc shuts it |
+| `TrayPanel` | Panel beside the tray icon: state, modes, and rows put inside; `dismissed` on Esc |
+| `UpdateBlock`, `UpdateState` | A new version: what, how large, what is new, progress in the button, reopen, or why it failed |
+| `MaterialPicker`, `MaterialChoice` | Choose the material by the app's mark in each |
+| `SetupLayout`, `SetupState` | A setup on one screen (620x500): mark, one choice, one option, one button |
+
+## Numbers and state
+
+`ui/live.slint`. Gallery: **Motion**.
+
+| Name | What it does |
+|---|---|
+| `StateCard` | The top of a small window: the state in large words that slide when they change, a line of detail, and a control put inside |
+| `RollingNumber` | Whole number up to 7 digits; only the digits that change roll. `unit` is lighter |
+| `SplitBar`, `SplitPart` | One bar cut into parts, each with name and value; `total` is the whole |
+| `TickMeter` | Gauge of ticks, the last lit one taller, with its number |
 
 ## Phones and tablets
 

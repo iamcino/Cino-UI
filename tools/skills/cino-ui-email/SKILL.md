@@ -1,5 +1,5 @@
 ---
-name: email-templates
+name: cino-ui-email
 description: Write a marketing, advertising or survey email in the Cino UI look, or import one into Figma.
 version: 1
 ---

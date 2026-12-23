@@ -54,7 +54,7 @@ Cinder là bề mặt đặc kiểu Windows 11. Liquid Glass là bề mặt tron
 - **Không chữ nào nhỏ hơn 12px.**
 - **Giãn dòng** là 1.25 cho tiêu đề, 1.3 cho nội dung và 1.36 cho chữ phụ, vì hộp dòng của Inter đã cao 1.21em. Be Vietnam Pro cộng thêm 0.08.
 - **Phông khác được bù cỡ** để 14px trông to bằng 14px của Inter: IBM Plex Sans 1.05, Lexend 1.04, Be Vietnam Pro và Geist 1.03, Noto Sans 1.02.
-- **Độ đậm:** 400 cho nội dung, 500 cho giá trị, 600 cho tiêu đề nhóm và nút, 700 cho tiêu đề trang.
+- **Độ đậm:** 400 cho nội dung, 500 cho giá trị, 600 cho tiêu đề, tên nhóm và nút. Bản thân kit không còn dùng 700.
 - **Số thay đổi liên tục** như tốc độ, dung lượng, thời gian cần cột rộng cố định và canh phải, để chữ không rung.
 - **Chữ dài** phải xuống dòng hoặc có cách xem đủ, không bị cắt im lặng.
 
@@ -79,6 +79,8 @@ Mọi thời lượng đọc từ `Motion`, không viết số trong component. 
 | `Motion.slow` | 260ms | Núm công tắc và thanh trượt, trang con trượt vào |
 
 Đường cong: `Curves.decelerate` khi hiện, `Curves.standard` khi di chuyển, `Curves.accelerate` khi ẩn. Đếm ngược và chấm đang tải là nội dung, nên không đi qua `Motion`.
+
+Chỉ thứ thay đổi mới chuyển động, và nó đi từ chỗ cũ: vạch đánh dấu trượt sang mục mới, hàng mở ngay tại chỗ, chữ số lăn. Mỗi chất liệu đáp lại ngón tay theo cách riêng; các thời lượng đó nằm trong global `Material`. Quy tắc và lý do nằm ở [skill cino-ui-motion](../tools/skills/cino-ui-motion/SKILL.md).
 
 ## Khung cửa sổ
 

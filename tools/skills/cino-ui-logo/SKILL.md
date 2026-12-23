@@ -1,0 +1,39 @@
+---
+name: cino-ui-logo
+description: Drawing a logo, app icon or tray icon, in one or in all four materials. Read before drawing one or changing an icon at run time.
+version: 1
+---
+
+# Logos and icons
+
+1. **One idea**, still there in a single colour. The best idea comes from what
+   the app does: a letter whose tip is the accent it types.
+2. **Another material is another way of making it**, not another colour:
+   porcelain is glazed bars, glass two bars whose colours add up, paper one
+   folded strip, ink brush strokes.
+3. **Ink is written, not drawn:** the brush lands at a slant, presses, lifts,
+   and the tail of one stroke points at the head of the next, so the mark holds
+   together even where it is cut.
+4. **A cut must not take it apart.** The gap is about a fortieth of the mark. If
+   someone asks whether it is falling apart, it is too wide.
+5. **Letters side by side have one height and one weight.** The second steps
+   back by colour, and still carries the material by its shape.
+6. **Every size is drawn by itself.** Up to 32px no tile; at 16px flat, on the
+   pixel grid, one mark of the material and no more. Give two letters air: at
+   the same width as one they look squeezed.
+7. **Check it against others** before it is final: compare the outline with a
+   large set of logos, look at direct competitors by eye, and search the
+   trademark registers of the countries you sell in. A picture check is not a
+   legal one.
+
+## Which icon may change on Windows
+
+| Place | Follows the theme? |
+|---|---|
+| Tray, window, title bar | Yes, at once |
+| Exe, installer | No. Changing a signed exe breaks its signature |
+| Desktop, Start | Chosen in setup; a shortcut can point at another icon in the exe |
+| Pinned taskbar icon | No. It is Windows' own shortcut, leave it alone |
+
+An `.ico` needs 16, 20, 24, 32, 40, 48, 64, 96, 128 and 256px. Tray colours need
+3:1 or more on a light and on a dark taskbar. `tools/make_icons.py` makes both.

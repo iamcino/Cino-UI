@@ -1,0 +1,239 @@
+// Data that moves the way it changes: numbers that roll, a bar made of parts,
+// a gauge of ticks, and the one card that carries a window's state (0.16).
+
+import { Theme } from "theme.slint";
+import { Lang } from "lang.slint";
+import { Motion, Curves } from "motion.slint";
+import { SmoothRect } from "smooth.slint";
+
+// A whole number whose digits roll to the new value; only digits that change
+// move. Up to 7 digits (Slint numbers are exact to 16,777,216). The unit is
+// lighter than the number.
+export component RollingNumber {
+    in property <int> value;
+    in property <string> unit;
+    // Read before the number by screen readers.
+    in property <string> label;
+    in property <length> font-size: 27px;
+    in property <int> font-weight: 500;
+    in property <color> color: Theme.label;
+    // Between thousands; empty for none.
+    in property <string> separator: Lang.t(".", ",");
+
+    property <int> shown: clamp(abs(root.value), 0, 9999999);
+    property <int> digits: root.shown < 10 ? 1 : root.shown < 100 ? 2 : root.shown < 1000 ? 3 : root.shown < 10000 ? 4 : root.shown < 100000 ? 5 : root.shown < 1000000 ? 6 : 7;
+    property <[int]> powers: [1, 10, 100, 1000, 10000, 100000, 1000000];
+    property <length> digit-width: wide.preferred-width;
+    property <length> line: wide.preferred-height;
+
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    height: root.line;
+    accessible-role: text;
+    accessible-label: (root.label != "" ? root.label + " " : "") + root.value + (root.unit != "" ? " " + root.unit : "");
+
+    wide := Text { visible: false; text: "0"; font-size: root.font-size; font-weight: root.font-weight; }
+    HorizontalLayout {
+        alignment: start;
+        if root.value < 0: Text { text: "-"; font-size: root.font-size; font-weight: root.font-weight; color: root.color; }
+        for k in root.digits: HorizontalLayout {
+            property <int> place: root.digits - 1 - k;
+            Rectangle {
+                property <int> digit: mod(floor(root.shown / root.powers[parent.place]), 10);
+                width: root.digit-width;
+                height: root.line;
+                clip: true;
+                reel := Rectangle {
+                    x: 0px;
+                    y: -parent.digit * root.line;
+                    width: 100%;
+                    height: 10 * root.line;
+                    animate y { duration: Motion.slow; easing: Curves.decelerate; }
+                    for d in 10: Text {
+                        x: 0px;
+                        y: d * root.line;
+                        width: 100%;
+                        height: root.line;
+                        // Only the ones passing through the slot are drawn.
+                        visible: self.y + reel.y > -root.line && self.y + reel.y < root.line;
+                        text: d;
+                        font-size: root.font-size;
+                        font-weight: root.font-weight;
+                        color: root.color;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+            if root.separator != "" && (root.digits - 1 - k == 3 || root.digits - 1 - k == 6): Text { text: root.separator; font-size: root.font-size; font-weight: root.font-weight; color: root.color; }
+        }
+        if root.unit != "": VerticalLayout {
+            padding-left: 5px;
+            alignment: end;
+            padding-bottom: root.font-size * 0.14;
+            Text { text: root.unit; font-size: max(Theme.fs-sub, root.font-size * 0.5); color: Theme.label2; }
+        }
+    }
+}
+
+export struct SplitPart {
+    label: string,
+    // The value in words, "2,1 GB". The bar never stands without it.
+    text: string,
+    value: float,
+    color: color,
+}
+
+// One bar cut into its parts, with the name and value of each under it.
+export component SplitBar {
+    in property <[SplitPart]> parts;
+    // What the whole bar stands for, in the unit of `value`.
+    in property <float> total: 1;
+    in property <string> label;
+    in property <length> bar-height: 10px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    accessible-role: list;
+    accessible-label: root.label;
+    VerticalLayout {
+        spacing: Theme.sp-2;
+        bar := Rectangle {
+            height: root.bar-height;
+            SmoothRect { width: 100%; height: 100%; radius: 3px; fill: Theme.control-off; }
+            HorizontalLayout {
+                alignment: start;
+                spacing: 2px;
+                for p[i] in root.parts: Rectangle {
+                    // 2px of ground between parts, so they part without a line.
+                    width: max(0px, (bar.width - (root.parts.length - 1) * 2px) * clamp(p.value / max(0.0001, root.total), 0, 1));
+                    animate width { duration: Motion.slow; easing: Curves.decelerate; }
+                    SmoothRect { width: 100%; height: 100%; radius: min(3px, parent.width / 2); fill: p.color; }
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: Theme.sp-4;
+            alignment: start;
+            for p[i] in root.parts: HorizontalLayout {
+                spacing: 6px;
+                accessible-role: list-item;
+                accessible-label: p.label + ", " + p.text;
+                accessible-item-index: i;
+                accessible-item-count: root.parts.length;
+                VerticalLayout { alignment: center; SmoothRect { width: 8px; height: 8px; radius: 2.5px; fill: p.color; } }
+                Text { text: p.label; font-size: Theme.fs-sub; color: Theme.label2; vertical-alignment: center; }
+                Text { text: p.text; font-size: Theme.fs-sub; font-weight: 500; color: Theme.label; vertical-alignment: center; }
+            }
+        }
+    }
+}
+
+// A gauge of ticks: lit up to the value, the last lit one taller. Always with
+// its number beside it.
+export component TickMeter {
+    // 0 to 1.
+    in property <float> value;
+    // The number in words, "72%".
+    in property <string> text;
+    in property <string> label;
+    in property <int> ticks: 40;
+    in property <color> color: Theme.accent-fill;
+    property <float> at: clamp(root.value, 0, 1);
+    animate at { duration: Motion.slow; easing: Curves.decelerate; }
+    property <int> last: ceil(root.at * root.ticks) - 1;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    accessible-role: progress-indicator;
+    accessible-label: root.label;
+    accessible-value: root.text;
+    HorizontalLayout {
+        spacing: Theme.sp-3;
+        field := Rectangle {
+            horizontal-stretch: 1;
+            min-width: root.ticks * 4px;
+            height: 22px;
+            for i in root.ticks: Rectangle {
+                property <bool> peak: i == root.last;
+                x: i * (field.width - 2px) / max(1, root.ticks - 1);
+                y: (parent.height - self.height) / 2;
+                width: 2px;
+                height: self.peak ? 22px : 12px;
+                border-radius: 1px;
+                background: i <= root.last ? root.color : Theme.control-off;
+                animate height { duration: Motion.base; easing: Curves.decelerate; }
+            }
+        }
+        if root.text != "": VerticalLayout {
+            alignment: center;
+            Text { text: root.text; font-size: Theme.fs-heading; font-weight: 500; color: Theme.label; }
+        }
+    }
+}
+
+// The top of a small window: the app's state in words, large, and the thing
+// that changes it at the right (put it inside). The words slide when they
+// change. One per window.
+export component StateCard inherits Rectangle {
+    in property <string> title;
+    in property <string> detail;
+    in property <color> title-color: Theme.label;
+    property <string> now: "";
+    property <string> before: "";
+    property <float> turn: 1;
+    property <bool> still: true;
+    animate turn { duration: root.still ? 0ms : Motion.slow; easing: Curves.decelerate; }
+    init => { root.now = root.title; }
+    changed title => {
+        root.before = root.now;
+        root.now = root.title;
+        root.still = true;
+        root.turn = 0;
+        again.running = true;
+    }
+    // The next frame starts the move, once the old words are in place.
+    again := Timer {
+        interval: 1ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            root.still = false;
+            root.turn = 1;
+        }
+    }
+    min-height: 98px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    SmoothRect {
+        width: parent.width;
+        height: parent.height;
+        radius: Theme.r-group;
+        fill: Theme.group;
+        stroke: Theme.card-border;
+        stroke-width: 1px;
+    }
+    HorizontalLayout {
+        padding-left: 20px;
+        padding-right: 18px;
+        spacing: Theme.sp-4;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            spacing: 2px;
+            words := Rectangle {
+                height: big.preferred-height;
+                min-width: 80px;
+                accessible-role: text;
+                accessible-label: root.title + (root.detail != "" ? ". " + root.detail : "");
+                accessible-live-region: polite;
+                big := Text { x: 0px; y: (1 - root.turn) * Motion.rise; width: 100%; opacity: root.turn; text: root.now; font-size: 27px * (Theme.fs-body / 14px); font-weight: 500; letter-spacing: -0.8px; color: root.title-color; overflow: elide; }
+                if root.turn < 1: Text { x: 0px; y: -root.turn * Motion.rise; width: 100%; opacity: 1 - root.turn; text: root.before; font-size: big.font-size; font-weight: 500; letter-spacing: -0.8px; color: root.title-color; overflow: elide; }
+            }
+            if root.detail != "": Text { text: root.detail; font-size: Theme.fs-sub; line-height-factor: Theme.lh-sub; color: Theme.label2; wrap: word-wrap; }
+        }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            @children
+        }
+    }
+}

@@ -14,7 +14,7 @@ The kit has a navigation frame that follows the window width (`NavigationView`) 
 
 Esc, a click outside or picking an entry closes the overlaid pane. In the rail, each entry's label is still its screen reader name.
 
-## Nine layouts
+## Eleven layouts
 
 ### 1. Sidebar and settings page
 
@@ -226,6 +226,26 @@ shell := MobileShell {
         changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
         GroupBox { ... }
     }
+}
+```
+
+### 10. Small window and tray panel
+
+For an app that is set once and forgotten. One card says the state in large words and holds the control that changes it; one card of rows shows every current value. No sidebar. The tray icon opens a `TrayPanel` with the same choices. Code: [Materials and sounds](materials.en.md#a-small-window).
+
+### 11. Setup
+
+One screen of 620x500 with the good choice already made, so one click installs. The progress is in the button, and the app's mark can build itself as the work goes on.
+
+```slint
+SetupLayout {
+    app: "App name";
+    about: "What the app does, in one sentence.";
+    art: root.mark;
+    materials: root.choices;
+    state: root.setup-state;
+    progress: root.setup-progress;
+    install => { ... }
 }
 ```
 

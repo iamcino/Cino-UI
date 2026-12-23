@@ -34,6 +34,7 @@ The kit's features:
 | `renderer-femtovg`, `renderer-skia`, `renderer-software` | Picks how it draws, see [Pick a renderer](#pick-a-renderer) |
 | `android` | You want light touch feedback on Android |
 | `render` | You draw screens to PNG files without a display |
+| `materials` | You use porcelain, glass, paper and ink, or their sounds. See [Materials and sounds](materials.en.md) |
 | `glass-optics` | You show the CPU lens demo. Ordinary apps do not need it |
 
 The `windows` feature does nothing on other systems, so one line is enough.

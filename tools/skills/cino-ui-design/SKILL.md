@@ -1,0 +1,64 @@
+---
+name: cino-ui-design
+description: Craft rules for any screen, component or illustration in the Cino UI look. Read before drawing, redoing or reviewing one, also when only asked to "make it prettier".
+version: 1
+---
+
+# Design in the Cino UI look
+
+Distilled from 722 published designs, a study of real materials, and the
+attempts that were turned down. The aim: easy to understand, explicit,
+impressive, and light.
+
+## Think first
+
+1. What did the person open this for, and what must they see first? Leave out
+   what everybody knows, and a label that repeats what the picture says.
+2. Which real thing stands for the app: a key, a shield, a file made of parts?
+   Put it in the middle and show the state on it, with the state in words beside.
+3. Told to "make it prettier", find the root first: wrong idea, wrong
+   material, wrong proportion, or only unfinished. Do not add shadows and
+   gradients to a wrong idea.
+4. Take principles from many samples. Never copy the arrangement of one.
+5. When the direction is open, show a few options that really differ, with the
+   one you would pick. An option that was turned down does not come back.
+
+## Rules
+
+- **Colour:** grounds are near neutral. The accent covers under a tenth of the
+  window and marks one thing. State is never told by colour alone.
+- **Type:** titles 600, big numbers 500, body 400 to 500, labels in grey. No 700.
+  Units and decimals are lighter than the number.
+- **Layers:** ground, page, card, parted by a 1px hairline and a very small
+  shadow, not by colour. Inner radius = outer radius minus the padding.
+- **Density on a desktop:** rows 40 to 46px, text 13 to 14px, one card with many
+  rows in place of many big tiles. Keys and buttons are smaller than you think.
+- **Buttons:** at most one solid button per view. A button keeps its size while
+  it works and when it is done (`progress`). Before something is destroyed it
+  asks again in place (`confirm`), and a dialog is for what cannot be undone.
+- **Menus:** one light glides to the row under the pointer. The command that
+  destroys is last. A second line only where the name is not enough.
+- **Data:** a number always stands beside its shape (`SplitBar`, `TickMeter`).
+- **Icons:** one drawing in three states: line, two tones, filled. As tall as
+  the capital letters beside it look.
+- **Blocks and illustrations:** light from the upper left, three tones of face,
+  a light rim, a soft contact shadow, one block in the accent.
+- **Choices that follow the system** are called "Auto", with nothing after it.
+
+## Look at it before you send it
+
+Look at the picture, not only at the code.
+
+1. Take the colour away. Are the material and the state still there?
+2. Is every glint and shadow from the same lamp?
+3. Is anything cut off, off centre, overlapping, or read as another letter?
+4. Contrast is measured on the drawn picture, light and dark: 4.5:1 or more for
+   text, 3:1 for edges that matter. For glass, over pure white and pure black.
+5. Look at the smallest real size and zoomed in. For motion, at the frames in
+   between.
+6. Put it beside three good samples at the same size. Heavier, emptier or
+   flatter means do it again.
+7. What would the strictest person say first? Fix that before they say it.
+
+Say which part is a mock-up and which part ran on a real machine. After a
+remark, look for the principle behind it, not only the spot that was pointed at.

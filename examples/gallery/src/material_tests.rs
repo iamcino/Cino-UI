@@ -1,0 +1,218 @@
+//! The four materials: text on every surface is readable, keys and rows work
+//! from the keyboard, and screen readers get names and states.
+
+use crate::{GalleryWindow, Lang, Material, Theme};
+use cino_ui::material::{ground, surface, Kind, Part, Surface};
+use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
+use slint::platform::{Key, PointerEventButton, WindowEvent};
+use slint::{Color, ComponentHandle, Rgba8Pixel, SharedPixelBuffer, SharedString};
+
+fn page(index: i32) -> GalleryWindow {
+    i_slint_backend_testing::init_no_event_loop();
+    let ui = GalleryWindow::new().unwrap();
+    ui.global::<Lang>().set_english(true);
+    ui.window().set_size(slint::LogicalSize::new(1000., 3000.));
+    ui.show().unwrap();
+    ui.set_page(index);
+    slint::platform::update_timers_and_animations();
+    ui
+}
+
+fn press(ui: &GalleryWindow, key: impl Into<SharedString>) {
+    let text: SharedString = key.into();
+    ui.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+    ui.window().dispatch_event(WindowEvent::KeyReleased { text });
+    slint::platform::update_timers_and_animations();
+}
+
+fn all(ui: &GalleryWindow, role: AccessibleRole, label: &str) -> Vec<ElementHandle> {
+    ElementQuery::from_root(ui).match_descendants().match_accessible_role(role).match_accessible_label(label).find_all()
+}
+
+fn first(ui: &GalleryWindow, role: AccessibleRole, label: &str) -> ElementHandle {
+    all(ui, role, label).into_iter().next().unwrap_or_else(|| panic!("{role:?} {label:?} not found"))
+}
+
+fn luminance(c: [f32; 3]) -> f32 {
+    let f = |v: f32| if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) };
+    0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
+}
+
+fn contrast(a: [f32; 3], b: [f32; 3]) -> f32 {
+    let (x, y) = (luminance(a), luminance(b));
+    (x.max(y) + 0.05) / (x.min(y) + 0.05)
+}
+
+/// The part of a surface where words stand, over `below`.
+fn words_area(b: &SharedPixelBuffer<Rgba8Pixel>, pad: u32, below: [f32; 3]) -> Vec<[f32; 3]> {
+    let (w, h) = (b.width(), b.height());
+    let (iw, ih) = (w - 2 * pad, h - 2 * pad);
+    let mut out = Vec::new();
+    for y in (pad + ih * 3 / 10)..(pad + ih * 7 / 10) {
+        for x in (pad + iw * 2 / 10)..(pad + iw * 8 / 10) {
+            let p = b.as_slice()[(y * w + x) as usize];
+            let a = p.a as f32 / 255.;
+            let mix = |v: u8, i: usize| v as f32 / 255. * a + below[i] * (1. - a);
+            out.push([mix(p.r, 0), mix(p.g, 1), mix(p.b, 2)]);
+        }
+    }
+    out
+}
+
+fn mean(v: &[[f32; 3]]) -> [f32; 3] {
+    let n = v.len() as f32;
+    let mut m = [0.; 3];
+    for c in v {
+        for i in 0..3 {
+            m[i] += c[i] / n;
+        }
+    }
+    m
+}
+
+/// WCAG 1.4.3 on the drawn picture: 4.5:1 on average and at 95 of 100 pixels
+/// no less than 4:1, so a fibre or a glint cannot eat a letter.
+#[test]
+fn text_reads_on_every_surface() {
+    let ui = page(8);
+    let m = ui.global::<Material>();
+    m.set_bound(true);
+    let mut bad = Vec::new();
+    for (index, kind) in [Kind::Porcelain, Kind::Glass, Kind::Paper, Kind::Ink].into_iter().enumerate() {
+        for dark in [false, true] {
+            ui.global::<Theme>().set_dark(dark);
+            m.set_kind(index as i32);
+            let rgb = |c: Color| [c.red() as f32 / 255., c.green() as f32 / 255., c.blue() as f32 / 255.];
+            let fill = m.get_fill();
+            let base = ground(kind, 300., 200., dark, 1.);
+            let floor = mean(&words_area(&base, 0, [0.; 3]));
+            let draw = |part, width, height, on, press, below| {
+                let q = Surface { kind, part, width, height, radius: 14., dark, accent: [fill.red(), fill.green(), fill.blue()], on, press, glow: 0., touch: (width / 2., height / 2.), seed: 3 };
+                words_area(&surface(&q, 1.), 24, below)
+            };
+            // Ink has no cards: its words stand on the ground.
+            let card = if kind == Kind::Ink { words_area(&base, 0, floor) } else { draw(Part::Card, 300., 120., 0., 0., floor) };
+            let sheet = mean(&card);
+            let well = draw(Part::Well, 300., 44., 0., 0., sheet);
+            let mut check = |what: &str, ink: Color, under: &[[f32; 3]]| {
+                let average = contrast(rgb(ink), mean(under));
+                let mut each: Vec<f32> = under.iter().map(|c| contrast(rgb(ink), *c)).collect();
+                each.sort_by(f32::total_cmp);
+                let low = each[each.len() / 20];
+                if average < 4.5 || low < 4. {
+                    bad.push(format!("{kind:?} dark {dark} {what}: {average:.2}, low {low:.2}"));
+                }
+            };
+            check("text on a card", m.get_ink(), &card);
+            check("quiet text on a card", m.get_ink2(), &card);
+            check("accent text on a card", m.get_words(), &card);
+            check("text on the ground", m.get_ink(), &words_area(&base, 0, floor));
+            check("quiet text on the ground", m.get_ink2(), &words_area(&base, 0, floor));
+            check("text in a well", m.get_ink(), &well);
+            for (w, h) in [(48., 47.), (36., 32.), (200., 46.)] {
+                check("a key that is off", m.get_ink(), &draw(Part::Key, w, h, 0., 0., sheet));
+                check("a key that is on", m.get_on_fill(), &draw(Part::Key, w, h, 1., 1., sheet));
+                check("a primary button", m.get_on_fill(), &draw(Part::Key, w, h, 1., 0., sheet));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+#[test]
+fn mode_keys_follow_the_arrows() {
+    let ui = page(8);
+    let key = |label: &str| first(&ui, AccessibleRole::RadioButton, label);
+    key("Mixed").mock_single_click(PointerEventButton::Left);
+    assert_eq!(ui.get_status(), "mode-1");
+    assert_eq!(key("Mixed").accessible_checked(), Some(true));
+    press(&ui, Key::RightArrow);
+    assert_eq!(ui.get_status(), "mode-2");
+    press(&ui, Key::Home);
+    assert_eq!(ui.get_status(), "mode-0");
+    assert_eq!(key("Mixed").accessible_checked(), Some(false));
+    assert_eq!(key("Mixed").accessible_item_count(), Some(3));
+}
+
+#[test]
+fn a_row_opens_in_place_and_escape_shuts_it() {
+    let ui = page(8);
+    let row = || first(&ui, AccessibleRole::Button, "Input method");
+    assert_eq!(row().accessible_expanded(), Some(false));
+    assert!(all(&ui, AccessibleRole::RadioButton, "VNI").is_empty(), "shut rows are not read");
+    row().mock_single_click(PointerEventButton::Left);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    assert_eq!(row().accessible_expanded(), Some(true));
+    first(&ui, AccessibleRole::RadioButton, "VNI").mock_single_click(PointerEventButton::Left);
+    assert_eq!(ui.get_status(), "method-VNI");
+    assert_eq!(row().accessible_value().as_deref(), Some("VNI"));
+    row().mock_single_click(PointerEventButton::Left);
+    row().mock_single_click(PointerEventButton::Left);
+    press(&ui, Key::Escape);
+    assert_eq!(row().accessible_expanded(), Some(false));
+    first(&ui, AccessibleRole::Button, "Shortcuts").invoke_accessible_default_action();
+    assert_eq!(ui.get_status(), "method-VNI", "a disabled row does nothing");
+}
+
+#[test]
+fn keys_buttons_and_switches_answer_the_keyboard() {
+    let ui = page(8);
+    first(&ui, AccessibleRole::Button, "Save").mock_single_click(PointerEventButton::Left);
+    assert_eq!(ui.get_status(), "save");
+    let busy = first(&ui, AccessibleRole::Button, "Saving");
+    assert_eq!(busy.accessible_enabled(), Some(false));
+    assert_eq!(busy.accessible_description().as_deref(), Some("Working, 46%"));
+    let switch = || first(&ui, AccessibleRole::Switch, "Vietnamese typing");
+    switch().mock_single_click(PointerEventButton::Left);
+    assert_eq!(ui.get_status(), "switch-off");
+    press(&ui, Key::Space);
+    assert_eq!(ui.get_status(), "switch-on");
+    assert_eq!(switch().accessible_checked(), Some(true));
+    first(&ui, AccessibleRole::Button, "Settings").mock_single_click(PointerEventButton::Left);
+    assert_eq!(ui.get_status(), "settings");
+}
+
+#[test]
+fn the_tray_panel_closes_on_escape_and_updates_in_place() {
+    let ui = page(8);
+    let group = first(&ui, AccessibleRole::RadioGroup, "Typing mode in the tray");
+    let english = group
+        .query_descendants()
+        .match_accessible_role(AccessibleRole::RadioButton)
+        .match_accessible_label("English")
+        .find_first()
+        .unwrap();
+    english.mock_single_click(PointerEventButton::Left);
+    assert_eq!(ui.get_status(), "tray-1");
+    press(&ui, Key::Escape);
+    assert_eq!(ui.get_status(), "tray-closed");
+    first(&ui, AccessibleRole::Button, "Update").mock_single_click(PointerEventButton::Left);
+    assert!(!all(&ui, AccessibleRole::Text, "Downloading 1.2.3. Keep working, it runs in the background.").is_empty());
+}
+
+#[test]
+fn a_button_asks_again_before_it_deletes() {
+    let ui = page(9);
+    first(&ui, AccessibleRole::Button, "Delete the file").mock_single_click(PointerEventButton::Left);
+    assert_ne!(ui.get_status(), "deleted");
+    press(&ui, Key::Escape);
+    first(&ui, AccessibleRole::Button, "Delete the file").mock_single_click(PointerEventButton::Left);
+    // The query names one element several times; they must all be this button.
+    let asking = all(&ui, AccessibleRole::Button, "Really delete?");
+    assert!(asking.iter().all(|b| b.absolute_position() == asking[0].absolute_position()));
+    assert!(!asking.is_empty());
+    press(&ui, Key::Return);
+    assert_eq!(ui.get_status(), "deleted");
+    // It takes the question back by itself.
+    first(&ui, AccessibleRole::Button, "Delete the file").mock_single_click(PointerEventButton::Left);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(4100));
+    assert!(all(&ui, AccessibleRole::Button, "Really delete?").is_empty());
+}
+
+#[test]
+fn numbers_are_read_whole() {
+    let ui = page(9);
+    first(&ui, AccessibleRole::Text, "Downloaded 1284 MB");
+    first(&ui, AccessibleRole::Button, "More").mock_single_click(PointerEventButton::Left);
+    first(&ui, AccessibleRole::Text, "Downloaded 1801 MB");
+}

@@ -30,7 +30,7 @@ A Slint interface kit for Rust apps: Windows, Android and the web, in Vietnamese
 
 - **Two themes, one layout.** Cinder has solid Windows 11 style surfaces, Liquid Glass has translucent ones. Both come in light and dark with an accent colour of your choice.
 - **Enough components for a whole app.** Buttons, fields, lists, tables, dialogs, navigation, window frames, and a set of their own for phones.
-- **Ready-made layouts.** Nine layouts that follow the window width.
+- **Ready-made layouts.** Eleven layouts, most of which follow the window width.
 - **One call to wire an app.** `bootstrap!` loads and saves the Appearance choices, and follows the colour mode, language, accent and accessibility settings of Windows.
 - **Accessibility built in.** Keyboard, screen readers, high contrast and large text. CI checks contrast and spoken names.
 - **Two languages.** Every built-in text has a Vietnamese and an English form.

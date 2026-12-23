@@ -30,7 +30,7 @@ Bộ giao diện Slint cho app Rust: Windows, Android và web, tiếng Việt v�
 
 - **Hai chủ đề, chung một bố cục.** Cinder có bề mặt đặc kiểu Windows 11, Liquid Glass có bề mặt kính trong. Cả hai có chế độ sáng, tối và màu nhấn tùy chọn.
 - **Component đủ cho một app.** Nút, ô nhập, danh sách, bảng, hộp thoại, điều hướng, khung cửa sổ, và bộ riêng cho điện thoại.
-- **Bố cục dựng sẵn.** Chín bố cục tự đổi theo bề rộng cửa sổ.
+- **Bố cục dựng sẵn.** Mười một bố cục, phần lớn tự đổi theo bề rộng cửa sổ.
 - **Nối với app bằng một lệnh.** `bootstrap!` nạp và lưu lựa chọn giao diện, theo chế độ màu, ngôn ngữ, màu nhấn và cài đặt trợ năng của Windows.
 - **Trợ năng có sẵn.** Bàn phím, trình đọc màn hình, tương phản cao và cỡ chữ lớn. CI kiểm độ tương phản và tên đọc.
 - **Hai ngôn ngữ.** Mọi chữ có sẵn đều có cặp tiếng Việt và tiếng Anh.

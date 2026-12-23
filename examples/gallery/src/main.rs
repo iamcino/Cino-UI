@@ -19,6 +19,8 @@ mod font_tests;
 #[cfg(test)]
 mod logo_tests;
 #[cfg(test)]
+mod material_tests;
+#[cfg(test)]
 mod data_parts_tests;
 #[cfg(test)]
 mod mobile_parts_tests;
@@ -224,6 +226,7 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
     cino_ui::windows::select_backend();
     let ui = GalleryWindow::new()?;
     ui.set_version(cino_ui::VERSION.into());
+    cino_ui::bind_materials!(ui.global::<Material>());
     ui.global::<Theme>()
         .set_dark(arg_value(args, "--theme").as_deref() != Some("light"));
     ui.global::<Lang>()
@@ -313,6 +316,8 @@ fn gallery_capture_state(page: &str) -> (i32, bool, bool) {
         "layouts" => 5,
         "inputs" => 6,
         "mobile" | "mobile-sheet" => 7,
+        "materials" | "glass" | "paper" | "ink" => 8,
+        "live" => 9,
         _ => 0,
     };
     (index, page == "dialog", page == "sheet")
@@ -1070,7 +1075,7 @@ fn render_showcase(args: &[String], dir: &Path) -> Result<(), slint::PlatformErr
 fn render_pages(args: &[String], dir: &Path) -> Result<(), slint::PlatformError> {
     cino_ui::render::init()?;
     let pages = arg_value(args, "--pages")
-        .unwrap_or_else(|| "controls,lists,dialogs,icons,appearance,layouts,inputs,mobile".into());
+        .unwrap_or_else(|| "controls,lists,dialogs,icons,appearance,layouts,inputs,mobile,materials,glass,paper,ink,live".into());
     let (width, height) = parse_size(&arg_value(args, "--size").unwrap_or_else(|| "1100x760".into()));
     let scale: f32 = arg_value(args, "--scale").and_then(|s| s.parse().ok()).unwrap_or(1.0);
     let meta = cino_ui::render::Meta {
@@ -1087,6 +1092,13 @@ fn render_pages(args: &[String], dir: &Path) -> Result<(), slint::PlatformError>
             ui.global::<Motion>().set_reduced(true);
             ui.global::<Theme>().set_compact(has_flag(args, "--compact"));
             ui.global::<Theme>().set_touch(has_flag(args, "--touch"));
+            cino_ui::bind_materials!(ui.global::<Material>());
+            ui.global::<Material>().set_kind(match page {
+                "glass" => 1,
+                "paper" => 2,
+                "ink" => 3,
+                _ => 0,
+            });
             let (index, dialog, sheet) = gallery_capture_state(page);
             ui.set_page(index);
             ui.set_dialog_open(dialog);

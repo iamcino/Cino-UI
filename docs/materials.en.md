@@ -1,0 +1,96 @@
+# Materials and sounds
+
+[Tiếng Việt](materials.md) · **English**
+
+Four themes for small windows, each made like a real thing: **porcelain**, **glass**, **paper** and **ink**. Surfaces are computed on the computer for the size, screen scale and colour they are shown at, so there are no picture files and they are sharp at any scale. The nineteen sounds are computed too.
+
+They stand beside Cinder and Liquid Glass and do not change them. An app that does not turn on the `materials` feature carries nothing of the painter.
+
+## Switch it on
+
+```toml
+cino-ui = { version = "0.15.4", features = ["windows", "renderer-femtovg", "materials"] }
+```
+
+Export the global from the app's main `.slint`:
+
+```slint
+export { Theme, Lang, Material } from "@cino-ui";
+```
+
+Connect it right after the window is made, and choose the material (0 porcelain, 1 glass, 2 paper, 3 ink):
+
+```rust
+let ui = MainWindow::new()?;
+cino_ui::bind_materials!(ui.global::<Material>());
+ui.global::<Material>().set_kind(0);
+```
+
+Without the call, and in a Windows contrast theme, the same parts draw flat shapes from `Theme`.
+
+If your release profile uses `opt-level = "z"`, give the painter speed in the workspace root:
+
+```toml
+[profile.release.package.cino-ui]
+opt-level = 3
+```
+
+## A small window
+
+```slint
+import { MaterialGround, MaterialSurface, ModeCard, MaterialRow, MaterialOption, Fluent } from "@cino-ui";
+
+MaterialGround {
+    VerticalLayout {
+        padding: 16px;
+        spacing: 14px;
+        ModeCard {
+            label: "Typing mode";
+            choices: [{ key: "V", name: "Vietnamese" }, { key: "E", name: "English" }];
+        }
+        MaterialSurface {
+            height: rows.preferred-height;
+            rows := VerticalLayout {
+                height: self.preferred-height;
+                MaterialRow {
+                    text: "Input method";
+                    value: "Telex";
+                    icon: Fluent.edit;
+                    expandable: true;
+                    MaterialOption { text: "Telex"; checked: true; }
+                    MaterialOption { text: "VNI"; }
+                }
+                MaterialRow { text: "Shortcuts"; value: "24 items"; icon: Fluent.flash; rule: false; }
+            }
+        }
+    }
+}
+```
+
+Every part is listed in [Components](components.en.md#materials).
+
+## Colour
+
+Text on a material uses `Material.ink`, `Material.ink2` (quiet), `Material.words` (accent) and `Material.on-fill` (on a key that is on). They reach 4.5:1 on the drawn surfaces in light and dark, and a test in the gallery keeps it so.
+
+A key that is on has the material's own colour: cobalt, blue glass, vermilion, black ink. `Material.theme-accent: true` uses the app's accent instead. That pair is not measured for every accent.
+
+## Real glass
+
+`MaterialGround` and `TrayPanel` have `see-through`. Set it only when the window really is transparent with a blur behind it, as in [Windows](windows.en.md#window-backdrop) with `BackdropMode::ClearGlass`, and `cino_ui::windows::should_reduce_transparency()` is false. Otherwise glass is a plain sheet and the text stays readable.
+
+## Sounds
+
+| When | How | At first |
+|---|---|---|
+| A notice, an error, long work that is done | `Material.notify(cue)`, off with `notice-sounds: false` | on |
+| A touch, a change of mode | the parts do it, on with `touch-sounds: true` | off |
+
+The numbers of the cues are in the order of `cino_ui::sound::Cue`. From Rust: `cino_ui::sound::play(Kind::Paper, Cue::Notify)`. It plays on Windows with the `windows` feature, as a system sound; on other systems `play` returns `false`, and `sound::wav` gives the same sound as a WAV file for the app to play.
+
+## What it costs
+
+- Surfaces are kept after the first drawing, 24 MB at most, the oldest go first. `cino_ui::material::forget()` empties the store when the window closes.
+- A window at rest draws nothing. While a key changes, only that key is drawn again.
+- Give a logo (`art`, the pictures of `MaterialPicker`) at the pixel size it is shown at. The software renderer does not smooth a picture it shrinks.
+- Do not animate the width or height of a surface: each step is a new picture.

@@ -1,0 +1,989 @@
+// Whole parts made of the four materials (see material.slint): the mode
+// picker, rows that open in place, a panel beside the tray, the update block
+// and a one-screen setup (0.16).
+
+import { Theme } from "theme.slint";
+import { Lang } from "lang.slint";
+import { Motion, Curves } from "motion.slint";
+import { Icon, IconData } from "icons.slint";
+import { Fluent } from "fluent.slint";
+import { FocusRing, InputModality } from "focus.slint";
+import { SmoothRect } from "smooth.slint";
+import { Material, MaterialPart, MaterialSurface, MaterialGround, MaterialRule, KeyFace, MaterialButton } from "material.slint";
+
+component Ink inherits Text {
+    color: Material.ink;
+    font-size: Theme.fs-body;
+    vertical-alignment: center;
+}
+component Quiet inherits Ink {
+    color: Material.ink2;
+}
+
+export struct KeyChoice {
+    // On the key: "V".
+    key: string,
+    // In words: "Tiếng Việt".
+    name: string,
+}
+
+// Two or three keys in a tray, one of them down. One Tab stop: Left/Right (and
+// Up/Down) choose the neighbour, Home/End the ends.
+export component KeyPicker {
+    in property <[KeyChoice]> choices;
+    in-out property <int> current: 0;
+    in property <bool> enabled: true;
+    // The name of the group for screen readers.
+    in property <string> label;
+    in property <length> key-width: 48px;
+    in property <length> key-height: 47px;
+    // Touch sound of the first key; the next keys take the cues after it.
+    // 8 gives Vietnamese, mixed, English. 4 is the plain one, for every key.
+    in property <int> cue: 4;
+    callback selected(int);
+    out property <bool> has-focus: fs.has-focus;
+    public function take-focus() { fs.focus(); }
+    function go(i: int) {
+        if (!root.enabled || i < 0 || i >= root.choices.length || i == root.current) { return; }
+        root.current = i;
+        Material.touched(root.cue == 4 ? 4 : root.cue + i);
+        root.selected(i);
+    }
+
+    width: root.choices.length * (root.key-width + 4px) + 10px;
+    height: root.key-height + 13px;
+    opacity: root.enabled ? 1 : 0.45;
+    accessible-role: radio-group;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+
+    if !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.well; radius: Material.r-key + 4px; seed: 2; }
+    fs := FocusScope {
+        enabled: root.enabled;
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.LeftArrow || event.text == Key.UpArrow) {
+                InputModality.tab();
+                root.go(root.current - 1);
+                return accept;
+            }
+            if (event.text == Key.RightArrow || event.text == Key.DownArrow) {
+                InputModality.tab();
+                root.go(root.current + 1);
+                return accept;
+            }
+            if (event.text == Key.Home || event.text == Key.End) {
+                InputModality.tab();
+                root.go(event.text == Key.Home ? 0 : root.choices.length - 1);
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    for c[i] in root.choices: key := Rectangle {
+        property <bool> on: i == root.current;
+        x: 7px + i * (root.key-width + 4px);
+        y: 6px;
+        width: root.key-width;
+        height: root.key-height;
+        accessible-role: radio-button;
+        accessible-label: c.name;
+        accessible-checkable: true;
+        accessible-checked: self.on;
+        accessible-item-index: i;
+        accessible-item-count: root.choices.length;
+        accessible-enabled: root.enabled;
+        accessible-action-default => { root.go(i); }
+        face := KeyFace {
+            width: 100%;
+            height: 100%;
+            on: key.on;
+            down: ta.pressed;
+            seed: i + 3;
+            touch-x: ta.has-hover ? ta.pressed-x : self.width / 2;
+            touch-y: ta.has-hover ? ta.pressed-y : self.height / 2;
+        }
+        Text {
+            y: face.sink;
+            width: 100%;
+            height: 100%;
+            text: c.key;
+            color: Material.on-fill.mix(Material.ink, face.legend);
+            font-size: 17px;
+            font-weight: 500;
+            letter-spacing: -0.2px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        FocusRing { focused: fs.has-focus && key.on; radius: Material.r-key + 3px; x: -3px; y: -3px; width: parent.width + 6px; height: parent.height + 6px; }
+        ta := TouchArea {
+            enabled: root.enabled;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+            }
+            clicked => {
+                fs.focus();
+                root.go(i);
+            }
+        }
+    }
+}
+
+// A shortcut drawn as its keys: ["Ctrl", "Alt", "Shift"]. To look at, not to press.
+export component KeyCaps {
+    in property <[string]> keys;
+    // Read as one text, "Ctrl + Alt + Shift" when the app gives it.
+    in property <string> label;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    height: 26px;
+    accessible-role: text;
+    accessible-label: root.label;
+    HorizontalLayout {
+        spacing: 3px;
+        alignment: start;
+        for t[i] in root.keys: Rectangle {
+            width: max(26px, word.preferred-width + 16px);
+            height: 26px;
+            MaterialSurface { width: 100%; height: 100%; part: MaterialPart.key; radius: Material.r-small; seed: 9 + i; }
+            word := Text {
+                width: 100%;
+                height: 100%;
+                text: t;
+                color: Material.ink;
+                font-size: 11.5px;
+                font-weight: 500;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+    }
+}
+
+// The top card of a small window: the current choice in words, and its keys.
+export component ModeCard inherits MaterialSurface {
+    in property <[KeyChoice]> choices;
+    in-out property <int> current: 0;
+    in property <string> label;
+    in property <int> cue: 4;
+    // Said under the name when something stands in the way: "Đang tắt trong Notepad".
+    in property <string> note;
+    callback selected(int);
+    height: 98px;
+    min-width: 40px + 150px + picker.width;
+    for c[i] in root.choices: Text {
+        x: 20px;
+        y: (root.note == "" ? 30px : 18px) + (i == root.current ? 0px : i < root.current ? -Motion.rise : Motion.rise);
+        height: 38px;
+        width: root.width - picker.width - 52px;
+        opacity: i == root.current ? 1 : 0;
+        text: c.name;
+        color: Material.ink;
+        font-size: 27px;
+        font-weight: 500;
+        letter-spacing: -1.2px;
+        overflow: elide;
+        vertical-alignment: center;
+        animate y { duration: Motion.slow; easing: Curves.decelerate; }
+        animate opacity { duration: Motion.fast; }
+    }
+    if root.note != "": Quiet { x: 21px; y: 56px; height: 20px; width: root.width - picker.width - 52px; text: root.note; overflow: elide; }
+    picker := KeyPicker {
+        x: root.width - self.width - 18px;
+        y: (root.height - self.height) / 2;
+        choices: root.choices;
+        current <=> root.current;
+        label: root.label;
+        cue: root.cue;
+        selected(i) => { root.selected(i); }
+    }
+}
+
+// A row: icon, text, value. With `expandable` it opens in place and shows its
+// children (MaterialOption, usually) under it; otherwise it calls `clicked`.
+export component MaterialRow {
+    in property <string> text;
+    in property <string> value;
+    in property <IconData> icon;
+    // Keys at the end instead of a value.
+    in property <[string]> keys;
+    in property <bool> expandable: false;
+    in-out property <bool> open: false;
+    in property <bool> enabled: true;
+    // Off on the last row of a card.
+    in property <bool> rule: true;
+    in property <int> seed: 4;
+    callback clicked();
+    out property <bool> has-focus: fs.has-focus;
+    public function take-focus() { fs.focus(); }
+    function act() {
+        if (!root.enabled) { return; }
+        if (root.expandable) {
+            root.open = !root.open;
+            Material.touched(root.open ? 6 : 7);
+        }
+        root.clicked();
+    }
+    property <length> row-height: 44px + Theme.line-grow;
+    property <bool> has-icon: root.icon.glyph != "" || root.icon.uses-asset || root.icon.stroke != "" || root.icon.parts.length > 0;
+    property <length> start: root.has-icon ? 46px : 16px;
+    property <float> opened: root.open && root.expandable ? 1 : 0;
+    animate opened { duration: Motion.slow; easing: Curves.decelerate; }
+
+    height: root.row-height + inner.preferred-height * root.opened;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    head := Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: root.row-height;
+        opacity: root.enabled ? 1 : 0.45;
+        accessible-role: button;
+        accessible-label: root.text;
+        accessible-value: root.value;
+        accessible-expandable: root.expandable;
+        accessible-expanded: root.open;
+        accessible-enabled: root.enabled;
+        accessible-action-default => { root.act(); }
+        // Hover is quiet: it only says the row can be clicked.
+        SmoothRect {
+            x: 5px;
+            y: 3px;
+            width: parent.width - 10px;
+            height: parent.height - 7px;
+            radius: Material.paper ? 3px : 11px;
+            fill: Material.ink.with-alpha(ta.pressed ? 0.09 : ta.has-hover ? 0.05 : 0.0);
+            stroke: Theme.sel-outline;
+            stroke-width: Theme.high-contrast && ta.has-hover ? 1px : 0px;
+            animate fill { duration: Motion.fast; easing: Curves.standard; }
+        }
+        if root.has-icon: Icon { x: 16px; y: (parent.height - 18px) / 2; width: 18px; height: 18px; icon: root.icon; color: Material.ink2; }
+        name := Ink { x: root.start; height: 100%; width: min(self.preferred-width, parent.width - root.start - 40px); text: root.text; overflow: elide; }
+        if root.keys.length == 0: Quiet {
+            x: name.x + name.width + 12px;
+            width: parent.width - self.x - 40px;
+            height: 100%;
+            text: root.value;
+            horizontal-alignment: right;
+            overflow: elide;
+        }
+        if root.keys.length == 0: Icon {
+            x: parent.width - 30px;
+            y: (parent.height - 12px) / 2;
+            width: 12px;
+            height: 12px;
+            icon: !root.expandable ? Fluent.chevron-right : root.open ? Fluent.chevron-up : Fluent.chevron-down;
+            color: Material.ink2;
+        }
+        if root.keys.length > 0: caps := KeyCaps { x: parent.width - self.preferred-width - 14px; y: (parent.height - self.height) / 2; width: self.preferred-width; keys: root.keys; }
+        fs := FocusScope {
+            enabled: root.enabled;
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
+            key-pressed(event) => {
+                if (event.text == Key.Space || event.text == Key.Return) {
+                    if (!event.repeat) { root.act(); }
+                    return accept;
+                }
+                if (event.text == Key.Escape && root.expandable && root.open) {
+                    root.act();
+                    return accept;
+                }
+                reject
+            }
+            focus-gained(reason) => {
+                if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+            }
+        }
+        FocusRing { focused: fs.has-focus; radius: Material.paper ? 4px : 12px; x: 4px; y: 2px; width: parent.width - 8px; height: parent.height - 5px; }
+        ta := TouchArea {
+            enabled: root.enabled;
+            mouse-cursor: pointer;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+            }
+            clicked => {
+                fs.focus();
+                root.act();
+            }
+        }
+    }
+    // Shut means gone: nothing in it takes the focus or is read aloud.
+    Rectangle {
+        x: 0px;
+        y: root.row-height;
+        width: 100%;
+        height: root.height - root.row-height;
+        clip: true;
+        visible: root.opened > 0.001;
+        opacity: root.opened;
+        inner := VerticalLayout {
+            y: 0px;
+            width: 100%;
+            height: self.preferred-height;
+            padding-left: root.start - 12px;
+            padding-right: 8px;
+            padding-bottom: 8px;
+            @children
+        }
+    }
+    if root.rule: MaterialRule {
+        x: Material.ink-kind ? 14px : root.start;
+        y: root.height - 2px;
+        width: root.width - self.x - (Material.ink-kind ? 14px : 16px);
+        seed: root.seed;
+    }
+}
+
+// One choice in a list that opened in place.
+export component MaterialOption {
+    in property <string> text;
+    in property <string> note;
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    callback clicked();
+    out property <bool> has-focus: fs.has-focus;
+    public function take-focus() { fs.focus(); }
+    function act() {
+        if (!root.enabled) { return; }
+        Material.touched(4);
+        root.clicked();
+    }
+    height: 36px + Theme.line-grow;
+    horizontal-stretch: 1;
+    opacity: root.enabled ? 1 : 0.45;
+    accessible-role: radio-button;
+    accessible-label: root.text;
+    accessible-description: root.note;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { root.act(); }
+    if root.checked: MaterialSurface { x: 2px; y: 2px; width: parent.width - 4px; height: parent.height - 4px; part: MaterialPart.well; radius: Material.r-small; seed: 8; }
+    if !root.checked: SmoothRect {
+        x: 2px;
+        y: 2px;
+        width: parent.width - 4px;
+        height: parent.height - 4px;
+        radius: Material.r-small;
+        fill: Material.ink.with-alpha(ta.pressed ? 0.09 : ta.has-hover ? 0.05 : 0.0);
+        stroke: Theme.sel-outline;
+        stroke-width: Theme.high-contrast && ta.has-hover ? 1px : 0px;
+    }
+    name := Ink { x: 12px; height: 100%; text: root.text; font-weight: root.checked ? 500 : 400; }
+    Quiet { x: name.x + name.preferred-width + 10px; width: max(0px, parent.width - self.x - 38px); height: 100%; text: root.note; overflow: elide; }
+    if root.checked: Icon { x: parent.width - 30px; y: (parent.height - 16px) / 2; width: 16px; height: 16px; icon: Fluent.checkmark; color: Material.words; }
+    fs := FocusScope {
+        enabled: root.enabled;
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                if (!event.repeat) { root.act(); }
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; radius: Material.r-small + 1px; x: 1px; y: 1px; width: parent.width - 2px; height: parent.height - 2px; }
+    ta := TouchArea {
+        enabled: root.enabled;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+        }
+        clicked => {
+            fs.focus();
+            root.act();
+        }
+    }
+}
+
+// A small panel beside the tray icon. Give the window 24px around it for the
+// shadow, close it on `dismissed` (Esc) and when the window loses the focus.
+export component TrayPanel {
+    in property <string> title;
+    // The switch shortcut, beside the title.
+    in property <[string]> keys;
+    in property <[KeyChoice]> choices;
+    in-out property <int> current: 0;
+    in property <string> label;
+    in property <int> cue: 4;
+    // One line in place of the usual state: "Đang tắt vì ứng dụng chạy toàn màn hình".
+    in property <string> note;
+    in property <bool> see-through: false;
+    callback selected(int);
+    callback dismissed();
+    out property <bool> has-focus: fs.has-focus;
+    public function take-focus() { fs.focus(); }
+    function go(i: int) {
+        if (i < 0 || i >= root.choices.length || i == root.current) { return; }
+        root.current = i;
+        Material.touched(root.cue == 4 ? 4 : root.cue + i);
+        root.selected(i);
+    }
+    property <length> line: 45px + Theme.line-grow;
+    property <length> frame-radius: Material.ink-kind ? 14px : Material.r-card;
+
+    width: 320px;
+    height: body.preferred-height;
+    if Material.porcelain || Material.paper || !Material.drawn: MaterialSurface { width: 100%; height: 100%; seed: 7; }
+    if Material.glass || Material.ink-kind: Rectangle {
+        border-radius: root.frame-radius;
+        clip: true;
+        MaterialGround { width: 100%; height: 100%; see-through: root.see-through; }
+    }
+    if Material.glass || Material.ink-kind: Rectangle {
+        border-radius: root.frame-radius;
+        border-width: 1px;
+        border-color: Material.glass ? #ffffff.with-alpha(Theme.dark ? 0.22 : 0.75) : Material.ink.with-alpha(0.12);
+    }
+    body := VerticalLayout {
+        padding-bottom: 8px;
+        Rectangle {
+            height: (root.note == "" ? 76px : 88px) + Theme.line-grow;
+            Text {
+                x: 18px;
+                y: 20px;
+                height: 34px;
+                text: root.title;
+                color: Material.ink;
+                font-size: 24px;
+                font-weight: 500;
+                letter-spacing: -1.1px;
+                vertical-alignment: center;
+            }
+            if root.note != "": Quiet { x: 19px; y: 54px; height: 20px; width: parent.width - 38px; text: root.note; overflow: elide; accessible-role: text; accessible-label: root.note; accessible-live-region: polite; }
+            if root.keys.length > 0: KeyCaps { x: parent.width - self.preferred-width - 16px; y: 24px; width: self.preferred-width; keys: root.keys; }
+        }
+        group := Rectangle {
+            height: root.choices.length * root.line;
+            accessible-role: radio-group;
+            accessible-label: root.label;
+            // The mark glides to the row that was chosen.
+            if root.choices.length > 0: MaterialSurface {
+                x: 8px;
+                y: root.current * root.line;
+                width: parent.width - 16px;
+                height: root.line - 1px;
+                part: MaterialPart.well;
+                seed: 8;
+                animate y { duration: Motion.slow; easing: Curves.decelerate; }
+            }
+            fs := FocusScope {
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                height: parent.height;
+                key-pressed(event) => {
+                    if (event.text == Key.UpArrow || event.text == Key.LeftArrow) {
+                        InputModality.tab();
+                        root.go(root.current - 1);
+                        return accept;
+                    }
+                    if (event.text == Key.DownArrow || event.text == Key.RightArrow) {
+                        InputModality.tab();
+                        root.go(root.current + 1);
+                        return accept;
+                    }
+                    if (event.text == Key.Escape) {
+                        root.dismissed();
+                        return accept;
+                    }
+                    reject
+                }
+                focus-gained(reason) => {
+                    if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                    if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+                }
+            }
+            for c[i] in root.choices: mode := Rectangle {
+                property <bool> on: i == root.current;
+                x: 8px;
+                y: i * root.line;
+                width: parent.width - 16px;
+                height: root.line - 1px;
+                accessible-role: radio-button;
+                accessible-label: c.name;
+                accessible-checkable: true;
+                accessible-checked: self.on;
+                accessible-item-index: i;
+                accessible-item-count: root.choices.length;
+                accessible-action-default => { root.go(i); }
+                SmoothRect {
+                    width: 100%;
+                    height: 100%;
+                    radius: Material.r-well;
+                    fill: Material.ink.with-alpha(!parent.on && mt.has-hover ? 0.05 : 0.0);
+                }
+                face := KeyFace { x: 10px; y: (parent.height - 32px) / 2; width: 36px; height: 32px; on: parent.on; down: mt.pressed; radius: Material.r-small + 1px; seed: i + 3; }
+                Text {
+                    x: face.x;
+                    y: face.y + face.sink;
+                    width: face.width;
+                    height: face.height;
+                    text: c.key;
+                    color: Material.on-fill.mix(Material.ink, face.legend);
+                    font-size: 12.5px;
+                    font-weight: 500;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                Ink { x: 58px; height: 100%; width: parent.width - 96px; text: c.name; font-weight: parent.on ? 500 : 400; overflow: elide; }
+                if mode.on: Icon { x: parent.width - 32px; y: (parent.height - 16px) / 2; width: 16px; height: 16px; icon: Fluent.checkmark; color: Material.words; }
+                FocusRing { focused: fs.has-focus && parent.on; radius: Material.r-well; x: 0px; y: 0px; width: parent.width; height: parent.height; }
+                mt := TouchArea {
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+                    }
+                    clicked => {
+                        fs.focus();
+                        root.go(i);
+                    }
+                }
+            }
+        }
+        Rectangle { height: 9px; MaterialRule { x: 18px; y: 4px; width: parent.width - 36px; seed: 6; } }
+        @children
+    }
+}
+
+export enum UpdateState {
+    available,
+    downloading,
+    ready,
+    failed,
+}
+
+// What to say when a new version is there. It lives inside a panel the user
+// opened; it never opens by itself. The words can be replaced.
+export component UpdateBlock {
+    in property <UpdateState> state: UpdateState.available;
+    in property <string> app;
+    in property <string> version;
+    in property <string> size;
+    in property <[string]> notes;
+    in property <float> progress: 0;
+    // Why it failed, in the user's words.
+    in property <string> error: Lang.t("Mất kết nối. Bản đang dùng vẫn chạy bình thường.", "The connection was lost. The version you have keeps working.");
+    in-out property <bool> notes-open: false;
+    // Download, or try again.
+    callback update();
+    // Hide it until a newer version.
+    callback later();
+    // Reopen the app now.
+    callback reopen();
+
+    property <string> title: root.state == UpdateState.available ? Lang.t("Có bản ", "Version ") + root.version + Lang.t("", " is here")
+        : root.state == UpdateState.downloading ? Lang.t("Đang tải bản ", "Downloading ") + root.version
+        : root.state == UpdateState.ready ? Lang.t("Bản ", "Version ") + root.version + Lang.t(" đã sẵn sàng", " is ready")
+        : Lang.t("Chưa tải được bản ", "Could not download ") + root.version;
+    property <string> detail: root.state == UpdateState.available ? root.size
+        : root.state == UpdateState.downloading ? Lang.t("Bạn cứ làm việc tiếp.", "Keep working, it runs in the background.")
+        : root.state == UpdateState.ready ? Lang.t("Mở lại ngay, hoặc để tới lần bật máy sau.", "Reopen now, or leave it for the next start.")
+        : root.error;
+    property <bool> has-notes: root.state == UpdateState.available && root.notes.length > 0;
+    property <float> opened: root.notes-open && root.has-notes ? 1 : 0;
+    animate opened { duration: Motion.slow; easing: Curves.decelerate; }
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    VerticalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        padding-top: 9px;
+        padding-bottom: 8px;
+        words := Rectangle {
+            height: headline.preferred-height + 3px + (root.has-notes ? max(24px, more.preferred-height) : sub.preferred-height);
+            accessible-role: text;
+            accessible-label: root.title + ". " + root.detail;
+            accessible-live-region: polite;
+            headline := Text { x: 0px; y: 0px; width: 100%; text: root.title; color: Material.ink; font-size: Theme.fs-heading; font-weight: 500; overflow: elide; }
+            sub := Text {
+                x: 0px;
+                y: headline.preferred-height + (root.has-notes ? 1px : 3px);
+                height: root.has-notes ? 24px : self.preferred-height;
+                vertical-alignment: root.has-notes ? center : top;
+                width: root.has-notes ? min(self.preferred-width, parent.width / 2) : parent.width;
+                text: root.detail;
+                color: Material.ink2;
+                font-size: Theme.fs-sub;
+                line-height-factor: Theme.lh-sub;
+                wrap: word-wrap;
+            }
+            if root.has-notes: Rectangle {
+                x: root.size == "" ? -6px : sub.width + 6px;
+                y: headline.preferred-height + 1px;
+                width: more.preferred-width + 30px;
+                height: 24px;
+                accessible-role: button;
+                accessible-label: Lang.t("Có gì mới", "What is new");
+                accessible-expandable: true;
+                accessible-expanded: root.notes-open;
+                accessible-action-default => { root.notes-open = !root.notes-open; }
+                SmoothRect { width: 100%; height: 100%; radius: Material.r-small; fill: Material.ink.with-alpha(nt.pressed ? 0.09 : nt.has-hover ? 0.05 : 0.0); }
+                Text { x: 6px; height: 100%; text: Lang.t("Có gì mới", "What is new"); color: Material.words; font-size: Theme.fs-sub; vertical-alignment: center; }
+                Icon { x: parent.width - 18px; y: 7px; width: 10px; height: 10px; icon: root.notes-open ? Fluent.chevron-up : Fluent.chevron-down; color: Material.words; }
+                nf := FocusScope {
+                    x: 0px;
+                    y: 0px;
+                    width: parent.width;
+                    height: parent.height;
+                    key-pressed(event) => {
+                        if (event.text == Key.Space || event.text == Key.Return) {
+                            root.notes-open = !root.notes-open;
+                            return accept;
+                        }
+                        reject
+                    }
+                    focus-gained(reason) => {
+                        if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                        if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+                    }
+                }
+                FocusRing { focused: nf.has-focus; radius: Material.r-small; x: 0px; y: 0px; width: parent.width; height: parent.height; }
+                nt := TouchArea {
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+                    }
+                    clicked => {
+                        nf.focus();
+                        root.notes-open = !root.notes-open;
+                    }
+                }
+            }
+            // Measures the link before it exists.
+            more := Text { visible: false; text: Lang.t("Có gì mới", "What is new"); font-size: Theme.fs-sub; }
+        }
+        Rectangle {
+            height: list.preferred-height * root.opened;
+            clip: true;
+            visible: root.opened > 0.001;
+            opacity: root.opened;
+            list := VerticalLayout {
+                y: 0px;
+                width: 100%;
+                height: self.preferred-height;
+                padding-top: 6px;
+                spacing: 4px;
+                for n in root.notes: HorizontalLayout {
+                    spacing: 8px;
+                    VerticalLayout { alignment: start; padding-top: 7px; SmoothRect { width: 4px; height: 4px; fill: Material.words; } }
+                    Text { horizontal-stretch: 1; text: n; color: Material.ink; font-size: Theme.fs-sub; line-height-factor: Theme.lh-sub; wrap: word-wrap; accessible-role: text; accessible-label: n; }
+                }
+            }
+        }
+        HorizontalLayout {
+            padding-top: 12px;
+            alignment: end;
+            spacing: 8px;
+            if root.state != UpdateState.downloading: MaterialButton { text: Lang.t("Để sau", "Later"); clicked => { root.later(); } }
+            MaterialButton {
+                min-width: 116px;
+                primary: true;
+                progress: root.state == UpdateState.downloading ? root.progress : -1;
+                text: root.state == UpdateState.ready ? Lang.t("Mở lại ", "Reopen ") + root.app
+                    : root.state == UpdateState.failed ? Lang.t("Thử lại", "Try again") : Lang.t("Cập nhật", "Update");
+                clicked => {
+                    if (root.state == UpdateState.ready) { root.reopen(); } else { root.update(); }
+                }
+            }
+        }
+    }
+}
+
+export struct MaterialChoice {
+    name: string,
+    // The app's own mark in that material.
+    art: image,
+}
+
+// Chooses the material by looking at the app's mark in each. One Tab stop,
+// arrows move the choice.
+export component MaterialPicker {
+    in property <[MaterialChoice]> choices;
+    in-out property <int> current: 0;
+    in property <bool> enabled: true;
+    in property <string> label: Lang.t("Chất liệu", "Material");
+    in property <length> art-size: 72px;
+    callback selected(int);
+    out property <bool> has-focus: fs.has-focus;
+    public function take-focus() { fs.focus(); }
+    function go(i: int) {
+        if (!root.enabled || i < 0 || i >= root.choices.length || i == root.current) { return; }
+        root.current = i;
+        root.selected(i);
+        Material.touched(4);
+    }
+    property <length> cell: root.art-size + 40px;
+    width: root.choices.length * (root.cell + 8px) - 8px;
+    height: root.art-size + 50px + Theme.line-grow;
+    opacity: root.enabled ? 1 : 0.45;
+    animate opacity { duration: Motion.base; }
+    accessible-role: radio-group;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    if root.choices.length > 0 && !Material.ink-kind: MaterialSurface {
+        x: root.current * (root.cell + 8px);
+        width: root.cell;
+        height: root.height;
+        part: MaterialPart.well;
+        seed: 8;
+        animate x { duration: Motion.slow; easing: Curves.decelerate; }
+    }
+    // Ink has no boxes: a stroke under the name.
+    if root.choices.length > 0 && Material.ink-kind: MaterialRule {
+        x: root.current * (root.cell + 8px) + 18px;
+        y: root.height - 8px;
+        width: root.cell - 36px;
+        seed: 6;
+        animate x { duration: Motion.slow; easing: Curves.decelerate; }
+    }
+    fs := FocusScope {
+        enabled: root.enabled;
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.LeftArrow || event.text == Key.UpArrow) {
+                InputModality.tab();
+                root.go(root.current - 1);
+                return accept;
+            }
+            if (event.text == Key.RightArrow || event.text == Key.DownArrow) {
+                InputModality.tab();
+                root.go(root.current + 1);
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    for c[i] in root.choices: Rectangle {
+        property <bool> on: i == root.current;
+        x: i * (root.cell + 8px);
+        width: root.cell;
+        height: root.height;
+        accessible-role: radio-button;
+        accessible-label: c.name;
+        accessible-checkable: true;
+        accessible-checked: self.on;
+        accessible-item-index: i;
+        accessible-item-count: root.choices.length;
+        accessible-enabled: root.enabled;
+        accessible-action-default => { root.go(i); }
+        Image { x: 20px; y: 12px; width: root.art-size; height: root.art-size; source: c.art; }
+        Ink { y: root.art-size + 14px; width: 100%; height: root.height - self.y - 6px; text: c.name; horizontal-alignment: center; font-weight: parent.on ? 500 : 400; color: parent.on ? Material.ink : Material.ink2; }
+        FocusRing { focused: fs.has-focus && parent.on; radius: Material.r-well + 2px; x: -2px; y: -2px; width: parent.width + 4px; height: parent.height + 4px; }
+        TouchArea {
+            enabled: root.enabled;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+            }
+            clicked => {
+                fs.focus();
+                root.go(i);
+            }
+        }
+    }
+}
+
+export enum SetupState {
+    start,
+    // An older version is there: its settings are kept.
+    upgrade,
+    working,
+    done,
+    failed,
+}
+
+// A setup on one screen: the mark, what it is, one choice, one option, one
+// button. No "next, next". Fits a 620 x 500 window. The app gives the mark for
+// each step of the work (`art`), so it can build itself as the setup runs.
+export component SetupLayout inherits MaterialGround {
+    in property <SetupState> state: SetupState.start;
+    in property <string> app;
+    // One sentence: what the app is.
+    in property <string> about;
+    in property <image> art;
+    in property <float> progress: 0;
+    in property <[MaterialChoice]> materials;
+    in-out property <int> material: 0;
+    in property <string> option: Lang.t("Khởi động cùng Windows", "Start with Windows");
+    in-out property <bool> option-on: true;
+    // Where to find the app when it is done, and what went wrong if it is not.
+    in property <string> done-text: Lang.t("Bạn có thể đóng cửa sổ này.", "You can close this window.");
+    in property <string> error: Lang.t("Máy bạn chưa bị thay đổi gì.", "Nothing on your computer was changed.");
+    // Enter installs at once: the button takes the focus when the window opens.
+    in property <bool> focus-first: true;
+    // Install, update or try again.
+    callback install();
+    callback open-app();
+    callback close();
+    callback drag();
+    callback material-chosen(int);
+
+    property <bool> choosing: root.state == SetupState.start || root.state == SetupState.upgrade;
+    property <string> title: root.state == SetupState.start ? root.app
+        : root.state == SetupState.upgrade ? Lang.t("Cập nhật ", "Update ") + root.app
+        : root.state == SetupState.working ? Lang.t("Đang cài ", "Installing ") + root.app
+        : root.state == SetupState.done ? root.app + Lang.t(" đã sẵn sàng", " is ready")
+        : Lang.t("Chưa cài được", "Not installed yet");
+    property <string> detail: root.state == SetupState.start ? root.about
+        : root.state == SetupState.upgrade ? Lang.t("Các cài đặt của bạn được giữ nguyên.", "Your settings are kept.")
+        : root.state == SetupState.working ? Lang.t("Bạn cứ làm việc khác, xong sẽ có tiếng báo.", "Do something else, a sound tells you when it is done.")
+        : root.state == SetupState.done ? root.done-text : root.error;
+    changed state => {
+        if (root.state == SetupState.done) { Material.notify(14); }
+        if (root.state == SetupState.failed) { Material.notify(16); }
+    }
+
+    min-width: 620px;
+    min-height: 500px;
+    TouchArea {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 44px;
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) { root.drag(); }
+        }
+    }
+    Quiet { x: 20px; y: 0px; height: 44px; text: Lang.t("Cài đặt ", "Set up ") + root.app; font-size: Theme.fs-sub; }
+    Rectangle {
+        x: parent.width - 46px;
+        y: 0px;
+        width: 46px;
+        height: 44px;
+        accessible-role: button;
+        accessible-label: Lang.t("Đóng", "Close");
+        accessible-action-default => { root.close(); }
+        background: ct.pressed ? Theme.close-pressed : ct.has-hover ? Theme.close-hover : transparent;
+        Icon { width: 14px; height: 14px; icon: Fluent.dismiss; color: ct.has-hover ? white : Material.ink2; }
+        cf := FocusScope {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
+            key-pressed(event) => {
+                if (event.text == Key.Space || event.text == Key.Return) {
+                    root.close();
+                    return accept;
+                }
+                reject
+            }
+            focus-gained(reason) => {
+                if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            }
+        }
+        FocusRing { focused: cf.has-focus; radius: 6px; x: 2px; y: 2px; width: parent.width - 4px; height: parent.height - 4px; }
+        ct := TouchArea { clicked => { root.close(); } }
+    }
+    Image { x: (parent.width - 128px) / 2; y: 46px; width: 128px; height: 128px; source: root.art; }
+    Rectangle {
+        x: 24px;
+        y: 182px;
+        width: parent.width - 48px;
+        height: 92px;
+        accessible-role: text;
+        accessible-label: root.title + ". " + root.detail;
+        accessible-live-region: polite;
+        Text { y: 0px; width: 100%; height: 34px; text: root.title; color: Material.ink; font-size: 28px; font-weight: 600; letter-spacing: -1.1px; horizontal-alignment: center; vertical-alignment: center; }
+        Text { y: 41px; x: (parent.width - self.width) / 2; width: min(parent.width, 400px); height: 51px; text: root.detail; color: Material.ink2; font-size: Theme.fs-body; line-height-factor: 1.4; wrap: word-wrap; horizontal-alignment: center; vertical-alignment: top; }
+    }
+    picker := MaterialPicker {
+        x: (parent.width - self.width) / 2;
+        y: 278px;
+        choices: root.materials;
+        current <=> root.material;
+        enabled: root.choosing || root.state == SetupState.failed;
+        selected(i) => { root.material-chosen(i); }
+    }
+    MaterialRule { x: 24px; y: parent.height - 92px; width: parent.width - 48px; seed: 6; }
+    if root.choosing && root.option != "": Rectangle {
+        x: 24px;
+        y: parent.height - 70px;
+        width: 20px + 10px + words.preferred-width + 8px;
+        height: 46px;
+        accessible-role: checkbox;
+        accessible-label: root.option;
+        accessible-checkable: true;
+        accessible-checked: root.option-on;
+        accessible-action-default => { root.option-on = !root.option-on; }
+        SmoothRect {
+            x: 0px;
+            y: (parent.height - 20px) / 2;
+            width: 20px;
+            height: 20px;
+            radius: Material.paper ? 2px : 5px;
+            fill: root.option-on ? Material.fill : transparent;
+            stroke: root.option-on ? Material.fill : Material.ink2;
+            stroke-width: 1.5px;
+        }
+        if root.option-on: Icon { x: 3px; y: (parent.height - 14px) / 2; width: 14px; height: 14px; icon: Fluent.checkmark-filled; color: Material.on-fill; }
+        words := Ink { x: 30px; height: 100%; text: root.option; }
+        of := FocusScope {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
+            key-pressed(event) => {
+                if (event.text == Key.Space) {
+                    root.option-on = !root.option-on;
+                    return accept;
+                }
+                reject
+            }
+            focus-gained(reason) => {
+                if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+            }
+        }
+        FocusRing { focused: of.has-focus; radius: 8px; x: -6px; y: 4px; width: parent.width + 8px; height: parent.height - 8px; }
+        TouchArea {
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+            }
+            clicked => {
+                of.focus();
+                root.option-on = !root.option-on;
+            }
+        }
+    }
+    go := MaterialButton {
+        x: parent.width - 224px;
+        y: parent.height - 70px;
+        width: 200px;
+        height: 46px;
+        primary: true;
+        progress: root.state == SetupState.working ? root.progress : -1;
+        text: root.state == SetupState.done ? Lang.t("Mở ", "Open ") + root.app
+            : root.state == SetupState.failed ? Lang.t("Thử lại", "Try again")
+            : root.state == SetupState.upgrade ? Lang.t("Cập nhật", "Update") : Lang.t("Cài đặt", "Install");
+        clicked => {
+            if (root.state == SetupState.done) { root.open-app(); } else { root.install(); }
+        }
+    }
+    init => {
+        if (root.focus-first) { go.take-focus(); }
+    }
+}
