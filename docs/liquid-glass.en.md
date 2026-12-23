@@ -1,12 +1,15 @@
-# Liquid Glass Theme Guide
+# Liquid Glass
 
-[English](liquid-glass.en.md) · [Tiếng Việt](liquid-glass.md)
+[Tiếng Việt](liquid-glass.md) · **English**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/glass-dark-en.webp">
+  <img src="images/glass-light-en.webp" alt="An app in Liquid Glass">
+</picture>
 
 This guide covers enabling and using **Liquid Glass** (`Theme.family == 1`) in `cino-ui`.
 
 `Cinder` remains at index `0` (default) and does not change existing applications' appearance.
-
----
 
 ## 1. `Cargo.toml` Configuration (FemtoVG vs Skia)
 
@@ -14,7 +17,7 @@ On Windows 11, the desktop blur behind the window (`BackdropMode::ClearGlass`) i
 
 | Renderer | `.exe` Size | Desktop Blur (DWM `ClearGlass`) | In-App Blur (`backdrop-blur`) | Use When |
 |---|---|---|---|---|
-| `renderer-femtovg` | Lighter (Yeager / UDM default) | Yes — see-through & smooth drag | No (Slint ignores `backdrop-blur`; cards keep glass tint, 135° Fresnel rim, sheen & readable floor) | Binary size matters most |
+| `renderer-femtovg` | Lighter (Yeager / UDM default) | Yes - see-through & smooth drag | No (Slint ignores `backdrop-blur`; cards keep glass tint, 135° Fresnel rim, sheen & readable floor) | Binary size matters most |
 | `renderer-skia` | Significantly heavier | Yes | Yes, `GroupBox` and `Dialog` blur the Slint elements behind them | Gallery or apps needing full internal blur |
 
 If your app already uses `renderer-femtovg` (like Yeager, UDM), you do **not need** to enable `renderer-skia`. For full `backdrop-blur`, add `renderer-skia` and run with `SLINT_BACKEND=winit-skia`:
@@ -41,8 +44,6 @@ When running with Skia:
 $env:SLINT_BACKEND = "winit-skia"
 cargo run -p cino-ui-gallery
 ```
-
----
 
 ## 2. Enable in Slint (`Theme` & `AppearanceGroup`)
 
@@ -114,8 +115,6 @@ MiniBarChart {
 }
 ```
 
----
-
 ## 3. Transparent Window Frame on Windows 11 (`src/windows.rs`)
 
 To get a truly transparent window showing the desktop behind without Acrylic's gray overlay, configure `FrameConfig` with `CornerMode::Auto` (or `Smooth`) and `BackdropMode::ClearGlass`:
@@ -185,7 +184,7 @@ Available `BackdropMode` values:
 | Mode | Description |
 |---|---|
 | `BackdropMode::None` | Solid background for `Cinder`. |
-| `BackdropMode::ClearGlass` | `ACCENT_ENABLE_BLURBEHIND` — clear see-through, no gray overlay, smooth drag (recommended for Liquid Glass). |
+| `BackdropMode::ClearGlass` | `ACCENT_ENABLE_BLURBEHIND` - clear see-through, no gray overlay, smooth drag (recommended for Liquid Glass). |
 | `BackdropMode::CrystalAcrylic` | `ACCENT_ENABLE_ACRYLICBLURBEHIND` with customizable low-alpha tint. |
 | `BackdropMode::Acrylic` / `Mica` / `Tabbed` | Standard Windows 11 DWM materials (`DWMWA_SYSTEMBACKDROP_TYPE`). |
 
@@ -240,8 +239,6 @@ fn apply_backdrop(ui: &MainWindow) {
 
 Call this function in `on_set_family`, `on_set_frosted`, and in `on_set_dark` when `mica-active` is on (Mica chooses its light or dark tone when applied). The gallery does this correctly (`apply_gallery_backdrop` in `examples/gallery/src/main.rs`).
 
----
-
 ## 4. Physical Lens Optics (`cino_ui::glass`)
 
 This module exists only with the `glass-optics` feature. Builds physical refraction optics effects directly into `slint::Image`:
@@ -258,8 +255,6 @@ use cino_ui::glass::{render_showcase_scene_styled, GlassMaterial};
 let img = render_showcase_scene_styled(640, 240, true, GlassMaterial::Crystal);
 ui.set_glass_showcase(img);
 ```
-
----
 
 ## 5. Quick Gallery Preview
 

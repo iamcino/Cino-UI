@@ -25,7 +25,7 @@ Trước khi chuyển một component từ app sang đây:
 
 - Mọi component mới cần một ô trong [examples/gallery/ui/gallery.slint](examples/gallery/ui/gallery.slint), đủ trạng thái thường, tắt, và chọn khi component có các trạng thái đó. Ô gallery chụp cả Cinder và Liquid Glass (`GALLERY_GLASS=1`).
 - Logic phía Rust cần một characterization test: test khoá hành vi hiện tại trước khi sửa, rồi giữ test đó khi hành vi là chủ đích.
-- Ghi một dòng trong bảng component của [README.md](README.md) và một mục trong [CHANGELOG.md](CHANGELOG.md).
+- Ghi một dòng trong [docs/components.md](docs/components.md) và [docs/components.en.md](docs/components.en.md), và một mục trong [CHANGELOG.md](CHANGELOG.md).
 - SemVer, như CHANGELOG: thêm component hoặc thuộc tính thì tăng số cuối; đổi tên, xoá, hoặc đổi ý nghĩa thì tăng số giữa khi còn 0.x, và viết cách chuyển.
 
 Kiểm tra trước khi xong:
@@ -71,7 +71,7 @@ Put shared controls, dialogs, layout, icons, and the Rust that serves the UI int
 
 Generalize before promoting: colors from `Theme` only (derived tokens; no new inputs without the owner's sign-off), strings through `Lang.t(vi, en)` as overridable properties, no dependency on app files, export from `ui/index.slint`.
 
-Every new component needs a gallery cell. Rust-side logic needs a characterization test. Update the README catalog and CHANGELOG. SemVer as in CHANGELOG.
+Every new component needs a gallery cell. Rust-side logic needs a characterization test. Add a row to both component pages in `docs/` and an entry in the CHANGELOG. SemVer as in CHANGELOG.
 
 Vendor-sync: never edit a vendored copy silently. The drift gate classifies the difference. Promote documented extensions upstream, then sync. Consumer apps (UDM, Yeager) declare a Cargo dependency on the published crates.io crate (current version 0.15.3); vendor-sync is the legacy workflow for vendored copies.
 

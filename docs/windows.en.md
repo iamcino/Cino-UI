@@ -1,0 +1,138 @@
+# Windows
+
+[Tiếng Việt](windows.md) · **English**
+
+This page is for apps that use the kit's own window frame on Windows 11: a custom title bar, rounded corners, Mica, glass and the tray icon. An app with an ordinary system window does not need it. It takes the `windows` feature.
+
+The gallery is a full running example: `apply_gallery_frame` and `apply_gallery_backdrop` in [`examples/gallery/src/main.rs`](../examples/gallery/src/main.rs).
+
+## What the frame does
+
+The kit draws the whole frame, while Windows still knows where the title bar, buttons and edges are. So dragging, resizing and Snap Layouts on the maximise button work as in an ordinary window.
+
+## Wire it up
+
+**1. Choose the backend** before you create the first window:
+
+```rust
+#[cfg(windows)]
+cino_ui::windows::select_backend();
+```
+
+**2. In `.slint`,** give the window a `frame` property and pass it to `WindowShell`, `AppLayout` (or `TitleBar`) and `ResizeFrame`:
+
+```slint
+import { WindowFrame, WindowShell, AppLayout, ResizeFrame } from "@cino-ui";
+export { WindowFrame } from "@cino-ui";
+```
+
+Add `in property <WindowFrame> frame;` and `no-frame: true;` to the `Window`. Wire the title bar's minimise, maximise and close callbacks, because the keyboard and other systems use them.
+
+**3. After `show()`,** bind the frame and keep the returned timer until the window closes:
+
+```rust
+#[cfg(windows)]
+fn bind_window(ui: &AppWindow) -> slint::Timer {
+    use cino_ui::windows::{bind_frame, CornerMode, FrameConfig};
+    let config = FrameConfig {
+        radius: ui.global::<Theme>().get_r_window() as i32,
+        corners: CornerMode::Auto,
+        ..Default::default()
+    };
+    bind_frame(ui, config, |ui, config, state| {
+        ui.set_frame(WindowFrame {
+            native: state.native,
+            active: state.active,
+            maximized: state.maximized,
+            resizable: config.resizable,
+            minimize: config.minimize,
+            maximize: config.maximize,
+            radius: config.radius as f32,
+            caption_height: config.caption_height as f32,
+            button_width: config.button_width as f32,
+            button_height: config.button_height as f32,
+            hover_hit: state.hover_hit,
+            pressed_hit: state.pressed_hit,
+            smooth: state.smooth,
+        });
+    })
+}
+```
+
+Bind each window once. To change the configuration, drop the old timer and bind again.
+
+## Rules for the title bar
+
+- The title row holds only the app or page name, the 16px app icon and the window buttons. Menus, search and commands go below it, in a `PageHeader`.
+- If something clickable has to be in that row, list its area in `FrameConfig.exclusions`, in logical pixels. Otherwise a click there drags the window.
+- `AppLayout.sidebar-width` paints the sidebar colour up to the top edge, but the part inside the title row is only for dragging.
+- The radius in `FrameConfig` and in `Theme` must match, as in the example.
+
+## Window corners
+
+| `CornerMode` | Result |
+|---|---|
+| `Classic` (default) | The kit cuts the corners. Round on every machine, but the edge is slightly jagged and there is no shadow |
+| `Smooth` | Windows rounds them: a smooth edge and a shadow. Square on Windows 10 and virtual machines |
+| `Auto` (recommended) | `Smooth` on Windows 11 with a real graphics card, otherwise `Classic` |
+
+Glass and Mica need `Smooth` or `Auto`.
+
+## Window backdrop
+
+| `BackdropMode` | Used for |
+|---|---|
+| `None` (default) | Cinder, a solid background |
+| `ClearGlass` | Liquid Glass, recommended |
+| `CrystalAcrylic` | Liquid Glass with a light tint |
+| `Mica`, `Acrylic`, `Tabbed` | The materials built into Windows 11 |
+
+`ClearGlass` and `CrystalAcrylic` use a Windows function that is not documented, so a Windows update may change them. Test on light and dark wallpapers.
+
+### Frosted background and Mica
+
+In Cinder, the "Frosted background" choice lets the wallpaper colour show through Mica. The kit only makes the background see-through once the app says Mica is applied, so a window never ends up with no background. This function handles both themes:
+
+```rust
+#[cfg(windows)]
+fn apply_backdrop(ui: &AppWindow) {
+    use cino_ui::windows::{set_window_backdrop, should_reduce_transparency, BackdropMode};
+    let theme = ui.global::<Theme>();
+    let reduce = should_reduce_transparency();
+    let want_mica = theme.get_family() == 0 && theme.get_frosted() && !reduce
+        && ui.get_frame().native && ui.get_frame().smooth;
+    let mode = if theme.get_family() == 1 && !reduce {
+        BackdropMode::ClearGlass
+    } else if want_mica {
+        BackdropMode::Mica
+    } else {
+        BackdropMode::None
+    };
+    let applied = set_window_backdrop(ui.window(), mode, theme.get_dark()).is_ok();
+    theme.set_mica_active(want_mica && applied);
+}
+```
+
+Call it when the user changes the theme, the frosted choice or the colour mode, and when the system changes (`on_os_changed`). Show the row in settings with `AppearanceGroup { show-frosted: true; mica-available: root.frame.native && root.frame.smooth; }`.
+
+## Tray icon
+
+`cino_ui::tray` paints the tray icon in the accent and for a light or dark taskbar. The taskbar can be light while the app is dark, so read it separately:
+
+```rust
+use cino_ui::tray::{Taskbar, TrayArt};
+
+let art = TrayArt::parse(TRAY_BIN).expect("tray.bin");
+let frame = art.pick(cino_ui::windows::tray_icon_size());  // the size for this DPI
+let bar = Taskbar::from_light(cino_ui::windows::taskbar_prefers_light());
+let rgba = frame.render_on(&look, bar);
+```
+
+- `tray.bin` is made from the app's SVG by `tools/make_icons.py`.
+- For the Windows 11 style update dot, use `render_badged` with `Badge::Dot { fill: DOT_BLUE }`.
+- Redraw when `on_os_changed` runs or the user changes the accent. The kit does not watch the taskbar on its own, so an app that wants to follow it closely redraws on `WM_SETTINGCHANGE`.
+- `cino_ui::windows::set_menu_theme(dark)` turns the tray menu dark or light.
+
+## When something fails
+
+No function here stops the app. If binding the frame fails, the kit writes a log line, `frame.native` stays `false`, and the title bar falls back to Slint's own dragging.

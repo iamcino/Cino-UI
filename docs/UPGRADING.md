@@ -1,5 +1,7 @@
 # Nâng phiên bản cino-ui
 
+**Tiếng Việt** · [English](UPGRADING.en.md)
+
 Mỗi bản có thay đổi phá tương thích có một mục ở đây: app phải sửa gì, nên sửa gì, và có thể bật thêm gì. Trước khi nâng, chạy:
 
 ```bash
@@ -7,6 +9,14 @@ python tools/upgrade_check.py <thư mục app>
 ```
 
 Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa), WARN (nên sửa) và INFO (tùy chọn). Thoát với mã 1 khi còn ERROR.
+
+## 0.15.0 lên 0.15.3
+
+Không cần sửa code, chỉ đổi số phiên bản. Những gì tự đổi:
+
+- **"Tự động" theo Windows nhanh hơn:** kit nghe thông báo của Windows thay cho việc hỏi mỗi giây. App không phải làm gì.
+- **`NumberBox` nhận giá trị app đặt sau khi người dùng đã sửa.** Nối hai chiều `value <=> root.x` là đủ. Nếu app từng tạo lại ô để ép nó cập nhật thì bỏ cách đó được.
+- Bản 0.15.1 thêm mẫu email trong `web/email`, không ảnh hưởng app Slint.
 
 ## 0.14.x lên 0.15.0
 

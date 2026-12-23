@@ -6,6 +6,14 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Changed
+
+- Viết lại tài liệu: README ngắn lại, mỗi việc một trang trong `docs/` (bắt đầu, component, giao diện, bố cục, cửa sổ Windows, thiết kế, build), tiếng Việt và tiếng Anh. Ảnh mới vẽ thẳng từ kit bằng `tools/docs_images.py`. Ghi chép của các bản cũ chuyển vào `docs/history/`. / Rewrote the docs: a shorter README and one page per task in `docs/` (getting started, components, theming, layouts, Windows, design, build), in Vietnamese and English. New pictures are drawn from the kit by `tools/docs_images.py`. Notes from old versions moved to `docs/history/`.
+
+### Added
+
+- `tools/docs_check.py`, chạy trong CI: báo lỗi khi link hỏng, thiếu component hay đầu vào `Theme` trong tài liệu, hoặc hai ngôn ngữ lệch nhau. / `tools/docs_check.py`, run in CI: fails on a broken link, a component or `Theme` input missing from the docs, or two languages that differ.
+
 ## [0.15.3] - 2026-12-22
 
 ### Changed
