@@ -40,10 +40,15 @@ glass-optics = ["runtime"]
 # The four materials (`cino_ui::material`) and their sounds (`cino_ui::sound`),
 # both computed: no pictures and no audio files.
 materials = ["runtime"]
+# The scenes on the graphics card, inside Slint's FemtoVG renderer; without
+# it, or on the software renderer, the same scenes are drawn by the CPU.
+gl = ["materials", "renderer-femtovg", "dep:glow"]
 
 [dependencies]
 slint = { version = "1.19.1", optional = true, default-features = false, features = ["std", "compat-1-2"] }
 raw-window-handle = { version = "0.6.2", optional = true }
+# OpenGL calls for `gl`, the version FemtoVG already brings.
+glow = { version = "0.18.0", optional = true }
 # PNG encoder for `render` (already in Slint's own dependency tree).
 png = { version = "0.18.1", optional = true }
 

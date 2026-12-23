@@ -38,6 +38,8 @@ pub mod layout;
 #[cfg(feature = "materials")]
 pub mod material;
 #[cfg(feature = "materials")]
+pub mod scene;
+#[cfg(feature = "materials")]
 pub mod sound;
 pub mod tray;
 
