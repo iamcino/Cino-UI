@@ -96,7 +96,7 @@ export component SidebarBrand {
         Text {
             text: root.text;
             font-size: Theme.fs-title;
-            font-weight: 700;
+            font-weight: 600;
             color: Theme.label;
             vertical-alignment: center;
             horizontal-stretch: 1;
@@ -333,6 +333,10 @@ export component Page {
     // The page fades up into place when it appears (each `if page == n:`
     // creates it anew). Set false for a page that should just be there.
     in property <bool> entrance: true;
+    // Content fades out at the top and bottom edge while there is more that
+    // way, instead of being cut. For a page on a plain ground of `fade-color`.
+    in property <bool> fade-edges: false;
+    in property <color> fade-color: Theme.window-bg;
     private property <bool> entered: !root.entrance;
     // A change made in `init` does not animate, so the entrance starts on
     // the first timer tick after the page exists.
@@ -398,6 +402,16 @@ export component Page {
                 @children
             }
         }
+    }
+    if root.fade-edges && !Theme.high-contrast: Rectangle {
+        y: 0px;
+        height: clamp(-content.content-y / 2, 0px, 28px);
+        background: @linear-gradient(180deg, root.fade-color 0%, root.fade-color.with-alpha(0.0) 100%);
+    }
+    if root.fade-edges && !Theme.high-contrast: Rectangle {
+        y: parent.height - self.height;
+        height: clamp((content.content-height - content.height + content.content-y) / 2, 0px, 28px);
+        background: @linear-gradient(0deg, root.fade-color 0%, root.fade-color.with-alpha(0.0) 100%);
     }
     ScrollBar {
         x: parent.width - self.width - 4px;

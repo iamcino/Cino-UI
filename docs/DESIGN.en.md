@@ -54,7 +54,7 @@ Cinder has solid surfaces in the style of Windows 11. Liquid Glass has see-throu
 - **Nothing is smaller than 12px.**
 - **Line height** is 1.25 for titles, 1.3 for body and 1.36 for secondary text, because Inter's own line box is already 1.21em. Be Vietnam Pro adds 0.08.
 - **Other fonts are scaled** so their 14px looks as large as Inter's: IBM Plex Sans 1.05, Lexend 1.04, Be Vietnam Pro and Geist 1.03, Noto Sans 1.02.
-- **Weights:** 400 for body, 500 for values, 600 for group headings and buttons, 700 for page titles.
+- **Weights:** 400 for body, 500 for values, 600 for titles, group headings and buttons. The kit itself no longer uses 700.
 - **Numbers that keep changing,** such as speed, size and time, need a fixed-width, right-aligned column so they do not shake.
 - **Long text** wraps or can be read in full some other way. It is never cut off silently.
 
@@ -79,6 +79,8 @@ Every duration comes from `Motion`; components never write a number. That is how
 | `Motion.slow` | 260ms | Switch and slider thumbs, sub-pages sliding in |
 
 Curves: `Curves.decelerate` to appear, `Curves.standard` to move, `Curves.accelerate` to leave. Countdowns and loading dots are content, so they do not use `Motion`.
+
+Only what changed moves, and it moves from where it was: a mark glides to the new choice, a row opens in place, digits roll. A material answers a finger in its own way; those times are in the `Material` global. The rules, with the reasons, are in the [cino-ui-motion skill](../tools/skills/cino-ui-motion/SKILL.md).
 
 ## Window frame
 

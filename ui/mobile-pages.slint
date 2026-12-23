@@ -374,7 +374,7 @@ export component Onboarding {
                     }
                     if p.picture.width > 0: Image { height: 240px; source: p.picture; image-fit: ImageFit.contain; }
                     Rectangle { height: 8px; }
-                    Text { text: p.title; horizontal-alignment: center; wrap: word-wrap; font-size: 28px * (Theme.fs-body / 14px); font-weight: 700; color: Theme.label; }
+                    Text { text: p.title; horizontal-alignment: center; wrap: word-wrap; font-size: 28px * (Theme.fs-body / 14px); font-weight: 600; color: Theme.label; }
                     Text { text: p.body; horizontal-alignment: center; wrap: word-wrap; font-size: 16px * (Theme.fs-body / 14px); color: Theme.label2; }
                 }
             }
@@ -453,7 +453,7 @@ export component AuthPage {
                     Icon { width: 36px; height: 36px; icon: root.icon; color: Theme.accent-text; }
                 }
             }
-            Text { text: root.title; horizontal-alignment: center; wrap: word-wrap; font-size: 28px * (Theme.fs-body / 14px); font-weight: 700; color: Theme.label; }
+            Text { text: root.title; horizontal-alignment: center; wrap: word-wrap; font-size: 28px * (Theme.fs-body / 14px); font-weight: 600; color: Theme.label; }
             if root.body != "": Text { text: root.body; horizontal-alignment: center; wrap: word-wrap; font-size: Theme.fs-body; color: Theme.label2; }
             @children
         }

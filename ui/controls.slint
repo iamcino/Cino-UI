@@ -691,9 +691,23 @@ export component SelectorBar {
             if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
         }
     }
+    // The mark under the current tab glides to the next one. It does not move
+    // when the bar appears, only when the choice changes.
+    property <length> mark-x;
+    property <length> mark-width;
+    property <bool> glides: false;
     flick := Flickable {
         content-width: max(self.width, row.preferred-width);
         content-height: self.height;
+        if root.current >= 0 && root.current < root.items.length: Rectangle {
+            x: root.mark-x;
+            y: root.height - 5px;
+            width: root.mark-width;
+            height: 3px;
+            border-radius: 1.5px;
+            background: Theme.accent-fill;
+            animate x, width { duration: root.glides ? Motion.slow : 0ms; easing: Curves.decelerate; }
+        }
         row := HorizontalLayout {
             alignment: start;
             spacing: Theme.sp-1;
@@ -701,8 +715,19 @@ export component SelectorBar {
             padding-right: 4px;
             for item[i] in root.items: cell := Rectangle {
                 property <bool> on: i == root.current;
-                changed on => {
+                function mark() {
                     if (self.on) {
+                        root.mark-width = min(self.width - 2 * Theme.sp-3, 24px);
+                        root.mark-x = self.x + (self.width - root.mark-width) / 2;
+                    }
+                }
+                init => { self.mark(); }
+                changed x => { self.mark(); }
+                changed width => { self.mark(); }
+                changed on => {
+                    self.mark();
+                    if (self.on) {
+                        root.glides = true;
                         // Scroll so the whole tab shows.
                         flick.content-x = max(min(0px, flick.width - flick.content-width),
                             min(0px, max(flick.content-x, flick.width - self.x - self.width - 4px), -self.x + 4px));
@@ -730,14 +755,6 @@ export component SelectorBar {
                     font-weight: cell.on ? 600 : 400;
                     vertical-alignment: center;
                     horizontal-alignment: center;
-                }
-                // The selection pill under the current tab.
-                if cell.on: Rectangle {
-                    y: parent.height - 5px;
-                    width: min(parent.width - 2 * Theme.sp-3, 24px);
-                    height: 3px;
-                    border-radius: 1.5px;
-                    background: Theme.accent-fill;
                 }
                 FocusRing { focused: fs.has-focus && cell.on; x: 0px; y: 2px; width: parent.width; height: parent.height - 4px; }
                 tta := TouchArea {

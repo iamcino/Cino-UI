@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](layouts.en.md)
 
-Kit có một khung điều hướng tự đổi theo bề rộng cửa sổ (`NavigationView`) và vài khối dựng sẵn (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`, `SelectorBar`, `CommandBar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`). Các bố cục dưới đây ghép từ chúng; app chọn một rồi đặt nội dung vào. Gallery có bản chạy được ở trang **Bố cục**, app mẫu `examples/starter` dùng bố cục 1.
+Kit có một khung điều hướng tự đổi theo bề rộng cửa sổ (`NavigationView`) và vài khối dựng sẵn (`Splitter`, `Pane`, `PageHeader`, `Breakpoints`, `SelectorBar`, `CommandBar`, `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell`). Các bố cục dưới đây ghép từ chúng. Không bố cục nào bắt buộc: app chọn theo mục tiêu và tầm nhìn thiết kế của mình, hoặc tự thiết kế cái mới rồi [bổ sung vào kit](../CONTRIBUTING.md). Gallery có bản chạy được ở trang **Bố cục**, app mẫu `examples/starter` dùng bố cục 1.
 
 ## Điểm ngắt
 
@@ -14,7 +14,7 @@ Kit có một khung điều hướng tự đổi theo bề rộng cửa sổ (`N
 
 Esc, bấm ra ngoài hoặc chọn một mục sẽ đóng thanh đang đè. Trong thanh icon, tên mục vẫn là tên đọc cho trình đọc màn hình.
 
-## Chín bố cục
+## Mười một bố cục
 
 ### 1. Thanh bên và trang cài đặt
 
@@ -226,6 +226,26 @@ shell := MobileShell {
         changed scrolled-down => { root.scrolled-down = self.scrolled-down; }
         GroupBox { ... }
     }
+}
+```
+
+### 10. Cửa sổ nhỏ và bảng cạnh khay
+
+Cho app cài một lần rồi quên. Một thẻ nói trạng thái bằng chữ lớn và chứa điều khiển để đổi nó; một thẻ nhiều hàng cho thấy mọi giá trị đang dùng. Không có thanh bên. Icon khay mở `TrayPanel` với cùng các lựa chọn. Mã mẫu: [Chất liệu và âm thanh](materials.md#một-cửa-sổ-nhỏ).
+
+### 11. Bộ cài
+
+Một màn hình 620x500 đã chọn sẵn phương án tốt, nên chỉ cần một lần bấm là cài. Tiến trình nằm trong nút, và logo của app có thể ghép dần theo tiến trình.
+
+```slint
+SetupLayout {
+    app: "Tên app";
+    about: "App làm gì, trong một câu.";
+    art: root.mark;
+    materials: root.choices;
+    state: root.setup-state;
+    progress: root.setup-progress;
+    install => { ... }
 }
 ```
 

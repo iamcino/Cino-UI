@@ -221,7 +221,7 @@ component NavItem {
                 visible: !parent.dot;
                 text: root.item.badge;
                 font-size: 11px;
-                font-weight: 700;
+                font-weight: 600;
                 color: #ffffff;
                 horizontal-alignment: center;
                 vertical-alignment: center;
@@ -535,7 +535,7 @@ export component TopAppBar {
         text: root.title;
         overflow: elide;
         font-size: 34px * clamp(Theme.fs-body / 14px, 1, 2.25);
-        font-weight: 700;
+        font-weight: 600;
         color: Theme.label;
         opacity: clamp(1 - root.collapse * 1.6, 0, 1);
         accessible-role: none;

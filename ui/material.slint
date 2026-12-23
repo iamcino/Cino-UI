@@ -1,0 +1,561 @@
+// The four materials: porcelain, glass, paper and ink (0.16).
+//
+// Every surface is drawn by `src/material.rs` from its shape, its size, the
+// screen scale and the colour, then kept. Connect it once from Rust, right
+// after the window is made (crate feature `materials`):
+//
+//     cino_ui::bind_materials!(ui.global::<Material>());
+//
+// Without that call, and in a Windows contrast theme, the same parts draw
+// flat shapes from `Theme`, so nothing here depends on the painter to work.
+
+import { Theme } from "theme.slint";
+import { Lang } from "lang.slint";
+import { Motion, Curves } from "motion.slint";
+import { Icon, IconData } from "icons.slint";
+import { FocusRing, InputModality } from "focus.slint";
+import { SmoothRect } from "smooth.slint";
+
+export enum MaterialPart {
+    // A key or button: raised, takes the colour when it is on.
+    key,
+    // A card or panel that holds content.
+    card,
+    // A sunk place: the tray under keys, the row that is chosen.
+    well,
+    // The painting on the top card: waves in porcelain, hills in ink. Nothing in the others.
+    scene,
+    // Only the shadow around a floating panel.
+    frame,
+}
+
+struct MaterialInk {
+    fill: color,
+    on-fill: color,
+    ink: color,
+    ink2: color,
+    words: color,
+}
+
+export global Material {
+    // 0 porcelain, 1 glass, 2 paper, 3 ink.
+    in-out property <int> kind: 0;
+    out property <[string]> names: [Lang.t("Sứ", "Porcelain"), Lang.t("Kính", "Glass"), Lang.t("Giấy", "Paper"), Lang.t("Mực", "Ink")];
+    // On: keys and primary buttons take the app's accent (`Theme.accent-fill`)
+    // instead of the material's own colour.
+    in-out property <bool> theme-accent: false;
+    // Set by `bind_materials!`.
+    in-out property <bool> bound: false;
+    // The painter is used. Off in a contrast theme, where parts are flat.
+    out property <bool> drawn: root.bound && !Theme.high-contrast;
+
+    // Sounds. Notices are on, touch sounds are the user's choice.
+    in-out property <bool> notice-sounds: true;
+    in-out property <bool> touch-sounds: false;
+
+    // The painter (Rust). Kind, part, width, height, radius, dark, colour,
+    // on, press, glow, where it was touched, seed, scale.
+    pure callback surface(int, int, length, length, length, bool, color, float, float, float, length, length, int, float) -> image;
+    pure callback ground(int, length, length, bool, float) -> image;
+    pure callback rule(int, length, bool, int, float) -> image;
+    // Kind and cue, in the order of `cino_ui::sound::Cue`.
+    callback sound(int, int);
+
+    // Touch sounds: 0 press, 1 release, 2 on, 3 off, 4 select, 5 step,
+    // 6 open, 7 close, 8 Vietnamese, 9 mixed, 10 English, 11 lift, 12 drop.
+    public function touched(cue: int) {
+        if (root.touch-sounds && root.bound) { root.sound(root.kind, cue); }
+    }
+    // Notices: 13 delete, 14 success, 15 warning, 16 error, 17 notice, 18 update.
+    public function notify(cue: int) {
+        if (root.notice-sounds && root.bound) { root.sound(root.kind, cue); }
+    }
+
+    out property <bool> porcelain: root.drawn && root.kind == 0;
+    out property <bool> glass: root.drawn && root.kind == 1;
+    out property <bool> paper: root.drawn && root.kind == 2;
+    out property <bool> ink-kind: root.drawn && root.kind == 3;
+
+    private property <[MaterialInk]> light: [
+        { fill: #1650b8, on-fill: #ffffff, ink: #101a2b, ink2: #4c5a70, words: #1650b8 },
+        { fill: #0a58d8, on-fill: #ffffff, ink: #0e1626, ink2: #2b3547, words: #0a50c4 },
+        { fill: #b23a22, on-fill: #fffaf0, ink: #2a1c10, ink2: #665039, words: #a5341d },
+        { fill: #15161a, on-fill: #ffffff, ink: #121317, ink2: #53545a, words: #121317 },
+    ];
+    private property <[MaterialInk]> night: [
+        { fill: #2f62c4, on-fill: #ffffff, ink: #eff3fa, ink2: #a9b4c6, words: #86b2ff },
+        { fill: #55adff, on-fill: #04101f, ink: #f4f7fd, ink2: #dbe2ee, words: #9fd0ff },
+        { fill: #f09a55, on-fill: #2a1003, ink: #f6ead6, ink2: #c4b097, words: #ffb878 },
+        { fill: #eeeff2, on-fill: #0c0d10, ink: #f0f0f2, ink2: #a9a9b0, words: #f0f0f2 },
+    ];
+    private property <int> at: clamp(root.kind, 0, 3);
+    private property <MaterialInk> set: Theme.dark ? root.night[root.at] : root.light[root.at];
+    private property <bool> own: root.drawn && !root.theme-accent;
+    // Colour of a key that is on, and the text on it.
+    out property <color> fill: root.own ? root.set.fill : Theme.accent-fill;
+    out property <color> on-fill: root.own ? root.set.on-fill : Theme.on-accent;
+    // Text, quiet text, and the accent as text on the ground.
+    out property <color> ink: root.drawn ? root.set.ink : Theme.label;
+    out property <color> ink2: root.drawn ? root.set.ink2 : Theme.label2;
+    out property <color> words: root.own ? root.set.words : Theme.accent-text;
+
+    // Corners: hard glaze and glass are round, cut paper is nearly square,
+    // ink has no box at all.
+    out property <length> r-card: root.paper ? 5px : root.ink-kind ? 0px : 18px;
+    out property <length> r-well: root.paper ? 4px : root.ink-kind ? 0px : 13px;
+    out property <length> r-key: root.paper ? 5px : root.ink-kind ? 13px : 14px;
+    out property <length> r-small: root.paper ? 3.5px : root.ink-kind ? 8px : 9.5px;
+
+    // How each material answers a finger. Glaze is hard: a short, dead stop.
+    // Glass lights up from the touch. Paper is printed at once. Ink runs into
+    // the fibres and slows as the root of time.
+    out property <duration> press-time: Motion.reduced ? 0ms : root.paper ? 110ms : root.glass ? 90ms : 60ms;
+    out property <duration> on-time: Motion.reduced ? 0ms : root.porcelain ? 190ms : root.glass ? 300ms : root.ink-kind ? 430ms : root.paper ? 0ms : 160ms;
+    out property <duration> off-time: Motion.reduced ? 0ms : root.porcelain ? 170ms : root.glass ? 220ms : root.ink-kind ? 400ms : root.paper ? 240ms : 160ms;
+    out property <duration> wet-time: Motion.reduced ? 0ms : root.ink-kind ? 1300ms : 420ms;
+}
+
+// One surface of the material. It takes the size it is given.
+export component MaterialSurface inherits Rectangle {
+    in property <MaterialPart> part: MaterialPart.card;
+    in property <length> radius: root.part == MaterialPart.key ? Material.r-key : root.part == MaterialPart.well ? Material.r-well : Material.r-card;
+    // Differs between neighbours, so no two show the same grain.
+    in property <int> seed: 1;
+    // 0 off to 1 on; for a key.
+    in property <float> on: 0;
+    in property <float> press: 0;
+    in property <float> glow: 0;
+    in property <length> touch-x: root.width / 2;
+    in property <length> touch-y: root.height / 2;
+
+    if Material.drawn && !(Material.ink-kind && root.part == MaterialPart.card): Image {
+        x: -24px;
+        y: -24px;
+        width: root.width + 48px;
+        height: root.height + 48px;
+        image-fit: ImageFit.fill;
+        source: Material.surface(Material.kind, root.part == MaterialPart.key ? 0 : root.part == MaterialPart.card ? 1 : root.part == MaterialPart.well ? 2 : root.part == MaterialPart.scene ? 3 : 4,
+            root.width, root.height, root.radius, Theme.dark, Material.fill, root.on, root.press, root.glow, root.touch-x, root.touch-y, root.seed, 1px / 1phx);
+    }
+    if !Material.drawn && root.part != MaterialPart.scene && root.part != MaterialPart.frame: SmoothRect {
+        width: root.width;
+        height: root.height;
+        radius: root.radius;
+        fill: root.part == MaterialPart.key ? (root.on > 0.5 ? Theme.accent-fill : root.press > 0.5 ? Theme.pill-bg.darker(8%) : Theme.pill-bg)
+            : root.part == MaterialPart.well ? Theme.group-alt : Theme.group;
+        stroke: root.part == MaterialPart.key ? (root.on > 0.5 ? Theme.accent-fill : Theme.pill-edge) : Theme.separator;
+        stroke-width: 1px;
+    }
+    @children
+}
+
+// The ground of a window or panel. Porcelain stands on unglazed clay, paper is
+// a sheet, ink the face of an ink stick. Glass shows what is behind the window:
+// set `see-through` only when the window really is transparent with a blur
+// behind it (BackdropMode::ClearGlass) and Windows transparency is on.
+export component MaterialGround inherits Rectangle {
+    in property <bool> see-through: false;
+    // How much of the desktop is covered. These keep text at 4.5:1 over a
+    // white and over a black desktop.
+    in property <float> veil: Theme.dark ? 0.70 : 0.66;
+    if !Material.drawn: Rectangle { background: Theme.window-bg; }
+    if Material.drawn && !(Material.glass && root.see-through): Image {
+        width: 100%;
+        height: 100%;
+        image-fit: ImageFit.fill;
+        source: Material.ground(Material.kind, root.width, root.height, Theme.dark, 1px / 1phx);
+    }
+    if Material.glass && root.see-through: Rectangle {
+        background: Theme.dark ? oklch(0.17, 0.025, 265).with-alpha(root.veil) : oklch(0.985, 0.006, 262).with-alpha(root.veil);
+    }
+    if Material.glass && root.see-through: Rectangle {
+        background: @linear-gradient(155deg, #ffffff.with-alpha(Theme.dark ? 0.09 : 0.32) 0%, #ffffff.with-alpha(0.0) 42%);
+    }
+    @children
+}
+
+// The line between rows: a groove in the glaze, a lit edge, a fold, a stroke.
+export component MaterialRule inherits Rectangle {
+    in property <int> seed: 4;
+    height: 4px;
+    if Material.drawn: Image {
+        width: 100%;
+        height: 100%;
+        image-fit: ImageFit.fill;
+        source: Material.rule(Material.kind, root.width, Theme.dark, root.seed, 1px / 1phx);
+    }
+    if !Material.drawn: Rectangle { y: 1px; height: 1px; background: Theme.separator; }
+}
+
+// The moving part of a key: how the colour comes and goes. No input of its own.
+export component KeyFace inherits Rectangle {
+    in property <bool> on;
+    in property <bool> down;
+    // A key that is on stays pushed in; a button comes back up.
+    in property <bool> latches: true;
+    in property <length> radius: Material.r-key;
+    in property <int> seed: 3;
+    in property <length> touch-x: root.width / 2;
+    in property <length> touch-y: root.height / 2;
+    // 0 to 1, for the legend's colour.
+    out property <float> legend: Material.paper ? root.spread : root.on ? clamp((root.spread - (Material.ink-kind ? 0.42 : 0.2)) / (Material.ink-kind ? 0.22 : 0.5), 0, 1) : root.fade;
+    // How far the legend sinks with the key.
+    out property <length> sink: Material.porcelain ? root.push * 1.6px : 0px;
+
+    property <float> spread: root.on ? 1 : 0;
+    property <float> fade: root.on ? 1 : 0;
+    // A glazed or paper key that is on stays pushed in.
+    property <float> push: root.down || (root.on && root.latches && (Material.porcelain || Material.paper)) ? 1 : 0;
+    property <float> light: Material.glass && root.down ? 1 : 0;
+    property <float> wet: root.on ? 0 : 1;
+    animate spread { duration: root.on ? Material.on-time : 0ms; easing: ease-out; }
+    animate fade { duration: root.on ? 0ms : Material.off-time; easing: ease-in-out; }
+    animate push { duration: Material.press-time; easing: ease-in-out; }
+    animate light { duration: root.down ? 80ms : Material.wet-time; easing: ease-out; }
+    animate wet { duration: root.on ? Material.wet-time : 0ms; easing: ease-out; }
+
+    if !root.on: MaterialSurface {
+        width: root.width;
+        height: root.height;
+        part: MaterialPart.key;
+        radius: root.radius;
+        seed: root.seed;
+        press: root.push;
+        glow: root.light;
+        touch-x: root.touch-x;
+        touch-y: root.touch-y;
+        opacity: min(1, 2 * (1 - root.fade));
+    }
+    if root.on || root.fade > 0: MaterialSurface {
+        width: root.width;
+        height: root.height;
+        part: MaterialPart.key;
+        radius: root.radius;
+        seed: root.seed;
+        on: root.on ? root.spread : 1;
+        press: root.push;
+        glow: Material.ink-kind ? (root.on ? root.wet : 0) : root.light;
+        touch-x: root.touch-x;
+        touch-y: root.touch-y;
+        opacity: root.fade;
+    }
+}
+
+// A key that switches something on, or does something when `checkable` is off.
+export component MaterialKey {
+    in property <string> text;
+    // What screen readers say; the text when empty.
+    in property <string> name;
+    in property <IconData> icon;
+    in property <bool> checkable: true;
+    in-out property <bool> checked: false;
+    in property <bool> enabled: true;
+    in property <length> radius: Material.r-key;
+    in property <length> font-size: Theme.fs-heading;
+    in property <int> seed: 3;
+    callback clicked();
+    out property <bool> has-focus: fs.has-focus;
+    public function take-focus() { fs.focus(); }
+
+    function act() {
+        if (!root.enabled) { return; }
+        if (root.checkable) {
+            root.checked = !root.checked;
+            Material.touched(root.checked ? 2 : 3);
+        } else {
+            Material.touched(0);
+        }
+        root.clicked();
+    }
+
+    property <bool> has-icon: root.icon.glyph != "" || root.icon.uses-asset || root.icon.stroke != "" || root.icon.parts.length > 0;
+    min-width: max(self.min-height, legend.preferred-width + 24px);
+    min-height: 40px + Theme.line-grow;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    opacity: root.enabled ? 1 : 0.45;
+    accessible-role: button;
+    accessible-label: root.name != "" ? root.name : root.text;
+    accessible-checkable: root.checkable;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { root.act(); }
+
+    face := KeyFace {
+        width: 100%;
+        height: 100%;
+        on: root.checkable && root.checked;
+        down: ta.pressed || fs.held;
+        radius: root.radius;
+        seed: root.seed;
+        touch-x: fs.held ? self.width / 2 : ta.pressed-x;
+        touch-y: fs.held ? self.height / 2 : ta.pressed-y;
+    }
+    if root.has-icon: Icon {
+        y: (parent.height - self.height) / 2 + face.sink;
+        width: 18px;
+        height: 18px;
+        icon: root.icon;
+        color: Material.on-fill.mix(Material.ink, face.legend);
+    }
+    legend := Text {
+        y: face.sink;
+        width: 100%;
+        height: 100%;
+        visible: !root.has-icon;
+        text: root.text;
+        color: Material.on-fill.mix(Material.ink, face.legend);
+        font-size: root.font-size;
+        font-weight: 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    fs := FocusScope {
+        property <bool> held: false;
+        enabled: root.enabled;
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                if (!event.repeat) {
+                    self.held = true;
+                    root.act();
+                }
+                return accept;
+            }
+            reject
+        }
+        key-released(event) => {
+            self.held = false;
+            reject
+        }
+        focus-lost(reason) => { self.held = false; }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; radius: root.radius + 4px; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+    ta := TouchArea {
+        enabled: root.enabled;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+        }
+        clicked => {
+            fs.focus();
+            root.act();
+        }
+    }
+}
+
+// A button that keeps its size while it works: the colour fills it from the
+// left and the percent stands where the text was.
+export component MaterialButton {
+    in property <string> text;
+    in property <bool> primary: false;
+    in property <bool> enabled: true;
+    // 0 to 1 while working, below 0 when idle. A working button takes no clicks.
+    in property <float> progress: -1;
+    callback clicked();
+    out property <bool> has-focus: fs.has-focus;
+    public function take-focus() { fs.focus(); }
+
+    property <bool> busy: root.progress >= 0;
+    property <bool> live: root.enabled && !root.busy;
+    property <float> shown: clamp(root.progress, 0, 1);
+    animate shown { duration: root.busy ? Motion.enter : 0ms; easing: Curves.standard; }
+    property <string> percent: round(root.shown * 100) + "%";
+    property <length> radius: Material.r-small + 2px;
+    function act() {
+        if (!root.live) { return; }
+        Material.touched(4);
+        root.clicked();
+    }
+
+    min-width: label.preferred-width + 36px;
+    min-height: 36px + Theme.line-grow;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    opacity: root.enabled ? 1 : 0.45;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-description: root.busy ? Lang.t("Đang làm", "Working") + ", " + round(clamp(root.progress, 0, 1) * 100) + "%" : "";
+    accessible-enabled: root.live;
+    accessible-action-default => { root.act(); }
+
+    face := KeyFace {
+        width: 100%;
+        height: 100%;
+        on: root.primary && !root.busy;
+        latches: false;
+        down: ta.pressed || fs.held;
+        radius: root.radius;
+        seed: 21;
+        touch-x: fs.held ? self.width / 2 : ta.pressed-x;
+        touch-y: fs.held ? self.height / 2 : ta.pressed-y;
+    }
+    label := Text {
+        y: face.sink;
+        width: 100%;
+        height: 100%;
+        text: root.busy ? root.percent : root.text;
+        color: root.busy ? Material.ink : Material.on-fill.mix(Material.ink, face.legend);
+        font-size: Theme.fs-body;
+        font-weight: 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    // Kept to the button itself: a glow cut off at the filled part would show as a hard edge.
+    // Ink may bleed a little past it.
+    if root.busy: filled := Rectangle {
+        property <length> room: Material.kind == 3 ? 2px : 0px;
+        x: -self.room;
+        y: -self.room;
+        width: self.room + root.width * root.shown;
+        height: root.height + 2 * self.room;
+        clip: true;
+        visible: root.shown > 0;
+        MaterialSurface {
+            x: filled.room;
+            y: filled.room;
+            width: root.width;
+            height: root.height;
+            part: MaterialPart.key;
+            radius: root.radius;
+            seed: 21;
+            on: 1;
+        }
+        Text {
+            x: filled.room;
+            y: filled.room;
+            width: root.width;
+            height: root.height;
+            text: root.percent;
+            color: Material.on-fill;
+            font-size: Theme.fs-body;
+            font-weight: 500;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    fs := FocusScope {
+        property <bool> held: false;
+        enabled: root.live;
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                if (!event.repeat) {
+                    self.held = true;
+                    root.act();
+                }
+                return accept;
+            }
+            reject
+        }
+        key-released(event) => {
+            self.held = false;
+            reject
+        }
+        focus-lost(reason) => { self.held = false; }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; radius: root.radius + 4px; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+    ta := TouchArea {
+        enabled: root.live;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+        }
+        clicked => {
+            fs.focus();
+            root.act();
+        }
+    }
+}
+
+// A switch: a well with a key that slides in it.
+export component MaterialSwitch {
+    in-out property <bool> checked: false;
+    in property <bool> enabled: true;
+    // Read by screen readers.
+    in property <string> label;
+    callback toggled(bool);
+    out property <bool> has-focus: fs.has-focus;
+    public function take-focus() { fs.focus(); }
+    function flip() {
+        if (!root.enabled) { return; }
+        root.checked = !root.checked;
+        Material.touched(root.checked ? 2 : 3);
+        root.toggled(root.checked);
+    }
+    property <float> at: root.checked ? 1 : 0;
+    animate at { duration: Material.ink-kind ? Material.off-time : Motion.base; easing: Curves.decelerate; }
+
+    width: 46px;
+    height: 26px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    opacity: root.enabled ? 1 : 0.45;
+    accessible-role: switch;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { root.flip(); }
+
+    // Off: the outline carries the 3:1 edge. On: the colour does.
+    SmoothRect {
+        width: 100%;
+        height: 100%;
+        radius: Material.paper ? 4px : parent.height / 2;
+        fill: Material.fill.with-alpha(root.at);
+        stroke: root.checked ? Material.fill : Material.ink2;
+        stroke-width: 1.5px;
+    }
+    SmoothRect {
+        property <length> side: ta.pressed ? 18px : 16px;
+        x: 5px + root.at * (parent.width - self.side - 10px);
+        y: (parent.height - self.height) / 2;
+        width: self.side;
+        height: 16px;
+        radius: Material.paper ? 2px : self.height / 2;
+        fill: Material.on-fill.mix(Material.ink2, root.at);
+        animate side { duration: Motion.fast; easing: Curves.standard; }
+    }
+    fs := FocusScope {
+        enabled: root.enabled;
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                if (!event.repeat) { root.flip(); }
+                return accept;
+            }
+            reject
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+    FocusRing { focused: fs.has-focus; radius: self.height / 2; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+    ta := TouchArea {
+        enabled: root.enabled;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+        }
+        clicked => {
+            fs.focus();
+            root.flip();
+        }
+    }
+}

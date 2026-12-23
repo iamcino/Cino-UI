@@ -13,6 +13,8 @@
 //!   Appearance choices and the `bootstrap!` macro), [`haptics`] (touch
 //!   feedback, Android with feature `android`), and, with
 //!   feature `glass-optics`, [`glass`] (CPU lens renderer for showcases).
+//!   Feature `materials` adds `material` (porcelain, glass, paper and ink
+//!   surfaces) and `sound` (their interface sounds).
 //!
 //! See README.md for the step-by-step guide.
 
@@ -33,6 +35,10 @@ pub mod glass;
 pub mod render;
 pub mod haptics;
 pub mod layout;
+#[cfg(feature = "materials")]
+pub mod material;
+#[cfg(feature = "materials")]
+pub mod sound;
 pub mod tray;
 
 #[cfg(feature = "winit")]

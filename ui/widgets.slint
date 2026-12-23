@@ -704,6 +704,15 @@ export component Segmented {
     }
 }
 
+component PillWords inherits Text {
+    vertical-alignment: center;
+    horizontal-alignment: center;
+    font-size: Theme.fs-heading;
+    line-height-factor: Theme.lh-sub;
+    font-weight: 600;
+    color: Theme.label;
+}
+
 // A pill button. `primary` fills it with the accent (one per group/dialog).
 // `loading` is the busy state: the label group stays centered, clicks are
 // ignored, and a dot stands in for the spinner. The dot is content, so
@@ -716,23 +725,50 @@ export component PillButton {
     in property <bool> primary: false;
     in property <bool> enabled: true;
     in property <bool> loading: false;
+    // 0 to 1 while the work it started runs, below 0 otherwise. The button
+    // keeps its size, fills from the left and shows the percent.
+    in property <float> progress: -1;
+    // A second question in place of a dialog, e.g. "Xóa thật?". The first
+    // press shows it, the second one within 4 seconds calls `clicked`; Esc or
+    // leaving the button takes it back.
+    in property <string> confirm;
+    out property <bool> asking: false;
     callback clicked();
     callback focus-noted();
     out property <bool> has-focus: fs.has-focus;
     changed has-focus => {
-        if (root.has-focus) { root.focus-noted(); }
+        if (root.has-focus) { root.focus-noted(); } else { root.asking = false; }
     }
 
     public function take-focus() { fs.focus(); }
+    function act() {
+        if (!root.live) { return; }
+        if (root.confirm != "" && !root.asking) {
+            root.asking = true;
+            return;
+        }
+        root.asking = false;
+        root.clicked();
+    }
+    Timer {
+        interval: 4s;
+        running: root.asking;
+        triggered => { root.asking = false; }
+    }
+    property <bool> working: root.progress >= 0;
+    property <float> done: clamp(root.progress, 0, 1);
+    animate done { duration: root.working ? Motion.enter : 0ms; easing: Curves.standard; }
+    property <string> words: root.working ? round(root.done * 100) + "%" : root.asking ? root.confirm : root.text;
 
     height: Theme.h-control + Theme.line-grow;
     horizontal-stretch: 0;
     accessible-role: button;
-    accessible-label: root.text;
+    accessible-label: root.asking ? root.confirm : root.text;
     accessible-enabled: root.live;
-    accessible-description: root.loading ? Lang.t("Đang xử lý", "Busy") : "";
-    accessible-action-default => { if (root.live) { root.clicked(); } }
-    property <bool> live: root.enabled && !root.loading;
+    accessible-description: root.working ? Lang.t("Đang xử lý", "Busy") + ", " + round(clamp(root.progress, 0, 1) * 100) + "%" : root.loading ? Lang.t("Đang xử lý", "Busy") : "";
+    accessible-action-default => { root.act(); }
+    property <bool> live: root.enabled && !root.loading && !root.working;
+    property <bool> solid: root.primary && !root.working && !root.asking;
     Rectangle {
         opacity: root.enabled ? 1.0 : 0.5;
 
@@ -740,16 +776,16 @@ export component PillButton {
             width: parent.width;
             height: parent.height;
             radius: Theme.glass ? parent.height / 2 : Theme.r-control;
-            fill: root.primary
+            fill: root.solid
                 ? (ta.pressed ? Theme.pill-primary-bg.darker(15%) : Theme.pill-primary-bg)
                 : (ta.pressed ? Theme.pill-bg.darker(8%) : Theme.pill-bg);
-            stroke: root.primary ? transparent : Theme.pill-edge;
-            stroke-width: root.primary || Theme.glass ? 0px : 1px;
+            stroke: root.asking ? Theme.danger-text : root.solid ? transparent : Theme.pill-edge;
+            stroke-width: root.asking ? 1px : root.solid || Theme.glass ? 0px : 1px;
             rim-stops: Theme.glass-control-rim-stops;
             rim-width: Theme.glass ? 1px : 0px;
             shadow-blur: Theme.glass ? (ta.pressed ? 3px : 6px) : 0px;
             shadow-offset-y: Theme.glass ? (ta.pressed ? 1px : 2px) : 0px;
-            shadow-color: root.primary && Theme.glass ? Theme.pill-primary-shadow : Theme.segment-shadow;
+            shadow-color: root.solid && Theme.glass ? Theme.pill-primary-shadow : Theme.segment-shadow;
             animate fill, radius { duration: Motion.base; easing: Curves.decelerate; }
             animate shadow-blur { duration: Motion.base; easing: Curves.decelerate; }
         }
@@ -760,7 +796,7 @@ export component PillButton {
             width: parent.width - 2px;
             height: parent.height - 2px;
             border-radius: self.height / 2;
-            background: root.primary ? Theme.glass-pill-sheen : Theme.glass-sheen;
+            background: root.solid ? Theme.glass-pill-sheen : Theme.glass-sheen;
         }
         HorizontalLayout {
             padding-left: 16px;
@@ -780,14 +816,23 @@ export component PillButton {
                     }
                 }
             }
-            Text {
-                text: root.text;
-                vertical-alignment: center;
-                font-size: Theme.fs-heading;
-                line-height-factor: Theme.lh-sub;
-                font-weight: 600;
-                color: root.primary ? Theme.on-accent : Theme.label;
+            // As wide as the widest thing it will say, so it never jumps.
+            Rectangle {
+                min-width: max(one.preferred-width, root.confirm == "" ? 0px : two.preferred-width, root.working ? 38px * (Theme.fs-heading / 14px) : 0px);
+                one := PillWords { visible: false; text: root.text; }
+                two := PillWords { visible: false; text: root.confirm; }
+                PillWords { width: 100%; height: 100%; text: root.words; color: root.asking ? Theme.danger-text : root.solid ? Theme.on-accent : Theme.label; }
             }
+        }
+        // The filled part, with the percent again in the colour that reads on it.
+        if root.working && root.done > 0: Rectangle {
+            x: 0px;
+            y: 0px;
+            width: parent.width * root.done;
+            height: parent.height;
+            clip: true;
+            SmoothRect { x: 0px; y: 0px; width: root.width; height: root.height; radius: Theme.glass ? root.height / 2 : Theme.r-control; fill: Theme.pill-primary-bg; }
+            PillWords { x: 0px; y: 0px; width: root.width; height: root.height; text: root.words; color: Theme.on-accent; }
         }
         fs := FocusScope {
             enabled: root.live;
@@ -797,7 +842,11 @@ export component PillButton {
             height: parent.height;
             key-pressed(event) => {
                 if (root.live && (event.text == Key.Space || event.text == Key.Return)) {
-                    root.clicked();
+                    if (!event.repeat || root.confirm == "") { root.act(); }
+                    return accept;
+                }
+                if (root.asking && event.text == Key.Escape) {
+                    root.asking = false;
                     return accept;
                 }
                 reject
@@ -816,7 +865,7 @@ export component PillButton {
             }
             clicked => {
                 fs.focus();
-                root.clicked();
+                root.act();
             }
         }
     }

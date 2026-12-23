@@ -4,14 +4,15 @@ version = "0.15.4"
 edition = "2021"
 rust-version = "1.95"
 authors = ["Cino"]
-license = "PolyForm-Noncommercial-1.0.0"
+# PolyForm Shield 1.0.0 has no SPDX name, which `license` would need.
+license-file = "LICENSE"
 description = "Cino's shared Slint UI library: Cinder and Liquid Glass themes (dark/light + accent), widgets, sidebar, window chrome, dialogs, accent tray icon"
 repository = "https://github.com/iamcino/Cino-UI"
 documentation = "https://docs.rs/cino-ui"
 keywords = ["slint", "ui", "windows", "theme", "widgets"]
 categories = ["gui"]
 
-include = ["src/**", "ui/**", "tools/**", "README.md", "LICENSE", "NOTICE.md", "CHANGELOG.md"]
+include = ["src/**", "ui/**", "tools/**", "README.md", "LICENSE", "NOTICE.md", "COMMERCIAL.md", "CHANGELOG.md"]
 
 [features]
 # Build scripts depend on this crate with `default-features = false`: they
@@ -36,6 +37,10 @@ android = ["dep:jni", "dep:ndk-context"]
 # Opt-in CPU optical Liquid Glass lens renderer (`cino_ui::glass`, showcase/demo).
 glass-optics = ["runtime"]
 
+# The four materials (`cino_ui::material`) and their sounds (`cino_ui::sound`),
+# both computed: no pictures and no audio files.
+materials = ["runtime"]
+
 [dependencies]
 slint = { version = "1.19.1", optional = true, default-features = false, features = ["std", "compat-1-2"] }
 raw-window-handle = { version = "0.6.2", optional = true }
@@ -53,6 +58,7 @@ windows-sys = { version = "0.101", optional = true, features = [
     "Win32_Globalization",
     "Win32_Graphics_Dwm",
     "Win32_Graphics_Gdi",
+    "Win32_Media_Audio",
     "Win32_UI_Shell",
     "Win32_System_LibraryLoader",
     "Win32_System_Registry",

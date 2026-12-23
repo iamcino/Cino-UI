@@ -1,5 +1,5 @@
 ---
-name: kit-gates
+name: cino-ui-gates
 description: Maintain fail-closed kit tool CI and vendor drift checks.
 version: 3
 ---

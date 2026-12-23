@@ -34,6 +34,7 @@ Các feature của kit:
 | `renderer-femtovg`, `renderer-skia`, `renderer-software` | Chọn cách vẽ, xem [Chọn renderer](#chọn-renderer) |
 | `android` | Rung nhẹ khi chạm trên Android |
 | `render` | Vẽ màn hình ra file PNG, không cần màn hình thật |
+| `materials` | Dùng Sứ, Kính, Giấy, Mực hoặc âm thanh của chúng. Xem [Chất liệu và âm thanh](materials.md) |
 | `glass-optics` | Thấu kính vẽ bằng CPU để trình diễn. App thường không cần |
 
 Feature `windows` không làm gì trên hệ khác, nên để chung một dòng cũng được.

@@ -8,6 +8,7 @@
 | Đổi màu, chữ, mật độ / Change colours, type, density | [Giao diện](theming.md) | [Theming](theming.en.md) |
 | Dùng khung cửa sổ, Mica, icon khay / Use the window frame, Mica, tray icon | [Cửa sổ Windows](windows.md) | [Windows](windows.en.md) |
 | Dùng kính / Use glass | [Liquid Glass](liquid-glass.md) | [Liquid Glass](liquid-glass.en.md) |
+| Dùng Sứ, Kính, Giấy, Mực và âm thanh / Use porcelain, glass, paper, ink and sounds | [Chất liệu](materials.md) | [Materials](materials.en.md) |
 | Lên bản mới / Move to a new version | [Nâng phiên bản](UPGRADING.md) | [Upgrading](UPGRADING.en.md) |
 | Hiểu vì sao kit làm vậy / See why the kit is this way | [Thiết kế](DESIGN.md) | [Design](DESIGN.en.md) |
 | Build và sửa kit / Build and change the kit | [Build](BUILD.md) | [Build](BUILD.en.md) |
@@ -17,7 +18,8 @@
 - [CHANGELOG](../CHANGELOG.md): thay đổi của từng bản / what changed in each version
 - [CONTRIBUTING](../CONTRIBUTING.md): đưa component về kit / bringing a component into the kit
 - [AGENTS](../AGENTS.md): hướng dẫn cho AI làm việc trong repo / guide for coding agents
-- [NOTICE](../NOTICE.md), [LICENSE](../LICENSE): giấy phép / licence
+- [Skills](../tools/skills/README.md): kinh nghiệm thiết kế, cho người và trợ lý AI / design lessons, for people and AI assistants
+- [COMMERCIAL](../COMMERCIAL.md), [NOTICE](../NOTICE.md), [LICENSE](../LICENSE): giấy phép / licence
 - [Web](../web/README.md): CSS và JavaScript cho trang web / CSS and JavaScript for web pages
 - [Nguồn gốc ảnh / Screenshot provenance](screenshot-provenance.md)
 
