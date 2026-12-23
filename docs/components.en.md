@@ -158,7 +158,7 @@ This page says what each component is for. The full list of properties is at the
 | `ModeCard` | The top of a small window: the mode in large words and its `KeyPicker`; `note` says what stands in the way, `scene: false` leaves out the painting |
 | `MaterialRow`, `MaterialOption` | Row with icon, name and value; `expandable` opens it in place onto its options, Esc shuts it |
 | `TrayPanel` | Panel beside the tray icon: state, modes, and rows put inside; `dismissed` on Esc |
-| `UpdateBlock`, `UpdateState` | A new version: what, how large, what is new, progress in the button, reopen, or why it failed |
+| `UpdateBlock`, `UpdateState` | A new version: what, how large, what is new, progress in the button, reopen, or why it failed. `failed-title` and `can-retry: false` are for a failure that is not the download |
 | `MaterialPicker`, `MaterialChoice` | Choose the material by the app's mark in each |
 | `SetupLayout`, `SetupState` | A setup on one screen (620x500): mark, one choice, one option, one button |
 

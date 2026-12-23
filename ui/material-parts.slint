@@ -143,24 +143,27 @@ export component KeyCaps {
     in property <[string]> keys;
     // Read as one text, "Ctrl + Alt + Shift" when the app gives it.
     in property <string> label;
+    // Grows with the text size, so the letters keep their room.
+    property <float> grow: max(1, Theme.fs-body / 14px);
+    property <length> cap: round(26 * root.grow) * 1px;
     horizontal-stretch: 0;
     vertical-stretch: 0;
-    height: 26px;
+    height: root.cap;
     accessible-role: text;
     accessible-label: root.label;
     HorizontalLayout {
         spacing: 3px;
         alignment: start;
         for t[i] in root.keys: Rectangle {
-            width: max(26px, word.preferred-width + 16px);
-            height: 26px;
+            width: max(root.cap, word.preferred-width + 16px);
+            height: root.cap;
             MaterialSurface { width: 100%; height: 100%; part: MaterialPart.key; radius: Material.r-small; seed: 9 + i; }
             word := Text {
                 width: 100%;
                 height: 100%;
                 text: t;
                 color: Material.ink;
-                font-size: 11.5px;
+                font-size: 11.5px * root.grow;
                 font-weight: 500;
                 horizontal-alignment: center;
                 vertical-alignment: center;
@@ -180,7 +183,11 @@ export component ModeCard inherits MaterialSurface {
     callback selected(int);
     // The painting behind the words: waves in porcelain, hills in ink.
     in property <bool> scene: true;
-    height: 98px;
+    property <length> words: root.width - picker.width - 52px;
+    // The name grows with the text size as far as the keys leave it room.
+    property <float> grow: max(1.0, min(Theme.fs-body / 14px, root.words / 140px));
+    property <length> name-height: 38px * root.grow;
+    height: root.note == "" ? max(98px, root.name-height + 36px) : max(98px, 18px + root.name-height + said.preferred-height + 18px);
     min-width: 40px + 150px + picker.width;
     if root.scene && (Material.porcelain || Material.ink-kind): MaterialSurface {
         width: 100%;
@@ -191,13 +198,13 @@ export component ModeCard inherits MaterialSurface {
     }
     for c[i] in root.choices: Text {
         x: 20px;
-        y: (root.note == "" ? 30px : 18px) + (i == root.current ? 0px : i < root.current ? -Motion.rise : Motion.rise);
-        height: 38px;
-        width: root.width - picker.width - 52px;
+        y: (root.note == "" ? (root.height - root.name-height) / 2 : 18px) + (i == root.current ? 0px : i < root.current ? -Motion.rise : Motion.rise);
+        height: root.name-height;
+        width: root.words;
         opacity: i == root.current ? 1 : 0;
         text: c.name;
         color: Material.ink;
-        font-size: 27px;
+        font-size: 27px * root.grow;
         font-weight: 500;
         letter-spacing: -1.2px;
         overflow: elide;
@@ -205,7 +212,7 @@ export component ModeCard inherits MaterialSurface {
         animate y { duration: Motion.slow; easing: Curves.decelerate; }
         animate opacity { duration: Motion.fast; }
     }
-    if root.note != "": Quiet { x: 21px; y: 56px; height: 20px; width: root.width - picker.width - 52px; text: root.note; overflow: elide; }
+    said := Quiet { visible: root.note != ""; x: 21px; y: 18px + root.name-height; height: self.preferred-height; width: root.words; text: root.note; wrap: word-wrap; }
     picker := KeyPicker {
         x: root.width - self.width - 18px;
         y: (root.height - self.height) / 2;
@@ -473,9 +480,9 @@ export component TrayPanel {
     body := VerticalLayout {
         padding-bottom: 8px;
         Rectangle {
-            height: (root.note == "" ? 76px : 88px) + Theme.line-grow;
+            height: root.note == "" ? 76px + Theme.line-grow : max(88px, said.y + said.height + 14px);
             Text {
-                x: 18px;
+                x: 16px;
                 y: 20px;
                 height: 34px;
                 text: root.title;
@@ -485,8 +492,9 @@ export component TrayPanel {
                 letter-spacing: -1.1px;
                 vertical-alignment: center;
             }
-            if root.note != "": Quiet { x: 19px; y: 54px; height: 20px; width: parent.width - 38px; text: root.note; overflow: elide; accessible-role: text; accessible-label: root.note; accessible-live-region: polite; }
-            if root.keys.length > 0: KeyCaps { x: parent.width - self.preferred-width - 16px; y: 24px; width: self.preferred-width; keys: root.keys; }
+            // Below the keys, however large they are.
+            said := Quiet { visible: root.note != ""; x: 16px; y: root.keys.length > 0 ? max(54px, 41px + 13px * max(1, Theme.fs-body / 14px)) : 54px; height: max(20px, self.preferred-height); width: parent.width - 32px; text: root.note; wrap: word-wrap; accessible-role: text; accessible-label: root.note; accessible-live-region: polite; }
+            if root.keys.length > 0: KeyCaps { x: parent.width - self.preferred-width - 16px; y: 37px - self.height / 2; width: self.preferred-width; keys: root.keys; }
         }
         group := Rectangle {
             height: root.choices.length * root.line;
@@ -598,6 +606,10 @@ export component UpdateBlock {
     in property <float> progress: 0;
     // Why it failed, in the user's words.
     in property <string> error: Lang.t("Mất kết nối. Bản đang dùng vẫn chạy bình thường.", "The connection was lost. The version you have keeps working.");
+    // The failure in a few words, when it was not the download: "Windows did not accept the new version".
+    in property <string> failed-title: Lang.t("Chưa tải được bản ", "Could not download ") + root.version;
+    // Off when trying again cannot help.
+    in property <bool> can-retry: true;
     in-out property <bool> notes-open: false;
     // Download, or try again.
     callback update();
@@ -609,7 +621,7 @@ export component UpdateBlock {
     property <string> title: root.state == UpdateState.available ? Lang.t("Có bản ", "Version ") + root.version + Lang.t("", " is here")
         : root.state == UpdateState.downloading ? Lang.t("Đang tải bản ", "Downloading ") + root.version
         : root.state == UpdateState.ready ? Lang.t("Bản ", "Version ") + root.version + Lang.t(" đã sẵn sàng", " is ready")
-        : Lang.t("Chưa tải được bản ", "Could not download ") + root.version;
+        : root.failed-title;
     property <string> detail: root.state == UpdateState.available ? root.size
         : root.state == UpdateState.downloading ? Lang.t("Bạn cứ làm việc tiếp.", "Keep working, it runs in the background.")
         : root.state == UpdateState.ready ? Lang.t("Mở lại ngay, hoặc để tới lần bật máy sau.", "Reopen now, or leave it for the next start.")
@@ -620,8 +632,8 @@ export component UpdateBlock {
     horizontal-stretch: 1;
     vertical-stretch: 0;
     VerticalLayout {
-        padding-left: 18px;
-        padding-right: 18px;
+        padding-left: 16px;
+        padding-right: 16px;
         padding-top: 9px;
         padding-bottom: 8px;
         words := Rectangle {
@@ -629,7 +641,7 @@ export component UpdateBlock {
             accessible-role: text;
             accessible-label: root.title + ". " + root.detail;
             accessible-live-region: polite;
-            headline := Text { x: 0px; y: 0px; width: 100%; text: root.title; color: Material.ink; font-size: Theme.fs-heading; font-weight: 500; overflow: elide; }
+            headline := Text { x: 0px; y: 0px; width: 100%; text: root.title; color: Material.ink; font-size: Theme.fs-heading; font-weight: 500; wrap: word-wrap; }
             sub := Text {
                 x: 0px;
                 y: headline.preferred-height + (root.has-notes ? 1px : 3px);
@@ -708,8 +720,8 @@ export component UpdateBlock {
             padding-top: 12px;
             alignment: end;
             spacing: 8px;
-            if root.state != UpdateState.downloading: MaterialButton { text: Lang.t("Để sau", "Later"); clicked => { root.later(); } }
-            MaterialButton {
+            if root.state != UpdateState.downloading: MaterialButton { text: root.state == UpdateState.failed && !root.can-retry ? Lang.t("Đóng", "Close") : Lang.t("Để sau", "Later"); clicked => { root.later(); } }
+            if root.state != UpdateState.failed || root.can-retry: MaterialButton {
                 min-width: 116px;
                 primary: true;
                 progress: root.state == UpdateState.downloading ? root.progress : -1;

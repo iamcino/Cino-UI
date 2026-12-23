@@ -158,7 +158,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `ModeCard` | Đầu cửa sổ nhỏ: chế độ bằng chữ lớn và `KeyPicker`; `note` nói điều đang cản trở, `scene: false` bỏ tranh nền |
 | `MaterialRow`, `MaterialOption` | Hàng có icon, tên và giá trị; `expandable` mở các lựa chọn ngay tại chỗ, Esc đóng lại |
 | `TrayPanel` | Bảng nhỏ cạnh icon khay: trạng thái, các chế độ và hàng đặt bên trong; Esc gọi `dismissed` |
-| `UpdateBlock`, `UpdateState` | Có bản mới: bản nào, nặng bao nhiêu, có gì mới, tiến trình trong nút, mở lại, hoặc vì sao lỗi |
+| `UpdateBlock`, `UpdateState` | Có bản mới: bản nào, nặng bao nhiêu, có gì mới, tiến trình trong nút, mở lại, hoặc vì sao lỗi. `failed-title` và `can-retry: false` dùng khi lỗi không phải do tải về |
 | `MaterialPicker`, `MaterialChoice` | Chọn chất liệu bằng cách nhìn logo của app trong từng loại |
 | `SetupLayout`, `SetupState` | Bộ cài một màn hình (620x500): logo, một lựa chọn, một tuỳ chọn, một nút |
 

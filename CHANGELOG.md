@@ -19,7 +19,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 - `StateCard`, `RollingNumber`, `SplitBar`, `TickMeter` cho số liệu và trạng thái, dùng được với mọi chủ đề. / `StateCard`, `RollingNumber`, `SplitBar`, `TickMeter` for numbers and state, in any theme.
 - `PillButton.progress` tô dần ngay trong nút, `PillButton.confirm` hỏi lại ngay trên nút. `ContextMenu` nhận `icons`, `notes`, `danger`. `Page.fade-edges` cho nội dung mờ dần ở mép còn cuộn được. / `PillButton.progress` fills the button in place, `PillButton.confirm` asks again on the button. `ContextMenu` takes `icons`, `notes`, `danger`. `Page.fade-edges` fades the content where there is more to scroll.
 - Icon `Fluent.keyboard`, `Fluent.keyboard-filled` (web: `cino-keyboard`) cho phím tắt; `Fluent.key` là chìa khoá. / Icons `Fluent.keyboard`, `Fluent.keyboard-filled` (web: `cino-keyboard`) for shortcuts; `Fluent.key` is a door key.
-- Bộ skill thiết kế trong `tools/skills/`: `cino-ui-design`, `-layout`, `-material`, `-motion`, `-sound`, `-logo`. / Design skills in `tools/skills/`: `cino-ui-design`, `-layout`, `-material`, `-motion`, `-sound`, `-logo`.
+- Bộ skill thiết kế trong `tools/skills/`: `cino-ui-design`, `-layout`, `-material`, `-motion`, `-sound`, `-logo`, cho cửa sổ nhỏ và lớn, điện thoại, web app, landing, email, bộ cài và theme theo mùa. / Design skills in `tools/skills/`: `cino-ui-design`, `-layout`, `-material`, `-motion`, `-sound`, `-logo`, for small and large windows, phones, web apps, landing pages, email, setup and seasonal themes.
+- `UpdateBlock` có `failed-title` và `can-retry` cho lỗi không phải do tải về. `note` của `ModeCard` và `TrayPanel` tự xuống dòng, phím của `KeyCaps` và tên chế độ lớn theo cỡ chữ. / `UpdateBlock` has `failed-title` and `can-retry` for a failure that is not the download. The `note` of `ModeCard` and `TrayPanel` wraps, and the keys of `KeyCaps` and the mode name grow with the text size.
 
 ### Changed
 
