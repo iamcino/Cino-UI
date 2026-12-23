@@ -1,0 +1,223 @@
+/* cino-ui web: landing patterns, for pages that present one app.
+   Load after tokens.css, fonts.css and base.css. Every class starts with cino-lp.
+   A page sets one tone: --cino-tone-h (hue) and --cino-tone-c (strength, 0 to 1).
+   All coloured surfaces and the text on them follow from it, in both themes.
+   Ink, chips and keys match the Stage colours of the Slint kit (ui/stage.slint);
+   an accent gives its tone as hue and min(1, chroma / 0.12) in oklch. */
+
+:root {
+  --cino-tone-h: 258;
+  --cino-tone-c: 1;
+  --lp-page: 1200px;
+  --lp-gutter: clamp(16px, 4vw, 40px);
+  --lp-gap: clamp(72px, 10vw, 136px);
+  --lp-r: clamp(20px, 2.4vw, 32px);
+  --lp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cino-lp {
+  --lp-field-a: oklch(0.86 calc(0.095 * var(--cino-tone-c)) var(--cino-tone-h));
+  --lp-field-b: oklch(0.95 calc(0.035 * var(--cino-tone-c)) calc(var(--cino-tone-h) + 24));
+  --lp-tone-ink: oklch(0.23 calc(0.07 * var(--cino-tone-c)) var(--cino-tone-h));
+  --lp-tone-ink2: oklch(0.42 calc(0.09 * var(--cino-tone-c)) var(--cino-tone-h));
+  --lp-tone-solid: oklch(0.62 calc(0.19 * var(--cino-tone-c)) var(--cino-tone-h));
+  --lp-tone-chip: oklch(0.99 calc(0.005 * var(--cino-tone-c)) var(--cino-tone-h));
+  --lp-tone-line: oklch(0.24 0.07 var(--cino-tone-h) / 0.16);
+  --lp-shadow: 0 0 0 1px oklch(0.24 0.05 var(--cino-tone-h) / 0.1), 0 24px 60px -12px oklch(0.3 0.09 var(--cino-tone-h) / 0.34);
+  overflow-x: clip;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+:root[data-theme="dark"] .cino-lp {
+  --lp-field-a: oklch(0.36 calc(0.1 * var(--cino-tone-c)) var(--cino-tone-h));
+  --lp-field-b: oklch(0.25 calc(0.045 * var(--cino-tone-c)) calc(var(--cino-tone-h) - 16));
+  --lp-tone-ink: oklch(0.97 calc(0.012 * var(--cino-tone-c)) var(--cino-tone-h));
+  --lp-tone-ink2: oklch(0.84 calc(0.06 * var(--cino-tone-c)) var(--cino-tone-h));
+  --lp-tone-solid: oklch(0.74 calc(0.15 * var(--cino-tone-c)) var(--cino-tone-h));
+  --lp-tone-chip: oklch(0.245 calc(0.026 * var(--cino-tone-c)) var(--cino-tone-h));
+  --lp-tone-line: oklch(1 0 0 / 0.16);
+  --lp-shadow: 0 0 0 1px oklch(1 0 0 / 0.12), 0 24px 60px -12px oklch(0 0 0 / 0.6);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .cino-lp {
+    --lp-field-a: oklch(0.36 calc(0.1 * var(--cino-tone-c)) var(--cino-tone-h));
+    --lp-field-b: oklch(0.25 calc(0.045 * var(--cino-tone-c)) calc(var(--cino-tone-h) - 16));
+    --lp-tone-ink: oklch(0.97 calc(0.012 * var(--cino-tone-c)) var(--cino-tone-h));
+    --lp-tone-ink2: oklch(0.84 calc(0.06 * var(--cino-tone-c)) var(--cino-tone-h));
+    --lp-tone-solid: oklch(0.74 calc(0.15 * var(--cino-tone-c)) var(--cino-tone-h));
+    --lp-tone-chip: oklch(0.245 calc(0.026 * var(--cino-tone-c)) var(--cino-tone-h));
+    --lp-tone-line: oklch(1 0 0 / 0.16);
+    --lp-shadow: 0 0 0 1px oklch(1 0 0 / 0.12), 0 24px 60px -12px oklch(0 0 0 / 0.6);
+  }
+}
+.cino-lp :is(h1, h2, h3, p, ul, figure, dl, dd) { margin: 0; padding: 0; }
+.cino-lp ul { list-style: none; }
+.cino-lp img { display: block; max-width: 100%; }
+.cino-lp-wrap { width: min(var(--lp-page), 100% - 2 * var(--lp-gutter)); margin-inline: auto; }
+.cino-lp-section { margin-top: var(--lp-gap); }
+
+/* 1. Field: the one coloured ground of the page */
+.cino-lp-field {
+  background:
+    radial-gradient(90% 120% at 85% 0%, var(--lp-field-b), transparent 70%),
+    linear-gradient(170deg, var(--lp-field-b), var(--lp-field-a) 75%);
+  color: var(--lp-tone-ink);
+}
+
+/* 2. Two-tone heading: the claim is strong, the rest of the sentence steps back */
+.cino-lp-title {
+  font-weight: 700;
+  font-size: clamp(2.25rem, 5.4vw, 4.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.cino-lp-heading { font-weight: 700; font-size: clamp(1.8rem, 3.6vw, 2.85rem); line-height: 1.18; letter-spacing: -0.028em; text-wrap: balance; }
+.cino-lp-rest { color: var(--cino-label2); }
+.cino-lp-title .cino-lp-rest { display: block; }
+.cino-lp-field .cino-lp-rest { color: var(--lp-tone-ink2); }
+
+/* 3. Split head: large heading left, one short paragraph at the right edge */
+.cino-lp-head { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px clamp(32px, 6vw, 88px); align-items: end; }
+.cino-lp-head > p { color: var(--cino-label2); max-width: 44ch; }
+@media (max-width: 56rem) { .cino-lp-head { grid-template-columns: minmax(0, 1fr); } }
+
+/* 4. Bar: a floating pill, navigation and the download in one place */
+.cino-lp-bar {
+  position: sticky; top: 12px; z-index: 30;
+  display: flex; align-items: center; gap: 4px;
+  width: max-content; max-width: calc(100% - 24px);
+  margin: 12px auto 0; padding: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cino-group) 88%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow: 0 0 0 1px var(--cino-separator), 0 10px 30px -10px var(--cino-shadow);
+}
+.cino-lp-bar :is(a, button) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: none; color: var(--cino-label); font: 600 0.9375rem/1 var(--cino-font); text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.cino-lp-bar :is(a, button):hover { background: var(--cino-sidebar-hover); }
+.cino-lp-bar [aria-current="true"] { background: var(--cino-sidebar-sel); }
+.cino-lp-bar .cino-lp-bar__brand { padding: 0 10px; }
+.cino-lp-bar .cino-lp-bar__brand img { width: 24px; height: 24px; }
+.cino-lp-bar .cino-lp-bar__icon { width: 44px; padding: 0; }
+
+/* 5. Buttons on a field: ink on tone, so one shape works with every tone */
+.cino-lp-cta, .cino-lp-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px;
+  font: 600 1rem/1.2 var(--cino-font); text-decoration: none; cursor: pointer;
+  transition: scale 140ms var(--lp-ease), background-color 140ms ease;
+}
+.cino-lp .cino-lp-cta { background: var(--lp-tone-ink); color: var(--lp-tone-chip); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 6px 16px -6px oklch(0 0 0 / 0.45); }
+.cino-lp .cino-lp-cta:hover { background: color-mix(in oklab, var(--lp-tone-ink) 86%, var(--lp-tone-solid)); }
+.cino-lp .cino-lp-ghost { color: var(--lp-tone-ink); box-shadow: inset 0 0 0 1px var(--lp-tone-line); background: transparent; }
+.cino-lp .cino-lp-ghost:hover { background: color-mix(in oklab, var(--lp-tone-ink) 8%, transparent); }
+:is(.cino-lp-cta, .cino-lp-ghost):active { scale: 0.97; }
+.cino-lp-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* 6. Facts: checkable product facts next to the button, never slogans */
+.cino-lp-facts { display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 0.9375rem; color: var(--lp-tone-ink2); margin-left: -22px !important; clip-path: inset(0 0 0 22px); }
+.cino-lp-facts li::before { content: "·"; display: inline-block; width: 22px; text-align: center; }
+
+/* 7. Stage: the hero. Real windows stand on the field and leave it at the bottom */
+.cino-lp-stage { position: relative; margin: -56px 12px 0; padding-top: clamp(112px, 13vw, 168px); border-radius: var(--lp-r); overflow: clip; }
+.cino-lp-stage .cino-lp-head > div:last-child { display: grid; gap: 20px; }
+.cino-lp-app { display: flex; align-items: center; gap: 12px; margin-bottom: 20px !important; font-weight: 600; font-size: 1.125rem; }
+.cino-lp-app img { width: 44px; height: 44px; }
+.cino-lp-windows { position: relative; display: grid; justify-items: center; align-items: start; height: clamp(220px, 48vw, 600px); margin-top: clamp(36px, 5vw, 64px) !important; }
+.cino-lp-windows > * { grid-area: 1 / 1; }
+.cino-lp-windows img { width: 100%; height: auto; border-radius: clamp(6px, 0.8vw, 10px); box-shadow: var(--lp-shadow); }
+.cino-lp-windows .cino-lp-main { width: min(1020px, 100%); }
+.cino-lp-windows .cino-lp-over { z-index: 1; width: 36%; justify-self: end; margin-top: 11%; }
+.cino-lp-windows--three { height: clamp(220px, 37vw, 460px); }
+.cino-lp-windows--three > * { width: 31.5%; }
+.cino-lp-windows--three > :nth-child(2) { width: 34%; }
+.cino-lp-windows--three > :nth-child(1) { justify-self: start; margin-top: 8%; }
+.cino-lp-windows--three > :nth-child(3) { justify-self: end; margin-top: 8%; }
+@media (max-width: 40rem) {
+  .cino-lp-windows .cino-lp-main { width: 150%; justify-self: start; }
+  .cino-lp-windows { height: 300px; }
+  .cino-lp-windows .cino-lp-over { width: 58%; margin-top: 78px; }
+  .cino-lp-windows--three > *, .cino-lp-windows--three > :nth-child(2) { width: 62%; }
+  .cino-lp-windows--three > :nth-child(2) { z-index: 1; }
+  .cino-lp-windows--three > :nth-child(1) { margin-left: -18%; }
+  .cino-lp-windows--three > :nth-child(3) { margin-right: -18%; }
+}
+
+/* 8. Proof tiles: each feature shows itself working, text underneath */
+.cino-lp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px); margin-top: clamp(32px, 4vw, 56px) !important; }
+.cino-lp-tile h3 { margin-top: 20px; font-weight: 700; font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.015em; }
+.cino-lp-tile p { margin-top: 6px; color: var(--cino-label2); max-width: 42ch; }
+.cino-lp-demo { display: grid; place-items: center; height: 280px; padding: 24px; border-radius: calc(var(--lp-r) * 0.75); overflow: clip; }
+@media (max-width: 56rem) { .cino-lp-tiles { grid-template-columns: minmax(0, 1fr); gap: 40px; } .cino-lp-demo { height: 240px; } }
+.cino-lp-chip { background: var(--lp-tone-chip); color: var(--lp-tone-ink); border-radius: 14px; box-shadow: 0 0 0 1px var(--lp-tone-line), 0 8px 20px -10px oklch(0 0 0 / 0.35); }
+.cino-lp-key {
+  display: inline-grid; place-items: center; min-width: 56px; min-height: 56px; padding: 0 14px;
+  border: 0; border-radius: 13px; background: var(--lp-tone-chip); color: var(--lp-tone-ink);
+  font: 600 1.125rem/1 var(--cino-font); cursor: pointer;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.5), 0 0 0 1px var(--lp-tone-line), 0 5px 0 color-mix(in oklab, var(--lp-tone-chip) 72%, var(--lp-tone-solid)), 0 14px 22px -8px oklch(0 0 0 / 0.4);
+  transition: translate 90ms ease, box-shadow 90ms ease;
+}
+:root[data-theme="dark"] .cino-lp-key { box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18), 0 0 0 1px var(--lp-tone-line), 0 5px 0 color-mix(in oklab, var(--lp-tone-chip) 60%, black), 0 14px 22px -8px black; }
+.cino-lp-key:active { translate: 0 4px; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.3), 0 0 0 1px var(--lp-tone-line), 0 1px 0 color-mix(in oklab, var(--lp-tone-chip) 72%, var(--lp-tone-solid)); }
+
+/* 9. Tour: the picture stays, the words choose it. Never moves by itself */
+.cino-lp-tour { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 11fr); gap: clamp(24px, 4vw, 56px); margin-top: clamp(32px, 4vw, 56px); align-items: stretch; }
+.cino-lp-tour__list { display: flex; flex-direction: column; justify-content: center; }
+.cino-lp-tour__list button { display: block; width: 100%; padding: 18px 0; border: 0; border-top: 1px solid var(--cino-separator); background: none; color: var(--cino-label2); font: 400 1rem/1.55 var(--cino-font); text-align: start; cursor: pointer; }
+.cino-lp-tour__list button:last-child { border-bottom: 1px solid var(--cino-separator); }
+.cino-lp-tour__list b { display: block; font-weight: 600; font-size: 1.25rem; line-height: 1.35; letter-spacing: -0.015em; }
+.cino-lp-tour__list button:hover b, .cino-lp-tour__list [aria-selected="true"] b { color: var(--cino-label); }
+.cino-lp-tour__list span { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 280ms var(--lp-ease); }
+.cino-lp-tour__list i { overflow: hidden; font-style: normal; }
+.cino-lp-tour__list [aria-selected="true"] span { grid-template-rows: 1fr; }
+.cino-lp-tour__view { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; height: clamp(260px, 44vw, 560px); padding: clamp(16px, 3.4vw, 44px); border-radius: var(--lp-r); }
+.cino-lp-tour__view > *, .cino-lp-tour__view .cino-themed { grid-area: 1 / 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%; height: 100%; min-height: 0; }
+.cino-lp-tour__view img { width: auto; height: auto; max-width: 100%; max-height: 100%; min-height: 0; border-radius: clamp(6px, 0.8vw, 10px); box-shadow: var(--lp-shadow); }
+.cino-lp-tour__view [hidden] { display: none; }
+@media (max-width: 56rem) { .cino-lp-tour { grid-template-columns: minmax(0, 1fr); } .cino-lp-tour__view { order: -1; height: clamp(240px, 66vw, 520px); } }
+
+/* 10. Story: long text set large, lit line by line while it is read */
+.cino-lp-story { display: grid; gap: 1.1em; max-width: 32em; font-weight: 500; font-size: clamp(1.25rem, 2.3vw, 1.75rem); line-height: 1.5; letter-spacing: -0.015em; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cino-lp-story p { color: var(--cino-label); animation: cino-lp-light linear both; animation-timeline: view(); animation-range: entry 60% cover 42%; }
+    @keyframes cino-lp-light { from { color: var(--cino-label2); } to { color: var(--cino-label); } }
+  }
+}
+
+/* 11. Rows: questions and facts as hairline rows, no boxes */
+.cino-lp-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 11fr); gap: 24px clamp(24px, 4vw, 56px); }
+.cino-lp-rows details { border-top: 1px solid var(--cino-separator); }
+.cino-lp-rows details:last-child { border-bottom: 1px solid var(--cino-separator); }
+.cino-lp-rows summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; font-weight: 600; font-size: 1.125rem; cursor: pointer; list-style: none; }
+.cino-lp-rows summary::-webkit-details-marker { display: none; }
+.cino-lp-rows summary::after { content: ""; flex: none; width: 14px; height: 14px; background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat, linear-gradient(currentColor 0 0) center / 2px 100% no-repeat; transition: rotate 200ms var(--lp-ease); }
+.cino-lp-rows details[open] summary::after { rotate: 45deg; }
+.cino-lp-rows details p { padding: 0 48px 24px 0; color: var(--cino-label2); max-width: 66ch; }
+@media (max-width: 56rem) { .cino-lp-split { grid-template-columns: minmax(0, 1fr); } }
+
+/* 12. Close: the page ends on its own field, one button and the name, cut by the edge */
+.cino-lp-close { margin: var(--lp-gap) 12px 12px; padding-top: clamp(56px, 8vw, 112px); border-radius: var(--lp-r); overflow: clip; }
+.cino-lp-close__top { display: grid; justify-items: center; gap: 24px; text-align: center; }
+.cino-lp-close__top .cino-lp-facts { justify-content: center; }
+.cino-lp-close nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px; margin-top: clamp(56px, 8vw, 104px); border-top: 1px solid var(--lp-tone-line); padding-top: 12px; font-size: 0.9375rem; }
+.cino-lp-close nav ul { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.cino-lp-close nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--lp-tone-ink); text-decoration: none; }
+.cino-lp-close nav a:hover { text-decoration: underline; }
+.cino-lp-close__name { height: var(--name-cut, 0.86em); margin-top: 0.12em !important; font-weight: 700; font-size: calc((100vw - 56px) / var(--name-em, 3.4)); line-height: 1.08; letter-spacing: -0.055em; text-align: center; white-space: nowrap; color: var(--lp-tone-solid); opacity: 0.42; user-select: none; }
+
+/* Motion: things that arrive are already readable, they only settle */
+@media (prefers-reduced-motion: no-preference) {
+  .cino-lp-windows > * { animation: cino-lp-settle 700ms var(--lp-ease) both; }
+  .cino-lp-windows > :nth-child(2) { animation-delay: 80ms; }
+  .cino-lp-windows > :nth-child(3) { animation-delay: 140ms; }
+  .cino-lp-tour__view > * { animation: cino-lp-settle 360ms var(--lp-ease) both; }
+  @keyframes cino-lp-settle { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+}
+@media (forced-colors: active) {
+  .cino-lp-cta, .cino-lp-ghost, .cino-lp-key, .cino-lp-chip, .cino-lp-bar, .cino-lp-field { border: 1px solid ButtonText; }
+  .cino-lp-close__name { display: none; }
+}

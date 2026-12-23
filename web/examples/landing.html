@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi" data-font="be-vietnam-pro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trang giới thiệu app</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="../landing.css">
+<script src="../landing.js" defer></script>
+<!-- The one tone of the page: hue and strength. -->
+<style>:root { --cino-tone-h: 258; --cino-tone-c: 1; }</style>
+</head>
+<body class="cino-lp">
+<a class="cino-skip-link" href="#noi-dung">Tới nội dung</a>
+<nav class="cino-lp-bar" aria-label="Chính">
+  <a href="#tinh-nang">Tính năng</a>
+  <a href="#man-hinh">Màn hình</a>
+  <a href="#hoi-dap">Hỏi đáp</a>
+</nav>
+<main id="noi-dung">
+  <section class="cino-lp-field cino-lp-stage">
+    <div class="cino-lp-wrap">
+      <div class="cino-lp-head">
+        <h1 class="cino-lp-title">Ghi chú nhanh, <span class="cino-lp-rest">tìm lại còn nhanh hơn.</span></h1>
+        <div>
+          <p>Mọi ghi chú nằm trên máy bạn, mở ra là gõ được ngay.</p>
+          <div class="cino-lp-actions">
+            <a class="cino-lp-cta" href="#"><svg class="cino-icon" aria-hidden="true"><use href="../icons/sprite.svg#cino-download"/></svg>Tải cho Windows</a>
+            <a class="cino-lp-ghost" href="#">Bản 1.0.0</a>
+          </div>
+          <ul class="cino-lp-facts"><li>Windows 11</li><li>8 MB</li><li>Không telemetry</li></ul>
+        </div>
+      </div>
+      <figure class="cino-lp-windows"><div class="cino-lp-main"><span class="cino-themed" role="img" aria-label="Cửa sổ ghi chú"><img class="cino-on-light" src="../../docs/images/notes-light-vi.webp" alt=""><img class="cino-on-dark" src="../../docs/images/notes-dark-vi.webp" alt=""></span></div></figure>
+    </div>
+  </section>
+  <section class="cino-lp-section cino-lp-wrap" id="tinh-nang">
+    <h2 class="cino-lp-heading">Tính năng tự chứng minh. <span class="cino-lp-rest">Chữ chỉ nói thêm.</span></h2>
+    <ul class="cino-lp-tiles">
+      <li class="cino-lp-tile"><div class="cino-lp-field cino-lp-demo"><button class="cino-lp-key" type="button">Ctrl K</button></div><h3>Một phím là tìm</h3><p>Gõ vài chữ, kết quả hiện ngay.</p></li>
+      <li class="cino-lp-tile"><div class="cino-lp-field cino-lp-demo"><div class="cino-lp-chip" style="padding: 16px 24px">Đã lưu trên máy này</div></div><h3>Không cần tài khoản</h3><p>File của bạn ở đúng chỗ bạn để.</p></li>
+      <li class="cino-lp-tile"><div class="cino-lp-field cino-lp-demo"><div class="cino-lp-chip" style="padding: 16px 24px">Sáng, tối, tự động</div></div><h3>Theo màu của máy</h3><p>Đổi giao diện cùng lúc với Windows.</p></li>
+    </ul>
+  </section>
+  <section class="cino-lp-section cino-lp-wrap" id="man-hinh">
+    <h2 class="cino-lp-heading">Hình đứng yên, <span class="cino-lp-rest">chữ chọn hình.</span></h2>
+    <div class="cino-lp-tour" data-cino-tour>
+      <div class="cino-lp-tour__list" role="tablist" aria-orientation="vertical" aria-label="Màn hình">
+        <button role="tab" type="button" id="tab-1" aria-controls="view-1" aria-selected="true"><b>Tổng quan</b><span><i>Mọi thứ đang diễn ra ở một chỗ.</i></span></button>
+        <button role="tab" type="button" id="tab-2" aria-controls="view-2" aria-selected="false" tabindex="-1"><b>Cài đặt</b><span><i>Ít lựa chọn, mặc định đã hợp.</i></span></button>
+      </div>
+      <div class="cino-lp-field cino-lp-tour__view">
+        <div role="tabpanel" id="view-1" aria-labelledby="tab-1"><span class="cino-themed" role="img" aria-label="Màn hình tổng quan"><img class="cino-on-light" src="../../docs/images/overview-light-vi.webp" alt=""><img class="cino-on-dark" src="../../docs/images/overview-dark-vi.webp" alt=""></span></div>
+        <div role="tabpanel" id="view-2" aria-labelledby="tab-2" hidden><span class="cino-themed" role="img" aria-label="Màn hình cài đặt"><img class="cino-on-light" src="../../docs/images/settings-light-vi.webp" alt=""><img class="cino-on-dark" src="../../docs/images/settings-dark-vi.webp" alt=""></span></div>
+      </div>
+    </div>
+  </section>
+  <section class="cino-lp-section cino-lp-wrap cino-lp-split" id="hoi-dap">
+    <h2 class="cino-lp-heading">Hỏi đáp</h2>
+    <div class="cino-lp-rows">
+      <details><summary>App có miễn phí không?</summary><p>Có.</p></details>
+      <details><summary>Dữ liệu có rời khỏi máy không?</summary><p>Không.</p></details>
+    </div>
+  </section>
+</main>
+<footer class="cino-lp-field cino-lp-close">
+  <div class="cino-lp-wrap">
+    <div class="cino-lp-close__top"><h2 class="cino-lp-title">Tải về, <span class="cino-lp-rest">dùng ngay.</span></h2><a class="cino-lp-cta" href="#"><svg class="cino-icon" aria-hidden="true"><use href="../icons/sprite.svg#cino-download"/></svg>Tải cho Windows</a></div>
+    <nav aria-label="Cuối trang"><ul><li><a href="#">Quyền riêng tư</a></li></ul><ul><li><a href="#">GitHub</a></li></ul></nav>
+  </div>
+  <p class="cino-lp-close__name" aria-hidden="true">Ghi chú</p>
+</footer>
+</body>
+</html>

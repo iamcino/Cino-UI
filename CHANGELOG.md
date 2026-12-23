@@ -12,6 +12,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ### Added
 
+- Web: `web/landing.css` và `web/landing.js`, bộ khối `cino-lp-*` cho trang giới thiệu app: sân khấu một tông có cửa sổ thật, thanh nổi, tiêu đề hai tông, ô tính năng, hình do chữ chọn, hàng hỏi đáp, cảnh kết. Mỗi trang chỉ đặt `--cino-tone-h` và `--cino-tone-c`. Ví dụ: `web/examples/landing.html`. / Web: `web/landing.css` and `web/landing.js`, the `cino-lp-*` blocks for a page that presents an app: a one-tone stage with the real window, a floating bar, two-tone headings, feature tiles, a picture chosen by words, question rows, a closing field. A page only sets `--cino-tone-h` and `--cino-tone-c`. Example: `web/examples/landing.html`.
 - `IconData.glyph-more`: nét thứ hai của một icon một màu, cho icon có mảng đặc nằm cạnh nét mảnh. `tools/fluent_icons.py` tự dùng khi app tạo file icon riêng. / `IconData.glyph-more`: a second path for a one-colour icon that has a solid area next to a thin line. `tools/fluent_icons.py` uses it by itself when an app generates its own icon file.
 
 ## [0.15.4] - 2026-12-23
