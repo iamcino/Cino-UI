@@ -207,3 +207,28 @@ fn secondary_button_has_a_visible_edge() {
         }
     }
 }
+
+/// `Fluent.dark-theme` is two paths side by side: a solid left half and a thin
+/// ring on the right. Both have to draw, without covering each other (a
+/// translucent colour would turn darker there).
+#[test]
+fn half_disc_icon_draws_both_paths_without_overlap() {
+    cino_ui::render::init().unwrap();
+    for filled in [false, true] {
+        let ui = HalfDiscProbe::new().unwrap();
+        ui.set_filled(filled);
+        ui.show().unwrap();
+        // 8 pixels to one unit of the icon's 20-unit grid.
+        let image = cino_ui::render::render(ui.window(), 20, 20, 8.0, Duration::from_millis(50)).unwrap();
+        let at = |x: f32, y: f32| {
+            image.as_slice()[(y * 8.0) as usize * image.width() as usize + (x * 8.0) as usize].r
+        };
+        let ink = at(5.0, 10.0);
+        assert!((120..=135).contains(&ink), "left half: {ink}");
+        assert!(at(17.5, 10.0).abs_diff(ink) <= 2, "ring: {}", at(17.5, 10.0));
+        assert_eq!(at(13.0, 10.0), 255, "inside the ring");
+        assert_eq!(at(19.0, 10.0), 255, "outside the ring");
+        let darkest = image.as_slice().iter().map(|p| p.r).min().unwrap();
+        assert!(darkest + 2 >= ink, "the paths overlap: {darkest} under {ink}");
+    }
+}

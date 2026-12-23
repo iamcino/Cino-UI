@@ -40,6 +40,11 @@ export struct IconData {
     // Fluent set (`Fluent` global, ui/fluent.slint). Takes precedence over
     // the other fields.
     glyph: string,
+    // A second filled path of the same icon, drawn after `glyph`. FemtoVG
+    // draws a thin ring too heavy, with stepped edges, when a solid area
+    // shares its path (`Fluent.dark-theme`), so the two come apart here.
+    // The paths must not overlap: a translucent colour would show it.
+    glyph-more: string,
     // One-colour line art of an icon with `parts` (ui/glyphs/line, written
     // by tools/line_svg.py): Liquid Glass `Line` and `Clear` draw these
     // through Image.colorize, which stays smooth on every renderer, instead
@@ -449,6 +454,14 @@ export component Icon {
         viewbox-height: 20;
         fill: root.color;
         commands: root.icon.glyph;
+    }
+    if root.mono && root.icon.glyph-more != "": Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        fill: root.color;
+        commands: root.icon.glyph-more;
     }
 
     // Inline utility stroke glyphs (check, chevrons, sun, moon, etc.).
