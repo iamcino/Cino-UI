@@ -5,8 +5,43 @@
 
 #[cfg(feature = "gl")]
 pub mod gpu;
+mod art;
+mod christmas;
+pub mod cpu;
+mod crystal;
+mod figures;
+mod fold;
+mod ink;
 pub mod lens;
+pub mod mark;
+mod porcelain;
+mod raster;
 pub mod ribbon;
+mod shape;
+mod sleigh;
+pub mod story;
+
+/// The window a scene is made for, in logical pixels.
+pub const WIDTH: f32 = 760.0;
+pub const HEIGHT: f32 = 500.0;
+
+/// The scenes: the four materials and Christmas.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Look {
+    Porcelain,
+    Glass,
+    Paper,
+    Ink,
+    Christmas,
+}
+
+impl Look {
+    pub const ALL: [Self; 5] = [Self::Porcelain, Self::Glass, Self::Paper, Self::Ink, Self::Christmas];
+    /// 0..=3 as in the `Material` global, 4 the season.
+    pub fn from_index(i: i32) -> Self {
+        Self::ALL[i.clamp(0, 4) as usize]
+    }
+}
 
 /// Premultiplied RGBA8 picture of a window measured in logical pixels.
 pub struct Canvas {
@@ -40,8 +75,9 @@ impl Canvas {
             (whole, ((at - whole as f32) * 256.0) as u32)
         };
         let columns: Vec<_> = (0..width).map(|x| place(x, sx, lw - 1)).collect();
-        self.bands(|top, rows| {
-            for (j, row) in rows.chunks_mut(width).enumerate() {
+        self.bands(|band| {
+            let top = band.top;
+            for (j, row) in band.rows.chunks_mut(width).enumerate() {
                 let (y, fy) = place(top + j, sy, lh - 1);
                 let above = &layer.pixels[y * lw..];
                 let below = &layer.pixels[(y + 1).min(lh - 1) * lw..];
@@ -66,19 +102,24 @@ impl Canvas {
         });
     }
 
-    /// Runs `paint(first_row, rows)` over horizontal bands, one per thread.
-    pub fn bands(&mut self, paint: impl Fn(usize, &mut [[u8; 4]]) + Sync) {
+    /// Runs `paint` over horizontal bands on up to four threads.
+    pub(crate) fn bands(&mut self, paint: impl Fn(&mut raster::Band) + Sync) {
         let threads = std::thread::available_parallelism().map_or(1, |n| n.get().clamp(1, 4));
         // More bands than threads, because a scene is rarely spread evenly.
         let rows = self.height.div_ceil(threads * 4).max(1);
-        let width = self.width;
+        let (width, scale) = (self.width, self.scale);
         let work = std::sync::Mutex::new(self.pixels.chunks_mut(rows * width).enumerate());
         std::thread::scope(|scope| {
             for _ in 0..threads {
                 scope.spawn(|| loop {
                     let next = work.lock().unwrap().next();
                     let Some((i, band)) = next else { break };
-                    paint(i * rows, band);
+                    paint(&mut raster::Band {
+                        width,
+                        scale,
+                        top: i * rows,
+                        rows: band,
+                    });
                 });
             }
         });
@@ -102,4 +143,95 @@ pub(crate) fn over(dst: &mut [u8; 4], c: [f32; 3], a: f32) {
         dst[i] = (c[i] * 255.0 + dst[i] as f32 * keep + 0.5) as u8;
     }
     dst[3] = (a * 255.0 + dst[3] as f32 * keep + 0.5) as u8;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::cpu::{Cpu, Pictures};
+    use super::mark::Mark;
+    use super::story::Pose;
+    use super::{Canvas, Look, HEIGHT, WIDTH};
+
+    fn shot(pose: &Pose, pictures: &Pictures, scale: f32) -> Canvas {
+        let mut canvas = Canvas::new(WIDTH, HEIGHT, scale);
+        Cpu::default().draw(&mut canvas, pose, pictures, &Mark::default());
+        canvas
+    }
+
+    /// `SCENE_SHEET=folder cargo test --release sheet -- --ignored` writes every scene.
+    #[test]
+    #[ignore = "writes pictures to look at"]
+    fn sheet() {
+        let folder = std::env::var("SCENE_SHEET").expect("SCENE_SHEET");
+        let scale: f32 = std::env::var("SCENE_SCALE").map_or(1.0, |v| v.parse().unwrap());
+        let only = std::env::var("SCENE_LOOK").ok();
+        for look in Look::ALL {
+            if only.as_ref().is_some_and(|o| *o != format!("{look:?}")) {
+                continue;
+            }
+            for dark in [false, true] {
+                let clock = std::time::Instant::now();
+                let pictures = Pictures::paint(look, dark, scale, &Mark::default());
+                println!("{look:?} dark {dark}: painted in {:?}", clock.elapsed());
+                let wait = Pose::waiting(look, dark);
+                let open = Pose { unwrap: 1.0, ..wait };
+                let end = Pose::finished(look, dark);
+                let poses = [
+                    wait,
+                    Pose { unwrap: 0.6, ..wait },
+                    Pose { work: 0.35, ..open },
+                    Pose { work: 0.7, ..open },
+                    Pose { done: 0.95, ..end },
+                    Pose { done: 2.4, ..end },
+                    end,
+                    Pose { leave: 0.5, ..end },
+                ];
+                let mut cpu = Cpu::default();
+                for (i, pose) in poses.iter().enumerate() {
+                    let mut canvas = Canvas::new(WIDTH, HEIGHT, scale);
+                    let mut times: Vec<_> = (0..5)
+                        .map(|_| {
+                            let clock = std::time::Instant::now();
+                            cpu.draw(&mut canvas, pose, &pictures, &Mark::default());
+                            clock.elapsed()
+                        })
+                        .collect();
+                    times.sort();
+                    println!("  {i}: {:?}", times[2]);
+                    let bytes: Vec<u8> = canvas.pixels.iter().flatten().copied().collect();
+                    let name = format!("{folder}/{look:?}-{}-{i}.rgba", dark as u8);
+                    std::fs::write(name, bytes).unwrap();
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn every_scene_fills_its_window_and_ends_still() {
+        let mark = Mark::default();
+        for look in Look::ALL {
+            let pictures = Pictures::paint(look, false, 0.5, &mark);
+            let end = Pose::finished(look, false);
+            let a = shot(&end, &pictures, 0.5);
+            assert!(a.pixels.iter().all(|p| p[3] > 250), "{look:?} has holes");
+            let b = shot(&Pose { done: end.done - 0.01, ..end }, &pictures, 0.5);
+            let moved = a.pixels.iter().zip(&b.pixels).filter(|(a, b)| (0..3).any(|i| a[i].abs_diff(b[i]) > 3)).count();
+            assert!(moved < 20, "{look:?} still moves: {moved}");
+            let c = shot(&Pose::waiting(look, false), &pictures, 0.5);
+            assert!(a.pixels.iter().zip(&c.pixels).filter(|(a, b)| a != b).count() > 5000, "{look:?}");
+        }
+    }
+
+    #[test]
+    fn odd_poses_do_not_panic() {
+        let mark = Mark { bars: vec![], flow: vec![], ..Mark::default() };
+        for look in Look::ALL {
+            let pictures = Pictures::default();
+            for v in [-1.0, 0.0, 0.5, 2.0, 99.0] {
+                let pose = Pose { look, dark: true, open: v, work: v, done: v, leave: v, unwrap: v };
+                let mut canvas = Canvas::new(40.0, 30.0, 1.25);
+                Cpu::default().draw(&mut canvas, &pose, &pictures, &mark);
+            }
+        }
+    }
 }

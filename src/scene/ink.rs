@@ -1,6 +1,7 @@
 //! Mountains in ink, after Chinese landscape painting: the brush sets the ridge down
 //! dark, water pulls the ink towards the foot, mist takes the rest.
 
+use super::art::{clear, solid, H, W};
 use crate::material::{fbm, hash, m3, mix, noise, sm, Fibre, Px, V};
 const PEAK: [&[(f32, f32, f32)]; 4] = [
     &[
@@ -33,7 +34,7 @@ fn crest(b: usize, x: f32) -> f32 {
         - (fbm(x * 0.021, 0.3, s) - 0.5) * (16. + h * 0.20)
         - (noise(x * 0.16, 0.7, s + 3) - 0.5) * (2. + h * 0.022)
 }
-fn mount(b: usize, dark: bool, fib: &Fibre) -> impl Fn(f32, f32) -> Px + Sync {
+pub fn mount(b: usize, dark: bool, fib: &Fibre) -> impl Fn(f32, f32) -> Px + Sync + '_ {
     move |x, y| {
         let mut p = clear();
         let gx = x * 2.2;
@@ -109,7 +110,7 @@ fn mount(b: usize, dark: bool, fib: &Fibre) -> impl Fn(f32, f32) -> Px + Sync {
     }
 }
 /// Where the brush has been: it runs along the ridge, the water follows as the root of time.
-fn mount_when(b: usize, fib: &Fibre) -> impl Fn(f32, f32) -> f32 + Sync {
+pub fn mount_when(b: usize, fib: &Fibre) -> impl Fn(f32, f32) -> f32 + Sync + '_ {
     move |x, y| {
         let d = (y - crest(b, x)).max(0.);
         let run = if b % 2 == 0 { 1. - x / 760. } else { x / 760. };
@@ -121,7 +122,7 @@ fn mount_when(b: usize, fib: &Fibre) -> impl Fn(f32, f32) -> f32 + Sync {
     }
 }
 /// A boat, one stroke for the hull and three for the man in it.
-fn boat(dark: bool) -> impl Fn(f32, f32) -> Px + Sync {
+pub fn boat(dark: bool) -> impl Fn(f32, f32) -> Px + Sync {
     move |x, y| {
         let mut p = clear();
         let ink: V = if dark {
@@ -157,7 +158,7 @@ fn boat(dark: bool) -> impl Fn(f32, f32) -> Px + Sync {
         p
     }
 }
-fn muc_ground(dark: bool, fib: &Fibre) -> impl Fn(f32, f32) -> Px + Sync {
+pub fn ground(dark: bool, fib: &Fibre) -> impl Fn(f32, f32) -> Px + Sync + '_ {
     move |x, y| {
         let gx = x * 2.2;
         let gy = y * 2.2;
