@@ -103,7 +103,7 @@
   margin: 0;
   padding: var(--cino-sp-1) var(--cino-sp-4) var(--cino-sp-2);
   font-size: clamp(30px, 8.5vw, 34px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: 0;
 }
@@ -213,7 +213,7 @@ button.cino-m-row:active, a.cino-m-row:active { background: var(--cino-sidebar-s
 .cino-m-nav__item[aria-selected="true"] .cino-m-icon--off, .cino-m-nav__item[aria-current="page"] .cino-m-icon--off { display: none; }
 .cino-m-nav__label { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .cino-m-nav__item:hover .cino-m-nav__pill { background: var(--cino-sidebar-hover); }
-.cino-m-nav__item[aria-selected="true"], .cino-m-nav__item[aria-current="page"] { color: var(--cino-label); font-weight: 700; }
+.cino-m-nav__item[aria-selected="true"], .cino-m-nav__item[aria-current="page"] { color: var(--cino-label); font-weight: 600; }
 .cino-m-nav__item[aria-selected="true"] .cino-m-nav__pill, .cino-m-nav__item[aria-current="page"] .cino-m-nav__pill { background: var(--cino-sidebar-sel); color: var(--cino-accent-text); }
 .cino-m-nav__item:focus-visible { outline: none; }
 .cino-m-nav__item:focus-visible .cino-m-nav__pill { outline: 2px solid var(--cino-focus-ring); outline-offset: 2px; }
@@ -229,7 +229,7 @@ button.cino-m-row:active, a.cino-m-row:active { background: var(--cino-sidebar-s
   background: var(--cino-danger);
   color: #fff;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 16px;
   text-align: center;
 }
@@ -490,7 +490,7 @@ html:has(dialog[class*="cino-m-"]:modal) { overflow: hidden; }
   text-align: center;
 }
 .cino-m-intro__page > * { max-width: 420px; margin: 0; }
-.cino-m-intro__page h2 { font-size: 28px; font-weight: 700; line-height: 1.2; }
+.cino-m-intro__page h2 { font-size: 28px; font-weight: 600; line-height: 1.2; }
 .cino-m-intro__page p { color: var(--cino-label2); font-size: 16px; line-height: 1.5; }
 .cino-m-emblem {
   display: grid;
@@ -532,7 +532,7 @@ html:has(dialog[class*="cino-m-"]:modal) { overflow: hidden; }
   text-align: center;
 }
 .cino-m-auth .cino-m-emblem { align-self: center; width: 72px; height: 72px; border-radius: 22px; }
-.cino-m-auth h1, .cino-m-auth h2 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; }
+.cino-m-auth h1, .cino-m-auth h2 { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2; }
 .cino-m-auth p { margin: 0; color: var(--cino-label2); }
 /* One real field under the boxes: paste and SMS autofill keep working. */
 .cino-m-otp { position: relative; display: flex; justify-content: center; gap: 8px; }

@@ -403,17 +403,19 @@ export component MaterialButton {
         horizontal-alignment: center;
         vertical-alignment: center;
     }
-    // Clipped only on the right; the shadow keeps its room elsewhere.
-    if root.busy: Rectangle {
-        x: -24px;
-        y: -24px;
-        width: 24px + root.width * root.shown;
-        height: root.height + 48px;
+    // Kept to the button itself: a glow cut off at the filled part would show as a hard edge.
+    // Ink may bleed a little past it.
+    if root.busy: filled := Rectangle {
+        property <length> room: Material.kind == 3 ? 2px : 0px;
+        x: -self.room;
+        y: -self.room;
+        width: self.room + root.width * root.shown;
+        height: root.height + 2 * self.room;
         clip: true;
         visible: root.shown > 0;
         MaterialSurface {
-            x: 24px;
-            y: 24px;
+            x: filled.room;
+            y: filled.room;
             width: root.width;
             height: root.height;
             part: MaterialPart.key;
@@ -422,8 +424,8 @@ export component MaterialButton {
             on: 1;
         }
         Text {
-            x: 24px;
-            y: 24px;
+            x: filled.room;
+            y: filled.room;
             width: root.width;
             height: root.height;
             text: root.percent;

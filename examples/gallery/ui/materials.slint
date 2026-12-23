@@ -112,7 +112,7 @@ export component MaterialsPage inherits Page {
                     UpdateBlock {
                         app: "Cino UI";
                         version: "1.2.3";
-                        size: "8,4 MB";
+                        size: Lang.t("8,4 MB", "8.4 MB");
                         state: root.update;
                         progress: root.done;
                         notes: [Lang.t("Mở nhanh hơn", "Opens faster"), Lang.t("Nhẹ hơn 3 MB", "3 MB lighter")];
@@ -181,9 +181,9 @@ export component LivePage inherits Page {
                 label: Lang.t("Dung lượng tệp", "What the file is made of");
                 total: 10;
                 parts: [
-                    { label: Lang.t("Hình", "Video"), text: "5,2 GB", value: 5.2, color: Theme.accent-fill },
-                    { label: Lang.t("Tiếng", "Audio"), text: "2,1 GB", value: 2.1, color: Theme.success },
-                    { label: Lang.t("Phụ đề", "Subtitles"), text: "0,4 GB", value: 0.4, color: Theme.warning },
+                    { label: Lang.t("Hình", "Video"), text: Lang.t("5,2 GB", "5.2 GB"), value: 5.2, color: Theme.accent-fill },
+                    { label: Lang.t("Tiếng", "Audio"), text: Lang.t("2,1 GB", "2.1 GB"), value: 2.1, color: Theme.success },
+                    { label: Lang.t("Phụ đề", "Subtitles"), text: Lang.t("0,4 GB", "0.4 GB"), value: 0.4, color: Theme.warning },
                 ];
             }
             TickMeter { label: Lang.t("Sức khỏe đường truyền", "Connection health"); value: mod(root.amount, 100) / 100; text: mod(root.amount, 100) + "%"; }

@@ -23,7 +23,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 ### Changed
 
 - Giấy phép đổi từ PolyForm Noncommercial sang PolyForm Shield 1.0.0: công ty được dùng, kể cả trong sản phẩm bán ra, miễn là không cạnh tranh với bộ này hoặc sản phẩm làm từ nó. Giải thích ở `COMMERCIAL.md`. Các bản đã phát hành giữ giấy phép cũ. / The license moves from PolyForm Noncommercial to PolyForm Shield 1.0.0: companies may use the kit, also in products they sell, as long as those do not compete with it or with products made with it. Explained in `COMMERCIAL.md`. Versions already released keep their license.
-- Tiêu đề trang và hộp thoại dùng độ đậm 600 thay cho 700. Vạch đánh dấu của `SelectorBar` và vệt sáng của `ContextMenu` trượt sang mục mới. / Page and dialog titles use weight 600 instead of 700. The mark of `SelectorBar` and the light of `ContextMenu` glide to the new item.
+- Tiêu đề trang và hộp thoại dùng độ đậm 600 thay cho 700, cả trong app lẫn trên web. Vạch đánh dấu của `SelectorBar` và vệt sáng của `ContextMenu` trượt sang mục mới. / Page and dialog titles use weight 600 instead of 700, in apps and on the web. The mark of `SelectorBar` and the light of `ContextMenu` glide to the new item.
 - Skill `email-templates` và `kit-gates` đổi tên thành `cino-ui-email` và `cino-ui-gates`. / The skills `email-templates` and `kit-gates` are now `cino-ui-email` and `cino-ui-gates`.
 
 ## [0.15.4] - 2026-12-23

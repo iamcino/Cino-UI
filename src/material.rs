@@ -198,13 +198,13 @@ impl Px {
         self.a = o;
     }
 }
-/// What a polished surface mirrors: a tall window with one bar, and a pale room above it.
+/// What a polished surface mirrors: a window behind a thin curtain, and a pale room above it.
+/// The edges are soft on purpose: on a 40 px key a sharp pane with bars reads as a scratch.
 fn mirror(n: V) -> (f32, f32) {
     let r = [2. * n[2] * n[0], 2. * n[2] * n[1], 2. * n[2] * n[2] - 1.];
     let (u, v) = (r[0] * 0.80 - r[1] * 0.60, r[0] * 0.60 + r[1] * 0.80); // v runs away from the window
-    let win = sm(-0.95, -0.90, v) * (1. - sm(-0.62, -0.57, v)) * (1. - sm(0.46, 0.52, u.abs()));
-    let bar = 1. - 0.75 * (1. - sm(0.02, 0.05, (u + 0.05).abs()));
-    (win * bar, sm(0.35, -0.9, r[1]))
+    let win = sm(-1.05, -0.84, v) * (1. - sm(-0.74, -0.42, v)) * (1. - sm(0.22, 0.66, u.abs()));
+    (win, sm(0.35, -0.9, r[1]))
 }
 /// One pixel of a surface; `sx`, `sy` count logical pixels from the corner of the picture.
 fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
@@ -329,9 +329,9 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
                 a * (win
                     * if key {
                         if on > 0.5 {
-                            0.80
+                            0.62
                         } else if dark {
-                            0.50
+                            0.34
                         } else {
                             0.98
                         }

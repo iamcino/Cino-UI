@@ -144,7 +144,7 @@
   min-height: var(--cino-target);
   color: var(--cino-label);
   font-size: var(--cino-fs-title);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
 .cino-brand:hover { text-decoration: none; }
@@ -208,7 +208,7 @@
   border: 1.5px solid currentColor;
   border-radius: 4px;
   font-size: var(--cino-fs-caption);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   text-align: center;
 }
@@ -435,7 +435,7 @@
   padding-block: calc(2 * var(--cino-sp-8));
   text-align: center;
 }
-.cino-empty__code { font-size: 72px; font-weight: 700; line-height: 1; color: var(--cino-accent-text); margin: 0; }
+.cino-empty__code { font-size: 72px; font-weight: 600; line-height: 1; color: var(--cino-accent-text); margin: 0; }
 .cino-empty__title { margin: 0; }
 .cino-empty__body { color: var(--cino-label2); max-width: 46ch; margin: 0 0 var(--cino-sp-4); }
 
