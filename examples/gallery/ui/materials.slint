@@ -69,7 +69,7 @@ export component MaterialsPage inherits Page {
                     y: 3px;
                     width: 100%;
                     height: self.preferred-height;
-                    MaterialRow { text: Lang.t("Chuyển bằng phím", "Switch keys"); icon: Fluent.key; keys: ["Ctrl", "Alt", "Shift"]; clicked => { root.status("keys"); } }
+                    MaterialRow { text: Lang.t("Chuyển bằng phím", "Switch keys"); icon: Fluent.keyboard; keys: ["Ctrl", "Alt", "Shift"]; clicked => { root.status("keys"); } }
                     method-row := MaterialRow {
                         text: Lang.t("Kiểu gõ", "Input method");
                         icon: Fluent.edit;

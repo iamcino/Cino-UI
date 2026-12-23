@@ -58,6 +58,7 @@ apps = apps
 board = board
 chart = data_bar_vertical
 key = key
+keyboard = keyboard
 lock = lock_closed
 eye = eye
 forward = arrow_right

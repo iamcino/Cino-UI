@@ -18,6 +18,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 - Bộ 19 âm thanh cho mỗi material, tính bằng Rust, phát trên Windows (`cino_ui::sound`). Tiếng thông báo bật sẵn, tiếng chạm tắt sẵn. / A set of 19 sounds for each material, computed in Rust, played on Windows (`cino_ui::sound`). Notice sounds are on at first, touch sounds off.
 - `StateCard`, `RollingNumber`, `SplitBar`, `TickMeter` cho số liệu và trạng thái, dùng được với mọi chủ đề. / `StateCard`, `RollingNumber`, `SplitBar`, `TickMeter` for numbers and state, in any theme.
 - `PillButton.progress` tô dần ngay trong nút, `PillButton.confirm` hỏi lại ngay trên nút. `ContextMenu` nhận `icons`, `notes`, `danger`. `Page.fade-edges` cho nội dung mờ dần ở mép còn cuộn được. / `PillButton.progress` fills the button in place, `PillButton.confirm` asks again on the button. `ContextMenu` takes `icons`, `notes`, `danger`. `Page.fade-edges` fades the content where there is more to scroll.
+- Icon `Fluent.keyboard`, `Fluent.keyboard-filled` (web: `cino-keyboard`) cho phím tắt; `Fluent.key` là chìa khoá. / Icons `Fluent.keyboard`, `Fluent.keyboard-filled` (web: `cino-keyboard`) for shortcuts; `Fluent.key` is a door key.
 - Bộ skill thiết kế trong `tools/skills/`: `cino-ui-design`, `-layout`, `-material`, `-motion`, `-sound`, `-logo`. / Design skills in `tools/skills/`: `cino-ui-design`, `-layout`, `-material`, `-motion`, `-sound`, `-logo`.
 
 ### Changed
