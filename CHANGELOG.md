@@ -13,6 +13,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 ### Added
 
 - `IconData.glyph-more`: nét thứ hai của một icon một màu, cho icon có mảng đặc nằm cạnh nét mảnh. `tools/fluent_icons.py` tự dùng khi app tạo file icon riêng. / `IconData.glyph-more`: a second path for a one-colour icon that has a solid area next to a thin line. `tools/fluent_icons.py` uses it by itself when an app generates its own icon file.
+- Web: `web/landing.css` và `web/landing.js`, bộ khối `cino-lp-*` cho trang giới thiệu app: sân khấu một tông có cửa sổ thật, thanh nổi, tiêu đề hai tông, mảng app chạy thử với dữ liệu mẫu, ô tính năng so le, hình do chữ chọn, bảng làm gì và không làm gì, từ khó tự giải nghĩa, hàng hỏi đáp, cảnh kết; 23 khối, kê trong `web/README.md`. Mỗi trang chỉ đặt `--cino-tone-h` và `--cino-tone-c`. Ví dụ: `web/examples/landing.html`. / Web: `web/landing.css` and `web/landing.js`, the `cino-lp-*` blocks for a page that presents an app: a one-tone stage with the real window, a floating bar, two-tone headings, a working bench with made-up data, an uneven grid of features, a picture chosen by words, a ledger of what the app does and does not do, words that explain themselves, question rows, a closing field; 23 blocks, listed in `web/README.md`. A page only sets `--cino-tone-h` and `--cino-tone-c`. Example: `web/examples/landing.html`.
 
 ## [0.15.4] - 2026-12-23
 
