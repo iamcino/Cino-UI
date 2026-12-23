@@ -23,7 +23,9 @@ export enum MaterialPart {
     card,
     // A sunk place: the tray under keys, the row that is chosen.
     well,
-    // The painting on the top card: waves in porcelain, hills in ink. Nothing in the others.
+    // The scene of the material, as in the setup: a lotus scroll, a ribbon of glass,
+    // folded hills, a landscape in ink, a jumper pattern. Lower than 100px it is
+    // one line of trim, for a card with words on it.
     scene,
     // Only the shadow around a floating panel.
     frame,
@@ -165,6 +167,9 @@ export component MaterialGround inherits Rectangle {
     // How much of the desktop is covered. These keep text at 4.5:1 over a
     // white and over a black desktop.
     in property <float> veil: Theme.dark ? 0.70 : 0.66;
+    // Height of the scene at the foot of the window, 0 for none. Leave that much
+    // free of text; 100px to 120px suits a small window.
+    in property <length> foot: 0px;
     if !Material.drawn: Rectangle { background: Theme.window-bg; }
     if Material.drawn && !(Material.glass && root.see-through): Image {
         width: 100%;
@@ -178,6 +183,7 @@ export component MaterialGround inherits Rectangle {
     if Material.glass && root.see-through: Rectangle {
         background: @linear-gradient(155deg, #ffffff.with-alpha(Theme.dark ? 0.09 : 0.32) 0%, #ffffff.with-alpha(0.0) 42%);
     }
+    if Material.drawn && root.foot > 0px: MaterialSurface { x: 0px; y: root.height - root.foot; width: 100%; height: root.foot; part: MaterialPart.scene; radius: 0px; }
     @children
 }
 

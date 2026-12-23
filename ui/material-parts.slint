@@ -181,7 +181,7 @@ export component ModeCard inherits MaterialSurface {
     // Said under the name when something stands in the way: "Đang tắt trong Notepad".
     in property <string> note;
     callback selected(int);
-    // The painting behind the words: waves in porcelain, hills in ink.
+    // The line of trim at the foot of the card.
     in property <bool> scene: true;
     property <length> words: root.width - picker.width - 52px;
     // The name grows with the text size as far as the keys leave it room.
@@ -189,12 +189,12 @@ export component ModeCard inherits MaterialSurface {
     property <length> name-height: 38px * root.grow;
     height: root.note == "" ? max(98px, root.name-height + 36px) : max(98px, 18px + root.name-height + said.preferred-height + 18px);
     min-width: 40px + 150px + picker.width;
-    if root.scene && (Material.porcelain || Material.ink-kind || Material.christmas): MaterialSurface {
+    if root.scene && Material.drawn: MaterialSurface {
+        // Low, so that it is one line of trim and leaves the words alone.
+        y: root.height - self.height;
         width: 100%;
-        height: 100%;
+        height: 75px;
         part: MaterialPart.scene;
-        // Quieter under small text.
-        opacity: root.note == "" ? 1 : 0.45;
     }
     for c[i] in root.choices: Text {
         x: 20px;
@@ -446,7 +446,7 @@ export component TrayPanel {
     // One line in place of the usual state: "Đang tắt vì ứng dụng chạy toàn màn hình".
     in property <string> note;
     in property <bool> see-through: false;
-    // The painting behind the title: waves in porcelain, hills in ink.
+    // The line of trim under the title.
     in property <bool> scene: true;
     callback selected(int);
     callback dismissed();
@@ -464,13 +464,13 @@ export component TrayPanel {
     width: 320px;
     height: body.preferred-height;
     if Material.porcelain || Material.paper || Material.christmas || !Material.drawn: MaterialSurface { width: 100%; height: 100%; seed: 7; }
-    if root.scene && (Material.porcelain || Material.christmas): MaterialSurface { x: 0px; y: 0px; width: 100%; height: 75px; part: MaterialPart.scene; radius: 0px; opacity: root.note == "" ? 1 : 0.45; }
+    if root.scene && (Material.porcelain || Material.paper || Material.christmas): MaterialSurface { x: 0px; y: 0px; width: 100%; height: 75px; part: MaterialPart.scene; radius: 0px; opacity: root.note == "" ? 1 : 0.45; }
     if Material.glass || Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.frame; radius: root.frame-radius; }
     if Material.glass || Material.ink-kind: Rectangle {
         border-radius: root.frame-radius;
         clip: true;
         MaterialGround { width: 100%; height: 100%; see-through: root.see-through; }
-        if root.scene && Material.ink-kind: MaterialSurface { x: 0px; y: 0px; width: 100%; height: 75px; part: MaterialPart.scene; opacity: root.note == "" ? 1 : 0.45; }
+        if root.scene: MaterialSurface { x: 0px; y: 0px; width: 100%; height: 75px; part: MaterialPart.scene; radius: 0px; opacity: root.note == "" ? 1 : 0.45; }
     }
     if Material.glass || Material.ink-kind: Rectangle {
         border-radius: root.frame-radius;

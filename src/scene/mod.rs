@@ -11,6 +11,7 @@ pub mod cpu;
 mod crystal;
 mod figures;
 mod fold;
+pub(crate) mod foot;
 mod ink;
 pub mod lens;
 pub mod mark;

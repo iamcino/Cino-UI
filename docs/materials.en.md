@@ -73,6 +73,18 @@ Every part is listed in [Components](components.en.md#materials).
 
 `Material.kind: 4` is Christmas, a material of its own: knitted wool. Cards and keys are knitted stitch by stitch, the colour of a chosen key runs from stitch to stitch, lines are running stitches, the foot of a window has firs and a reindeer as on a Christmas jumper, and the sounds are bells. It stands beside the four materials as a fifth choice and replaces none of them. `Material.season-name` is the name to show. The app decides when to offer it and when to put it away; remember the material people had before, and go back to it when the season ends.
 
+## The scene at the foot of a window
+
+`foot` of `MaterialGround` brings the scene of the setup to the foot of a window: the lotus scroll of porcelain, the ribbon of glass, folded paper hills, a landscape in ink, the jumper pattern of Christmas. It stands still and is drawn once. Keep that height free and put no text on it.
+
+```slint
+MaterialGround {
+    foot: 104px;
+}
+```
+
+`ModeCard` and `TrayPanel` carry a line of trim from the same craft: lotus petals, a line of spectrum, a folded strip, a brush stroke, a row of wool. Where a window has a `foot`, give `ModeCard` `scene: false`: one scene is enough.
+
 ## Setup
 
 The large scene of each material is in `SetupLayout`. See [Setup window](setup.en.md).

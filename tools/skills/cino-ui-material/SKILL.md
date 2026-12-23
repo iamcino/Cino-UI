@@ -46,6 +46,13 @@ One lamp for everything, at the upper left.
   a patch sewn on with white thread, a line is a running stitch. A season is a
   material of its own, never one of the four in other colours.
 
+## One world
+
+A small window and the setup of one app are made of the same scene. The window has it
+once, at rest, at its foot (`MaterialGround.foot`), where no words are; a card or a
+panel gets one line of trim from the same craft. A dark ground keeps the hue of its
+material, navy glaze or lantern brown, never plain grey.
+
 ## The craft behind each one
 
 A scene, a pattern or an illustration takes its shapes from people who worked in
