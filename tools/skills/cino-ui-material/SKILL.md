@@ -1,7 +1,7 @@
 ---
 name: cino-ui-material
 description: How porcelain, glass, paper and ink are drawn, touched and used. Read before using the Material parts, changing src/material.rs or adding a material.
-version: 1
+version: 2
 ---
 
 # Materials
@@ -41,6 +41,32 @@ One lamp for everything, at the upper left.
 - **Ink** has no boxes. A key that is off is a dry brush ring, one that is on is
   a blot with white letters. It spreads from the touch as the root of time, about
   430 ms. In the dark it is the face of an ink stick.
+
+## The craft behind each one
+
+A scene, a pattern or an illustration takes its shapes from people who worked in
+that material for centuries. Learn how the thing is made, then draw that; do not
+paste a motif on top.
+
+- **Porcelain: blue-and-white (Thanh Hoa).** Cobalt is painted on the raw body,
+  then glazed and fired. Outline first, then a wash that stops short of the line
+  and leaves a thin white margin; the cobalt pools darker in places. Lotus
+  scroll, clouds and border bands. One vine that grows beats ten loose flowers.
+- **Glass: Bohemian cut crystal.** Clear glass, sometimes under a layer of colour
+  that is cut away. Bevels, diamonds, fans and stars. What moves is the light:
+  small glints on the facets, with a little colour at their edges.
+- **Paper: origami.** One square, no cuts, no glue. A crane goes square base,
+  bird base, neck and tail, head, wings. Every face is flat, has one tone, and
+  the crease stays visible. Mountains and trees stand up like a pop-up card.
+- **Ink: ink-wash landscape and calligraphy.** Ink has tones from wet black to
+  almost nothing, and the paper left empty is planned first: it is the mist and
+  the water. Rock is built from texture strokes, far things are paler, and the
+  weight sits in one corner. No red seal beside a logo: it reads as a second mark.
+
+Sources: [blue-and-white porcelain](https://www.worldhistory.org/Ming_Porcelain/),
+[Bohemian glass](https://en.wikipedia.org/wiki/Bohemian_glass),
+[folding a crane](https://origami.me/crane/),
+[brush techniques](https://oriental-art.github.io/oriental-art/articles/painting/02_brush_techniques.html).
 
 ## Using it
 

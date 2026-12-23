@@ -1,7 +1,7 @@
 ---
 name: cino-ui-logo
 description: Drawing a logo, app icon or tray icon, in one or in all four materials. Read before drawing one or changing an icon at run time.
-version: 2
+version: 3
 ---
 
 # Logos and icons
@@ -28,8 +28,8 @@ version: 2
 
 ## Behind the logo
 
-What stands behind a mark belongs to its material: waves behind porcelain, panes
-behind glass, folded hills behind paper, washed mountains behind ink. One shape
+What stands behind a mark belongs to its material: a lotus vine behind porcelain,
+cut panes behind glass, folded hills behind paper, washed mountains behind ink. One shape
 behind all of them, such as a disc, makes four themes look like one.
 
 ## Seasons
@@ -39,8 +39,13 @@ A season is a guest: a fifth choice beside the four materials.
 - It has its own scene, voice and icon, and it leaves by itself. Afterwards the
   person has the material they had before, not the default one.
 - The dates come from the computer's calendar. No network, no message.
-- The mark stays the same mark and wears one thing: a hat, a sprig of blossom, a
-  lantern. Large sizes may have a second one, such as snow on the edges.
+- The mark stays the same mark and meets one object of the season. The object goes
+  where it would really be: a Santa hat **above**, a square Tet rice cake (bánh
+  chưng) **beneath**, the full mid-autumn moon **behind**. Not everything is a hat.
+- Pick the object by the feeling of the feast, and keep the character of the mark.
+  A blossom pinned on a strong letter makes it dainty.
+- Every form of the mark gets it: one letter, two letters, on and off.
+  Large sizes may have a second touch, such as snow on the edges.
 - In the tray, only that one thing, flat, drawn for 16px. The state (which mode,
   on or off) must read as fast as on any other day.
 - Exe, installer, desktop and taskbar icons never dress up.

@@ -1,7 +1,7 @@
 ---
 name: cino-ui-design
 description: Craft rules for any screen, component or illustration in the Cino UI look. Read before drawing, redoing or reviewing one, also when only asked to "make it prettier".
-version: 2
+version: 3
 ---
 
 # Design in the Cino UI look
@@ -60,6 +60,22 @@ impressive, and light.
   important thing with a louder border.
 - **Real instruments** beat decorated widgets: ticks, a dial, a channel strip, as
   long as the number is there and the keyboard works.
+
+## Tell a story
+
+A screen that does something has a beginning, a middle and an end. A shield, or
+a file made of its parts, is the character; what happens to it is the state.
+
+1. **Who is it about?** One thing the person already understands from the app.
+2. **What changes?** The real work, in the order it really happens. The way the
+   material is made is a ready plot: painted, glazed, fired.
+3. **How does it end?** With one clear moment, one sound, and the next thing to do.
+4. The story fits inside the time the work takes. It never makes a person wait,
+   and somebody who does not watch misses nothing they need.
+5. Failure is part of the story: the scene goes back the way it came, and says
+   what is still safe.
+6. Tables, settings and anything opened ten times a day need no plot. There the
+   story is only that the thing answers.
 
 ## An idea is used once
 

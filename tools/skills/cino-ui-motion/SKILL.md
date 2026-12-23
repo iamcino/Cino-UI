@@ -1,7 +1,7 @@
 ---
 name: cino-ui-motion
 description: When things move in Cino UI, how fast, and how a material answers a finger. Read before adding or changing an animation.
-version: 2
+version: 3
 ---
 
 # Motion
@@ -37,6 +37,24 @@ version: 2
   unfolds, ink spreads from a drop. Ink does not fly in, and a brush stroke starts
   where the brush touched down.
 - Two to three seconds at most after the work is done.
+- Sliding a finished picture into place is not a scene. The picture should come to
+  be: the vine grows, the wash fills, the hill folds up, the mountain soaks in.
+
+### A cheap way to make a picture come to be
+
+Give each layer a second, gray picture of the same size: an **arrival map**, which
+says when every point is reached. One number from 0 to 1 then reveals the layer.
+
+- Vine: the map follows the stem, so it grows. Lines use the first half of the
+  range and the colour wash the second.
+- Ink: the map follows the brush and the grain of the paper. The front is dark and
+  wet, and pales behind.
+- Paper: no map. The layer turns on a hinge at its foot, and its tone changes with
+  the angle.
+- Cut glass: a map of the facets' directions. Move the lamp, not the glass.
+
+A few layers, one number each, nothing drawn while nothing moves. Proven in a web
+prototype only; measure it before relying on it in Slint.
 
 ## By material
 
