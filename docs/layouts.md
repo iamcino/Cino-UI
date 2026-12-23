@@ -235,14 +235,12 @@ Cho app cài một lần rồi quên. Một thẻ nói trạng thái bằng ch�
 
 ### 11. Bộ cài
 
-Một màn hình 620x500 đã chọn sẵn phương án tốt, nên chỉ cần một lần bấm là cài. Tiến trình nằm trong nút, và logo của app có thể ghép dần theo tiến trình.
+Một màn hình 760x500, một nút. Cảnh lớn lên theo tiến trình và logo của app lấy màu dần. Có đủ cài, cập nhật, lỗi và gỡ. Hướng dẫn: [Bộ cài](setup.md).
 
 ```slint
 SetupLayout {
     app: "Tên app";
     about: "App làm gì, trong một câu.";
-    art: root.mark;
-    materials: root.choices;
     state: root.setup-state;
     progress: root.setup-progress;
     install => { ... }

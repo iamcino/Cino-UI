@@ -202,6 +202,7 @@ impl Synth {
                 });
                 self.crackle(t, 0.02, 5, 2200., 6000., v * 0.16, 2.);
             }
+            Christmas => self.tongue(t, 1046.5 * p, v, 0.4),
             Ink => {
                 let d = 1.;
                 self.hiss(t, 0.016, 1500., 900., 0.7, v * 0.28, |u| (1. - u).powi(3));
@@ -217,6 +218,7 @@ impl Synth {
             Glass => (420., 0.09, 0.0012),
             Paper => (310., 0.12, 0.0016),
             Ink => (300., 0.15, 0.002),
+            Christmas => (310., 0.12, 0.0016),
         };
         self.modes(t, f, v, &[(1., 1.), (1.9, 0.5), (3.1, 0.22)], tan, c, 0.09);
     }
@@ -255,7 +257,7 @@ impl Synth {
                     });
                 }
             }
-            Paper => {
+            Paper | Christmas => {
                 self.hiss(t, dur, 2300. * a, 3300. * b, 0.9, v * 0.62, |u| {
                     hump(u) * (0.75 + 0.25 * (u * 61.).sin())
                 });
@@ -277,8 +279,102 @@ impl Synth {
             }
         }
     }
+    /// Little closed bells on a strap: many small beads, never two at once.
+    fn jingle(&mut self, t: f32, v: f32, dur: f32, n: usize) {
+        for k in 0..n {
+            let u = self.r.next().powf(1.7) * dur;
+            let f = 3300. + (k % 5) as f32 * 430. + self.r.n() * 130.;
+            let a = v * (1. - 0.75 * u / dur) * (0.5 + 0.5 * self.r.next());
+            self.ring(t + u, f, a, &[(1., 1., 0.17), (1.48, 0.7, 0.13), (2.09, 0.55, 0.10), (2.72, 0.35, 0.07)], 0.0004);
+        }
+    }
+    /// A music box: a steel tongue over a small wooden box.
+    fn tongue(&mut self, t: f32, f: f32, v: f32, d: f32) {
+        self.ring(t, f, v, &[(1., 1., d), (2., 0.22, d * 0.6), (4.02, 0.2, d * 0.3), (6.7, 0.09, d * 0.14), (10.3, 0.05, 0.05)], 0.0008);
+    }
+    /// Modes as ratio, level and the seconds they take to fall by 60 dB.
+    fn ring(&mut self, t: f32, f: f32, v: f32, set: &[(f32, f32, f32)], attack: f32) {
+        for &(q, a, d) in set.iter().filter(|s| f * s.0 < 17_000.) {
+            let ph = self.r.n() * 0.3;
+            self.at(t, d, |t, _| {
+                (-6.9 * t / d).exp() * (1. - (-t / attack).exp()) * (TAU * f * q * t + ph).sin() * a * v
+            });
+        }
+    }
+    /// Christmas: sleigh bells and a music box, in C major.
+    fn bells(&mut self, c: Cue) {
+        const C: f32 = 1046.5;
+        const E: f32 = 1318.5;
+        const G: f32 = 1568.;
+        let thud = |u: f32| (1. - u).powi(4);
+        match c {
+            Press => self.jingle(0., 1., 0.05, 5),
+            Release => self.jingle(0., 1., 0.04, 3),
+            Select => {
+                self.tongue(0., G, 1., 0.30);
+                self.jingle(0.01, 0.25, 0.04, 3);
+            }
+            Step => self.tongue(0., C, 1., 0.42),
+            On | Vietnamese => {
+                self.tongue(0., E, 1., 0.4);
+                self.tongue(0.08, G, 1., 0.5);
+            }
+            Off | Close => {
+                self.tongue(0., E, 1., 0.4);
+                self.tongue(0.1, 880., 1., 0.5);
+            }
+            Mixed => {
+                self.tongue(0., C, 0.8, 0.35);
+                self.tongue(0.08, 1174.7, 0.8, 0.35);
+                self.tongue(0.16, G, 1., 0.5);
+            }
+            English => self.tongue(0., C, 1., 0.5),
+            Open => {
+                self.jingle(0., 1., 0.13, 12);
+                self.jingle(0.21, 1., 0.13, 12);
+            }
+            Lift => self.jingle(0., 1., 0.16, 12),
+            Drop => {
+                self.hiss(0., 0.07, 600., 400., 0.7, 1., thud);
+                self.jingle(0.01, 0.5, 0.05, 5);
+            }
+            Delete => {
+                self.jingle(0., 0.7, 0.12, 9);
+                self.tongue(0.10, 880., 0.8, 0.3);
+            }
+            Success => {
+                for (i, f) in [C, E, G, 2. * C].into_iter().enumerate() {
+                    self.tongue(i as f32 * 0.085, f, 0.8 + 0.1 * i as f32, 0.48);
+                }
+                self.jingle(0.27, 0.34, 0.20, 16);
+            }
+            Warning => {
+                self.tongue(0., G, 0.8, 0.35);
+                self.tongue(0.105, C, 0.8, 0.35);
+                self.tongue(0.245, E, 1., 0.45);
+            }
+            Error => {
+                self.tongue(0., 659.3, 1., 0.35);
+                self.tongue(0.15, 466.2, 1.1, 0.24);
+                self.hiss(0.15, 0.04, 500., 350., 0.7, 0.4, thud);
+            }
+            Notify => {
+                self.jingle(0., 0.3, 0.10, 8);
+                self.tongue(0.05, C, 0.9, 0.5);
+                self.tongue(0.185, G, 1., 0.55);
+            }
+            Update => {
+                self.jingle(0., 0.5, 0.14, 12);
+                self.tongue(0.10, C, 0.8, 0.5);
+                self.tongue(0.20, 2. * C, 0.9, 0.5);
+            }
+        }
+    }
     fn play(&mut self, c: Cue) {
         let m = self.m;
+        if m == Christmas {
+            return self.bells(c);
+        }
         match c {
             Press => {
                 self.body(0., 0.8);
@@ -492,8 +588,9 @@ pub fn render(m: Kind, c: Cue, variant: u32) -> Vec<f32> {
         y1 = y;
         *v = y;
     }
-    if matches!(m, Paper | Ink) {
-        let k = 1. - (-TAU * 6500. / RATE).exp();
+    if matches!(m, Paper | Ink | Christmas) {
+        let soft = if m == Christmas { 9500. } else { 6500. };
+        let k = 1. - (-TAU * soft / RATE).exp();
         let mut l = 0.;
         for v in &mut b {
             l += k * (*v - l);
@@ -579,7 +676,7 @@ pub fn play(kind: Kind, cue: Cue) -> bool {
         } else {
             0
         };
-        // Windows reads the memory while it plays, so a sound is never freed: at most 124 of them, under 3 MB in all.
+        // Windows reads the memory while it plays, so a sound is never freed: at most 155 of them, under 4 MB in all.
         let Ok(mut made) = MADE.lock() else {
             return false;
         };
@@ -612,7 +709,7 @@ pub fn slint_play(kind: i32, cue: i32) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    const KINDS: [Kind; 4] = [Porcelain, Glass, Paper, Ink];
+    const KINDS: [Kind; 5] = [Porcelain, Glass, Paper, Ink, Christmas];
     #[test]
     fn every_sound_is_short_and_never_harsh() {
         for k in KINDS {

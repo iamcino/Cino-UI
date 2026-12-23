@@ -94,7 +94,7 @@ impl Shapes {
                 self.corners.extend([full(p[i]), full(p[j]), full(p[k])]);
                 left.remove(at % m);
                 misses = 0;
-                at = at.checked_sub(1).unwrap_or(0);
+                at = at.saturating_sub(1);
             } else {
                 at += 1;
                 misses += 1;

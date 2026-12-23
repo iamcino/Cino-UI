@@ -7,7 +7,8 @@
 
 # cino-ui
 
-A Slint interface kit for Rust apps: Windows, Android and the web, in Vietnamese and English.
+**Every app has a story to tell.** This kit does the rest: components, motion, sound.<br>
+Written in Slint for Rust apps on Windows and Android, with CSS in the same colours for the web.
 
 [Tiếng Việt](README.md) · **English**
 
@@ -15,28 +16,43 @@ A Slint interface kit for Rust apps: Windows, Android and the web, in Vietnamese
 [![Slint](https://img.shields.io/badge/Slint-1.19.1-0a7aff)](https://slint.dev)
 [![License: PolyForm Shield 1.0.0](https://img.shields.io/badge/license-PolyForm%20Shield%201.0.0-lightgrey)](LICENSE)
 
-[Getting started](docs/getting-started.en.md) · [Components](docs/components.en.md) · [What's new](CHANGELOG.md) · [Report a bug](https://github.com/iamcino/Cino-UI/issues)
+[Getting started](docs/getting-started.en.md) · [Components](docs/components.en.md) · [What is new](CHANGELOG.md) · [Report a bug](https://github.com/iamcino/Cino-UI/issues)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark-en.webp">
-  <img src="docs/images/overview-light-en.webp" alt="An app built from cino-ui">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/setup-dark-en.webp">
+  <img src="docs/images/setup-light-en.webp" alt="The Christmas setup: the mark is complete and Santa has stopped below it">
 </picture>
+
+This is a setup window. The mark takes its colour with the progress, and the last piece falls in place at the end.
 
 </div>
 
 ---
 
-## What is in the kit
+## Four materials, one season
 
-- **Two themes, one layout.** Cinder has solid Windows 11 style surfaces, Liquid Glass has translucent ones. Both come in light and dark with an accent colour of your choice.
-- **Enough components for a whole app.** Buttons, fields, lists, tables, dialogs, navigation, window frames, and a set of their own for phones.
-- **Ready-made layouts.** Eleven layouts, most of which follow the window width.
-- **One call to wire an app.** `bootstrap!` loads and saves the Appearance choices, and follows the colour mode, language, accent and accessibility settings of Windows.
-- **Accessibility built in.** Keyboard, screen readers, high contrast and large text. CI checks contrast and spoken names.
-- **Two languages.** Every built-in text has a Vietnamese and an English form.
-- **No telemetry, no ads.**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/materials-dark-en.webp">
+  <img src="docs/images/materials-light-en.webp" alt="The setup in four materials: porcelain, glass, paper, ink">
+</picture>
 
-The kit is a foundation, not a mould. An app builds its own screens from the parts.
+**Porcelain** grows blue lotus. **Glass** bends one sheet of crystal. **Paper** folds hills and lets cranes go. **Ink** soaks into a landscape. **Christmas** is a fifth choice, put away when the season ends.
+
+Every picture and sound is computed on the machine. No image files, no audio files. [Materials and sound](docs/materials.en.md) · [Setup window](docs/setup.en.md)
+
+## Small apps, beside the tray
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/small-dark-en.webp">
+  <img src="docs/images/small-light-en.webp" alt="A small app and its tray panel, in the Christmas theme">
+</picture>
+
+## Large apps, with everything
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark-en.webp">
+  <img src="docs/images/overview-light-en.webp" alt="A backup app built from the kit">
+</picture>
 
 <table>
 <tr>
@@ -49,11 +65,23 @@ The kit is a foundation, not a mould. An app builds its own screens from the par
 </tr>
 </table>
 
-The pictures are drawn straight from the kit, with sample data. Two real apps run on cino-ui: [Yeager](docs/screenshots/yeager-dark.png) and [UDM](docs/screenshots/udm-light.png).
+Drawn straight from the kit, with sample data. Real apps that run on it: [Yeager](docs/screenshots/yeager-dark.png) and [UDM](docs/screenshots/udm-light.png).
+
+## Taken care of
+
+| | |
+|---|---|
+| **One call to connect** | `bootstrap!` saves the choices and follows the colours, language and accessibility of Windows |
+| **For everyone** | Keyboard, screen reader, high contrast, large text. CI checks every change |
+| **Two languages** | Every built-in text comes in Vietnamese and English |
+| **Light** | Drawn by the graphics card, or by the CPU where there is none |
+| **Private** | No telemetry, no ads |
+
+No layout is mandatory. An app picks, adds and tells its own story.
 
 ## Quick start
 
-The fastest way is to copy the [`examples/starter`](examples/starter) folder. To add the kit to an app you already have, four places change:
+Copy the [`examples/starter`](examples/starter) folder and change it. Or add the kit to your app, in four places:
 
 **`Cargo.toml`** (current version 0.15.4)
 
@@ -113,41 +141,40 @@ fn main() -> Result<(), slint::PlatformError> {
 }
 ```
 
-`cargo run` now shows a settings page that switches theme, colours and language, and remembers the choices. Each step is explained in [Getting started](docs/getting-started.en.md).
+Run `cargo run`: a settings page that changes theme, colour and language, and remembers. Step by step in [Getting started](docs/getting-started.en.md).
 
-## Documentation
-
-| You want to | Read |
-|---|---|
-| Build a first app, pick a renderer, make the exe smaller | [Getting started](docs/getting-started.en.md) |
-| Find a component and see what it does | [Components](docs/components.en.md) |
-| Change colours, fonts, icons, density | [Theming](docs/theming.en.md) |
-| Pick a layout for a screen | [Layouts](docs/layouts.en.md) |
-| Frameless windows, Mica, glass, the tray icon | [Windows](docs/windows.en.md) |
-| Use the glass theme | [Liquid Glass](docs/liquid-glass.en.md) |
-| Build an Android app | [Android sample](examples/mobile/README.md) |
-| Build a website or web app with the same look | [Web](web/README.md) |
-| Write email with the same look | [Email templates](web/email/README.md) |
-| Move to a new version | [Upgrading](docs/UPGRADING.en.md) |
-| Know why it is designed this way | [Design](docs/DESIGN.en.md) |
-| Build, check and contribute | [Building](docs/BUILD.en.md), [Contributing](CONTRIBUTING.md) |
-
-## See it run
+See every component:
 
 ```bash
 cargo run -p cino-ui-gallery
 ```
 
-The gallery has eight pages with nearly every component, in light, dark, Vietnamese and English. Screenshots are in [docs/screenshots](docs/screenshots/).
+## Documentation
+
+| You want to | Read |
+|---|---|
+| Make a first app | [Getting started](docs/getting-started.en.md) |
+| Find a component | [Components](docs/components.en.md) |
+| Pick a layout | [Layouts](docs/layouts.en.md) |
+| Use porcelain, glass, paper, ink and sound | [Materials](docs/materials.en.md) |
+| Make a setup | [Setup window](docs/setup.en.md) |
+| Change colours, fonts, density | [Theming](docs/theming.en.md) |
+| Use the window frame, Mica, the tray icon | [Windows](docs/windows.en.md) |
+| Use the Liquid Glass theme | [Liquid Glass](docs/liquid-glass.en.md) |
+| Make an Android app | [Sample app](examples/mobile/README.md) |
+| Make web pages, landing pages, email | [Web](web/README.md), [Email](web/email/README.md) |
+| Move to a new version | [Upgrading](docs/UPGRADING.en.md) |
+| See why the kit is this way | [Design](docs/DESIGN.en.md), [design skills](tools/skills/README.md) |
+| Build, change, contribute | [Build](docs/BUILD.en.md), [Contributing](CONTRIBUTING.md) |
 
 ## Platforms
 
-| Platform | State |
+| | |
 |---|---|
-| Windows 11 | The main platform. Has its own window frame, Mica, glass and tray icon |
-| Android 8 and later | Components and a sample app; CI builds the APK. Not tried on a real phone yet |
-| Web | Plain CSS and JavaScript in `web/`, with the same colours and type sizes |
-| Linux | CI builds and tests it on every change. No window frame or tray part |
+| **Windows 11** | The main one: window frame, Mica, glass, tray icon |
+| **Android 8+** | Components and a sample app, CI builds the APK. Not tried on a real phone yet |
+| **Web** | Plain CSS and JavaScript in `web/` |
+| **Linux** | CI builds and tests every change. No window frame or tray |
 
 Needs Rust 1.95 or later and Slint 1.19.1.
 

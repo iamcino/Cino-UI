@@ -19,6 +19,7 @@ mod raster;
 pub mod ribbon;
 mod shape;
 mod sleigh;
+pub mod stage;
 pub mod story;
 
 /// The window a scene is made for, in logical pixels.

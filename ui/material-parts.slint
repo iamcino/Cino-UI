@@ -189,7 +189,7 @@ export component ModeCard inherits MaterialSurface {
     property <length> name-height: 38px * root.grow;
     height: root.note == "" ? max(98px, root.name-height + 36px) : max(98px, 18px + root.name-height + said.preferred-height + 18px);
     min-width: 40px + 150px + picker.width;
-    if root.scene && (Material.porcelain || Material.ink-kind): MaterialSurface {
+    if root.scene && (Material.porcelain || Material.ink-kind || Material.christmas): MaterialSurface {
         width: 100%;
         height: 100%;
         part: MaterialPart.scene;
@@ -464,7 +464,7 @@ export component TrayPanel {
     width: 320px;
     height: body.preferred-height;
     if Material.porcelain || Material.paper || !Material.drawn: MaterialSurface { width: 100%; height: 100%; seed: 7; }
-    if root.scene && Material.porcelain: MaterialSurface { x: 0px; y: 0px; width: 100%; height: 75px; part: MaterialPart.scene; radius: 0px; opacity: root.note == "" ? 1 : 0.45; }
+    if root.scene && (Material.porcelain || Material.christmas): MaterialSurface { x: 0px; y: 0px; width: 100%; height: 75px; part: MaterialPart.scene; radius: 0px; opacity: root.note == "" ? 1 : 0.45; }
     if Material.glass || Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.frame; radius: root.frame-radius; }
     if Material.glass || Material.ink-kind: Rectangle {
         border-radius: root.frame-radius;
@@ -832,186 +832,5 @@ export component MaterialPicker {
                 root.go(i);
             }
         }
-    }
-}
-
-export enum SetupState {
-    start,
-    // An older version is there: its settings are kept.
-    upgrade,
-    working,
-    done,
-    failed,
-}
-
-// A setup on one screen: the mark, what it is, one choice, one option, one
-// button. No "next, next". Fits a 620 x 500 window. The app gives the mark for
-// each step of the work (`art`), so it can build itself as the setup runs.
-export component SetupLayout inherits MaterialGround {
-    in property <SetupState> state: SetupState.start;
-    in property <string> app;
-    // One sentence: what the app is.
-    in property <string> about;
-    in property <image> art;
-    in property <float> progress: 0;
-    in property <[MaterialChoice]> materials;
-    in-out property <int> material: 0;
-    in property <string> option: Lang.t("Khởi động cùng Windows", "Start with Windows");
-    in-out property <bool> option-on: true;
-    // Where to find the app when it is done, and what went wrong if it is not.
-    in property <string> done-text: Lang.t("Bạn có thể đóng cửa sổ này.", "You can close this window.");
-    in property <string> error: Lang.t("Máy bạn chưa bị thay đổi gì.", "Nothing on your computer was changed.");
-    // Enter installs at once: the button takes the focus when the window opens.
-    in property <bool> focus-first: true;
-    // Install, update or try again.
-    callback install();
-    callback open-app();
-    callback close();
-    callback drag();
-    callback material-chosen(int);
-
-    property <bool> choosing: root.state == SetupState.start || root.state == SetupState.upgrade;
-    property <string> title: root.state == SetupState.start ? root.app
-        : root.state == SetupState.upgrade ? Lang.t("Cập nhật ", "Update ") + root.app
-        : root.state == SetupState.working ? Lang.t("Đang cài ", "Installing ") + root.app
-        : root.state == SetupState.done ? root.app + Lang.t(" đã sẵn sàng", " is ready")
-        : Lang.t("Chưa cài được", "Not installed yet");
-    property <string> detail: root.state == SetupState.start ? root.about
-        : root.state == SetupState.upgrade ? Lang.t("Các cài đặt của bạn được giữ nguyên.", "Your settings are kept.")
-        : root.state == SetupState.working ? Lang.t("Bạn cứ làm việc khác, xong sẽ có tiếng báo.", "Do something else, a sound tells you when it is done.")
-        : root.state == SetupState.done ? root.done-text : root.error;
-    changed state => {
-        if (root.state == SetupState.done) { Material.notify(14); }
-        if (root.state == SetupState.failed) { Material.notify(16); }
-    }
-
-    min-width: 620px;
-    min-height: 500px;
-    TouchArea {
-        x: 0px;
-        y: 0px;
-        width: 100%;
-        height: 44px;
-        pointer-event(e) => {
-            if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) { root.drag(); }
-        }
-    }
-    Quiet { x: 20px; y: 0px; height: 44px; text: Lang.t("Cài đặt ", "Set up ") + root.app; font-size: Theme.fs-sub; }
-    Rectangle {
-        x: parent.width - 46px;
-        y: 0px;
-        width: 46px;
-        height: 44px;
-        accessible-role: button;
-        accessible-label: Lang.t("Đóng", "Close");
-        accessible-action-default => { root.close(); }
-        background: ct.pressed ? Theme.close-pressed : ct.has-hover ? Theme.close-hover : transparent;
-        Icon { width: 14px; height: 14px; icon: Fluent.dismiss; color: ct.has-hover ? white : Material.ink2; }
-        cf := FocusScope {
-            x: 0px;
-            y: 0px;
-            width: parent.width;
-            height: parent.height;
-            key-pressed(event) => {
-                if (event.text == Key.Space || event.text == Key.Return) {
-                    root.close();
-                    return accept;
-                }
-                reject
-            }
-            focus-gained(reason) => {
-                if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
-            }
-        }
-        FocusRing { focused: cf.has-focus; radius: 6px; x: 2px; y: 2px; width: parent.width - 4px; height: parent.height - 4px; }
-        ct := TouchArea { clicked => { root.close(); } }
-    }
-    Image { x: (parent.width - 128px) / 2; y: 46px; width: 128px; height: 128px; source: root.art; }
-    Rectangle {
-        x: 24px;
-        y: 182px;
-        width: parent.width - 48px;
-        height: 92px;
-        accessible-role: text;
-        accessible-label: root.title + ". " + root.detail;
-        accessible-live-region: polite;
-        Text { y: 0px; width: 100%; height: 34px; text: root.title; color: Material.ink; font-size: 28px; font-weight: 600; letter-spacing: -1.1px; horizontal-alignment: center; vertical-alignment: center; }
-        Text { y: 41px; x: (parent.width - self.width) / 2; width: min(parent.width, 400px); height: 51px; text: root.detail; color: Material.ink2; font-size: Theme.fs-body; line-height-factor: 1.4; wrap: word-wrap; horizontal-alignment: center; vertical-alignment: top; }
-    }
-    picker := MaterialPicker {
-        x: (parent.width - self.width) / 2;
-        y: 278px;
-        choices: root.materials;
-        current <=> root.material;
-        enabled: root.choosing || root.state == SetupState.failed;
-        selected(i) => { root.material-chosen(i); }
-    }
-    MaterialRule { x: 24px; y: parent.height - 92px; width: parent.width - 48px; seed: 6; }
-    if root.choosing && root.option != "": Rectangle {
-        x: 24px;
-        y: parent.height - 70px;
-        width: 20px + 10px + words.preferred-width + 8px;
-        height: 46px;
-        accessible-role: checkbox;
-        accessible-label: root.option;
-        accessible-checkable: true;
-        accessible-checked: root.option-on;
-        accessible-action-default => { root.option-on = !root.option-on; }
-        SmoothRect {
-            x: 0px;
-            y: (parent.height - 20px) / 2;
-            width: 20px;
-            height: 20px;
-            radius: Material.paper ? 2px : 5px;
-            fill: root.option-on ? Material.fill : transparent;
-            stroke: root.option-on ? Material.fill : Material.ink2;
-            stroke-width: 1.5px;
-        }
-        if root.option-on: Icon { x: 3px; y: (parent.height - 14px) / 2; width: 14px; height: 14px; icon: Fluent.checkmark-filled; color: Material.on-fill; }
-        words := Ink { x: 30px; height: 100%; text: root.option; }
-        of := FocusScope {
-            x: 0px;
-            y: 0px;
-            width: parent.width;
-            height: parent.height;
-            key-pressed(event) => {
-                if (event.text == Key.Space) {
-                    root.option-on = !root.option-on;
-                    return accept;
-                }
-                reject
-            }
-            focus-gained(reason) => {
-                if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
-                if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
-            }
-        }
-        FocusRing { focused: of.has-focus; radius: 8px; x: -6px; y: 4px; width: parent.width + 8px; height: parent.height - 8px; }
-        TouchArea {
-            pointer-event(event) => {
-                if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
-            }
-            clicked => {
-                of.focus();
-                root.option-on = !root.option-on;
-            }
-        }
-    }
-    go := MaterialButton {
-        x: parent.width - 224px;
-        y: parent.height - 70px;
-        width: 200px;
-        height: 46px;
-        primary: true;
-        progress: root.state == SetupState.working ? root.progress : -1;
-        text: root.state == SetupState.done ? Lang.t("Mở ", "Open ") + root.app
-            : root.state == SetupState.failed ? Lang.t("Thử lại", "Try again")
-            : root.state == SetupState.upgrade ? Lang.t("Cập nhật", "Update") : Lang.t("Cài đặt", "Install");
-        clicked => {
-            if (root.state == SetupState.done) { root.open-app(); } else { root.install(); }
-        }
-    }
-    init => {
-        if (root.focus-first) { go.take-focus(); }
     }
 }

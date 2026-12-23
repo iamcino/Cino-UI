@@ -38,9 +38,11 @@ struct MaterialInk {
 }
 
 export global Material {
-    // 0 porcelain, 1 glass, 2 paper, 3 ink.
+    // 0 porcelain, 1 glass, 2 paper, 3 ink, 4 the season (Christmas). An app
+    // offers 4 only while the season lasts, and then goes back to what it had.
     in-out property <int> kind: 0;
     out property <[string]> names: [Lang.t("Sứ", "Porcelain"), Lang.t("Kính", "Glass"), Lang.t("Giấy", "Paper"), Lang.t("Mực", "Ink")];
+    out property <string> season-name: Lang.t("Giáng sinh", "Christmas");
     // On: keys and primary buttons take the app's accent (`Theme.accent-fill`)
     // instead of the material's own colour.
     in-out property <bool> theme-accent: false;
@@ -73,22 +75,26 @@ export global Material {
 
     out property <bool> porcelain: root.drawn && root.kind == 0;
     out property <bool> glass: root.drawn && root.kind == 1;
-    out property <bool> paper: root.drawn && root.kind == 2;
+    // The season is paper too, in other colours.
+    out property <bool> paper: root.drawn && (root.kind == 2 || root.kind == 4);
     out property <bool> ink-kind: root.drawn && root.kind == 3;
+    out property <bool> christmas: root.drawn && root.kind == 4;
 
     private property <[MaterialInk]> light: [
         { fill: #1650b8, on-fill: #ffffff, ink: #101a2b, ink2: #4c5a70, words: #1650b8 },
         { fill: #0a58d8, on-fill: #ffffff, ink: #0e1626, ink2: #2b3547, words: #0a50c4 },
         { fill: #b23a22, on-fill: #fffaf0, ink: #2a1c10, ink2: #665039, words: #a5341d },
         { fill: #15161a, on-fill: #ffffff, ink: #121317, ink2: #53545a, words: #121317 },
+        { fill: #b8261b, on-fill: #ffffff, ink: #0d2b3c, ink2: #3d5a6a, words: #a82015 },
     ];
     private property <[MaterialInk]> night: [
         { fill: #2f62c4, on-fill: #ffffff, ink: #eff3fa, ink2: #a9b4c6, words: #86b2ff },
         { fill: #55adff, on-fill: #04101f, ink: #f4f7fd, ink2: #dbe2ee, words: #9fd0ff },
         { fill: #f09a55, on-fill: #2a1003, ink: #f6ead6, ink2: #c4b097, words: #ffb878 },
         { fill: #eeeff2, on-fill: #0c0d10, ink: #f0f0f2, ink2: #a9a9b0, words: #f0f0f2 },
+        { fill: #d8362a, on-fill: #ffffff, ink: #f4f7ff, ink2: #b9c7de, words: #ff9d90 },
     ];
-    private property <int> at: clamp(root.kind, 0, 3);
+    private property <int> at: clamp(root.kind, 0, 4);
     private property <MaterialInk> set: Theme.dark ? root.night[root.at] : root.light[root.at];
     private property <bool> own: root.drawn && !root.theme-accent;
     // Colour of a key that is on, and the text on it.

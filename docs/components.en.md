@@ -148,7 +148,7 @@ This page says what each component is for. The full list of properties is at the
 |---|---|
 | `Material` | Global: which material (`kind`), its text colours, corners and times, and the sounds |
 | `MaterialGround` | The ground of a window; `see-through` for real glass |
-| `MaterialSurface`, `MaterialPart` | One surface, sized by the app: `card`, `well` (sunk), `key`, `scene` (waves in porcelain, hills in ink) or `frame` (only the shadow around a panel) |
+| `MaterialSurface`, `MaterialPart` | One surface, sized by the app: `card`, `well` (sunk), `key`, `scene` (waves in porcelain, hills in ink, a snowy wood at Christmas) or `frame` (only the shadow around a panel) |
 | `MaterialRule` | The line between rows: a groove, a lit edge, a fold, a brush stroke |
 | `MaterialKey`, `KeyFace` | A key that stays on, or does something with `checkable: false`; text or `icon`. `KeyFace` is only its drawing, for a key of your own |
 | `MaterialButton` | Button, `primary` for the main one; `progress` fills it in place and shows the percent |
@@ -160,7 +160,7 @@ This page says what each component is for. The full list of properties is at the
 | `TrayPanel` | Panel beside the tray icon: state, modes, and rows put inside; `dismissed` on Esc |
 | `UpdateBlock`, `UpdateState` | A new version: what, how large, what is new, progress in the button, reopen, or why it failed. `failed-title` and `can-retry: false` are for a failure that is not the download |
 | `MaterialPicker`, `MaterialChoice` | Choose the material by the app's mark in each |
-| `SetupLayout`, `SetupState` | A setup on one screen (620x500): mark, one choice, one option, one button |
+| `SetupLayout`, `SetupState`, `SetupStage` | A setup on one screen (760x500): install, update, failure, removal, with a scene that grows with the progress. Connected by `bind_setup!`, see [Setup window](setup.en.md) |
 
 ## Numbers and state
 

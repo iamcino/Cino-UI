@@ -1,0 +1,99 @@
+# Setup window
+
+[Tiếng Việt](setup.md) · **English**
+
+The first time people meet your app. `SetupLayout` keeps that meeting on one screen of 760x500: a name, a sentence, a button. Press it and the scene starts to grow, the mark takes its colour with the progress, and the last piece falls in place at the end.
+
+There is no "Next, Next, Finish".
+
+## Connect it
+
+```toml
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2"] }
+cino-ui = { version = "0.15.4", features = ["windows", "gl", "renderer-software"] }
+```
+
+`gl` lets the graphics card draw the scene. On a computer without a suitable card the CPU draws the same scene.
+
+```slint
+import { SetupLayout, SetupState, Material, Lang } from "@cino-ui";
+export { Theme, Lang, Material, SetupStage, SetupState } from "@cino-ui";
+
+export component SetupWindow inherits Window {
+    in property <SetupState> state;
+    in property <float> progress: -1;
+    callback install <=> layout.install;
+    callback close <=> layout.close;
+    callback drag <=> layout.drag;
+    width: 760px;
+    height: 500px;
+    no-frame: true;
+    layout := SetupLayout {
+        app: "Cino Notes";
+        about: Lang.t("Ghi chú nhanh trên Windows.", "Quick notes on Windows.");
+        done-title: Lang.t("Ghi thôi", "Start writing");
+        state: root.state;
+        progress: root.progress;
+        material <=> Material.kind;
+    }
+}
+```
+
+```rust
+let ui = SetupWindow::new()?;
+cino_ui::bind_materials!(ui.global::<Material>());
+// Keep `_stage` as long as the window is open.
+let _stage = cino_ui::bind_setup!(ui, SetupStage, cino_ui::scene::mark::Mark::default());
+```
+
+`bind_setup!` takes the window's rendering notifier. Slint allows one per window, so the app must not set another.
+
+## Tell it part by part
+
+The app only changes `state`. The words, the scene and the sounds follow.
+
+| `SetupState` | What people see |
+|---|---|
+| `start` | The app's name, `about`, one box, the Install button |
+| `upgrade` | The new version, and that settings are kept |
+| `working` | The scene grows with `progress`. Leave it at `-1` when the end is not known |
+| `done` | `done-title` and a button that opens the app |
+| `failed` | `error` and a Try again button. The scene goes back to the start |
+| `remove`, `removing`, `removed` | The question, the scene taken apart, then an empty page |
+
+The word "done" waits until the scene gets there, so the two never disagree. `SetupLayout.shown` says which part is on screen.
+
+## The season
+
+`season: true` adds Christmas as a fifth choice (`material: 4`). The setup becomes a present: the bow opens and Santa delivers the mark piece by piece.
+
+For an update that brings the season, open with `state: upgrade` and `material: 4`. The season does the updating, and at the end people pick the theme they like. When the season is over, take `season` away.
+
+## Your own mark
+
+`Mark` is the shape of your logo in a square of 256: its bars, and the line the colour runs along. The last bar is the one that falls in place. The kit makes the bars in porcelain, glass, paper and ink.
+
+```rust
+use cino_ui::scene::mark::{Bar, Mark};
+
+let bar = |from, to| Bar { from, to, radius: 26.0, above: -999.0, below: 999.0, tint: [[0.02, 0.20, 0.86], [0.09, 0.30, 1.0]] };
+let mark = Mark {
+    bars: vec![bar([66.0, 60.0], [66.0, 196.0]), bar([190.0, 60.0], [190.0, 196.0])],
+    flow: vec![[66.0, 34.0], [66.0, 196.0], [190.0, 34.0]],
+    hat: None,
+    ..Mark::default()
+};
+```
+
+If you have your own drawings, return them from `paint`: three for each material, `Mold` (no colour yet), `Body` and `Tip` (the last piece). `hat` and `snow` place the Christmas hat and snow; `None` leaves them out.
+
+## Included
+
+- Vietnamese and English, with a button on the window that switches (`languages`).
+- Light and dark, from `Theme.dark`.
+- Keyboard and screen readers. In a contrast theme the scene gives way to the colours of Windows.
+- `Motion.reduced`: no scene plays, only its result shows.
+- Sounds of their own for each material, off with `sounds: false`.
+- A scene at rest draws nothing.
+
+For a still picture in docs or tests, call `_stage.still()`.

@@ -61,7 +61,8 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `ui/mobile-parts.slint` | Phone gestures and small parts (0.14.2): `BackScope`, `SwipeRow`, `Snackbar`, `FilterChips`, `ActionSheet`, `NowBar`, `OtpField`, `DatePicker`, `TimePicker`, `Calendar` |
 | `ui/mobile-pages.slint` | Whole-screen phone layouts (0.14.2): `SubPage`, `ListDetail`, `SearchView`, `Onboarding`, `AuthPage`, `CardGrid` |
 | `ui/haptics.slint` | `Haptics` global; `src/haptics.rs` plays it on Android (feature `android`) |
-| `ui/material.slint`, `ui/material-parts.slint` | The four materials: `Material` global, surfaces, keys, buttons; `KeyPicker`, `MaterialRow`, `TrayPanel`, `UpdateBlock`, `SetupLayout` |
+| `ui/material.slint`, `ui/material-parts.slint` | The four materials: `Material` global, surfaces, keys, buttons; `KeyPicker`, `MaterialRow`, `TrayPanel`, `UpdateBlock` |
+| `ui/setup.slint` | `SetupLayout`, `SetupState`, and the `SetupStage` global between it and the scenes in Rust |
 | `ui/live.slint` | `StateCard`, `RollingNumber`, `SplitBar`, `TickMeter` |
 | `ui/navigation.slint` | `Sidebar`, `Page`, `NavigationView`, `Splitter`, `Pane`, `PageHeader`, `Breakpoints` |
 | `ui/chrome.slint` | Frameless window chrome |
@@ -84,6 +85,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `src/windows.rs` | Feature `windows` |
 | `src/glass.rs` | CPU lens renderer (feature `glass-optics`) |
 | `src/material.rs` | Per-pixel painter of the four materials, `bind_materials!` (feature `materials`) |
+| `src/scene/` | The five setup scenes. `story.rs` turns a pose into a list of things to draw, `cpu.rs` and `gpu.rs` (feature `gl`) draw the same list, `stage.rs` moves the pose and holds `bind_setup!` |
 | `src/sound.rs` | Their sounds, computed; plays on Windows (feature `materials`) |
 | `src/render.rs` | Headless screen renders to PNG + sidecar (feature `render`) |
 | `src/layout.rs` | Caption-strip height constant (44px) |

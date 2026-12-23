@@ -9,10 +9,10 @@ description = "Every cino-ui component on one window: run it to see and test cha
 # Slint defaults include system-tray. Keep the gallery's previous backend,
 # renderers and accessibility explicitly, without the forbidden tray feature.
 slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg", "renderer-skia", "renderer-software", "accessibility", "compat-1-2"] }
-cino-ui = { path = "../..", features = ["winit", "glass-optics", "materials", "renderer-femtovg", "renderer-skia", "render"] }
+cino-ui = { path = "../..", features = ["winit", "glass-optics", "materials", "gl", "renderer-femtovg", "renderer-skia", "render"] }
 
 [target.'cfg(windows)'.dependencies]
-cino-ui = { path = "../..", features = ["windows", "glass-optics", "materials", "renderer-femtovg", "renderer-skia", "render"] }
+cino-ui = { path = "../..", features = ["windows", "glass-optics", "materials", "gl", "renderer-femtovg", "renderer-skia", "render"] }
 
 [build-dependencies]
 slint-build = "1.19.1"

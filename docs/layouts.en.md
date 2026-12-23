@@ -235,14 +235,12 @@ For an app that is set once and forgotten. One card says the state in large word
 
 ### 11. Setup
 
-One screen of 620x500 with the good choice already made, so one click installs. The progress is in the button, and the app's mark can build itself as the work goes on.
+One screen of 760x500 and one button. The scene grows with the progress and the app's mark takes its colour. Install, update, failure and removal are all there. Guide: [Setup window](setup.en.md).
 
 ```slint
 SetupLayout {
     app: "App name";
     about: "What the app does, in one sentence.";
-    art: root.mark;
-    materials: root.choices;
     state: root.setup-state;
     progress: root.setup-progress;
     install => { ... }

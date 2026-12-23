@@ -17,7 +17,7 @@ import {
     SwipeRow, Snackbar, FilterChips, FilterChip, ActionSheet, NowBar, OtpField, DatePicker, TimePicker, CalendarDate,
     SubPage, ListDetail, SearchView, Onboarding, AuthPage, CardGrid, GridCard,
 } from "@cino-ui";
-export { Theme, Lang, InputModality, Motion, FocusReturn, Haptics, AppearanceEvents, Material } from "@cino-ui";
+export { Theme, Lang, InputModality, Motion, FocusReturn, Haptics, AppearanceEvents, Material, SetupStage, SetupState } from "@cino-ui";
 // Every optional font pack, so the Appearance page can switch between them.
 import { BeVietnamPro } from "@cino-ui-fonts/be-vietnam-pro.slint";
 import { IbmPlexSans } from "@cino-ui-fonts/ibm-plex-sans.slint";
@@ -28,6 +28,7 @@ import { MaterialsPage, LivePage } from "materials.slint";
 export { ProbeWindow, Dlg02bProbe, Dlg05bProbe, MobileProbe, DataPartsProbe } from "probes.slint";
 export { SidebarStretchProbe, SidebarFillerProbe, NavProbe, LogoProbe } from "layout_probes.slint";
 export { ShowcaseWindow } from "showcase.slint";
+export { SetupWindow } from "setup.slint";
 
 // A phone-sized, clipped frame for the mobile demos (320 x 640).
 component PhoneFrame inherits Rectangle {
@@ -66,6 +67,7 @@ export component GalleryWindow inherits Window {
     };
     in property <string> version: "";
     callback close-window();
+    callback open-setup(int);
     callback minimize-window();
     callback drag-window();
     callback resize-window(int);
@@ -226,7 +228,7 @@ export component GalleryWindow inherits Window {
                 }
             }
             Rectangle {
-                    if root.page == 8: MaterialsPage { status(s) => { root.status = s; } }
+                    if root.page == 8: MaterialsPage { status(s) => { root.status = s; } open-setup(kind) => { root.open-setup(kind); } }
                     if root.page == 9: LivePage { status(s) => { root.status = s; } }
                     if root.page == 0: Page {
                         HorizontalLayout {

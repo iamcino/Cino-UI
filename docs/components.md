@@ -148,7 +148,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 |---|---|
 | `Material` | Global: đang dùng chất liệu nào (`kind`), màu chữ, bo góc, thời lượng và âm thanh của nó |
 | `MaterialGround` | Nền cửa sổ; `see-through` cho kính thật |
-| `MaterialSurface`, `MaterialPart` | Một surface, app đặt kích thước: `card` (thẻ), `well` (lõm), `key` (phím), `scene` (tranh sóng của Sứ, núi của Mực) hoặc `frame` (chỉ bóng quanh panel) |
+| `MaterialSurface`, `MaterialPart` | Một surface, app đặt kích thước: `card` (thẻ), `well` (lõm), `key` (phím), `scene` (tranh sóng của Sứ, núi của Mực, rừng thông Giáng sinh) hoặc `frame` (chỉ bóng quanh panel) |
 | `MaterialRule` | Đường giữa hai hàng: rãnh men, cạnh sáng, nếp gấp, nét bút |
 | `MaterialKey`, `KeyFace` | Phím giữ trạng thái bật, hoặc chỉ làm một việc khi `checkable: false`; chữ hoặc `icon`. `KeyFace` chỉ là phần vẽ, dùng cho phím tự làm |
 | `MaterialButton` | Nút, `primary` cho nút chính; `progress` tô dần ngay trong nút và hiện phần trăm |
@@ -160,7 +160,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `TrayPanel` | Bảng nhỏ cạnh icon khay: trạng thái, các chế độ và hàng đặt bên trong; Esc gọi `dismissed` |
 | `UpdateBlock`, `UpdateState` | Có bản mới: bản nào, nặng bao nhiêu, có gì mới, tiến trình trong nút, mở lại, hoặc vì sao lỗi. `failed-title` và `can-retry: false` dùng khi lỗi không phải do tải về |
 | `MaterialPicker`, `MaterialChoice` | Chọn chất liệu bằng cách nhìn logo của app trong từng loại |
-| `SetupLayout`, `SetupState` | Bộ cài một màn hình (620x500): logo, một lựa chọn, một tuỳ chọn, một nút |
+| `SetupLayout`, `SetupState`, `SetupStage` | Bộ cài một màn hình (760x500): cài, cập nhật, lỗi, gỡ, với cảnh lớn lên theo tiến trình. Nối bằng `bind_setup!`, xem [Bộ cài](setup.md) |
 
 ## Số liệu và trạng thái
 

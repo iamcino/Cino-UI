@@ -9,7 +9,6 @@ use super::{mix, over, smooth};
 pub(crate) type Corner = [f32; 14];
 
 struct Range {
-    foot: f32,
     low: f32,
     /// Where each peak stands, how high, how wide.
     peaks: [[f32; 3]; 5],
@@ -18,17 +17,14 @@ struct Range {
 const NONE: [f32; 3] = [0.0, 0.0, 1.0];
 const RANGES: [Range; 3] = [
     Range {
-        foot: 372.0,
         low: 26.0,
         peaks: [[570.0, 300.0, 132.0], [756.0, 214.0, 84.0], [392.0, 150.0, 84.0], [250.0, 70.0, 70.0], NONE],
     },
     Range {
-        foot: 428.0,
         low: 20.0,
         peaks: [[684.0, 190.0, 96.0], [470.0, 136.0, 84.0], [300.0, 60.0, 70.0], [60.0, 46.0, 80.0], NONE],
     },
     Range {
-        foot: 492.0,
         low: 24.0,
         peaks: [[772.0, 150.0, 92.0], [596.0, 84.0, 76.0], [392.0, 58.0, 76.0], [-20.0, 82.0, 110.0], [190.0, 34.0, 70.0]],
     },

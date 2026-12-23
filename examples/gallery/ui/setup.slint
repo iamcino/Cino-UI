@@ -1,0 +1,46 @@
+// The setup window as an app would ship it, with made-up work.
+
+import { SetupLayout, SetupState, Material, Lang, Theme } from "@cino-ui";
+
+export component SetupWindow inherits Window {
+    in-out property <SetupState> state <=> layout.state;
+    in-out property <float> progress <=> layout.progress;
+    callback drag <=> layout.drag;
+    callback close <=> layout.close;
+    title: "Cino Notes";
+    width: 760px;
+    height: 500px;
+    no-frame: true;
+    default-font-family: Theme.font;
+    Timer {
+        interval: 100ms;
+        running: root.state == SetupState.working || root.state == SetupState.removing;
+        triggered => {
+            root.progress = min(1, root.progress + 0.04);
+            if (root.progress >= 1) {
+                root.state = root.state == SetupState.working ? SetupState.done : SetupState.removed;
+            }
+        }
+    }
+    layout := SetupLayout {
+        x: 0px;
+        y: 0px;
+        width: 760px;
+        height: 500px;
+        app: "Cino Notes";
+        version: "2.1";
+        about: Lang.t("Ghi chú nhanh trên Windows.", "Quick notes on Windows.");
+        done-title: Lang.t("Ghi thôi", "Start writing");
+        season: true;
+        material <=> Material.kind;
+        install => {
+            root.progress = 0;
+            root.state = SetupState.working;
+        }
+        remove => {
+            root.progress = 0;
+            root.state = SetupState.removing;
+        }
+        open-app => { root.close(); }
+    }
+}
