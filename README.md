@@ -55,16 +55,16 @@ Bộ này là nền móng, không phải khuôn. App tự dựng màn hình củ
 
 Cách nhanh nhất là chép thư mục [`examples/starter`](examples/starter). Nếu thêm vào app đang có, cần bốn chỗ:
 
-**`Cargo.toml`** (phiên bản hiện hành 0.15.3)
+**`Cargo.toml`** (phiên bản hiện hành 0.15.4)
 
 ```toml
 [dependencies]
 slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg", "accessibility", "compat-1-2"] }
-cino-ui = { version = "0.15.3", features = ["windows", "renderer-femtovg"] }
+cino-ui = { version = "0.15.4", features = ["windows", "renderer-femtovg"] }
 
 [build-dependencies]
 slint-build = "1.19.1"
-cino-ui = { version = "0.15.3", default-features = false }
+cino-ui = { version = "0.15.4", default-features = false }
 ```
 
 **`build.rs`**

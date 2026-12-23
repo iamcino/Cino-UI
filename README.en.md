@@ -55,16 +55,16 @@ The pictures are drawn straight from the kit, with sample data. Two real apps ru
 
 The fastest way is to copy the [`examples/starter`](examples/starter) folder. To add the kit to an app you already have, four places change:
 
-**`Cargo.toml`** (current version 0.15.3)
+**`Cargo.toml`** (current version 0.15.4)
 
 ```toml
 [dependencies]
 slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg", "accessibility", "compat-1-2"] }
-cino-ui = { version = "0.15.3", features = ["windows", "renderer-femtovg"] }
+cino-ui = { version = "0.15.4", features = ["windows", "renderer-femtovg"] }
 
 [build-dependencies]
 slint-build = "1.19.1"
-cino-ui = { version = "0.15.3", default-features = false }
+cino-ui = { version = "0.15.4", default-features = false }
 ```
 
 **`build.rs`**

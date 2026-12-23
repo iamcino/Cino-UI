@@ -6,14 +6,16 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
-### Changed
-
-- Viết lại tài liệu: README ngắn lại, mỗi việc một trang trong `docs/` (bắt đầu, component, giao diện, bố cục, cửa sổ Windows, thiết kế, build), tiếng Việt và tiếng Anh. Ảnh mới vẽ thẳng từ kit bằng `tools/docs_images.py`. Ghi chép của các bản cũ chuyển vào `docs/history/`. / Rewrote the docs: a shorter README and one page per task in `docs/` (getting started, components, theming, layouts, Windows, design, build), in Vietnamese and English. New pictures are drawn from the kit by `tools/docs_images.py`. Notes from old versions moved to `docs/history/`.
+## [0.15.4] - 2026-12-23
 
 ### Added
 
 - `tools/docs_check.py`, chạy trong CI: báo lỗi khi link hỏng, thiếu component hay đầu vào `Theme` trong tài liệu, hoặc hai ngôn ngữ lệch nhau. / `tools/docs_check.py`, run in CI: fails on a broken link, a component or `Theme` input missing from the docs, or two languages that differ.
 - `Theme.pill-edge` và `--cino-pill-edge`: màu viền của nút phụ. / `Theme.pill-edge` and `--cino-pill-edge`: the edge of a secondary button.
+
+### Changed
+
+- Viết lại tài liệu: README ngắn lại, mỗi việc một trang trong `docs/` (bắt đầu, component, giao diện, bố cục, cửa sổ Windows, thiết kế, build), tiếng Việt và tiếng Anh. Ảnh mới vẽ thẳng từ kit bằng `tools/docs_images.py`. Ghi chép của các bản cũ chuyển vào `docs/history/`. / Rewrote the docs: a shorter README and one page per task in `docs/` (getting started, components, theming, layouts, Windows, design, build), in Vietnamese and English. New pictures are drawn from the kit by `tools/docs_images.py`. Notes from old versions moved to `docs/history/`.
 
 ### Fixed
 
@@ -738,7 +740,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.15.3...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.15.4...HEAD
+[0.15.4]: https://github.com/iamcino/Cino-UI/compare/v0.15.3...v0.15.4
 [0.15.3]: https://github.com/iamcino/Cino-UI/compare/v0.15.2...v0.15.3
 [0.15.2]: https://github.com/iamcino/Cino-UI/compare/v0.15.1...v0.15.2
 [0.15.1]: https://github.com/iamcino/Cino-UI/compare/v0.15.0...v0.15.1
