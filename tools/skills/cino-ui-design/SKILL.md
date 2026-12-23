@@ -1,13 +1,13 @@
 ---
 name: cino-ui-design
 description: Craft rules for any screen, component or illustration in the Cino UI look. Read before drawing, redoing or reviewing one, also when only asked to "make it prettier".
-version: 1
+version: 2
 ---
 
 # Design in the Cino UI look
 
-Distilled from 722 published designs, a study of real materials, and the
-attempts that were turned down. The aim: easy to understand, explicit,
+Distilled from about 950 published designs and filmed interactions, a study of
+real materials, and the attempts that were turned down. The aim: easy to understand, explicit,
 impressive, and light.
 
 ## Think first
@@ -44,6 +44,38 @@ impressive, and light.
 - **Blocks and illustrations:** light from the upper left, three tones of face,
   a light rim, a soft contact shadow, one block in the accent.
 - **Choices that follow the system** are called "Auto", with nothing after it.
+
+## What makes a screen worth remembering
+
+- **One object, one action.** A scene may fill the whole window when it holds one
+  object, one line of large type and one button in a corner. A small object on an
+  empty grey ground looks unfinished.
+- **Depth by overlap:** the large mark covers a part of the large type, or stands
+  behind it. Two layers do more than ten shadows.
+- **Show the thing where it lives:** the panel at its tray, the key on its
+  keyboard, the notice over the work it interrupts.
+- **The place answers.** The step that was done turns to "done" where it stands;
+  the bar at 100% gives way to "Open" in the same card. No new page to say so.
+- **Light only where the work is.** Fade the rest a little; do not frame the
+  important thing with a louder border.
+- **Real instruments** beat decorated widgets: ticks, a dial, a channel strip, as
+  long as the number is there and the keyboard works.
+
+## An idea is used once
+
+A strong idea belongs to one screen. The same trick on every layout, or the same
+shape behind every theme, stops being an idea and becomes a template. Before you
+send a set, lay the pieces side by side and cover the text: if two could be
+swapped without anyone noticing, one of them has to find its own idea.
+
+The kit's layouts and parts are a menu, not a rule. An app picks by its goal and
+its own vision, may draw something new, and may bring it back to the kit.
+
+## Faults seen again and again
+
+Every card with the same weight. Four gradients at once. Drawn people as filler.
+A dashboard that could belong to any product. A picture that says less than the
+number beside it.
 
 ## Look at it before you send it
 

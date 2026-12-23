@@ -1,7 +1,7 @@
 ---
 name: cino-ui-logo
 description: Drawing a logo, app icon or tray icon, in one or in all four materials. Read before drawing one or changing an icon at run time.
-version: 1
+version: 2
 ---
 
 # Logos and icons
@@ -25,6 +25,26 @@ version: 1
    large set of logos, look at direct competitors by eye, and search the
    trademark registers of the countries you sell in. A picture check is not a
    legal one.
+
+## Behind the logo
+
+What stands behind a mark belongs to its material: waves behind porcelain, panes
+behind glass, folded hills behind paper, washed mountains behind ink. One shape
+behind all of them, such as a disc, makes four themes look like one.
+
+## Seasons
+
+A season is a guest: a fifth choice beside the four materials.
+
+- It has its own scene, voice and icon, and it leaves by itself. Afterwards the
+  person has the material they had before, not the default one.
+- The dates come from the computer's calendar. No network, no message.
+- The mark stays the same mark and wears one thing: a hat, a sprig of blossom, a
+  lantern. Large sizes may have a second one, such as snow on the edges.
+- In the tray, only that one thing, flat, drawn for 16px. The state (which mode,
+  on or off) must read as fast as on any other day.
+- Exe, installer, desktop and taskbar icons never dress up.
+- Reduced motion and high contrast win over any season.
 
 ## Which icon may change on Windows
 

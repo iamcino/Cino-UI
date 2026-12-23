@@ -1,7 +1,7 @@
 ---
 name: cino-ui-sound
 description: Which events in Cino UI make a sound, what each sound means, and how the material gives it a voice. Read before adding or changing a sound.
-version: 1
+version: 2
 ---
 
 # Sound
@@ -31,6 +31,17 @@ material understands the other three.
 - The person's choice, off by default: touch and mode sounds (`Material.touched`).
 - Never: typing letters, hovering, scrolling, opening a window, a new version.
 - A sound never stands alone. The same thing is on the screen in words.
+
+## Sound and picture are one event
+
+- The sound starts on the frame where the thing touches, not when it sets off.
+- Things that build up rise in pitch together: each layer of a scene one note
+  higher, and the last part, the one that says "done", closes the phrase.
+- Everything is clear with the sound off, and nothing on the screen waits for it.
+- A season has its own voice (sleigh bells, a festival drum, a lion drum). A
+  material's sounds under a season's picture feel borrowed.
+- Setup may sound, once, because the person just pressed the button. It has a
+  mute button in sight.
 
 ## Making one
 

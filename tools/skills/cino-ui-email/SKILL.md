@@ -1,7 +1,7 @@
 ---
 name: cino-ui-email
 description: Write a marketing, advertising or survey email in the Cino UI look, or import one into Figma.
-version: 1
+version: 2
 ---
 
 # Email in the Cino UI look
@@ -31,6 +31,9 @@ break on ordinary web code, and the generated files are overwritten.
   facts, the button, small print.
 - Title: what the reader gets or must know, under 50 characters. The subject
   says the same thing and the preheader adds to it.
+- One strong picture or one large number at the top, not both, and the mail still
+  says everything when pictures are blocked.
+- For an occasion, one fold or one seal is enough to say "envelope" or "gift".
 - Prices, dates, conditions and places go in `facts`, not in a sentence.
 - A button says what happens: "Xem giỏ hàng", not "Bấm vào đây".
 - `advertising: true` for anything that sells or promotes. The label and the

@@ -1,7 +1,7 @@
 ---
 name: cino-ui-motion
 description: When things move in Cino UI, how fast, and how a material answers a finger. Read before adding or changing an animation.
-version: 1
+version: 2
 ---
 
 # Motion
@@ -21,6 +21,23 @@ version: 1
 8. **Reduced motion** shows the end state at once. Progress still moves: it is
    content.
 
+9. **The receipt of success is one thing landing:** the last part of a mark, a
+   tick on the file, a stamp. One, on contact with its sound. No shower of confetti.
+10. **One mark stays while the scene changes.** The eye keeps hold of it, and two
+    screens become one story.
+11. **Different work moves differently.** Reading, writing and waiting should not
+    share one spinner.
+
+## A longer scene (setup, update)
+
+- It follows the real progress. It waits when the work waits, and it can be
+  finished early without a jump.
+- Layers arrive one after another, far to near, and the sound follows the same beat.
+- What a thing is made of decides how it arrives: glaze flows, glass slides, paper
+  unfolds, ink spreads from a drop. Ink does not fly in, and a brush stroke starts
+  where the brush touched down.
+- Two to three seconds at most after the work is done.
+
 ## By material
 
 | Material | Press | On | Off |
@@ -37,6 +54,13 @@ They are in the `Material` global (`press-time`, `on-time`, `off-time`, `wet-tim
 - Look at the frames in between, not only the two ends.
 - Press again before the first move has ended. It must go on from where it is.
 - Measure a frame in a release build: under 8 ms for a key that changes.
+- Cut parts that move one by one from separate drawings. When two overlap in one
+  picture, half of the neighbour comes along.
 - Slint: an animated property set in `init` starts at once without moving; flip
   it on a 1 ms `Timer` to see the move. The software renderer does not turn or
   scale elements, so do not build a transition on that.
+
+Studied, with thanks: [one mark, changing scenes](https://visualexplorer.app/p/time-to-clock-in-677a43),
+[ticks that grow under the hand](https://visualexplorer.app/p/if-you-see-a-volume-slider-designed-so-good-the-re-ebe094) (Sean Galt),
+[light on the side it moved to](https://visualexplorer.app/p/arguably-my-coolest-and-hottest-interaction-yet-8fd482) (Mayank Kinger),
+[light that follows typing](https://visualexplorer.app/p/for-everyone-who-suddenly-has-a-lot-to-write-about-34d7bd) (Anirudh Pareek).
