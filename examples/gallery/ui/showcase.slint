@@ -8,7 +8,7 @@ import {
     PageHeader, Page, PillButton, GroupBox, StatTile, DataTable, SortOrder, RingProgress,
     ProgressBar, Badge, BadgeTone, Row, ToggleRow, AppearanceGroup, SearchBox, Pane,
     ListRow, Avatar, RowSeparator, SmoothRect,
-    Material, MaterialGround, MaterialSurface, MaterialPart, ModeCard, MaterialRow, TrayPanel, UpdateBlock, UpdateState,
+    Material, MaterialGround, MaterialSurface, ModeCard, MaterialRow, TrayPanel, UpdateBlock, UpdateState,
 } from "@cino-ui";
 
 component Wallpaper inherits Rectangle {
@@ -249,8 +249,7 @@ component Small inherits Rectangle {
                 MaterialGround {
                     width: 100%;
                     height: 100%;
-                    // The wood of the season at the foot of the window.
-                    MaterialSurface { x: 0px; y: parent.height - self.height; width: 100%; height: 104px; part: MaterialPart.scene; radius: Theme.r-window; }
+                    foot: 104px;
                     VerticalLayout {
                         x: 0px;
                         y: 0px;

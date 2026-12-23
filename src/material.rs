@@ -12,6 +12,7 @@
 //! The painter runs in the app's own profile. With `opt-level = "z"` add
 //! `[profile.release.package.cino-ui] opt-level = 3` to the workspace root.
 
+use crate::scene::foot;
 use crate::wool;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -221,72 +222,6 @@ fn mirror(n: V) -> (f32, f32) {
     let win = sm(-1.05, -0.84, v) * (1. - sm(-0.74, -0.42, v)) * (1. - sm(0.22, 0.66, u.abs()));
     (win, sm(0.35, -0.9, r[1]))
 }
-/// Rows of wave scales as painted on blue and white ware, each row in front of the one above.
-/// Returns how much cobalt is on this spot.
-fn waves(q: &Surface, x: f32, y: f32, d: f32) -> f32 {
-    const R: f32 = 31.;
-    let step = R * 0.5;
-    let first = q.height - R * 2.4;
-    let mut line = 0.;
-    let mut k = ((q.height + R - first) / step) as i32;
-    while k >= 0 {
-        let up = first + k as f32 * step - y;
-        if (0. ..=R).contains(&up) {
-            let shift = if k % 2 == 0 { 0. } else { R };
-            let dx = (x - shift + R).rem_euclid(2. * R) - R;
-            let r = (dx * dx + up * up).sqrt();
-            if r <= R {
-                for (i, ring) in [1., 0.76, 0.52, 0.28].into_iter().enumerate() {
-                    let half = if i == 0 { 0.85 } else { 0.5 };
-                    let off = (r - (R * ring - half)).abs() - half;
-                    line = f32::max(line, 1. - sm(-0.35, 0.65, off));
-                }
-                break;
-            }
-        }
-        k -= 1;
-    }
-    let rise = ((y - (q.height - 59.)) / 59.).clamp(0., 1.).powf(1.1);
-    let side = (1.05 - x / q.width * 0.75).clamp(0., 1.);
-    let foot = if q.radius > 0. {
-        1.
-    } else {
-        ((q.height - y) / 26.).clamp(0., 1.).powf(1.2)
-    };
-    line * rise * side * foot * (0.55 + 0.9 * noise(x / 12., y / 12., 2)) * sm(1., 3., -d)
-}
-/// Three ridges in ink wash: dark along the crest, gone further down, mist between them.
-fn hills(q: &Surface, x: f32, y: f32) -> f32 {
-    let h = q.height;
-    let mut out = 0.;
-    for (i, (base, tone)) in [(0.60, 0.34), (0.74, 0.50), (0.89, 0.76)]
-        .into_iter()
-        .enumerate()
-    {
-        let peak = (-((x - q.width * 0.86) / (q.width * 0.17)).powi(2)).exp();
-        let mut crest = h * base - h * 0.34 * peak * (1. - i as f32 * 0.36);
-        for (j, (a, f)) in [
-            (0.07, 75.),
-            (0.07, 35.),
-            (0.032, 16.5),
-            (0.012, 7.5),
-            (0.005, 3.5),
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            let turn = hash(i as i32, j as i32, 11) * std::f32::consts::TAU;
-            crest -= h * a * (x / f + turn).sin();
-        }
-        let t = y - crest;
-        let a = (t + 0.5).clamp(0., 1.) * (-t.max(0.) / (h * 0.26)).exp() * tone;
-        out = out * (1. - (t / 4.).clamp(0., 1.) * 0.75) + a * (1. - out);
-    }
-    let foot = ((h - y) / 26.).clamp(0., 1.).powf(1.2);
-    // it runs on past the card and thins out before the picture ends
-    let out_x = (-x).max(x - q.width).max(0.);
-    out * foot * (1. - sm(4., PAD - 1., out_x))
-}
 /// One pixel of a surface; `sx`, `sy` count logical pixels from the corner of the picture.
 fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
     if q.kind == Kind::Christmas {
@@ -315,19 +250,7 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
     let reach = (q.width.max(q.height)) * 1.25;
     let (gx, gy) = (sx * GRAIN + ox, sy * GRAIN + ox * 0.7);
     match (q.kind, q.part) {
-        // ---- the painting on the top card ------------------------------------------------
-        (Kind::Porcelain, Part::Scene) => {
-            let c = if dark {
-                m3(fill, [0.62, 0.84, 1.], 0.7)
-            } else {
-                fill
-            };
-            p.over(c, waves(q, x, y, d) * if dark { 0.26 } else { 0.36 });
-        }
-        (Kind::Ink, Part::Scene) => {
-            let c = if dark { [1.; 3] } else { [0.08, 0.082, 0.094] };
-            p.over(c, hills(q, x, y) * if dark { 0.17 } else { 0.34 });
-        }
+        // Drawn by `scene::foot`.
         (_, Part::Scene) => {}
         // ---- the shadow around a floating panel ------------------------------------------
         (_, Part::Frame) => {
@@ -383,11 +306,11 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
             let lit = ((dl - 0.42) / 0.335).clamp(0., 1.);
             let body = if dark {
                 m3(
-                    [0.085, 0.10, 0.135],
+                    [0.060, 0.085, 0.165],
                     if key {
-                        [0.27, 0.295, 0.345]
+                        [0.215, 0.280, 0.440]
                     } else {
-                        [0.135, 0.145, 0.17]
+                        [0.098, 0.130, 0.235]
                     },
                     lit * lit,
                 )
@@ -454,7 +377,7 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
             let wall = 1. - sm(0., 7., -d);
             let top = (-g[1] * 0.75 - g[0] * 0.5).clamp(-1., 1.);
             let base = if dark {
-                [0.055, 0.065, 0.09]
+                [0.030, 0.046, 0.105]
             } else {
                 [0.875, 0.912, 0.958]
             };
@@ -660,9 +583,9 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
                 let a = cov(d);
                 let mut c = if dark {
                     if key {
-                        [0.235, 0.188, 0.135]
+                        [0.330, 0.185, 0.100]
                     } else {
-                        [0.142, 0.112, 0.078]
+                        [0.205, 0.108, 0.058]
                     }
                 } else if key {
                     [0.995, 0.975, 0.93]
@@ -819,17 +742,17 @@ fn ground_at(m: Kind, dark: bool, fib: &Fibre, x: f32, y: f32, u: f32, v: f32) -
     let c: V = match m {
         Kind::Porcelain => {
             let b: V = if dark {
-                [0.066, 0.07, 0.08]
+                m3([0.050, 0.076, 0.155], [0.022, 0.034, 0.080], v)
             } else {
-                [0.938, 0.943, 0.950]
+                m3([0.962, 0.974, 0.992], [0.890, 0.925, 0.972], v)
             };
-            b.map(|c| c + g * 0.010 + (0.5 - v) * 0.016)
+            b.map(|c| c + g * 0.008)
         }
         Kind::Paper | Kind::Christmas => {
             let b: V = if dark {
-                [0.082, 0.062, 0.042]
+                m3([0.088, 0.046, 0.028], [0.170, 0.074, 0.034], v)
             } else {
-                [0.925, 0.872, 0.79]
+                m3([0.980, 0.925, 0.835], [0.965, 0.855, 0.735], v)
             };
             let mut c = b.map(|c| c * (1. + cl * 0.09 + g * 0.012));
             c = m3(
@@ -847,9 +770,9 @@ fn ground_at(m: Kind, dark: bool, fib: &Fibre, x: f32, y: f32, u: f32, v: f32) -
         Kind::Glass => {
             let sh = (-(((u - 0.18) * 0.8 + v * 0.8 - 0.06) / 0.42).powi(2)).exp();
             if dark {
-                m3([0.050, 0.058, 0.074], [0.105, 0.140, 0.200], sh * 0.6).map(|c| c + g * 0.006)
+                m3(m3([0.020, 0.030, 0.095], [0.060, 0.040, 0.190], v), [0.055, 0.100, 0.290], sh * 0.6).map(|c| c + g * 0.006)
             } else {
-                m3([0.925, 0.941, 0.962], [0.980, 0.987, 0.996], sh).map(|c| c + g * 0.004)
+                m3(m3([0.930, 0.955, 1.], [0.940, 0.905, 0.985], v), [0.985, 0.992, 1.], sh).map(|c| c + g * 0.004)
             }
         }
         Kind::Ink => {
@@ -984,6 +907,10 @@ pub fn surface(q: &Surface, scale: f32) -> SharedPixelBuffer<Rgba8Pixel> {
     let s = scale.clamp(0.5, 4.);
     let fib = fibres();
     let px = |l: f32| ((l + 2. * PAD) * s).round() as u32;
+    if q.part == Part::Scene && q.kind != Kind::Christmas {
+        let scene = foot::painter(q, s);
+        return fill(px(q.width), px(q.height), |i, j| foot::at(&scene, (i as f32 + 0.5) / s, (j as f32 + 0.5) / s));
+    }
     fill(px(q.width), px(q.height), |i, j| {
         fine(q.kind, |a, b| surface_at(q, fib, s, (i as f32 + a) / s, (j as f32 + b) / s))
     })
@@ -1270,22 +1197,25 @@ mod tests {
         }
     }
     #[test]
-    fn the_scene_is_drawn_in_porcelain_and_ink_only() {
-        for (k, drawn) in [
-            (Kind::Porcelain, true),
-            (Kind::Glass, false),
-            (Kind::Paper, false),
-            (Kind::Ink, true),
-        ] {
-            let q = Surface {
-                part: Part::Scene,
-                width: 400.,
-                height: 98.,
-                radius: 18.,
-                ..key(k, 0.)
-            };
-            let b = surface(&q, 1.);
-            assert_eq!(b.as_slice().iter().any(|p| p.a > 20), drawn, "{k:?}");
+    fn every_material_has_a_scene_and_a_low_card_gets_only_a_trim() {
+        for i in 0..5 {
+            let kind = Kind::from_index(i);
+            for dark in [false, true] {
+                // How many pixels are painted in the part above the lowest 18.
+                let above = |height: f32| {
+                    let q = Surface { part: Part::Scene, width: 400., height, radius: 0., dark, ..key(kind, 0.) };
+                    let b = surface(&q, 1.);
+                    let all = b.as_slice().chunks(b.width() as usize);
+                    let (over, foot) = all.enumerate().fold((0, 0), |(o, f), (y, row)| {
+                        let n = row.iter().filter(|p| p.a > 20).count();
+                        if (y as f32) < PAD + height - 18. { (o + n, f) } else { (o, f + n) }
+                    });
+                    assert!(height > 100. || foot > 200, "{kind:?} has nothing at its foot: {foot}");
+                    over
+                };
+                assert!(above(110.) > 1500, "{kind:?}");
+                assert_eq!(above(75.), 0, "{kind:?} draws where the words are");
+            }
         }
     }
     #[test]
