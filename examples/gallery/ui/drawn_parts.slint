@@ -1,4 +1,4 @@
-import { Theme, Fluent, SidebarItem, StatTile, Slider, NumberBox, PillButton } from "@cino-ui";
+import { Theme, Fluent, Icon, SidebarItem, StatTile, Slider, NumberBox, PillButton } from "@cino-ui";
 export { Motion, Theme } from "@cino-ui";
 
 // Tiles without a height of their own, and rows with the accent bar, drawn
@@ -58,4 +58,11 @@ export component NumberProbe inherits Window {
 export component ButtonProbe inherits Window {
     background: Theme.window-bg;
     PillButton { x: 20px; y: 20px; width: 100px; text: "History"; }
+}
+
+// The half-disc icon, which is drawn as two paths, in a translucent colour.
+export component HalfDiscProbe inherits Window {
+    in property <bool> filled;
+    background: #ffffff;
+    Icon { x: 0px; y: 0px; width: 20px; height: 20px; color: #00000080; icon: root.filled ? Fluent.dark-theme-filled : Fluent.dark-theme; }
 }

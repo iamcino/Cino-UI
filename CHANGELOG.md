@@ -6,6 +6,14 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Fixed
+
+- Icon nửa vòng tròn của "Tự động" (`Fluent.dark-theme`, `dark-theme-filled`) có vòng mảnh và mịn như các icon khác. Trước đây FemtoVG vẽ vòng này đậm và gãy nét ở cỡ 14 đến 20px, rõ nhất trên màn hình 100%. / The half-disc icon of Auto (`Fluent.dark-theme`, `dark-theme-filled`) has a thin, smooth ring like the other icons. FemtoVG used to draw that ring heavy and stepped at 14 to 20px, most visibly on a 100% display.
+
+### Added
+
+- `IconData.glyph-more`: nét thứ hai của một icon một màu, cho icon có mảng đặc nằm cạnh nét mảnh. `tools/fluent_icons.py` tự dùng khi app tạo file icon riêng. / `IconData.glyph-more`: a second path for a one-colour icon that has a solid area next to a thin line. `tools/fluent_icons.py` uses it by itself when an app generates its own icon file.
+
 ## [0.15.4] - 2026-12-23
 
 ### Added
