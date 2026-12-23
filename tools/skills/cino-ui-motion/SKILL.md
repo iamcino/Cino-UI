@@ -51,7 +51,8 @@ says when every point is reached. One number from 0 to 1 then reveals the layer.
   wet, and pales behind.
 - Paper: no map. The layer turns on a hinge at its foot, and its tone changes with
   the angle.
-- Cut glass: a map of the facets' directions. Move the lamp, not the glass.
+- Cut glass: no map. A few dozen small solids, turned and drawn as triangles, with
+  one lamp that moves. They stream in with the work and stop when it is done.
 
 A few layers, one number each, nothing drawn while nothing moves. Proven in a web
 prototype only; measure it before relying on it in Slint.

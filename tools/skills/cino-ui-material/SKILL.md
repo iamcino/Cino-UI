@@ -53,8 +53,9 @@ paste a motif on top.
   and leaves a thin white margin; the cobalt pools darker in places. Lotus
   scroll, clouds and border bands. One vine that grows beats ten loose flowers.
 - **Glass: Bohemian cut crystal.** Clear glass, sometimes under a layer of colour
-  that is cut away. Bevels, diamonds, fans and stars. What moves is the light:
-  small glints on the facets, with a little colour at their edges.
+  that is cut away. Bevels, diamonds, fans and stars. A flat pane with a pattern on
+  it looks like a card; use small solids in the round. They turn, each facet bends
+  red, green and blue a little differently, and a few are out of focus in front.
 - **Paper: origami.** One square, no cuts, no glue. A crane goes square base,
   bird base, neck and tail, head, wings. Every face is flat, has one tone, and
   the crease stays visible. Mountains and trees stand up like a pop-up card.

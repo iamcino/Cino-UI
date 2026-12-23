@@ -29,7 +29,7 @@ version: 3
 ## Behind the logo
 
 What stands behind a mark belongs to its material: a lotus vine behind porcelain,
-cut panes behind glass, folded hills behind paper, washed mountains behind ink. One shape
+a stream of cut crystals behind glass, folded hills behind paper, washed mountains behind ink. One shape
 behind all of them, such as a disc, makes four themes look like one.
 
 ## Seasons

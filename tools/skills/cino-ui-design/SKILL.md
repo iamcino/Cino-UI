@@ -100,6 +100,9 @@ Look at the picture, not only at the code.
 1. Take the colour away. Are the material and the state still there?
 2. Is every glint and shadow from the same lamp?
 3. Is anything cut off, off centre, overlapping, or read as another letter?
+   Specks near Vietnamese text read as marks: keep stars, snow and dust that stay
+   at rest out of the text area. A layer added for contrast goes behind the mark,
+   never over it.
 4. Contrast is measured on the drawn picture, light and dark: 4.5:1 or more for
    text, 3:1 for edges that matter. For glass, over pure white and pure black.
 5. Look at the smallest real size and zoomed in. For motion, at the frames in
