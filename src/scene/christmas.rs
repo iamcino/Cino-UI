@@ -1,6 +1,7 @@
 //! Christmas: the window is the present, and behind it a village in the snow.
 
 use super::art::clear;
+use super::mark::Mark;
 use crate::material::{fbm, hash, m3, sd, sm, Fibre, Px, V};
 use std::f32::consts::PI;
 fn paper(
@@ -39,7 +40,7 @@ fn gold(x: f32, y: f32) -> V {
     let g = (hash((x * 2.) as i32, (y * 2.) as i32, 6) - 0.5) * 0.07;
     m3([0.70, 0.45, 0.13], [1., 0.88, 0.56], t).map(|v| v + g)
 }
-pub fn wrap(q: usize, fib: &Fibre) -> impl Fn(f32, f32) -> Px + Sync + '_ {
+pub fn wrap<'a>(q: usize, fib: &'a Fibre, mark: &'a Mark) -> impl Fn(f32, f32) -> Px + Sync + 'a {
     move |x, y| {
         let mut p = clear();
         let (cx, cy) = (548., 214.);
@@ -60,16 +61,15 @@ pub fn wrap(q: usize, fib: &Fibre) -> impl Fn(f32, f32) -> Px + Sync + '_ {
             0.45,
             q as f32,
         );
-        // small key caps with letters' marks, printed in gold, set on a slant
+        // The app's own mark, small and in gold: upright, in slanting rows.
         let (u, v) = (x * 0.906 + y * 0.423, -x * 0.423 + y * 0.906);
         let (i, j) = ((u / 58.).floor(), (v / 58.).floor());
         let (a, b) = (u - i * 58. - 29., v - j * 58. - 29.);
         if ((i + j) as i32).rem_euclid(2) == 0 {
-            let e = sd(a + 9.5, b + 9.5, 19., 19., 5.5);
-            let ln = 1. - sm(0.5, 1.1, e.abs());
-            p.over(gold(x, y), ln * cov * 0.80);
-            let ac = ((a * 0.55 + b * 0.83).abs() - 0.9).max((a * 0.83 - b * 0.55).abs() - 4.2);
-            p.over(gold(x, y), (1. - sm(-0.3, 0.5, ac)) * cov * 0.85);
+            const SIZE: f32 = 0.115;
+            let (mx, my) = ((a * 0.906 - b * 0.423) / SIZE + 128., (a * 0.423 + b * 0.906) / SIZE + 128.);
+            let e = mark.bars.iter().map(|bar| bar.at(mx, my, 6.).0).fold(f32::MAX, f32::min) * SIZE;
+            p.over(gold(x, y), (1. - sm(-0.4, 0.5, e)) * cov * 0.85);
         } else {
             let r = (a * a + b * b).sqrt() - 1.6;
             p.over(gold(x, y), (1. - sm(-0.4, 0.5, r)) * cov * 0.7);

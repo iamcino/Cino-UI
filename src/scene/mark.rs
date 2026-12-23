@@ -75,7 +75,7 @@ impl Default for Mark {
 
 impl Bar {
     /// Distance to the edge (inside is negative) and how far along the bar.
-    fn at(&self, x: f32, y: f32, round: f32) -> (f32, f32) {
+    pub(crate) fn at(&self, x: f32, y: f32, round: f32) -> (f32, f32) {
         let (dx, dy) = (self.to[0] - self.from[0], self.to[1] - self.from[1]);
         let len = dx.hypot(dy).max(1e-3);
         let (px, py) = (x - self.from[0], y - self.from[1]);
