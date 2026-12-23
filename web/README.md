@@ -37,7 +37,7 @@ Plain CSS, no build step, for web pages that should look like the Slint kit
 - `data-font="be-vietnam-pro"`: leave it out for Inter.
 - Windows contrast themes (`forced-colors: active`) switch every token to system colours.
 
-Copy the whole `web/` folder at a release tag and keep its path in `fonts.css` (`fonts/...`) relative. The files are under the kit's PolyForm Noncommercial licence (fonts: OFL); see [NOTICE.md](../NOTICE.md).
+Copy the whole `web/` folder at a release tag and keep its path in `fonts.css` (`fonts/...`) relative. The files are under the kit's PolyForm Shield licence (fonts: OFL); see [COMMERCIAL.md](../COMMERCIAL.md).
 
 ## Components and layouts (0.12)
 

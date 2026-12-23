@@ -13,7 +13,7 @@ Bộ giao diện Slint cho app Rust: Windows, Android và web, tiếng Việt v�
 
 [![Phiên bản](https://img.shields.io/crates/v/cino-ui)](https://crates.io/crates/cino-ui)
 [![Slint](https://img.shields.io/badge/Slint-1.19.1-0a7aff)](https://slint.dev)
-[![Giấy phép: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-lightgrey)](LICENSE)
+[![Giấy phép: PolyForm Shield 1.0.0](https://img.shields.io/badge/license-PolyForm%20Shield%201.0.0-lightgrey)](LICENSE)
 
 [Bắt đầu](docs/getting-started.md) · [Component](docs/components.md) · [Có gì mới](CHANGELOG.md) · [Báo lỗi](https://github.com/iamcino/Cino-UI/issues)
 
@@ -153,7 +153,7 @@ Cần Rust 1.95 trở lên và Slint 1.19.1.
 
 ## Giấy phép
 
-Copyright (c) 2026 Cino. Mã nguồn công khai theo [PolyForm Noncommercial 1.0.0](LICENSE): được dùng tự do cho mục đích phi thương mại, dùng thương mại cần Cino đồng ý bằng văn bản. [NOTICE.md](NOTICE.md) giải thích bằng lời thường.
+Copyright (c) 2026 Cino. Mã nguồn công khai theo [PolyForm Shield 1.0.0](LICENSE): được dùng tự do, kể cả trong ứng dụng bạn bán, miễn là không làm ra thứ cạnh tranh với Cino UI hoặc với ứng dụng của Cino. [COMMERCIAL.md](COMMERCIAL.md) nêu rõ việc nào được làm và việc nào cần hỏi trước. Các bản đến 0.15.4 vẫn theo PolyForm Noncommercial, xem [NOTICE.md](NOTICE.md).
 
 - Phông Inter và các gói phông tùy chọn: [SIL Open Font License 1.1](ui/fonts/OFL.txt).
 - Fluent UI System Icons của Microsoft: [giấy phép MIT](ui/glyphs/fluent/LICENSE).

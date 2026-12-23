@@ -16,8 +16,9 @@ widgets, sidebar navigation, frameless window chrome, dialogs, and an accent
 tray icon. The crate is published on crates.io (current version 0.15.4) and
 built against Slint 1.19.1 with `compat-1-2`.
 
-- License: PolyForm Noncommercial 1.0.0, Copyright (c) 2026 Cino. Plain terms
-  in [NOTICE.md](NOTICE.md). Do not edit the PolyForm text in
+- License: PolyForm Shield 1.0.0, Copyright (c) 2026 Cino (up to 0.15.4:
+  PolyForm Noncommercial). Plain terms in [NOTICE.md](NOTICE.md) and
+  [COMMERCIAL.md](COMMERCIAL.md). Do not edit the PolyForm text in
   [LICENSE](LICENSE).
 - Do not commit `target/`, local agent configuration directories, or scratch
   notes; `tools/junk-guard.py` refuses tracked junk and CI runs it.

@@ -13,7 +13,7 @@ A Slint interface kit for Rust apps: Windows, Android and the web, in Vietnamese
 
 [![Version](https://img.shields.io/crates/v/cino-ui)](https://crates.io/crates/cino-ui)
 [![Slint](https://img.shields.io/badge/Slint-1.19.1-0a7aff)](https://slint.dev)
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-lightgrey)](LICENSE)
+[![License: PolyForm Shield 1.0.0](https://img.shields.io/badge/license-PolyForm%20Shield%201.0.0-lightgrey)](LICENSE)
 
 [Getting started](docs/getting-started.en.md) · [Components](docs/components.en.md) · [What's new](CHANGELOG.md) · [Report a bug](https://github.com/iamcino/Cino-UI/issues)
 
@@ -153,7 +153,7 @@ Needs Rust 1.95 or later and Slint 1.19.1.
 
 ## Licence
 
-Copyright (c) 2026 Cino. The source is public under [PolyForm Noncommercial 1.0.0](LICENSE): free to use for noncommercial purposes, while commercial use needs Cino's written permission. [NOTICE.md](NOTICE.md) says it in plain words.
+Copyright (c) 2026 Cino. The source is public under [PolyForm Shield 1.0.0](LICENSE): use it freely, in apps you sell too, but not to make something that competes with Cino UI or with Cino's own apps. [COMMERCIAL.md](COMMERCIAL.md) lists what is allowed and what needs a question first. Versions up to 0.15.4 stay under PolyForm Noncommercial; see [NOTICE.md](NOTICE.md).
 
 - Inter and the optional font packs: [SIL Open Font License 1.1](ui/fonts/OFL.txt).
 - Microsoft's Fluent UI System Icons: [MIT licence](ui/glyphs/fluent/LICENSE).
