@@ -352,7 +352,13 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
         let paper = Surface { kind: Kind::Paper, ..*q };
         let mut p = surface_at(&paper, fib, s, sx, sy);
         // The colour of a key that is on is given, so it is left as it is.
-        p.c = snowy(p.c, q.dark, if q.part == Part::Key { 1. - q.on.clamp(0., 1.) } else { 1. });
+        let lit = if q.part == Part::Key { q.on.clamp(0., 1.) } else { 0. };
+        p.c = snowy(p.c, q.dark, 1. - lit);
+        if q.dark {
+            // The lamp behind the paper pales the red; this keeps it deep under white words.
+            let deep = [0.88, 0.58, 0.60];
+            p.c = std::array::from_fn(|i| p.c[i] * mix(1., deep[i], lit));
+        }
         return p;
     }
     let ox = (q.seed as f32 * 37.) % 300.;
