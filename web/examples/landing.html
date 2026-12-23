@@ -28,22 +28,41 @@
         <div>
           <p>Mọi ghi chú nằm trên máy bạn, mở ra là gõ được ngay.</p>
           <div class="cino-lp-actions">
-            <a class="cino-lp-cta" href="#"><svg class="cino-icon" aria-hidden="true"><use href="../icons/sprite.svg#cino-download"/></svg>Tải cho Windows</a>
-            <a class="cino-lp-ghost" href="#">Bản 1.0.0</a>
+            <a class="cino-lp-cta" href="#"><svg class="cino-icon" aria-hidden="true"><use href="../icons/sprite.svg#cino-download"/></svg>Tải cho Windows<span class="cino-lp-cta__file">.exe 8 MB</span></a>
           </div>
-          <ul class="cino-lp-facts"><li>Windows 11</li><li>8 MB</li><li>Không telemetry</li></ul>
+          <ul class="cino-lp-facts"><li><a href="#">Bản 1.0.0</a></li><li>Windows 11</li><li>Không telemetry</li></ul>
         </div>
       </div>
       <figure class="cino-lp-windows"><div class="cino-lp-main"><span class="cino-themed" role="img" aria-label="Cửa sổ ghi chú"><img class="cino-on-light" src="../../docs/images/notes-light-vi.webp" alt=""><img class="cino-on-dark" src="../../docs/images/notes-dark-vi.webp" alt=""></span></div></figure>
     </div>
   </section>
   <section class="cino-lp-section cino-lp-wrap" id="tinh-nang">
+    <div class="cino-lp-head"><h2 class="cino-lp-heading">Xoá nhầm thì bấm <kbd class="cino-lp-inkey">Ctrl Z</kbd>. <span class="cino-lp-rest">Ghi chú trở về chỗ cũ.</span></h2><p>Bấm thử. Dòng nào cần bạn thì nút của dòng đó sáng lên.</p></div>
+    <div class="cino-lp-bench" data-cino-bench data-cino-hot="gone">
+      <div class="cino-lp-bench__sums" aria-live="polite">
+        <div class="cino-lp-sum cino-lp-field"><b data-cino-count="gone">1</b><span>ghi chú trong thùng rác</span></div>
+        <div class="cino-lp-sum"><b data-cino-count="kept">3</b><span>ghi chú trên máy</span></div>
+      </div>
+      <ul class="cino-lp-bench__rows">
+        <li data-state="gone"><svg class="cino-icon" aria-hidden="true"><use href="../icons/sprite.svg#cino-document"/></svg><div><strong>Danh sách đi chợ</strong><span data-when="kept">Sửa hôm nay</span><span data-when="gone">Trong thùng rác, còn 30 ngày</span></div><div><button type="button" data-when="kept" data-to="gone" aria-label="Xoá: Danh sách đi chợ">Xoá</button><button type="button" data-when="gone" data-to="kept" aria-label="Khôi phục: Danh sách đi chợ">Khôi phục</button></div></li>
+        <li data-state="kept"><svg class="cino-icon" aria-hidden="true"><use href="../icons/sprite.svg#cino-document"/></svg><div><strong>Ý tưởng chuyến đi Đà Lạt</strong><span data-when="kept">Sửa hôm qua</span><span data-when="gone">Trong thùng rác, còn 30 ngày</span></div><div><button type="button" data-when="kept" data-to="gone" aria-label="Xoá: Ý tưởng chuyến đi Đà Lạt">Xoá</button><button type="button" data-when="gone" data-to="kept" aria-label="Khôi phục: Ý tưởng chuyến đi Đà Lạt">Khôi phục</button></div></li>
+        <li data-state="kept"><svg class="cino-icon" aria-hidden="true"><use href="../icons/sprite.svg#cino-document"/></svg><div><strong>Biên bản họp nhóm</strong><span data-when="kept">Sửa thứ Hai</span><span data-when="gone">Trong thùng rác, còn 30 ngày</span></div><div><button type="button" data-when="kept" data-to="gone" aria-label="Xoá: Biên bản họp nhóm">Xoá</button><button type="button" data-when="gone" data-to="kept" aria-label="Khôi phục: Biên bản họp nhóm">Khôi phục</button></div></li>
+        <li data-state="kept"><svg class="cino-icon" aria-hidden="true"><use href="../icons/sprite.svg#cino-document"/></svg><div><strong>Công thức phở bò</strong><span data-when="kept">Sửa tuần trước</span><span data-when="gone">Trong thùng rác, còn 30 ngày</span></div><div><button type="button" data-when="kept" data-to="gone" aria-label="Xoá: Công thức phở bò">Xoá</button><button type="button" data-when="gone" data-to="kept" aria-label="Khôi phục: Công thức phở bò">Khôi phục</button></div></li>
+      </ul>
+    </div>
+    <p class="cino-lp-bench__note">Dữ liệu mẫu chạy ngay trên trang này, bấm gì cũng không đụng tới máy bạn.</p>
+  </section>
+  <section class="cino-lp-section cino-lp-wrap">
     <h2 class="cino-lp-heading">Tính năng tự chứng minh. <span class="cino-lp-rest">Chữ chỉ nói thêm.</span></h2>
-    <ul class="cino-lp-tiles">
-      <li class="cino-lp-tile"><div class="cino-lp-field cino-lp-demo"><button class="cino-lp-key" type="button">Ctrl K</button></div><h3>Một phím là tìm</h3><p>Gõ vài chữ, kết quả hiện ngay.</p></li>
-      <li class="cino-lp-tile"><div class="cino-lp-field cino-lp-demo"><div class="cino-lp-chip" style="padding: 16px 24px">Đã lưu trên máy này</div></div><h3>Không cần tài khoản</h3><p>File của bạn ở đúng chỗ bạn để.</p></li>
-      <li class="cino-lp-tile"><div class="cino-lp-field cino-lp-demo"><div class="cino-lp-chip" style="padding: 16px 24px">Sáng, tối, tự động</div></div><h3>Theo màu của máy</h3><p>Đổi giao diện cùng lúc với Windows.</p></li>
+    <ul class="cino-lp-bento">
+      <li class="cino-lp-night"><div class="cino-lp-bento__show"><div class="cino-lp-chain"><div><svg class="cino-icon" aria-hidden="true"><use href="../icons/sprite.svg#cino-edit"/></svg><b>Bạn gõ</b><span>không cần lưu</span></div><em>ghi ngay</em><div data-on><svg class="cino-icon" aria-hidden="true"><use href="../icons/sprite.svg#cino-folder"/></svg><b>Máy bạn</b><span>một file cho mỗi ghi chú</span></div><em>khi bạn muốn</em><div><svg class="cino-icon" aria-hidden="true"><use href="../icons/sprite.svg#cino-share"/></svg><b>Chia sẻ</b><span>chỉ ghi chú bạn chọn</span></div></div></div><div class="cino-lp-bento__say"><h3>Ghi chú ở lại trên máy</h3><p>Không có máy chủ nào ở giữa, nên không có gì để rò rỉ.</p></div></li>
+      <li><div class="cino-lp-bento__show"><button class="cino-lp-key" type="button">Ctrl K</button></div><div class="cino-lp-bento__say"><h3>Một phím là tìm</h3><p>Gõ vài chữ, kết quả hiện ngay.</p></div></li>
+      <li><div class="cino-lp-bento__show"><ul class="cino-lp-fade" aria-hidden="true"><li><i></i>Thực đơn<span>Hôm qua</span></li><li><i></i>Sách nên đọc<span>Thứ Hai</span></li><li data-on><i></i>Đà Lạt<span>Hôm nay</span></li><li><i></i>Mua sắm<span>Thứ Ba</span></li><li><i></i>Họp nhóm<span>Thứ Tư</span></li></ul></div><div class="cino-lp-bento__say"><h3>Nhiều đến mấy cũng gọn</h3><p>Ghi chú vừa mở luôn nằm trên cùng.</p></div></li>
+      <li><div class="cino-lp-bento__show"><div class="cino-lp-chip" style="padding: 16px 24px">Sáng, tối, tự động</div></div><div class="cino-lp-bento__say"><h3>Theo màu của máy</h3><p>Đổi giao diện cùng lúc với Windows.</p></div></li>
     </ul>
+  </section>
+  <section class="cino-lp-section cino-lp-wrap">
+    <ul class="cino-lp-strip"><li>Bộ cài<b>8 <small>MB</small></b>Một file, tải là chạy.</li><li>Quyền quản trị<b>0 <small>lần hỏi</small></b>Cài cho riêng tài khoản của bạn.</li><li>Kết nối ra ngoài<b>0</b>Trừ khi bạn bấm Kiểm tra bản mới.</li></ul>
   </section>
   <section class="cino-lp-section cino-lp-wrap" id="man-hinh">
     <h2 class="cino-lp-heading">Hình đứng yên, <span class="cino-lp-rest">chữ chọn hình.</span></h2>
@@ -57,6 +76,17 @@
         <div role="tabpanel" id="view-2" aria-labelledby="tab-2" hidden><span class="cino-themed" role="img" aria-label="Màn hình cài đặt"><img class="cino-on-light" src="../../docs/images/settings-light-vi.webp" alt=""><img class="cino-on-dark" src="../../docs/images/settings-dark-vi.webp" alt=""></span></div>
       </div>
     </div>
+  </section>
+  <section class="cino-lp-section cino-lp-wrap">
+    <h2 class="cino-lp-heading">Nói trước cho rõ, <span class="cino-lp-rest">khỏi phải đoán.</span></h2>
+    <div class="cino-lp-ledger">
+      <div class="cino-lp-field cino-lp-ledger__price"><b>0<small>đ</small></b><p>Không tài khoản, không bản trả tiền.</p></div>
+      <dl><div><dt>Quảng cáo</dt><dd><b>Không</b></dd></div><div><dt>Gửi ghi chú đi đâu</dt><dd><b>Không</b></dd></div><div><dt>Tự cài bản mới</dt><dd><b>Không</b>, bạn bấm mới cài</dd></div><div><dt>Chạy trên điện thoại</dt><dd><b>Chưa</b></dd></div></dl>
+    </div>
+  </section>
+  <section class="cino-lp-section cino-lp-wrap cino-lp-split">
+    <h2 class="cino-lp-heading">Vì sao có app này</h2>
+    <div class="cino-lp-story"><p>Ghi một dòng mà phải đăng nhập, chờ đồng bộ rồi đóng ba cửa sổ mời nâng cấp thì ý tưởng đã bay mất.</p><p>App này mở ra là gõ. Đóng lại, nó thu xuống <button type="button" class="cino-lp-term" aria-expanded="false">khay hệ thống</button><span hidden> (góc thanh tác vụ, cạnh đồng hồ)</span> và đợi bạn gọi.</p></div>
   </section>
   <section class="cino-lp-section cino-lp-wrap cino-lp-split" id="hoi-dap">
     <h2 class="cino-lp-heading">Hỏi đáp</h2>
