@@ -286,7 +286,7 @@ fn sleigh(out: &mut Shapes, place: &Place, t: f32, run: f32) {
 /// Three houses with a light on.
 fn houses(out: &mut Shapes, shown: f32, dark: bool) {
     let day = |a: u32, b: u32| if dark { b } else { a };
-    for [x, y, size] in [[392.0, 424.0, 0.9], [436.0, 430.0, 1.1], [78.0, 436.0, 1.0]] {
+    for [x, y, size] in [[392.0, 424.0, 0.9], [436.0, 430.0, 1.1], [712.0, 440.0, 1.0]] {
         let place = Place {
             at: [x, y + (1.0 - shown) * 20.0],
             turn: 0.0,

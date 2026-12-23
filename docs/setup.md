@@ -85,7 +85,7 @@ let mark = Mark {
 };
 ```
 
-Đã có hình vẽ riêng thì trả chúng qua `paint`: mỗi chất liệu ba hình, `Mold` (chưa có màu), `Body` và `Tip` (miếng cuối). `hat` và `snow` đặt chỗ cho mũ và tuyết của Giáng sinh; `None` là không có.
+Đã có hình vẽ riêng thì trả chúng qua `paint`: mỗi chất liệu ba hình, `Mold` (chưa có màu), `Body` và `Tip` (miếng cuối). `hat` và `snow` đặt chỗ cho mũ và tuyết của Giáng sinh; `None` là không có. Giấy gói quà tự in logo này.
 
 ## Sẵn có
 

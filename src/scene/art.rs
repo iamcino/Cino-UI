@@ -198,7 +198,7 @@ pub(crate) fn one(slot: usize, look: Look, dark: bool, scale: f32, mark: &Mark) 
             let at = christmas::night(slot, if dark { 2 } else { 0 }, fib);
             plain(paint([HILLS[2], HILLS[3]], scale, |x, y| at(x + HILLS[0], y)))
         }
-        (6..=9, Look::Christmas) => plain(paint(full, scale, christmas::wrap(slot - 6, fib))),
+        (6..=9, Look::Christmas) => plain(paint(full, scale, christmas::wrap(slot - 6, fib, mark))),
         (10 | 11, Look::Christmas) => plain(paint(full, scale, christmas::band(slot == 11))),
         (12, Look::Christmas) => plain(paint([BOW[2], BOW[3]], scale, christmas::bow())),
         _ => plain(Canvas::new(1.0, 1.0, 1.0)),

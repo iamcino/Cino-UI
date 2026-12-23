@@ -758,7 +758,8 @@ export component MaterialPicker {
         root.selected(i);
         Material.touched(4);
     }
-    property <length> cell: root.art-size + 40px;
+    // Narrower cells let five choices share a small card.
+    in property <length> cell: root.art-size + 40px;
     width: root.choices.length * (root.cell + 8px) - 8px;
     height: root.art-size + 50px + Theme.line-grow;
     opacity: root.enabled ? 1 : 0.45;
@@ -819,7 +820,7 @@ export component MaterialPicker {
         accessible-item-count: root.choices.length;
         accessible-enabled: root.enabled;
         accessible-action-default => { root.go(i); }
-        Image { x: 20px; y: 12px; width: root.art-size; height: root.art-size; source: c.art; }
+        Image { x: (root.cell - root.art-size) / 2; y: 12px; width: root.art-size; height: root.art-size; source: c.art; }
         Ink { y: root.art-size + 14px; width: 100%; height: root.height - self.y - 6px; text: c.name; horizontal-alignment: center; font-weight: parent.on ? 500 : 400; color: parent.on ? Material.ink : Material.ink2; }
         FocusRing { focused: fs.has-focus && parent.on; radius: Material.r-well + 2px; x: -2px; y: -2px; width: parent.width + 4px; height: parent.height + 4px; }
         TouchArea {

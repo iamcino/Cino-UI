@@ -85,7 +85,7 @@ let mark = Mark {
 };
 ```
 
-If you have your own drawings, return them from `paint`: three for each material, `Mold` (no colour yet), `Body` and `Tip` (the last piece). `hat` and `snow` place the Christmas hat and snow; `None` leaves them out.
+If you have your own drawings, return them from `paint`: three for each material, `Mold` (no colour yet), `Body` and `Tip` (the last piece). `hat` and `snow` place the Christmas hat and snow; `None` leaves them out. The wrapping paper prints this mark by itself.
 
 ## Included
 

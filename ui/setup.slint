@@ -317,7 +317,7 @@ export component SetupLayout inherits Rectangle {
             }
             if root.box != "": tick := Rectangle {
                 property <bool> on: root.removes ? root.remove-option-on : root.option-on;
-                height: 40px;
+                height: label.height + 8px;
                 accessible-role: checkbox;
                 accessible-label: root.box;
                 accessible-checkable: true;
@@ -338,12 +338,12 @@ export component SetupLayout inherits Rectangle {
                     stroke-width: 1.5px;
                 }
                 if tick.on: Icon { x: 3px; y: 9px; width: 14px; height: 14px; icon: Fluent.checkmark-filled; color: root.set.on-fill; }
-                label := Text { x: 30px; y: 0px; height: 32px; text: root.box; color: root.set.ink; font-size: Theme.fs-body + 1px; font-weight: 500; vertical-alignment: center; }
+                label := Text { x: 30px; y: 0px; width: words.width - 30px; height: max(32px, self.preferred-height + 12px); wrap: word-wrap; text: root.box; color: root.set.ink; font-size: Theme.fs-body + 1px; font-weight: 500; vertical-alignment: center; }
                 fs := FocusScope {
                     x: 0px;
                     y: 0px;
-                    width: 30px + label.preferred-width;
-                    height: 32px;
+                    width: min(words.width, 30px + label.preferred-width);
+                    height: label.height;
                     key-pressed(event) => {
                         if (event.text == Key.Space) {
                             tick.turn();
@@ -356,12 +356,12 @@ export component SetupLayout inherits Rectangle {
                         if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
                     }
                 }
-                FocusRing { focused: fs.has-focus; radius: 8px; x: -6px; y: -1px; width: fs.width + 14px; height: 34px; }
+                FocusRing { focused: fs.has-focus; radius: 8px; x: -6px; y: -1px; width: fs.width + 14px; height: fs.height + 2px; }
                 TouchArea {
                     x: 0px;
                     y: 0px;
                     width: fs.width;
-                    height: 32px;
+                    height: fs.height;
                     pointer-event(event) => {
                         if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
                     }
