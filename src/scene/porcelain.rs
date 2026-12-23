@@ -1,6 +1,7 @@
 //! Thanh Hoa ware: a lotus scroll in cobalt. The line is drawn first, a wash is run
 //! into it afterwards and stops short of the line, so a thin white margin stays.
 
+use super::art::{clear, solid, H};
 use crate::material::{fbm, m3, noise, sm, Px, V};
 type P = (f32, f32);
 #[derive(Clone, Copy, PartialEq)]
@@ -204,7 +205,7 @@ impl Scroll {
             let (a, b) = (p[i], p[i - 1]);
             (a, (b.1 - a.1).atan2(b.0 - a.0))
         };
-        for (k, &(u, side, s)) in [
+        for (_, &(u, side, s)) in [
             (0.055f32, 1f32, 0.8f32),
             (0.15, -1., 0.95),
             (0.225, -1., 0.8),
@@ -380,7 +381,7 @@ impl Scroll {
     }
 }
 
-fn su_ground(dark: bool, clouds: bool) -> impl Fn(f32, f32) -> Px + Sync {
+pub fn ground(dark: bool, clouds: bool) -> impl Fn(f32, f32) -> Px + Sync {
     move |x, y| {
         let gx = x * 2.;
         let gy = y * 2.;

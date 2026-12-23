@@ -94,19 +94,19 @@ impl Surface {
 pub const PAD: f32 = 24.;
 /// Grain is sized for a 200% screen and keeps its size on others.
 const GRAIN: f32 = 2.;
-type V = [f32; 3];
+pub(crate) type V = [f32; 3];
 
-fn mix(a: f32, b: f32, t: f32) -> f32 {
+pub(crate) fn mix(a: f32, b: f32, t: f32) -> f32 {
     a + (b - a) * t
 }
-fn m3(a: V, b: V, t: f32) -> V {
+pub(crate) fn m3(a: V, b: V, t: f32) -> V {
     [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]
 }
-fn sm(a: f32, b: f32, x: f32) -> f32 {
+pub(crate) fn sm(a: f32, b: f32, x: f32) -> f32 {
     let t = ((x - a) / (b - a)).clamp(0., 1.);
     t * t * (3. - 2. * t)
 }
-fn hash(x: i32, y: i32, s: u32) -> f32 {
+pub(crate) fn hash(x: i32, y: i32, s: u32) -> f32 {
     let mut h = (x as u32).wrapping_mul(0x27d4eb2d)
         ^ (y as u32).wrapping_mul(0x165667b1)
         ^ s.wrapping_mul(0x9e3779b9);
@@ -117,7 +117,7 @@ fn hash(x: i32, y: i32, s: u32) -> f32 {
     h ^= h >> 16;
     h as f32 / u32::MAX as f32
 }
-fn noise(x: f32, y: f32, s: u32) -> f32 {
+pub(crate) fn noise(x: f32, y: f32, s: u32) -> f32 {
     let (i, j) = (x.floor(), y.floor());
     let f = |t: f32| t * t * (3. - 2. * t);
     let (u, v) = (f(x - i), f(y - j));
@@ -128,7 +128,7 @@ fn noise(x: f32, y: f32, s: u32) -> f32 {
         v,
     )
 }
-fn fbm(x: f32, y: f32, s: u32) -> f32 {
+pub(crate) fn fbm(x: f32, y: f32, s: u32) -> f32 {
     let mut a = 0.;
     let mut k = 0.5;
     let mut f = 1.;
@@ -140,7 +140,7 @@ fn fbm(x: f32, y: f32, s: u32) -> f32 {
     a / 0.9375
 }
 /// distance to a rounded box, negative inside
-fn sd(x: f32, y: f32, w: f32, h: f32, r: f32) -> f32 {
+pub(crate) fn sd(x: f32, y: f32, w: f32, h: f32, r: f32) -> f32 {
     let qx = (x - w / 2.).abs() - w / 2. + r;
     let qy = (y - h / 2.).abs() - h / 2. + r;
     (qx.max(0.).powi(2) + qy.max(0.).powi(2)).sqrt() + qx.max(qy).min(0.) - r
@@ -150,7 +150,7 @@ fn shade(d: f32, blur: f32) -> f32 {
     1. - sm(-blur, blur, d)
 }
 /// Long fibres of bast paper: thin curved hairs on a wrapping tile.
-struct Fibre(Vec<f32>);
+pub(crate) struct Fibre(Vec<f32>);
 const T: usize = 512;
 impl Fibre {
     fn new(n: usize) -> Self {
@@ -182,15 +182,15 @@ impl Fibre {
         }
         Fibre(v)
     }
-    fn at(&self, x: f32, y: f32) -> f32 {
+    pub fn at(&self, x: f32, y: f32) -> f32 {
         self.0[(y as i32).rem_euclid(T as i32) as usize * T
             + (x as i32).rem_euclid(T as i32) as usize]
     }
 }
 const L: V = [-0.46, -0.66, 0.594];
-struct Px {
-    c: V,
-    a: f32,
+pub(crate) struct Px {
+    pub c: V,
+    pub a: f32,
 }
 impl Px {
     fn clear() -> Self {
@@ -198,7 +198,7 @@ impl Px {
     }
 }
 impl Px {
-    fn over(&mut self, c: V, a: f32) {
+    pub fn over(&mut self, c: V, a: f32) {
         let a = a.clamp(0., 1.);
         let o = a + self.a * (1. - a);
         if o > 0. {
@@ -911,7 +911,7 @@ fn rule_at(m: Kind, dark: bool, seed: u32, x: f32, y: f32, u: f32) -> Px {
     p
 }
 
-fn fibres() -> &'static Fibre {
+pub(crate) fn fibres() -> &'static Fibre {
     static F: OnceLock<Fibre> = OnceLock::new();
     F.get_or_init(|| Fibre::new(120))
 }

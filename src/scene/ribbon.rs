@@ -1,5 +1,6 @@
 //! One sheet of blown glass drawn out along a path, in the round.
 
+use super::raster::triangle;
 use super::{mix, over, smooth, Canvas};
 
 const PATH: [[f32; 2]; 10] = [
@@ -221,7 +222,6 @@ pub fn draw(canvas: &mut Canvas, pose: &Pose) {
         return;
     }
     let tables = Tables::new(pose.lamp);
-    let (width, scale) = (canvas.width, canvas.scale);
     let ring = if pose.ring > 0.0 {
         0.25 + pose.ring * 0.8
     } else {
@@ -236,8 +236,8 @@ pub fn draw(canvas: &mut Canvas, pose: &Pose) {
     };
     let (base, base_fr) = (day(0.13, 0.14), day(0.46, 0.55));
     let (glint, wash, body_gain) = (day(0.78, 0.60), day(0.55, 0.35), day(1.0, 0.95));
-    let shade = |px: &mut [u8; 4], q: &[f32; 6]| {
-        let [nx, ny, nz, v, s, alpha] = *q;
+    let shade = |px: &mut [u8; 4], q: &Vertex| {
+        let [_, _, nx, ny, nz, v, s, alpha] = *q;
         let av = v.abs();
         let z = (1.0 - step(0.985, 1.0, av)) * alpha;
         if z <= 0.003 {
@@ -271,29 +271,32 @@ pub fn draw(canvas: &mut Canvas, pose: &Pose) {
         over(px, c, a * z);
     };
     let glow = glow(pose);
-    canvas.bands(|top, rows| {
-        let count = rows.len() / width;
-        let (y0, y1) = (top as f32, (top + count) as f32);
+    canvas.bands(|band| {
         for quad in &glow {
-            triangles(quad, scale, width, y0, y1, rows, |px, q: &[f32; 6]| {
-                let [_, _, _, v, s, alpha] = *q;
-                let z = (-v * v * 3.4).exp()
-                    * (1.0 - step(0.75, 1.0, v.abs()))
-                    * alpha
-                    * day(0.62, 0.50);
-                let f = tables.film(s * 1.15 + v * 0.16 + pose.lamp * 0.06);
-                let to = if dark { [0.10, 0.22, 0.95] } else { [1.0; 3] };
-                over(
-                    px,
-                    std::array::from_fn(|i| mix(to[i], f[i], 0.42) * z),
-                    z * day(0.85, 0.45),
-                );
+            faces(quad, |t| {
+                triangle(band, t, |px, q| {
+                    let [_, _, _, _, _, v, s, alpha] = *q;
+                    let z = (-v * v * 3.4).exp()
+                        * (1.0 - step(0.75, 1.0, v.abs()))
+                        * alpha
+                        * day(0.62, 0.50);
+                    let f = tables.film(s * 1.15 + v * 0.16 + pose.lamp * 0.06);
+                    let to = if dark { [0.10, 0.22, 0.95] } else { [1.0; 3] };
+                    let c = std::array::from_fn(|i| mix(to[i], f[i], 0.42) * z);
+                    over(px, c, z * day(0.85, 0.45));
+                });
             });
         }
         for quad in &quads {
-            triangles(&quad.corners, scale, width, y0, y1, rows, shade);
+            faces(&quad.corners, |t| triangle(band, t, shade));
         }
     });
+}
+
+/// The two triangles of a quad.
+fn faces(q: &[Vertex; 4], mut each: impl FnMut([&Vertex; 3])) {
+    each([&q[0], &q[1], &q[2]]);
+    each([&q[1], &q[3], &q[2]]);
 }
 
 /// The light round the ribbon, wide and soft.
@@ -323,70 +326,6 @@ pub(crate) fn glow(pose: &Pose) -> Vec<[Vertex; 4]> {
         .filter(|(a, _)| *a < front)
         .map(|(a, b)| [at(a, -1.0), at(a, 1.0), at(b, -1.0), at(b, 1.0)])
         .collect()
-}
-
-/// Fills the two triangles of a quad inside the rows `y0..y1`.
-#[inline]
-fn triangles(
-    q: &[Vertex; 4],
-    scale: f32,
-    width: usize,
-    y0: f32,
-    y1: f32,
-    rows: &mut [[u8; 4]],
-    shade: impl Fn(&mut [u8; 4], &[f32; 6]),
-) {
-    for [a, b, c] in [[&q[0], &q[1], &q[2]], [&q[1], &q[3], &q[2]]] {
-        let top = (a[1].min(b[1]).min(c[1]) * scale - 0.5).ceil().max(y0);
-        let low = (a[1].max(b[1]).max(c[1]) * scale - 0.5).ceil().min(y1);
-        if top >= low {
-            continue;
-        }
-        let (ax, ay) = (a[0] * scale, a[1] * scale);
-        let (e1x, e1y) = (b[0] * scale - ax, b[1] * scale - ay);
-        let (e2x, e2y) = (c[0] * scale - ax, c[1] * scale - ay);
-        let area = e1x * e2y - e1y * e2x;
-        if area.abs() < 1e-4 {
-            continue;
-        }
-        let inv = 1.0 / area;
-        let corners = [(ax, ay), (ax + e1x, ay + e1y), (ax + e2x, ay + e2y)];
-        // How each attribute changes for one pixel to the right.
-        let (ub, uc) = (e2y * inv, -e1y * inv);
-        let across: [f32; 6] =
-            std::array::from_fn(|i| (b[i + 2] - a[i + 2]) * ub + (c[i + 2] - a[i + 2]) * uc);
-        let mut y = top;
-        while y < low {
-            let py = y + 0.5;
-            let (mut left, mut right) = (f32::MAX, f32::MIN);
-            for i in 0..3 {
-                let (p, q) = (corners[i], corners[(i + 1) % 3]);
-                if (p.1 <= py) != (q.1 <= py) {
-                    let x = p.0 + (py - p.1) / (q.1 - p.1) * (q.0 - p.0);
-                    left = left.min(x);
-                    right = right.max(x);
-                }
-            }
-            let from = (left - 0.5).ceil().max(0.0);
-            let to = (right - 0.5).ceil().min(width as f32);
-            if from < to {
-                let (dx, dy) = (from + 0.5 - ax, py - ay);
-                let wb = (dx * e2y - dy * e2x) * inv;
-                let wc = (e1x * dy - e1y * dx) * inv;
-                let mut v: [f32; 6] = std::array::from_fn(|i| {
-                    a[i + 2] + (b[i + 2] - a[i + 2]) * wb + (c[i + 2] - a[i + 2]) * wc
-                });
-                let row = (y - y0) as usize * width;
-                for px in &mut rows[row + from as usize..row + to as usize] {
-                    shade(px, &v);
-                    for i in 0..6 {
-                        v[i] += across[i];
-                    }
-                }
-            }
-            y += 1.0;
-        }
-    }
 }
 
 #[cfg(test)]

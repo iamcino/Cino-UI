@@ -283,8 +283,9 @@ impl Shape {
             over(px, out.map(|c| c * a), a);
         };
         let cast = day(0.24, 0.42) * piece.alpha;
-        canvas.bands(|top, rows| {
-            for (j, row) in rows.chunks_mut(width).enumerate() {
+        canvas.bands(|band| {
+            let top = band.top;
+            for (j, row) in band.rows.chunks_mut(width).enumerate() {
                 let y = top + j;
                 if y < y0 || y >= y1 {
                     continue;
