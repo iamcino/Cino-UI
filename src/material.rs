@@ -12,6 +12,7 @@
 //! The painter runs in the app's own profile. With `opt-level = "z"` add
 //! `[profile.release.package.cino-ui] opt-level = 3` to the workspace root.
 
+use crate::wool;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -92,11 +93,6 @@ impl Surface {
     fn fill(&self) -> V {
         self.accent.map(|v| v as f32 / 255.)
     }
-}
-/// Paper seen by snow light: what was warm turns cool, white stays white.
-fn snowy(c: V, dark: bool, much: f32) -> V {
-    let light: V = if dark { [0.62, 1.22, 2.10] } else { [1.005, 1.085, 1.215] };
-    std::array::from_fn(|i| mix(c[i], (c[i] * light[i]).min(1.), much))
 }
 /// The picture is larger than the surface by this much on every side, for the shadow.
 pub const PAD: f32 = 24.;
@@ -291,75 +287,10 @@ fn hills(q: &Surface, x: f32, y: f32) -> f32 {
     let out_x = (-x).max(x - q.width).max(0.);
     out * foot * (1. - sm(4., PAD - 1., out_x))
 }
-/// How much of a row of cut paper firs covers this spot; `ground` is their foot.
-fn firs(q: &Surface, x: f32, y: f32, ground: f32, step: f32, tall: f32, s: f32, seed: u32) -> f32 {
-    let k = (x / step).floor() as i32;
-    let mut most = 0f32;
-    for k in k - 1..=k + 1 {
-        let h = |i| hash(k, i, seed);
-        let middle = (k as f32 + 0.2 + 0.6 * h(1)) * step;
-        // Low behind the words on the left, taller to the right.
-        let height = tall * (0.45 + 0.55 * h(2)) * mix(0.35, 1., sm(0.25, 0.85, middle / q.width));
-        let t = (y - ground + height) / height;
-        if !(0. ..=1.).contains(&t) {
-            continue;
-        }
-        let tier = (t * 3.).min(2.99);
-        let half = height * 0.30 * (tier.floor() * 0.24 + tier.fract() * 0.52);
-        most = most.max((half - (x - middle).abs()) * s + 0.5);
-    }
-    most.clamp(0., 1.)
-}
-/// A snowy wood at the foot of the card, cut from paper in three layers.
-fn wood(p: &mut Px, q: &Surface, x: f32, y: f32, d: f32, s: f32) {
-    let h = q.height;
-    let tall = h.min(110.);
-    // Without corners of its own it lies above other things and thins out below.
-    let foot = if q.radius > 0. { (0.5 - d * s).clamp(0., 1.) } else { ((h - y) / 22.).clamp(0., 1.) };
-    if foot <= 0. {
-        return;
-    }
-    let (far, near, snow): (V, V, V) = if q.dark {
-        ([0.13, 0.24, 0.31], [0.19, 0.36, 0.42], [0.50, 0.63, 0.76])
-    } else {
-        ([0.74, 0.85, 0.89], [0.36, 0.57, 0.58], [0.93, 0.965, 1.])
-    };
-    let drift = |base: f32, wave: f32, turn: f32| h - tall * (base + 0.035 * (x / wave + turn).sin() + 0.02 * (x / wave * 2.3 + turn).sin());
-    let (back, front) = (drift(0.20, 61., 0.7), drift(0.11, 83., 2.9));
-    p.over(far, firs(q, x, y, back + 3., 19., tall * 0.62, s, 21) * foot);
-    p.over(m3(far, snow, 0.55), ((y - back) * s + 0.5).clamp(0., 1.) * foot);
-    p.over(near, firs(q, x, y, front + 3., 34., tall * 0.72, s, 5) * foot);
-    p.over(snow, ((y - front) * s + 0.5).clamp(0., 1.) * foot);
-    // A few flakes, thinner to the left where the words are.
-    let (i, j) = ((x / 23.).floor() as i32, (y / 19.).floor() as i32);
-    let (fx, fy) = ((i as f32 + 0.2 + 0.6 * hash(i, j, 31)) * 23., (j as f32 + 0.2 + 0.6 * hash(i, j, 32)) * 19.);
-    let r = 0.6 + 0.9 * hash(i, j, 33);
-    let flake = ((r - (x - fx).hypot(y - fy)) * s + 0.5).clamp(0., 1.) * f32::from(hash(i, j, 34) > 0.55);
-    let flakes: V = if q.dark { [0.85, 0.92, 1.] } else { [0.62, 0.76, 0.84] };
-    p.over(flakes, flake * foot * 0.8 * sm(0.30, 0.65, x / q.width));
-}
 /// One pixel of a surface; `sx`, `sy` count logical pixels from the corner of the picture.
 fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
-    if q.kind == Kind::Christmas && q.part == Part::Scene {
-        let mut p = Px::clear();
-        let (x, y) = (sx - PAD, sy - PAD);
-        if x > -1. && y > -1. && x < q.width + 1. && y < q.height + 1. {
-            wood(&mut p, q, x, y, sd(x, y, q.width, q.height, q.radius), s);
-        }
-        return p;
-    }
     if q.kind == Kind::Christmas {
-        let paper = Surface { kind: Kind::Paper, ..*q };
-        let mut p = surface_at(&paper, fib, s, sx, sy);
-        // The colour of a key that is on is given, so it is left as it is.
-        let lit = if q.part == Part::Key { q.on.clamp(0., 1.) } else { 0. };
-        p.c = snowy(p.c, q.dark, 1. - lit);
-        if q.dark {
-            // The lamp behind the paper pales the red; this keeps it deep under white words.
-            let deep = [0.88, 0.58, 0.60];
-            p.c = std::array::from_fn(|i| p.c[i] * mix(1., deep[i], lit));
-        }
-        return p;
+        return wool::surface_at(q, s, sx, sy);
     }
     let ox = (q.seed as f32 * 37.) % 300.;
     let on = q.on;
@@ -650,7 +581,7 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
             );
         }
         // ---- paper: every fibre scatters, so there is no mirror image at all ------------
-        (Kind::Paper | Kind::Christmas, _) => {
+        (Kind::Paper, _) | (Kind::Christmas, _) => {
             let key = q.part == Part::Key;
             let rough = (fbm(gx * 0.21, gy * 0.21, q.seed + 1) - 0.5) * if key { 1.1 } else { 1.3 };
             let d0 = d;
@@ -879,8 +810,7 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
 /// The window ground: unglazed clay, paper, or absorbent paper / the face of an ink stick.
 fn ground_at(m: Kind, dark: bool, fib: &Fibre, x: f32, y: f32, u: f32, v: f32) -> Px {
     if m == Kind::Christmas {
-        let p = ground_at(Kind::Paper, dark, fib, x, y, u, v);
-        return Px { c: snowy(p.c, dark, 1.), ..p };
+        return wool::ground_at(dark, x, y, v);
     }
     let (x, y) = (x * GRAIN, y * GRAIN);
     let g = hash(x as i32, y as i32, 3) - 0.5;
@@ -940,6 +870,9 @@ fn ground_at(m: Kind, dark: bool, fib: &Fibre, x: f32, y: f32, u: f32, v: f32) -
 }
 /// A line between rows, as each material would show one.
 fn rule_at(m: Kind, dark: bool, seed: u32, x: f32, y: f32, u: f32) -> Px {
+    if m == Kind::Christmas {
+        return wool::rule_at(dark, seed, x, y);
+    }
     let (x, y) = (x * GRAIN, (y * GRAIN).floor() - 3.);
     let mut p = Px::clear();
     match m {
@@ -995,6 +928,16 @@ pub(crate) fn fibres() -> &'static Fibre {
     static F: OnceLock<Fibre> = OnceLock::new();
     F.get_or_init(|| Fibre::new(120))
 }
+/// Threads are thinner than a pixel, so knitting takes the mean of four points.
+fn fine(kind: Kind, at: impl Fn(f32, f32) -> Px) -> Px {
+    if kind != Kind::Christmas {
+        return at(0.5, 0.5);
+    }
+    let four = [(0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)].map(|(a, b)| at(a, b));
+    let a = four.iter().map(|p| p.a).sum::<f32>();
+    let c = std::array::from_fn(|i| four.iter().map(|p| p.c[i] * p.a).sum::<f32>() / a.max(1e-6));
+    Px { c, a: a / 4. }
+}
 /// Fills a picture, large ones on several threads.
 fn fill(w: u32, h: u32, at: impl Fn(u32, u32) -> Px + Sync) -> SharedPixelBuffer<Rgba8Pixel> {
     let mut buf = SharedPixelBuffer::<Rgba8Pixel>::new(w.max(1), h.max(1));
@@ -1042,7 +985,7 @@ pub fn surface(q: &Surface, scale: f32) -> SharedPixelBuffer<Rgba8Pixel> {
     let fib = fibres();
     let px = |l: f32| ((l + 2. * PAD) * s).round() as u32;
     fill(px(q.width), px(q.height), |i, j| {
-        surface_at(q, fib, s, (i as f32 + 0.5) / s, (j as f32 + 0.5) / s)
+        fine(q.kind, |a, b| surface_at(q, fib, s, (i as f32 + a) / s, (j as f32 + b) / s))
     })
 }
 /// The ground of a window: unglazed clay, paper, or the face of an ink stick. For
@@ -1058,15 +1001,10 @@ pub fn ground(
     let fib = fibres();
     let (w, h) = ((width * s).round() as u32, (height * s).round() as u32);
     fill(w, h, |i, j| {
-        ground_at(
-            kind,
-            dark,
-            fib,
-            i as f32 / s,
-            j as f32 / s,
-            i as f32 / w as f32,
-            j as f32 / h as f32,
-        )
+        fine(kind, |a, b| {
+            let (x, y) = (i as f32 + a - 0.5, j as f32 + b - 0.5);
+            ground_at(kind, dark, fib, x / s, y / s, x / w as f32, y / h as f32)
+        })
     })
 }
 /// The line between two rows, 4 logical pixels tall.

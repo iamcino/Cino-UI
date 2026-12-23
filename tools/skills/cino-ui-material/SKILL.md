@@ -41,6 +41,10 @@ One lamp for everything, at the upper left.
 - **Ink** has no boxes. A key that is off is a dry brush ring, one that is on is
   a blot with white letters. It spreads from the touch as the root of time, about
   430 ms. In the dark it is the face of an ink stick.
+- **Wool** (the Christmas theme, `src/wool.rs`) is counted in stitches: every edge,
+  pattern and spread of colour goes by whole stitches, never through one. A key is
+  a patch sewn on with white thread, a line is a running stitch. A season is a
+  material of its own, never one of the four in other colours.
 
 ## The craft behind each one
 

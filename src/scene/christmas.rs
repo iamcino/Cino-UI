@@ -2,45 +2,20 @@
 
 use super::art::clear;
 use super::mark::Mark;
-use crate::material::{fbm, hash, m3, sd, sm, Fibre, Px, V};
+use crate::material::{fbm, hash, m3, sd, sm, Px, V};
+use crate::wool::{fir, fuzz, knit, yarn};
 use std::f32::consts::PI;
-fn paper(
-    p: &mut Px,
-    d: f32,
-    ds: f32,
-    col: V,
-    x: f32,
-    y: f32,
-    fib: &Fibre,
-    sha: f32,
-    id: f32,
-) -> f32 {
-    let gx = x * 2.2 + id * 91.;
-    let gy = y * 2.2 + id * 57.;
-    p.over([0.06, 0.02, 0.02], (1. - sm(-15., 15., ds)) * sha);
-    let d = d + (fbm(gx * 0.16, gy * 0.16, 3) - 0.5) * 1.1;
-    let f = fib.at(gx, gy);
-    let fs = f - fib.at(gx + 2., gy + 2.);
-    let cl = fbm(gx * 0.014, gy * 0.014, 9) - 0.5;
-    let c = m3(
-        col.map(|v| v * (1. + cl * 0.09 + fs * 0.08)),
-        [1., 0.93, 0.84],
-        f * 0.06,
-    );
-    let cov = 1. - sm(-0.5, 0.5, d);
-    p.over(c, cov);
-    p.over(
-        [1., 0.95, 0.88],
-        (1. - ((d + 1.1).abs() / 1.1)).clamp(0., 1.) * cov * 0.42,
-    );
-    cov
+/// Knitted cloth over the shape `d`, its colour given for each stitch.
+fn cloth(p: &mut Px, cover: f32, col: V, light: f32, deep: f32, x: f32, y: f32) {
+    let c = yarn(col.map(|v| v * (1. + fuzz(x * 2., y * 2.) * 0.06)), light, deep);
+    p.over(c, cover);
 }
 fn gold(x: f32, y: f32) -> V {
     let t = 0.5 + 0.5 * ((x * 0.8 + y * 1.1) * 0.012 + fbm(x * 0.02, y * 0.02, 4) * 2.2).sin();
     let g = (hash((x * 2.) as i32, (y * 2.) as i32, 6) - 0.5) * 0.07;
     m3([0.70, 0.45, 0.13], [1., 0.88, 0.56], t).map(|v| v + g)
 }
-pub fn wrap<'a>(q: usize, fib: &'a Fibre, mark: &'a Mark) -> impl Fn(f32, f32) -> Px + Sync + 'a {
+pub fn wrap(q: usize, mark: &Mark) -> impl Fn(f32, f32) -> Px + Sync + '_ {
     move |x, y| {
         let mut p = clear();
         let (cx, cy) = (548., 214.);
@@ -50,29 +25,26 @@ pub fn wrap<'a>(q: usize, fib: &'a Fibre, mark: &'a Mark) -> impl Fn(f32, f32) -
         if d > 24. {
             return p;
         }
-        let cov = paper(
-            &mut p,
-            d,
-            d - 6.,
-            [0.035, 0.215, 0.150],
-            x,
-            y,
-            fib,
-            0.45,
-            q as f32,
-        );
+        p.over([0.06, 0.02, 0.02], (1. - sm(-15., 15., d - 6.)) * 0.45);
+        let cov = 1. - sm(-0.5, 0.5, d);
+        let at = knit(x, y, 7.);
+        let cloud = 1. + (fbm(x * 0.012, y * 0.012, 9) - 0.5) * 0.30;
+        cloth(&mut p, cov, [0.040, 0.235, 0.165].map(|v| v * cloud), at.light, 0.62, x, y);
         // The app's own mark, small and in gold: upright, in slanting rows.
         let (u, v) = (x * 0.906 + y * 0.423, -x * 0.423 + y * 0.906);
         let (i, j) = ((u / 58.).floor(), (v / 58.).floor());
         let (a, b) = (u - i * 58. - 29., v - j * 58. - 29.);
+        // Faint where the title stands.
+        let (cx, cy) = (x - a * 0.906 + b * 0.423, y - a * 0.423 - b * 0.906);
+        let quiet = if cx < 345. && (36. ..132.).contains(&cy) { 0.16 } else { 1. };
         if ((i + j) as i32).rem_euclid(2) == 0 {
             const SIZE: f32 = 0.115;
             let (mx, my) = ((a * 0.906 - b * 0.423) / SIZE + 128., (a * 0.423 + b * 0.906) / SIZE + 128.);
             let e = mark.bars.iter().map(|bar| bar.at(mx, my, 6.).0).fold(f32::MAX, f32::min) * SIZE;
-            p.over(gold(x, y), (1. - sm(-0.4, 0.5, e)) * cov * 0.85);
+            p.over(gold(x, y), (1. - sm(-0.4, 0.5, e)) * cov * 0.85 * quiet);
         } else {
             let r = (a * a + b * b).sqrt() - 1.6;
-            p.over(gold(x, y), (1. - sm(-0.4, 0.5, r)) * cov * 0.7);
+            p.over(gold(x, y), (1. - sm(-0.4, 0.5, r)) * cov * 0.7 * quiet);
         }
         let g = (-(((x * 0.55 + y) - 230.) / 120.).powi(2)).exp();
         p.over([1.; 3], g * 0.07 * cov);
@@ -183,7 +155,36 @@ pub fn bow() -> impl Fn(f32, f32) -> Px + Sync {
         p
     }
 }
-pub fn night(b: usize, kind: usize, fib: &Fibre) -> impl Fn(f32, f32) -> Px + Sync + '_ {
+pub fn night(b: usize, kind: usize) -> impl Fn(f32, f32) -> Px + Sync {
+    // The hill, 0 the farthest; the sky, 0 of `b`, has none.
+    let i = b.max(1) - 1;
+    let base = [338., 386., 440.][i];
+    let top = move |x: f32| {
+        base + (fbm(
+            x * [0.0042, 0.0050, 0.0055][i] + b as f32 * 3.1,
+            0.4,
+            90 + b as u32 + kind as u32 * 9,
+        ) - 0.5)
+            * [150., 120., 80.][i]
+    };
+    // Fir trees on the winter hills, and all of it counted in stitches.
+    let w = [7., 9., 12.][i];
+    let row = w * 0.80;
+    let firs: Vec<(i32, i32, bool)> = (-1..14)
+        .filter(|_| kind != 1 && i < 2)
+        .map(|t| {
+            let step = [15, 19][i];
+            let at = t * step + (hash(t, i as i32, 44) * 6.) as i32 + 3 * i as i32;
+            let x = at as f32 * w;
+            // Small ones under the words.
+            let tall = x > [380., 330.][i] && hash(t, i as i32, 45) > 0.3;
+            (at, (top(x) / row) as i32 + 1, tall)
+        })
+        .collect();
+    let filled = move |i: i32, j: i32| {
+        top((i as f32 + 0.5) * w) < (j as f32 + 0.5) * row
+            || firs.iter().any(|&(at, foot, tall)| fir(tall, i - at, foot - j))
+    };
     move |x, y| {
         let mut p = clear();
         let (hi, lo, hill): (V, V, [V; 3]) = if kind == 0 {
@@ -218,17 +219,7 @@ pub fn night(b: usize, kind: usize, fib: &Fibre) -> impl Fn(f32, f32) -> Px + Sy
             )
         };
         if b == 0 {
-            paper(
-                &mut p,
-                -99.,
-                99.,
-                m3(hi, lo, sm(0., 420., y)),
-                x,
-                y,
-                fib,
-                0.,
-                5.,
-            );
+            p.over(m3(hi, lo, sm(0., 420., y)), 1.);
             if kind != 1 {
                 let q = (((x - 560.) / 330.).powi(2) + ((y - 250.) / 250.).powi(2)).sqrt();
                 let g = (-(q * 1.35).powi(2)).exp();
@@ -277,36 +268,15 @@ pub fn night(b: usize, kind: usize, fib: &Fibre) -> impl Fn(f32, f32) -> Px + Sy
             }
             return p;
         }
-        let i = b - 1;
-        let base = [338., 386., 440.][i];
-        let top = |x: f32| {
-            base + (fbm(
-                x * [0.0042, 0.0050, 0.0055][i] + b as f32 * 3.1,
-                0.4,
-                90 + b as u32 + kind as u32 * 9,
-            ) - 0.5)
-                * [150., 120., 80.][i]
-        };
-        let sl = (top(x + 1.) - top(x - 1.)) / 2.;
-        let k = 1. / (1. + sl * sl).sqrt();
-        // fir trees on the winter hills
-        let mut d = (top(x) - y) * k;
-        if kind != 1 && i < 2 {
-            let step = [58., 84.][i];
-            for t in -1..15 {
-                let tx = t as f32 * step + hash(t, i as i32, 44) * step * 0.6;
-                let calm = if tx < 400. { [0.42, 0.55][i] } else { 1. };
-                let h = [236., 168.][i] * calm * (0.62 + 0.55 * hash(t, i as i32, 45));
-                let ty = top(tx) + 8.;
-                let v = (ty - y) / h;
-                if (0. ..1.).contains(&v) {
-                    let st = (v * 6.).fract();
-                    let w = h * 0.25 * (1. - v) * (0.66 + 0.62 * (1. - st));
-                    d = d.min(((x - tx).abs() - w) * 0.8);
-                }
-            }
+        let at = knit(x, y, w);
+        if filled(at.i, at.j) {
+            // Every few rows one of another shade, as when the ball of wool changes.
+            let ball = 1. + (hash(at.j / 3, 4, 50 + i as u32) - 0.5) * [0.05, 0.10, 0.025][i];
+            // Snow on the tops of the firs: the first stitches under the air.
+            let snowy = i < 2 && !filled(at.i, at.j - 1);
+            let col = if snowy { m3(hill[i], [0.93, 0.96, 1.], [0.30, 0.42][i]) } else { hill[i].map(|v| v * ball) };
+            cloth(&mut p, 1., col, at.light, [0.30, 0.42, 0.26][i], x, y);
         }
-        paper(&mut p, d, d + 6., hill[i], x, y, fib, 0.42, b as f32 + 7.);
         p
     }
 }
@@ -320,28 +290,36 @@ fn brim(x: f32, y: f32) -> f32 { caps(x, y, (35., 61.), (99., 55.), 11.5) }
 fn pom(x: f32, y: f32) -> f32 { ((x - 21.).powi(2) + (y - 37.).powi(2)).sqrt() - 12.5 }
 /// Snow lying on the accent: round above, hanging in lobes below.
 fn cap(x: f32, y: f32) -> f32 { let u = (x - 189.5) / 36.; let top = 34. + 6. * u * u + 1.5 * (x * 0.13).sin(); let bot = 50. - 5. * u * u + 6. * (x * 0.23 + 1.2).sin().max(-0.4) + 3. * (x * 0.10).sin(); caps(x, y, (161., 45.), (218., 45.), 11.5).min((top - y).max(y - bot).max((x - 189.5).abs() - 33.)) }
-fn sheet(p: &mut Px, d: f32, ds: f32, col: V, x: f32, y: f32, z: f32, fib: &Fibre, sha: f32) { p.over([0.05, 0.02, 0.03], (1. - sm(-7., 9., ds)) * sha); let (gx, gy) = (x * 2.2 + 300., y * 2.2 + 90.); let f = fib.at(gx, gy); let fs = f - fib.at(gx + 2., gy + 2.); let cl = fbm(gx * 0.014, gy * 0.014, 9) - 0.5; let c = col.map(|v| v * (1. + cl * 0.10 + fs * 0.09)); let cov = (0.5 - d / z).clamp(0., 1.); p.over(c, cov); p.over([1., 0.96, 0.9], (1. - ((d + 1.2).abs() / 1.2)).clamp(0., 1.) * cov * 0.35); }
+/// A soft thing over `d`, with its shadow; `light` is that of its threads or hair.
+fn sheet(p: &mut Px, d: f32, ds: f32, col: V, light: f32, z: f32, sha: f32) {
+    p.over([0.05, 0.02, 0.03], (1. - sm(-7., 9., ds)) * sha);
+    p.over(yarn(col, light, 0.8), (0.5 - d / z).clamp(0., 1.));
+}
 /// The hat, and the snow on the accent beside it, in a square 256 wide. `z` is one pixel.
-pub fn hat(fib: &Fibre) -> impl Fn(f32, f32, f32) -> Px + Sync + '_ {
+pub fn hat() -> impl Fn(f32, f32, f32) -> Px + Sync {
     move |x, y, z| {
         let mut px = clear();
         let p = &mut px;
         let n = (fbm(x * 0.10, y * 0.10, 5) - 0.5) * 3.;
         let sh = 1. - 0.13 * sm(36., 58., y);
-        sheet(p, cap(x, y) + n, cap(x - 1., y - 5.) + 2., [0.965 * sh, 0.985 * sh, sh.sqrt()], x, y, z, fib, 0.32);
+        // Combed wool: tufts, not stitches.
+        let tuft = 0.96 + (fbm(x * 0.34, y * 0.34, 8) - 0.5) * 0.34 + fuzz(x * 3., y * 3.) * 0.10;
+        let hair = fuzz(x * 2.6, y * 2.6) * 2.2;
+        sheet(p, cap(x, y) + n + hair, cap(x - 1., y - 5.) + 2., [0.965 * sh, 0.985 * sh, sh.sqrt()], tuft, z, 0.32);
         let (d, t, s) = cone(x, y);
         let fold = 0.10 * (t * 21. + s * 1.6).sin() * sm(0.12, 0.5, t);
         let v = 1.08 - 0.30 * (s * 0.5 + 0.5) + fold;
-        sheet(p, d, cone(x - 2., y - 6.).0, [0.820 * v, 0.105 * v, 0.085 * v], x, y, z, fib, 0.40);
+        let at = knit(s * 33., t * 92., 5.6);
+        sheet(p, d + hair * 0.3, cone(x - 2., y - 6.).0, [0.800 * v, 0.100 * v, 0.080 * v], at.light, z, 0.40);
         let fur = |x: f32, y: f32| (fbm(x * 0.16, y * 0.16, 7) - 0.5) * 6.;
         let white = |d: f32, next: f32| {
             let l = 0.90 + 0.09 * sm(-0.6, 0.8, (next - d) / 5.);
             [1.0 * l, 0.985 * l, 0.955 * l]
         };
         let d = pom(x, y);
-        sheet(p, d + fur(x, y), pom(x - 2., y - 5.), white(d, pom(x + 3., y + 4.)), x, y, z, fib, 0.36);
+        sheet(p, d + fur(x, y) + hair, pom(x - 2., y - 5.), white(d, pom(x + 3., y + 4.)), tuft, z, 0.36);
         let d = brim(x, y);
-        sheet(p, d + fur(x + 40., y), brim(x - 1.5, y - 5.), white(d, brim(x + 3., y + 4.)), x, y, z, fib, 0.42);
+        sheet(p, d + fur(x + 40., y) + hair, brim(x - 1.5, y - 5.), white(d, brim(x + 3., y + 4.)), tuft, z, 0.42);
         px
     }
 }

@@ -41,6 +41,8 @@ pub mod material;
 pub mod scene;
 #[cfg(feature = "materials")]
 pub mod sound;
+#[cfg(feature = "materials")]
+mod wool;
 pub mod tray;
 
 #[cfg(feature = "winit")]

@@ -148,7 +148,7 @@ This page says what each component is for. The full list of properties is at the
 |---|---|
 | `Material` | Global: which material (`kind`), its text colours, corners and times, and the sounds |
 | `MaterialGround` | The ground of a window; `see-through` for real glass |
-| `MaterialSurface`, `MaterialPart` | One surface, sized by the app: `card`, `well` (sunk), `key`, `scene` (waves in porcelain, hills in ink, a snowy wood at Christmas) or `frame` (only the shadow around a panel) |
+| `MaterialSurface`, `MaterialPart` | One surface, sized by the app: `card`, `well` (sunk), `key`, `scene` (waves in porcelain, hills in ink, a jumper pattern at Christmas) or `frame` (only the shadow around a panel) |
 | `MaterialRule` | The line between rows: a groove, a lit edge, a fold, a brush stroke |
 | `MaterialKey`, `KeyFace` | A key that stays on, or does something with `checkable: false`; text or `icon`. `KeyFace` is only its drawing, for a key of your own |
 | `MaterialButton` | Button, `primary` for the main one; `progress` fills it in place and shows the percent |

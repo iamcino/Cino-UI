@@ -4,7 +4,8 @@
 use super::art::{clear, paint};
 use super::lens::Piece;
 use super::{Canvas, Look};
-use crate::material::{fbm, m3, mix, noise, sm, Fibre, V};
+use crate::material::{fbm, hash, m3, mix, noise, sm, Fibre, V};
+use crate::wool::{fuzz, knit, yarn};
 use std::sync::Arc;
 
 /// One bar of the mark, in a square 256 wide.
@@ -73,7 +74,41 @@ impl Default for Mark {
     }
 }
 
+/// How wide a stitch of the knitted mark is.
+const STITCH: f32 = 8.6;
+
+impl Mark {
+    /// The middle of the stitch at a point of the knitted mark, and how much later
+    /// than its place it comes, as no row is even.
+    pub(crate) fn stitch(&self, x: f32, y: f32) -> ([f32; 2], f32) {
+        let last = self.bars.len().saturating_sub(1);
+        let on = self.bars[..last].iter().rev().find(|b| b.at(x, y, 9.0).0 < 2.0);
+        let Some(bar) = on else { return ([x, y], 0.0) };
+        let [a, b] = bar.cloth(x, y);
+        let at = knit(a, b, STITCH);
+        // Row by row along the bar, the middle of a row a little ahead.
+        let late = at.middle[0].abs() / bar.radius * 0.03;
+        (bar.window([0.0, at.middle[1]]), late + (hash(at.i, at.j, 12) - 0.5) * 0.035)
+    }
+}
+
 impl Bar {
+    fn length(&self) -> f32 {
+        (self.to[0] - self.from[0]).hypot(self.to[1] - self.from[1]).max(1e-3)
+    }
+    /// A point as cloth sees it: across the bar and along it.
+    fn cloth(&self, x: f32, y: f32) -> [f32; 2] {
+        let l = self.length();
+        let (dx, dy) = ((self.to[0] - self.from[0]) / l, (self.to[1] - self.from[1]) / l);
+        let (px, py) = (x - self.from[0], y - self.from[1]);
+        [px * dy - py * dx, px * dx + py * dy]
+    }
+    /// The way back from `cloth`.
+    fn window(&self, [a, b]: [f32; 2]) -> [f32; 2] {
+        let l = self.length();
+        let (dx, dy) = ((self.to[0] - self.from[0]) / l, (self.to[1] - self.from[1]) / l);
+        [self.from[0] + a * dy + b * dx, self.from[1] - a * dx + b * dy]
+    }
     /// Distance to the edge (inside is negative) and how far along the bar.
     pub(crate) fn at(&self, x: f32, y: f32, round: f32) -> (f32, f32) {
         let (dx, dy) = (self.to[0] - self.from[0], self.to[1] - self.from[1]);
@@ -120,8 +155,8 @@ pub(crate) fn picture(mark: &Mark, look: Look, dark: bool, part: MarkPart, side:
         })
         .collect();
     let scale = side as f32 / 256.0;
-    let paper = matches!(look, Look::Paper | Look::Christmas);
-    let round = if look == Look::Ink { 4.0 } else if paper { 2.5 } else { 7.0 };
+    let paper = look == Look::Paper;
+    let round = if look == Look::Ink { 4.0 } else if paper { 2.5 } else if look == Look::Christmas { 9.0 } else { 7.0 };
     paint([256.0, 256.0], scale, move |x, y| {
         let mut px = clear();
         for (i, bar) in &bars {
@@ -154,6 +189,30 @@ pub(crate) fn picture(mark: &Mark, look: Look, dark: bool, part: MarkPart, side:
                     let alpha = if bare { 0.42 } else { 0.96 };
                     px.over(c, (1.0 - sm(-1.0, 9.0, edge)) * 0.18 * alpha);
                     px.over(c, (1.0 - sm(-1.1, 0.8, edge)) * (1.0 - gap * dry) * alpha);
+                }
+                Look::Christmas => {
+                    // A stuffed toy, knitted along the bar.
+                    px.over([0.02, 0.05, 0.05], soft(4.0, 10.0, 13.0) * if dark { 0.55 } else { 0.34 });
+                    px.over([0.02, 0.05, 0.05], soft(1.0, 3.0, 4.0) * 0.30);
+                    let [a, b] = bar.cloth(x, y);
+                    let at = knit(a, b, STITCH);
+                    // A band of white in the pattern, on the first bar.
+                    let row = at.j - (bar.length() * 0.52 / (STITCH * 0.8)) as i32;
+                    let white = !bare
+                        && *i == 0
+                        && last > 0
+                        && match row {
+                            -3 | 3 => true,
+                            -1 | 1 => at.i.rem_euclid(2) == 0,
+                            0 => at.i.rem_euclid(2) != 0,
+                            _ => false,
+                        };
+                    let c = if white { [0.94, 0.95, 0.91] } else { c };
+                    // Round like a cushion: the sides turn away from the light.
+                    let turned = sm(-bar.radius * 0.95, 0.0, d);
+                    let body = c.map(|q| q * (1.04 + lit * turned * 0.34 - turned * 0.10));
+                    let edge = d + fuzz(x * 1.8, y * 1.8) * 1.8;
+                    px.over(yarn(body, at.light, 0.85), cover(edge));
                 }
                 _ if paper => {
                     let lift = 3.0 + 3.0 * (1.0 - along.clamp(0.0, 1.0));
