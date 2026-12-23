@@ -833,7 +833,16 @@ fn ground_at(m: Kind, dark: bool, fib: &Fibre, x: f32, y: f32, u: f32, v: f32) -
             );
             c
         }
-        _ => {
+        // seen only when the window cannot be see-through: a clean cool sheet, no fibres
+        Kind::Glass => {
+            let sh = (-(((u - 0.18) * 0.8 + v * 0.8 - 0.06) / 0.42).powi(2)).exp();
+            if dark {
+                m3([0.050, 0.058, 0.074], [0.105, 0.140, 0.200], sh * 0.6).map(|c| c + g * 0.006)
+            } else {
+                m3([0.925, 0.941, 0.962], [0.980, 0.987, 0.996], sh).map(|c| c + g * 0.004)
+            }
+        }
+        Kind::Ink => {
             if dark {
                 let sh = (-(((u - 0.22) * 0.9 + v * 0.75 - 0.10) / 0.30).powi(2)).exp();
                 m3([0.052, 0.053, 0.060], [0.155, 0.155, 0.215], sh * 0.62).map(|c| c + g * 0.008)
@@ -1259,6 +1268,17 @@ mod tests {
             };
             let b = surface(&q, 1.);
             assert_eq!(b.as_slice().iter().any(|p| p.a > 20), drawn, "{k:?}");
+        }
+    }
+    #[test]
+    fn the_glass_ground_has_no_fibres() {
+        for dark in [false, true] {
+            let b = ground(Kind::Glass, 240., 160., dark, 1.);
+            let (w, p) = (b.width() as usize, b.as_slice());
+            for (i, q) in p.iter().enumerate().skip(1).filter(|(i, _)| i % w != 0) {
+                let d = p[i - 1].g.abs_diff(q.g);
+                assert!(d <= 3, "a step of {d} at {i}, dark {dark}");
+            }
         }
     }
     #[test]
