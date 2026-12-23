@@ -64,6 +64,13 @@ export global Theme {
     out property <string> family-name: families[max(0, min(family, families.length - 1))];
     // Derived convenience flag for Liquid Glass components.
     out property <bool> glass: family == 1;
+    // Stage (family 2, see stage.slint): Cinder's opaque surfaces in the
+    // accent's own hue, with rounder groups. A grey accent gives greys.
+    out property <bool> stage: family == 2;
+    private property <float> tint: min(1.0, accent.to-oklch().chroma / 0.12);
+    pure function tone(dark-l: float, dark-c: float, light-l: float, light-c: float) -> color {
+        return dark ? oklch(dark-l, dark-c * tint, accent.to-oklch().hue) : oklch(light-l, light-c * tint, accent.to-oklch().hue);
+    }
     // Surface frost opacity multiplier for Liquid Glass (0.0 = crystal clear, 1.0 = frosted).
     in-out property <float> glass-opacity: 0.45;
     // Apple Liquid Glass material preset: 0 = Regular, 1 = Clear, 2 = Crystal.
@@ -248,10 +255,10 @@ export global Theme {
     // a named alpha. With `frosted` (Mica) the window and sidebar go clear
     // and cards take WinUI CardBackgroundFillColorDefault / Secondary.
     private property <color> cinder-ink: dark ? #ffffff : #000000;
-    private property <color> cinder-base: dark ? #202020 : #f3f3f3;
-    private property <color> cinder-sidebar: dark ? #1c1c1c : #f9f9f9;
-    private property <color> cinder-card: dark ? #2b2b2b : #ffffff;
-    private property <color> cinder-alt: dark ? #323232 : #f5f5f5;
+    private property <color> cinder-base: stage ? tone(0.185, 0.022, 0.945, 0.018) : dark ? #202020 : #f3f3f3;
+    private property <color> cinder-sidebar: stage ? tone(0.165, 0.02, 0.965, 0.014) : dark ? #1c1c1c : #f9f9f9;
+    private property <color> cinder-card: stage ? tone(0.245, 0.026, 0.99, 0.005) : dark ? #2b2b2b : #ffffff;
+    private property <color> cinder-alt: stage ? tone(0.285, 0.03, 0.96, 0.014) : dark ? #323232 : #f5f5f5;
     private property <color> cinder-mica-card: dark ? #ffffff0d : #ffffffb3;
     private property <color> cinder-mica-alt: dark ? #ffffff12 : #f6f6f680;
     private property <float> cinder-separator-alpha: 0.09;
@@ -342,7 +349,7 @@ export global Theme {
     // Fill of an off switch track. Its 1px ring (control-off-ring) carries
     // the 3:1 non-text contrast the fill alone cannot reach.
     out property <color> control-off: hc ? sc.window
-        : (glass
+        : stage ? tone(0.35, 0.034, 0.885, 0.028) : (glass
         ? (dark ? #ffffff1a : #00000018)
         : (dark ? #3d3d3d : #e5e5e5));
     out property <color> control-off-ring: hc ? sc.button-text
@@ -543,10 +550,10 @@ export global Theme {
     // Same radii in both families, so switching theme never jumps the
     // corners and cards sit well inside DWM's 8px window corner. Liquid
     // Glass keeps its pill shapes (height / 2) as its own signature.
-    out property <length> r-group: 12px;
+    out property <length> r-group: stage ? 20px : 12px;
     out property <length> r-hero: 14px;
-    out property <length> r-control: 8px;
-    out property <length> r-popup: 12px;
+    out property <length> r-control: stage ? 12px : 8px;
+    out property <length> r-popup: stage ? 20px : 12px;
 
     // --- Density (phase F) ---
     // `compact: true` takes 4px off every fixed control, item and bar
