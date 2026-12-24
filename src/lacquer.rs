@@ -159,7 +159,7 @@ fn key(p: &mut Px, q: &Surface, [x, y]: [f32; 2], d: f32, lit: f32, own: f32, s:
     let gloss = (1. - ((d + 3.9).abs() / 1.0)).clamp(0., 1.) * lit.max(0.).powi(2);
     p.over([1.; 3], gloss * mix(if dark { 0.20 } else { 0.8 }, 0.42, q.on) * cover(d));
     let warm = q.press.max(q.glow) * (-((x - q.touch.0).powi(2) + (y - q.touch.1).powi(2)) / 700.).exp();
-    p.over([1., 0.86, 0.55], warm * cover(d) * if dark { 0.16 } else { 0.22 });
+    p.over([1., 0.86, 0.55], warm * cover(d) * if dark { 0.16 } else { mix(0.22, 0.12, q.on) });
 }
 
 /// The ground of a window: black lacquer with a little gold dust, or eggshell
