@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-24
+
 ### Added
 
 - Bốn cửa sổ lớn, mỗi cái cho một kiểu việc: `ThreeColumns` (dòng được chọn là tab của trang), `DataTable` với `selectable` cùng `SelectionBar` (kéo dọc để chọn nhiều dòng, thanh nổi cộng lại), `PreviewStage` cùng `PreviewRow` (cài đặt thấy ngay trên bản mẫu), `CommandPalette` (dòng được chọn lún cùng phím Enter). Xem `docs/layouts.md`. / Four large windows, each for one kind of task: `ThreeColumns` (the chosen row is the tab of the page), `DataTable` with `selectable` and `SelectionBar` (draw down the rows to choose, a bar adds them up), `PreviewStage` with `PreviewRow` (settings seen at once on a sample), `CommandPalette` (the chosen row goes down with the Enter key). See `docs/layouts.en.md`.
@@ -826,7 +828,9 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.16.1...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/iamcino/Cino-UI/compare/v0.17.0...v0.18.0
+[0.17.0]: https://github.com/iamcino/Cino-UI/compare/v0.16.1...v0.17.0
 [0.16.1]: https://github.com/iamcino/Cino-UI/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/iamcino/Cino-UI/compare/v0.15.4...v0.16.0
 [0.15.4]: https://github.com/iamcino/Cino-UI/compare/v0.15.3...v0.15.4

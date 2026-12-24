@@ -10,6 +10,12 @@ python tools/upgrade_check.py <thư mục app>
 
 Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa), WARN (nên sửa) và INFO (tùy chọn). Thoát với mã 1 khi còn ERROR.
 
+## 0.17.0 lên 0.18.0
+
+- Phá tương thích nhỏ: `material::Kind` và `Look` có thêm `Ember`. `match` nào không có nhánh `_` cần thêm một nhánh.
+- App đã gọi `bind_materials!`: các control thường (nút, field, `Slider`, `Checkbox`, `ComboBox`, menu, hộp thoại, `DataTable`) giờ vẽ theo chất liệu đang chọn. Mở lại từng màn hình để xem, nhất là chỗ app tự đặt nền phía sau control. App không dùng chất liệu thì không đổi gì.
+- App từng tự vẽ than với số riêng: Than của kit là `Material.kind: 6`. Đổi cả giá trị đã lưu của người dùng.
+
 ## 0.15.0 lên 0.15.3
 
 Không cần sửa code, chỉ đổi số phiên bản. Những gì tự đổi:
