@@ -95,6 +95,7 @@ CI runs all of them on every pull request. Exit code 0 means pass.
 | `python tools/web_icons.py --check` | Web icons match the kit |
 | `python tools/line_svg.py --check` | Line icons match the parts of the glass icons |
 | `python tools/web_email.py --check` | Email templates match the theme and specs |
+| `python tools/deck.py --selftest` | Talks: colours match the materials, words can be read on the painting, PPTX and web hold everything |
 | `python tools/feature_check.py` | No forbidden feature is pulled in |
 | `python tools/lock_check.py` | `Cargo.toml` and every `Cargo.lock` have the same version |
 | `python tools/junk-guard.py` | No generated or scratch files |

@@ -181,6 +181,13 @@ Dùng `SetupLayout`, xem [Bộ cài](setup.md). Một màn hình, lựa chọn t
 
 Theo [skill email](../tools/skills/cino-ui-email/SKILL.md): chọn template, điền field, để `tools/web_email.py` kiểm tra. Không viết HTML bằng tay, không bịa giá, ngày hay đánh giá.
 
+### Bài thuyết trình
+
+1. Viết các tiêu đề trước, mỗi tiêu đề là một câu có ý. Đọc liền nhau phải thành một câu chuyện; chưa thành thì chưa dựng.
+2. Viết bài vào một tệp JSON, để [`tools/deck.py`](slides.md) dựng ra PowerPoint và web. Báo chữ dài quá thì bớt chữ, không đi tìm cách thu nhỏ.
+3. Số liệu lấy từ nguồn thật, ghi nguồn trong `notes`. Không có số thì không vẽ biểu đồ.
+4. Mở từng slide ra xem trước khi gửi, và nói rõ đã xem bằng chương trình nào.
+
 ### Điện thoại hoặc máy tính bảng
 
 Không phải bản desktop thu nhỏ: mỗi màn hình một việc, nút chính trong tầm ngón cái, chi tiết là một sheet. Các phần: `MobileShell`, `NavBar`, `BottomSheet`, xem [bố cục 9](layouts.md#9-điện-thoại-và-máy-tính-bảng).

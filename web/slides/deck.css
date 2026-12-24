@@ -1,0 +1,91 @@
+/* Slides of the kit: one painting, and a camera that moves over it. Used by tools/deck.py,
+   which writes the colours, the painting and the pieces of the material as variables. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+body { font: 400 18px/1.35 "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif; }
+#stage { position: absolute; left: 0; top: 0; width: 960px; height: 540px; overflow: hidden; transform-origin: 0 0; background: #000; touch-action: pan-y; }
+.painting { position: absolute; left: 0; top: 0; width: 960px; height: 985.263px; background: var(--painting) 0 0 / 100% 100%; transform-origin: 0 0; transform: var(--camera); }
+#stage > .painting { transition: transform 1.5s cubic-bezier(.45, .05, .2, 1); will-change: transform; }
+.slide { position: absolute; inset: 0; visibility: hidden; opacity: 0; transition: opacity .25s, visibility 0s .25s; }
+.slide > .painting { display: none; }
+.slide.on { visibility: visible; opacity: 1; transition: opacity .2s; }
+.slide > .thing { position: absolute; margin: 0; opacity: 0; transform: translateY(16px); }
+/* What is on the slide comes in once the camera is nearly there. */
+.slide.on > .thing { opacity: 1; transform: none; transition: transform .55s cubic-bezier(.2, .8, .2, 1), opacity .4s; transition-delay: calc(.55s + var(--n) * 70ms); }
+.words { white-space: pre-line; display: flex; flex-direction: column; }
+.words.middle { justify-content: center; }
+.words.bottom { justify-content: flex-end; }
+.words.center { text-align: center; }
+.bold { font-weight: 600; text-wrap: balance; }
+.card { border: 1px solid transparent; border-image: var(--card) 128 fill / 64px / 23px; }
+.key { isolation: isolate; display: grid; place-items: center; font-weight: 600; font-size: 24px; color: var(--on-fill); }
+.key::before { content: ""; position: absolute; inset: -23.077%; background: var(--key) 0 0 / 100% 100%; z-index: -1; }
+.shot { object-fit: contain; border-radius: var(--round); }
+table { border-collapse: collapse; table-layout: fixed; font-size: 17px; line-height: 1.35; color: var(--ink); }
+th, td { height: 44px; padding: 0 12px; text-align: left; font-weight: 400; border-bottom: 1px solid color-mix(in srgb, var(--ink2) 35%, transparent); }
+thead th { font-size: 14px; color: var(--ink2); }
+tbody th { font-weight: 600; }
+tr:last-child > *, tr.mark > * { border-bottom-color: transparent; }
+tr.mark > * { background: var(--fill); color: var(--on-fill); font-weight: 600; }
+.right { text-align: right; }
+.chart { margin: 0; display: flex; gap: 0; font-size: 16px; color: var(--ink2); }
+.chart b { font-weight: 400; font-size: 18px; color: var(--ink); white-space: nowrap; }
+.chart i { display: block; background: var(--off) 0 0 / 100% 100%; outline: 1px solid color-mix(in srgb, var(--ink2) 45%, transparent); }
+.chart .mark i { background-image: var(--bar); outline-color: color-mix(in srgb, var(--fill) 60%, transparent); }
+.columns { align-items: flex-end; }
+.columns > div { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.columns i { width: 69%; height: 0; }
+.slide.on .columns i { height: var(--size); transition: height .8s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(.75s + var(--i) * 60ms); }
+.columns span { margin-top: 4px; }
+.bars { display: grid; grid-template-columns: max-content 1fr; column-gap: 12px; }
+.bars > div { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.bars > div > span { text-align: right; }
+.bars > div > div { display: flex; align-items: center; gap: 10px; height: 100%; }
+.bars i { height: 69%; width: 0; }
+.slide.on .bars i { width: var(--size); transition: width .8s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(.75s + var(--i) * 60ms); }
+.line { display: block; }
+.line svg { width: 100%; height: 100%; overflow: visible; }
+.line polyline { fill: none; stroke: var(--words); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.slide.on .line polyline { stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s cubic-bezier(.4, 0, .2, 1) .75s; }
+.line circle { fill: var(--words); }
+.line text { text-anchor: middle; fill: var(--ink2); font-size: 16px; }
+.line text.value { fill: var(--ink); font-size: 18px; }
+.notes { display: none; }
+
+#tools { position: fixed; right: 12px; bottom: 12px; display: flex; gap: 2px; align-items: center; padding: 4px; border-radius: 12px; white-space: nowrap; background: #15181dee; color: #f1f3f6; font-size: 15px; opacity: 0; transition: opacity .2s; }
+#tools.show, #tools:focus-within { opacity: 1; }
+#tools button { font: inherit; color: inherit; min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 9px; background: none; cursor: pointer; }
+#tools button:hover { background: #ffffff1f; }
+#tools button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+#tools button:disabled { opacity: .4; }
+#tools span { padding: 0 8px; }
+@media (max-width: 480px) { #tools { right: 4px; left: 4px; justify-content: center; font-size: 14px; } #tools button { padding: 0 8px; } }
+
+/* The speaker's window: this slide, what to say, and what comes next. */
+#speaker { display: none; }
+.speaking body { background: #15181d; }
+.speaking #speaker { position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr auto; gap: 16px; padding: 20px; color: #f1f3f6; font-size: 22px; margin-left: 56%; overflow: auto; }
+.speaking #speaker time { font-size: 44px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.speaking #speaker p { margin: 0; white-space: pre-line; }
+.speaking #speaker .then { color: #a7b0bc; font-size: 18px; }
+.speaking #tools { opacity: 1; right: auto; left: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #stage > .painting, .slide, .slide.on, .slide > .thing, .slide.on > .thing, .slide.on .chart i, .slide.on .line polyline { transition: none !important; }
+}
+/* Printing, also to PDF: every slide on a page of its own, each with its part of the painting. */
+@page { size: 960px 540px; margin: 0; }
+@media print {
+  html, body { height: auto; overflow: visible; background: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; transition: none !important; }
+  #tools, #speaker, #stage > .painting { display: none !important; }
+  #stage { position: static; transform: none !important; height: auto; overflow: visible; background: none; }
+  .slide { position: relative; height: 540px; overflow: hidden; visibility: visible; opacity: 1; break-after: page; break-inside: avoid; }
+  .slide:last-of-type { break-after: auto; }
+  /* A tall picture would be cut at the end of the page, so paper gets only its part of it. */
+  .slide > .painting { display: block; height: 540px; transform: none; background-size: var(--wide) auto; background-position: var(--left) var(--top); }
+  .slide > .thing { opacity: 1; transform: none; }
+  .columns i { height: var(--size); }
+  .bars i { width: var(--size); }
+  .line polyline { stroke-dashoffset: 0; }
+}

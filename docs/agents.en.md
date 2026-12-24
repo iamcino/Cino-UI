@@ -181,6 +181,13 @@ Use `SetupLayout`, see [Setup window](setup.en.md). One screen, the good choice 
 
 Follow the [email skill](../tools/skills/cino-ui-email/SKILL.md): pick a template, fill the fields, let `tools/web_email.py` check it. Never write the HTML by hand, and never invent a price, a date or a review.
 
+### A presentation
+
+1. Write the titles first, each a sentence that says something. Read in a row they must tell a story; until they do, build nothing.
+2. Write the talk into a JSON file and let [`tools/deck.py`](slides.en.md) make the PowerPoint file and the page. When it says that text is too long, use fewer words; do not look for a way to shrink them.
+3. Figures come from a real source, named in `notes`. No figures, no chart.
+4. Open every slide and look before you send it, and say which program you looked with.
+
 ### A phone or a tablet
 
 Not the desktop made smaller: one task per screen, the action within reach of the thumb, detail as a sheet. Parts: `MobileShell`, `NavBar`, `BottomSheet`, see [layout 9](layouts.en.md#9-phone-and-tablet).

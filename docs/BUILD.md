@@ -95,6 +95,7 @@ CI chạy tất cả ở mỗi pull request. Mã thoát 0 là đạt.
 | `python tools/web_icons.py --check` | Icon web khớp icon của kit |
 | `python tools/line_svg.py --check` | Icon nét khớp các phần của icon kính |
 | `python tools/web_email.py --check` | Mẫu email khớp theme và đặc tả |
+| `python tools/deck.py --selftest` | Bài thuyết trình: màu khớp chất liệu, chữ đọc được trên tranh, PPTX và web đủ nội dung |
 | `python tools/feature_check.py` | Không kéo theo feature bị cấm |
 | `python tools/lock_check.py` | `Cargo.toml` và mọi `Cargo.lock` cùng phiên bản |
 | `python tools/junk-guard.py` | Không có tệp sinh ra hoặc tệp nháp |

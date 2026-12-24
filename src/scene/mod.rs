@@ -24,6 +24,8 @@ pub mod stage;
 pub mod story;
 mod tet;
 #[cfg(test)]
+mod deck;
+#[cfg(test)]
 mod web;
 
 /// The window a scene is made for, in logical pixels.

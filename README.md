@@ -164,6 +164,7 @@ cargo run -p cino-ui-gallery
 | Dùng khung cửa sổ, Mica, icon khay | [Cửa sổ Windows](docs/windows.md) |
 | Dùng theme Liquid Glass | [Liquid Glass](docs/liquid-glass.md) |
 | Làm app Android | [App mẫu](examples/mobile/README.md) |
+| Làm bài thuyết trình, PowerPoint và web | [Thuyết trình](docs/slides.md) |
 | Làm web, landing, email | [Web](web/README.md), [Email](web/email/README.md) |
 | Lên bản mới | [Nâng phiên bản](docs/UPGRADING.md) |
 | Hiểu vì sao kit làm vậy | [Thiết kế](docs/DESIGN.md), [Skill thiết kế](tools/skills/README.md) |
