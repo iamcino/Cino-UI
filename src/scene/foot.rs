@@ -35,7 +35,7 @@ fn view(q: Surface, scale: f32) -> Paint {
     let place = move |x: f32, y: f32| (left + x * across, bottom - (q.height - y) * (bottom - top) / q.height);
     let draw: Paint = match q.kind {
         Kind::Porcelain => {
-            let pond = porcelain::Pond::new();
+            let pond = porcelain::Pond::foot();
             Box::new(move |x, y| pond.at(x, y, q.dark).0)
         }
         Kind::Glass | Kind::Paper => {
@@ -167,4 +167,21 @@ fn trim(q: Surface) -> Paint {
 /// The scene as a surface sees it, with the margin every surface has.
 pub(crate) fn at(paint: &Paint, sx: f32, sy: f32) -> Px {
     paint(sx - PAD, sy - PAD)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn no_figure_of_the_porcelain_foot_is_cut_by_its_top_edge() {
+        let pond = porcelain::Pond::foot();
+        let top = cut(Kind::Porcelain)[1];
+        for x in 0..WIDTH as i32 {
+            for y in 0..6 {
+                let p = pond.at(x as f32, top + y as f32, false).0;
+                assert!(p.a < 0.02, "ink at {x}, {y} below the top edge");
+            }
+        }
+    }
 }

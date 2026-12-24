@@ -199,10 +199,10 @@ impl Pond {
         }
     }
 
-    fn bamboo(&mut self) {
-        for (foot, top, lean, at) in [((718., 470.), 206., 20., 0.02), ((746., 476.), 268., -8., 0.06)] {
+    /// Two canes, each from its foot to `top`, in `joints` pieces, and the leaves on them.
+    fn bamboo(&mut self, canes: [(P, f32, f32, f32); 2], joints: usize, sprays: &[(P, f32, f32, f32)]) {
+        for (foot, top, lean, at) in canes {
             let (x, y): P = foot;
-            let joints = 7;
             let point = |t: f32| (x + lean * t * t, y + (top - y) * t);
             for i in 0..joints {
                 let (a, b) = (i as f32 / joints as f32, (i + 1) as f32 / joints as f32 - 0.010);
@@ -214,17 +214,7 @@ impl Pond {
                 self.put(vec![(b.0 - thick, b.1), (b.0, b.1 - 1.), (b.0 + thick, b.1)], 0.9, Kind::Stem, t, 0.02);
             }
         }
-        for (a, side, size, at) in [
-            ((722., 394.), -1., 0.95, 0.16),
-            ((726., 356.), 1., 0.75, 0.19),
-            ((729., 319.), -1., 1.15, 0.20),
-            ((733., 281.), 1., 0.8, 0.23),
-            ((735., 244.), -1., 1.0, 0.25),
-            ((738., 206.), -1., 0.7, 0.28),
-            ((738., 206.), 1., 0.6, 0.28),
-            ((741., 416.), 1., 0.7, 0.17),
-            ((739., 357.), -1., 0.7, 0.21),
-        ] {
+        for &(a, side, size, at) in sprays {
             self.spray(a, side, size, at);
         }
         // grass on the bank
@@ -239,9 +229,36 @@ impl Pond {
 
     pub fn new() -> Self {
         let mut pond = Pond { shapes: vec![] };
-        pond.bamboo();
+        pond.bamboo([((718., 470.), 206., 20., 0.02), ((746., 476.), 268., -8., 0.06)], 7, &[
+            ((722., 394.), -1., 0.95, 0.16),
+            ((726., 356.), 1., 0.75, 0.19),
+            ((729., 319.), -1., 1.15, 0.20),
+            ((733., 281.), 1., 0.8, 0.23),
+            ((735., 244.), -1., 1.0, 0.25),
+            ((738., 206.), -1., 0.7, 0.28),
+            ((738., 206.), 1., 0.6, 0.28),
+            ((741., 416.), 1., 0.7, 0.17),
+            ((739., 357.), -1., 0.7, 0.21),
+        ]);
         pond.swimming(Place { at: (404., 447.), size: 0.90, turn: 0., left: false }, 0.46);
         pond.flying(Place { at: (196., 356.), size: 0.98, turn: -0.10, left: false }, 0.80);
+        pond
+    }
+
+    /// The pond as the foot of a window shows it, from y = 368 down. A figure cut by the
+    /// top edge reads as a stray line, so everything here fits whole: young bamboo, and
+    /// both swans on the water.
+    pub fn foot() -> Self {
+        let mut pond = Pond { shapes: vec![] };
+        pond.bamboo([((718., 470.), 386., 8., 0.02), ((746., 476.), 406., -4., 0.06)], 4, &[
+            ((720., 440.), -1., 0.62, 0.16),
+            ((722., 418.), 1., 0.50, 0.19),
+            ((724., 400.), -1., 0.70, 0.20),
+            ((726., 387.), 1., 0.50, 0.25),
+            ((743., 424.), -1., 0.50, 0.21),
+        ]);
+        pond.swimming(Place { at: (404., 447.), size: 0.90, turn: 0., left: false }, 0.46);
+        pond.swimming(Place { at: (176., 452.), size: 0.66, turn: 0., left: true }, 0.80);
         pond
     }
 

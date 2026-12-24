@@ -6,6 +6,10 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Fixed
+
+- Chân cửa sổ của Sứ (`MaterialGround` có `foot`): cửa sổ rộng không còn cắt ngang thiên nga đang bay và ngọn tre; mọi hình đều nằm trọn, hai thiên nga cùng bơi, tre thấp hơn. / The porcelain foot of a window (`MaterialGround` with `foot`): a wide window no longer slices through the flying swan and the bamboo tops; every figure fits whole, both swans swim, the bamboo is younger.
+
 ## [0.16.1] - 2026-12-24
 
 ### Added
