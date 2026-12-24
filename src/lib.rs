@@ -28,7 +28,6 @@ pub mod accessibility;
 mod os_events;
 #[cfg(feature = "runtime")]
 pub mod prefs;
-pub mod chart;
 pub mod color;
 #[cfg(feature = "glass-optics")]
 pub mod glass;
