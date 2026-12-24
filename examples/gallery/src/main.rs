@@ -1067,13 +1067,14 @@ fn table_sort_number(column: i32, cell: &str) -> f64 {
 /// `cino-ui-mobile --render <dir>` drew.
 /// The setup window at the end of its work, in the season and in each material.
 fn render_setups(only: &str, dir: &Path, meta: &cino_ui::render::Meta) -> Result<(), slint::PlatformError> {
-    let looks = [("setup", 4), ("setup-porcelain", 0), ("setup-glass", 1), ("setup-paper", 2), ("setup-ink", 3)];
+    let looks = [("setup", 4), ("setup-porcelain", 0), ("setup-glass", 1), ("setup-paper", 2), ("setup-ink", 3), ("setup-tet", 5)];
     for (name, kind) in looks.into_iter().filter(|s| only.is_empty() || s.0 == only) {
         for v in cino_ui::render::VARIANTS {
             let ui = SetupWindow::new()?;
             ui.global::<Theme>().set_dark(v.dark);
             ui.global::<Lang>().set_english(v.english);
             ui.global::<Motion>().set_reduced(true);
+            ui.global::<Material>().set_season(kind.max(4));
             ui.global::<Material>().set_kind(kind);
             ui.set_state(SetupState::Done);
             let stage = cino_ui::bind_setup!(ui, SetupStage, cino_ui::scene::mark::Mark::default());
@@ -1105,11 +1106,11 @@ fn render_showcase(args: &[String], dir: &Path) -> Result<(), slint::PlatformErr
     }
     // (name, scene, Liquid Glass)
     let phones = arg_value(args, "--phones").map(PathBuf::from);
-    let mut scenes = vec![("overview", 0, false), ("notes", 1, false), ("settings", 2, false), ("glass", 0, true), ("small", 4, false)];
+    let mut scenes = vec![("overview", 0, false), ("notes", 1, false), ("settings", 2, false), ("glass", 0, true), ("small", 4, false), ("small-tet", 4, false)];
     if phones.is_some() {
         scenes.push(("phones", 3, false));
     }
-    for (name, scene, glass) in scenes.into_iter().filter(|s| s.0.contains(&only)) {
+    for (name, scene, glass) in scenes.into_iter().filter(|s| only.is_empty() || s.0 == only) {
         for v in cino_ui::render::VARIANTS {
             let ui = ShowcaseWindow::new()?;
             let theme = ui.global::<Theme>();
@@ -1121,7 +1122,7 @@ fn render_showcase(args: &[String], dir: &Path) -> Result<(), slint::PlatformErr
             let (width, height) = if scene == 4 { (960, 520) } else { (1360, 880) };
             if scene == 4 {
                 cino_ui::bind_materials!(ui.global::<Material>());
-                ui.global::<Material>().set_kind(4);
+                ui.global::<Material>().set_kind(if name == "small" { 4 } else { 5 });
             }
             if name == "settings" {
                 theme.set_accent(slint::Color::from_rgb_u8(0xaf, 0x52, 0xde));

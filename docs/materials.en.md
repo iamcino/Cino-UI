@@ -18,7 +18,7 @@ Export the global from the app's main `.slint`:
 export { Theme, Lang, Material } from "@cino-ui";
 ```
 
-Connect it right after the window is made, and choose the material (0 porcelain, 1 glass, 2 paper, 3 ink, 4 the season):
+Connect it right after the window is made, and choose the material (0 porcelain, 1 glass, 2 paper, 3 ink, 4 Christmas, 5 Tết):
 
 ```rust
 let ui = MainWindow::new()?;
@@ -71,11 +71,24 @@ Every part is listed in [Components](components.en.md#materials).
 
 ## The season
 
-`Material.kind: 4` is Christmas, a material of its own: knitted wool. Cards and keys are knitted stitch by stitch, the colour of a chosen key runs from stitch to stitch, lines are running stitches, the foot of a window has firs and a reindeer as on a Christmas jumper, and the sounds are bells. It stands beside the four materials as a fifth choice and replaces none of them. `Material.season-name` is the name to show. The app decides when to offer it and when to put it away; remember the material people had before, and go back to it when the season ends.
+A season stands beside the four materials as a fifth choice and replaces none of them. `Material.season` is the season on offer (4 or 5), `Material.season-name` the name to show.
+
+`Material.kind: 4` is Christmas, a material of its own: knitted wool. Cards and keys are knitted stitch by stitch, the colour of a chosen key runs from stitch to stitch, lines are running stitches, the foot of a window has firs and a reindeer as on a Christmas jumper, and the sounds are bells.
+
+`Material.kind: 5` is Tết, the lunar new year: polished lacquer. The dark ground is black lacquer with gold dust, the light one eggshell ground flat. Touching a key polishes it: each coat shows as a ring, down to gold leaf or cinnabar. The cut edge shows the coats, and the sounds are a lacquered box, a zither and the drum of the festival.
+
+`cino_ui::season::on` says which season a day belongs to, from the computer's own date and without a network: Christmas from 1 December to 6 January, Tết from two weeks before its first day to a week after, with dates up to 2040. Remember the material people had before, and go back to it when the season ends.
+
+```rust
+let season = cino_ui::season::on(2027, 2, 6);
+if let Some(kind) = season {
+    ui.global::<Material>().set_season(kind as i32);
+}
+```
 
 ## The scene at the foot of a window
 
-`foot` of `MaterialGround` brings the scene of the setup to the foot of a window: the swan on the waves of porcelain, the ribbon of glass, folded paper hills, a landscape in ink, the jumper pattern of Christmas. It stands still and is drawn once. Keep that height free and put no text on it.
+`foot` of `MaterialGround` brings the scene of the setup to the foot of a window: the swan on the waves of porcelain, the ribbon of glass, folded paper hills, a landscape in ink, the jumper pattern of Christmas, the house and the pot of rice cakes of Tết. It stands still and is drawn once. Keep that height free and put no text on it.
 
 ```slint
 MaterialGround {
@@ -83,7 +96,7 @@ MaterialGround {
 }
 ```
 
-`ModeCard` and `TrayPanel` carry a line of trim from the same craft: waves that come in from one end, a line of spectrum, a folded strip, a brush stroke, a row of wool. Where a window has a `foot`, give `ModeCard` `scene: false`: one scene is enough.
+`ModeCard` and `TrayPanel` carry a line of trim from the same craft: waves that come in from one end, a line of spectrum, a folded strip, a brush stroke, a row of wool, a thread of gold. Where a window has a `foot`, give `ModeCard` `scene: false`: one scene is enough.
 
 ## Setup
 

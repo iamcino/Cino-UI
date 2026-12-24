@@ -78,7 +78,7 @@ fn text_reads_on_every_surface() {
     let m = ui.global::<Material>();
     m.set_bound(true);
     let mut bad = Vec::new();
-    for (index, kind) in [Kind::Porcelain, Kind::Glass, Kind::Paper, Kind::Ink, Kind::Christmas].into_iter().enumerate() {
+    for (index, kind) in [Kind::Porcelain, Kind::Glass, Kind::Paper, Kind::Ink, Kind::Christmas, Kind::Tet].into_iter().enumerate() {
         for dark in [false, true] {
             ui.global::<Theme>().set_dark(dark);
             m.set_kind(index as i32);
@@ -232,6 +232,14 @@ fn a_setup_goes_from_one_button_to_the_app() {
     let themes = ["Porcelain", "Glass", "Paper", "Ink", "Christmas"];
     let chosen = themes.map(|name| find(AccessibleRole::RadioButton, name).unwrap().accessible_checked());
     assert_eq!(chosen, [Some(true), Some(false), Some(false), Some(false), Some(false)]);
+    // In the other season the fifth place is Tết, and choosing it gives its own number.
+    let m = ui.global::<Material>();
+    m.set_season(5);
+    find(AccessibleRole::RadioButton, "Tết").unwrap().invoke_accessible_default_action();
+    assert_eq!((m.get_kind(), find(AccessibleRole::RadioButton, "Tết").unwrap().accessible_checked()), (5, Some(true)));
+    assert!(find(AccessibleRole::RadioButton, "Christmas").is_none());
+    find(AccessibleRole::RadioButton, "Porcelain").unwrap().invoke_accessible_default_action();
+    m.set_season(4);
     // The button has the focus, so Enter installs.
     ui.window().dispatch_event(WindowEvent::KeyPressed { text: Key::Return.into() });
     assert_eq!(ui.get_state(), SetupState::Working);

@@ -203,6 +203,7 @@ impl Synth {
                 self.crackle(t, 0.02, 5, 2200., 6000., v * 0.16, 2.);
             }
             Christmas => self.tongue(t, 1046.5 * p, v, 0.4),
+            Tet => self.zither(t, 587.3 * p, v, 0.5),
             Ink => {
                 let d = 1.;
                 self.hiss(t, 0.016, 1500., 900., 0.7, v * 0.28, |u| (1. - u).powi(3));
@@ -219,6 +220,7 @@ impl Synth {
             Paper => (310., 0.12, 0.0016),
             Ink => (300., 0.15, 0.002),
             Christmas => (310., 0.12, 0.0016),
+            Tet => (240., 0.09, 0.0010),
         };
         self.modes(t, f, v, &[(1., 1.), (1.9, 0.5), (3.1, 0.22)], tan, c, 0.09);
     }
@@ -257,7 +259,7 @@ impl Synth {
                     });
                 }
             }
-            Paper | Christmas => {
+            Paper | Christmas | Tet => {
                 self.hiss(t, dur, 2300. * a, 3300. * b, 0.9, v * 0.62, |u| {
                     hump(u) * (0.75 + 0.25 * (u * 61.).sin())
                 });
@@ -370,10 +372,120 @@ impl Synth {
             }
         }
     }
+    /// A string of a zither, plucked, its pitch settling as the hand lets go.
+    fn zither(&mut self, t: f32, f: f32, v: f32, d: f32) {
+        for h in 1..=8 {
+            let q = h as f32;
+            let (a, d) = (v / q.powf(1.25), d / (1. + 0.38 * (q - 1.)));
+            if f * q > 15_000. {
+                break;
+            }
+            self.at(t, d, |t, _| {
+                let bend = 0.0010 * (1. - (-t * 30.).exp());
+                (-6.9 * t / d).exp() * (1. - (-t / 0.0009).exp()) * (TAU * f * q * (t - bend * 0.3)).sin() * a
+            });
+        }
+        self.hiss(t, 0.010, 2600., 1800., 0.8, v * 0.35, |u| (1. - u).powi(3));
+    }
+    /// Knuckles on a lacquered box: a thin shell over dry wood.
+    fn tap(&mut self, t: f32, f: f32, v: f32) {
+        self.ring(t, f, v, &[(1., 1., 0.085), (2.32, 0.45, 0.055), (4.1, 0.20, 0.035)], 0.0004);
+        self.hiss(t, 0.008, 3200., 2200., 0.8, v * 0.5, |u| (1. - u).powi(3));
+    }
+    /// A palm that polishes: a soft rub that opens.
+    fn polish(&mut self, t: f32, dur: f32, v: f32) {
+        self.hiss(t, dur, 1900., 3800., 0.8, v, |u| (PI * u).sin().max(0.).powf(1.4));
+    }
+    /// The drum of the festival, struck in the middle.
+    fn drum(&mut self, t: f32, f: f32, v: f32, d: f32) {
+        for (q, a, k) in [(1., 1., 1.), (1.59, 0.5, 0.55), (2.14, 0.32, 0.4), (2.65, 0.18, 0.3)] {
+            let d = d * k;
+            self.at(t, d, |t, _| {
+                let glide = t + 0.0092 * (1. - (-t / 0.022).exp());
+                (-6.9 * t / d).exp() * (1. - (-t / 0.0012).exp()) * (TAU * f * q * glide).sin() * a * v
+            });
+        }
+        self.hiss(t, 0.04, 1400., 500., 0.6, v * 0.8, |u| (1. - u).powi(3));
+    }
+    /// Tết: lacquered wood, a zither in five notes, a drum and far firecrackers.
+    fn festival(&mut self, c: Cue) {
+        const D: f32 = 587.3;
+        const E: f32 = 659.3;
+        const G: f32 = 784.;
+        const A: f32 = 880.;
+        match c {
+            Press => self.tap(0., 410., 1.),
+            Release => self.tap(0., 560., 1.),
+            Select => {
+                self.tap(0., 520., 0.8);
+                self.zither(0.012, A, 0.5, 0.32);
+            }
+            Step => self.zither(0., G, 1., 0.4),
+            On | Vietnamese => {
+                self.polish(0., 0.14, 0.5);
+                self.zither(0.07, G, 0.8, 0.4);
+                self.zither(0.15, 2. * D, 1., 0.5);
+            }
+            Off | Close => {
+                self.zither(0., A, 0.9, 0.4);
+                self.zither(0.09, D, 0.9, 0.45);
+            }
+            Mixed => {
+                self.zither(0., D, 0.8, 0.35);
+                self.zither(0.075, E, 0.8, 0.35);
+                self.zither(0.15, A, 1., 0.5);
+            }
+            English => self.zither(0., D, 1., 0.5),
+            Open => {
+                self.polish(0., 0.22, 0.8);
+                self.zither(0.14, A, 0.6, 0.45);
+            }
+            Lift => self.polish(0., 0.18, 1.),
+            Drop => {
+                self.tap(0., 300., 1.);
+                self.tap(0.07, 330., 0.35);
+            }
+            Delete => {
+                self.polish(0., 0.16, 0.7);
+                self.zither(0.05, G, 0.6, 0.3);
+                self.tap(0.13, 300., 0.8);
+            }
+            Success => {
+                self.drum(0., 92., 0.9, 0.42);
+                self.drum(0.14, 98., 0.7, 0.42);
+                for (i, f) in [D, G, A, 2. * D].into_iter().enumerate() {
+                    self.zither(0.16 + i as f32 * 0.075, f, 0.45 + 0.05 * i as f32, 0.36);
+                }
+                self.crackle(0.22, 0.42, 26, 900., 4200., 0.22, 0.8);
+            }
+            Warning => {
+                self.zither(0., A, 0.8, 0.35);
+                self.zither(0.105, G, 0.8, 0.35);
+                self.zither(0.245, 2. * D, 1., 0.45);
+            }
+            Error => {
+                self.drum(0., 110., 1., 0.3);
+                self.drum(0.15, 82., 1., 0.34);
+                self.tap(0.15, 260., 0.6);
+            }
+            Notify => {
+                self.drum(0., 120., 0.35, 0.25);
+                self.zither(0.05, D, 0.9, 0.5);
+                self.zither(0.185, A, 1., 0.55);
+            }
+            Update => {
+                self.polish(0., 0.18, 0.6);
+                self.zither(0.10, D, 0.8, 0.5);
+                self.zither(0.20, 2. * D, 0.9, 0.5);
+            }
+        }
+    }
     fn play(&mut self, c: Cue) {
         let m = self.m;
-        if m == Christmas {
-            return self.bells(c);
+        match m {
+            Christmas => return self.bells(c),
+            Tet => return self.festival(c),
+            _ => {}
         }
         match c {
             Press => {
@@ -676,7 +788,7 @@ pub fn play(kind: Kind, cue: Cue) -> bool {
         } else {
             0
         };
-        // Windows reads the memory while it plays, so a sound is never freed: at most 155 of them, under 4 MB in all.
+        // Windows reads the memory while it plays, so a sound is never freed: one season at a time, at most 155 of them, under 4 MB in all.
         let Ok(mut made) = MADE.lock() else {
             return false;
         };
@@ -709,7 +821,7 @@ pub fn slint_play(kind: i32, cue: i32) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    const KINDS: [Kind; 5] = [Porcelain, Glass, Paper, Ink, Christmas];
+    const KINDS: [Kind; 6] = [Porcelain, Glass, Paper, Ink, Christmas, Tet];
     #[test]
     fn every_sound_is_short_and_never_harsh() {
         for k in KINDS {

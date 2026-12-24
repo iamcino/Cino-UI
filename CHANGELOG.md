@@ -8,10 +8,14 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ### Added
 
+- Tết, theme mùa thứ hai: `Material.kind: 5`, sơn mài. Chạm vào phím là mài qua các lớp sơn tới lá vàng hoặc son; bộ cài mài dần theo tiến độ tới khi hiện đêm giao thừa bên nồi bánh chưng; 19 tiếng riêng gồm gõ hộp sơn, đàn tranh, trống hội. Có đủ sáng và tối, không kèm file hình hay tiếng. / Tết, the second season: `Material.kind: 5`, polished lacquer. Touching a key grinds through the coats to gold leaf or cinnabar; the setup is polished open as the work goes on, until New Year's Eve by the pot of rice cakes is there; 19 sounds of its own from a lacquered box, a zither and the drum of the festival. Light and dark, with no picture or sound file.
+- `cino_ui::season::on(năm, tháng, ngày)`: cho biết hôm nay là mùa nào, có sẵn ngày Tết tới 2040. `Material.season` chọn mùa đưa ra làm lựa chọn thứ năm. / `cino_ui::season::on(year, month, day)` says which season a day belongs to, with the dates of Tết up to 2040. `Material.season` picks the season offered as the fifth choice.
 - `FrameConfig.clickable`: khai báo từng nút nằm trong hàng tiêu đề để bấm được, tính từ mép trái hoặc mép phải cửa sổ. / `FrameConfig.clickable`: list each control in the title row so that it takes clicks, measured from the left or the right edge of the window.
 
 ### Changed
 
+- Tên theme Giáng sinh trong `Material.season-name` nay là "Noel" ở tiếng Việt. / In Vietnamese, `Material.season-name` of Christmas now reads "Noel".
+- `Kind` và `Look` có thêm `Tet`: `match` không có nhánh `_` cần thêm một nhánh. / `Kind` and `Look` have a new variant `Tet`: a `match` without a `_` arm needs one more.
 - App dùng kit nhẹ hơn: `Icon`, `ProgressBar`, `StatTile`, `ToolbarButton`, `MaterialButton`, `MaterialKey`, `MaterialSwitch`, `MaterialOption`, `KeyPicker`, `NoticeStrip`, `CountdownPill` không còn bị Slint chép lại ở mỗi chỗ dùng. App mẫu điện thoại giảm từ 34,1 xuống 26,6 MB, hình vẽ ra không đổi. Nếu app tự đặt `opacity` trên một component đang tắt trong số này, độ mờ đó nay nhân thêm với độ mờ của kit. / Apps built on the kit are lighter: Slint no longer copies these components into every place that uses them. The phone sample went from 34.1 to 26.6 MB and draws the same pictures. If an app sets `opacity` on one of them while it is disabled, it now multiplies with the kit's dimming.
 
 ### Fixed

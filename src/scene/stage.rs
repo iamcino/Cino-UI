@@ -209,7 +209,7 @@ impl Director {
 /// What a stage tells the window.
 pub enum Show {
     Scene(Image),
-    /// Small round pictures of the five scenes.
+    /// Small round pictures of the scenes, in the order of [`Look::ALL`].
     Thumbs(Vec<Image>),
     State(i32),
     /// The look the scene has by now, and whether it is the dark one.
@@ -614,6 +614,7 @@ fn thumb(look: Look, dark: bool) -> SharedPixelBuffer<Rgba8Pixel> {
         Look::Paper => ([566.0, 262.0], 240.0),
         Look::Ink => ([706.0, 300.0], 210.0),
         Look::Christmas => ([548.0, 200.0], 250.0),
+        Look::Tet => ([468.0, 396.0], 200.0),
     };
     let scale = SIDE as f32 / wide;
     let mark = Mark { bars: Vec::new(), ..Mark::default() };

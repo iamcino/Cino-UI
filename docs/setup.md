@@ -65,13 +65,16 @@ Chữ "xong" chờ cảnh tới nơi mới hiện, nên hai thứ không bao gi�
 
 ## Mùa lễ
 
-`season: true` thêm Giáng sinh làm lựa chọn thứ năm (`material: 4`). Bộ cài thành hộp quà: mở nơ, ông già Noel giao từng mảnh logo.
+`season: true` thêm mùa trong `Material.season` làm lựa chọn thứ năm.
 
-Với bản cập nhật mang theo mùa, mở ở `state: upgrade` và `material: 4`. Cảnh mùa lo phần cập nhật, xong thì người dùng chọn theme họ thích. Hết mùa thì bỏ `season`.
+- Giáng sinh (`material: 4`): bộ cài thành hộp quà, mở nơ, ông già Noel giao từng mảnh logo.
+- Tết (`material: 5`): lớp sơn được mài dần theo tiến độ, hiện ra đêm giao thừa bên nồi bánh chưng, xong thì có pháo hoa.
+
+Với bản cập nhật mang theo mùa, mở ở `state: upgrade` và `material: 4` hoặc `5`. Cảnh mùa lo phần cập nhật, xong thì người dùng chọn theme họ thích. Hết mùa thì bỏ `season`.
 
 ## Logo của bạn
 
-`Mark` là hình của logo trong ô vuông 256: các thanh, và đường màu chạy qua chúng. Thanh cuối là thanh rơi vào chỗ. Kit tự vẽ các thanh bằng sứ, kính, giấy, mực.
+`Mark` là hình của logo trong ô vuông 256: các thanh, và đường màu chạy qua chúng. Thanh cuối là thanh rơi vào chỗ. Kit tự vẽ các thanh bằng sứ, kính, giấy, mực, và len hoặc sơn mài khi vào mùa.
 
 ```rust
 use cino_ui::scene::mark::{Bar, Mark};

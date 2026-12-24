@@ -45,6 +45,11 @@ One lamp for everything, at the upper left.
   pattern and spread of colour goes by whole stitches, never through one. A key is
   a patch sewn on with white thread, a line is a running stitch. A season is a
   material of its own, never one of the four in other colours.
+- **Lacquer** (the Tết theme, `src/lacquer.rs`) is coats over coats, ground flat. A
+  touch does not press it, it polishes it: brown, black, cinnabar and gold come out
+  in rings with a rough edge. The cut edge shows the coats as hairlines. Gold leaf
+  lies in squares and may be torn, but not under a word. Light is an eggshell
+  mosaic with faint cracks, dark is black lacquer with a little gold dust.
 
 ## One world
 

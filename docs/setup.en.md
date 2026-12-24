@@ -65,13 +65,16 @@ The word "done" waits until the scene gets there, so the two never disagree. `Se
 
 ## The season
 
-`season: true` adds Christmas as a fifth choice (`material: 4`). The setup becomes a present: the bow opens and Santa delivers the mark piece by piece.
+`season: true` adds the season in `Material.season` as a fifth choice.
 
-For an update that brings the season, open with `state: upgrade` and `material: 4`. The season does the updating, and at the end people pick the theme they like. When the season is over, take `season` away.
+- Christmas (`material: 4`): the setup becomes a present, the bow opens and Santa delivers the mark piece by piece.
+- Tết (`material: 5`): the lacquer is polished away as the work goes on, until New Year's Eve by the pot of rice cakes is there, and fireworks end it.
+
+For an update that brings the season, open with `state: upgrade` and `material: 4` or `5`. The season does the updating, and at the end people pick the theme they like. When the season is over, take `season` away.
 
 ## Your own mark
 
-`Mark` is the shape of your logo in a square of 256: its bars, and the line the colour runs along. The last bar is the one that falls in place. The kit makes the bars in porcelain, glass, paper and ink.
+`Mark` is the shape of your logo in a square of 256: its bars, and the line the colour runs along. The last bar is the one that falls in place. The kit makes the bars in porcelain, glass, paper and ink, and in wool or lacquer when the season is on.
 
 ```rust
 use cino_ui::scene::mark::{Bar, Mark};

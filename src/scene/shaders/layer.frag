@@ -50,6 +50,13 @@ void main() {
             v.rgb *= v.a > 0.0 ? n / v.a : 0.0;
             v.a = n;
             cover = 1.0;
+        } else if (H.z > 3.5) {
+            // Brown you can almost see through, a red film, then the picture.
+            vec3 c = vec3(0.1485, 0.055, 0.02475) + v.rgb * 0.22;
+            c = mix(c, v.rgb * vec3(0.80, 0.40, 0.26) + vec3(0.06, 0.012, 0.004), smoothstep(0.34, 0.48, z));
+            float gold = exp(-pow((z - 0.16) / 0.05, 2.0)) + 0.8 * exp(-pow((z - 0.46) / 0.05, 2.0));
+            v.rgb = mix(c, v.rgb, smoothstep(0.66, 0.90, z)) + gold * vec3(0.23, 0.13, 0.044);
+            cover = smoothstep(0.0, 0.12, z);
         } else if (H.z < 1.5) {
             v.rgb += vec3(exp(-pow((z - 1.4) / 0.9, 2.0)) * step(0.5, m) * 0.35) * v.a;
         }

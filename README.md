@@ -29,14 +29,14 @@ Viết bằng Slint cho app Rust trên Windows và Android, kèm CSS cùng màu 
 
 ---
 
-## Bốn chất liệu, một mùa lễ
+## Bốn chất liệu, hai mùa lễ
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/materials-dark-vi.webp">
   <img src="docs/images/materials-light-vi.webp" alt="Bộ cài ở bốn chất liệu: Sứ, Kính, Giấy, Mực">
 </picture>
 
-**Sứ** vẽ thiên nga, tre và sóng theo bình Chu Đậu. **Kính** uốn một dải pha lê. **Giấy** gấp núi, thả hạc. **Mực** loang thành sơn thuỷ. **Giáng sinh** là lựa chọn thứ năm, hết mùa thì cất đi.
+**Sứ** vẽ thiên nga, tre và sóng theo bình Chu Đậu. **Kính** uốn một dải pha lê. **Giấy** gấp núi, thả hạc. **Mực** loang thành sơn thuỷ. **Noel** đan len, **Tết** mài sơn: đúng mùa thì thành lựa chọn thứ năm, hết mùa thì cất đi.
 
 Mọi hình và tiếng đều tính ra trên máy. Không kèm file ảnh, không kèm file âm thanh. [Chất liệu và âm thanh](docs/materials.md) · [Bộ cài](docs/setup.md)
 
