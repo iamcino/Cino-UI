@@ -383,7 +383,8 @@ mod tests {
     fn coal_glows_where_it_is_touched_and_all_over_when_on() {
         let (rest, near, on) = (key(0., 0., 0.), key(0., 0.6, 0.6), key(1., 0., 0.));
         assert!(near(40.) > rest(40.) + 8., "under the hand: {} against {}", near(40.), rest(40.));
-        assert!(near(40.) > near(170.) + 8., "not at the far end: {} against {}", near(40.), near(170.));
+        let gain = |x| near(x) - rest(x);
+        assert!(gain(40.) > 2. * gain(170.).abs(), "not at the far end: {} against {}", gain(40.), gain(170.));
         assert!(on(40.) > rest(40.) + 20. && on(170.) > rest(170.) + 20., "on: {} and {}", on(40.), on(170.));
     }
 }

@@ -116,7 +116,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 |---|---|
 | `ThreeColumns`, `ColumnPlace`, `ColumnItem` | Các nơi, các mục trong một nơi, và mục đang mở là một tấm mà dòng được chọn là tab của nó; trang là children. Lên/Xuống để di chuyển, Trái/Phải để đổi cột; hẹp hơn `fold-width` thì các nơi thành một hàng phía trên danh sách |
 | `SelectionBar` | Nổi lên ở chân khung chứa khi `count` lớn hơn 0, đếm, và nói phần đã chọn cộng lại là bao nhiêu (`amount`, `amount-unit`); các nút là children |
-| `PreviewStage`, `PreviewSpot`, `PreviewRow` | Bản mẫu thật là children, cài đặt nằm dưới; viền trượt tới đúng phần mà dòng dưới con trỏ sẽ đổi. Nối `at` của tất cả với nhau |
+| `PreviewStage`, `PreviewSpot`, `PreviewRow` | Bản mẫu thật là children, cài đặt nằm dưới; viền trượt tới đúng phần mà dòng dưới con trỏ sẽ đổi. Nối `at` của tất cả với nhau. Trong bản mẫu, `parent` là cả sân khấu: đo bằng `sample-width` |
 | `CommandPalette`, `CommandItem` | Một dòng để gõ; dòng được chọn lún xuống cùng phím Enter. `typed` xin app `items` mới, `accepted(i)` chạy một mục, `dismissed` khi bấm Esc lúc dòng trống; chi tiết là children |
 | `KeyCap` | Phím trên màn hình lún cùng phím thật (`down`) |
 

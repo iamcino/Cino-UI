@@ -116,7 +116,7 @@ This page says what each component is for. The full list of properties is at the
 |---|---|
 | `ThreeColumns`, `ColumnPlace`, `ColumnItem` | Places, the things in one place, and the open thing as a sheet that the chosen row is a tab of; the page is the children. Up/Down move, Left/Right change the column; under `fold-width` the places become a line over the list |
 | `SelectionBar` | Rises over the foot of its parent when `count` is above 0, counts, and says what the selection adds up to (`amount`, `amount-unit`); its buttons are the children |
-| `PreviewStage`, `PreviewSpot`, `PreviewRow` | A real sample as the children, and settings under it; the outline glides to the part that the row under the pointer changes. Bind `at` of all of them together |
+| `PreviewStage`, `PreviewSpot`, `PreviewRow` | A real sample as the children, and settings under it; the outline glides to the part that the row under the pointer changes. Bind `at` of all of them together. In the sample, `parent` is the whole stage: measure with `sample-width` |
 | `CommandPalette`, `CommandItem` | One line to type in; the chosen row goes down with the Enter key. `typed` asks the app for new `items`, `accepted(i)` runs one, `dismissed` on Esc in an empty line; details as the children |
 | `KeyCap` | A key on the screen that goes down with the real one (`down`) |
 

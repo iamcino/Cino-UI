@@ -367,7 +367,8 @@ export component SelectionBar inherits Rectangle {
 export struct PreviewSpot { x: length, y: length, width: length, height: length }
 
 // The children are the sample: draw it with the real parts, not with a picture. The
-// outline glides to the part that the row under the pointer changes.
+// outline glides to the part that the row under the pointer changes. Inside the sample,
+// `parent` is the whole stage: measure with `sample-width` and `sample-height`.
 export component PreviewStage inherits Rectangle {
     in property <[PreviewSpot]> spots;
     // The row in use, -1 for none. Bind the `at` of every PreviewRow to it.
@@ -470,7 +471,7 @@ export component CommandPalette inherits Rectangle {
     property <length> step: 52px + Theme.line-grow;
     property <length> head: 92px + Theme.line-grow;
     property <length> foot: 64px;
-    property <length> list-width: root.width - 48px - (root.details-width > 0px ? root.details-width + 24px : 0px);
+    property <length> list-width: root.width - 48px - (root.details-width > 0px ? root.details-width + 40px : 0px);
     property <int> room: max(1, floor((root.height - root.head - 20px - root.foot) / root.step));
     property <int> first: 0;
     function show-row(i: int) {
@@ -607,6 +608,16 @@ export component CommandPalette inherits Rectangle {
                 if (event.delta-y > 0px) { root.first = max(0, root.first - 1); }
                 accept
             }
+        }
+        // More than fit: where the rows in sight stand among all.
+        if root.items.length > root.room: Rectangle {
+            x: parent.width + 8px;
+            y: parent.height * root.first / root.items.length;
+            width: 2px;
+            height: parent.height * root.room / root.items.length;
+            border-radius: 1px;
+            background: Material.ink2.with-alpha(0.5);
+            animate y { duration: Motion.fast; easing: Curves.decelerate; }
         }
         if root.items.length == 0: Line { x: 18px; y: 0px; height: root.step; text: root.empty-text; color: Material.ink2; }
     }

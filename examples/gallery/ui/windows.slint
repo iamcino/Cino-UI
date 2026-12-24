@@ -134,7 +134,7 @@ export component WindowsPage inherits Page {
                 for f[i] in ["ubuntu-26.04.iso", "workshop.mp4", "photos.zip"]: Rectangle {
                     x: 20px;
                     y: 48px + i * root.line;
-                    width: parent.width - 40px;
+                    width: stage.sample-width - 40px;
                     height: root.line;
                     Text { x: 0px; text: f; color: Material.ink; font-size: root.size * 1px; }
                     MaterialBar { x: 170px; width: 150px; height: 10px; part: 0.3 + 0.2 * i; }
@@ -148,7 +148,7 @@ export component WindowsPage inherits Page {
             }
             Title { text: Lang.t("Cửa sổ lệnh: CommandPalette", "Command window: CommandPalette"); }
             CommandPalette {
-                height: 360px;
+                height: 390px;
                 text <=> root.query;
                 current <=> root.command;
                 typed(t) => { root.status("typed-" + t); }
@@ -208,10 +208,10 @@ export component PartsPage inherits Page {
                 IconKey { glyph: Glyphs.alert; label: Lang.t("Thông báo", "Notices"); count: 4; }
                 IconKey { glyph: Glyphs.trash; label: Lang.t("Xoá", "Delete"); danger: true; }
                 IconKey { glyph: Glyphs.edit; label: Lang.t("Sửa", "Edit"); enabled: false; }
-                WordButton { text: Lang.t("Lưu", "Save"); primary: true; clicked => { root.status("save"); } }
-                WordButton { text: Lang.t("Để sau", "Later"); }
-                WordButton { text: Lang.t("Thu hồi", "Revoke"); danger: true; }
-                WordButton { text: Lang.t("Đang tắt", "Disabled"); enabled: false; }
+                VerticalLayout { alignment: center; WordButton { text: Lang.t("Lưu", "Save"); primary: true; clicked => { root.status("save"); } } }
+                VerticalLayout { alignment: center; WordButton { text: Lang.t("Để sau", "Later"); } }
+                VerticalLayout { alignment: center; WordButton { text: Lang.t("Thu hồi", "Revoke"); danger: true; } }
+                VerticalLayout { alignment: center; WordButton { text: Lang.t("Đang tắt", "Disabled"); enabled: false; } }
             }
             Title { text: Lang.t("Field", "Fields"); }
             SecretField { label: Lang.t("Mật khẩu", "Password"); placeholder: Lang.t("Nhập mật khẩu", "Type the password"); text <=> root.secret; }
