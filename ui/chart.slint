@@ -223,8 +223,8 @@ component Stream inherits Path {
     in property <bool> dim;
     viewbox-width: self.width / 1px;
     viewbox-height: self.height / 1px;
-    fill: root.marked ? Charts.strong : Material.ink;
-    opacity: (root.marked ? 0.62 : Theme.dark ? 0.16 : 0.10) * (root.dim ? 0.2 : 1);
+    fill: root.marked ? Charts.strong : Material.drawn ? Charts.middle : Material.ink;
+    opacity: (root.marked ? 0.62 : Material.drawn ? 0.34 : Theme.dark ? 0.16 : 0.10) * (root.dim ? 0.2 : 1);
     animate opacity { duration: Motion.base; easing: Curves.standard; }
 }
 
@@ -397,7 +397,9 @@ component TileCell {
         stroke-width: Theme.high-contrast ? 1px : 0px;
     }
     property <color> ink: root.tile.chosen ? Charts.on-strong : Material.ink;
-    animate ink { duration: root.bare ? Material.on-time : Motion.base; }
+    // The words turn when the colour has reached them (the times of src/live/mod.rs).
+    property <duration> run: Motion.reduced || !root.bare || Material.paper ? 0ms : Material.porcelain ? 300ms : Material.glass ? 460ms : Material.ink-kind ? 1050ms : Material.tet ? 850ms : 400ms;
+    animate ink { delay: root.run * 0.18; duration: root.bare ? max(60ms, root.run * 0.2) : Motion.base; easing: Curves.standard; }
     Text {
         x: 12px;
         y: 10px;
