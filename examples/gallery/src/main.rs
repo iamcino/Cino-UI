@@ -17,6 +17,8 @@ mod layout_tests;
 #[cfg(test)]
 mod font_tests;
 #[cfg(test)]
+mod chart_tests;
+#[cfg(test)]
 mod logo_tests;
 #[cfg(test)]
 mod material_tests;
@@ -227,6 +229,9 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
     let ui = GalleryWindow::new()?;
     ui.set_version(cino_ui::VERSION.into());
     cino_ui::bind_materials!(ui.global::<Material>());
+    // The pages before "Materials" show the kit as it is without one.
+    ui.global::<Material>().set_bound(false);
+    let _charts = cino_ui::bind_charts!(ui, Charts);
     ui.global::<Theme>()
         .set_dark(arg_value(args, "--theme").as_deref() != Some("light"));
     ui.global::<Lang>()
@@ -318,6 +323,7 @@ fn gallery_capture_state(page: &str) -> (i32, bool, bool) {
         "mobile" | "mobile-sheet" => 7,
         "materials" | "glass" | "paper" | "ink" => 8,
         "live" => 9,
+        "charts" => 10,
         _ => 0,
     };
     (index, page == "dialog", page == "sheet")
@@ -697,6 +703,10 @@ fn interactive() -> Result<(), slint::PlatformError> {
     cino_ui::windows::select_backend();
     let ui = GalleryWindow::new()?;
     ui.set_version(cino_ui::VERSION.into());
+    cino_ui::bind_materials!(ui.global::<Material>());
+    // The pages before "Materials" show the kit as it is without one.
+    ui.global::<Material>().set_bound(false);
+    let _charts = cino_ui::bind_charts!(ui, Charts);
 
     let saved_dark = std::env::var("GALLERY_LIGHT").is_err();
     let start_glass = std::env::var("GALLERY_GLASS").is_ok();
@@ -1150,7 +1160,7 @@ fn render_showcase(args: &[String], dir: &Path) -> Result<(), slint::PlatformErr
 fn render_pages(args: &[String], dir: &Path) -> Result<(), slint::PlatformError> {
     cino_ui::render::init()?;
     let pages = arg_value(args, "--pages")
-        .unwrap_or_else(|| "controls,lists,dialogs,icons,appearance,layouts,inputs,mobile,materials,glass,paper,ink,live".into());
+        .unwrap_or_else(|| "controls,lists,dialogs,icons,appearance,layouts,inputs,mobile,materials,glass,paper,ink,live,charts".into());
     let (width, height) = parse_size(&arg_value(args, "--size").unwrap_or_else(|| "1100x760".into()));
     let scale: f32 = arg_value(args, "--scale").and_then(|s| s.parse().ok()).unwrap_or(1.0);
     let meta = cino_ui::render::Meta {
@@ -1168,6 +1178,7 @@ fn render_pages(args: &[String], dir: &Path) -> Result<(), slint::PlatformError>
             ui.global::<Theme>().set_compact(has_flag(args, "--compact"));
             ui.global::<Theme>().set_touch(has_flag(args, "--touch"));
             cino_ui::bind_materials!(ui.global::<Material>());
+            let _charts = cino_ui::bind_charts!(ui, Charts);
             ui.global::<Material>().set_kind(match page {
                 "glass" => 1,
                 "paper" => 2,
@@ -1176,6 +1187,7 @@ fn render_pages(args: &[String], dir: &Path) -> Result<(), slint::PlatformError>
             });
             let (index, dialog, sheet) = gallery_capture_state(page);
             ui.set_page(index);
+            ui.global::<Material>().set_bound(index >= 8);
             ui.set_dialog_open(dialog);
             ui.set_sheet_open(sheet);
             ui.set_mobile_sheet_open(page == "mobile-sheet");

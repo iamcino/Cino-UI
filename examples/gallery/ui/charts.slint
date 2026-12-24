@@ -1,0 +1,97 @@
+// A gallery page: the charts that are the interface, drawn in the chosen material.
+
+import {
+    Theme, Lang, Page, GroupBox, Segmented, Material, MaterialGround, SmoothRect,
+    Charts, Band, BandChart, FlowMap, TileMap, WeekPainter,
+} from "@cino-ui";
+
+component Title inherits Text {
+    font-size: Theme.fs-title;
+    font-weight: 600;
+    color: Material.ink;
+}
+
+export component ChartsPage inherits Page {
+    callback status(string);
+    in-out property <int> band: -1;
+    property <[Band]> files: [
+        { label: "ubuntu-26.04.iso", text: Lang.t("42,1 MB/s", "42.1 MB/s"), values: [0, 10.6, 18.9, 28.6, 35.2, 27.9, 31.4, 39.0, 38.5, 39.6, 42.1, 34.6, 28.5, 32.9, 35.1, 35.3, 42.1, 43.1, 34.5, 32.1, 33.5, 30.5, 34.3, 43.1, 41.3, 36.3, 36.7, 32.4, 27.8, 34.8, 40.9] },
+        { label: "workshop-2026.mp4", text: Lang.t("31,0 MB/s", "31.0 MB/s"), values: [0, 0, 0, 0, 0, 0, 0, 0, 7.2, 13.4, 20.9, 29.9, 26.5, 18.7, 15.3, 19.1, 23.7, 23.9, 24.1, 28.6, 32.7, 29.7, 22.0, 18.3, 20.1, 21.2, 19.2, 20.1, 26.8, 32.7, 31.0] },
+        { label: "photos.zip", text: Lang.t("13,3 MB/s", "13.3 MB/s"), values: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3.9, 7.1, 8.2, 11.2, 8.8, 11.3, 15.3, 13.1, 13.2, 10.9, 8.0, 12.1, 13.2, 13.7, 14.8] },
+    ];
+    GroupBox {
+        title: Lang.t("Chất liệu", "Material");
+        VerticalLayout { padding: Theme.sp-3; Segmented { accessible-label: Lang.t("Chất liệu", "Material"); options: [Material.names[0], Material.names[1], Material.names[2], Material.names[3], Lang.t("Noel", "Christmas"), "Tết"]; current <=> Material.kind; } }
+    }
+    MaterialGround {
+        height: ground.preferred-height;
+        ground := VerticalLayout {
+            width: 100%;
+            height: self.preferred-height;
+            padding: 24px;
+            spacing: 18px;
+            alignment: start;
+            Title { text: Lang.t("Tốc độ từng file", "Speed of each file"); }
+            BandChart { height: 180px; label: Lang.t("Tốc độ từng file", "Speed of each file"); series: root.files; most: 90; current <=> root.band; clicked(i) => { root.status("band-" + i); } }
+            VerticalLayout {
+                spacing: 6px;
+                for f[i] in root.files: HorizontalLayout {
+                    spacing: 10px;
+                    VerticalLayout { alignment: center; SmoothRect { width: 12px; height: 12px; radius: 4px; fill: Charts.tone(i, root.files.length); } }
+                    Text { horizontal-stretch: 1; text: f.label; font-size: Theme.fs-body; font-weight: root.band == i ? 600 : 400; color: Material.ink; }
+                    Text { text: f.text; font-size: Theme.fs-body; color: Material.ink2; }
+                }
+            }
+            Title { text: Lang.t("1.284 lượt bị chặn hôm nay", "1,284 blocked today"); }
+            FlowMap {
+                height: 300px;
+                live: true;
+                label: Lang.t("Kết nối hôm nay", "Connections today");
+                from: [{ label: "Chrome", text: "3794" }, { label: "Windows", text: "1488" }, { label: "Steam", text: "718" }];
+                to: [{ label: Lang.t("Cho qua", "Allowed"), text: "4990" }, { label: Lang.t("Quảng cáo", "Ads"), text: "470", marked: true }, { label: "Tracker", text: "540", marked: true }];
+                flows: [
+                    { from: 0, to: 0, value: 3080 }, { from: 0, to: 1, value: 430 }, { from: 0, to: 2, value: 284 },
+                    { from: 1, to: 0, value: 1270 }, { from: 1, to: 2, value: 218 },
+                    { from: 2, to: 0, value: 640 }, { from: 2, to: 1, value: 40 }, { from: 2, to: 2, value: 38 },
+                ];
+                selected(i) => { root.status("flow-" + i); }
+            }
+            Title { text: Lang.t("Chọn thứ muốn bỏ", "Pick what can go"); }
+            TileMap {
+                height: 260px;
+                label: Lang.t("File lớn", "Large files");
+                tiles: [
+                    { label: "film.mkv", text: "8.2 GB", value: 8.2 },
+                    { label: "ubuntu-26.04.iso", text: "5.8 GB", value: 5.8, marked: true, chosen: true },
+                    { label: Lang.t("Sao lưu điện thoại", "Phone backup"), text: "4.6 GB", value: 4.6, marked: true },
+                    { label: "Blender", text: "3.1 GB", value: 3.1 },
+                    { label: "photos.zip", text: "1.1 GB", value: 1.1, marked: true },
+                    { label: "driver.exe", text: "0.7 GB", value: 0.7 },
+                ];
+                toggled(i) => { root.status("tile-" + i); }
+            }
+            HorizontalLayout {
+                spacing: 18px;
+                Title { horizontal-stretch: 1; text: Lang.t("Lịch tải trong tuần", "Download week"); }
+                brushes := Segmented { options: [Lang.t("Hết tốc độ", "Full speed"), "2 MB/s", Lang.t("Nghỉ", "Rest")]; }
+            }
+            week := WeekPainter {
+                height: 260px;
+                label: Lang.t("Lịch tải", "Download schedule");
+                brushes: brushes.options;
+                brush: brushes.current;
+                now: 83;
+                hours: [
+            0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 0,
+            0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 0,
+            0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 0,
+            0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 0,
+            0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 0
+                ];
+                painted(i) => { root.status("hour-" + i); }
+            }
+        }
+    }
+}

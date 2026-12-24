@@ -452,7 +452,7 @@ fn grey(values: &[u8]) -> Vec<u8> {
     values.iter().flat_map(|v| [*v; 4]).collect()
 }
 
-unsafe fn fill(gl: &glow::Context, size: [i32; 2], data: Option<&[u8]>) {
+pub(crate) unsafe fn fill(gl: &glow::Context, size: [i32; 2], data: Option<&[u8]>) {
     gl.tex_image_2d(
         glow::TEXTURE_2D,
         0,
@@ -466,12 +466,12 @@ unsafe fn fill(gl: &glow::Context, size: [i32; 2], data: Option<&[u8]>) {
     );
 }
 
-fn bytes(data: &[f32]) -> &[u8] {
+pub(crate) fn bytes(data: &[f32]) -> &[u8] {
     // SAFETY: any four bytes of an f32 are four valid u8.
     unsafe { std::slice::from_raw_parts(data.as_ptr().cast(), std::mem::size_of_val(data)) }
 }
 
-unsafe fn texture(gl: &glow::Context, wrap: u32) -> Result<glow::Texture, String> {
+pub(crate) unsafe fn texture(gl: &glow::Context, wrap: u32) -> Result<glow::Texture, String> {
     let texture = gl.create_texture()?;
     gl.bind_texture(glow::TEXTURE_2D, Some(texture));
     for (name, value) in [
@@ -486,7 +486,7 @@ unsafe fn texture(gl: &glow::Context, wrap: u32) -> Result<glow::Texture, String
     Ok(texture)
 }
 
-unsafe fn program(
+pub(crate) unsafe fn program(
     gl: &glow::Context,
     [vertex, fragment]: [&str; 2],
     attributes: &[&str],

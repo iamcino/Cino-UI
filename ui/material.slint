@@ -214,6 +214,8 @@ export component KeyFace inherits Rectangle {
     in property <bool> down;
     // A key that is on stays pushed in; a button comes back up.
     in property <bool> latches: true;
+    // Nothing is there while it is off: for a choice that lies in a tray.
+    in property <bool> bare: false;
     in property <length> radius: Material.r-key;
     in property <int> seed: 3;
     in property <length> touch-x: root.width / 2;
@@ -235,7 +237,7 @@ export component KeyFace inherits Rectangle {
     animate light { duration: root.down ? 80ms : Material.wet-time; easing: ease-out; }
     animate wet { duration: root.on ? Material.wet-time : 0ms; easing: ease-out; }
 
-    if !root.on: MaterialSurface {
+    if !root.on && !root.bare: MaterialSurface {
         width: root.width;
         height: root.height;
         part: MaterialPart.key;
@@ -259,6 +261,58 @@ export component KeyFace inherits Rectangle {
         touch-x: root.touch-x;
         touch-y: root.touch-y;
         opacity: root.fade;
+    }
+}
+
+// The moving part of a switch: the colour of the material runs through the groove, the
+// knob slides over it. No input of its own.
+export component SwitchFace inherits Rectangle {
+    in property <bool> on;
+    in property <bool> down;
+    in property <length> touch-x: root.width / 2;
+    in property <length> touch-y: root.height / 2;
+    property <float> at: root.on ? 1 : 0;
+    animate at { duration: Material.ink-kind || Material.tet ? Material.off-time : Motion.base; easing: Curves.decelerate; }
+    property <length> round: Material.paper ? 4px : Material.christmas ? 9px : Material.tet ? 6px : root.height / 2;
+    // Off: the outline carries the 3:1 edge. On: the colour does.
+    KeyFace {
+        width: 100%;
+        height: 100%;
+        on: root.on;
+        bare: true;
+        latches: false;
+        radius: root.round;
+        seed: 5;
+        touch-x: root.touch-x;
+        touch-y: root.touch-y;
+    }
+    SmoothRect {
+        width: 100%;
+        height: 100%;
+        radius: root.round;
+        fill: transparent;
+        stroke: Material.ink2.with-alpha(1 - root.at);
+        stroke-width: 1.5px;
+    }
+    // The knob is a small key of the same material; in ink, a drop.
+    Rectangle {
+        property <length> side: root.height - 8px + (root.down ? 3px : 0px);
+        animate side { duration: Motion.fast; easing: Curves.standard; }
+        x: 4px + root.at * (root.width - self.width - 8px);
+        y: 4px;
+        width: self.side;
+        height: root.height - 8px;
+        if !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.key; radius: Material.paper ? 2px : Material.christmas ? 7px : Material.tet ? 4px : parent.height / 2; seed: 7; }
+        // Dark or clear knobs carry the colour of the words, so the place is seen at a glance.
+        if Material.ink-kind || Material.glass || Theme.dark: SmoothRect {
+            property <length> inset: Material.ink-kind ? 0px : 1.5px;
+            x: self.inset;
+            y: self.inset;
+            width: parent.width - 2 * self.inset;
+            height: parent.height - 2 * self.inset;
+            radius: Material.paper ? 1px : Material.christmas ? 5.5px : Material.tet ? 2.5px : self.height / 2;
+            fill: Material.on-fill.mix(Material.ink2, root.at);
+        }
     }
 }
 
@@ -525,7 +579,7 @@ export component MaterialSwitch {
         root.toggled(root.checked);
     }
     property <float> at: root.checked ? 1 : 0;
-    animate at { duration: Material.ink-kind ? Material.off-time : Motion.base; easing: Curves.decelerate; }
+    animate at { duration: Motion.base; easing: Curves.decelerate; }
 
     width: 46px;
     height: 26px;
@@ -542,22 +596,29 @@ export component MaterialSwitch {
     // root has it into every place that uses it.
     Rectangle {
         opacity: root.enabled ? 1 : 0.45;
-        // Off: the outline carries the 3:1 edge. On: the colour does.
-        SmoothRect {
+        if Material.drawn: SwitchFace {
             width: 100%;
             height: 100%;
-            radius: Material.paper ? 4px : parent.height / 2;
+            on: root.checked;
+            down: ta.pressed;
+            touch-x: ta.has-hover ? ta.pressed-x : self.width / 2;
+        }
+        // Off: the outline carries the 3:1 edge. On: the colour does.
+        if !Material.drawn: SmoothRect {
+            width: 100%;
+            height: 100%;
+            radius: parent.height / 2;
             fill: Material.fill.with-alpha(root.at);
             stroke: root.checked ? Material.fill : Material.ink2;
             stroke-width: 1.5px;
         }
-        SmoothRect {
+        if !Material.drawn: SmoothRect {
             property <length> side: ta.pressed ? 18px : 16px;
             x: 5px + root.at * (parent.width - self.side - 10px);
             y: (parent.height - self.height) / 2;
             width: self.side;
             height: 16px;
-            radius: Material.paper ? 2px : self.height / 2;
+            radius: self.height / 2;
             fill: Material.on-fill.mix(Material.ink2, root.at);
             animate side { duration: Motion.fast; easing: Curves.standard; }
         }
