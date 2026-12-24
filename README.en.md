@@ -29,14 +29,14 @@ This is a setup window. The mark takes its colour with the progress, and the las
 
 ---
 
-## Four materials, one season
+## Four materials, two seasons
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/materials-dark-en.webp">
   <img src="docs/images/materials-light-en.webp" alt="The setup in four materials: porcelain, glass, paper, ink">
 </picture>
 
-**Porcelain** paints swans, bamboo and waves after a jar of Chu Dau. **Glass** bends one sheet of crystal. **Paper** folds hills and lets cranes go. **Ink** soaks into a landscape. **Christmas** is a fifth choice, put away when the season ends.
+**Porcelain** paints swans, bamboo and waves after a jar of Chu Dau. **Glass** bends one sheet of crystal. **Paper** folds hills and lets cranes go. **Ink** soaks into a landscape. **Christmas** knits and **Tết** polishes lacquer: each is a fifth choice in its season, put away when it ends.
 
 Every picture and sound is computed on the machine. No image files, no audio files. [Materials and sound](docs/materials.en.md) · [Setup window](docs/setup.en.md)
 

@@ -4,6 +4,7 @@
 use super::art::{clear, paint};
 use super::lens::Piece;
 use super::{Canvas, Look};
+use crate::lacquer::{leaf, shell};
 use crate::material::{fbm, hash, m3, mix, noise, sm, Fibre, V};
 use crate::wool::{fuzz, knit, yarn};
 use std::sync::Arc;
@@ -137,6 +138,8 @@ fn colours(look: Look, dark: bool) -> [V; 4] {
         (Look::Ink, true) => [[0.90, 0.905, 0.92], [0.97, 0.972, 0.98], [0.97, 0.972, 0.98], [0.76, 0.765, 0.79]],
         (Look::Christmas, false) => [[0.045, 0.300, 0.205], [0.090, 0.450, 0.300], [0.800, 0.125, 0.095], [0.86, 0.80, 0.70]],
         (Look::Christmas, true) => [[0.045, 0.300, 0.205], [0.090, 0.450, 0.300], [0.800, 0.125, 0.095], [0.52, 0.52, 0.56]],
+        (Look::Tet, false) => [[0.105, 0.045, 0.032], [0.900, 0.665, 0.270], [0.965, 0.930, 0.860], [0.300, 0.060, 0.035]],
+        (Look::Tet, true) => [[0.660, 0.105, 0.060], [0.900, 0.665, 0.270], [0.965, 0.930, 0.860], [0.150, 0.062, 0.040]],
     }
 }
 
@@ -156,7 +159,7 @@ pub(crate) fn picture(mark: &Mark, look: Look, dark: bool, part: MarkPart, side:
         .collect();
     let scale = side as f32 / 256.0;
     let paper = look == Look::Paper;
-    let round = if look == Look::Ink { 4.0 } else if paper { 2.5 } else if look == Look::Christmas { 9.0 } else { 7.0 };
+    let round = if look == Look::Ink { 4.0 } else if paper { 2.5 } else if look == Look::Christmas { 9.0 } else if look == Look::Tet { 5.0 } else { 7.0 };
     paint([256.0, 256.0], scale, move |x, y| {
         let mut px = clear();
         for (i, bar) in &bars {
@@ -196,6 +199,26 @@ pub(crate) fn picture(mark: &Mark, look: Look, dark: bool, part: MarkPart, side:
                     };
                     px.over(c, (1.0 - sm(-1.0, 9.0, edge)) * 0.18 * alpha);
                     px.over(c, (1.0 - sm(-1.1, 0.8, edge)) * (1.0 - gap * dry) * alpha);
+                }
+                Look::Tet => {
+                    // A flat board, its ground edge showing every coat.
+                    px.over([0.03, 0.01, 0.0], soft(3.0, 8.0, 10.0) * 0.46);
+                    px.over([0.03, 0.01, 0.0], soft(0.8, 2.2, 2.6) * 0.40);
+                    let face = if bare {
+                        c.map(|v| v * (0.80 + 0.44 * fbm(x * 0.03, y * 0.03, 114)))
+                    } else if *i == last {
+                        shell(x, y, 11.0, c, [0.36, 0.17, 0.09], 0.60)
+                    } else if *i == 0 && last > 1 {
+                        c.map(|v| v * (0.72 + 0.60 * fbm(x * 0.024, y * 0.024, 115)))
+                    } else {
+                        leaf(x * 1.25, y * 1.25, 2.0, c, [0.60, 0.16, 0.06], 0.75)
+                    };
+                    px.over(face, cover(d));
+                    for (at, ring) in [(1.4, [0.055, 0.022, 0.015]), (4.0, [0.66, 0.13, 0.065]), (6.2, [0.93, 0.70, 0.32])] {
+                        px.over(ring, (1.0 - ((d + at).abs() - 1.0).max(0.0) / 0.9).clamp(0.0, 1.0) * cover(d) * if bare { 0.55 } else { 1.0 });
+                    }
+                    let gloss = (1.0 - (d + 9.4).abs() / 1.8).clamp(0.0, 1.0) * lit.max(0.0).powi(2);
+                    px.over([1.0; 3], gloss * if bare { 0.16 } else { 0.42 });
                 }
                 Look::Christmas => {
                     // A stuffed toy, knitted along the bar.

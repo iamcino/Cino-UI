@@ -2,7 +2,8 @@
 //! setup, only its lowest part. A low card has words there and gets one line of trim.
 
 use super::art::{clear, washi};
-use super::{fold, ink, porcelain, ribbon, Canvas, HEIGHT, WIDTH};
+use super::{fold, ink, porcelain, ribbon, tet, Canvas, HEIGHT, WIDTH};
+use crate::lacquer::leaf;
 use crate::material::{fbm, fibres, noise, sd, sm, Kind, Px, Surface, PAD, V};
 
 type Paint = Box<dyn Fn(f32, f32) -> Px + Send + Sync>;
@@ -13,6 +14,7 @@ fn cut(kind: Kind) -> [f32; 4] {
         Kind::Porcelain => [260.0, 368.0, 760.0, 500.0],
         Kind::Glass => [20.0, 330.0, 560.0, 500.0],
         Kind::Paper => [0.0, 244.0, 500.0, 496.0],
+        Kind::Tet => [190.0, 306.0, 700.0, 488.0],
         _ => [170.0, 318.0, 740.0, 500.0],
     }
 }
@@ -37,6 +39,10 @@ fn view(q: Surface, scale: f32) -> Paint {
         Kind::Porcelain => {
             let pond = porcelain::Pond::foot();
             Box::new(move |x, y| pond.at(x, y, q.dark).0)
+        }
+        Kind::Tet => {
+            let land = tet::foot(q.dark, (scale / across).clamp(0.5, 3.0));
+            Box::new(move |x, y| look_up(&land, x, y))
         }
         Kind::Glass | Kind::Paper => {
             let mut canvas = Canvas::new(WIDTH, HEIGHT, (scale / across).clamp(0.5, 3.0));
@@ -71,6 +77,7 @@ fn view(q: Surface, scale: f32) -> Paint {
         (Kind::Glass, false) => (0.45, 0.85),
         (Kind::Glass, true) => (0.45, 0.80),
         (Kind::Paper, _) => (0.30, 1.0),
+        (Kind::Tet, _) => (0.16, 0.96),
         _ => (0.30, 0.85),
     };
     Box::new(move |x, y| {
@@ -147,6 +154,15 @@ fn trim(q: Surface) -> Paint {
                     let ridge = (f - v).abs() * w / n;
                     p.over([1.0, 0.94, 0.84], (1.0 - sm(0.2, 0.9, ridge)) * 0.5);
                 }
+            }
+            // Two hairs of cinnabar, gold leaf rubbed thin between them.
+            Kind::Tet => {
+                let t = x / w;
+                let hair = |at: f32| (1.0 - ((up - at).abs() - 0.35).max(0.0) / 0.5).clamp(0.0, 1.0);
+                p.over([0.64, 0.14, 0.07], (hair(9.4) + hair(2.6)).min(1.0) * 0.85);
+                let worn = sm(0.30, 0.62, noise(x * 0.045, up * 0.35, 116) + 0.45 * (1.0 - t));
+                let gold = leaf(x * 2.0, up * 2.0, 3.0, [0.885, 0.655, 0.270], [0.62, 0.15, 0.06], 1.0);
+                p.over(gold, sm(3.4, 4.0, up) * sm(8.6, 8.0, up) * worn * 0.92);
             }
             // One stroke of the brush: it lands wet and leaves dry.
             _ => {

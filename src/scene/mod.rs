@@ -22,6 +22,7 @@ mod shape;
 mod sleigh;
 pub mod stage;
 pub mod story;
+mod tet;
 #[cfg(test)]
 mod web;
 
@@ -29,7 +30,7 @@ mod web;
 pub const WIDTH: f32 = 760.0;
 pub const HEIGHT: f32 = 500.0;
 
-/// The scenes: the four materials and Christmas.
+/// The scenes: the four materials and the seasons.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Look {
     Porcelain,
@@ -37,13 +38,14 @@ pub enum Look {
     Paper,
     Ink,
     Christmas,
+    Tet,
 }
 
 impl Look {
-    pub const ALL: [Self; 5] = [Self::Porcelain, Self::Glass, Self::Paper, Self::Ink, Self::Christmas];
-    /// 0..=3 as in the `Material` global, 4 the season.
+    pub const ALL: [Self; 6] = [Self::Porcelain, Self::Glass, Self::Paper, Self::Ink, Self::Christmas, Self::Tet];
+    /// 0..=3 as in the `Material` global, 4 Christmas, 5 Tết.
     pub fn from_index(i: i32) -> Self {
-        Self::ALL[i.clamp(0, 4) as usize]
+        Self::ALL[i.clamp(0, 5) as usize]
     }
 }
 

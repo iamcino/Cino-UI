@@ -12,6 +12,7 @@
 //! The painter runs in the app's own profile. With `opt-level = "z"` add
 //! `[profile.release.package.cino-ui] opt-level = 3` to the workspace root.
 
+use crate::lacquer;
 use crate::scene::foot;
 use crate::wool;
 use std::cell::RefCell;
@@ -27,17 +28,20 @@ pub enum Kind {
     Glass,
     Paper,
     Ink,
-    /// The season: paper in a snowy light, with a red accent and sleigh bells.
+    /// A season: knitted wool and sleigh bells.
     Christmas,
+    /// A season: lacquer that is polished down to gold leaf and eggshell, drum and zither.
+    Tet,
 }
 impl Kind {
-    /// `0` porcelain, `1` glass, `2` paper, `3` ink, `4` Christmas; anything else is porcelain.
+    /// `0` porcelain, `1` glass, `2` paper, `3` ink, `4` Christmas, `5` Tết; anything else is porcelain.
     pub fn from_index(i: i32) -> Self {
         match i {
             1 => Self::Glass,
             2 => Self::Paper,
             3 => Self::Ink,
             4 => Self::Christmas,
+            5 => Self::Tet,
             _ => Self::Porcelain,
         }
     }
@@ -226,6 +230,9 @@ fn mirror(n: V) -> (f32, f32) {
 fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
     if q.kind == Kind::Christmas {
         return wool::surface_at(q, s, sx, sy);
+    }
+    if q.kind == Kind::Tet {
+        return lacquer::surface_at(q, s, sx, sy);
     }
     let ox = (q.seed as f32 * 37.) % 300.;
     let on = q.on;
@@ -504,7 +511,7 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
             );
         }
         // ---- paper: every fibre scatters, so there is no mirror image at all ------------
-        (Kind::Paper, _) | (Kind::Christmas, _) => {
+        (Kind::Paper | Kind::Christmas | Kind::Tet, _) => {
             let key = q.part == Part::Key;
             let rough = (fbm(gx * 0.21, gy * 0.21, q.seed + 1) - 0.5) * if key { 1.1 } else { 1.3 };
             let d0 = d;
@@ -735,6 +742,9 @@ fn ground_at(m: Kind, dark: bool, fib: &Fibre, x: f32, y: f32, u: f32, v: f32) -
     if m == Kind::Christmas {
         return wool::ground_at(dark, x, y, v);
     }
+    if m == Kind::Tet {
+        return lacquer::ground_at(dark, x, y, u, v);
+    }
     let (x, y) = (x * GRAIN, y * GRAIN);
     let g = hash(x as i32, y as i32, 3) - 0.5;
     let cl = fbm(x * 0.012, y * 0.012, 9) - 0.5;
@@ -748,7 +758,7 @@ fn ground_at(m: Kind, dark: bool, fib: &Fibre, x: f32, y: f32, u: f32, v: f32) -
             };
             b.map(|c| c + g * 0.008)
         }
-        Kind::Paper | Kind::Christmas => {
+        Kind::Paper | Kind::Christmas | Kind::Tet => {
             let b: V = if dark {
                 m3([0.088, 0.046, 0.028], [0.170, 0.074, 0.034], v)
             } else {
@@ -796,6 +806,9 @@ fn rule_at(m: Kind, dark: bool, seed: u32, x: f32, y: f32, u: f32) -> Px {
     if m == Kind::Christmas {
         return wool::rule_at(dark, seed, x, y);
     }
+    if m == Kind::Tet {
+        return lacquer::rule_at(dark, seed, x, y, u);
+    }
     let (x, y) = (x * GRAIN, (y * GRAIN).floor() - 3.);
     let mut p = Px::clear();
     match m {
@@ -818,7 +831,7 @@ fn rule_at(m: Kind, dark: bool, seed: u32, x: f32, y: f32, u: f32) -> Px {
                 );
             }
         }
-        Kind::Paper | Kind::Christmas => {
+        Kind::Paper | Kind::Christmas | Kind::Tet => {
             if (0. ..1.).contains(&y) {
                 p.over(
                     if dark { [0.; 3] } else { [0.42, 0.29, 0.17] },
@@ -1198,7 +1211,7 @@ mod tests {
     }
     #[test]
     fn every_material_has_a_scene_and_a_low_card_gets_only_a_trim() {
-        for i in 0..5 {
+        for i in 0..6 {
             let kind = Kind::from_index(i);
             for dark in [false, true] {
                 // How many pixels are painted in the part above the lowest 18.

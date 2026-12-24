@@ -6,7 +6,7 @@ use super::figures;
 use super::lens::Piece;
 use super::mark::{Mark, Move};
 use super::shape::{Place, Shapes};
-use super::{fold, mix, ribbon, smooth, Look, HEIGHT, WIDTH};
+use super::{fold, mix, ribbon, smooth, tet, Look, HEIGHT, WIDTH};
 
 /// Where a scene is in its story. All numbers may be set by hand, so a scene can
 /// follow real work, stand still, or run backwards when the work failed.
@@ -36,18 +36,18 @@ pub const UNWRAPPED: f32 = 0.74;
 impl Look {
     /// Seconds the work takes when nothing real sets the pace.
     pub fn work(self) -> f32 {
-        if self == Look::Christmas {
-            6.2
-        } else {
-            3.9
+        match self {
+            Look::Christmas => 6.2,
+            Look::Tet => 5.6,
+            _ => 3.9,
         }
     }
     /// Seconds after the work until nothing moves any more.
     pub fn tail(self) -> f32 {
-        if self == Look::Christmas {
-            6.4
-        } else {
-            3.4
+        match self {
+            Look::Christmas => 6.4,
+            Look::Tet => 6.6,
+            _ => 3.4,
         }
     }
 }
@@ -86,6 +86,8 @@ pub(crate) enum Mode {
     Ink,
     /// Along the picture's map, with a soft edge.
     Reveal,
+    /// Lacquer that is polished away: the coats show as rings along the map.
+    Polish,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -224,6 +226,18 @@ pub(crate) fn frame(pose: &Pose, mark: &Mark) -> Frame {
                     ring,
                     dark: pose.dark,
                 }));
+            }
+            Look::Tet => {
+                ops.push(Op::Layer(Layer {
+                    mode: Mode::Polish,
+                    reach: t.min(1.0) * (1.0 - away),
+                    ..Layer::new(1, FULL)
+                }));
+                if since > LANDS && gone <= 0.0 {
+                    let mut s = Shapes::default();
+                    tet::sparks(&mut s, since - LANDS);
+                    ops.push(Op::Shapes(s));
+                }
             }
             Look::Christmas => {
                 for (k, i) in [3, 2, 1].into_iter().enumerate() {

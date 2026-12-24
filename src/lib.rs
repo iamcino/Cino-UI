@@ -37,9 +37,13 @@ pub mod render;
 pub mod haptics;
 pub mod layout;
 #[cfg(feature = "materials")]
+mod lacquer;
+#[cfg(feature = "materials")]
 pub mod material;
 #[cfg(feature = "materials")]
 pub mod scene;
+#[cfg(feature = "materials")]
+pub mod season;
 #[cfg(feature = "materials")]
 pub mod sound;
 #[cfg(feature = "materials")]

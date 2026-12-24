@@ -40,11 +40,14 @@ struct MaterialInk {
 }
 
 export global Material {
-    // 0 porcelain, 1 glass, 2 paper, 3 ink, 4 the season (Christmas). An app
-    // offers 4 only while the season lasts, and then goes back to what it had.
+    // 0 porcelain, 1 glass, 2 paper, 3 ink, and the seasons: 4 Christmas,
+    // 5 Tết. An app offers a season only while it lasts (`cino_ui::season::on`) and
+    // then goes back to what it had.
     in-out property <int> kind: 0;
     out property <[string]> names: [Lang.t("Sứ", "Porcelain"), Lang.t("Kính", "Glass"), Lang.t("Giấy", "Paper"), Lang.t("Mực", "Ink")];
-    out property <string> season-name: Lang.t("Giáng sinh", "Christmas");
+    // The season to offer as a fifth choice, 4 or 5, and its name.
+    in-out property <int> season: 4;
+    out property <string> season-name: root.season == 5 ? Lang.t("Tết", "Tết") : Lang.t("Noel", "Christmas");
     // On: keys and primary buttons take the app's accent (`Theme.accent-fill`)
     // instead of the material's own colour.
     in-out property <bool> theme-accent: false;
@@ -81,6 +84,8 @@ export global Material {
     out property <bool> ink-kind: root.drawn && root.kind == 3;
     // Knitted wool.
     out property <bool> christmas: root.drawn && root.kind == 4;
+    // Lacquer.
+    out property <bool> tet: root.drawn && root.kind == 5;
 
     private property <[MaterialInk]> light: [
         { fill: #1650b8, on-fill: #ffffff, ink: #101a2b, ink2: #4c5a70, words: #1650b8 },
@@ -88,6 +93,7 @@ export global Material {
         { fill: #b23a22, on-fill: #fffaf0, ink: #2a1c10, ink2: #665039, words: #a5341d },
         { fill: #15161a, on-fill: #ffffff, ink: #121317, ink2: #53545a, words: #121317 },
         { fill: #b3221a, on-fill: #ffffff, ink: #14302a, ink2: #45605a, words: #a3201a },
+        { fill: #a5190f, on-fill: #fff1d8, ink: #2b0f08, ink2: #6a4130, words: #9a1a0e },
     ];
     private property <[MaterialInk]> night: [
         { fill: #2f62c4, on-fill: #ffffff, ink: #eff3fa, ink2: #a9b4c6, words: #86b2ff },
@@ -95,8 +101,9 @@ export global Material {
         { fill: #f09a55, on-fill: #2a1003, ink: #f6ead6, ink2: #c4b097, words: #ffb878 },
         { fill: #eeeff2, on-fill: #0c0d10, ink: #f0f0f2, ink2: #a9a9b0, words: #f0f0f2 },
         { fill: #b8281f, on-fill: #ffffff, ink: #f6f3ea, ink2: #b7ccc3, words: #ffa294 },
+        { fill: #e2a745, on-fill: #2c0d04, ink: #ffeccb, ink2: #d9b78d, words: #f2bd62 },
     ];
-    private property <int> at: clamp(root.kind, 0, 4);
+    private property <int> at: clamp(root.kind, 0, 5);
     private property <MaterialInk> set: Theme.dark ? root.night[root.at] : root.light[root.at];
     private property <bool> own: root.drawn && !root.theme-accent;
     // Colour of a key that is on, and the text on it.
@@ -109,18 +116,19 @@ export global Material {
 
     // Corners: hard glaze and glass are round, cut paper is nearly square,
     // ink has no box at all.
-    out property <length> r-card: root.paper ? 5px : root.ink-kind ? 0px : root.christmas ? 14px : 18px;
-    out property <length> r-well: root.paper ? 4px : root.ink-kind ? 0px : root.christmas ? 12px : 13px;
-    out property <length> r-key: root.paper ? 5px : root.ink-kind ? 13px : root.christmas ? 11px : 14px;
-    out property <length> r-small: root.paper ? 3.5px : root.ink-kind ? 8px : 9.5px;
+    out property <length> r-card: root.paper ? 5px : root.ink-kind ? 0px : root.christmas ? 14px : root.tet ? 8px : 18px;
+    out property <length> r-well: root.paper ? 4px : root.ink-kind ? 0px : root.christmas ? 12px : root.tet ? 7px : 13px;
+    out property <length> r-key: root.paper ? 5px : root.ink-kind ? 13px : root.christmas ? 11px : root.tet ? 7px : 14px;
+    out property <length> r-small: root.paper ? 3.5px : root.ink-kind ? 8px : root.tet ? 5.5px : 9.5px;
 
     // How each material answers a finger. Glaze is hard: a short, dead stop.
     // Glass lights up from the touch. Paper is printed at once. Ink runs into
     // the fibres and slows as the root of time. Wool gives way softly, and its
-    // colour runs from stitch to stitch.
+    // colour runs from stitch to stitch. Lacquer does not move: a touch polishes
+    // it, and the coats below come out in rings.
     out property <duration> press-time: Motion.reduced ? 0ms : root.paper || root.christmas ? 110ms : root.glass ? 90ms : 60ms;
-    out property <duration> on-time: Motion.reduced ? 0ms : root.porcelain ? 190ms : root.glass ? 300ms : root.ink-kind ? 430ms : root.christmas ? 280ms : root.paper ? 0ms : 160ms;
-    out property <duration> off-time: Motion.reduced ? 0ms : root.porcelain ? 170ms : root.glass ? 220ms : root.ink-kind ? 400ms : root.paper || root.christmas ? 240ms : 160ms;
+    out property <duration> on-time: Motion.reduced ? 0ms : root.porcelain ? 190ms : root.glass ? 300ms : root.ink-kind ? 430ms : root.christmas ? 280ms : root.tet ? 420ms : root.paper ? 0ms : 160ms;
+    out property <duration> off-time: Motion.reduced ? 0ms : root.porcelain ? 170ms : root.glass ? 220ms : root.ink-kind ? 400ms : root.paper || root.christmas || root.tet ? 240ms : 160ms;
     out property <duration> wet-time: Motion.reduced ? 0ms : root.ink-kind ? 1300ms : 420ms;
 }
 
@@ -218,7 +226,7 @@ export component KeyFace inherits Rectangle {
     property <float> spread: root.on ? 1 : 0;
     property <float> fade: root.on ? 1 : 0;
     // A glazed or paper key that is on stays pushed in.
-    property <float> push: root.down || (root.on && root.latches && (Material.porcelain || Material.paper || Material.christmas)) ? 1 : 0;
+    property <float> push: root.down || (root.on && root.latches && (Material.porcelain || Material.paper || Material.christmas || Material.tet)) ? 1 : 0;
     property <float> light: Material.glass && root.down ? 1 : 0;
     property <float> wet: root.on ? 0 : 1;
     animate spread { duration: root.on ? Material.on-time : 0ms; easing: ease-out; }

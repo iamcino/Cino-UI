@@ -3,7 +3,7 @@
 
 use super::shape::hex;
 use super::mark::{picture, reached, Mark, MarkPart};
-use super::{christmas, ink, porcelain, Canvas, Look};
+use super::{christmas, ink, porcelain, tet, Canvas, Look};
 use crate::material::{fibres, hash, Fibre, Px, V};
 
 pub(crate) const W: f32 = super::WIDTH;
@@ -135,6 +135,8 @@ pub(crate) fn list(look: Look) -> &'static [usize] {
         Look::Paper => &[0, 13, 14, 15],
         Look::Porcelain => &[0, 13, 2, 1, 14, 15],
         Look::Ink => &[0, 13, 1, 2, 3, 4, 5, 14, 15],
+        // The coat is what shows first.
+        Look::Tet => &[0, 13, 1, 14, 15],
         // The present is what shows first.
         Look::Christmas => &[6, 7, 8, 9, 10, 11, 12, 0, 13, 3, 2, 1, 14, 15, 16, 17],
     }
@@ -206,6 +208,8 @@ pub(crate) fn one(slot: usize, look: Look, dark: bool, scale: f32, mark: &Mark) 
         (6..=9, Look::Christmas) => plain(paint(full, scale, christmas::wrap(slot - 6, mark))),
         (10 | 11, Look::Christmas) => plain(paint(full, scale, christmas::band(slot == 11))),
         (12, Look::Christmas) => plain(paint([BOW[2], BOW[3]], scale, christmas::bow())),
+        (0, Look::Tet) => plain(paint(full, scale, tet::coat(dark))),
+        (1, Look::Tet) => Picture { image: tet::picture(dark, scale), when: times(full, 0.5, tet::when) },
         _ => plain(Canvas::new(1.0, 1.0, 1.0)),
     }
 }

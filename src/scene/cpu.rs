@@ -266,6 +266,7 @@ impl<'a> Shade<'a> {
             let wide = match l.mode {
                 Mode::Glaze => 0.07,
                 Mode::Ink => 0.16,
+                Mode::Polish => 0.13,
                 _ => 0.05,
             };
             let z = (l.reach * (1.0 + wide) - m) / wide;
@@ -285,6 +286,19 @@ impl<'a> Shade<'a> {
                 }
                 c[3] = n;
                 cover = 1.0;
+            } else if l.mode == Mode::Polish {
+                // Brown you can almost see through, a red film, then the picture.
+                let seen = [c[0], c[1], c[2]];
+                let brown = [0.27, 0.10, 0.045];
+                let red = [seen[0] * 0.80 + 0.06, seen[1] * 0.40 + 0.012, seen[2] * 0.26 + 0.004];
+                let gold = (-((z - 0.16) / 0.05).powi(2)).exp() + 0.8 * (-((z - 0.46) / 0.05).powi(2)).exp();
+                let (a, b) = (smooth((z - 0.34) / 0.14), smooth((z - 0.66) / 0.24));
+                for k in 0..3 {
+                    let v = brown[k] * 0.55 + seen[k] * 0.22;
+                    let v = v + (red[k] - v) * a;
+                    c[k] = v + (seen[k] - v) * b + gold * [0.23, 0.13, 0.044][k];
+                }
+                cover = smooth(z / 0.12);
             } else if l.mode == Mode::Glaze && m > 0.5 {
                 let glint = (-((z - 1.4) / 0.9).powi(2)).exp() * 0.35 * c[3];
                 for c in &mut c[..3] {

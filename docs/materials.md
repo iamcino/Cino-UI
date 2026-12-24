@@ -18,7 +18,7 @@ Export global từ file `.slint` chính của app:
 export { Theme, Lang, Material } from "@cino-ui";
 ```
 
-Nối ngay sau khi tạo cửa sổ, rồi chọn material (0 Sứ, 1 Kính, 2 Giấy, 3 Mực, 4 mùa lễ):
+Nối ngay sau khi tạo cửa sổ, rồi chọn material (0 Sứ, 1 Kính, 2 Giấy, 3 Mực, 4 Noel, 5 Tết):
 
 ```rust
 let ui = MainWindow::new()?;
@@ -71,11 +71,24 @@ Danh sách đủ các thành phần nằm ở [Component](components.md#chất-l
 
 ## Theme mùa lễ
 
-`Material.kind: 4` là Giáng sinh, một chất liệu riêng: len đan. Thẻ và phím là len đan từng mũi, phím đang chọn đổi màu lan theo từng mũi, đường ngăn là mũi khâu, chân cửa sổ có cây thông và tuần lộc như trên áo len Noel, tiếng là tiếng chuông. Nó đứng cạnh bốn chất liệu như lựa chọn thứ năm, không thay chúng. `Material.season-name` là tên để hiện. App tự quyết định khi nào đưa ra và khi nào cất đi; nhớ chất liệu người dùng chọn trước đó để trả lại khi hết mùa.
+Theme mùa đứng cạnh bốn chất liệu như lựa chọn thứ năm, không thay chúng. `Material.season` là mùa đang đưa ra (4 hoặc 5), `Material.season-name` là tên để hiện.
+
+`Material.kind: 4` là Giáng sinh, một chất liệu riêng: len đan. Thẻ và phím là len đan từng mũi, phím đang chọn đổi màu lan theo từng mũi, đường ngăn là mũi khâu, chân cửa sổ có cây thông và tuần lộc như trên áo len Noel, tiếng là tiếng chuông.
+
+`Material.kind: 5` là Tết: sơn mài. Nền tối là sơn then rắc bụi vàng, nền sáng là vỏ trứng mài phẳng. Chạm vào phím là mài: từng lớp sơn hiện thành vòng rồi tới lá vàng hoặc son. Mép cắt cho thấy các lớp sơn, tiếng là gõ hộp sơn, đàn tranh và trống hội.
+
+`cino_ui::season::on` cho biết hôm nay là mùa nào, tính từ ngày trên máy, không cần mạng: Giáng sinh từ 1/12 tới 6/1, Tết từ hai tuần trước mùng một tới một tuần sau, có sẵn ngày tới năm 2040. Nhớ chất liệu người dùng chọn trước đó để trả lại khi hết mùa.
+
+```rust
+let season = cino_ui::season::on(2027, 2, 6);
+if let Some(kind) = season {
+    ui.global::<Material>().set_season(kind as i32);
+}
+```
 
 ## Cảnh ở chân cửa sổ
 
-`foot` của `MaterialGround` đưa cảnh của bộ cài xuống chân cửa sổ: thiên nga trên sóng của Sứ, dải pha lê của Kính, núi gấp của Giấy, sơn thuỷ của Mực, hoạ tiết áo len của Giáng sinh. Cảnh đứng yên và chỉ vẽ một lần. Chừa chiều cao đó, đừng đặt chữ lên.
+`foot` của `MaterialGround` đưa cảnh của bộ cài xuống chân cửa sổ: thiên nga trên sóng của Sứ, dải pha lê của Kính, núi gấp của Giấy, sơn thuỷ của Mực, hoạ tiết áo len của Giáng sinh, nếp nhà và nồi bánh chưng của Tết. Cảnh đứng yên và chỉ vẽ một lần. Chừa chiều cao đó, đừng đặt chữ lên.
 
 ```slint
 MaterialGround {
@@ -83,7 +96,7 @@ MaterialGround {
 }
 ```
 
-`ModeCard` và `TrayPanel` mang một đường viền cùng nghề: sóng vào từ một đầu, vạch quang phổ, giải giấy gấp, nét bút, hàng len. Cửa sổ đã có `foot` thì cho `ModeCard` `scene: false`, một cảnh là đủ.
+`ModeCard` và `TrayPanel` mang một đường viền cùng nghề: sóng vào từ một đầu, vạch quang phổ, giải giấy gấp, nét bút, hàng len, chỉ vàng. Cửa sổ đã có `foot` thì cho `ModeCard` `scene: false`, một cảnh là đủ.
 
 ## Bộ cài
 
