@@ -88,27 +88,9 @@ fn solids() -> &'static [Solid] {
             // The number that once was a delay: the next solids depend on it.
             d.next();
         };
-        for (s, o, z) in [
-            (0.13, -96., 30.),
-            (0.20, 104., 21.),
-            (0.30, -92., 40.),
-            (0.335, -130., 15.),
-            (0.40, 96., 34.),
-            (0.46, 128., 14.),
-            (0.55, -84., 28.),
-            (0.60, 78., 19.),
-            (0.68, -70., 20.),
-            (0.76, -58., 13.),
-            (0.84, -52., 16.),
-        ] {
+        // Few, and none of them in front of the mark.
+        for (s, o, z) in [(0.24, 118., 24.), (0.52, 74., 30.), (0.63, -86., 20.), (0.80, -62., 13.)] {
             put(&mut d, s, o, z, 1.);
-        }
-        for _ in 0..26 {
-            let s = d.within(0.08, 0.9);
-            let side = if d.next() < 0.5 { -1. } else { 1. };
-            let o = side * d.within(60., 135.);
-            let (z, a) = (d.within(1.8, 5.), d.within(0.5, 0.95));
-            put(&mut d, s, o, z, a);
         }
         all
     })

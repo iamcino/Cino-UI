@@ -118,11 +118,12 @@ fn trim(q: Surface) -> Paint {
                 let sea = porcelain::rim(w - x, up, q.dark);
                 p.over(sea.c, sea.a * sm(0.52, 0.74, t));
             }
-            // White light, taken apart at a cut edge.
+            // A cut edge in the two colours of the sheet, ice and lilac.
             Kind::Glass => {
                 let t = x / w;
-                let hue = |o: f32| 0.5 + 0.5 * (std::f32::consts::TAU * (t * 1.15 + o)).cos();
-                let c = [hue(0.55), hue(0.20), hue(0.88)].map(|v| if q.dark { 0.55 + v * 0.45 } else { 0.42 + v * 0.50 });
+                let turn = 0.5 - 0.5 * (std::f32::consts::TAU * (t * 0.9 + 0.05)).cos();
+                let (ice, lilac) = if q.dark { ([0.55, 0.86, 1.0], [0.84, 0.72, 1.0]) } else { ([0.36, 0.70, 0.98], [0.70, 0.56, 0.98]) };
+                let c: V = std::array::from_fn(|k| ice[k] + (lilac[k] - ice[k]) * turn);
                 let fade = sm(0.0, 0.25, t) * sm(1.0, 0.75, t);
                 p.over(c, (-((up - 5.0) / 0.8).powi(2)).exp() * fade * 0.8);
                 p.over(c, (-((up - 5.0) / 7.0).powi(2)).exp() * fade * 0.20);
