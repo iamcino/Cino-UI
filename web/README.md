@@ -18,7 +18,7 @@ Plain CSS, no build step, for web pages that should look like the Slint kit
 | `mobile.css` | 0.14.2: phone web apps and PWAs, the web twin of the Slint mobile parts: bottom tab bar (docked or a floating capsule that shrinks while the page scrolls down, search apart), rail from 600px and open rail from 840px, top app bar with a large title, lists, FAB, floating toolbar, bottom sheet. 44px controls and the safe area. Load it after `app.css`. |
 | `mobile.js` | 0.14.2, optional: the scroll-aware bars, the search button, swipe between tabs, the bottom sheet (scrim, grabber drag, Esc), folding the rail. Uses `app.js` for the tabs. |
 | `landing.css` | Landing pages for one app, 24 blocks `cino-lp-*` (see "Landing pages" below). Set the tone of the page with `--cino-tone-h` (hue) and `--cino-tone-c` (0 to 1); grounds, text, buttons and keys follow in light and dark. Load it after `components.css`. See `examples/landing.html`. |
-| `landing.js` | Optional: the tabs that choose the picture (`data-cino-tour`, arrow keys), words that explain themselves (`cino-lp-term`), the bench (`data-cino-bench`), and the mark that glides along `cino-lp-bar` to the section being read. Without it the page still reads; hide nothing important behind it. |
+| `landing.js` | Optional: the tabs that choose the picture (`data-cino-tour`, arrow keys), words that explain themselves (`cino-lp-term`), the bench (`data-cino-bench`), and the mark that glides along `cino-lp-bar` to the section being read; the bar leaves while the reader goes down and comes back at the first move up. Without it the page still reads; hide nothing important behind it. |
 | `season.js` | Optional: the season of a landing page. Puts `data-cino-season="christmas"` on `<html>` from 1 December to 6 January, by the reader's calendar, and nothing on other days. Load it in `<head>`. Stores and sends nothing. |
 | `scenes/` | The scenes of the materials for landing pages, light and dark, AVIF of 33 to 92 KB with a clear sky. The kit draws them: `tools/web_scenes.py`. |
 | `sw.js` | 0.14.2, optional: service worker, so a web app opens offline. Copy it to the root of the app. |
@@ -265,8 +265,8 @@ something to show; no page needs them all.
 | `cino-lp-tour` | The picture stays, the words choose it. Never moves by itself |
 | `cino-lp-strip`, `cino-lp-ledger` | Measured numbers; what the app does and does not do, in words, not switches |
 | `cino-lp-split`, `cino-lp-story`, `cino-lp-term`, `cino-lp-rows` | Heading beside long text, a word explained in place, question rows |
-| `cino-lp-close`, `__name` | The end: one button and the name, cut by the edge |
-| `cino-lp-land`, `cino-lp-scene` | The end as a landscape: the scene of a material with the name standing behind it (see below) |
+| `cino-lp-close`, `__app`, `__name` | The end: the icon and name of the app over one button. `__name` is the name set very large and cut by the edge, for a page without a scene |
+| `cino-lp-scene` | The scene of a material under that button (see below) |
 
 A bench row is in one state and shows what belongs to it:
 
@@ -291,17 +291,18 @@ finished.
 <body class="cino-lp" data-cino-material="paper">
 ...
 <footer class="cino-lp-field cino-lp-close">
-  <div class="cino-lp-wrap"><div class="cino-lp-close__top">...</div></div>
-  <div class="cino-lp-land" aria-hidden="true">
-    <p class="cino-lp-close__name">EasyKey</p>
-    <div class="cino-lp-scene cino-themed" data-cino-scene="paper">
-      <img class="cino-on-light" src="cino-ui/scenes/paper-light.avif" alt="" width="1520" height="1000" loading="lazy">
-      <img class="cino-on-dark" src="cino-ui/scenes/paper-dark.avif" alt="" width="1520" height="1000" loading="lazy">
-    </div>
-    <div class="cino-lp-scene cino-themed" data-cino-season="christmas">
-      <img class="cino-on-light" src="cino-ui/scenes/christmas-light.avif" alt="" width="1520" height="1000" loading="lazy">
-      <img class="cino-on-dark" src="cino-ui/scenes/christmas-dark.avif" alt="" width="1520" height="1000" loading="lazy">
-    </div>
+  <div class="cino-lp-wrap"><div class="cino-lp-close__top">
+    <p class="cino-lp-close__app"><img src="icon.svg" alt="" width="48" height="48">EasyKey</p>
+    <h2 class="cino-lp-title">...</h2>
+    <a class="cino-lp-cta" href="...">...</a>
+  </div></div>
+  <div class="cino-lp-scene cino-themed" aria-hidden="true" data-cino-scene="paper">
+    <img class="cino-on-light" src="cino-ui/scenes/paper-light.avif" alt="" width="1520" height="1000" loading="lazy">
+    <img class="cino-on-dark" src="cino-ui/scenes/paper-dark.avif" alt="" width="1520" height="1000" loading="lazy">
+  </div>
+  <div class="cino-lp-scene cino-themed" aria-hidden="true" data-cino-season="christmas">
+    <img class="cino-on-light" src="cino-ui/scenes/christmas-light.avif" alt="" width="1520" height="1000" loading="lazy">
+    <img class="cino-on-dark" src="cino-ui/scenes/christmas-dark.avif" alt="" width="1520" height="1000" loading="lazy">
   </div>
   <nav aria-label="Cuối trang">...</nav>
 </footer>
@@ -313,6 +314,7 @@ finished.
 - Keep `loading="lazy"`: a browser then fetches one picture of the four.
 - The same `cino-lp-scene` as the first child of `cino-lp-stage` lies behind the
   window in the hero; a phone does not show it there.
-- `--name-em` fits the name to the width, as without a scene.
+- One large text is enough here: do not add `cino-lp-close__name` to a page with a
+  scene.
 
 `demo.html` shows the tokens in both themes; `examples/` shows the page layouts.

@@ -1,4 +1,4 @@
-/* cino-ui web: landing patterns. Optional: the tour, the terms, the bench and the mark of the bar. */
+/* cino-ui web: landing patterns. Optional: the tour, the terms, the bench and the bar. */
 document.querySelectorAll("[data-cino-tour]").forEach(function (tour) {
   var tabs = Array.from(tour.querySelectorAll("[role=tab]"));
   function pick(tab, focus) {
@@ -91,4 +91,15 @@ document.querySelectorAll(".cino-lp-bar").forEach(function (bar) {
   links.forEach(function (link, part) { watch.observe(part); });
   bar.setAttribute("data-glide", "");
   new ResizeObserver(mark).observe(bar);
+});
+
+/* Bar: out of the way while the reader goes down, back at the first move up */
+document.querySelectorAll(".cino-lp-bar").forEach(function (bar) {
+  var last = window.scrollY;
+  window.addEventListener("scroll", function () {
+    var y = window.scrollY;
+    if (Math.abs(y - last) < 8) return;
+    bar.toggleAttribute("data-away", y > last && y > 200);
+    last = y;
+  }, { passive: true });
 });
