@@ -157,6 +157,7 @@ cargo run -p cino-ui-gallery
 | Tìm component | [Component](docs/components.md) |
 | Chọn bố cục | [Bố cục](docs/layouts.md) |
 | Dùng Sứ, Kính, Giấy, Mực, âm thanh | [Chất liệu](docs/materials.md) |
+| Dùng biểu đồ bấm được, tô được | [Biểu đồ](docs/charts.md) |
 | Làm bộ cài | [Bộ cài](docs/setup.md) |
 | Đổi màu, phông chữ, mật độ | [Giao diện](docs/theming.md) |
 | Dùng khung cửa sổ, Mica, icon khay | [Cửa sổ Windows](docs/windows.md) |

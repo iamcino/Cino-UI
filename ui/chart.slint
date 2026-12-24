@@ -2,7 +2,10 @@
 // one side to the other, tiles as large as what they hold, a week to paint on.
 // The shapes are computed in Rust; connect once after the window is made:
 //
-//     cino_ui::bind_charts!(ui.global::<Charts>());
+//     let _charts = cino_ui::bind_charts!(ui, Charts);
+//
+// On the graphics card (feature `gl`) the shapes are pieces of the window's material
+// and answer light and touch the way it does. Elsewhere they are flat.
 //
 // A picture never stands without its numbers in words, and every part of it can
 // be reached with the keyboard and read by a screen reader.
@@ -14,6 +17,7 @@ import { InputModality, FocusRing } from "focus.slint";
 import { Icon } from "icons.slint";
 import { Fluent } from "fluent.slint";
 import { Lang } from "lang.slint";
+import { Material } from "material.slint";
 
 export struct Band {
     label: string,
@@ -45,18 +49,99 @@ export struct Tile {
     chosen: bool,
 }
 
+// Where a chart is and what the finger does over it, for the painter.
+export struct ChartFrame {
+    id: int,
+    width: float,
+    height: float,
+    scale: float,
+    material: int,
+    dark: bool,
+    still: bool,
+    strong: color,
+    middle: color,
+    pale: color,
+    x: float,
+    y: float,
+    over: bool,
+    down: bool,
+}
+
+struct Tones {
+    strong: color,
+    middle: color,
+    pale: color,
+    // Text on the strong tone.
+    on: color,
+}
+
 export global Charts {
     pure callback bands([Band], float, float, float) -> [string];
+    pure callback band-at([Band], float, float, float, float, float) -> int;
     pure callback streams([FlowStream], int, int, float, float, float) -> [string];
     pure callback ends([FlowStream], int, int, float, float, bool) -> [float];
     pure callback tiles([Tile], float, float) -> [float];
+    pure callback box-at([float], float, float) -> int;
 
-    // The ground a tone is mixed with, and `n` tones of the accent from strong to pale.
-    out property <color> ink: Theme.high-contrast ? Theme.label : Theme.dark ? Theme.accent-fill : Theme.accent;
+    // The painter. `turn` goes up with every new picture, so they are asked for again.
+    in property <bool> lit: false;
+    in property <int> turn: 0;
+    // A new number for each chart that asks.
+    pure callback join() -> int;
+    pure callback band-picture(ChartFrame, int, [Band], float, int) -> image;
+    pure callback tile-picture(ChartFrame, int, [Tile], [float], float) -> image;
+    pure callback flow-picture(ChartFrame, int, [FlowStream], [FlowEnd], [FlowEnd], float, float, float, int, bool) -> image;
+    pure callback week-picture(ChartFrame, int, [int], int, float, float) -> image;
+    // True when charts are drawn as pieces of the material.
+    out property <bool> drawn: root.lit && Material.drawn;
+
+    // Three tones of each material, in the order of `Material.kind`.
+    property <[Tones]> light: [
+        { strong: #133799, middle: #5780d1, pale: #b8cff2, on: #ffffff },
+        { strong: #0d54ed, middle: #5ca8ff, pale: #adccff, on: #ffffff },
+        { strong: #bb341b, middle: #f18855, pale: #fbcb99, on: #ffffff },
+        { strong: #121214, middle: #66666a, pale: #c3c2bf, on: #ffffff },
+        { strong: #b21c21, middle: #6eab8a, pale: #ccd7c4, on: #ffffff },
+        { strong: #a3180f, middle: #e2a745, pale: #f1d095, on: #fff1d8 },
+    ];
+    property <[Tones]> night: [
+        { strong: #548afa, middle: #3357b2, pale: #1f3066, on: #071129 },
+        { strong: #6bb8ff, middle: #4c80ff, pale: #333d9e, on: #04102e },
+        { strong: #fc9947, middle: #a0421b, pale: #5c2512, on: #2a0f04 },
+        { strong: #e6e7ed, middle: #787985, pale: #3c3c46, on: #0d0d10 },
+        { strong: #f75e54, middle: #45785e, pale: #264537, on: #250606 },
+        { strong: #e2a745, middle: #8f180d, pale: #451b0d, on: #2c0d04 },
+    ];
     property <color> paper: Theme.dark ? #17181b : #ffffff;
+    property <color> accent: Theme.high-contrast ? Theme.label : Theme.dark ? Theme.accent-fill : Theme.accent;
+    property <int> at: clamp(Material.kind, 0, 5);
+    // Without a material, or with the app's own accent, the tones are the accent and two paler ones.
+    property <Tones> set: Material.drawn && !Material.theme-accent ? (Theme.dark ? root.night[root.at] : root.light[root.at])
+        : { strong: root.accent, middle: root.accent.mix(root.paper, 0.57), pale: root.accent.mix(root.paper, 0.20), on: Theme.on-accent };
+    out property <color> strong: root.set.strong;
+    out property <color> middle: root.set.middle;
+    out property <color> pale: root.set.pale;
+    out property <color> on-strong: root.set.on;
+    // Tone `i` of `n`, from strong to pale: for the swatch beside a row.
     public pure function tone(i: int, n: int) -> color {
-        return Theme.high-contrast ? Theme.label.with-alpha(1 - i / max(1, n)) : root.ink.mix(root.paper, 1 - i / max(1, n) * 0.86);
+        return Theme.high-contrast ? Theme.label.with-alpha(1 - i / max(1, n))
+            : i * 2 < n - 1 ? root.middle.mix(root.strong, i * 2 / max(1, n - 1))
+            : root.pale.mix(root.middle, i * 2 / max(1, n - 1) - 1);
     }
+    public pure function shade(t: float) -> color {
+        return t < 0.5 ? root.middle.mix(root.strong, t * 2) : root.pale.mix(root.middle, min(1, t) * 2 - 1);
+    }
+}
+
+// The picture of one chart, with room around it for the shadows.
+component Picture inherits Image {
+    in property <length> across;
+    in property <length> down;
+    x: -24px;
+    y: -24px;
+    width: root.across + 48px;
+    height: root.down + 48px;
+    image-fit: ImageFit.fill;
 }
 
 // The bands of `series` on top of each other, the first at the bottom. `current`
@@ -67,7 +152,28 @@ export component BandChart {
     in property <float> most: 100;
     in property <string> label;
     in-out property <int> current: -1;
+    // A click on a band.
+    callback clicked(int);
     property <int> count: root.series.length;
+    // A chart in high contrast stays flat, with the colours of the system.
+    property <bool> drawn: Charts.drawn && !Theme.high-contrast && root.id > 0;
+    property <int> id: Charts.lit ? Charts.join() : 0;
+    property <ChartFrame> frame: {
+        id: root.id,
+        width: root.width / 1px,
+        height: root.height / 1px,
+        scale: 1px / 1phx,
+        material: Material.kind,
+        dark: Theme.dark,
+        still: Motion.reduced,
+        strong: Charts.strong,
+        middle: Charts.middle,
+        pale: Charts.pale,
+        x: ta.mouse-x / 1px,
+        y: ta.mouse-y / 1px,
+        over: ta.has-hover,
+        down: ta.pressed,
+    };
     property <[string]> paths: Charts.bands(root.series, root.most, root.width / 1px, root.height / 1px);
     horizontal-stretch: 1;
     vertical-stretch: 1;
@@ -79,7 +185,8 @@ export component BandChart {
         accessible-label: s.label + ", " + s.text;
         accessible-item-index: i;
         accessible-item-count: root.count;
-        Path {
+        accessible-action-default => { root.clicked(i); }
+        if !root.drawn: Path {
             width: 100%;
             height: 100%;
             viewbox-width: root.width / 1px;
@@ -90,6 +197,25 @@ export component BandChart {
             animate opacity { duration: Motion.base; easing: Curves.standard; }
         }
     }
+    if root.drawn: Rectangle {
+        // The foot of the lowest band is the edge of the picture.
+        clip: true;
+        x: -24px;
+        y: -24px;
+        width: root.width + 48px;
+        height: root.height + 24px;
+        Picture { x: 0px; y: 0px; across: root.width; down: root.height; source: Charts.band-picture(root.frame, Charts.turn, root.series, root.most, root.current); }
+    }
+    ta := TouchArea {
+        function here() -> int {
+            return Charts.band-at(root.series, root.most, root.width / 1px, root.height / 1px, self.mouse-x / 1px, self.mouse-y / 1px);
+        }
+        changed mouse-x => { if (self.has-hover) { root.current = self.here(); } }
+        changed mouse-y => { if (self.has-hover) { root.current = self.here(); } }
+        changed has-hover => { root.current = self.has-hover ? self.here() : -1; }
+        mouse-cursor: root.current >= 0 ? pointer : default;
+        clicked => { if (self.here() >= 0) { root.clicked(self.here()); } }
+    }
 }
 
 component Stream inherits Path {
@@ -97,7 +223,7 @@ component Stream inherits Path {
     in property <bool> dim;
     viewbox-width: self.width / 1px;
     viewbox-height: self.height / 1px;
-    fill: root.marked ? Charts.ink : Theme.label;
+    fill: root.marked ? Charts.strong : Material.ink;
     opacity: (root.marked ? 0.62 : Theme.dark ? 0.16 : 0.10) * (root.dim ? 0.2 : 1);
     animate opacity { duration: Motion.base; easing: Curves.standard; }
 }
@@ -108,6 +234,8 @@ component End {
     in property <bool> chosen;
     in property <bool> dim;
     in property <bool> selectable;
+    // The bar is in the picture of the material.
+    in property <bool> bare;
     in property <int> index;
     in property <int> count;
     callback clicked();
@@ -117,12 +245,12 @@ component End {
     accessible-item-count: root.count;
     accessible-item-selected: root.chosen;
     accessible-action-default => { root.clicked(); }
-    SmoothRect {
+    if !root.bare: SmoothRect {
         x: root.right ? 0px : parent.width - self.width;
         width: 4px;
         height: max(2px, parent.height);
         radius: 2px;
-        fill: root.end.marked ? Charts.ink : Theme.label;
+        fill: root.end.marked ? Charts.strong : Material.ink;
     }
     words := VerticalLayout {
         x: root.right ? 16px : 0px;
@@ -131,8 +259,8 @@ component End {
         height: self.preferred-height;
         opacity: root.dim ? 0.45 : 1;
         animate opacity { duration: Motion.base; easing: Curves.standard; }
-        Text { text: root.end.label; font-size: Theme.fs-body; font-weight: 600; color: Theme.label; overflow: elide; horizontal-alignment: root.right ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; }
-        Text { text: root.end.text; font-size: Theme.fs-sub; color: Theme.label2; overflow: elide; horizontal-alignment: root.right ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; }
+        Text { text: root.end.label; font-size: Theme.fs-body; font-weight: 600; color: Material.ink; overflow: elide; horizontal-alignment: root.right ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; }
+        Text { text: root.end.text; font-size: Theme.fs-sub; color: Material.ink2; overflow: elide; horizontal-alignment: root.right ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; }
     }
     if root.selectable: fs := FocusScope {
         key-pressed(e) => {
@@ -161,8 +289,34 @@ export component FlowMap {
     in property <length> from-width: 128px;
     in property <length> to-width: 128px;
     in-out property <int> current: -1;
+    // What flows now: the streams run while it is true. Leave it off for a day that is over.
+    in property <bool> live: false;
     callback selected(int);
+    function choose(i: int) {
+        root.current = root.current == i ? -1 : i;
+        Material.touched(root.current < 0 ? 3 : 4);
+        root.selected(root.current);
+    }
     property <length> middle: max(1px, root.width - root.from-width - root.to-width);
+    // A chart in high contrast stays flat, with the colours of the system.
+    property <bool> drawn: Charts.drawn && !Theme.high-contrast && root.id > 0;
+    property <int> id: Charts.lit ? Charts.join() : 0;
+    property <ChartFrame> frame: {
+        id: root.id,
+        width: root.width / 1px,
+        height: root.height / 1px,
+        scale: 1px / 1phx,
+        material: Material.kind,
+        dark: Theme.dark,
+        still: Motion.reduced,
+        strong: Charts.strong,
+        middle: Charts.middle,
+        pale: Charts.pale,
+        x: ta.mouse-x / 1px,
+        y: ta.mouse-y / 1px,
+        over: ta.has-hover,
+        down: ta.pressed,
+    };
     property <[string]> paths: Charts.streams(root.flows, root.from.length, root.to.length, root.middle / 1px, root.height / 1px, root.gap / 1px);
     property <[float]> left: Charts.ends(root.flows, root.from.length, root.to.length, root.height / 1px, root.gap / 1px, false);
     property <[float]> right: Charts.ends(root.flows, root.from.length, root.to.length, root.height / 1px, root.gap / 1px, true);
@@ -171,13 +325,22 @@ export component FlowMap {
     min-height: 160px;
     accessible-role: list;
     accessible-label: root.label;
-    for f[i] in root.flows: Stream {
-        x: root.from-width;
-        width: root.middle;
-        height: root.height;
-        commands: root.paths[i];
-        marked: root.to[f.to].marked;
-        dim: root.current >= 0 && root.current != f.from;
+    if root.drawn: Picture {
+        across: root.width;
+        down: root.height;
+        source: Charts.flow-picture(root.frame, Charts.turn, root.flows, root.from, root.to, root.gap / 1px, root.from-width / 1px, (root.width - root.to-width) / 1px, root.current, root.live);
+    }
+    // Only to know where the light is.
+    ta := TouchArea { }
+    if !root.drawn: Rectangle {
+        for f[i] in root.flows: Stream {
+            x: root.from-width;
+            width: root.middle;
+            height: root.height;
+            commands: root.paths[i];
+            marked: root.to[f.to].marked;
+            dim: root.current >= 0 && root.current != f.from;
+        }
     }
     for e[i] in root.from: End {
         x: 0px;
@@ -190,7 +353,8 @@ export component FlowMap {
         selectable: true;
         chosen: root.current == i;
         dim: root.current >= 0 && root.current != i;
-        clicked => { root.current = root.current == i ? -1 : i; root.selected(root.current); }
+        bare: root.drawn;
+        clicked => { root.choose(i); }
     }
     for e[i] in root.to: End {
         x: root.width - self.width;
@@ -199,6 +363,7 @@ export component FlowMap {
         height: root.right[i * 2 + 1] * 1px;
         end: e;
         right: true;
+        bare: root.drawn;
         index: i;
         count: root.to.length;
     }
@@ -206,6 +371,12 @@ export component FlowMap {
 
 component TileCell {
     in property <Tile> tile;
+    // Its surface is in the picture of the material.
+    in property <bool> bare;
+    in property <bool> has-hover;
+    // The tile that was clicked takes the focus, so the keyboard goes on from there.
+    in property <bool> wanted;
+    changed wanted => { if (root.wanted) { fs.focus(); } }
     callback toggled();
     // The number grows with its tile, so weight is read before the words are.
     property <length> big: clamp(min(root.width * 0.21, root.height * 0.30), Theme.fs-sub, 44px);
@@ -215,21 +386,22 @@ component TileCell {
     accessible-checked: root.tile.chosen;
     accessible-label: root.tile.label + ", " + root.tile.text;
     accessible-action-default => { root.toggled(); }
-    SmoothRect {
+    if !root.bare: SmoothRect {
         width: 100%;
         height: 100%;
         radius: min(Theme.r-control, min(root.width, root.height) / 2);
-        fill: root.tile.chosen ? Theme.accent-fill
+        fill: root.tile.chosen ? Charts.strong
             : Theme.high-contrast ? Theme.window-bg
-            : Charts.ink.mix(Theme.dark ? #1d1e21 : #ffffff, (root.tile.marked ? 0.44 : 0.20) + (ta.has-hover ? 0.06 : 0));
+            : Charts.shade((root.tile.marked ? 0.62 : 0.93) - (root.has-hover ? 0.05 : 0));
         stroke: Theme.high-contrast ? Theme.label : transparent;
         stroke-width: Theme.high-contrast ? 1px : 0px;
     }
-    property <color> ink: root.tile.chosen ? Theme.on-accent : Theme.label;
+    property <color> ink: root.tile.chosen ? Charts.on-strong : Material.ink;
+    animate ink { duration: root.bare ? Material.on-time : Motion.base; }
     Text {
         x: 12px;
         y: 10px;
-        width: parent.width - 24px - (root.tile.chosen ? 20px : 0px);
+        width: parent.width - 24px - (!root.tile.chosen ? 0px : root.bare && Material.paper ? 42px : 20px);
         visible: root.roomy;
         text: root.tile.label;
         color: root.ink;
@@ -247,7 +419,8 @@ component TileCell {
         font-weight: 500;
     }
     if root.tile.chosen && root.roomy: Icon {
-        x: parent.width - 28px;
+        // Clear of the folded corner of a chosen sheet of paper.
+        x: parent.width - (root.bare && Material.paper ? 50px : 28px);
         y: 10px;
         width: 16px;
         height: 16px;
@@ -255,6 +428,8 @@ component TileCell {
         color: root.ink;
     }
     fs := FocusScope {
+        // A click belongs to the area below, which knows all tiles.
+        focus-on-click: false;
         width: 100%;
         height: 100%;
         key-pressed(e) => {
@@ -264,7 +439,6 @@ component TileCell {
         focus-gained(r) => { if (r == FocusReason.tab-navigation) { InputModality.tab(); } }
     }
     FocusRing { focused: fs.has-focus; x: 2px; y: 2px; width: parent.width - 4px; height: parent.height - 4px; }
-    ta := TouchArea { mouse-cursor: pointer; clicked => { InputModality.pointer(); root.toggled(); } }
 }
 
 // Tiles that fill the box, each as large as its value. Choosing one sets `chosen`
@@ -274,12 +448,48 @@ export component TileMap {
     in property <string> label;
     in property <length> gap: 4px;
     callback toggled(int);
+    // A chart in high contrast stays flat, with the colours of the system.
+    property <bool> drawn: Charts.drawn && !Theme.high-contrast && root.id > 0;
+    property <int> id: Charts.lit ? Charts.join() : 0;
+    property <ChartFrame> frame: {
+        id: root.id,
+        width: root.width / 1px,
+        height: root.height / 1px,
+        scale: 1px / 1phx,
+        material: Material.kind,
+        dark: Theme.dark,
+        still: Motion.reduced,
+        strong: Charts.strong,
+        middle: Charts.middle,
+        pale: Charts.pale,
+        x: ta.mouse-x / 1px,
+        y: ta.mouse-y / 1px,
+        over: ta.has-hover,
+        down: ta.pressed,
+    };
+    function toggle(i: int) {
+        root.tiles[i].chosen = !root.tiles[i].chosen;
+        Material.touched(root.tiles[i].chosen ? 2 : 3);
+        root.toggled(i);
+    }
+    property <int> clicked: -1;
     property <[float]> boxes: Charts.tiles(root.tiles, (root.width + root.gap) / 1px, (root.height + root.gap) / 1px);
     horizontal-stretch: 1;
     vertical-stretch: 1;
     min-height: 120px;
     accessible-role: groupbox;
     accessible-label: root.label;
+    if root.drawn: Picture {
+        across: root.width;
+        down: root.height;
+        source: Charts.tile-picture(root.frame, Charts.turn, root.tiles, root.boxes, root.gap / 1px);
+    }
+    // One for all tiles, so that the light follows the pointer from tile to tile.
+    ta := TouchArea {
+        property <int> here: self.has-hover ? Charts.box-at(root.boxes, self.mouse-x / 1px, self.mouse-y / 1px) : -1;
+        mouse-cursor: self.here >= 0 ? pointer : default;
+        clicked => { if (self.here >= 0) { InputModality.pointer(); root.clicked = self.here; root.toggle(self.here); } }
+    }
     for t[i] in root.tiles: TileCell {
         x: root.boxes[i * 4] * 1px;
         y: root.boxes[i * 4 + 1] * 1px;
@@ -287,7 +497,10 @@ export component TileMap {
         height: max(0px, root.boxes[i * 4 + 3] * 1px - root.gap);
         animate x, y, width, height { duration: Motion.slow; easing: Curves.decelerate; }
         tile: t;
-        toggled => { t.chosen = !t.chosen; root.toggled(i); }
+        bare: root.drawn;
+        has-hover: ta.here == i;
+        wanted: root.clicked == i;
+        toggled => { root.toggle(i); }
     }
 }
 
@@ -303,6 +516,25 @@ export component WeekPainter {
     in property <int> now: -1;
     in property <string> label;
     callback painted(int);
+    // A chart in high contrast stays flat, with the colours of the system.
+    property <bool> drawn: Charts.drawn && !Theme.high-contrast && root.id > 0;
+    property <int> id: Charts.lit ? Charts.join() : 0;
+    property <ChartFrame> frame: {
+        id: root.id,
+        width: root.width / 1px,
+        height: root.height / 1px,
+        scale: 1px / 1phx,
+        material: Material.kind,
+        dark: Theme.dark,
+        still: Motion.reduced,
+        strong: Charts.strong,
+        middle: Charts.middle,
+        pale: Charts.pale,
+        x: (cells.mouse-x + root.side) / 1px,
+        y: cells.mouse-y / 1px,
+        over: cells.has-hover,
+        down: cells.pressed,
+    };
     property <length> side: 58px;
     property <length> cell: (root.width - root.side) / 24;
     property <length> line: (root.height - 22px) / 7;
@@ -314,7 +546,7 @@ export component WeekPainter {
     accessible-role: groupbox;
     accessible-label: root.label;
     function paint(i: int) {
-        if (i >= 0 && i < 168 && root.hours[i] != root.brush) { root.hours[i] = root.brush; root.painted(i); }
+        if (i >= 0 && i < 168 && root.hours[i] != root.brush) { root.hours[i] = root.brush; Material.touched(0); root.painted(i); }
     }
     for d[i] in root.days: Text {
         x: 0px;
@@ -324,8 +556,13 @@ export component WeekPainter {
         text: d;
         font-size: Theme.fs-sub;
         font-weight: root.now >= 0 && floor(root.now / 24) == i ? 600 : 400;
-        color: root.now >= 0 && floor(root.now / 24) == i ? Theme.label : Theme.label2;
+        color: root.now >= 0 && floor(root.now / 24) == i ? Material.ink : Material.ink2;
         vertical-alignment: center;
+    }
+    if root.drawn: Picture {
+        across: root.width;
+        down: root.height;
+        source: Charts.week-picture(root.frame, Charts.turn, root.hours, root.brushes.length, root.side / 1px, root.line * 7 / 1px);
     }
     for h[i] in root.hours: SmoothRect {
         x: root.side + mod(i, 24) * root.cell;
@@ -333,8 +570,8 @@ export component WeekPainter {
         width: root.cell - 3px;
         height: root.line - 3px;
         radius: min(5px, self.width / 3);
-        fill: h >= root.brushes.length - 1 ? (Theme.dark ? #ffffff12 : #0000000d) : Charts.tone(h, max(1, root.brushes.length - 1));
-        stroke: root.now == i || (fs.has-focus && InputModality.keyboard && root.at == i) ? Theme.label : transparent;
+        fill: root.drawn ? transparent : h >= root.brushes.length - 1 ? (Theme.dark ? #ffffff12 : #0000000d) : Charts.shade(root.brushes.length < 3 ? 0 : h / (root.brushes.length - 1) * 1.24);
+        stroke: root.now == i || (fs.has-focus && InputModality.keyboard && root.at == i) ? Material.ink : transparent;
         stroke-width: 2px;
         animate fill { duration: Motion.fast; easing: Curves.standard; }
     }
@@ -343,7 +580,7 @@ export component WeekPainter {
         y: root.height - self.height;
         text: h * 3;
         font-size: Theme.fs-caption;
-        color: Theme.label2;
+        color: Material.ink2;
     }
     fs := FocusScope {
         x: root.side;
@@ -366,7 +603,7 @@ export component WeekPainter {
             InputModality.tab();
             accept
         }
-        ta := TouchArea {
+        cells := TouchArea {
             function here() -> int {
                 return clamp(floor(self.mouse-y / root.line), 0, 6) * 24 + clamp(floor(self.mouse-x / root.cell), 0, 23);
             }

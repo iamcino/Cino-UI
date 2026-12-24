@@ -9,6 +9,7 @@ import { InputModality, FocusRing } from "focus.slint";
 import { Icon, IconData, Cino } from "icons.slint";
 import { Fluent } from "fluent.slint";
 import { SmoothRect } from "smooth.slint";
+import { Material, MaterialPart, MaterialSurface, KeyFace, SwitchFace } from "material.slint";
 
 // Apple-style sliding switch.
 export component Switch {
@@ -31,16 +32,28 @@ export component Switch {
     // from the row's title.
     accessible-action-default => {
         if (root.enabled) {
-            root.checked = !root.checked;
-            root.toggled(root.checked);
+            root.flip();
         }
+    }
+    function flip() {
+        root.checked = !root.checked;
+        Material.touched(root.checked ? 2 : 3);
+        root.toggled(root.checked);
     }
 
     Rectangle {
         opacity: root.enabled ? 1.0 : 0.5;
 
+        if Material.drawn: SwitchFace {
+            width: 100%;
+            height: 100%;
+            on: root.checked;
+            down: ta.pressed;
+            touch-x: ta.has-hover ? ta.pressed-x : self.width / 2;
+        }
+
         // Off: the ring carries the 3:1 edge the fill cannot (WCAG 1.4.11).
-        SmoothRect {
+        if !Material.drawn: SmoothRect {
             width: parent.width;
             height: parent.height;
             fill: root.checked ? Theme.switch-on-bg : Theme.control-off;
@@ -54,7 +67,7 @@ export component Switch {
             animate fill { duration: Motion.base; easing: ease-in-out; }
         }
 
-        if Theme.glass: Rectangle {
+        if Theme.glass && !Material.drawn: Rectangle {
             x: 1px;
             y: 1px;
             width: parent.width - 2px;
@@ -65,7 +78,7 @@ export component Switch {
             border-color: Theme.glass-control-bevel;
         }
 
-        Rectangle {
+        if !Material.drawn: Rectangle {
             x: root.checked
                 ? parent.width - self.width - (Theme.glass && ta.pressed ? -1px : 2.5px)
                 : (Theme.glass && ta.pressed ? -1px : 2.5px);
@@ -106,8 +119,7 @@ export component Switch {
         height: parent.height;
         key-pressed(event) => {
             if (event.text == Key.Space || event.text == Key.Return) {
-                root.checked = !root.checked;
-                root.toggled(root.checked);
+                root.flip();
                 return accept;
             }
             reject
@@ -125,8 +137,7 @@ export component Switch {
         }
         clicked => {
             fs.focus();
-            root.checked = !root.checked;
-            root.toggled(root.checked);
+            root.flip();
         }
     }
 
@@ -522,12 +533,16 @@ export component Segmented {
     // segment; Left/Right (and Up/Down) select the neighbour, Home/End the
     // ends, and the focus follows.
     private property <int> focus-to: -1;
+    function choose(i: int) {
+        if (i != root.current) { Material.touched(4); }
+        root.current = i;
+        root.selected(i);
+    }
     function step-to(index: int) {
         let n = root.options.length;
         if (n == 0) { return; }
         let j = clamp(index, 0, n - 1);
-        root.current = j;
-        root.selected(j);
+        root.choose(j);
         root.focus-to = j;
     }
 
@@ -537,7 +552,9 @@ export component Segmented {
     Rectangle {
         opacity: root.enabled ? 1.0 : 0.6;
 
-        SmoothRect {
+        // A tray of the material with one key in it; ink has no tray, only a stroke.
+        if Material.drawn && !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.well; radius: Material.r-small + 2px; seed: 2; }
+        if !Material.drawn: SmoothRect {
             width: parent.width;
             height: parent.height;
             radius: Theme.glass ? parent.height / 2 : Theme.r-control;
@@ -547,7 +564,7 @@ export component Segmented {
             animate fill, radius { duration: Motion.base; easing: Curves.standard; }
         }
 
-        if Theme.glass: Rectangle {
+        if Theme.glass && !Material.drawn: Rectangle {
             x: 1px;
             y: 1px;
             width: parent.width - 2px;
@@ -556,7 +573,7 @@ export component Segmented {
             background: Theme.glass-sheen;
         }
         // Physically gliding glass lens indicator across equal-width segments.
-        if root.options.length > 0: Rectangle {
+        if root.options.length > 0 && !Material.drawn: Rectangle {
             property <int> count: max(1, root.options.length);
             property <int> idx: clamp(root.current, 0, self.count - 1);
             property <length> seg-w: (parent.width - 4px) / self.count;
@@ -604,8 +621,7 @@ export component Segmented {
                 accessible-enabled: root.enabled;
                 accessible-action-default => {
                     if (root.enabled) {
-                        root.current = i;
-                        root.selected(i);
+                        root.choose(i);
                     }
                 }
                 property <bool> wanted: root.focus-to == i;
@@ -616,10 +632,24 @@ export component Segmented {
                     }
                 }
 
-                SmoothRect {
+                // The colour starts where it was touched, with the keyboard in the middle.
+                face := KeyFace {
                     width: parent.width;
                     height: parent.height;
-                    radius: Theme.glass ? parent.height / 2 : Theme.r-control - 2px;
+                    visible: Material.drawn;
+                    bare: true;
+                    on: i == root.current;
+                    down: seg-ta.pressed;
+                    radius: Material.r-small;
+                    seed: i + 3;
+                    touch-x: seg-ta.has-hover ? seg-ta.pressed-x : self.width / 2;
+                    touch-y: seg-ta.has-hover ? seg-ta.pressed-y : self.height / 2;
+                }
+                property <color> words: Material.drawn ? Material.on-fill.mix(Material.ink, face.legend) : Theme.label;
+                if !Material.drawn || (i != root.current && seg-ta.has-hover): SmoothRect {
+                    width: parent.width;
+                    height: parent.height;
+                    radius: Material.drawn ? Material.r-small : Theme.glass ? parent.height / 2 : Theme.r-control - 2px;
                     fill: i != root.current && seg-ta.has-hover ? Theme.sidebar-hover : transparent;
                     stroke: i != root.current && seg-ta.has-hover ? Theme.sel-outline : transparent;
                     stroke-width: Theme.high-contrast ? (1px) : 0px;
@@ -633,7 +663,7 @@ export component Segmented {
                     spacing: 6px;
                     if i < root.icons.length: VerticalLayout {
                         alignment: center;
-                        Icon { width: 16px; height: 16px; icon: root.icons[i]; color: Theme.label; }
+                        Icon { width: 16px; height: 16px; icon: root.icons[i]; color: words; }
                     }
                     Text {
                         text: opt;
@@ -642,7 +672,7 @@ export component Segmented {
                         overflow: elide;
                         font-size: Theme.fs-heading;
                         font-weight: i == root.current ? 600 : 400;
-                        color: Theme.label;
+                        color: words;
                     }
                 }
                 fs := FocusScope {
@@ -655,8 +685,7 @@ export component Segmented {
                     height: parent.height;
                     key-pressed(event) => {
                         if (event.text == Key.Space || event.text == Key.Return) {
-                            root.current = i;
-                            root.selected(i);
+                            root.choose(i);
                             return accept;
                         }
                         if (event.text == Key.LeftArrow || event.text == Key.UpArrow) {
@@ -695,8 +724,7 @@ export component Segmented {
                     }
                     clicked => {
                         fs.focus();
-                        root.current = i;
-                        root.selected(i);
+                        root.choose(i);
                     }
                 }
             }
@@ -1785,7 +1813,7 @@ export component StatTile inherits Rectangle {
     in property <IconData> icon;
     // Optional muted line under the number, e.g. "of 335.3 KiB".
     in property <string> note;
-    in property <color> value-color: root.idle ? Theme.label2 : Theme.label;
+    in property <color> value-color: root.idle ? Material.ink2 : Material.ink;
     // Small tile for a tight row: the label on top, a 17px number, the note
     // below. Sparkline and delta are not shown. Tiles in one row share the
     // tallest one's height.
@@ -1796,7 +1824,7 @@ export component StatTile inherits Rectangle {
         : root.delta-tone == BadgeTone.warning ? Theme.warning-text
         : root.delta-tone == BadgeTone.danger ? Theme.danger-text
         : root.delta-tone == BadgeTone.accent ? Theme.accent-text
-        : Theme.label2;
+        : Material.ink2;
 
     // A tile usually sits on a GroupBox card that already blurs what is
     // behind it, so it skips a second blur.
@@ -1810,138 +1838,146 @@ export component StatTile inherits Rectangle {
 
     // The surface is a child, not the base: Slint copies a component whose root blurs
     // into every place that uses it.
-    GlassSurface {
+    if Material.drawn: MaterialSurface {
+        width: 100%;
+        height: 100%;
+        radius: min(Material.r-card, 12px);
+        seed: root.label.character-count + 1;
+    }
+    if !Material.drawn: GlassSurface {
+        width: 100%;
+        height: 100%;
         fill: root.fill;
         radius: root.radius;
         blur: root.blur;
         elevated: root.elevated;
+    }
 
-        // An `if` directly under the surface would not give the tile a size.
-        VerticalLayout {
-            if root.dense: VerticalLayout {
-                padding-left: Theme.sp-3;
-                padding-right: Theme.sp-3;
-                padding-top: Theme.sp-2;
-                padding-bottom: Theme.sp-2;
-                alignment: start;
-                HorizontalLayout {
-                    spacing: 6px;
-                    if root.has-icon: VerticalLayout {
-                        alignment: center;
-                        Icon { width: 14px; height: 14px; icon: root.icon; color: Theme.label2; }
-                    }
-                    Text {
-                        horizontal-stretch: 1;
-                        text: root.label;
-                        font-size: Theme.fs-sub;
-                        color: Theme.label2;
-                        overflow: elide;
-                    }
+    // An `if` directly under the surface would not give the tile a size.
+    VerticalLayout {
+        if root.dense: VerticalLayout {
+            padding-left: Theme.sp-3;
+            padding-right: Theme.sp-3;
+            padding-top: Theme.sp-2;
+            padding-bottom: Theme.sp-2;
+            alignment: start;
+            HorizontalLayout {
+                spacing: 6px;
+                if root.has-icon: VerticalLayout {
+                    alignment: center;
+                    Icon { width: 14px; height: 14px; icon: root.icon; color: Material.ink2; }
                 }
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.label;
+                    font-size: Theme.fs-sub;
+                    color: Material.ink2;
+                    overflow: elide;
+                }
+            }
+            HorizontalLayout {
+                spacing: 4px;
+                alignment: start;
+                Text {
+                    text: root.value;
+                    font-size: Theme.fs-title - 1px;
+                    font-weight: 600;
+                    color: root.value-color;
+                    overflow: elide;
+                }
+                if root.unit != "": Text {
+                    text: root.unit;
+                    font-size: Theme.fs-sub;
+                    color: Material.ink2;
+                    vertical-alignment: center;
+                }
+            }
+            if root.note != "": Text {
+                text: root.note;
+                font-size: Theme.fs-sub;
+                color: Material.ink2;
+                overflow: elide;
+            }
+        }
+        if !root.dense: HorizontalLayout {
+            padding-left: Theme.sp-4;
+            padding-right: Theme.sp-4;
+            padding-top: Theme.sp-3;
+            padding-bottom: Theme.sp-3;
+            spacing: Theme.sp-2;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 2px;
                 HorizontalLayout {
-                    spacing: 4px;
                     alignment: start;
+                    spacing: 4px;
                     Text {
                         text: root.value;
-                        font-size: Theme.fs-title - 1px;
+                        font-size: Theme.fs-display - 2px;
                         font-weight: 600;
                         color: root.value-color;
                         overflow: elide;
+                        vertical-alignment: bottom;
                     }
                     if root.unit != "": Text {
                         text: root.unit;
                         font-size: Theme.fs-sub;
-                        color: Theme.label2;
-                        vertical-alignment: center;
+                        color: Material.ink2;
+                        vertical-alignment: bottom;
                     }
                 }
                 if root.note != "": Text {
                     text: root.note;
                     font-size: Theme.fs-sub;
-                    color: Theme.label2;
+                    color: Material.ink2;
                     overflow: elide;
                 }
-            }
-            if !root.dense: HorizontalLayout {
-                padding-left: Theme.sp-4;
-                padding-right: Theme.sp-4;
-                padding-top: Theme.sp-3;
-                padding-bottom: Theme.sp-3;
-                spacing: Theme.sp-2;
-                VerticalLayout {
-                    horizontal-stretch: 1;
-                    alignment: center;
-                    spacing: 2px;
-                    HorizontalLayout {
-                        alignment: start;
-                        spacing: 4px;
-                        Text {
-                            text: root.value;
-                            font-size: Theme.fs-display - 2px;
-                            font-weight: 600;
-                            color: root.value-color;
-                            overflow: elide;
-                            vertical-alignment: bottom;
-                        }
-                        if root.unit != "": Text {
-                            text: root.unit;
-                            font-size: Theme.fs-sub;
-                            color: Theme.label2;
-                            vertical-alignment: bottom;
-                        }
+                if root.has-icon: HorizontalLayout {
+                    spacing: 6px;
+                    VerticalLayout {
+                        alignment: center;
+                        Icon { width: 14px; height: 14px; icon: root.icon; color: Material.ink2; }
                     }
-                    if root.note != "": Text {
-                        text: root.note;
-                        font-size: Theme.fs-sub;
-                        color: Theme.label2;
-                        overflow: elide;
-                    }
-                    if root.has-icon: HorizontalLayout {
-                        spacing: 6px;
-                        VerticalLayout {
-                            alignment: center;
-                            Icon { width: 14px; height: 14px; icon: root.icon; color: Theme.label2; }
-                        }
-                        Text {
-                            horizontal-stretch: 1;
-                            text: root.label;
-                            font-size: Theme.fs-sub;
-                            color: Theme.label2;
-                            overflow: elide;
-                        }
-                    }
-                    if !root.has-icon: Text {
+                    Text {
+                        horizontal-stretch: 1;
                         text: root.label;
                         font-size: Theme.fs-sub;
-                        line-height-factor: Theme.lh-sub;
-                        color: Theme.label2;
-                        wrap: word-wrap;
+                        color: Material.ink2;
+                        overflow: elide;
                     }
                 }
-                if root.sparkline-commands != "" || root.delta != "": VerticalLayout {
-                    alignment: center;
-                    spacing: 4px;
-                    if root.sparkline-commands != "": Path {
-                        width: 56px;
-                        height: 22px;
-                        viewbox-x: 0;
-                        viewbox-y: 0;
-                        viewbox-width: 100;
-                        viewbox-height: 32;
-                        commands: root.sparkline-commands;
-                        stroke: root.delta-color;
-                        stroke-width: 2px;
-                        stroke-line-cap: round;
-                        stroke-line-join: round;
-                        fill: transparent;
-                    }
-                    if root.delta != "": Text {
-                        text: root.delta;
-                        font-size: Theme.fs-caption;
-                        font-weight: 600;
-                        color: root.delta-color;
-                        horizontal-alignment: right;
-                    }
+                if !root.has-icon: Text {
+                    text: root.label;
+                    font-size: Theme.fs-sub;
+                    line-height-factor: Theme.lh-sub;
+                    color: Material.ink2;
+                    wrap: word-wrap;
+                }
+            }
+            if root.sparkline-commands != "" || root.delta != "": VerticalLayout {
+                alignment: center;
+                spacing: 4px;
+                if root.sparkline-commands != "": Path {
+                    width: 56px;
+                    height: 22px;
+                    viewbox-x: 0;
+                    viewbox-y: 0;
+                    viewbox-width: 100;
+                    viewbox-height: 32;
+                    commands: root.sparkline-commands;
+                    stroke: root.delta-color;
+                    stroke-width: 2px;
+                    stroke-line-cap: round;
+                    stroke-line-join: round;
+                    fill: transparent;
+                }
+                if root.delta != "": Text {
+                    text: root.delta;
+                    font-size: Theme.fs-caption;
+                    font-weight: 600;
+                    color: root.delta-color;
+                    horizontal-alignment: right;
                 }
             }
         }

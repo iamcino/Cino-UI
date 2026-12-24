@@ -150,7 +150,8 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `MaterialGround` | Nền cửa sổ; `see-through` cho kính thật |
 | `MaterialSurface`, `MaterialPart` | Một surface, app đặt kích thước: `card` (thẻ), `well` (lõm), `key` (phím), `scene` (cảnh của chất liệu; thấp hơn 100px thì chỉ còn một đường viền trang trí) hoặc `frame` (chỉ bóng quanh panel) |
 | `MaterialRule` | Đường giữa hai hàng: rãnh men, cạnh sáng, nếp gấp, nét bút |
-| `MaterialKey`, `KeyFace` | Phím giữ trạng thái bật, hoặc chỉ làm một việc khi `checkable: false`; chữ hoặc `icon`. `KeyFace` chỉ là phần vẽ, dùng cho phím tự làm |
+| `MaterialKey`, `KeyFace` | Phím giữ trạng thái bật, hoặc chỉ làm một việc khi `checkable: false`; chữ hoặc `icon`. `KeyFace` chỉ là phần vẽ, dùng cho phím tự làm; có `bare: true` thì lúc tắt không hiện gì |
+| `SwitchFace` | Chỉ là phần vẽ của công tắc: màu chạy trong rãnh, núm trượt bên trên |
 | `MaterialButton` | Nút, `primary` cho nút chính; `progress` tô dần ngay trong nút và hiện phần trăm |
 | `MaterialSwitch` | Bật hoặc tắt ngay |
 | `KeyPicker`, `KeyChoice` | Hai hoặc ba phím, một phím đang nhấn; phím mũi tên, Home/End; `legend-size` khoảng 14px khi trên phím là cả từ |
@@ -172,6 +173,19 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `RollingNumber` | Số nguyên tới 7 chữ số; chỉ chữ số thay đổi mới lăn. `unit` nhạt hơn số |
 | `SplitBar`, `SplitPart` | Một thanh chia thành các phần, mỗi phần có tên và giá trị; `total` là cả thanh |
 | `TickMeter` | Gauge dạng tick, tick sáng cuối cao hơn, kèm con số |
+
+## Biểu đồ
+
+`ui/chart.slint`. Gallery: **Biểu đồ**. Nối bằng `bind_charts!`, xem [Biểu đồ](charts.md).
+
+| Tên | Dùng để làm gì |
+|---|---|
+| `BandChart`, `Band` | Các dải chồng lên nhau theo thời gian; `current` là dải đang được trỏ vào, dùng chung với một danh sách, `clicked(i)` khi bấm |
+| `FlowMap`, `FlowEnd`, `FlowStream` | Thứ gì đi từ trái sang phải, dòng rộng theo giá trị. Bấm một đầu bên trái thì chỉ còn các dòng của nó; `live: true` cho dòng chảy |
+| `TileMap`, `Tile` | Các ô to theo giá trị, để chọn thứ muốn lấy hoặc bỏ; `toggled(i)` |
+| `WeekPainter` | Bảy ngày, mỗi ngày 24 giờ, kéo chuột để tô; `hours` giữ một brush cho mỗi ô, `now` đánh dấu giờ hiện tại |
+| `Charts` | Global: ba sắc độ của material (`strong`, `middle`, `pale`) và `tone(i, n)` cho ô màu cạnh một hàng |
+| `ChartFrame` | Thứ biểu đồ đưa cho phần vẽ; app chỉ cần export |
 
 ## Điện thoại và máy tính bảng
 

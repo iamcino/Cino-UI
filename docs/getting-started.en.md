@@ -35,7 +35,7 @@ The kit's features:
 | `android` | You want light touch feedback on Android |
 | `render` | You draw screens to PNG files without a display |
 | `materials` | You use porcelain, glass, paper and ink, or their sounds. See [Materials and sounds](materials.en.md) |
-| `gl` | The graphics card draws the scenes of the [setup window](setup.en.md). Brings `materials` and `renderer-femtovg` |
+| `gl` | The graphics card draws the scenes of the [setup window](setup.en.md) and the [charts](charts.en.md). Brings `materials` and `renderer-femtovg` |
 | `glass-optics` | You show the CPU lens demo. Ordinary apps do not need it |
 
 The `windows` feature does nothing on other systems, so one line is enough.

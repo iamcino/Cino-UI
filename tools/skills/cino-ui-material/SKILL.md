@@ -1,7 +1,7 @@
 ---
 name: cino-ui-material
 description: How porcelain, glass, paper and ink are drawn, touched and used. Read before using the Material parts, changing src/material.rs or adding a material.
-version: 2
+version: 3
 ---
 
 # Materials
@@ -106,3 +106,20 @@ Sources: [blue-and-white porcelain](https://www.worldhistory.org/Ming_Porcelain/
 Lengths are logical pixels, scale is an input, grain keeps its size. After a
 change run `text_reads_on_every_surface` in the gallery and look at 100%, 150%
 and 200%, light and dark.
+
+## Data made of the material
+
+Charts (`src/live/`, `ui/chart.slint`) are drawn on the graphics card: one small
+program per material and chart, so a window compiles only what it shows.
+
+- Three tones carry a chart: strong for what is chosen or marked, middle, pale.
+  Words on the middle tone need 4.5:1 in the drawn picture, not in the token.
+- What the picture is about lies on top. Dim the rest in its own pale tone, never
+  in grey.
+- Colour starts at the touch and follows the material's law (ink by the root of
+  time, paper at once). From the keyboard it starts in the middle.
+- In wool, sizes are whole stitches: leave one stitch of ground between pieces and
+  give a thin line at least one, or it falls apart.
+- FemtoVG and Skia multiply a borrowed texture by its cover themselves. Hand over
+  straight colour, or soft edges and shadows turn grey.
+- There is always a flat version with the same words and keys.

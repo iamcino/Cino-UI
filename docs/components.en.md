@@ -150,7 +150,8 @@ This page says what each component is for. The full list of properties is at the
 | `MaterialGround` | The ground of a window; `see-through` for real glass |
 | `MaterialSurface`, `MaterialPart` | One surface, sized by the app: `card`, `well` (sunk), `key`, `scene` (the scene of the material; lower than 100px it is one line of trim) or `frame` (only the shadow around a panel) |
 | `MaterialRule` | The line between rows: a groove, a lit edge, a fold, a brush stroke |
-| `MaterialKey`, `KeyFace` | A key that stays on, or does something with `checkable: false`; text or `icon`. `KeyFace` is only its drawing, for a key of your own |
+| `MaterialKey`, `KeyFace` | A key that stays on, or does something with `checkable: false`; text or `icon`. `KeyFace` is only its drawing, for a key of your own; with `bare: true` nothing is there while it is off |
+| `SwitchFace` | Only the drawing of a switch: the colour runs through the groove, the knob slides over it |
 | `MaterialButton` | Button, `primary` for the main one; `progress` fills it in place and shows the percent |
 | `MaterialSwitch` | On or off, at once |
 | `KeyPicker`, `KeyChoice` | Two or three keys, one of them down; arrow keys, Home/End; `legend-size` about 14px when the keys carry whole words |
@@ -172,6 +173,19 @@ This page says what each component is for. The full list of properties is at the
 | `RollingNumber` | Whole number up to 7 digits; only the digits that change roll. `unit` is lighter |
 | `SplitBar`, `SplitPart` | One bar cut into parts, each with name and value; `total` is the whole |
 | `TickMeter` | Gauge of ticks, the last lit one taller, with its number |
+
+## Charts
+
+`ui/chart.slint`. Gallery: **Charts**. Connected by `bind_charts!`, see [Charts](charts.en.md).
+
+| Name | What it does |
+|---|---|
+| `BandChart`, `Band` | Bands on top of each other over time; `current` is the one pointed at, to share with a list, `clicked(i)` for a click |
+| `FlowMap`, `FlowEnd`, `FlowStream` | What goes from the left to the right, each stream as wide as its value. A click on a left end keeps only its streams; `live: true` lets them run |
+| `TileMap`, `Tile` | Tiles as large as their value, for choosing what to take or drop; `toggled(i)` |
+| `WeekPainter` | Seven days of 24 hours painted by dragging; `hours` holds one brush per cell, `now` marks the hour it is |
+| `Charts` | Global: the three tones of the material (`strong`, `middle`, `pale`) and `tone(i, n)` for the swatch beside a row |
+| `ChartFrame` | What a chart hands to the painter; the app only exports it |
 
 ## Phones and tablets
 

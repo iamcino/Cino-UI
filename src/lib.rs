@@ -36,6 +36,9 @@ pub mod glass;
 pub mod render;
 pub mod haptics;
 pub mod layout;
+#[cfg(feature = "runtime")]
+#[doc(hidden)]
+pub mod live;
 #[cfg(feature = "materials")]
 mod lacquer;
 #[cfg(feature = "materials")]

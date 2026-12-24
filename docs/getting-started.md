@@ -35,7 +35,7 @@ Các feature của kit:
 | `android` | Rung nhẹ khi chạm trên Android |
 | `render` | Vẽ màn hình ra file PNG, không cần màn hình thật |
 | `materials` | Dùng Sứ, Kính, Giấy, Mực hoặc âm thanh của chúng. Xem [Chất liệu và âm thanh](materials.md) |
-| `gl` | Cho card đồ hoạ vẽ cảnh của [bộ cài](setup.md). Kéo theo `materials` và `renderer-femtovg` |
+| `gl` | Cho card đồ hoạ vẽ cảnh của [bộ cài](setup.md) và [biểu đồ](charts.md). Kéo theo `materials` và `renderer-femtovg` |
 | `glass-optics` | Thấu kính vẽ bằng CPU để trình diễn. App thường không cần |
 
 Feature `windows` không làm gì trên hệ khác, nên để chung một dòng cũng được.
