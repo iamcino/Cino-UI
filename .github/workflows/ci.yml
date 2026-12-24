@@ -51,6 +51,10 @@ jobs:
           for tool in drift_check sync_vendor kit_version gate_check contrast a11y_check upgrade_check fluent_icons font_pack feature_check shadow_check lock_check deps_update github_release web_tokens web_fonts line_svg web_icons web_email docs_check; do
             python "tools/$tool.py" --selftest
           done
+      - name: Presentations (needs Pillow and python-pptx)
+        run: |
+          python -m pip install --quiet pillow python-pptx
+          python tools/deck.py --selftest
       - name: Contrast gate on the real theme (both families)
         run: python tools/contrast.py --theme ui/theme.slint
       - name: Screen-reader gate (every interactive component has a role and a name)

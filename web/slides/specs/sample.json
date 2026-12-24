@@ -1,0 +1,34 @@
+{
+  "title": {"vi": "Giao diện làm từ chất liệu thật", "en": "Interfaces made of real materials"},
+  "author": "Cino UI",
+  "material": "christmas",
+  "slides": [
+    {"kind": "cover", "title": {"vi": "Giao diện làm từ chất liệu thật", "en": "Interfaces made of real materials"}, "sub": {"vi": "Cino UI, tháng 12 năm 2026", "en": "Cino UI, December 2026"},
+      "notes": {"vi": "Chờ hình đứng yên rồi mới nói.", "en": "Wait until the picture stands still, then speak."}},
+    {"kind": "words", "title": {"vi": "Theme là chất liệu, không phải màu", "en": "A theme is a material, not a colour"}, "sub": {"vi": "Chất liệu có cạnh, có bóng, và phản ứng khi bị chạm.", "en": "A material has an edge and a shadow, and it answers a touch."}},
+    {"kind": "chart", "title": {"vi": "Kit lớn hơn gấp đôi trong bốn ngày", "en": "The kit more than doubled in four days"},
+      "chart": {"type": "columns", "unit": {"vi": "Số component trong kit, 20 đến 24/12", "en": "Components in the kit, 20 to 24 December"}, "labels": ["0.11.2", "0.12.0", "0.13.1", "0.14.3", "0.15.3", "0.16.1", "0.17.0", "PR 98"], "values": [58, 76, 77, 101, 101, 121, 126, 148], "mark": 8},
+      "notes": {"vi": "Đếm export component trong ui/ ở từng tag.", "en": "Counted as export component in ui/ at each tag."}},
+    {"kind": "chart", "title": {"vi": "App mẫu nhẹ đi 7,5 MB", "en": "The sample app lost 7.5 MB"}, "text": {"vi": "Slint không còn chép lại component ở mỗi chỗ dùng.", "en": "Slint no longer copies a component into every place that uses it."},
+      "chart": {"type": "columns", "unit": {"vi": "App mẫu trên điện thoại, MB", "en": "The phone sample, MB"}, "labels": [{"vi": "Trước", "en": "Before"}, "0.17.0"], "values": [34.1, 26.6], "decimals": 1, "mark": 2}},
+    {"kind": "table", "title": {"vi": "Chạm vào, mỗi chất liệu đáp một kiểu", "en": "Touch it, and each answers its own way"}, "mark": 5,
+      "rows": [
+        [{"vi": "Chất liệu", "en": "Material"}, {"vi": "Khi chạm", "en": "When touched"}, {"vi": "Học từ", "en": "Learnt from"}],
+        [{"vi": "Sứ", "en": "Porcelain"}, {"vi": "Cobalt loang dưới men", "en": "Cobalt floods under the glaze"}, {"vi": "Bình gốm Chu Đậu", "en": "A jar of Chu Dau"}],
+        [{"vi": "Kính", "en": "Glass"}, {"vi": "Gợn sóng, sáng từ chỗ chạm", "en": "Ripples, lit from the touch"}, {"vi": "Pha lê Bohemia", "en": "Bohemian crystal"}],
+        [{"vi": "Giấy", "en": "Paper"}, {"vi": "Đóng dấu rồi gập góc", "en": "Is stamped, then folds a corner"}, "Origami"],
+        [{"vi": "Mực", "en": "Ink"}, {"vi": "Loang theo thớ giấy", "en": "Spreads along the fibres"}, {"vi": "Tranh thủy mặc", "en": "Ink landscapes"}],
+        [{"vi": "Noel", "en": "Christmas"}, {"vi": "Len chạy từng mũi", "en": "Wool runs stitch by stitch"}, {"vi": "Áo len đan", "en": "A knitted jumper"}],
+        [{"vi": "Tết", "en": "Tết"}, {"vi": "Mài ra vàng lá", "en": "Is polished down to gold leaf"}, {"vi": "Sơn mài", "en": "Lacquer painting"}],
+        [{"vi": "Than", "en": "Ember"}, {"vi": "Vết nứt rực lên rồi nguội", "en": "The cracks glow, then cool"}, {"vi": "Bếp than", "en": "A charcoal stove"}]
+      ]},
+    {"kind": "cards", "title": {"vi": "Đưa chất liệu vào app trong ba bước", "en": "Three steps to a material in an app"}, "sub": {"vi": "Các control của kit tự đi theo.", "en": "The controls of the kit follow by themselves."},
+      "cards": [
+        {"title": {"vi": "Thêm kit", "en": "Add the kit"}, "text": "cargo add cino-ui"},
+        {"title": {"vi": "Nối bộ vẽ", "en": "Connect the painter"}, "text": "bind_materials!"},
+        {"title": {"vi": "Chọn chất liệu", "en": "Pick a material"}, "text": "Material.kind: 4"}
+      ]},
+    {"kind": "number", "value": "7", "title": {"vi": "Bảy chất liệu, sáng và tối", "en": "Seven materials, light and dark"}, "text": {"vi": "Bốn chất liệu quanh năm, Than, và hai mùa: Noel, Tết.", "en": "Four for the whole year, Ember, and two seasons: Christmas and Tết."}},
+    {"kind": "end", "title": {"vi": "Chọn một chất liệu, kể chuyện của bạn", "en": "Choose a material, tell your own story"}, "sub": "github.com/iamcino/Cino-UI"}
+  ]
+}

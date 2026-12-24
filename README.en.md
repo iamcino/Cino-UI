@@ -164,6 +164,7 @@ cargo run -p cino-ui-gallery
 | Use the window frame, Mica, the tray icon | [Windows](docs/windows.en.md) |
 | Use the Liquid Glass theme | [Liquid Glass](docs/liquid-glass.en.md) |
 | Make an Android app | [Sample app](examples/mobile/README.md) |
+| Make a talk, PowerPoint and web | [Presentations](docs/slides.en.md) |
 | Make web pages, landing pages, email | [Web](web/README.md), [Email](web/email/README.md) |
 | Move to a new version | [Upgrading](docs/UPGRADING.en.md) |
 | See why the kit is this way | [Design](docs/DESIGN.en.md), [design skills](tools/skills/README.md) |
