@@ -40,30 +40,23 @@ struct Sheet {
     alpha: f32,
 }
 
-const SHEETS: [Sheet; 3] = [
+// One wide sheet that turns over slowly, and a narrow one that keeps it company.
+const SHEETS: [Sheet; 2] = [
     Sheet {
-        phase: 0.5,
-        turns: 5.6,
-        width: 118.0,
+        phase: 0.7,
+        turns: 3.4,
+        width: 122.0,
         offset: 0.0,
         depth: -60.0,
-        alpha: 0.95,
+        alpha: 0.9,
     },
     Sheet {
-        phase: 2.1,
-        turns: 4.6,
-        width: 92.0,
-        offset: 26.0,
-        depth: 0.0,
-        alpha: 0.85,
-    },
-    Sheet {
-        phase: 3.7,
-        turns: 6.6,
-        width: 64.0,
-        offset: -30.0,
-        depth: 60.0,
-        alpha: 0.8,
+        phase: 2.6,
+        turns: 3.0,
+        width: 54.0,
+        offset: 30.0,
+        depth: 40.0,
+        alpha: 0.7,
     },
 ];
 
@@ -170,8 +163,10 @@ pub(crate) fn mesh(pose: &Pose) -> Vec<Quad> {
 struct Tables {
     /// Three soft boxes in a dark room; clear in between.
     env: Vec<f32>,
-    /// Interference colours of a thin film, one turn.
+    /// Every colour of the light, one turn: only a cut edge shows them.
     film: Vec<[f32; 3]>,
+    /// The face of the glass goes between two neighbours, ice and lilac.
+    face: Vec<[f32; 3]>,
     /// Fresnel by the normal's z.
     fresnel: Vec<f32>,
 }
@@ -186,7 +181,7 @@ impl Tables {
                 let s = ENV_FROM + i as f32 * ENV_STEP;
                 let a = (0.5 + 0.5 * (s * 3.1 + lamp).sin()).powi(5);
                 let b = (0.5 + 0.5 * (s * 7.3 - lamp * 0.7 + 1.7).sin()).powi(18);
-                a * 0.80 + b * 0.55
+                a * 0.74 + b * 0.12
             })
             .collect();
         let film = (0..512)
@@ -195,20 +190,33 @@ impl Tables {
                 [0.0, 0.33, 0.67].map(|o| 0.5 + 0.5 * (std::f32::consts::TAU * (t + o)).cos())
             })
             .collect();
+        let face = (0..512)
+            .map(|i| {
+                let t = 0.5 + 0.5 * (std::f32::consts::TAU * i as f32 / 512.0).cos();
+                std::array::from_fn(|k| mix(ICE[k], LILAC[k], t))
+            })
+            .collect();
         let fresnel = (0..=256)
             .map(|i| (1.0 - i as f32 / 256.0).powf(2.4))
             .collect();
-        Self { env, film, fresnel }
+        Self { env, film, face, fresnel }
     }
     #[inline]
     fn env(&self, s: f32) -> f32 {
         self.env[(((s - ENV_FROM) / ENV_STEP) as usize).min(1023)]
     }
     #[inline]
+    fn face(&self, t: f32) -> [f32; 3] {
+        self.face[(((t + 8.0) * 512.0) as usize) & 511]
+    }
+    #[inline]
     fn film(&self, t: f32) -> [f32; 3] {
         self.film[(((t + 8.0) * 512.0) as usize) & 511]
     }
 }
+
+const ICE: [f32; 3] = [0.40, 0.80, 1.0];
+const LILAC: [f32; 3] = [0.74, 0.64, 1.0];
 
 #[inline]
 fn step(a: f32, b: f32, x: f32) -> f32 {
@@ -235,7 +243,7 @@ pub fn draw(canvas: &mut Canvas, pose: &Pose) {
         ([0.24, 0.56, 1.0], 0.40)
     };
     let (base, base_fr) = (day(0.13, 0.14), day(0.46, 0.55));
-    let (glint, wash, body_gain) = (day(0.78, 0.60), day(0.55, 0.35), day(1.0, 0.95));
+    let (glint, wash, body_gain) = (day(0.78, 0.60), day(0.34, 0.30), day(1.0, 0.95));
     let shade = |px: &mut [u8; 4], q: &Vertex| {
         let [_, _, nx, ny, nz, v, s, alpha] = *q;
         let av = v.abs();
@@ -244,11 +252,15 @@ pub fn draw(canvas: &mut Canvas, pose: &Pose) {
             return;
         }
         let inv = 1.0 / (nx * nx + ny * ny + nz * nz).sqrt().max(1e-6);
-        let fr = tables.fresnel[((nz * inv).abs() * 256.0) as usize & 511];
+        let facing = (nz * inv).abs();
+        // Where the sheet turns away it thins out, so that its fold has no jagged rim.
+        let z = z * step(0.0, 0.16, facing);
+        let fr = tables.fresnel[(facing * 256.0) as usize & 511];
         let w = (nx * 0.86 + ny * 0.62) * inv + s * 1.3;
-        let d = 0.05 + 0.13 * fr;
+        let d = 0.015 + 0.05 * fr;
         let e = [tables.env(w - d), tables.env(w), tables.env(w + d)];
-        let f = tables.film(w * 0.55 + s * 0.9 + pose.lamp * 0.10 + fr * 0.4);
+        let f = tables.face(w * 0.30 + s * 0.5 + pose.lamp * 0.10);
+        let fire = tables.film(s * 1.6 + pose.lamp * 0.10);
         let edge = if av > 0.90 {
             step(0.90, 0.985, av) * (1.0 - step(0.994, 1.0, av))
         } else {
@@ -265,7 +277,7 @@ pub fn draw(canvas: &mut Canvas, pose: &Pose) {
         let c = std::array::from_fn(|i| {
             let body = mix(tint[i], f[i], tint_film) * ba * body_gain;
             let c =
-                body + e[i] * light + mix(1.0, f[i], 0.45) * edge * 0.62 + gr * (0.25 + f[i] * 0.5);
+                body + e[i] * light + mix(1.0, fire[i], 0.55) * edge * 0.70 + gr * (0.25 + f[i] * 0.5);
             c.min(a + 0.30) * z
         });
         over(px, c, a * z);
@@ -279,8 +291,8 @@ pub fn draw(canvas: &mut Canvas, pose: &Pose) {
                     let z = (-v * v * 3.4).exp()
                         * (1.0 - step(0.75, 1.0, v.abs()))
                         * alpha
-                        * day(0.62, 0.50);
-                    let f = tables.film(s * 1.15 + v * 0.16 + pose.lamp * 0.06);
+                        * day(0.50, 0.36);
+                    let f = tables.face(s * 0.6 + pose.lamp * 0.06);
                     let to = if dark { [0.10, 0.22, 0.95] } else { [1.0; 3] };
                     let c = std::array::from_fn(|i| mix(to[i], f[i], 0.42) * z);
                     over(px, c, z * day(0.85, 0.45));

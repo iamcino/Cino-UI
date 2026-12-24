@@ -16,6 +16,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 - Hoa văn của Sứ: thiên nga, tre, sóng bạc đầu theo bình gốm Chu Đậu thế kỷ 15, thay dây sen; có ở bộ cài, chân cửa sổ nhỏ và web. Đường viền của `ModeCard` và `TrayPanel` là sóng vào từ một đầu, không chạy kín ngang. / The pattern of porcelain: swans, bamboo and rollers with foam after a 15th century jar of Chu Dau, in place of the lotus scroll; in the setup, at the foot of small windows and on the web. The trim of `ModeCard` and `TrayPanel` is waves that come in from one end, not a band from edge to edge.
 - Nét của Mực rõ hơn: viền phím, đường kẻ và logo lúc chưa tô đậm hơn, có thớ bút. / Clearer strokes for ink: key outlines, rules and the unpainted mark are darker, with the hairs of the brush.
+- Cảnh Kính dịu mắt hơn: mặt kính chỉ còn hai màu gần nhau, cầu vồng chỉ hiện ở mép cắt, bốn mảnh pha lê thay cho 37 và không mảnh nào che logo. / A calmer glass scene: the face of the sheet keeps to two neighbouring colours, the rainbow shows only at a cut edge, and four crystals take the place of 37, none of them in front of the mark.
 
 ### Fixed
 
