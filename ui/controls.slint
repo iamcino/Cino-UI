@@ -7,6 +7,7 @@
 // screen readers, the shared FocusRing, 32px controls that grow with the
 // text size (Theme.line-grow).
 
+import { Material, MaterialPart, MaterialSurface, MaterialField, MaterialSheet, MaterialTick, KeyFace } from "material.slint";
 import { Theme } from "theme.slint";
 import { SmoothRect } from "smooth.slint";
 import { Motion, Curves } from "motion.slint";
@@ -32,6 +33,7 @@ export component Checkbox {
         if (!root.enabled) { return; }
         root.checked = root.indeterminate ? true : !root.checked;
         root.indeterminate = false;
+        Material.touched(root.checked ? 2 : 3);
         root.toggled(root.checked);
     }
 
@@ -55,29 +57,37 @@ export component Checkbox {
             box := Rectangle {
                 width: 20px;
                 height: 20px;
+                if Material.drawn: MaterialTick {
+                    on: root.on;
+                    mixed: root.indeterminate;
+                    down: ta.pressed;
+                    hover: ta.has-hover;
+                    touch-x: clamp(ta.pressed-x, 0px, self.width);
+                    touch-y: clamp(ta.pressed-y - (root.height - self.height) / 2, 0px, self.height);
+                }
                 // Off: the outline carries the 3:1 edge (WCAG 1.4.11).
-                SmoothRect {
+                if !Material.drawn: SmoothRect {
                     width: parent.width;
                     height: parent.height;
                     radius: 4px;
-                    fill: root.on ? (ta.pressed ? Theme.accent-fill.darker(10%) : Theme.accent-fill)
-                        : ta.has-hover ? Theme.sidebar-hover : transparent;
-                    stroke: root.on ? Theme.accent-fill : Theme.control-off-ring;
+                    fill: root.on ? (ta.pressed ? Material.fill.darker(10%) : Material.fill)
+                        : ta.has-hover ? Material.hover : transparent;
+                    stroke: root.on ? Material.fill : Theme.control-off-ring;
                     stroke-width: 1px;
                     animate fill { duration: Motion.fast; easing: Curves.standard; }
                 }
-                if root.on: Icon {
+                if root.on && !Material.drawn: Icon {
                     width: 16px;
                     height: 16px;
                     icon: root.indeterminate ? Cino.minus : Cino.check;
-                    color: Theme.on-accent;
+                    color: Material.on-fill;
                     stroke-width: 2px;
                 }
             }
         }
         if root.text != "": Text {
             text: root.text;
-            color: Theme.label;
+            color: Material.ink;
             font-size: Theme.fs-body;
             line-height-factor: Theme.lh-body;
             vertical-alignment: center;
@@ -166,11 +176,14 @@ export component ComboBox {
 
     Rectangle {
         opacity: root.enabled ? 1.0 : 0.5;
-        SmoothRect {
+        // It opens a list, so it is a key and not a field; in ink a line.
+        if Material.drawn && !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.key; radius: Material.r-small + 2px; seed: 11; press: ta.pressed ? 1 : 0; }
+        if Material.ink-kind: MaterialField { width: 100%; height: 100%; hover: ta.has-hover; }
+        if !Material.drawn: SmoothRect {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
-            fill: ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : Theme.group-alt;
+            fill: ta.pressed ? Material.chosen : ta.has-hover ? Material.hover : Theme.group-alt;
             stroke: Theme.control-off-ring;
             stroke-width: 1px;
         }
@@ -181,7 +194,7 @@ export component ComboBox {
             Text {
                 horizontal-stretch: 1;
                 text: root.current-value != "" ? root.current-value : root.placeholder;
-                color: root.current-value != "" ? Theme.label : Theme.label2;
+                color: root.current-value != "" ? Material.ink : Material.ink2;
                 font-size: Theme.fs-body;
                 line-height-factor: Theme.lh-body;
                 vertical-alignment: center;
@@ -189,7 +202,7 @@ export component ComboBox {
             }
             VerticalLayout {
                 alignment: center;
-                Icon { icon: Fluent.chevron-down; width: 16px; height: 16px; color: Theme.label2; }
+                Icon { icon: Fluent.chevron-down; width: 16px; height: 16px; color: Material.ink2; }
             }
         }
     }
@@ -244,7 +257,8 @@ export component ComboBox {
         close-policy: close-on-click-outside;
         forward-focus: pfs;
 
-        SmoothRect {
+        if Material.drawn: MaterialSheet { width: 100%; height: 100%; radius: min(Material.r-card, 12px); }
+        if !Material.drawn: SmoothRect {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-popup;
@@ -312,7 +326,7 @@ export component ComboBox {
                     width: parent.width;
                     height: parent.height;
                     radius: Theme.r-control;
-                    fill: i == root.hot ? Theme.sidebar-sel : row.has-hover ? Theme.sidebar-hover : transparent;
+                    fill: i == root.hot ? Material.chosen : row.has-hover ? Material.hover : transparent;
                     stroke: i == root.hot ? Theme.sel-outline : transparent;
                     stroke-width: Theme.high-contrast ? 1px : 0px;
                 }
@@ -322,13 +336,13 @@ export component ComboBox {
                     width: 3px;
                     height: 16px;
                     border-radius: 1.5px;
-                    background: Theme.accent-fill;
+                    background: Material.fill;
                 }
                 Text {
                     x: 12px;
                     width: parent.width - 20px;
                     text: item;
-                    color: Theme.label;
+                    color: Material.ink;
                     font-size: Theme.fs-body;
                     font-weight: i == root.current-index ? 600 : 400;
                     vertical-alignment: center;
@@ -373,12 +387,13 @@ export component SearchBox {
 
     Rectangle {
         opacity: root.enabled ? 1.0 : 0.5;
-        SmoothRect {
+        if Material.drawn: MaterialField { width: 100%; height: 100%; active: input.has-focus; }
+        if !Material.drawn: SmoothRect {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
             fill: Theme.group-alt;
-            stroke: input.has-focus ? Theme.accent-fill : Theme.control-off-ring;
+            stroke: input.has-focus ? Material.fill : Theme.control-off-ring;
             stroke-width: 1px;
         }
         FocusRing { focused: input.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
@@ -389,7 +404,7 @@ export component SearchBox {
         width: 16px;
         height: 16px;
         icon: Fluent.search;
-        color: Theme.label2;
+        color: Material.ink2;
     }
     property <length> clear-width: root.text != "" ? 32px : 0px;
     if root.text == "": Text {
@@ -399,7 +414,7 @@ export component SearchBox {
         height: 100%;
         overflow: elide;
         text: root.placeholder;
-        color: Theme.label2;
+        color: Material.ink2;
         font-size: Theme.fs-body;
         vertical-alignment: center;
     }
@@ -409,7 +424,7 @@ export component SearchBox {
         height: 100%;
         width: max(0px, parent.width - 44px - root.clear-width);
         text <=> root.text;
-        color: Theme.label;
+        color: Material.ink;
         font-size: Theme.fs-body;
         vertical-alignment: center;
         single-line: true;
@@ -443,9 +458,9 @@ export component SearchBox {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
-            fill: cta.pressed ? Theme.sidebar-sel : cta.has-hover ? Theme.sidebar-hover : transparent;
+            fill: cta.pressed ? Material.chosen : cta.has-hover ? Material.hover : transparent;
         }
-        Icon { width: 14px; height: 14px; icon: Fluent.dismiss; color: Theme.label2; }
+        Icon { width: 14px; height: 14px; icon: Fluent.dismiss; color: Material.ink2; }
         cta := TouchArea {
             enabled: root.enabled;
             clicked => {
@@ -470,7 +485,8 @@ export component TooltipBubble inherits Rectangle {
     width: min(root.widest, measure.preferred-width + 2 * Theme.sp-2 + 2px);
     height: body.preferred-height;
 
-    SmoothRect {
+    if Material.drawn: MaterialSheet { width: 100%; height: 100%; radius: Material.r-small; }
+    if !Material.drawn: SmoothRect {
         width: parent.width;
         height: parent.height;
         radius: Theme.r-control;
@@ -493,7 +509,7 @@ export component TooltipBubble inherits Rectangle {
         padding-bottom: 6px;
         Text {
             text: root.text;
-            color: Theme.label;
+            color: Material.ink;
             font-size: Theme.fs-sub;
             line-height-factor: Theme.lh-sub;
             wrap: word-wrap;
@@ -521,7 +537,8 @@ export component Expander inherits Rectangle {
 
     height: column.preferred-height;
 
-    SmoothRect {
+    if Material.drawn: MaterialSurface { width: 100%; height: 100%; radius: min(Material.r-card, 12px); seed: 15; }
+    if !Material.drawn: SmoothRect {
         width: parent.width;
         height: parent.height;
         radius: Theme.r-group;
@@ -544,7 +561,7 @@ export component Expander inherits Rectangle {
                 width: parent.width;
                 height: parent.height;
                 radius: Theme.r-group;
-                fill: hta.has-hover ? Theme.sidebar-hover : transparent;
+                fill: hta.has-hover ? Material.hover : transparent;
             }
             HorizontalLayout {
                 padding-left: Theme.sp-4;
@@ -555,7 +572,7 @@ export component Expander inherits Rectangle {
                 opacity: root.enabled ? 1.0 : 0.5;
                 if root.has-icon: VerticalLayout {
                     alignment: center;
-                    Icon { icon: root.icon; width: 20px; height: 20px; color: Theme.label; }
+                    Icon { icon: root.icon; width: 20px; height: 20px; color: Material.ink; }
                 }
                 VerticalLayout {
                     alignment: center;
@@ -563,14 +580,14 @@ export component Expander inherits Rectangle {
                     spacing: 2px;
                     Text {
                         text: root.title;
-                        color: Theme.label;
+                        color: Material.ink;
                         font-size: Theme.fs-body;
                         font-weight: 500;
                         wrap: word-wrap;
                     }
                     if root.subtitle != "": Text {
                         text: root.subtitle;
-                        color: Theme.label2;
+                        color: Material.ink2;
                         font-size: Theme.fs-sub;
                         wrap: word-wrap;
                     }
@@ -581,7 +598,7 @@ export component Expander inherits Rectangle {
                         icon: root.expanded ? Fluent.chevron-up : Fluent.chevron-down;
                         width: 16px;
                         height: 16px;
-                        color: Theme.label2;
+                        color: Material.ink2;
                     }
                 }
             }
@@ -705,7 +722,7 @@ export component SelectorBar {
             width: root.mark-width;
             height: 3px;
             border-radius: 1.5px;
-            background: Theme.accent-fill;
+            background: Material.fill;
             animate x, width { duration: root.glides ? Motion.slow : 0ms; easing: Curves.decelerate; }
         }
         row := HorizontalLayout {
@@ -746,11 +763,11 @@ export component SelectorBar {
                     width: parent.width;
                     height: parent.height - 8px;
                     radius: Theme.r-control;
-                    fill: tta.pressed ? Theme.sidebar-sel : tta.has-hover ? Theme.sidebar-hover : transparent;
+                    fill: tta.pressed ? Material.chosen : tta.has-hover ? Material.hover : transparent;
                 }
                 label := Text {
                     text: item;
-                    color: cell.on ? Theme.label : Theme.label2;
+                    color: cell.on ? Material.ink : Material.ink2;
                     font-size: Theme.fs-body;
                     font-weight: cell.on ? 600 : 400;
                     vertical-alignment: center;
@@ -829,12 +846,13 @@ export component NumberBox {
 
     Rectangle {
         opacity: root.enabled ? 1.0 : 0.5;
-        SmoothRect {
+        if Material.drawn: MaterialField { width: 100%; height: 100%; active: input.has-focus; }
+        if !Material.drawn: SmoothRect {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
             fill: Theme.group-alt;
-            stroke: input.has-focus ? Theme.accent-fill : Theme.control-off-ring;
+            stroke: input.has-focus ? Material.fill : Theme.control-off-ring;
             stroke-width: 1px;
         }
         FocusRing { focused: input.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
@@ -847,7 +865,7 @@ export component NumberBox {
         height: 100%;
         width: max(0px, parent.width - 14px - root.buttons - root.unit-width);
         text: root.shown(root.value);
-        color: Theme.label;
+        color: Material.ink;
         font-size: Theme.fs-body;
         vertical-alignment: center;
         single-line: true;
@@ -882,7 +900,7 @@ export component NumberBox {
         width: root.unit-width;
         height: 100%;
         text: root.unit;
-        color: Theme.label2;
+        color: Material.ink2;
         font-size: Theme.fs-sub;
         vertical-alignment: center;
     }
@@ -901,9 +919,9 @@ export component NumberBox {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
-            fill: bta.pressed ? Theme.sidebar-sel : bta.has-hover ? Theme.sidebar-hover : transparent;
+            fill: bta.pressed ? Material.chosen : bta.has-hover ? Material.hover : transparent;
         }
-        Icon { width: 14px; height: 14px; icon: b.icon; color: Theme.label; enabled: parent.live; }
+        Icon { width: 14px; height: 14px; icon: b.icon; color: Material.ink; enabled: parent.live; }
         bta := TouchArea {
             enabled: parent.live;
             clicked => { root.set(root.value + b.delta * root.step); }
@@ -937,12 +955,12 @@ export component EmptyState {
                     stroke: Theme.separator;
                     stroke-width: 1px;
                 }
-                Icon { icon: root.icon; width: 28px; height: 28px; color: Theme.label2; }
+                Icon { icon: root.icon; width: 28px; height: 28px; color: Material.ink2; }
             }
         }
         if root.title != "": Text {
             text: root.title;
-            color: Theme.label;
+            color: Material.ink;
             font-size: Theme.fs-title;
             font-weight: 600;
             horizontal-alignment: center;
@@ -950,7 +968,7 @@ export component EmptyState {
         }
         if root.body != "": Text {
             text: root.body;
-            color: Theme.label2;
+            color: Material.ink2;
             font-size: Theme.fs-body;
             line-height-factor: Theme.lh-body;
             horizontal-alignment: center;
@@ -1011,11 +1029,11 @@ export component Avatar {
     if root.picture.width == 0: SmoothRect {
         width: parent.width;
         height: parent.height;
-        fill: Theme.accent-fill;
+        fill: Material.fill;
     }
     if root.picture.width == 0: Text {
         text: root.initials;
-        color: Theme.on-accent;
+        color: Material.on-fill;
         font-size: root.size * 0.4;
         font-weight: 600;
         horizontal-alignment: center;
@@ -1062,7 +1080,7 @@ export component Breadcrumb {
                     x: 4px;
                     width: parent.width - 8px;
                     text: item;
-                    color: parent.last || cta.has-hover ? Theme.label : Theme.label2;
+                    color: parent.last || cta.has-hover ? Material.ink : Material.ink2;
                     font-size: Theme.fs-body;
                     font-weight: parent.last ? 600 : 400;
                     vertical-alignment: center;
@@ -1095,7 +1113,7 @@ export component Breadcrumb {
             }
             if i < root.items.length - 1: VerticalLayout {
                 alignment: center;
-                Icon { icon: Fluent.chevron-right; width: 12px; height: 12px; color: Theme.label2; }
+                Icon { icon: Fluent.chevron-right; width: 12px; height: 12px; color: Material.ink2; }
             }
         }
     }
@@ -1132,7 +1150,7 @@ export component CommandButton {
         width: parent.width;
         height: parent.height;
         radius: Theme.r-control;
-        fill: ta.pressed || root.checked ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
+        fill: ta.pressed || root.checked ? Material.chosen : ta.has-hover ? Material.hover : transparent;
         stroke: (ta.has-hover || root.checked) && Theme.high-contrast ? Theme.sel-outline : transparent;
         stroke-width: Theme.high-contrast ? 1px : 0px;
     }
@@ -1144,11 +1162,11 @@ export component CommandButton {
         opacity: root.enabled ? 1.0 : 0.45;
         VerticalLayout {
             alignment: center;
-            Icon { icon: root.icon; width: 16px; height: 16px; color: root.checked ? Theme.accent-text : Theme.label; }
+            Icon { icon: root.icon; width: 16px; height: 16px; color: root.checked ? Material.words : Material.ink; }
         }
         if root.show-label: Text {
             text: root.text;
-            color: Theme.label;
+            color: Material.ink;
             font-size: Theme.fs-body;
             vertical-alignment: center;
         }

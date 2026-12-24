@@ -7,6 +7,7 @@
 // left. Up and Down move the current row, Page Up/Down a page, Home and End
 // the ends; Enter (or a double click) activates it.
 
+import { Material } from "material.slint";
 import { Theme } from "theme.slint";
 import { Motion, Curves } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
@@ -50,7 +51,7 @@ component HeaderCell {
 
     Rectangle {
         border-radius: Theme.r-control;
-        background: root.column.sortable && ta.has-hover ? Theme.sidebar-hover : transparent;
+        background: root.column.sortable && ta.has-hover ? Material.hover : transparent;
         animate background { duration: Motion.fast; easing: Curves.standard; }
     }
     HorizontalLayout {
@@ -60,7 +61,7 @@ component HeaderCell {
         alignment: root.column.end ? end : start;
         Text {
             text: root.column.title;
-            color: root.order != SortOrder.none ? Theme.label : Theme.label2;
+            color: root.order != SortOrder.none ? Material.ink : Material.ink2;
             font-size: Theme.fs-sub;
             font-weight: 600;
             vertical-alignment: center;
@@ -72,7 +73,7 @@ component HeaderCell {
                 icon: root.order == SortOrder.ascending ? Fluent.chevron-up : Fluent.chevron-down;
                 width: 12px;
                 height: 12px;
-                color: Theme.label;
+                color: Material.ink;
             }
         }
     }
@@ -92,7 +93,7 @@ component Cell inherits Text {
     horizontal-alignment: root.column.end ? right : left;
     vertical-alignment: center;
     overflow: elide;
-    color: Theme.label;
+    color: Material.ink;
     font-size: Theme.fs-body;
 }
 
@@ -246,8 +247,8 @@ export component DataTable inherits Rectangle {
                         height: parent.height - 2px;
                         y: 1px;
                         border-radius: Theme.r-control;
-                        background: i == root.current-row ? Theme.sidebar-sel
-                            : rta.has-hover ? Theme.sidebar-hover : transparent;
+                        background: i == root.current-row ? Material.chosen
+                            : rta.has-hover ? Material.hover : transparent;
                         border-color: i == root.current-row ? Theme.sel-outline : transparent;
                         border-width: Theme.high-contrast ? 1px : 0px;
                         animate background { duration: Motion.fast; easing: Curves.standard; }
@@ -260,7 +261,7 @@ export component DataTable inherits Rectangle {
                         height: i == root.current-row ? min(16px, parent.height - 12px) : 0px;
                         visible: self.height > 0.5px;
                         border-radius: 1.5px;
-                        background: Theme.accent-fill;
+                        background: Material.fill;
                         animate height { duration: Motion.base; easing: Curves.decelerate; }
                     }
                     HorizontalLayout {
@@ -278,7 +279,7 @@ export component DataTable inherits Rectangle {
                                 column: column;
                                 text: c < row.length ? row[c] : "";
                                 font-weight: c == 0 && i == root.current-row ? 600 : 400;
-                                color: c == 0 ? Theme.label : Theme.label2;
+                                color: c == 0 ? Material.ink : Material.ink2;
                             }
                         }
                     }
@@ -300,7 +301,7 @@ export component DataTable inherits Rectangle {
             }
             if root.rows.length == 0: Text {
                 text: root.empty-text;
-                color: Theme.label2;
+                color: Material.ink2;
                 font-size: Theme.fs-body;
                 horizontal-alignment: center;
                 vertical-alignment: center;

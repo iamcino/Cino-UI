@@ -12,7 +12,7 @@
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
 import { Motion, Curves } from "motion.slint";
-import { Icon, IconData } from "icons.slint";
+import { Icon, IconData, Cino } from "icons.slint";
 import { FocusRing, InputModality } from "focus.slint";
 import { SmoothRect } from "smooth.slint";
 
@@ -42,7 +42,8 @@ struct MaterialInk {
 export global Material {
     // 0 porcelain, 1 glass, 2 paper, 3 ink, and the seasons: 4 Christmas,
     // 5 Tết. An app offers a season only while it lasts (`cino_ui::season::on`) and
-    // then goes back to what it had.
+    // then goes back to what it had. 6 ember: charcoal with a fire in it, which burns
+    // in the accent; made for UDM, and free for any app.
     in-out property <int> kind: 0;
     out property <[string]> names: [Lang.t("Sứ", "Porcelain"), Lang.t("Kính", "Glass"), Lang.t("Giấy", "Paper"), Lang.t("Mực", "Ink")];
     // The season to offer as a fifth choice, 4 or 5, and its name.
@@ -86,6 +87,9 @@ export global Material {
     out property <bool> christmas: root.drawn && root.kind == 4;
     // Lacquer.
     out property <bool> tet: root.drawn && root.kind == 5;
+    // Charcoal. It glows at once under the pointer and cools slowly.
+    out property <bool> ember: root.drawn && root.kind == 6;
+    out property <string> ember-name: Lang.t("Than", "Ember");
 
     private property <[MaterialInk]> light: [
         { fill: #1650b8, on-fill: #ffffff, ink: #101a2b, ink2: #4c5a70, words: #1650b8 },
@@ -94,6 +98,7 @@ export global Material {
         { fill: #15161a, on-fill: #ffffff, ink: #121317, ink2: #53545a, words: #121317 },
         { fill: #b3221a, on-fill: #ffffff, ink: #14302a, ink2: #45605a, words: #a3201a },
         { fill: #a5190f, on-fill: #fff1d8, ink: #2b0f08, ink2: #6a4130, words: #9a1a0e },
+        { fill: #ae4c00, on-fill: #ffffff, ink: #221a16, ink2: #62564e, words: #a04500 },
     ];
     private property <[MaterialInk]> night: [
         { fill: #2f62c4, on-fill: #ffffff, ink: #eff3fa, ink2: #a9b4c6, words: #86b2ff },
@@ -102,8 +107,9 @@ export global Material {
         { fill: #eeeff2, on-fill: #0c0d10, ink: #f0f0f2, ink2: #a9a9b0, words: #f0f0f2 },
         { fill: #b8281f, on-fill: #ffffff, ink: #f6f3ea, ink2: #b7ccc3, words: #ffa294 },
         { fill: #e2a745, on-fill: #2c0d04, ink: #ffeccb, ink2: #d9b78d, words: #f2bd62 },
+        { fill: #ae4c00, on-fill: #ffffff, ink: #f6eee7, ink2: #c2b4a9, words: #ffab6b },
     ];
-    private property <int> at: clamp(root.kind, 0, 5);
+    private property <int> at: clamp(root.kind, 0, 6);
     private property <MaterialInk> set: Theme.dark ? root.night[root.at] : root.light[root.at];
     private property <bool> own: root.drawn && !root.theme-accent;
     // Colour of a key that is on, and the text on it.
@@ -114,12 +120,25 @@ export global Material {
     out property <color> ink2: root.drawn ? root.set.ink2 : Theme.label2;
     out property <color> words: root.own ? root.set.words : Theme.accent-text;
 
+    // A solid sheet, for what floats over a window: a menu, a dialog, a tooltip.
+    out property <color> sheet: !root.drawn ? Theme.glass-popup
+        : root.kind == 0 ? (Theme.dark ? #19213b : #fbfcfe)
+        : root.kind == 1 ? (Theme.dark ? #181d3c : #fafbff)
+        : root.kind == 2 ? (Theme.dark ? #371e10 : #fbf4e8)
+        : root.kind == 3 ? (Theme.dark ? #1b1b23 : #f8f8f6)
+        : root.kind == 5 ? (Theme.dark ? #3a130c : #fbf1df)
+        : root.kind == 6 ? (Theme.dark ? #2d2723 : #fffdfa)
+        : (Theme.dark ? #19312b : #fcfaf5);
+    // The quiet wash under the pointer, and the one on what is chosen.
+    out property <color> hover: root.drawn ? root.set.ink.with-alpha(Theme.dark ? 0.09 : 0.055) : Theme.sidebar-hover;
+    out property <color> chosen: root.drawn ? root.words.with-alpha(Theme.dark ? 0.17 : 0.11) : Theme.sidebar-sel;
+
     // Corners: hard glaze and glass are round, cut paper is nearly square,
     // ink has no box at all.
-    out property <length> r-card: root.paper ? 5px : root.ink-kind ? 0px : root.christmas ? 14px : root.tet ? 8px : 18px;
-    out property <length> r-well: root.paper ? 4px : root.ink-kind ? 0px : root.christmas ? 12px : root.tet ? 7px : 13px;
-    out property <length> r-key: root.paper ? 5px : root.ink-kind ? 13px : root.christmas ? 11px : root.tet ? 7px : 14px;
-    out property <length> r-small: root.paper ? 3.5px : root.ink-kind ? 8px : root.tet ? 5.5px : 9.5px;
+    out property <length> r-card: root.paper ? 5px : root.ink-kind ? 0px : root.christmas ? 14px : root.tet ? 8px : root.ember ? 12px : 18px;
+    out property <length> r-well: root.paper ? 4px : root.ink-kind ? 0px : root.christmas ? 12px : root.tet ? 7px : root.ember ? 9px : 13px;
+    out property <length> r-key: root.paper ? 5px : root.ink-kind ? 13px : root.christmas ? 11px : root.tet ? 7px : root.ember ? 9px : 14px;
+    out property <length> r-small: root.paper ? 3.5px : root.ink-kind ? 8px : root.tet ? 5.5px : root.ember ? 7px : 9.5px;
 
     // How each material answers a finger. Glaze is hard: a short, dead stop.
     // Glass lights up from the touch. Paper is printed at once. Ink runs into
@@ -127,9 +146,9 @@ export global Material {
     // colour runs from stitch to stitch. Lacquer does not move: a touch polishes
     // it, and the coats below come out in rings.
     out property <duration> press-time: Motion.reduced ? 0ms : root.paper || root.christmas ? 110ms : root.glass ? 90ms : 60ms;
-    out property <duration> on-time: Motion.reduced ? 0ms : root.porcelain ? 190ms : root.glass ? 300ms : root.ink-kind ? 430ms : root.christmas ? 280ms : root.tet ? 420ms : root.paper ? 0ms : 160ms;
-    out property <duration> off-time: Motion.reduced ? 0ms : root.porcelain ? 170ms : root.glass ? 220ms : root.ink-kind ? 400ms : root.paper || root.christmas || root.tet ? 240ms : 160ms;
-    out property <duration> wet-time: Motion.reduced ? 0ms : root.ink-kind ? 1300ms : 420ms;
+    out property <duration> on-time: Motion.reduced ? 0ms : root.porcelain ? 190ms : root.glass ? 300ms : root.ink-kind ? 430ms : root.christmas ? 280ms : root.tet ? 420ms : root.paper ? 0ms : root.ember ? 260ms : 160ms;
+    out property <duration> off-time: Motion.reduced ? 0ms : root.porcelain ? 170ms : root.glass ? 220ms : root.ink-kind ? 400ms : root.paper || root.christmas || root.tet ? 240ms : root.ember ? 520ms : 160ms;
+    out property <duration> wet-time: Motion.reduced ? 0ms : root.ink-kind ? 1300ms : root.ember ? 900ms : 420ms;
 }
 
 // One surface of the material. It takes the size it is given.
@@ -212,6 +231,8 @@ export component MaterialRule inherits Rectangle {
 export component KeyFace inherits Rectangle {
     in property <bool> on;
     in property <bool> down;
+    // The pointer is near: a coal glows up. The others wait for the touch.
+    in property <bool> hover;
     // A key that is on stays pushed in; a button comes back up.
     in property <bool> latches: true;
     // Nothing is there while it is off: for a choice that lies in a tray.
@@ -229,12 +250,12 @@ export component KeyFace inherits Rectangle {
     property <float> fade: root.on ? 1 : 0;
     // A glazed or paper key that is on stays pushed in.
     property <float> push: root.down || (root.on && root.latches && (Material.porcelain || Material.paper || Material.christmas || Material.tet)) ? 1 : 0;
-    property <float> light: Material.glass && root.down ? 1 : 0;
+    property <float> light: (Material.glass || Material.ember) && root.down ? 1 : Material.ember && root.hover ? 0.6 : 0;
     property <float> wet: root.on ? 0 : 1;
     animate spread { duration: root.on ? Material.on-time : 0ms; easing: ease-out; }
     animate fade { duration: root.on ? 0ms : Material.off-time; easing: ease-in-out; }
     animate push { duration: Material.press-time; easing: ease-in-out; }
-    animate light { duration: root.down ? 80ms : Material.wet-time; easing: ease-out; }
+    animate light { duration: root.down || root.hover ? 80ms : Material.wet-time; easing: ease-out; }
     animate wet { duration: root.on ? Material.wet-time : 0ms; easing: ease-out; }
 
     if !root.on && !root.bare: MaterialSurface {
@@ -269,6 +290,7 @@ export component KeyFace inherits Rectangle {
 export component SwitchFace inherits Rectangle {
     in property <bool> on;
     in property <bool> down;
+    in property <bool> hover;
     in property <length> touch-x: root.width / 2;
     in property <length> touch-y: root.height / 2;
     property <float> at: root.on ? 1 : 0;
@@ -281,6 +303,7 @@ export component SwitchFace inherits Rectangle {
         on: root.on;
         bare: true;
         latches: false;
+        hover: root.hover;
         radius: root.round;
         seed: 5;
         touch-x: root.touch-x;
@@ -314,6 +337,114 @@ export component SwitchFace inherits Rectangle {
             fill: Material.on-fill.mix(Material.ink2, root.at);
         }
     }
+}
+
+// What can be written in: a well of the material, a ruled line in ink. The edge
+// carries 3:1 while the field rests and the colour of the material while it has
+// the focus. No input of its own.
+export component MaterialField inherits Rectangle {
+    in property <bool> active;
+    in property <bool> hover;
+    in property <length> radius: Material.r-small;
+    in property <int> seed: 8;
+    if !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.well; radius: root.radius; seed: root.seed; }
+    if !Material.ink-kind: SmoothRect {
+        width: 100%;
+        height: 100%;
+        radius: root.radius;
+        fill: root.hover ? Material.hover : transparent;
+        stroke: root.active ? Material.words : Material.ink2.with-alpha(0.72);
+        stroke-width: root.active ? 1.5px : 1px;
+        animate stroke, fill { duration: Motion.fast; easing: Curves.standard; }
+    }
+    // In ink nothing is boxed: one line to write on, which the brush goes over.
+    if Material.ink-kind: Rectangle { y: root.height - 2px; height: 1px; background: Material.ink2; }
+    if Material.ink-kind && root.hover: Rectangle { background: Material.hover; }
+    if Material.ink-kind: Rectangle {
+        x: 0px;
+        y: root.height - 3px;
+        width: root.active ? root.width : 0px;
+        height: 2.5px;
+        border-radius: 1.2px;
+        background: Material.ink;
+        animate width { duration: Material.on-time; easing: ease-out; }
+    }
+}
+
+// The solid sheet of a menu, a dialog or a panel over the window.
+export component MaterialSheet inherits Rectangle {
+    in property <length> radius: Material.r-card;
+    in property <int> seed: 14;
+    if Material.drawn: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.frame; radius: root.radius; seed: root.seed; }
+    SmoothRect {
+        width: 100%;
+        height: 100%;
+        radius: root.radius;
+        fill: Material.sheet;
+        stroke: Material.drawn ? Material.ink.with-alpha(Theme.dark ? 0.16 : 0.12) : Theme.separator;
+        stroke-width: 1px;
+    }
+    if Material.drawn && !Material.ink-kind && !Material.glass: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.card; radius: root.radius; seed: root.seed; }
+}
+
+// A box that is ticked: the colour runs in from where it was touched. No input of its own.
+export component MaterialTick inherits Rectangle {
+    in property <bool> on;
+    in property <bool> mixed;
+    in property <bool> down;
+    in property <bool> hover;
+    in property <length> touch-x: root.width / 2;
+    in property <length> touch-y: root.height / 2;
+    width: 20px;
+    height: 20px;
+    property <length> round: Material.paper ? 2px : Material.ink-kind ? 7px : 6px;
+    if !root.on: SmoothRect {
+        x: 1px;
+        y: 1px;
+        width: root.width - 2px;
+        height: root.height - 2px;
+        radius: max(1px, root.round - 1px);
+        fill: root.hover ? Material.hover : transparent;
+        stroke: Material.ink2;
+        stroke-width: 1.5px;
+    }
+    KeyFace {
+        width: 100%;
+        height: 100%;
+        on: root.on;
+        bare: true;
+        latches: false;
+        down: root.down;
+        radius: root.round;
+        seed: 6;
+        touch-x: root.touch-x;
+        touch-y: root.touch-y;
+    }
+    if root.on: Icon {
+        width: root.width * 0.8;
+        height: root.height * 0.8;
+        icon: root.mixed ? Cino.minus : Cino.check;
+        color: Material.on-fill;
+        stroke-width: 2px;
+    }
+}
+
+// How far something is, as the material shows it: colour in a groove. In ink
+// one stroke over a thin line. No input of its own.
+export component MaterialBar inherits Rectangle {
+    // 0 to 1.
+    in property <float> part;
+    in property <bool> groove: true;
+    // Another colour than the material's, for a warning or an error.
+    in property <bool> tinted: false;
+    in property <color> tint;
+    property <length> corner: Material.paper ? 1.5px : root.height / 2;
+    // Whole pixels, so a slow bar does not draw a new picture for nothing.
+    property <length> reach: max(root.height, round(root.width * clamp(root.part, 0, 1) / 1px) * 1px);
+    if root.groove && !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.well; radius: root.corner; seed: 3; }
+    if root.groove && Material.ink-kind: Rectangle { y: (root.height - 1px) / 2; height: 1px; background: Material.ink.with-alpha(0.45); }
+    if root.part > 0 && !root.tinted: MaterialSurface { x: 0px; width: root.reach; height: 100%; part: MaterialPart.key; on: 1; radius: root.corner; seed: 4; }
+    if root.part > 0 && root.tinted: SmoothRect { x: 0px; width: root.reach; height: 100%; radius: root.corner; fill: root.tint; }
 }
 
 // A key that switches something on, or does something when `checkable` is off.
@@ -364,6 +495,7 @@ export component MaterialKey {
             height: 100%;
             on: root.checkable && root.checked;
             down: ta.pressed || fs.held;
+            hover: ta.has-hover;
             radius: root.radius;
             seed: root.seed;
             touch-x: fs.held ? self.width / 2 : ta.pressed-x;
@@ -473,6 +605,7 @@ export component MaterialButton {
             on: root.primary && !root.busy;
             latches: false;
             down: ta.pressed || fs.held;
+            hover: ta.has-hover;
             radius: root.radius;
             seed: 21;
             touch-x: fs.held ? self.width / 2 : ta.pressed-x;
@@ -601,6 +734,7 @@ export component MaterialSwitch {
             height: 100%;
             on: root.checked;
             down: ta.pressed;
+            hover: ta.has-hover;
             touch-x: ta.has-hover ? ta.pressed-x : self.width / 2;
         }
         // Off: the outline carries the 3:1 edge. On: the colour does.

@@ -203,7 +203,7 @@ impl Synth {
                 self.crackle(t, 0.02, 5, 2200., 6000., v * 0.16, 2.);
             }
             Christmas => self.tongue(t, 1046.5 * p, v, 0.4),
-            Tet => self.zither(t, 587.3 * p, v, 0.5),
+            Tet | Ember => self.zither(t, 587.3 * p, v, 0.5),
             Ink => {
                 let d = 1.;
                 self.hiss(t, 0.016, 1500., 900., 0.7, v * 0.28, |u| (1. - u).powi(3));
@@ -220,7 +220,7 @@ impl Synth {
             Paper => (310., 0.12, 0.0016),
             Ink => (300., 0.15, 0.002),
             Christmas => (310., 0.12, 0.0016),
-            Tet => (240., 0.09, 0.0010),
+            Tet | Ember => (240., 0.09, 0.0010),
         };
         self.modes(t, f, v, &[(1., 1.), (1.9, 0.5), (3.1, 0.22)], tan, c, 0.09);
     }
@@ -259,7 +259,7 @@ impl Synth {
                     });
                 }
             }
-            Paper | Christmas | Tet => {
+            Paper | Christmas | Tet | Ember => {
                 self.hiss(t, dur, 2300. * a, 3300. * b, 0.9, v * 0.62, |u| {
                     hump(u) * (0.75 + 0.25 * (u * 61.).sin())
                 });
@@ -480,11 +480,102 @@ impl Synth {
             }
         }
     }
+    /// The crust splits: a click of a few thousandths of a second, and the hollow lump behind it.
+    fn split(&mut self, t: f32, pitch: f32, v: f32) {
+        let (mut sharp, mut hollow) = (Band { l: 0., b: 0. }, Band { l: 0., b: 0. });
+        let near = 0.9 + 0.2 * self.r.next();
+        self.at(t, 0.05, |t, r| {
+            let burst = r.n() * (-t / 0.0016).exp();
+            (sharp.go(burst, 2900. * pitch * near, 1.6) + hollow.go(burst, 760. * pitch * near, 7.) * 2.2) * v
+        });
+    }
+    /// Small splits here and there, fewer and fewer.
+    fn splits(&mut self, t: f32, dur: f32, n: usize, v: f32) {
+        for _ in 0..n {
+            let at = self.r.next().powf(1.6);
+            let pitch = 0.8 + 1.5 * self.r.next();
+            let how = v * (0.25 + 0.75 * self.r.next()) * (1. - 0.6 * at);
+            self.split(t + at * dur, pitch, how);
+        }
+    }
+    /// The fire draws air: low, soft, without an edge.
+    fn draught(&mut self, dur: f32, v: f32) {
+        let mut b = Band { l: 0., b: 0. };
+        self.at(0., dur, |t, r| {
+            let swell = (PI * (t / dur).powf(0.7)).sin().powi(2);
+            b.go(r.n(), 210. + 120. * swell, 0.9) * swell * v
+        });
+    }
+    /// A warm note, as from an iron stove: a soft start and few overtones.
+    fn stove(&mut self, t: f32, step: f32, dur: f32, v: f32) {
+        let f = 262. * step;
+        self.at(t, dur, |t, _| {
+            let e = (1. - (-t / 0.012).exp()) * (-t / (dur * 0.26)).exp() * (1. - (t / dur).powi(3));
+            let tone = (TAU * f * t).sin() + 0.34 * (TAU * f * 2. * t).sin() * (-t / 0.09).exp() + 0.12 * (TAU * f * 3.01 * t).sin() * (-t / 0.04).exp();
+            tone * e * v
+        });
+    }
+    /// Water on the coal.
+    fn quench(&mut self, t: f32, dur: f32, v: f32) {
+        let (mut high, mut low) = (Band { l: 0., b: 0. }, Band { l: 0., b: 0. });
+        self.at(t, dur, |t, r| {
+            let u = t / dur;
+            let raw = r.n();
+            let e = (u / 0.05).min(1.) * (1. - u).powi(2);
+            (high.go(raw, 5200. * 0.28f32.powf(u), 0.8) + 0.7 * low.go(raw, 900. - 500. * u, 1.2)) * e * v
+        });
+    }
+    /// Charcoal: dry splits, a low warm note when it burns well, a hiss when it is put out.
+    fn fire(&mut self, c: Cue) {
+        match c {
+            Press | Select => self.split(0., 1., 1.),
+            Release | Step => self.split(0., 1.5, 0.5),
+            On | Lift | Open => {
+                self.split(0., 0.9, 0.8);
+                self.split(0.055, 1.5, 0.5);
+                self.draught(0.22, 0.25);
+            }
+            Off | Drop | Close => {
+                self.split(0., 1.2, 0.6);
+                self.split(0.06, 0.6, 0.8);
+            }
+            Delete => {
+                self.splits(0., 0.10, 5, 0.6);
+                self.quench(0.03, 0.24, 0.35);
+            }
+            Success | Vietnamese | Mixed | English | Update => {
+                self.draught(0.70, 0.45);
+                self.splits(0., 0.42, 7, 0.55);
+                self.stove(0.02, 1., 0.42, 0.22);
+                self.stove(0.13, 1.26, 0.46, 0.24);
+                self.stove(0.25, 1.5, 0.52, 0.30);
+            }
+            Notify => {
+                self.split(0., 1., 0.7);
+                self.splits(0.05, 0.25, 3, 0.35);
+                self.stove(0.02, 1., 0.40, 0.28);
+                self.stove(0.16, 1.5, 0.55, 0.34);
+            }
+            Warning => {
+                self.split(0., 1.1, 1.);
+                self.stove(0.01, 1.19, 0.30, 0.30);
+                self.split(0.13, 0.9, 0.9);
+                self.stove(0.14, 1., 0.42, 0.34);
+            }
+            Error => {
+                self.split(0., 0.7, 0.9);
+                self.stove(0., 0.84, 0.26, 0.40);
+                self.quench(0.07, 0.52, 0.55);
+                self.stove(0.12, 0.63, 0.42, 0.46);
+            }
+        }
+    }
     fn play(&mut self, c: Cue) {
         let m = self.m;
         match m {
             Christmas => return self.bells(c),
             Tet => return self.festival(c),
+            Ember => return self.fire(c),
             _ => {}
         }
         match c {

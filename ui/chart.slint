@@ -103,6 +103,7 @@ export global Charts {
         { strong: #121214, middle: #66666a, pale: #c3c2bf, on: #ffffff },
         { strong: #b21c21, middle: #6eab8a, pale: #ccd7c4, on: #ffffff },
         { strong: #a3180f, middle: #e2a745, pale: #f1d095, on: #fff1d8 },
+        { strong: #ae4c00, middle: #e0925a, pale: #f0cfb4, on: #ffffff },
     ];
     property <[Tones]> night: [
         { strong: #548afa, middle: #3357b2, pale: #1f3066, on: #071129 },
@@ -111,10 +112,11 @@ export global Charts {
         { strong: #e6e7ed, middle: #787985, pale: #3c3c46, on: #0d0d10 },
         { strong: #f75e54, middle: #45785e, pale: #264537, on: #250606 },
         { strong: #e2a745, middle: #8f180d, pale: #451b0d, on: #2c0d04 },
+        { strong: #ee8130, middle: #9c4313, pale: #4a2814, on: #220c02 },
     ];
     property <color> paper: Theme.dark ? #17181b : #ffffff;
     property <color> accent: Theme.high-contrast ? Theme.label : Theme.dark ? Theme.accent-fill : Theme.accent;
-    property <int> at: clamp(Material.kind, 0, 5);
+    property <int> at: clamp(Material.kind, 0, 6);
     // Without a material, or with the app's own accent, the tones are the accent and two paler ones.
     property <Tones> set: Material.drawn && !Material.theme-accent ? (Theme.dark ? root.night[root.at] : root.light[root.at])
         : { strong: root.accent, middle: root.accent.mix(root.paper, 0.57), pale: root.accent.mix(root.paper, 0.20), on: Theme.on-accent };

@@ -9,6 +9,7 @@
 // backdrop-blur is Skia only; under femtovg glass surfaces keep tint and rim
 // without blur.
 
+import { Material } from "material.slint";
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
 import { Motion, Curves } from "motion.slint";
@@ -59,8 +60,8 @@ export component CaptionButton {
 
     Rectangle {
         background: root.down
-            ? (root.danger ? Theme.close-pressed : Theme.sidebar-sel.darker(20%))
-            : root.hot ? (root.danger ? Theme.close-hover : Theme.sidebar-sel) : transparent;
+            ? (root.danger ? Theme.close-pressed : Material.chosen.darker(20%))
+            : root.hot ? (root.danger ? Theme.close-hover : Material.chosen) : transparent;
         border-color: root.down || root.hot ? Theme.sel-outline : transparent;
         border-width: Theme.high-contrast ? (root.down ? 2px : 1px) : 0px;
         animate background { duration: Motion.fast; easing: Curves.standard; }
@@ -71,7 +72,7 @@ export component CaptionButton {
         viewbox-width: 10;
         viewbox-height: 10;
         commands: root.commands;
-        stroke: root.danger && (root.hot || root.down) ? Theme.close-ink : root.frame.active ? Theme.label : Theme.label3;
+        stroke: root.danger && (root.hot || root.down) ? Theme.close-ink : root.frame.active ? Material.ink : Theme.label3;
         stroke-width: 1px;
     }
     fs := FocusScope {
@@ -165,7 +166,7 @@ export component TitleBar {
             text: root.title;
             font-size: root.title-size;
             font-weight: root.title-weight;
-            color: root.frame.active ? Theme.label : Theme.label2;
+            color: root.frame.active ? Material.ink : Material.ink2;
             horizontal-alignment: root.title-alignment;
             vertical-alignment: center;
             overflow: elide;
@@ -179,7 +180,7 @@ export component TitleBar {
                 text: root.title-parent;
                 font-size: root.title-size;
                 font-weight: root.title-weight;
-                color: Theme.label2;
+                color: Material.ink2;
                 vertical-alignment: center;
                 overflow: elide;
             }
@@ -194,7 +195,7 @@ export component TitleBar {
                 text: root.title;
                 font-size: root.title-size;
                 font-weight: root.title-weight;
-                color: root.frame.active ? Theme.label : Theme.label2;
+                color: root.frame.active ? Material.ink : Material.ink2;
                 vertical-alignment: center;
                 overflow: elide;
             }

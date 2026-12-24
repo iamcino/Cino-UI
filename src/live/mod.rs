@@ -130,7 +130,8 @@ fn body(kind: Kind) -> Body {
         PAPER => (300.0, 17.0, 0.13, 0.0),
         INK => (160.0, 26.0, 1.05, 6.0),
         CHRISTMAS => (220.0, 20.0, 0.40, 0.8),
-        _ => (520.0, 40.0, 0.85, 1.8),
+        5 => (520.0, 40.0, 0.85, 1.8),
+        _ => (380.0, 34.0, 0.38, 2.4),
     };
     Body { stiff, damp, run, felt }
 }
@@ -604,7 +605,7 @@ fn curve(line: &[f32], x: f32) -> f32 {
 mod tests {
     use super::*;
 
-    const ALL: [Kind; 6] = [PORCELAIN, GLASS, PAPER, INK, CHRISTMAS, 5];
+    const ALL: [Kind; 7] = [PORCELAIN, GLASS, PAPER, INK, CHRISTMAS, 5, 6];
 
     fn frame(kind: Kind) -> Frame {
         Frame {

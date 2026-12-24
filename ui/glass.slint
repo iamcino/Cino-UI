@@ -7,6 +7,7 @@
 
 import { Theme } from "theme.slint";
 import { SmoothRect } from "smooth.slint";
+import { Material, MaterialPart, MaterialSurface, MaterialSheet } from "material.slint";
 
 export component GlassSurface inherits Rectangle {
     in property <color> fill: Theme.group;
@@ -17,7 +18,10 @@ export component GlassSurface inherits Rectangle {
     backdrop-blur: Theme.glass ? root.blur : 0px;
     border-radius: root.radius;
 
-    SmoothRect {
+    // A window that wears a material: a card of it, or a sheet when it floats.
+    if Material.drawn && root.elevated: MaterialSheet { width: 100%; height: 100%; }
+    if Material.drawn && !root.elevated: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.card; radius: Material.r-card; }
+    if !Material.drawn: SmoothRect {
         width: parent.width;
         height: parent.height;
         radius: root.radius;
@@ -29,7 +33,7 @@ export component GlassSurface inherits Rectangle {
         shadow-color: root.elevated ? Theme.shadow : transparent;
     }
 
-    if Theme.glass: Rectangle {
+    if Theme.glass && !Material.drawn: Rectangle {
         x: 1px;
         y: 1px;
         width: max(0px, parent.width - 2px);
@@ -39,7 +43,7 @@ export component GlassSurface inherits Rectangle {
         border-color: Theme.glass-inner-rim;
         background: Theme.glass-sheen;
     }
-    if Theme.glass && !Theme.dark: SmoothRect {
+    if Theme.glass && !Theme.dark && !Material.drawn: SmoothRect {
         x: 0px;
         y: 0px;
         width: parent.width;

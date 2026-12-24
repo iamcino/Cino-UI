@@ -1,6 +1,7 @@
 // Data that moves the way it changes: numbers that roll, a bar made of parts,
 // a gauge of ticks, and the one card that carries a window's state (0.16).
 
+import { Material } from "material.slint";
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
 import { Motion, Curves } from "motion.slint";
@@ -16,7 +17,7 @@ export component RollingNumber {
     in property <string> label;
     in property <length> font-size: 27px;
     in property <int> font-weight: 500;
-    in property <color> color: Theme.label;
+    in property <color> color: Material.ink;
     // Between thousands; empty for none.
     in property <string> separator: Lang.t(".", ",");
 
@@ -71,7 +72,7 @@ export component RollingNumber {
             padding-left: 5px;
             alignment: end;
             padding-bottom: root.font-size * 0.14;
-            Text { text: root.unit; font-size: max(Theme.fs-sub, root.font-size * 0.5); color: Theme.label2; }
+            Text { text: root.unit; font-size: max(Theme.fs-sub, root.font-size * 0.5); color: Material.ink2; }
         }
     }
 }
@@ -121,8 +122,8 @@ export component SplitBar {
                 accessible-item-index: i;
                 accessible-item-count: root.parts.length;
                 VerticalLayout { alignment: center; SmoothRect { width: 8px; height: 8px; radius: 2.5px; fill: p.color; } }
-                Text { text: p.label; font-size: Theme.fs-sub; color: Theme.label2; vertical-alignment: center; }
-                Text { text: p.text; font-size: Theme.fs-sub; font-weight: 500; color: Theme.label; vertical-alignment: center; }
+                Text { text: p.label; font-size: Theme.fs-sub; color: Material.ink2; vertical-alignment: center; }
+                Text { text: p.text; font-size: Theme.fs-sub; font-weight: 500; color: Material.ink; vertical-alignment: center; }
             }
         }
     }
@@ -137,7 +138,7 @@ export component TickMeter {
     in property <string> text;
     in property <string> label;
     in property <int> ticks: 40;
-    in property <color> color: Theme.accent-fill;
+    in property <color> color: Material.fill;
     property <float> at: clamp(root.value, 0, 1);
     animate at { duration: Motion.slow; easing: Curves.decelerate; }
     property <int> last: ceil(root.at * root.ticks) - 1;
@@ -165,7 +166,7 @@ export component TickMeter {
         }
         if root.text != "": VerticalLayout {
             alignment: center;
-            Text { text: root.text; font-size: Theme.fs-heading; font-weight: 500; color: Theme.label; }
+            Text { text: root.text; font-size: Theme.fs-heading; font-weight: 500; color: Material.ink; }
         }
     }
 }
@@ -176,7 +177,7 @@ export component TickMeter {
 export component StateCard inherits Rectangle {
     in property <string> title;
     in property <string> detail;
-    in property <color> title-color: Theme.label;
+    in property <color> title-color: Material.ink;
     property <string> now: "";
     property <string> before: "";
     property <float> turn: 1;
@@ -228,7 +229,7 @@ export component StateCard inherits Rectangle {
                 big := Text { x: 0px; y: (1 - root.turn) * Motion.rise; width: 100%; opacity: root.turn; text: root.now; font-size: 27px * (Theme.fs-body / 14px); font-weight: 500; letter-spacing: -0.8px; color: root.title-color; overflow: elide; }
                 if root.turn < 1: Text { x: 0px; y: -root.turn * Motion.rise; width: 100%; opacity: 1 - root.turn; text: root.before; font-size: big.font-size; font-weight: 500; letter-spacing: -0.8px; color: root.title-color; overflow: elide; }
             }
-            if root.detail != "": Text { text: root.detail; font-size: Theme.fs-sub; line-height-factor: Theme.lh-sub; color: Theme.label2; wrap: word-wrap; }
+            if root.detail != "": Text { text: root.detail; font-size: Theme.fs-sub; line-height-factor: Theme.lh-sub; color: Material.ink2; wrap: word-wrap; }
         }
         VerticalLayout {
             alignment: center;

@@ -9,6 +9,7 @@
 //                the primary button (Cancel left of the primary, rule 6).
 //   CompactShell layout 7: a small fixed window or tray popover.
 
+import { Material } from "material.slint";
 import { Theme } from "theme.slint";
 import { SmoothRect } from "smooth.slint";
 import { Motion, Curves } from "motion.slint";
@@ -31,11 +32,11 @@ component HeaderButton {
         width: parent.width;
         height: parent.height;
         radius: Theme.r-control;
-        fill: ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
+        fill: ta.pressed ? Material.chosen : ta.has-hover ? Material.hover : transparent;
         stroke: ta.has-hover && Theme.high-contrast ? Theme.sel-outline : transparent;
         stroke-width: Theme.high-contrast ? 1px : 0px;
     }
-    Icon { icon: root.icon; width: 16px; height: 16px; color: Theme.label; }
+    Icon { icon: root.icon; width: 16px; height: 16px; color: Material.ink; }
     fs := FocusScope {
         x: 0px;
         y: 0px;
@@ -136,7 +137,7 @@ export component SidePane inherits Rectangle {
                 Text {
                     horizontal-stretch: 1;
                     text: root.title;
-                    color: Theme.label;
+                    color: Material.ink;
                     font-size: Theme.fs-title;
                     font-weight: 600;
                     vertical-alignment: center;
@@ -188,14 +189,14 @@ export component WizardSteps {
             Text {
                 horizontal-stretch: 1;
                 text: root.current >= 0 && root.current < root.steps.length ? root.steps[root.current] : "";
-                color: Theme.label;
+                color: Material.ink;
                 font-size: Theme.fs-heading;
                 font-weight: 600;
                 overflow: elide;
             }
             Text {
                 text: Lang.t("Bước ", "Step ") + (root.current + 1) + "/" + root.count;
-                color: Theme.label2;
+                color: Material.ink2;
                 font-size: Theme.fs-sub;
                 vertical-alignment: center;
             }
@@ -208,7 +209,7 @@ export component WizardSteps {
                 x: i * (bar.seg + bar.gap);
                 width: bar.seg;
                 border-radius: 2px;
-                background: i <= root.current ? Theme.accent-fill : Theme.control-off;
+                background: i <= root.current ? Material.fill : Theme.control-off;
                 animate background { duration: Motion.base; easing: Curves.standard; }
             }
         }
@@ -233,7 +234,7 @@ export component ActionBar inherits Rectangle {
         Text {
             horizontal-stretch: 1;
             text: root.hint;
-            color: Theme.label2;
+            color: Material.ink2;
             font-size: Theme.fs-sub;
             vertical-alignment: center;
             overflow: elide;
@@ -278,7 +279,7 @@ export component CompactShell inherits Rectangle {
             Text {
                 horizontal-stretch: 1;
                 text: root.title;
-                color: Theme.label;
+                color: Material.ink;
                 font-size: Theme.fs-heading;
                 font-weight: 600;
                 vertical-alignment: center;
@@ -312,7 +313,7 @@ export component CompactShell inherits Rectangle {
                 x: Theme.sp-4;
                 width: parent.width - 2 * Theme.sp-4;
                 text: root.status;
-                color: Theme.label2;
+                color: Material.ink2;
                 font-size: Theme.fs-sub;
                 vertical-alignment: center;
                 overflow: elide;
