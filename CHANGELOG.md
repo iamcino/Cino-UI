@@ -23,6 +23,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ### Fixed
 
+- Cửa sổ có thể trống hoặc trong suốt trên một số card đồ hoạ: Slint vẽ khung hình đầu lúc cửa sổ còn ẩn, Windows có thể bỏ khung đó và không có khung nào vẽ thay. `bind_frame` nay vẽ lại khi cửa sổ vừa hiện ra, cả khi mở lại từ khay hệ thống. / A window could stay empty or see-through on some graphics cards: Slint draws the first frame while the window is still hidden, Windows may throw it away, and nothing drew another. `bind_frame` now draws again when the window comes into sight, also when it returns from the tray.
 - Gallery chạy thật chưa gọi `bind_materials!`, nên trang Chất liệu chỉ hiện hình phẳng và không phát tiếng. Nay đúng chất liệu, có cả Noel và Tết. / The gallery run by hand never called `bind_materials!`, so its Materials page was flat and silent. It now shows and plays the materials, Christmas and Tết included.
 - `CountdownPill`: thanh đếm nằm giữa, không còn dính lên mép trên. / `CountdownPill`: the bar sits in the middle instead of against the top edge.
 - Tài liệu bảo khai báo vùng bấm được trong `FrameConfig.exclusions`, nhưng kit không đọc trường này nên bấm vào nút là kéo cửa sổ. Tài liệu nay chỉ tới `clickable`; `exclusions` vẫn còn để app cũ biên dịch được. / The docs told apps to list clickable areas in `FrameConfig.exclusions`, which the kit does not read, so a click there dragged the window. They now point to `clickable`; `exclusions` stays so that older apps compile.
