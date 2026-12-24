@@ -64,7 +64,7 @@ Bind each window once. To change the configuration, drop the old timer and bind 
 ## Rules for the title bar
 
 - The title row holds only the app or page name, the 16px app icon and the window buttons. Menus, search and commands go below it, in a `PageHeader`.
-- If something clickable has to be in that row, list its area in `FrameConfig.exclusions`, in logical pixels. Otherwise a click there drags the window.
+- If something clickable has to be in that row, list each control in `FrameConfig.clickable`, in logical pixels: left, top, right, bottom. A negative left, or a right of 0 or less, counts from the window's right edge, so it holds when the window is resized: `[-190, 10, -150, 42]`. Otherwise a click there drags the window. The old `exclusions` has no effect.
 - `AppLayout.sidebar-width` paints the sidebar colour up to the top edge, but the part inside the title row is only for dragging.
 - The radius in `FrameConfig` and in `Theme` must match, as in the example.
 

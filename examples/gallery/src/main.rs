@@ -335,8 +335,6 @@ fn apply_gallery_frame(ui: &GalleryWindow, start_glass: bool) -> slint::Timer {
         radius: ui.global::<Theme>().get_r_window() as i32,
         corners: cino_ui::windows::CornerMode::Auto,
         backdrop,
-        // SidebarBrand is an action, not part of the title drag strip.
-        exclusions: vec![[0, 0, 240, 44]],
         ..Default::default()
     };
     cino_ui::windows::bind_frame(ui, config, |ui, config, state| {

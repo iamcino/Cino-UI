@@ -19,7 +19,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 /// Native frame geometry, in logical pixels. Keep caption geometry in sync
-/// with TitleBar; exclusions are interactive rectangles inside the drag strip.
+/// with TitleBar; `clickable` holds the controls inside the drag strip.
 #[derive(Clone, Debug)]
 pub struct FrameConfig {
     pub radius: i32,
@@ -42,7 +42,15 @@ pub struct FrameConfig {
     pub minimize: bool,
     pub maximize: bool,
     pub resizable: bool,
+    /// No longer read: the strip drags inside these too. They were the loose
+    /// bounds of a whole menu and took most of the strip with them. Use
+    /// [`FrameConfig::clickable`], one rectangle per control.
     pub exclusions: Vec<[i32; 4]>,
+    /// Controls inside the title row that take clicks instead of dragging the
+    /// window: left, top, right, bottom. A negative left, or a right of 0 or
+    /// less, counts from the window's right edge, so it holds while the window
+    /// is resized. Resize edges and caption buttons win over these.
+    pub clickable: Vec<[i32; 4]>,
     pub dark: bool,
 }
 
@@ -171,6 +179,7 @@ impl Default for FrameConfig {
             maximize: true,
             resizable: true,
             exclusions: Vec::new(),
+            clickable: Vec::new(),
             dark: false,
         }
     }
@@ -279,7 +288,7 @@ pub fn apply_frame_when_ready<C: slint::ComponentHandle + 'static>(ui: &C, confi
 }
 
 /// Per-window presentation state for `WindowFrame` in chrome.slint.
-/// Hit codes are from the installed native hit-test, including caption exclusions.
+/// Hit codes are from the installed native hit-test, including the controls in the title row.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct FrameVisualState {
     pub native: bool,
@@ -399,7 +408,7 @@ pub fn bind_frame<C: slint::ComponentHandle + 'static>(
 }
 
 // Numeric values are the Win32 HT* contract. Corners/edges take precedence,
-// as in UDM; caption exclusions preserve menus and other interactive content.
+// as in UDM; then the caption buttons, then the controls the app put in the row.
 fn frame_hit_test(c: &FrameConfig, w: i32, h: i32, x: i32, y: i32, zoomed: bool) -> isize {
     if x < 0 || y < 0 || x >= w || y >= h {
         return 1;
@@ -442,8 +451,14 @@ fn frame_hit_test(c: &FrameConfig, w: i32, h: i32, x: i32, y: i32, zoomed: bool)
     } else {
         c.caption_height
     };
+    let client = c.clickable.iter().any(|&[left, top, right, bottom]| {
+        let left = if left < 0 { w + left } else { left };
+        let right = if right <= 0 { w + right } else { right };
+        (left..right).contains(&x) && (top..bottom).contains(&y)
+    });
+    let strip = if client { 1 } else { 2 };
     if y >= button_height {
-        return 2;
+        return strip;
     }
     let bw = c.button_width.max(0);
     if x >= w - bw {
@@ -462,11 +477,10 @@ fn frame_hit_test(c: &FrameConfig, w: i32, h: i32, x: i32, y: i32, zoomed: bool)
             return 8;
         }
     }
-    // Caption strip is drag surface first: exclusion rectangles are
-    // coarse menu-cluster bounds and must not swallow the whole strip
-    // (center-top probe returned HTCLIENT, SC_MOVE never dispatched).
-    let _ = &c.exclusions;
-    2
+    // `exclusions` stay unread: they are coarse menu-cluster bounds and must
+    // not swallow the whole strip (center-top probe returned HTCLIENT,
+    // SC_MOVE never dispatched).
+    strip
 }
 
 /// DWMNCRP_ENABLED: DWM renders the non-client area. Disabling it
@@ -2143,18 +2157,18 @@ mod tests {
 
     #[test]
     fn udm_shaped_config_se_caption_edges() {
-        // UDM main window: caption 26, menu exclusion 236..540, buttons 46.
+        // UDM main window: caption 26, coarse menu bounds 236..540, buttons 46.
         let c = FrameConfig {
             caption_height: 26,
             exclusions: vec![[236, 0, 540, 26]],
             ..FrameConfig::default()
         };
-        // SE corner beats close-button zone; caption outside exclusion drags.
+        // SE corner beats close-button zone; the caption drags.
         assert_eq!(frame_hit_test(&c, 900, 600, 898, 598, false), 17);
         assert_eq!(frame_hit_test(&c, 900, 600, 890, 590, false), 17);
         assert_eq!(frame_hit_test(&c, 900, 600, 100, 13, false), 2);
         assert_eq!(frame_hit_test(&c, 900, 600, 700, 13, false), 2);
-        // Exclusion (menu) and buttons keep client/button paths.
+        // Coarse bounds do not take the strip; buttons keep their path.
         assert_eq!(frame_hit_test(&c, 900, 600, 450, 16, false), 2);
         assert_eq!(frame_hit_test(&c, 900, 600, 450, 100, false), 1);
         assert_eq!(frame_hit_test(&c, 900, 600, 880, 13, false), 20);
@@ -2173,6 +2187,34 @@ mod tests {
         assert_eq!(frame_hit_test(&unified, 900, 600, 830, 20, false), 9);
         assert_eq!(frame_hit_test(&unified, 900, 600, 830, 40, false), 2);
         assert_eq!(frame_hit_test(&unified, 900, 600, 400, 60, false), 1);
+    }
+
+    #[test]
+    fn controls_in_the_title_row_take_clicks_from_either_edge() {
+        let c = FrameConfig {
+            caption_height: 52,
+            button_height: 36,
+            clickable: vec![[12, 10, 48, 42], [-190, 10, -150, 42], [0, 0, 0, 12]],
+            ..FrameConfig::default()
+        };
+        for (w, x, y, expected) in [
+            (900, 30, 26, 1),
+            (900, 48, 26, 2),
+            (900, 30, 46, 2),
+            // The same control follows the right edge.
+            (900, 720, 26, 1),
+            (900, 750, 26, 2),
+            (1400, 720, 26, 2),
+            (1400, 1220, 26, 1),
+            // Below the caption buttons, still inside the control.
+            (900, 720, 40, 1),
+            // Resize edges and caption buttons win over the full-width strip.
+            (900, 400, 4, 12),
+            (900, 400, 10, 1),
+            (900, 860, 10, 20),
+        ] {
+            assert_eq!(frame_hit_test(&c, w, 600, x, y, false), expected, "{w}: {x},{y}");
+        }
     }
 
     #[test]
