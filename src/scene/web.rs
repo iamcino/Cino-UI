@@ -12,7 +12,8 @@ use super::{Canvas, Look, HEIGHT, WIDTH};
 fn web_scenes() {
     let folder = std::env::var("SCENE_WEB").expect("SCENE_WEB names a folder");
     let mark = Mark { bars: vec![], flow: vec![], hat: None, snow: None, ..Mark::default() };
-    for look in Look::ALL {
+    // Tết has no ground of its own to leave out: its sky is part of the picture.
+    for look in Look::ALL.into_iter().filter(|look| *look != Look::Tet) {
         for (dark, name) in [(false, "light"), (true, "dark")] {
             let mut pictures = Pictures::paint(look, dark, 2.0, &mark);
             pictures.0[0] = None;
