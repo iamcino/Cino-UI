@@ -6,8 +6,13 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- `FrameConfig.clickable`: khai báo từng nút nằm trong hàng tiêu đề để bấm được, tính từ mép trái hoặc mép phải cửa sổ. / `FrameConfig.clickable`: list each control in the title row so that it takes clicks, measured from the left or the right edge of the window.
+
 ### Fixed
 
+- Tài liệu bảo khai báo vùng bấm được trong `FrameConfig.exclusions`, nhưng kit không đọc trường này nên bấm vào nút là kéo cửa sổ. Tài liệu nay chỉ tới `clickable`; `exclusions` vẫn còn để app cũ biên dịch được. / The docs told apps to list clickable areas in `FrameConfig.exclusions`, which the kit does not read, so a click there dragged the window. They now point to `clickable`; `exclusions` stays so that older apps compile.
 - Chân cửa sổ của Sứ (`MaterialGround` có `foot`): cửa sổ rộng không còn cắt ngang thiên nga đang bay và ngọn tre; mọi hình đều nằm trọn, hai thiên nga cùng bơi, tre thấp hơn. / The porcelain foot of a window (`MaterialGround` with `foot`): a wide window no longer slices through the flying swan and the bamboo tops; every figure fits whole, both swans swim, the bamboo is younger.
 
 ## [0.16.1] - 2026-12-24

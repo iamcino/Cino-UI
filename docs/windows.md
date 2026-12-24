@@ -64,7 +64,7 @@ Mỗi cửa sổ chỉ gắn một lần. Muốn đổi cấu hình thì bỏ ti
 ## Quy tắc của thanh tiêu đề
 
 - Hàng tiêu đề chỉ có tên app hoặc tên trang, icon app 16px và các nút cửa sổ. Menu, ô tìm và nút lệnh nằm bên dưới, trong `PageHeader`.
-- Nếu buộc phải đặt thứ bấm được trong hàng này, khai báo vùng đó trong `FrameConfig.exclusions` theo pixel logic. Không khai báo thì bấm vào đó là kéo cửa sổ.
+- Nếu buộc phải đặt thứ bấm được trong hàng này, khai báo từng nút trong `FrameConfig.clickable` theo pixel logic: trái, trên, phải, dưới. Trái âm, hoặc phải từ 0 trở xuống, là tính từ mép phải cửa sổ, nên vẫn đúng khi đổi cỡ: `[-190, 10, -150, 42]`. Không khai báo thì bấm vào đó là kéo cửa sổ. `exclusions` cũ không còn tác dụng.
 - Thanh bên được tô màu lên tới mép trên bằng `AppLayout.sidebar-width`, nhưng phần nằm trong hàng tiêu đề chỉ để kéo.
 - Bán kính trong `FrameConfig` và trong `Theme` phải giống nhau, như ví dụ trên.
 

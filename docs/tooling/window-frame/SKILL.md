@@ -53,7 +53,7 @@ one per-window WindowFrame value maps FrameConfig plus FrameVisualState to
 every chrome surface; retain bind_frame's timer, derive hover HT codes through
 the installed WM_NCHITTEST route, and disable Slint pointer handling in native
 mode. Test restored/maximized, active/inactive and pressed/released projection;
-Bind WindowMoveArea.enabled to !frame.native too: native client exclusions
+Bind WindowMoveArea.enabled to !frame.native too: native `clickable` areas
 must never fall back to a second Slint drag handler; children remain interactive.
 exercise the real gallery and retain native hit-test evidence (UX-NATIVE-01,
 UX-STATE-01). Screenshots cannot prove Snap flyouts or resize behavior.
@@ -72,7 +72,7 @@ DWM HRESULTs. Failed region operations clear the cache for a later retry.
 
 Native frame checks use UX-NATIVE-01 and UX-COLOR-01. Return real HT* codes,
 retain WS_OVERLAPPEDWINDOW, and handle both WM_NCCALCSIZE forms. Interactive
-caption content needs explicit client exclusions. Match TitleBar's optional
+caption content needs an explicit `FrameConfig.clickable` rectangle per control. Match TitleBar's optional
 button slots and Theme's radius in the native configuration. The 4 DIP small
 variant requests ROUNDSMALL; custom radii request DONOTROUND.
 
