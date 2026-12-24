@@ -108,7 +108,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `tools/junk-guard.py` | Refuses tracked generated mass and scratch files |
 | `tools/a11y_check.py` | Screen-reader gate: every interactive component declares `accessible-role` and a name; status components a live region |
 | `tools/upgrade_check.py` | Lists what an app must change before bumping cino-ui (docs/UPGRADING.md) |
-| `tools/lock_check.py` | Release-bump lock guard: fails when `Cargo.toml` and `Cargo.lock` disagree |
+| `tools/lock_check.py` | Release-bump lock guard: fails when `Cargo.toml` and a `Cargo.lock` (root or `examples/`) disagree |
 | `tools/make_icons.py` | SVG to `.ico` and `tray.bin` |
 | `tools/web_icons.py` | Kit icons as `currentColor` SVG in `web/icons/` from `ui/fluent.slint`, the line glyphs and the app icon; CI checks them |
 | `tools/web_scenes.py` | Scenes of the materials for web pages, `web/scenes/*.avif`, drawn by `src/scene/web.rs`; run it when a scene changes |
@@ -183,7 +183,7 @@ app back.
 
 Releases are the owner's call. When one is made, bump through cargo, never
 by editing the version string alone. Order: bump + lock refresh
-(`cargo update -p cino-ui`, then `python tools/lock_check.py`, then
+(`cargo update -p cino-ui`, also in `examples/mobile`, then `python tools/lock_check.py`, then
 `python tools/sync_version_strings.py`) -> changelog derivation -> screenshot
 retake on the bumped tree -> CI green -> tag -> publish. Tag only after CI
 is green at the bump commit.
