@@ -6,7 +6,12 @@
 // `sort-order` back. Columns have a fixed `width`, or 0 to share what is
 // left. Up and Down move the current row, Page Up/Down a page, Home and End
 // the ends; Enter (or a double click) activates it.
+//
+// `selectable` adds a box to every row: a press selects, drawing on down the rows
+// selects them too, Space selects the current row and Esc clears. The app owns the
+// `marks`. SelectionBar (windows.slint) shows what is selected.
 
+import { Material, MaterialPart, MaterialSurface, MaterialRule, MaterialTick } from "material.slint";
 import { Theme } from "theme.slint";
 import { Motion, Curves } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
@@ -50,7 +55,7 @@ component HeaderCell {
 
     Rectangle {
         border-radius: Theme.r-control;
-        background: root.column.sortable && ta.has-hover ? Theme.sidebar-hover : transparent;
+        background: root.column.sortable && ta.has-hover ? Material.hover : transparent;
         animate background { duration: Motion.fast; easing: Curves.standard; }
     }
     HorizontalLayout {
@@ -60,7 +65,7 @@ component HeaderCell {
         alignment: root.column.end ? end : start;
         Text {
             text: root.column.title;
-            color: root.order != SortOrder.none ? Theme.label : Theme.label2;
+            color: root.order != SortOrder.none ? Material.ink : Material.ink2;
             font-size: Theme.fs-sub;
             font-weight: 600;
             vertical-alignment: center;
@@ -72,7 +77,7 @@ component HeaderCell {
                 icon: root.order == SortOrder.ascending ? Fluent.chevron-up : Fluent.chevron-down;
                 width: 12px;
                 height: 12px;
-                color: Theme.label;
+                color: Material.ink;
             }
         }
     }
@@ -92,7 +97,7 @@ component Cell inherits Text {
     horizontal-alignment: root.column.end ? right : left;
     vertical-alignment: center;
     overflow: elide;
-    color: Theme.label;
+    color: Material.ink;
     font-size: Theme.fs-body;
 }
 
@@ -115,6 +120,19 @@ export component DataTable inherits Rectangle {
     // (ascending first, then it flips).
     callback sort-requested(int /* column */, SortOrder);
     callback current-row-changed(int);
+    // Rows that can be selected, many at a time.
+    in property <bool> selectable: false;
+    in property <[bool]> marks;
+    // Whether Esc clears the selection; without it Esc belongs to the window.
+    in property <bool> any-marked: false;
+    // Rows from the first to the last number, both included; a quick stroke passes
+    // several at once.
+    callback mark-requested(int /* first */, int /* last */, bool);
+    callback clear-requested();
+    // Heavy and light are seen before the number is read: 0 to 1 for each row, a fine
+    // bar under the text of `weight-column` (-1 for none).
+    in property <[float]> weights;
+    in property <int> weight-column: -1;
     callback row-activated(int);
 
     out property <bool> has-focus: fs.has-focus;
@@ -138,6 +156,19 @@ export component DataTable inherits Rectangle {
             body.content-y = body.height - top - root.row-height;
         }
     }
+    // The box and the space around it.
+    private property <length> tick-room: root.selectable ? 40px : 0px;
+    private property <bool> brush;
+    private property <int> brushed: -1;
+    private property <length> row-radius: Material.drawn ? (Material.paper ? 2px : Material.ink-kind ? 0px : 9px) : Theme.r-control;
+    function mark(i: int, on: bool) {
+        if (i < 0 || i >= root.rows.length || i == root.brushed) { return; }
+        let from = root.brushed < 0 ? i : root.brushed;
+        root.brushed = i;
+        root.move-to(i);
+        root.mark-requested(min(from, i), max(from, i), on);
+        Material.touched(on ? 2 : 3);
+    }
     function header-clicked(c: int) {
         let next = c == root.sort-column && root.sort-order == SortOrder.ascending
             ? SortOrder.descending : SortOrder.ascending;
@@ -149,11 +180,13 @@ export component DataTable inherits Rectangle {
     accessible-description: root.rows.length == 0 ? root.empty-text : "";
     accessible-enabled: root.enabled;
 
-    background: Theme.group;
+    background: Material.drawn ? transparent : Theme.group;
     border-radius: Theme.r-group;
-    border-width: 1px;
+    border-width: Material.drawn ? 0px : 1px;
     border-color: Theme.card-border;
     opacity: root.enabled ? 1.0 : 0.5;
+
+    if Material.drawn: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.card; radius: Theme.r-group; seed: 6; }
 
     fs := FocusScope {
         enabled: root.enabled;
@@ -184,6 +217,15 @@ export component DataTable inherits Rectangle {
                 root.move-to(event.text == Key.Home ? 0 : root.rows.length - 1);
                 return accept;
             }
+            if (root.selectable && event.text == Key.Space && root.current-row >= 0) {
+                root.brushed = -1;
+                root.mark(root.current-row, !root.marks[root.current-row]);
+                return accept;
+            }
+            if (root.any-marked && event.text == Key.Escape) {
+                root.clear-requested();
+                return accept;
+            }
             if (event.text == Key.Return && root.current-row >= 0) {
                 root.row-activated(root.current-row);
                 return accept;
@@ -202,7 +244,7 @@ export component DataTable inherits Rectangle {
         HorizontalLayout {
             height: root.header-height;
             spacing: 0px;
-            padding-left: 4px;
+            padding-left: 4px + root.tick-room;
             padding-right: 4px;
             for column[c] in root.columns: HeaderCell {
                 column: column;
@@ -215,8 +257,9 @@ export component DataTable inherits Rectangle {
             }
         }
         Rectangle {
-            height: 1px;
-            background: Theme.separator;
+            height: Material.drawn ? 4px : 1px;
+            background: Material.drawn ? transparent : Theme.separator;
+            if Material.drawn: MaterialRule { x: 8px; width: parent.width - 16px; seed: 5; }
         }
         Rectangle {
             vertical-stretch: 1;
@@ -226,7 +269,12 @@ export component DataTable inherits Rectangle {
                 width: parent.width;
                 height: parent.height;
                 content-height: root.rows.length * root.row-height;
+                // A drag with the mouse selects; the wheel and a finger still scroll.
+                mouse-drag-pan-enabled: !root.selectable;
                 for row[i] in root.rows: Rectangle {
+                    property <bool> marked: root.selectable && i < root.marks.length && root.marks[i];
+                    // Costly parts are made only for the rows in view.
+                    property <bool> seen: self.y + self.height + body.content-y > 0px && self.y + body.content-y < body.height;
                     y: i * root.row-height;
                     height: root.row-height;
                     width: parent.width;
@@ -235,8 +283,11 @@ export component DataTable inherits Rectangle {
                     accessible-item-index: i;
                     accessible-item-count: root.rows.length;
                     accessible-item-selectable: true;
-                    accessible-item-selected: i == root.current-row;
-                    accessible-action-default => { root.move-to(i); root.row-activated(i); }
+                    accessible-item-selected: root.selectable ? self.marked : i == root.current-row;
+                    accessible-action-default => {
+                        root.move-to(i);
+                        if (root.selectable) { root.mark-requested(i, i, !self.marked); } else { root.row-activated(i); }
+                    }
                     // A plain Rectangle, not SmoothRect: a long list pays
                     // for every element in every row, and a soft hover
                     // fill hides the corner steps SmoothRect would fix.
@@ -245,26 +296,51 @@ export component DataTable inherits Rectangle {
                         width: parent.width - 8px;
                         height: parent.height - 2px;
                         y: 1px;
-                        border-radius: Theme.r-control;
-                        background: i == root.current-row ? Theme.sidebar-sel
-                            : rta.has-hover ? Theme.sidebar-hover : transparent;
+                        border-radius: root.row-radius;
+                        background: i == root.current-row && !root.selectable ? Material.chosen
+                            : rta.has-hover ? Material.hover : transparent;
                         border-color: i == root.current-row ? Theme.sel-outline : transparent;
                         border-width: Theme.high-contrast ? 1px : 0px;
                         animate background { duration: Motion.fast; easing: Curves.standard; }
+                    }
+                    // The tint runs along the row from the box.
+                    if root.selectable: Rectangle {
+                        x: 4px;
+                        y: 1px;
+                        width: parent.marked ? parent.width - 8px : 0px;
+                        height: parent.height - 2px;
+                        border-radius: root.row-radius;
+                        background: Material.fill.with-alpha(Theme.dark ? 0.24 : 0.12);
+                        animate width { duration: Motion.slow; easing: Curves.decelerate; }
+                    }
+                    if root.selectable && i == root.current-row && fs.has-focus && InputModality.keyboard: Rectangle {
+                        x: 4px;
+                        y: 1px;
+                        width: parent.width - 8px;
+                        height: parent.height - 2px;
+                        border-radius: root.row-radius;
+                        border-width: 2px;
+                        border-color: Material.words;
+                    }
+                    if root.selectable && self.seen: MaterialTick {
+                        x: 14px;
+                        y: (parent.height - self.height) / 2;
+                        on: parent.marked;
+                        hover: rta.has-hover;
                     }
                     // Fluent's selection pill.
                     Rectangle {
                         x: 4px;
                         y: (parent.height - self.height) / 2;
                         width: 3px;
-                        height: i == root.current-row ? min(16px, parent.height - 12px) : 0px;
+                        height: i == root.current-row && !root.selectable ? min(16px, parent.height - 12px) : 0px;
                         visible: self.height > 0.5px;
                         border-radius: 1.5px;
-                        background: Theme.accent-fill;
+                        background: Material.fill;
                         animate height { duration: Motion.base; easing: Curves.decelerate; }
                     }
                     HorizontalLayout {
-                        padding-left: 4px;
+                        padding-left: 4px + root.tick-room;
                         padding-right: 4px;
                         for column[c] in root.columns: Rectangle {
                             min-width: column.width > 0 ? column.width : 48px;
@@ -278,14 +354,36 @@ export component DataTable inherits Rectangle {
                                 column: column;
                                 text: c < row.length ? row[c] : "";
                                 font-weight: c == 0 && i == root.current-row ? 600 : 400;
-                                color: c == 0 ? Theme.label : Theme.label2;
+                                color: c == 0 || c == root.weight-column ? Material.ink : Material.ink2;
+                            }
+                            if c == root.weight-column && i < root.weights.length: Rectangle {
+                                property <length> room: parent.width - 2 * Theme.sp-3;
+                                x: column.end ? parent.width - Theme.sp-3 - self.width : Theme.sp-3;
+                                y: parent.height - 7px;
+                                width: max(2px, self.room * clamp(root.weights[i], 0, 1));
+                                height: 2.5px;
+                                border-radius: Material.paper ? 0px : 1.25px;
+                                background: i < root.marks.length && root.marks[i] ? Material.words : Material.ink2.with-alpha(0.55);
                             }
                         }
                     }
                     rta := TouchArea {
                         enabled: root.enabled;
                         pointer-event(event) => {
-                            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+                            if (event.kind == PointerEventKind.down) {
+                                InputModality.pointer();
+                                if (root.selectable && event.button == PointerEventButton.left) {
+                                    fs.focus();
+                                    root.brush = !(i < root.marks.length && root.marks[i]);
+                                    root.brushed = -1;
+                                    root.mark(i, root.brush);
+                                }
+                            }
+                        }
+                        moved => {
+                            if (root.selectable && self.pressed) {
+                                root.mark(clamp(i + floor(self.mouse-y / root.row-height), 0, root.rows.length - 1), root.brush);
+                            }
                         }
                         clicked => {
                             fs.focus();
@@ -300,7 +398,7 @@ export component DataTable inherits Rectangle {
             }
             if root.rows.length == 0: Text {
                 text: root.empty-text;
-                color: Theme.label2;
+                color: Material.ink2;
                 font-size: Theme.fs-body;
                 horizontal-alignment: center;
                 vertical-alignment: center;

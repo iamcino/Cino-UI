@@ -14,7 +14,7 @@ The kit has a navigation frame that follows the window width (`NavigationView`) 
 
 Esc, a click outside or picking an entry closes the overlaid pane. In the rail, each entry's label is still its screen reader name.
 
-## Eleven layouts
+## Twelve layouts
 
 ### 1. Sidebar and settings page
 
@@ -246,6 +246,36 @@ SetupLayout {
     install => { ... }
 }
 ```
+
+### 12. Large windows by task
+
+Four windows for work, each with an idea of its own. The gallery runs them on **Large windows**.
+
+| The task | Part | Its idea |
+|---|---|---|
+| One thing among many, in several places | `ThreeColumns` | The chosen row and the open page are one piece: the row is the page's tab |
+| Act on many things at once | `DataTable` with `selectable`, `SelectionBar` | Draw down the rows to choose; a bar rises and says what the choice adds up to |
+| Settings that change how things look | `PreviewStage`, `PreviewRow` | The sample is the real thing, and an outline shows what the row under the pointer changes |
+| Know the command already | `CommandPalette` | The chosen row is the Enter key: it goes down with yours |
+
+The stage and its rows share one number, `at`:
+
+```slint
+PreviewStage {
+    at <=> root.at;
+    height: 280px;
+    spots: [{ x: 12px, y: 12px, width: 240px, height: 40px }];
+    Text { x: 22px; y: 20px; text: "Preview"; font-size: root.size * 1px; }
+}
+PreviewRow {
+    index: 0;
+    title: "Text size";
+    at <=> root.at;
+    Slider { width: 240px; minimum: 12; maximum: 18; step: 1; value <=> root.size; }
+}
+```
+
+A window without a sidebar can hold its few places in `PageTabs`.
 
 ## Ten layout rules
 

@@ -12,6 +12,7 @@
 //! The painter runs in the app's own profile. With `opt-level = "z"` add
 //! `[profile.release.package.cino-ui] opt-level = 3` to the workspace root.
 
+use crate::ember;
 use crate::lacquer;
 use crate::scene::foot;
 use crate::wool;
@@ -32,9 +33,11 @@ pub enum Kind {
     Christmas,
     /// A season: lacquer that is polished down to gold leaf and eggshell, drum and zither.
     Tet,
+    /// Charcoal with a fire in it, in the colour of the accent. Made for UDM.
+    Ember,
 }
 impl Kind {
-    /// `0` porcelain, `1` glass, `2` paper, `3` ink, `4` Christmas, `5` Tết; anything else is porcelain.
+    /// `0` porcelain, `1` glass, `2` paper, `3` ink, `4` Christmas, `5` Tết, `6` ember; anything else is porcelain.
     pub fn from_index(i: i32) -> Self {
         match i {
             1 => Self::Glass,
@@ -42,6 +45,7 @@ impl Kind {
             3 => Self::Ink,
             4 => Self::Christmas,
             5 => Self::Tet,
+            6 => Self::Ember,
             _ => Self::Porcelain,
         }
     }
@@ -202,7 +206,7 @@ pub(crate) struct Px {
     pub a: f32,
 }
 impl Px {
-    fn clear() -> Self {
+    pub(crate) fn clear() -> Self {
         Px { c: [0.; 3], a: 0. }
     }
 }
@@ -511,7 +515,7 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
             );
         }
         // ---- paper: every fibre scatters, so there is no mirror image at all ------------
-        (Kind::Paper | Kind::Christmas | Kind::Tet, _) => {
+        (Kind::Paper | Kind::Christmas | Kind::Tet | Kind::Ember, _) => {
             let key = q.part == Part::Key;
             let rough = (fbm(gx * 0.21, gy * 0.21, q.seed + 1) - 0.5) * if key { 1.1 } else { 1.3 };
             let d0 = d;
@@ -758,7 +762,7 @@ fn ground_at(m: Kind, dark: bool, fib: &Fibre, x: f32, y: f32, u: f32, v: f32) -
             };
             b.map(|c| c + g * 0.008)
         }
-        Kind::Paper | Kind::Christmas | Kind::Tet => {
+        Kind::Paper | Kind::Christmas | Kind::Tet | Kind::Ember => {
             let b: V = if dark {
                 m3([0.088, 0.046, 0.028], [0.170, 0.074, 0.034], v)
             } else {
@@ -809,6 +813,9 @@ fn rule_at(m: Kind, dark: bool, seed: u32, x: f32, y: f32, u: f32) -> Px {
     if m == Kind::Tet {
         return lacquer::rule_at(dark, seed, x, y, u);
     }
+    if m == Kind::Ember {
+        return ember::rule_at(dark, seed, x, y, u);
+    }
     let (x, y) = (x * GRAIN, (y * GRAIN).floor() - 3.);
     let mut p = Px::clear();
     match m {
@@ -831,7 +838,7 @@ fn rule_at(m: Kind, dark: bool, seed: u32, x: f32, y: f32, u: f32) -> Px {
                 );
             }
         }
-        Kind::Paper | Kind::Christmas | Kind::Tet => {
+        Kind::Paper | Kind::Christmas | Kind::Tet | Kind::Ember => {
             if (0. ..1.).contains(&y) {
                 p.over(
                     if dark { [0.; 3] } else { [0.42, 0.29, 0.17] },
@@ -920,6 +927,10 @@ pub fn surface(q: &Surface, scale: f32) -> SharedPixelBuffer<Rgba8Pixel> {
     let s = scale.clamp(0.5, 4.);
     let fib = fibres();
     let px = |l: f32| ((l + 2. * PAD) * s).round() as u32;
+    if q.kind == Kind::Ember {
+        let coal = ember::painter(q, s);
+        return fill(px(q.width), px(q.height), |i, j| coal((i as f32 + 0.5) / s, (j as f32 + 0.5) / s));
+    }
     if q.part == Part::Scene && q.kind != Kind::Christmas {
         let scene = foot::painter(q, s);
         return fill(px(q.width), px(q.height), |i, j| foot::at(&scene, (i as f32 + 0.5) / s, (j as f32 + 0.5) / s));
@@ -940,6 +951,10 @@ pub fn ground(
     let s = scale.clamp(0.5, 4.);
     let fib = fibres();
     let (w, h) = ((width * s).round() as u32, (height * s).round() as u32);
+    if kind == Kind::Ember {
+        let ash = ember::ground(dark, s);
+        return fill(w, h, |i, j| ash(i, j, j as f32 / h as f32));
+    }
     fill(w, h, |i, j| {
         fine(kind, |a, b| {
             let (x, y) = (i as f32 + a - 0.5, j as f32 + b - 0.5);

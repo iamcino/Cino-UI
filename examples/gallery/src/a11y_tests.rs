@@ -56,7 +56,7 @@ fn every_reachable_control_has_a_name() {
     let ui = GalleryWindow::new().unwrap();
     ui.show().unwrap();
     let mut missing = Vec::new();
-    for page in 0..10 {
+    for page in 0..13 {
         ui.set_page(page);
         if page == 0 {
             // The controls page alone has well over 20: the check is not vacuous.

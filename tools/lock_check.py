@@ -4,7 +4,8 @@
 Fails when the workspace Cargo.toml version and the Cargo.lock entry for the
 same package disagree. The 0.4.0 bump changed only Cargo.toml (0.3.2 ->
 0.4.0) while Cargo.lock still recorded cino-ui 0.3.2, so every `--locked`
-cargo invocation failed after the tag moved. This guard runs in CI before
+cargo invocation failed after the tag moved. The 0.17.0 bump missed the lock
+of the phone sample the same way, so the locks of examples/ are read too. This guard runs in CI before
 any tag, so that staleness class cannot recur.
 
 Exit 0 on agreement, 1 on any disagreement or unreadable input.
@@ -54,9 +55,9 @@ def read_manifest_version(repo: Path) -> tuple[str, str]:
     return name, version
 
 
-def read_lock_version(repo: Path, name: str) -> str:
-    """Return the Cargo.lock version recorded for package `name`."""
-    text = (repo / "Cargo.lock").read_text(encoding="utf-8")
+def read_lock_version(lock: Path, name: str) -> str:
+    """Return the version that the lock file records for package `name`."""
+    text = lock.read_text(encoding="utf-8")
     for pkg_name, pkg_version in LOCK_BLOCK.findall(text):
         if pkg_name == name:
             return pkg_version
@@ -69,16 +70,20 @@ def check(repo: Path) -> list[str]:
         name, manifest_version = read_manifest_version(repo)
     except (OSError, ValueError) as err:
         return [f"lock-guard manifest: {err}"]
-    try:
-        lock_version = read_lock_version(repo, name)
-    except (OSError, ValueError) as err:
-        return [f"lock-guard lockfile: {err}"]
-    if manifest_version != lock_version:
-        return [
-            f"lock-guard stale: Cargo.toml {name} {manifest_version} "
-            f"!= Cargo.lock {lock_version}; refresh the lock before tagging"
-        ]
-    return []
+    errors = []
+    for lock in [repo / "Cargo.lock", *sorted(repo.glob("examples/*/Cargo.lock"))]:
+        place = lock.relative_to(repo).as_posix()
+        try:
+            lock_version = read_lock_version(lock, name)
+        except (OSError, ValueError) as err:
+            errors.append(f"lock-guard lockfile {place}: {err}")
+            continue
+        if manifest_version != lock_version:
+            errors.append(
+                f"lock-guard stale: Cargo.toml {name} {manifest_version} "
+                f"!= {place} {lock_version}; refresh the lock before tagging"
+            )
+    return errors
 
 
 def _write(path: Path, text: str) -> None:
@@ -110,6 +115,14 @@ def _selftest() -> int:
         failed = True
     else:
         print(f"PASS lock-guard stale rejected: {errors[0]}")
+    sample = fixture("0.4.0", "0.4.0")
+    _write(sample / "examples/mobile/Cargo.lock",
+           '[[package]]\nname = "cino-ui"\nversion = "0.3.2"\n')
+    if not check(sample):
+        print("FAIL lock-guard stale sample accepted")
+        failed = True
+    else:
+        print("PASS lock-guard stale sample rejected")
     if not check(fixture("0.4.0", None)):
         print("FAIL lock-guard missing lock accepted")
         failed = True

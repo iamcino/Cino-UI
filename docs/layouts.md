@@ -14,7 +14,7 @@ Kit có một khung điều hướng tự đổi theo bề rộng cửa sổ (`N
 
 Esc, bấm ra ngoài hoặc chọn một mục sẽ đóng thanh đang đè. Trong thanh icon, tên mục vẫn là tên đọc cho trình đọc màn hình.
 
-## Mười một bố cục
+## Mười hai bố cục
 
 ### 1. Thanh bên và trang cài đặt
 
@@ -246,6 +246,36 @@ SetupLayout {
     install => { ... }
 }
 ```
+
+### 12. Cửa sổ lớn theo việc cần làm
+
+Bốn cửa sổ để làm việc, mỗi cái có một ý riêng. Gallery chạy chúng ở trang **Cửa sổ lớn**.
+
+| Việc cần làm | Phần | Ý của nó |
+|---|---|---|
+| Một thứ giữa nhiều thứ, ở vài nơi | `ThreeColumns` | Dòng được chọn và trang đang mở là một miếng: dòng là tab của trang |
+| Xử lý nhiều thứ một lúc | `DataTable` với `selectable`, `SelectionBar` | Kéo dọc các dòng để chọn; một thanh nổi lên và nói phần đã chọn cộng lại là bao nhiêu |
+| Cài đặt làm đổi giao diện | `PreviewStage`, `PreviewRow` | Bản mẫu là đồ thật, và một viền chỉ ra phần mà dòng dưới con trỏ sẽ đổi |
+| Đã biết lệnh cần gõ | `CommandPalette` | Dòng được chọn chính là phím Enter: nó lún xuống cùng phím của bạn |
+
+Bản mẫu và các dòng dùng chung một số, `at`:
+
+```slint
+PreviewStage {
+    at <=> root.at;
+    height: 280px;
+    spots: [{ x: 12px, y: 12px, width: 240px, height: 40px }];
+    Text { x: 22px; y: 20px; text: "Preview"; font-size: root.size * 1px; }
+}
+PreviewRow {
+    index: 0;
+    title: "Text size";
+    at <=> root.at;
+    Slider { width: 240px; minimum: 12; maximum: 18; step: 1; value <=> root.size; }
+}
+```
+
+Cửa sổ không có sidebar có thể đặt vài nơi của nó trong `PageTabs`.
 
 ## Mười quy tắc bố cục
 

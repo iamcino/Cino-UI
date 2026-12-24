@@ -8,6 +8,7 @@
 // Every change also calls the AppearanceEvents global, which
 // `cino_ui::bootstrap!` listens to, so an app need not wire each callback.
 
+import { Material } from "material.slint";
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
 import { InputModality } from "focus.slint";
@@ -130,7 +131,7 @@ export component AccentPicker {
                 text: Lang.t("Tự động", "Auto");
                 font-size: Theme.fs-body;
                 font-weight: root.on-auto ? 600 : 400;
-                color: Theme.label;
+                color: Material.ink;
                 vertical-alignment: center;
                 TouchArea {
                     clicked => {
@@ -260,7 +261,7 @@ export component AppearanceGroup inherits GroupBox {
             Text {
                 text: Math.round(Theme.glass-opacity * 100) + "%";
                 font-size: Theme.fs-sub;
-                color: Theme.label2;
+                color: Material.ink2;
                 width: 36px * (Theme.fs-body / 14px);
                 horizontal-alignment: right;
                 vertical-alignment: center;

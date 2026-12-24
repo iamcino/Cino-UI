@@ -106,7 +106,45 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 
 | Tên | Công dụng |
 |---|---|
-| `DataTable`, `TableColumn`, `SortOrder` | Bảng chữ có hàng tiêu đề; cột rộng cố định hoặc chia phần còn lại, `end` căn phải; bấm tiêu đề gọi `sort-requested` để app sắp xếp; Lên/Xuống, Page Up/Down, Home/End chọn dòng, Enter hoặc bấm đúp gọi `row-activated`; `empty-text` khi rỗng |
+| `DataTable`, `TableColumn`, `SortOrder` | Bảng chữ có hàng tiêu đề; cột rộng cố định hoặc chia phần còn lại, `end` căn phải; bấm tiêu đề gọi `sort-requested` để app sắp xếp; Lên/Xuống, Page Up/Down, Home/End chọn dòng, Enter hoặc bấm đúp gọi `row-activated`; `empty-text` khi rỗng. `selectable` thêm ô chọn cho từng dòng: bấm hoặc kéo dọc các dòng, Space, Esc; app giữ `marks` và trả lời `mark-requested(đầu, cuối, bật)`. `weights` và `weight-column` đặt một vạch mảnh dưới con số |
+
+## Cửa sổ lớn
+
+`ui/windows.slint`. Gallery: **Cửa sổ lớn**. Hợp với việc nào: [Bố cục](layouts.md#12-cửa-sổ-lớn-theo-việc-cần-làm).
+
+| Tên | Làm gì |
+|---|---|
+| `ThreeColumns`, `ColumnPlace`, `ColumnItem` | Các nơi, các mục trong một nơi, và mục đang mở là một tấm mà dòng được chọn là tab của nó; trang là children. Lên/Xuống để di chuyển, Trái/Phải để đổi cột; hẹp hơn `fold-width` thì các nơi thành một hàng phía trên danh sách |
+| `SelectionBar` | Nổi lên ở chân khung chứa khi `count` lớn hơn 0, đếm, và nói phần đã chọn cộng lại là bao nhiêu (`amount`, `amount-unit`); các nút là children |
+| `PreviewStage`, `PreviewSpot`, `PreviewRow` | Bản mẫu thật là children, cài đặt nằm dưới; viền trượt tới đúng phần mà dòng dưới con trỏ sẽ đổi. Nối `at` của tất cả với nhau. Trong bản mẫu, `parent` là cả sân khấu: đo bằng `sample-width` |
+| `CommandPalette`, `CommandItem` | Một dòng để gõ; dòng được chọn lún xuống cùng phím Enter. `typed` xin app `items` mới, `accepted(i)` chạy một mục, `dismissed` khi bấm Esc lúc dòng trống; chi tiết là children |
+| `KeyCap` | Phím trên màn hình lún cùng phím thật (`down`) |
+
+## Phần nhỏ
+
+`ui/extras.slint`, `ui/glyphs.slint`. Gallery: **Phần nhỏ**. Các app đã vẽ những phần này trước.
+
+| Tên | Làm gì |
+|---|---|
+| `MaterialIcon`, `Glyphs`, `Glyph` | 58 icon, vẽ theo cách chất liệu tạo ra chúng chứ không chỉ đổi màu; `heat` và `press` để control làm icon ấm lên và lún xuống |
+| `IconKey` | Phím có icon: yên lặng, nổi lên dưới con trỏ, giữ nguyên khi `on`; `count` là con số ở góc, `danger` cho việc không hoàn tác được. `label` cũng là tooltip |
+| `WordButton` | Một việc viết bằng một từ, cho dòng có nhiều việc; `primary`, `danger`, `flush` |
+| `ValueLine` | Tên, giá trị và những việc làm được với nó viết bằng chữ: xem, copy, sửa tại chỗ. `secret` che giá trị; app tự copy khi có `copy` |
+| `SecretField` | Field mật khẩu có con mắt; tự che lại sau `hides-after` |
+| `TextArea` | Nhiều dòng chữ trong một rãnh; cuộn được, Ctrl+Enter gọi `accepted` |
+| `HotkeyField`, `Hotkey` | Nhận tổ hợp phím bằng cách bấm chính nó; Backspace để xoá; `error` khi app thấy trùng phím; `modifiers-alone` cho hai phím bổ trợ không kèm phím khác |
+| `Countdown` | Thời gian còn lại, vơi dần theo chất liệu: hạt men, vệt sáng, nếp gấp, nét bút, bóng đèn. Đặt con số bên cạnh |
+| `PageTabs`, `PageTabItem` | Các nơi của một cửa sổ không có sidebar, mỗi nơi có icon và số đếm |
+
+## Đồ trang trí Noel
+
+`ui/festive.slint`. Gallery: **Phần nhỏ**. Cho theme len, xem [mùa](materials.md#theme-mùa-lễ).
+
+| Tên | Làm gì |
+|---|---|
+| `LightString` | Bóng đèn trên dây, sáng hơn gần `pointer`; `share` thắp một phần, dùng làm tiến độ |
+| `Snowfall` | Tuyết rơi một lượt rồi đứng yên; rơi thêm một lượt khi `falls` tăng |
+| `FestiveProp`, `FestiveThing` | Cây thông, người tuyết, hộp quà bốn loại giấy, gậy kẹo, mũ, cắt từ nỉ; `scale` |
 
 ## Hộp thoại và thông báo
 
@@ -152,6 +190,10 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `MaterialRule` | Đường giữa hai hàng: rãnh men, cạnh sáng, nếp gấp, nét bút |
 | `MaterialKey`, `KeyFace` | Phím giữ trạng thái bật, hoặc chỉ làm một việc khi `checkable: false`; chữ hoặc `icon`. `KeyFace` chỉ là phần vẽ, dùng cho phím tự làm; có `bare: true` thì lúc tắt không hiện gì |
 | `SwitchFace` | Chỉ là phần vẽ của công tắc: màu chạy trong rãnh, núm trượt bên trên |
+| `MaterialField` | Rãnh của field nhập chữ, sáng lên khi `active` |
+| `MaterialSheet` | Tấm nổi trên cửa sổ: menu, hộp thoại, thanh nổi |
+| `MaterialTick` | Chỉ phần vẽ của ô chọn; `mixed` là bật một phần |
+| `MaterialBar` | Đã được bao nhiêu: màu nằm trong rãnh, `part` từ 0 đến 1 |
 | `MaterialButton` | Nút, `primary` cho nút chính; `progress` tô dần ngay trong nút và hiện phần trăm |
 | `MaterialSwitch` | Bật hoặc tắt ngay |
 | `KeyPicker`, `KeyChoice` | Hai hoặc ba phím, một phím đang nhấn; phím mũi tên, Home/End; `legend-size` khoảng 14px khi trên phím là cả từ |

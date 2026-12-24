@@ -18,7 +18,7 @@ Export the global from the app's main `.slint`:
 export { Theme, Lang, Material } from "@cino-ui";
 ```
 
-Connect it right after the window is made, and choose the material (0 porcelain, 1 glass, 2 paper, 3 ink, 4 Christmas, 5 Tết):
+Connect it right after the window is made, and choose the material (0 porcelain, 1 glass, 2 paper, 3 ink, 4 Christmas, 5 Tết, 6 ember):
 
 ```rust
 let ui = MainWindow::new()?;
@@ -69,6 +69,14 @@ MaterialGround {
 
 Every part is listed in [Components](components.en.md#materials).
 
+## Ember
+
+`Material.kind: 6` is charcoal that still glows inside, first drawn for UDM. It belongs to no season; an app offers it beside the four when it fits. Its cracks light up under the pointer, before any touch, a pressed key flares, and what is on cools slowly. The sounds are a stove: a draught, wood that splits, water on the coals. `Material.ember-name` is the name to show. The [setup window](setup.en.md) has no scene of charcoal and shows porcelain instead.
+
+## The controls follow too
+
+Once `bind_materials!` is called, the ordinary controls are made of the material as well: buttons, fields, `Slider`, `Checkbox`, `RadioRow`, `ComboBox`, menus, tooltips, dialogs, tables. Nothing has to be changed in the app. For drawing of your own use `Material.sheet` (a floating sheet), `Material.hover` and `Material.chosen` (a row under the pointer, a chosen row), and `MaterialIcon` for icons.
+
 ## The season
 
 A season stands beside the four materials as a fifth choice and replaces none of them. `Material.season` is the season on offer (4 or 5), `Material.season-name` the name to show.
@@ -85,6 +93,8 @@ if let Some(kind) = season {
     ui.global::<Material>().set_season(kind as i32);
 }
 ```
+
+Christmas needs its things, not only its wool: `LightString`, `Snowfall` and `FestiveProp` (a tree, a snowman, presents, a cane, a hat). Give them a meaning where you can: a present for every finished file, lights as progress.
 
 ## The scene at the foot of a window
 

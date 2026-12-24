@@ -1,0 +1,646 @@
+// Large windows, group two: three columns, a bar for the rows that are selected,
+// settings that show what they change, and a command window. The data table is in
+// table.slint. None of them is mandatory; each fits one kind of task:
+//
+//   ThreeColumns    places, the things in one place, and the open thing as a sheet
+//                   that the chosen row is a tab of.
+//   SelectionBar    rises when something is selected and says what it adds up to.
+//   PreviewStage    a real sample; PreviewRow points at the part that it changes.
+//   CommandPalette  one line to type in; the chosen row is the Enter key itself.
+
+import { Theme } from "theme.slint";
+import { Lang } from "lang.slint";
+import { Motion, Curves } from "motion.slint";
+import { FocusRing, InputModality } from "focus.slint";
+import { SmoothRect } from "smooth.slint";
+import { Icon } from "icons.slint";
+import { Fluent } from "fluent.slint";
+import { Material, MaterialPart, MaterialSurface, MaterialSheet, MaterialRule, KeyFace } from "material.slint";
+import { ScrollBar } from "widgets.slint";
+import { RollingNumber } from "live.slint";
+import { Glyph } from "glyphs.slint";
+import { MaterialIcon } from "extras.slint";
+
+component Line inherits Text {
+    color: Material.ink;
+    font-size: Theme.fs-body;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+// The key on the screen that goes down with the real one.
+export component KeyCap {
+    in property <string> text;
+    in property <bool> down;
+    width: max(26px, word.preferred-width + 16px);
+    height: 26px + Theme.line-grow;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    face := KeyFace { width: 100%; height: 100%; on: root.down; latches: false; down: root.down; radius: Material.r-small; seed: 9; }
+    word := Text { y: face.sink; width: 100%; height: 100%; text: root.text; font-size: Theme.fs-caption; font-weight: 500; color: Material.on-fill.mix(Material.ink, face.legend); horizontal-alignment: center; vertical-alignment: center; }
+}
+
+// ---------------------------------------------------------------- Three columns
+
+export struct ColumnPlace { label: string, count: string, icon: Glyph }
+export struct ColumnItem { title: string, detail: string }
+
+// Up and Down move in the column in use, Left and Right change the column. The page
+// is the children; they fill the sheet, so give them their own padding.
+export component ThreeColumns inherits Rectangle {
+    in property <[ColumnPlace]> places;
+    in-out property <int> place: 0;
+    in property <[ColumnItem]> items;
+    in-out property <int> current: 0;
+    // Read by screen readers.
+    in property <string> places-label: Lang.t("Nơi", "Places");
+    in property <string> items-label: Lang.t("Mục", "Items");
+    in property <string> empty-text: Lang.t("Chưa có gì ở đây", "Nothing here yet");
+    in property <length> places-width: 176px;
+    in property <length> items-width: 286px;
+    // Below this width the places become a line of words over the items.
+    in property <length> fold-width: 820px;
+    callback place-changed(int);
+    callback current-changed(int);
+    out property <bool> folded: root.width < root.fold-width;
+    out property <bool> has-focus: fs.has-focus;
+    public function take-focus() { fs.focus(); }
+
+    property <int> column: 1;
+    property <length> place-step: 42px + Theme.line-grow;
+    property <length> step: 56px + 2 * Theme.line-grow;
+    property <length> list-x: root.folded ? 0px : root.places-width + 20px;
+    property <length> list-width: root.folded ? min(root.items-width, root.width * 0.42) : root.items-width;
+    property <length> list-y: root.folded ? Theme.h-control + Theme.line-grow + 14px : 0px;
+    property <length> page-x: root.list-x + root.list-width + 14px;
+
+    function go(i: int) {
+        if (root.places.length == 0) { return; }
+        let n = clamp(i, 0, root.places.length - 1);
+        if (n == root.place) { return; }
+        root.place = n;
+        root.current = 0;
+        list.content-y = 0px;
+        Material.touched(4);
+        root.place-changed(n);
+    }
+    function pick(i: int) {
+        if (root.items.length == 0) { return; }
+        let n = clamp(i, 0, root.items.length - 1);
+        let top = n * root.step;
+        if (top + list.content-y < 0px) {
+            list.content-y = -top;
+        } else if (top + root.step + list.content-y > list.height) {
+            list.content-y = list.height - top - root.step;
+        }
+        if (n == root.current) { return; }
+        root.current = n;
+        Material.touched(4);
+        root.current-changed(n);
+    }
+
+    min-width: 560px;
+    horizontal-stretch: 1;
+    vertical-stretch: 1;
+
+    fs := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        key-pressed(event) => {
+            if (event.text == Key.LeftArrow || event.text == Key.RightArrow) {
+                InputModality.tab();
+                root.column = event.text == Key.LeftArrow && !root.folded ? 0 : 1;
+                return accept;
+            }
+            let d = event.text == Key.DownArrow ? 1 : event.text == Key.UpArrow ? -1 : 0;
+            if (d == 0) { return reject; }
+            InputModality.tab();
+            if (root.column == 0) { root.go(root.place + d); } else { root.pick(root.current + d); }
+            accept
+        }
+        focus-gained(reason) => {
+            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        }
+    }
+
+    // Where you are stays readable from left to right.
+    if root.folded: HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        height: Theme.h-control + Theme.line-grow;
+        spacing: 4px;
+        alignment: start;
+        for p[i] in root.places: Rectangle {
+            width: name.preferred-width + 20px;
+            accessible-role: list-item;
+            accessible-label: p.label;
+            accessible-item-selectable: true;
+            accessible-item-selected: i == root.place;
+            accessible-action-default => { root.go(i); }
+            Rectangle { border-radius: Material.r-small; background: i == root.place ? Material.chosen : fold.has-hover ? Material.hover : transparent; }
+            name := Line { x: 10px; height: 100%; text: p.label; font-weight: i == root.place ? 600 : 400; }
+            fold := TouchArea { clicked => { InputModality.pointer(); fs.focus(); root.go(i); } }
+        }
+    }
+    if !root.folded: Rectangle {
+        x: 0px;
+        y: 0px;
+        width: root.places-width;
+        height: root.places.length * root.place-step;
+        accessible-role: AccessibleRole.list;
+        accessible-label: root.places-label;
+        Rectangle {
+            y: root.place * root.place-step + 2px;
+            height: root.place-step - 4px;
+            animate y { duration: Motion.base; easing: Curves.decelerate; }
+            if !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.well; radius: Material.r-small + 2px; seed: 12; }
+            if !Material.drawn: Rectangle { border-radius: Theme.r-control; background: Material.chosen; }
+            if Material.ink-kind: MaterialRule { x: 6px; width: parent.width - 12px; y: parent.height - 5px; seed: 9; }
+        }
+        for p[i] in root.places: Rectangle {
+            y: i * root.place-step;
+            height: root.place-step;
+            accessible-role: list-item;
+            accessible-label: p.label;
+            accessible-description: p.count;
+            accessible-item-index: i;
+            accessible-item-count: root.places.length;
+            accessible-item-selectable: true;
+            accessible-item-selected: i == root.place;
+            accessible-action-default => { root.go(i); }
+            property <bool> drawn: p.icon.body != "" || p.icon.piece != "" || p.icon.shape != "";
+            if place-touch.has-hover && i != root.place: Rectangle { y: 2px; height: parent.height - 4px; border-radius: Material.r-small + 2px; background: Material.hover; }
+            if self.drawn: MaterialIcon { x: 12px; y: (parent.height - self.height) / 2; size: 18px; icon: p.icon; }
+            Line { x: parent.drawn ? 40px : 14px; width: parent.width - self.x - number.width - 18px; height: 100%; text: p.label; font-weight: i == root.place ? 600 : 400; }
+            number := Line { x: parent.width - self.width - 14px; width: self.preferred-width; height: 100%; text: p.count; color: Material.ink2; horizontal-alignment: right; }
+            place-touch := TouchArea { clicked => { InputModality.pointer(); fs.focus(); root.column = 0; root.go(i); } }
+        }
+    }
+
+    // The open thing is a sheet of the material.
+    page := MaterialSurface {
+        x: root.page-x;
+        y: 0px;
+        width: root.width - self.x;
+        height: root.height;
+        part: MaterialPart.card;
+        seed: 3;
+        if !Material.drawn: Rectangle { border-radius: Theme.r-group; background: Theme.group; border-width: 1px; border-color: Theme.card-border; }
+        @children
+    }
+
+    // The chosen row and the sheet are one piece: a tab that glides along the edge.
+    property <length> tab-y: list.content-y + root.current * root.step + 2px;
+    property <length> tab-moves: root.current * root.step;
+    animate tab-moves { duration: Motion.base; easing: Curves.decelerate; }
+    property <length> tab-at: root.tab-y + root.tab-moves - root.current * root.step;
+    if root.items.length > 0: Rectangle {
+        x: root.list-x - 24px;
+        y: root.list-y;
+        width: root.page-x - self.x + (Material.ink-kind ? 0px : Material.glass ? 1px : 5px);
+        height: root.height - self.y;
+        clip: true;
+        if !Material.ink-kind: MaterialSurface {
+            x: 24px;
+            y: root.tab-at;
+            width: root.list-width + 114px;
+            height: root.step - 4px;
+            part: MaterialPart.card;
+            radius: Material.r-well;
+            seed: 3;
+            if !Material.drawn: Rectangle { border-radius: Theme.r-control; background: Material.chosen; }
+        }
+        // In ink there is no sheet: the line around the page opens at the row.
+        if Material.ink-kind: MaterialRule { x: 24px; y: root.tab-at - 2px; width: root.list-width + 14px; seed: 5; }
+        if Material.ink-kind: MaterialRule { x: 24px; y: root.tab-at + root.step - 6px; width: root.list-width + 14px; seed: 6; }
+    }
+    if Material.ink-kind: Rectangle {
+        x: root.page-x - 1px;
+        y: 0px;
+        width: 1.6px;
+        height: root.height;
+        property <length> gap: clamp(root.list-y + root.tab-at, 0px, root.height);
+        property <length> gap-end: clamp(root.list-y + root.tab-at + root.step - 4px, 0px, root.height);
+        Rectangle { y: 0px; height: parent.gap; background: Material.ink.with-alpha(0.75); }
+        Rectangle { y: parent.gap-end; height: parent.height - self.y; background: Material.ink.with-alpha(0.75); }
+    }
+
+    Rectangle {
+        x: root.list-x;
+        y: root.list-y;
+        width: root.list-width;
+        height: root.height - self.y;
+        accessible-role: AccessibleRole.list;
+        accessible-label: root.items-label;
+        list := Flickable {
+            width: 100%;
+            height: 100%;
+            content-width: self.width;
+            content-height: max(self.height, root.items.length * root.step);
+            for t[i] in root.items: Rectangle {
+                y: i * root.step;
+                width: root.list-width;
+                height: root.step;
+                property <bool> on: i == root.current;
+                accessible-role: list-item;
+                accessible-label: t.title;
+                accessible-description: t.detail;
+                accessible-item-index: i;
+                accessible-item-count: root.items.length;
+                accessible-item-selectable: true;
+                accessible-item-selected: self.on;
+                accessible-action-default => { root.pick(i); }
+                if item-touch.has-hover && !self.on: Rectangle { y: 2px; height: parent.height - 4px; width: parent.width - 8px; border-radius: Material.r-small + 2px; background: Material.hover; }
+                VerticalLayout {
+                    padding-left: 16px;
+                    padding-right: 24px;
+                    alignment: center;
+                    Line { text: t.title; font-weight: 500; color: i == root.current ? Material.words : Material.ink; animate color { duration: Motion.fast; } }
+                    if t.detail != "": Line { text: t.detail; font-size: Theme.fs-sub; color: Material.ink2; }
+                }
+                item-touch := TouchArea { clicked => { InputModality.pointer(); fs.focus(); root.column = 1; root.pick(i); } }
+            }
+        }
+        if root.items.length == 0: Text { x: 16px; y: 14px; width: parent.width - 32px; text: root.empty-text; color: Material.ink2; font-size: Theme.fs-body; wrap: word-wrap; }
+        // It would cross the tab, so it shows only while the pointer is at its edge.
+        near := TouchArea {
+            x: parent.width - 16px;
+            width: 16px;
+            Rectangle {
+                opacity: near.has-hover ? 1 : 0;
+                animate opacity { duration: Motion.base; }
+                ScrollBar {
+                    x: parent.width - self.width - 4px;
+                    y: 2px;
+                    height: parent.height - 4px;
+                    viewport-y <=> list.content-y;
+                    viewport-height: list.content-height;
+                    visible-height: list.height;
+                }
+            }
+        }
+    }
+    // Around the row in use, not around the window.
+    Rectangle {
+        x: root.column == 0 ? 0px : root.list-x;
+        y: root.column == 0 ? 0px : root.list-y;
+        width: root.column == 0 ? root.places-width : root.list-width;
+        height: root.height - self.y;
+        clip: true;
+        FocusRing {
+            focused: fs.has-focus;
+            radius: Material.r-small + 2px;
+            x: 0px;
+            y: root.column == 0 ? root.place * root.place-step + 2px : root.tab-at;
+            width: parent.width - 8px;
+            height: (root.column == 0 ? root.place-step : root.step) - 4px;
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Selected rows
+
+// Lies over the foot of a list. It rises only when something is selected, counts, and
+// says what the selection adds up to. What can be done with it is the children.
+export component SelectionBar inherits Rectangle {
+    in property <int> count;
+    // After the number: "file", "người".
+    in property <string> unit: Lang.t("mục", "items");
+    // What they weigh or cost, one decimal; no unit shows nothing.
+    in property <float> amount;
+    in property <string> amount-unit;
+    // How far it stands from the lower edge of its parent.
+    in property <length> margin: 20px;
+    property <int> kept: 0;
+    property <int> tenths: round(abs(root.kept-amount) * 10);
+    property <float> kept-amount: 0;
+    // The last numbers stay readable while it goes down.
+    changed count => { root.keep(); }
+    changed amount => { root.keep(); }
+    init => { root.keep(); }
+    function keep() { if (root.count > 0) { root.kept = root.count; root.kept-amount = root.amount; } }
+    property <float> up: root.count > 0 ? 1 : 0;
+    animate up { duration: Motion.slow; easing: Curves.decelerate; }
+    // It fills its parent and lets everything but the bar through.
+    Rectangle {
+        x: (root.width - self.width) / 2;
+        y: root.height - (self.height + root.margin) * root.up + (1 - root.up) * 24px;
+        width: min(root.width - 24px, max(420px, inner.preferred-width));
+        height: 64px + Theme.line-grow;
+        visible: root.up > 0.01;
+        accessible-role: groupbox;
+        accessible-label: root.kept + " " + root.unit + (root.amount-unit != "" ? ", " + root.tenths / 10 + " " + root.amount-unit : "");
+        MaterialSheet { width: 100%; height: 100%; radius: Material.r-well + 4px; seed: 5; }
+        // Nothing behind it takes the press.
+        TouchArea { }
+        inner := HorizontalLayout {
+            padding-left: 22px;
+            padding-right: 14px;
+            spacing: 10px;
+            VerticalLayout {
+                alignment: center;
+                HorizontalLayout {
+                    RollingNumber { value: root.kept; font-size: 22px; }
+                    Line { text: "  " + root.unit; overflow: clip; }
+                    if root.amount-unit != "": Line { text: ",  "; overflow: clip; }
+                    if root.amount-unit != "": RollingNumber { value: floor(root.tenths / 10); font-size: 22px; }
+                    if root.amount-unit != "": Line { text: Lang.t(",", "."); font-size: 22px; font-weight: 500; overflow: clip; }
+                    if root.amount-unit != "": RollingNumber { value: mod(root.tenths, 10); font-size: 22px; }
+                    if root.amount-unit != "": Line { text: "  " + root.amount-unit; overflow: clip; }
+                }
+            }
+            Rectangle { horizontal-stretch: 1; min-width: 12px; }
+            VerticalLayout {
+                alignment: center;
+                HorizontalLayout { spacing: 8px; @children }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Settings with a preview
+
+// A part of the sample, in the sample's own coordinates.
+export struct PreviewSpot { x: length, y: length, width: length, height: length }
+
+// The children are the sample: draw it with the real parts, not with a picture. The
+// outline glides to the part that the row under the pointer changes. Inside the sample,
+// `parent` is the whole stage: measure with `sample-width` and `sample-height`.
+export component PreviewStage inherits Rectangle {
+    in property <[PreviewSpot]> spots;
+    // The row in use, -1 for none. Bind the `at` of every PreviewRow to it.
+    in-out property <int> at: -1;
+    in property <length> sample-width: min(560px, root.width - 48px);
+    in property <length> sample-height: root.height - 52px;
+    property <int> last: 0;
+    changed at => { if (root.at >= 0) { root.last = root.at; } }
+    init => { root.last = max(0, root.at); }
+    property <PreviewSpot> spot: root.last < root.spots.length ? root.spots[root.last] : { };
+    min-height: 200px;
+    horizontal-stretch: 1;
+    MaterialSurface { width: 100%; height: 100%; part: MaterialPart.scene; seed: 2; }
+    if !Material.drawn: Rectangle { border-radius: Theme.r-group; background: Theme.group; }
+    Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: root.sample-width;
+        height: root.sample-height;
+        MaterialSheet { width: 100%; height: 100%; radius: Material.r-card; seed: 9; }
+        Rectangle { clip: true; @children }
+        SmoothRect {
+            x: root.spot.x;
+            y: root.spot.y;
+            width: root.spot.width;
+            height: root.spot.height;
+            radius: Material.paper ? 3px : 9px;
+            fill: transparent;
+            stroke: Material.words;
+            stroke-width: 2px;
+            opacity: root.at < 0 || root.at >= root.spots.length ? 0 : 1;
+            animate x, y, width, height { duration: Motion.base; easing: Curves.decelerate; }
+            animate opacity { duration: Motion.fast; }
+        }
+    }
+}
+
+// One setting: its name on the left, its control (the children) on the right.
+export component PreviewRow inherits Rectangle {
+    in property <string> title;
+    in property <string> detail;
+    in property <int> index;
+    in-out property <int> at: -1;
+    // Off for the first row of a group.
+    in property <bool> rule: true;
+    min-height: 58px + Theme.line-grow;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    if root.rule: MaterialRule { x: 20px; y: -2px; width: parent.width - 40px; seed: 4 + root.index; }
+    // Around the controls: a pointer on a control still points at the row.
+    TouchArea {
+        changed has-hover => { if (self.has-hover) { root.at = root.index; } }
+        HorizontalLayout {
+            padding-left: 24px;
+            padding-right: 20px;
+            spacing: 16px;
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                Line { text: root.title; font-weight: root.at == root.index ? 600 : 400; color: root.at == root.index ? Material.words : Material.ink; animate color { duration: Motion.fast; } }
+                if root.detail != "": Text { text: root.detail; font-size: Theme.fs-sub; color: Material.ink2; wrap: word-wrap; }
+            }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 0;
+                @children
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Command window
+
+// `action` is what Enter does with it: "Mở", "Copy mật khẩu".
+export struct CommandItem { title: string, detail: string, action: string, icon: Glyph }
+
+// The app filters: `typed` asks for new `items`. The details of the chosen one are the
+// children, on the right; `details-width` 0 leaves them out.
+export component CommandPalette inherits Rectangle {
+    in-out property <string> text;
+    in property <[CommandItem]> items;
+    in-out property <int> current: 0;
+    in property <string> placeholder: Lang.t("Tìm hoặc gõ lệnh", "Search or type a command");
+    in property <string> empty-text: Lang.t("Không có gì khớp. Thử gõ ngắn hơn.", "Nothing matches. Try fewer letters.");
+    // Shown on the row after Enter; empty shows nothing, for a window that closes.
+    in property <string> done-text: Lang.t("Xong", "Done");
+    in property <length> details-width: root.width >= 720px ? root.width * 0.36 : 0px;
+    callback typed(string);
+    callback accepted(int);
+    // Esc on an empty line.
+    callback dismissed();
+    out property <bool> has-focus: input.has-focus;
+    public function take-focus() { input.focus(); input.select-all(); }
+
+    property <bool> enter;
+    property <bool> up-key;
+    property <bool> down-key;
+    property <bool> escape;
+    property <bool> done;
+    property <length> step: 52px + Theme.line-grow;
+    property <length> head: 92px + Theme.line-grow;
+    property <length> foot: 64px;
+    property <length> list-width: root.width - 48px - (root.details-width > 0px ? root.details-width + 40px : 0px);
+    property <int> room: max(1, floor((root.height - root.head - 20px - root.foot) / root.step));
+    property <int> first: 0;
+    function show-row(i: int) {
+        root.done = false;
+        root.current = clamp(i, 0, max(0, root.items.length - 1));
+        if (root.current < root.first) { root.first = root.current; }
+        if (root.current >= root.first + root.room) { root.first = root.current - root.room + 1; }
+    }
+    function run() {
+        if (root.current < 0 || root.current >= root.items.length) { return; }
+        root.done = root.done-text != "";
+        Material.touched(4);
+        root.accepted(root.current);
+    }
+    function asked() {
+        root.done = false;
+        root.current = 0;
+        root.first = 0;
+        root.typed(root.text);
+    }
+
+    min-width: 480px;
+    min-height: root.head + root.step + root.foot + 20px;
+    Timer { interval: 1.2s; running: root.done; triggered => { root.done = false; } }
+    MaterialSheet { width: 100%; height: 100%; radius: Material.r-card; seed: 11; }
+    Icon { x: 34px; y: (root.head - self.height) / 2; width: 26px; height: 26px; icon: Fluent.search; color: Material.words; }
+    if input.text == "" && input.preedit-text == "": Line { x: 78px; y: 0px; width: parent.width - 110px; height: root.head; text: root.placeholder; color: Material.ink2; font-size: 28px; }
+    input := TextInput {
+        x: 78px;
+        y: 0px;
+        width: parent.width - 110px;
+        height: root.head;
+        text <=> root.text;
+        font-size: 28px;
+        font-weight: 500;
+        color: Material.ink;
+        selection-background-color: Material.fill;
+        selection-foreground-color: Material.on-fill;
+        vertical-alignment: center;
+        single-line: true;
+        accessible-role: text-input;
+        accessible-label: root.placeholder;
+        accessible-value <=> self.text;
+        accessible-description: root.current >= 0 && root.current < root.items.length ? root.items[root.current].title + ", " + root.items[root.current].action : root.empty-text;
+        edited => { root.asked(); }
+        key-pressed(event) => {
+            if (event.text == Key.DownArrow || event.text == Key.UpArrow) {
+                if (event.text == Key.DownArrow) { root.down-key = true; } else { root.up-key = true; }
+                root.show-row(root.current + (event.text == Key.DownArrow ? 1 : -1));
+                Material.touched(5);
+                return accept;
+            }
+            if (event.text == Key.Return) {
+                if (!event.repeat) { root.enter = true; root.run(); }
+                return accept;
+            }
+            if (event.text == Key.Escape) {
+                root.escape = true;
+                if (self.text == "") { root.dismissed(); } else { self.text = ""; root.asked(); }
+                return accept;
+            }
+            reject
+        }
+        key-released(event) => {
+            if (event.text == Key.Return) { root.enter = false; }
+            if (event.text == Key.DownArrow) { root.down-key = false; }
+            if (event.text == Key.UpArrow) { root.up-key = false; }
+            if (event.text == Key.Escape) { root.escape = false; }
+            reject
+        }
+        changed has-focus => { if (!self.has-focus) { root.enter = false; root.down-key = false; root.up-key = false; root.escape = false; } }
+    }
+    MaterialRule { x: 24px; y: root.head; width: parent.width - 48px; }
+    Rectangle {
+        x: 24px;
+        y: root.head + 20px;
+        width: root.list-width;
+        height: root.room * root.step;
+        accessible-role: AccessibleRole.list;
+        accessible-label: root.placeholder;
+        // The chosen row is the Enter key itself: it goes down with yours.
+        if root.items.length > 0: KeyFace {
+            y: (root.current - root.first) * root.step + 2px;
+            animate y { duration: Motion.base; easing: Curves.decelerate; }
+            width: 100%;
+            height: root.step - 4px;
+            on: true;
+            latches: false;
+            down: root.enter;
+            radius: Material.r-small + 3px;
+            seed: 12;
+        }
+        for t[i] in root.items: Rectangle {
+            property <bool> on: i == root.current;
+            property <bool> seen: i >= root.first && i < root.first + root.room;
+            visible: self.seen;
+            y: (i - root.first) * root.step;
+            height: root.step;
+            accessible-role: list-item;
+            accessible-label: t.title;
+            accessible-description: t.detail;
+            accessible-item-index: i;
+            accessible-item-count: root.items.length;
+            accessible-item-selectable: true;
+            accessible-item-selected: self.on;
+            accessible-action-default => { root.show-row(i); root.run(); }
+            if self.seen: HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    MaterialIcon { size: 20px; icon: t.icon; color: i == root.current ? Material.on-fill : Material.ink2; accent: i == root.current ? Material.on-fill : Material.words; }
+                }
+                Line { text: t.title; font-weight: 500; color: i == root.current ? Material.on-fill : Material.ink; animate color { duration: Motion.fast; } }
+                Line { horizontal-stretch: 1; min-width: 0px; text: t.detail; color: i == root.current ? Material.on-fill : Material.ink2; }
+                if parent.on: Line { overflow: clip; text: root.done ? root.done-text : t.action + "  ↵"; color: Material.on-fill; font-size: Theme.fs-sub; font-weight: 500; }
+            }
+        }
+        TouchArea {
+            property <int> under: root.first + floor(self.mouse-y / root.step);
+            enabled: root.items.length > 0;
+            clicked => {
+                InputModality.pointer();
+                input.focus();
+                if (self.under < root.items.length) {
+                    let again = self.under == root.current;
+                    root.show-row(self.under);
+                    if (again) { root.run(); } else { Material.touched(5); }
+                }
+            }
+            scroll-event(event) => {
+                if (event.delta-y < 0px) { root.first = clamp(root.first + 1, 0, max(0, root.items.length - root.room)); }
+                if (event.delta-y > 0px) { root.first = max(0, root.first - 1); }
+                accept
+            }
+        }
+        // More than fit: where the rows in sight stand among all.
+        if root.items.length > root.room: Rectangle {
+            x: parent.width + 8px;
+            y: parent.height * root.first / root.items.length;
+            width: 2px;
+            height: parent.height * root.room / root.items.length;
+            border-radius: 1px;
+            background: Material.ink2.with-alpha(0.5);
+            animate y { duration: Motion.fast; easing: Curves.decelerate; }
+        }
+        if root.items.length == 0: Line { x: 18px; y: 0px; height: root.step; text: root.empty-text; color: Material.ink2; }
+    }
+    Rectangle {
+        x: root.width - root.details-width - 32px;
+        y: root.head + 20px;
+        width: root.details-width;
+        height: root.height - self.y - 20px;
+        visible: root.details-width > 0px && root.items.length > 0;
+        @children
+    }
+    // The keys go down with yours.
+    HorizontalLayout {
+        x: 28px;
+        y: parent.height - 50px;
+        width: self.preferred-width;
+        height: self.preferred-height;
+        spacing: 8px;
+        KeyCap { text: "↑"; down: root.up-key; }
+        KeyCap { text: "↓"; down: root.down-key; }
+        Line { text: Lang.t("Chọn", "Choose"); color: Material.ink2; font-size: Theme.fs-sub; overflow: clip; }
+        Rectangle { width: 10px; }
+        KeyCap { text: "Esc"; down: root.escape; }
+        Line { text: root.text == "" ? Lang.t("Đóng", "Close") : Lang.t("Xoá chữ", "Clear"); color: Material.ink2; font-size: Theme.fs-sub; overflow: clip; }
+    }
+}

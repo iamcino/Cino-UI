@@ -9,7 +9,7 @@ import { InputModality, FocusRing } from "focus.slint";
 import { Icon, IconData, Cino } from "icons.slint";
 import { Fluent } from "fluent.slint";
 import { SmoothRect } from "smooth.slint";
-import { Material, MaterialPart, MaterialSurface, KeyFace, SwitchFace } from "material.slint";
+import { Material, MaterialPart, MaterialSurface, MaterialRule, MaterialField, MaterialBar, KeyFace, SwitchFace } from "material.slint";
 
 // Apple-style sliding switch.
 export component Switch {
@@ -49,6 +49,7 @@ export component Switch {
             height: 100%;
             on: root.checked;
             down: ta.pressed;
+            hover: ta.has-hover;
             touch-x: ta.has-hover ? ta.pressed-x : self.width / 2;
         }
 
@@ -220,7 +221,7 @@ export component ThemeSwitch {
             text: root.dark ? root.dark-label : root.light-label;
             font-size: Theme.fs-sub;
             font-weight: 600;
-            color: Theme.label2;
+            color: Material.ink2;
             horizontal-alignment: center;
             vertical-alignment: center;
             animate x { duration: Motion.slow; easing: Curves.decelerate; }
@@ -340,7 +341,7 @@ export component GroupBox {
                 text: root.title;
                 font-size: Theme.fs-heading;
                 font-weight: 600;
-                color: Theme.label;
+                color: Material.ink;
             }
         }
         // The card is the shared GlassSurface: one card finish (fill,
@@ -356,8 +357,9 @@ export component GroupBox {
 
 // A thin divider between rows in a group.
 export component RowSeparator {
-    height: 1px;
-    HorizontalLayout {
+    height: Material.drawn ? 4px : 1px;
+    if Material.drawn: MaterialRule { x: Theme.sp-4; width: max(0px, root.width - 2 * Theme.sp-4); }
+    if !Material.drawn: HorizontalLayout {
         padding-left: Theme.sp-4;
         padding-right: Theme.sp-4;
         Rectangle { background: Theme.separator; }
@@ -393,7 +395,7 @@ export component ListRow {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
-            fill: root.selected || ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent;
+            fill: root.selected || ta.pressed ? Material.chosen : ta.has-hover ? Material.hover : transparent;
             stroke: root.selected || ta.pressed || ta.has-hover ? Theme.sel-outline : transparent;
             stroke-width: Theme.high-contrast ? (root.selected || ta.pressed ? 2px : 1px) : 0px;
             animate fill { duration: Motion.fast; easing: Curves.standard; }
@@ -405,7 +407,7 @@ export component ListRow {
             width: 3px;
             height: min(18px, parent.height - 12px);
             border-radius: 1.5px;
-            background: Theme.accent-fill;
+            background: Material.fill;
         }
     }
     if !root.last && !root.selected && !ta.has-hover: Rectangle {
@@ -473,14 +475,14 @@ export component Row {
             spacing: 2px;
             Text {
                 text: root.title;
-                color: Theme.label;
+                color: Material.ink;
                 font-size: Theme.fs-body;
                 line-height-factor: Theme.lh-body;
                 font-weight: 500;
             }
             if root.subtitle != "": Text {
                 text: root.subtitle;
-                color: Theme.label2;
+                color: Material.ink2;
                 font-size: Theme.fs-sub;
                 line-height-factor: Theme.lh-sub;
                 wrap: word-wrap;
@@ -640,17 +642,18 @@ export component Segmented {
                     bare: true;
                     on: i == root.current;
                     down: seg-ta.pressed;
+                    hover: seg-ta.has-hover;
                     radius: Material.r-small;
                     seed: i + 3;
                     touch-x: seg-ta.has-hover ? seg-ta.pressed-x : self.width / 2;
                     touch-y: seg-ta.has-hover ? seg-ta.pressed-y : self.height / 2;
                 }
-                property <color> words: Material.drawn ? Material.on-fill.mix(Material.ink, face.legend) : Theme.label;
+                property <color> words: Material.drawn ? Material.on-fill.mix(Material.ink, face.legend) : Material.ink;
                 if !Material.drawn || (i != root.current && seg-ta.has-hover): SmoothRect {
                     width: parent.width;
                     height: parent.height;
                     radius: Material.drawn ? Material.r-small : Theme.glass ? parent.height / 2 : Theme.r-control - 2px;
-                    fill: i != root.current && seg-ta.has-hover ? Theme.sidebar-hover : transparent;
+                    fill: i != root.current && seg-ta.has-hover ? Material.hover : transparent;
                     stroke: i != root.current && seg-ta.has-hover ? Theme.sel-outline : transparent;
                     stroke-width: Theme.high-contrast ? (1px) : 0px;
                     animate fill { duration: Motion.fast; easing: Curves.standard; }
@@ -738,7 +741,7 @@ component PillWords inherits Text {
     font-size: Theme.fs-heading;
     line-height-factor: Theme.lh-sub;
     font-weight: 600;
-    color: Theme.label;
+    color: Material.ink;
 }
 
 // A pill button. `primary` fills it with the accent (one per group/dialog).
@@ -776,6 +779,7 @@ export component PillButton {
             return;
         }
         root.asking = false;
+        Material.touched(root.primary ? 4 : 0);
         root.clicked();
     }
     Timer {
@@ -800,7 +804,22 @@ export component PillButton {
     Rectangle {
         opacity: root.enabled ? 1.0 : 0.5;
 
-        SmoothRect {
+        // A key of the material; the colour starts where it was touched.
+        face := KeyFace {
+            width: 100%;
+            height: 100%;
+            visible: Material.drawn;
+            on: root.solid;
+            latches: false;
+            down: ta.pressed;
+            hover: ta.has-hover;
+            radius: Material.r-small + 2px;
+            seed: 21;
+            touch-x: ta.has-hover ? ta.pressed-x : self.width / 2;
+            touch-y: ta.has-hover ? ta.pressed-y : self.height / 2;
+        }
+        if Material.drawn && root.asking: SmoothRect { width: 100%; height: 100%; radius: Material.r-small + 2px; fill: transparent; stroke: Theme.danger-text; stroke-width: 1.5px; }
+        if !Material.drawn: SmoothRect {
             width: parent.width;
             height: parent.height;
             radius: Theme.glass ? parent.height / 2 : Theme.r-control;
@@ -818,7 +837,7 @@ export component PillButton {
             animate shadow-blur { duration: Motion.base; easing: Curves.decelerate; }
         }
 
-        if Theme.glass: Rectangle {
+        if Theme.glass && !Material.drawn: Rectangle {
             x: 1px;
             y: 1px;
             width: parent.width - 2px;
@@ -840,7 +859,7 @@ export component PillButton {
                     SmoothRect {
                         width: parent.width;
                         height: parent.height;
-                        fill: root.primary ? Theme.on-accent : Theme.accent-text;
+                        fill: root.primary ? Material.on-fill : Material.words;
                     }
                 }
             }
@@ -849,7 +868,7 @@ export component PillButton {
                 min-width: max(one.preferred-width, root.confirm == "" ? 0px : two.preferred-width, root.working ? 38px * (Theme.fs-heading / 14px) : 0px);
                 one := PillWords { visible: false; text: root.text; }
                 two := PillWords { visible: false; text: root.confirm; }
-                PillWords { width: 100%; height: 100%; text: root.words; color: root.asking ? Theme.danger-text : root.solid ? Theme.on-accent : Theme.label; }
+                PillWords { y: Material.drawn ? face.sink : 0px; width: 100%; height: 100%; text: root.words; color: root.asking ? Theme.danger-text : Material.drawn ? Material.on-fill.mix(Material.ink, face.legend) : root.solid ? Material.on-fill : Material.ink; }
             }
         }
         // The filled part, with the percent again in the colour that reads on it.
@@ -859,8 +878,9 @@ export component PillButton {
             width: parent.width * root.done;
             height: parent.height;
             clip: true;
-            SmoothRect { x: 0px; y: 0px; width: root.width; height: root.height; radius: Theme.glass ? root.height / 2 : Theme.r-control; fill: Theme.pill-primary-bg; }
-            PillWords { x: 0px; y: 0px; width: root.width; height: root.height; text: root.words; color: Theme.on-accent; }
+            if Material.drawn: MaterialSurface { x: 0px; y: 0px; width: root.width; height: root.height; part: MaterialPart.key; on: 1; radius: Material.r-small + 2px; seed: 21; }
+            if !Material.drawn: SmoothRect { x: 0px; y: 0px; width: root.width; height: root.height; radius: Theme.glass ? root.height / 2 : Theme.r-control; fill: Theme.pill-primary-bg; }
+            PillWords { x: 0px; y: 0px; width: root.width; height: root.height; text: root.words; color: Material.on-fill; }
         }
         fs := FocusScope {
             enabled: root.live;
@@ -932,7 +952,7 @@ export component RadioRow {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
-            fill: ta.has-hover ? Theme.sidebar-sel : transparent;
+            fill: ta.has-hover ? Material.chosen : transparent;
             stroke: ta.has-hover ? Theme.sel-outline : transparent;
             stroke-width: Theme.high-contrast ? (1px) : 0px;
         }
@@ -969,7 +989,7 @@ export component RadioRow {
                     }
                     Text {
                         text: root.title;
-                        color: Theme.label;
+                        color: Material.ink;
                         font-size: Theme.fs-body;
                         font-weight: root.selected ? 600 : 500;
                         font-family: root.title-font;
@@ -978,7 +998,7 @@ export component RadioRow {
                 }
                 if root.subtitle != "": Text {
                     text: root.subtitle;
-                    color: Theme.label2;
+                    color: Material.ink2;
                     font-size: Theme.fs-sub;
                     wrap: word-wrap;
                 }
@@ -994,7 +1014,7 @@ export component RadioRow {
                     alignment: end;
                     if root.badge != "": Text {
                         text: root.badge;
-                        color: Theme.label2;
+                        color: Material.ink2;
                         font-size: Theme.fs-sub;
                         vertical-alignment: center;
                     }
@@ -1002,23 +1022,31 @@ export component RadioRow {
                         alignment: center;
                         // Analytical radial-gradient SDF circle: avoids femtovg's
                         // sub-pixel fringe aliasing on high-DPI displays (scale.ceil()).
-                        Rectangle {
+                        // Of the material: a round key that is pressed in.
+                        if Material.drawn: Rectangle {
+                            width: 20px;
+                            height: 20px;
+                            if !root.selected: SmoothRect { x: 1px; y: 1px; width: 18px; height: 18px; fill: transparent; stroke: Material.ink2; stroke-width: 1.5px; }
+                            KeyFace { width: 100%; height: 100%; on: root.selected; bare: true; latches: false; down: ta.pressed; radius: 10px; seed: 6; }
+                            if root.selected: SmoothRect { x: 6.5px; y: 6.5px; width: 7px; height: 7px; fill: Material.on-fill; }
+                        }
+                        if !Material.drawn: Rectangle {
                             width: 18px;
                             height: 18px;
                             background: root.selected
                                 ? @radial-gradient(circle,
-                                    Theme.accent-fill 0%,
-                                    Theme.accent-fill 33.0%,
+                                    Material.fill 0%,
+                                    Material.fill 33.0%,
                                     transparent 39.3%,
                                     transparent 51.1%,
-                                    Theme.accent-fill 57.4%,
-                                    Theme.accent-fill 64.4%,
+                                    Material.fill 57.4%,
+                                    Material.fill 64.4%,
                                     transparent 70.7%)
                                 : @radial-gradient(circle,
                                     transparent 0%,
                                     transparent 51.1%,
-                                    Theme.label2 57.4%,
-                                    Theme.label2 64.4%,
+                                    Material.ink2 57.4%,
+                                    Material.ink2 64.4%,
                                     transparent 70.7%);
                         }
                     }
@@ -1079,8 +1107,8 @@ export component Swatch inherits Rectangle {
         ? @radial-gradient(circle,
             root.swatch-color 0%,
             root.swatch-color 51.5%,
-            Theme.label 56.0%,
-            Theme.label 65.8%,
+            Material.ink 56.0%,
+            Material.ink 65.8%,
             transparent 70.7%)
         : @radial-gradient(circle,
             root.swatch-color 0%,
@@ -1155,13 +1183,14 @@ export component TextField {
     min-width: 120px;
     horizontal-stretch: 1;
     Rectangle {
-
-        SmoothRect {
+        opacity: root.enabled || !Material.drawn ? 1 : 0.5;
+        if Material.drawn: MaterialField { width: 100%; height: 100%; active: input.has-focus; }
+        if !Material.drawn: SmoothRect {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
             fill: Theme.group-alt;
-            stroke: input.has-focus ? Theme.accent-fill : Theme.separator;
+            stroke: input.has-focus ? Material.fill : Theme.separator;
             stroke-width: 1px;
         }
 
@@ -1174,7 +1203,7 @@ export component TextField {
         height: 100%;
         overflow: elide;
         text: root.placeholder;
-        color: Theme.label2;
+        color: Material.ink2;
         font-size: Theme.fs-body;
         vertical-alignment: center;
     }
@@ -1184,7 +1213,7 @@ export component TextField {
         height: 100%;
         width: parent.width - 20px;
         text <=> root.text;
-        color: Theme.label;
+        color: Material.ink;
         font-size: Theme.fs-body;
         vertical-alignment: center;
         single-line: true;
@@ -1211,7 +1240,7 @@ export component ValueRow {
     in property <string> title;
     in property <string> subtitle;
     in property <string> value;
-    in property <color> value-color: Theme.label2;
+    in property <color> value-color: Material.ink2;
     // Shows the value as a small green pill (e.g. "On" for a mode that is on).
     in property <bool> pill: false;
     callback clicked();
@@ -1227,7 +1256,7 @@ export component ValueRow {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
-            fill: ta.has-hover ? Theme.sidebar-sel : transparent;
+            fill: ta.has-hover ? Material.chosen : transparent;
             stroke: ta.has-hover ? Theme.sel-outline : transparent;
             stroke-width: Theme.high-contrast ? (1px) : 0px;
         }
@@ -1273,7 +1302,7 @@ export component ValueRow {
             }
             VerticalLayout {
                 alignment: center;
-                Icon { icon: Fluent.chevron-right; color: Theme.label2; width: 16px; height: 16px; }
+                Icon { icon: Fluent.chevron-right; color: Material.ink2; width: 16px; height: 16px; }
             }
         }
     }
@@ -1331,7 +1360,7 @@ export component LinkRow {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
-            fill: link-ta.has-hover ? Theme.sidebar-sel : transparent;
+            fill: link-ta.has-hover ? Material.chosen : transparent;
             stroke: link-ta.has-hover ? Theme.sel-outline : transparent;
             stroke-width: Theme.high-contrast ? (1px) : 0px;
             animate fill { duration: Motion.fast; easing: Curves.standard; }
@@ -1358,14 +1387,14 @@ export component LinkRow {
             spacing: 2px;
             Text {
                 text: root.title;
-                color: Theme.label;
+                color: Material.ink;
                 font-size: Theme.fs-body;
                 font-weight: 500;
                 line-height-factor: Theme.lh-body;
             }
             if root.subtitle != "": Text {
                 text: root.subtitle;
-                color: Theme.label2;
+                color: Material.ink2;
                 font-size: Theme.fs-sub;
                 line-height-factor: Theme.lh-sub;
                 overflow: elide;
@@ -1376,7 +1405,7 @@ export component LinkRow {
             min-height: 36px;
             VerticalLayout {
                 alignment: center;
-                Icon { icon: Fluent.chevron-right; color: Theme.label2; width: 16px; height: 16px; }
+                Icon { icon: Fluent.chevron-right; color: Material.ink2; width: 16px; height: 16px; }
             }
         }
     }
@@ -1447,7 +1476,7 @@ export component PowerButton {
         width: parent.width;
         height: parent.height;
         source: @image-url("glyphs/power-disc.svg");
-        colorize: root.active ? Theme.accent-fill : Theme.group;
+        colorize: root.active ? Material.fill : Theme.group;
         image-fit: contain;
     }
     if !root.active || Theme.glass: Rectangle {
@@ -1479,7 +1508,7 @@ export component PowerButton {
         width: 28px;
         height: 28px;
         source: @image-url("glyphs/power-glyph.svg");
-        colorize: root.active ? Theme.on-accent : Theme.label;
+        colorize: root.active ? Material.on-fill : Material.ink;
         image-fit: contain;
     }
     fs := FocusScope {
@@ -1537,7 +1566,7 @@ export component ScrollBar {
         SmoothRect {
             width: parent.width;
             height: parent.height;
-            fill: ta.pressed ? Theme.label2 : Theme.label2.transparentize(40%);
+            fill: ta.pressed ? Material.ink2 : Material.ink2.transparentize(40%);
         }
     }
     ta := TouchArea {
@@ -1571,8 +1600,8 @@ export component Badge {
     in property <color> color: root.tone == BadgeTone.success ? Theme.success-text
         : root.tone == BadgeTone.warning ? Theme.warning-text
         : root.tone == BadgeTone.danger ? Theme.danger-text
-        : root.tone == BadgeTone.neutral ? Theme.label2
-        : Theme.accent-text;
+        : root.tone == BadgeTone.neutral ? Material.ink2
+        : Material.words;
     horizontal-stretch: 0;
     property <bool> has-icon: root.icon.uses-asset || root.icon.stroke != "" || root.icon.parts.length > 0 || root.icon.glyph != "";
     Rectangle {
@@ -1620,7 +1649,7 @@ export component LinkText inherits Text {
     accessible-role: button;
     accessible-label: self.text;
     accessible-action-default => { root.clicked(); }
-    color: Theme.accent-text;
+    color: Material.words;
     font-size: Theme.fs-body;
     fs := FocusScope {
         x: 0px;
@@ -1658,7 +1687,7 @@ export enum ProgressState { normal, paused, error, indeterminate, success }
 // Shared glowing liquid-glass bead used at the active tip of both ProgressBar
 // and RingProgress so both stay visually identical with zero seam bleed-through.
 component GlassDroplet {
-    in property <color> color: Theme.accent-fill;
+    in property <color> color: Material.fill;
     in property <length> size: 12px;
     width: root.size;
     height: root.size;
@@ -1723,7 +1752,7 @@ export component ProgressBar inherits Rectangle {
     property <color> ink: root.state == ProgressState.paused ? Theme.warning-text
         : root.state == ProgressState.error ? Theme.danger-text
         : root.state == ProgressState.success ? Theme.success-text
-        : Theme.accent-fill;
+        : Material.fill;
     property <bool> indeterminate: root.state == ProgressState.indeterminate;
     property <float> clamped: max(0, min(1, root.value));
     // What is drawn: follows the value in a short, even move.
@@ -1741,7 +1770,18 @@ export component ProgressBar inherits Rectangle {
             Rectangle {
                 height: root.bar-height;
                 background: transparent;
-                Rectangle {
+                if Material.drawn: MaterialBar { width: 100%; height: 100%; part: root.indeterminate ? 0 : root.shown; tinted: root.state != ProgressState.normal; tint: root.ink; }
+                if Material.drawn && root.indeterminate: MaterialSurface {
+                    width: parent.width * 0.35;
+                    height: 100%;
+                    x: root.phase ? parent.width - self.width : 0px;
+                    animate x { duration: 1200ms; easing: ease-in-out; }
+                    part: MaterialPart.key;
+                    on: 1;
+                    radius: Material.paper ? 1.5px : self.height / 2;
+                    seed: 4;
+                }
+                if !Material.drawn: Rectangle {
                     width: 100%;
                     height: 100%;
 
@@ -1776,7 +1816,7 @@ export component ProgressBar inherits Rectangle {
                         }
                     }
                 }
-                if root.glass-droplet && !root.indeterminate && root.shown > 0.04: GlassDroplet {
+                if root.glass-droplet && !Material.drawn && !root.indeterminate && root.shown > 0.04: GlassDroplet {
                     x: clamp(parent.width * root.shown - self.width / 2, 0px, max(0px, parent.width - self.width));
                     y: (parent.height - self.height) / 2;
                     color: root.ink;
@@ -1787,7 +1827,7 @@ export component ProgressBar inherits Rectangle {
                 text: root.label;
                 font-size: Theme.fs-sub;
                 line-height-factor: Theme.lh-sub;
-                color: Theme.label2;
+                color: Material.ink2;
             }
         }
         Timer {
@@ -1823,7 +1863,7 @@ export component StatTile inherits Rectangle {
     property <color> delta-color: root.delta-tone == BadgeTone.success ? Theme.success-text
         : root.delta-tone == BadgeTone.warning ? Theme.warning-text
         : root.delta-tone == BadgeTone.danger ? Theme.danger-text
-        : root.delta-tone == BadgeTone.accent ? Theme.accent-text
+        : root.delta-tone == BadgeTone.accent ? Material.words
         : Material.ink2;
 
     // A tile usually sits on a GroupBox card that already blurs what is
@@ -1988,7 +2028,7 @@ export component StatTile inherits Rectangle {
 // refractive droplet riding the active tip of the arc.
 export component RingProgress {
     in property <float> value: 0.5;
-    in property <color> color: Theme.accent-fill;
+    in property <color> color: Material.fill;
     in property <string> center-text: Math.round(clamp(root.value, 0.0, 1.0) * 100) + "%";
     in property <length> size: 68px;
     in property <length> stroke-width: 7px;
@@ -2070,7 +2110,7 @@ export component RingProgress {
         text: root.center-text;
         font-size: Theme.fs-heading;
         font-weight: 600;
-        color: Theme.label;
+        color: Material.ink;
         horizontal-alignment: center;
         vertical-alignment: center;
     }
@@ -2089,7 +2129,7 @@ export struct BarDatum {
 // ("12 GB"). Highlighted bars add "highlighted".
 export component MiniBarChart {
     in property <[BarDatum]> bars;
-    in property <color> accent: Theme.accent-fill;
+    in property <color> accent: Material.fill;
     in property <length> bar-height: 72px;
     in property <string> title: Lang.t("Biểu đồ cột", "Bar chart");
     in property <[string]> value-texts: [];
@@ -2141,7 +2181,7 @@ export component MiniBarChart {
                 Text {
                     text: b.label;
                     font-size: Theme.fs-caption;
-                    color: b.highlight ? Theme.label : Theme.label2;
+                    color: b.highlight ? Material.ink : Material.ink2;
                     font-weight: b.highlight ? 600 : 400;
                     horizontal-alignment: center;
                     accessible-role: none;
@@ -2156,7 +2196,7 @@ export component MiniBarChart {
 // Pack icons keep their own colours; `icon-color` tints stroke icons.
 export component SummaryCard {
     in property <IconData> icon;
-    in property <color> icon-color: Theme.accent-text;
+    in property <color> icon-color: Material.words;
     in property <string> title;
     in property <string> detail;
     in property <string> badge;
@@ -2191,13 +2231,13 @@ export component SummaryCard {
                 text: root.title;
                 font-size: Theme.fs-body;
                 font-weight: 600;
-                color: Theme.label;
+                color: Material.ink;
             }
             if root.detail != "": Text {
                 text: root.detail;
                 font-size: Theme.fs-sub;
                 line-height-factor: Theme.lh-sub;
-                color: Theme.label2;
+                color: Material.ink2;
                 wrap: word-wrap;
             }
             if root.badge != "": HorizontalLayout {
@@ -2291,7 +2331,30 @@ export component Slider {
         root.changed(v);
     }
 
-    Rectangle {
+    // Of the material: colour in a groove and a knob that is a small key.
+    if Material.drawn: Rectangle {
+        opacity: root.enabled ? 1.0 : 0.5;
+        MaterialBar {
+            x: 0px;
+            y: (parent.height - self.height) / 2;
+            width: parent.width;
+            height: 10px;
+            part: (11px + root.ratio * (parent.width - 22px)) / parent.width;
+        }
+        MaterialSurface {
+            x: round(root.ratio * (parent.width - 22px) / 1px) * 1px;
+            y: (parent.height - 22px) / 2;
+            width: 22px;
+            height: 22px;
+            part: MaterialPart.key;
+            radius: Material.paper ? 3px : Material.christmas ? 8px : Material.tet ? 5px : 11px;
+            seed: 7;
+            press: ta.pressed ? 1 : 0;
+            // The mark carries the 3:1 the knob needs.
+            SmoothRect { width: 8px; height: 8px; radius: Material.paper ? 1px : 4px; fill: Material.words; }
+        }
+    }
+    if !Material.drawn: Rectangle {
         y: (parent.height - self.height) / 2;
         width: parent.width;
         height: 6px;
@@ -2316,12 +2379,12 @@ export component Slider {
                 width: parent.width;
                 height: parent.height;
                 radius: 3px;
-                fill: Theme.accent-fill;
+                fill: Material.fill;
             }
         }
     }
 
-    Rectangle {
+    if !Material.drawn: Rectangle {
         // Whole pixels, and one rim only: a second ring drawn as a plain
         // Rectangle snaps to the pixel grid on its own and sits off centre.
         x: round((parent.width - self.width) * root.ratio / 1px) * 1px;
@@ -2337,7 +2400,7 @@ export component Slider {
             fill: ta.pressed ? Theme.knob-pressed : Theme.slider-thumb;
             // Dark glass: an even ring marks the dark disc on a dark card.
             property <bool> even-ring: Theme.glass && Theme.dark && !Theme.high-contrast && !ta.pressed;
-            stroke: self.even-ring ? Theme.label2 : Theme.knob-ring;
+            stroke: self.even-ring ? Material.ink2 : Theme.knob-ring;
             stroke-width: Theme.glass && !Theme.high-contrast && !self.even-ring ? 0px : 1px;
             rim-stops: ta.pressed ? Theme.glass-pill-border-stops : Theme.glass-control-rim-stops;
             rim-width: Theme.glass && !self.even-ring ? (ta.pressed ? 1.5px : 1px) : 0px;
@@ -2363,7 +2426,7 @@ export component Slider {
             y: (parent.height - self.height) / 2;
             width: 8px;
             height: 8px;
-            fill: Theme.accent-fill;
+            fill: Material.fill;
         }
     }
 

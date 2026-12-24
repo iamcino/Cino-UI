@@ -97,6 +97,30 @@ vec3 leaf(vec2 p, float seed, vec3 under) {
 }
 #endif
 
+#if M == 6
+// Charcoal split in blocks wider than they are tall: how far to the nearest crack, how
+// the lump faces the light, and how well it burns.
+vec3 coal(vec2 p) {
+    vec2 q = (p + 13.0 * (vec2(vn(p / 16.0 + 5.0), vn(p / 16.0 + 31.0)) - 0.5)) / vec2(23.0, 15.0), i = floor(q), f = fract(q), id = i, m = vec2(0.0);
+    float a = 9.0, b = 9.0;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+        vec2 g = vec2(x, y), r = g + vec2(h2(i + g), h2(i + g + 57.3)) * 0.92 + 0.04 - f;
+        float d = dot2(r);
+        if (d < a) { b = a; a = d; id = i + g; m = r; } else if (d < b) b = d;
+    }
+    float face = 0.5 + 0.42 * (m.y * 0.9 + m.x * 0.5) + 0.36 * (h2(id + 9.0) - 0.5) + 0.22 * (vn(p / 2.0) - 0.5);
+    float fire = clamp((fbm(p * 0.022 + 3.0) - 0.36) / 0.30 + 0.5 * (h2(id + 71.0) - 0.5), 0.0, 1.0);
+    return vec3((sqrt(b) - sqrt(a)) * 9.0, clamp(face, 0.0, 1.0), fire);
+}
+// The light of the fire by its heat: from a dull glow to nearly white.
+vec3 flame(vec3 own, float heat) {
+    float most = max(own.r, max(own.g, own.b)), least = min(own.r, min(own.g, own.b)) * 0.85;
+    vec3 pure = clamp((own - least) / max(most - least, 0.01), 0.0, 1.0);
+    vec3 lit = min(pure * (0.42 + 1.25 * heat), 1.0);
+    return lit + (1.0 - lit) * max(heat - 0.62, 0.0) * 0.75;
+}
+#endif
+
 // How far a colour has run from where it was touched.
 float run(vec2 p, vec2 from, float k, float size) {
     if (k <= 0.0) return 0.0;
@@ -114,6 +138,9 @@ float run(vec2 p, vec2 from, float k, float size) {
 #elif M == 5
     soft = 26.0;
     ragged = (fbm(p * 0.03) - 0.5) * 90.0;
+#elif M == 6
+    soft = 12.0;
+    ragged = (vn(p * 0.09) - 0.5) * 34.0;
 #endif
     return smoothstep(soft, -soft, length(p - from) - r + ragged);
 #endif
@@ -238,6 +265,29 @@ void lay(inout vec4 c, vec2 p, Piece s) {
     v += exp(-across * across / 2600.0) * exp(-dot2(eye) / 42000.0) * U.z * mix(0.085, 0.060, dark) * (1.0 + 0.6 * U.w);
     for (int i = 0; i < 5; i++) v += X[i].w * exp(-dot2(p - X[i].xy) / 2200.0) * exp(-X[i].z * 3.0) * vec3(0.20, 0.13, 0.05);
     over(c, clamp(v, 0.0, 1.0), cov);
+#elif M == 6
+    vec3 k = coal(p + s.seed * 53.0);
+    float e = d + 0.8 * (k.y - 0.5), cov = smoothstep(-px, px, e);
+    float up = 2.0 + s.lift * 5.0, shade = smoothstep(-up * 3.0, up, d + dot(s.n, vec2(0.35, 0.95)) * up * 1.2) * (1.0 - cov);
+    over(c, mix(vec3(0.17, 0.10, 0.06), vec3(0.0), dark), shade * mix(0.26, 0.60, dark));
+    if (cov <= 0.0) return;
+    vec3 own = tone(t), low = mix(vec3(0.42, 0.39, 0.36), vec3(0.05, 0.045, 0.045), dark);
+    vec3 ash = mix(mix(vec3(0.90, 0.87, 0.83), vec3(0.995, 0.985, 0.97), k.y), mix(vec3(0.13, 0.115, 0.105), vec3(0.22, 0.20, 0.185), k.y), dark);
+    // What is there burns in its own tone, a little uneven; words lie on it.
+    vec3 v = mix(ash, own * (0.93 + 0.12 * k.y), pigment);
+    float seam = exp(-max(k.x - 0.25, 0.0) / 0.6);
+    v = mix(v, mix(low, own * 0.55, pigment), seam * mix(0.16, 0.38, dark));
+    // Fire at the edge, in the cracks near the hand, and where it was touched.
+    float wake = U.z * exp(-dot2(eye) / 5200.0) * (0.75 + 0.6 * U.w);
+    for (int i = 0; i < 5; i++) wake += X[i].w * exp(-dot2(p - X[i].xy) / (900.0 + 5200.0 * min(X[i].z, 1.0))) * exp(-X[i].z * 1.7);
+    float heat = (0.35 + 0.5 * k.z + wake) * max(pigment, 0.55 * wake);
+    float glow = exp(-max(k.x - 0.25, 0.0) / (0.35 + 1.1 * heat)) * min(wake * 1.4 + 0.28 * k.z * pigment * smoothstep(8.0, 20.0, s.deep), 1.0);
+    vec3 fire = flame(mix(C[0], C[1], 0.35), 0.35 + 0.6 * heat);
+    v = mix(v, fire, glow);
+    float edge = exp(-max(d - 0.4, 0.0) / 1.2) * (0.35 + 0.65 * max(-s.n.y, 0.0));
+    v = mix(v, flame(mix(C[0], C[1], 0.35), 0.62 + 0.3 * wake), edge * (0.25 + 0.65 * pigment));
+    v = mix(v, fire, s.on * (1.0 - s.on) * 2.4);
+    over(c, clamp(v, 0.0, 1.0), cov);
 #else
     over(c, mix(mix(vec3(0.930, 0.950, 0.935), vec3(0.080, 0.165, 0.140), dark), tone(t), pigment), step(0.5, d));
 #endif
@@ -261,7 +311,7 @@ float corner(float r) {
     return min(r, 2.5);
 #elif M == 4
     return 0.0;
-#elif M == 5
+#elif M == 5 || M == 6
     return min(r, 7.0);
 #else
     return r;
@@ -346,6 +396,8 @@ void flow(inout vec4 c, vec2 p) {
         vec3 gleam = vec3(mix(-0.10, 0.14, K()));
 #elif M == 5
         vec3 gleam = vec3(0.16, 0.11, 0.04);
+#elif M == 6
+        vec3 gleam = vec3(0.30, 0.13, 0.03);
 #else
         vec3 gleam = vec3(0.10);
 #endif

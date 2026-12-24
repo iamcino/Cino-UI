@@ -78,7 +78,7 @@ fn text_reads_on_every_surface() {
     let m = ui.global::<Material>();
     m.set_bound(true);
     let mut bad = Vec::new();
-    for (index, kind) in [Kind::Porcelain, Kind::Glass, Kind::Paper, Kind::Ink, Kind::Christmas, Kind::Tet].into_iter().enumerate() {
+    for (index, kind) in [Kind::Porcelain, Kind::Glass, Kind::Paper, Kind::Ink, Kind::Christmas, Kind::Tet, Kind::Ember].into_iter().enumerate() {
         for dark in [false, true] {
             ui.global::<Theme>().set_dark(dark);
             m.set_kind(index as i32);

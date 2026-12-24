@@ -96,7 +96,7 @@ CI runs all of them on every pull request. Exit code 0 means pass.
 | `python tools/line_svg.py --check` | Line icons match the parts of the glass icons |
 | `python tools/web_email.py --check` | Email templates match the theme and specs |
 | `python tools/feature_check.py` | No forbidden feature is pulled in |
-| `python tools/lock_check.py` | `Cargo.toml` and `Cargo.lock` have the same version |
+| `python tools/lock_check.py` | `Cargo.toml` and every `Cargo.lock` have the same version |
 | `python tools/junk-guard.py` | No generated or scratch files |
 | `python tools/leak-guard.py` | No secrets, private addresses or personal paths |
 
@@ -110,7 +110,7 @@ python tools/install-pre-push-hook.py
 
 ## Release
 
-1. Change the version in `Cargo.toml`, build so `Cargo.lock` follows, then run `python tools/sync_version_strings.py` to update the number in the docs.
+1. Change the version in `Cargo.toml`, build so `Cargo.lock` follows, run `cargo update -p cino-ui` in `examples/mobile`, then run `python tools/sync_version_strings.py` to update the number in the docs.
 2. Turn the Unreleased section of `CHANGELOG.md` into the new version. If apps have to change anything, add it to [Upgrading](UPGRADING.en.md).
 3. Open a pull request. The owner merges it and pushes the tag `vX.Y.Z`.
 4. The tag runs `publish.yml`: it puts the crate on crates.io and makes the GitHub release.

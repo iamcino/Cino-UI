@@ -96,7 +96,7 @@ CI chạy tất cả ở mỗi pull request. Mã thoát 0 là đạt.
 | `python tools/line_svg.py --check` | Icon nét khớp các phần của icon kính |
 | `python tools/web_email.py --check` | Mẫu email khớp theme và đặc tả |
 | `python tools/feature_check.py` | Không kéo theo feature bị cấm |
-| `python tools/lock_check.py` | `Cargo.toml` và `Cargo.lock` cùng phiên bản |
+| `python tools/lock_check.py` | `Cargo.toml` và mọi `Cargo.lock` cùng phiên bản |
 | `python tools/junk-guard.py` | Không có tệp sinh ra hoặc tệp nháp |
 | `python tools/leak-guard.py` | Không có bí mật, địa chỉ riêng hay đường dẫn máy cá nhân |
 
@@ -110,7 +110,7 @@ python tools/install-pre-push-hook.py
 
 ## Phát hành
 
-1. Đổi phiên bản trong `Cargo.toml`, build lại để `Cargo.lock` theo, rồi chạy `python tools/sync_version_strings.py` để sửa số trong tài liệu.
+1. Đổi phiên bản trong `Cargo.toml`, build lại để `Cargo.lock` theo, chạy `cargo update -p cino-ui` trong `examples/mobile`, rồi chạy `python tools/sync_version_strings.py` để sửa số trong tài liệu.
 2. Chuyển mục Unreleased trong `CHANGELOG.md` thành phiên bản mới. Nếu app phải sửa gì, ghi vào [Nâng phiên bản](UPGRADING.md).
 3. Mở pull request. Chủ repo merge và gắn tag `vX.Y.Z`.
 4. Tag chạy `publish.yml`: đưa crate lên crates.io và tạo bản phát hành trên GitHub.

@@ -18,7 +18,7 @@ Export global từ file `.slint` chính của app:
 export { Theme, Lang, Material } from "@cino-ui";
 ```
 
-Nối ngay sau khi tạo cửa sổ, rồi chọn material (0 Sứ, 1 Kính, 2 Giấy, 3 Mực, 4 Noel, 5 Tết):
+Nối ngay sau khi tạo cửa sổ, rồi chọn material (0 Sứ, 1 Kính, 2 Giấy, 3 Mực, 4 Noel, 5 Tết, 6 Than):
 
 ```rust
 let ui = MainWindow::new()?;
@@ -69,6 +69,14 @@ MaterialGround {
 
 Danh sách đủ các thành phần nằm ở [Component](components.md#chất-liệu).
 
+## Than
+
+`Material.kind: 6` là than còn hồng bên trong, vẽ lần đầu cho UDM. Nó không thuộc mùa nào; app đưa ra cạnh bốn chất liệu khi thấy hợp. Vết nứt rực lên ngay dưới con trỏ, chưa cần chạm, phím được nhấn thì bùng sáng, và thứ đang bật nguội đi từ từ. Tiếng là tiếng bếp lò: gió lùa, củi nứt, nước rơi vào than. `Material.ember-name` là tên để hiện. [Bộ cài](setup.md) không có cảnh bằng than nên hiện Sứ thay vào.
+
+## Các control cũng theo
+
+Khi đã gọi `bind_materials!`, các control thường cũng làm từ chất liệu: nút, field, `Slider`, `Checkbox`, `RadioRow`, `ComboBox`, menu, tooltip, hộp thoại, bảng. App không phải sửa gì. Khi tự vẽ, dùng `Material.sheet` (tấm nổi), `Material.hover` và `Material.chosen` (dòng dưới con trỏ, dòng được chọn), và `MaterialIcon` cho icon.
+
 ## Theme mùa lễ
 
 Theme mùa đứng cạnh bốn chất liệu như lựa chọn thứ năm, không thay chúng. `Material.season` là mùa đang đưa ra (4 hoặc 5), `Material.season-name` là tên để hiện.
@@ -85,6 +93,8 @@ if let Some(kind) = season {
     ui.global::<Material>().set_season(kind as i32);
 }
 ```
+
+Noel cần đồ vật của nó, không chỉ cần len: `LightString`, `Snowfall` và `FestiveProp` (cây thông, người tuyết, hộp quà, gậy kẹo, mũ). Cho chúng một ý nghĩa nếu được: mỗi file xong là một hộp quà, dây đèn là tiến độ.
 
 ## Cảnh ở chân cửa sổ
 

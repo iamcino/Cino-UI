@@ -6,6 +6,20 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- Bốn cửa sổ lớn, mỗi cái cho một kiểu việc: `ThreeColumns` (dòng được chọn là tab của trang), `DataTable` với `selectable` cùng `SelectionBar` (kéo dọc để chọn nhiều dòng, thanh nổi cộng lại), `PreviewStage` cùng `PreviewRow` (cài đặt thấy ngay trên bản mẫu), `CommandPalette` (dòng được chọn lún cùng phím Enter). Xem `docs/layouts.md`. / Four large windows, each for one kind of task: `ThreeColumns` (the chosen row is the tab of the page), `DataTable` with `selectable` and `SelectionBar` (draw down the rows to choose, a bar adds them up), `PreviewStage` with `PreviewRow` (settings seen at once on a sample), `CommandPalette` (the chosen row goes down with the Enter key). See `docs/layouts.en.md`.
+- Than, chất liệu thứ năm không theo mùa, từ UDM: `Material.kind: 6`. Vết nứt rực lên dưới con trỏ rồi nguội dần; có đủ surface, biểu đồ và tiếng riêng. Bộ cài chưa có cảnh bằng than nên hiện Sứ. / Ember, a fifth material that belongs to no season, from UDM: `Material.kind: 6`. The cracks glow under the pointer and cool slowly; surfaces, charts and sounds of its own. The setup window has no scene of charcoal yet and shows porcelain.
+- Các phần nhỏ gom từ UDM, Home Vault và EasyKey: `MaterialIcon` với 58 icon trong `Glyphs` vẽ theo từng chất liệu, `IconKey`, `WordButton`, `ValueLine`, `SecretField`, `TextArea`, `HotkeyField`, `Countdown`, `PageTabs`, `KeyCap`. / Small parts gathered from UDM, Home Vault and EasyKey: `MaterialIcon` with 58 icons in `Glyphs` drawn for each material, `IconKey`, `WordButton`, `ValueLine`, `SecretField`, `TextArea`, `HotkeyField`, `Countdown`, `PageTabs`, `KeyCap`.
+- Đồ trang trí Noel từ Yeager, Home Vault và UDM: `LightString`, `Snowfall`, `FestiveProp`. / Christmas things from Yeager, Home Vault and UDM: `LightString`, `Snowfall`, `FestiveProp`.
+- Hướng dẫn cho Agent: cách nghĩ khi thiết kế, rồi từng trường hợp từ app mới tới landing và email. Xem `docs/agents.md`. / A guide for agents: how to think about a design, then each case from a new app to a landing page and an email. See `docs/agents.en.md`.
+- Phần vẽ để tự làm control: `MaterialField`, `MaterialSheet`, `MaterialTick`, `MaterialBar`, và màu `Material.sheet`, `Material.hover`, `Material.chosen`. / Drawing for controls of your own: `MaterialField`, `MaterialSheet`, `MaterialTick`, `MaterialBar`, and the colours `Material.sheet`, `Material.hover`, `Material.chosen`.
+
+### Changed
+
+- Mọi control thường đi theo chất liệu khi app đã gọi `bind_materials!`: nút, field, `Slider`, `Checkbox`, `RadioRow`, `ComboBox`, `NumberBox`, `SearchBox`, menu, tooltip, hộp thoại, `DataTable`, `GroupBox`. App không dùng chất liệu thì không đổi gì. / Every ordinary control follows the material once the app has called `bind_materials!`: buttons, fields, `Slider`, `Checkbox`, `RadioRow`, `ComboBox`, `NumberBox`, `SearchBox`, menus, tooltips, dialogs, `DataTable`, `GroupBox`. Apps without a material see no change.
+- `Kind` và `Look` có thêm `Ember`: `match` không có nhánh `_` cần thêm một nhánh. / `Kind` and `Look` have a new variant `Ember`: a `match` without a `_` arm needs one more.
+
 ## [0.17.0] - 2026-12-24
 
 ### Added

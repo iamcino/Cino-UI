@@ -111,6 +111,7 @@ export component KeyPicker {
                 height: 100%;
                 on: key.on;
                 down: ta.pressed;
+                hover: ta.has-hover;
                 seed: i + 3;
                 touch-x: ta.has-hover ? ta.pressed-x : self.width / 2;
                 touch-y: ta.has-hover ? ta.pressed-y : self.height / 2;
