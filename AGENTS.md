@@ -130,6 +130,7 @@ Cargo example target named `gallery`. CI additionally runs
 
 ## Conventions
 
+- A component used many times keeps `opacity`, `visible`, `drop-shadow-*`, `backdrop-blur` and `animate` of an `in` or built-in property off its root: Slint copies such a component into every use, and the app's code grows with it. Put them on a `Rectangle` around the children, as in `Icon`.
 - Plain hyphen (`-`) in docs and UI text. Do not use an em dash.
 - Headings and labels are sentence case ("Save to", not "SAVE TO") with no
   added letter-spacing, in apps as in the kit.

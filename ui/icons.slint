@@ -408,7 +408,6 @@ export component Icon {
     in property <bool> enabled: true;
     width: 18px;
     height: 18px;
-    opacity: root.enabled ? 1.0 : 0.45;
 
     // Pack icons (which carry `parts` or `uses-asset`) get a translucent frosted
     // squircle tile in Liquid Glass `Clear` (1) and `Color` (2) modes.
@@ -420,162 +419,166 @@ export component Icon {
         ? @linear-gradient(135deg, #ffffffff 0%, #e2ebf8dc 100%)
         : @linear-gradient(135deg, #1d1d1ff2 0%, #1d1d1fcc 100%);
 
-    // Neutral translucent frosted glass squircle tile (Clear & Clear Colored).
-    if root.glass-tile: Rectangle {
-        width: 100%;
-        height: 100%;
-        border-radius: self.width * 0.28;
-        background: Theme.glass-icon-tile-bg;
-        border-width: 1px;
-        border-color: Theme.glass-control-rim;
-        drop-shadow-blur: 4px;
-        drop-shadow-offset-y: 1px;
-        drop-shadow-color: Theme.segment-shadow;
-    }
-
-    // Subtle curved-glass specular sheen on the squircle tile, under the
-    // glyph: over it, the white sheen washed the glyph out in light mode.
-    if root.glass-tile: Rectangle {
-        x: 1px;
-        y: 1px;
-        width: parent.width - 2px;
-        height: parent.height - 2px;
-        border-radius: max(0px, parent.width * 0.28 - 1px);
-        background: Theme.glass-pill-sheen;
-        opacity: root.frosted-mold ? (Theme.dark ? 0.22 : 0.42) : 0.14;
-    }
-
     // Mono Fluent glyph (`Fluent.*`): a filled 20-unit path in Icon.color.
     property <bool> mono: root.icon.glyph != "";
-    if root.mono: Path {
-        width: 100%;
-        height: 100%;
-        viewbox-width: 20;
-        viewbox-height: 20;
-        fill: root.color;
-        commands: root.icon.glyph;
-    }
-    if root.mono && root.icon.glyph-more != "": Path {
-        width: 100%;
-        height: 100%;
-        viewbox-width: 20;
-        viewbox-height: 20;
-        fill: root.color;
-        commands: root.icon.glyph-more;
-    }
-
-    // Inline utility stroke glyphs (check, chevrons, sun, moon, etc.).
-    if !root.mono && !root.icon.uses-asset && root.icon.parts.length == 0: Path {
-        width: 100%;
-        height: 100%;
-        viewbox-width: 24;
-        viewbox-height: 24;
-        stroke: root.color;
-        stroke-width: root.stroke-width;
-        stroke-line-cap: round;
-        stroke-line-join: round;
-        commands: root.icon.stroke;
-    }
-    if !root.mono && !root.icon.uses-asset && root.icon.parts.length == 0 && root.icon.fill != "": Path {
-        width: 100%;
-        height: 100%;
-        viewbox-width: 24;
-        viewbox-height: 24;
-        fill: root.color;
-        stroke: root.color;
-        stroke-width: root.stroke-width;
-        stroke-line-join: round;
-        commands: root.icon.fill;
-    }
 
     // Contrast themes draw an icon in one colour. A colour asset tinted to
     // one colour fills in to a solid blob, so an icon that also has vector
     // parts shows those (its outline) instead.
     property <bool> show-asset: root.icon.uses-asset && !(Theme.high-contrast && root.icon.parts.length > 0);
 
-    // Cinder Fluent asset OR Liquid Glass `Clear Colored` (asset sealed inside neutral glass tile).
-    if !root.mono && root.show-asset: Image {
-        x: root.pad;
-        y: root.pad;
-        width: parent.width - root.pad * 2;
-        height: parent.height - root.pad * 2;
-        source: root.icon.asset;
-        image-fit: contain;
-        opacity: 1.0;
-        // Contrast themes: a one-colour glyph in the text colour, as
-        // Windows draws icons there.
-        colorize: Theme.high-contrast ? Theme.label : transparent;
-    }
-
     // Liquid Glass `Line` (0) and `Clear` frosted mold (1): the line SVGs,
     // rasterised at the shown size and tinted, so edges stay smooth on
     // FemtoVG too. The outline is solid ink (3:1 and more on the tile).
     property <bool> line-art: !root.mono && !root.show-asset && root.icon.parts.length > 0 && root.icon.line.width > 0;
-    if root.line-art && root.icon.line-fill.width > 0 && !Theme.high-contrast: Image {
-        x: root.pad;
-        y: root.pad;
-        width: parent.width - root.pad * 2;
-        height: parent.height - root.pad * 2;
-        source: root.icon.line-fill;
-        image-fit: contain;
-        colorize: root.frosted-mold ? Theme.glass-icon-glyph-frosted : IconPalette.glass-fill;
-    }
-    if root.line-art: Image {
-        x: root.pad;
-        y: root.pad;
-        width: parent.width - root.pad * 2;
-        height: parent.height - root.pad * 2;
-        source: root.icon.line;
-        image-fit: contain;
-        colorize: Theme.high-contrast ? Theme.label : IconPalette.ink;
-    }
 
-    // Vector parts for an app's own icons without line SVGs.
-    if !root.mono && !root.show-asset && root.icon.parts.length > 0 && root.icon.line.width == 0: Rectangle {
-        x: root.pad;
-        y: root.pad;
-        width: parent.width - root.pad * 2;
-        height: parent.height - root.pad * 2;
-        for part in root.icon.parts: Rectangle {
-            x: 0px;
-            y: 0px;
+    // The dimming sits on a layer, not on the root: Slint copies a component whose
+    // root has it into every place that uses it.
+    Rectangle {
+        opacity: root.enabled ? 1.0 : 0.45;
+        // Neutral translucent frosted glass squircle tile (Clear & Clear Colored).
+        if root.glass-tile: Rectangle {
             width: 100%;
             height: 100%;
-            if part.fill != "": Path {
+            border-radius: self.width * 0.28;
+            background: Theme.glass-icon-tile-bg;
+            border-width: 1px;
+            border-color: Theme.glass-control-rim;
+            drop-shadow-blur: 4px;
+            drop-shadow-offset-y: 1px;
+            drop-shadow-color: Theme.segment-shadow;
+        }
+
+        // Subtle curved-glass specular sheen on the squircle tile, under the
+        // glyph: over it, the white sheen washed the glyph out in light mode.
+        if root.glass-tile: Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            border-radius: max(0px, parent.width * 0.28 - 1px);
+            background: Theme.glass-pill-sheen;
+            opacity: root.frosted-mold ? (Theme.dark ? 0.22 : 0.42) : 0.14;
+        }
+        if root.mono: Path {
+            width: 100%;
+            height: 100%;
+            viewbox-width: 20;
+            viewbox-height: 20;
+            fill: root.color;
+            commands: root.icon.glyph;
+        }
+        if root.mono && root.icon.glyph-more != "": Path {
+            width: 100%;
+            height: 100%;
+            viewbox-width: 20;
+            viewbox-height: 20;
+            fill: root.color;
+            commands: root.icon.glyph-more;
+        }
+
+        // Inline utility stroke glyphs (check, chevrons, sun, moon, etc.).
+        if !root.mono && !root.icon.uses-asset && root.icon.parts.length == 0: Path {
+            width: 100%;
+            height: 100%;
+            viewbox-width: 24;
+            viewbox-height: 24;
+            stroke: root.color;
+            stroke-width: root.stroke-width;
+            stroke-line-cap: round;
+            stroke-line-join: round;
+            commands: root.icon.stroke;
+        }
+        if !root.mono && !root.icon.uses-asset && root.icon.parts.length == 0 && root.icon.fill != "": Path {
+            width: 100%;
+            height: 100%;
+            viewbox-width: 24;
+            viewbox-height: 24;
+            fill: root.color;
+            stroke: root.color;
+            stroke-width: root.stroke-width;
+            stroke-line-join: round;
+            commands: root.icon.fill;
+        }
+
+        // Cinder Fluent asset OR Liquid Glass `Clear Colored` (asset sealed inside neutral glass tile).
+        if !root.mono && root.show-asset: Image {
+            x: root.pad;
+            y: root.pad;
+            width: parent.width - root.pad * 2;
+            height: parent.height - root.pad * 2;
+            source: root.icon.asset;
+            image-fit: contain;
+            opacity: 1.0;
+            // Contrast themes: a one-colour glyph in the text colour, as
+            // Windows draws icons there.
+            colorize: Theme.high-contrast ? Theme.label : transparent;
+        }
+        if root.line-art && root.icon.line-fill.width > 0 && !Theme.high-contrast: Image {
+            x: root.pad;
+            y: root.pad;
+            width: parent.width - root.pad * 2;
+            height: parent.height - root.pad * 2;
+            source: root.icon.line-fill;
+            image-fit: contain;
+            colorize: root.frosted-mold ? Theme.glass-icon-glyph-frosted : IconPalette.glass-fill;
+        }
+        if root.line-art: Image {
+            x: root.pad;
+            y: root.pad;
+            width: parent.width - root.pad * 2;
+            height: parent.height - root.pad * 2;
+            source: root.icon.line;
+            image-fit: contain;
+            colorize: Theme.high-contrast ? Theme.label : IconPalette.ink;
+        }
+
+        // Vector parts for an app's own icons without line SVGs.
+        if !root.mono && !root.show-asset && root.icon.parts.length > 0 && root.icon.line.width == 0: Rectangle {
+            x: root.pad;
+            y: root.pad;
+            width: parent.width - root.pad * 2;
+            height: parent.height - root.pad * 2;
+            for part in root.icon.parts: Rectangle {
                 x: 0px;
                 y: 0px;
                 width: 100%;
                 height: 100%;
-                viewbox-width: 24;
-                viewbox-height: 24;
-                // The duotone backdrop (`glass-fill`) under an outline would
-                // fill the whole shape in a contrast theme: drop it there.
-                fill: Theme.high-contrast ? (part.stroke == "" && part.ink != IconPalette.glass-fill ? Theme.label : transparent)
-                    : root.frosted-mold
-                    ? (root.icon.parts.length == 1 && part.stroke == "" ? root.frosted-solid : Theme.glass-icon-glyph-frosted)
-                    : part.ink;
-                stroke: transparent;
-                stroke-width: root.stroke-width;
-                stroke-line-cap: round;
-                stroke-line-join: round;
-                commands: part.fill;
-            }
-            if part.stroke != "": Path {
-                x: 0px;
-                y: 0px;
-                width: 100%;
-                height: 100%;
-                viewbox-width: 24;
-                viewbox-height: 24;
-                fill: transparent;
-                stroke: Theme.high-contrast ? Theme.label
-                    : root.frosted-mold ? IconPalette.ink.with-alpha(Theme.dark ? 0.92 : 0.86) : part.ink;
-                stroke-width: root.frosted-mold ? 1.25px : root.stroke-width;
-                stroke-line-cap: round;
-                stroke-line-join: round;
-                commands: part.stroke;
+                if part.fill != "": Path {
+                    x: 0px;
+                    y: 0px;
+                    width: 100%;
+                    height: 100%;
+                    viewbox-width: 24;
+                    viewbox-height: 24;
+                    // The duotone backdrop (`glass-fill`) under an outline would
+                    // fill the whole shape in a contrast theme: drop it there.
+                    fill: Theme.high-contrast ? (part.stroke == "" && part.ink != IconPalette.glass-fill ? Theme.label : transparent)
+                        : root.frosted-mold
+                        ? (root.icon.parts.length == 1 && part.stroke == "" ? root.frosted-solid : Theme.glass-icon-glyph-frosted)
+                        : part.ink;
+                    stroke: transparent;
+                    stroke-width: root.stroke-width;
+                    stroke-line-cap: round;
+                    stroke-line-join: round;
+                    commands: part.fill;
+                }
+                if part.stroke != "": Path {
+                    x: 0px;
+                    y: 0px;
+                    width: 100%;
+                    height: 100%;
+                    viewbox-width: 24;
+                    viewbox-height: 24;
+                    fill: transparent;
+                    stroke: Theme.high-contrast ? Theme.label
+                        : root.frosted-mold ? IconPalette.ink.with-alpha(Theme.dark ? 0.92 : 0.86) : part.ink;
+                    stroke-width: root.frosted-mold ? 1.25px : root.stroke-width;
+                    stroke-line-cap: round;
+                    stroke-line-join: round;
+                    commands: part.stroke;
+                }
             }
         }
     }
-
 }
