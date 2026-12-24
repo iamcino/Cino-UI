@@ -22,6 +22,8 @@ mod shape;
 mod sleigh;
 pub mod stage;
 pub mod story;
+#[cfg(test)]
+mod web;
 
 /// The window a scene is made for, in logical pixels.
 pub const WIDTH: f32 = 760.0;

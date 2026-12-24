@@ -6,6 +6,12 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- Web: landing kết bằng cảnh của một material (`cino-lp-land`, `cino-lp-scene`), tên app đứng sau núi, cảnh lớn dần khi cuộn tới; `data-cino-material` cho cả trang lấy màu của material đó. Ảnh trong `web/scenes/`, do kit tự vẽ bằng `tools/web_scenes.py`. / Web: a landing page can end in the scene of a material (`cino-lp-land`, `cino-lp-scene`), with the name behind the hills and the scene growing as the reader arrives; `data-cino-material` gives the page the colour of that material. Pictures in `web/scenes/`, drawn by the kit with `tools/web_scenes.py`.
+- Web: `season.js` bật Giáng sinh cho landing từ 1/12 tới 6/1 rồi tự trở về, không lưu và không gửi gì. / Web: `season.js` turns on Christmas for a landing page from 1 December to 6 January and goes back by itself; it stores and sends nothing.
+- Web: `cino-lp-bar` có dấu trượt tới mục đang đọc khi trang dùng `landing.js`. / Web: with `landing.js`, a mark on `cino-lp-bar` glides to the section being read.
+
 ## [0.16.0] - 2026-12-24
 
 ### Added

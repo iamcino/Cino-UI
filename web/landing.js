@@ -1,4 +1,4 @@
-/* cino-ui web: landing patterns. Optional: the tour, the terms and the bench. */
+/* cino-ui web: landing patterns. Optional: the tour, the terms, the bench and the mark of the bar. */
 document.querySelectorAll("[data-cino-tour]").forEach(function (tour) {
   var tabs = Array.from(tour.querySelectorAll("[role=tab]"));
   function pick(tab, focus) {
@@ -60,4 +60,35 @@ document.querySelectorAll("[data-cino-bench]").forEach(function (bench) {
     if (next) next.focus();
   });
   draw();
+});
+
+/* Bar: the link of the section being read is the current one, and one mark glides to it.
+   Only links to a part of this page count. */
+document.querySelectorAll(".cino-lp-bar").forEach(function (bar) {
+  var links = new Map();
+  bar.querySelectorAll("a[href^='#']").forEach(function (link) {
+    var part = link.hash.length > 1 && document.getElementById(link.hash.slice(1));
+    if (part) links.set(part, link);
+  });
+  if (!links.size || !("IntersectionObserver" in window)) return;
+  var current = null;
+  function mark() {
+    bar.style.setProperty("--mark-on", current ? 1 : 0);
+    if (!current) return;
+    bar.style.setProperty("--mark-x", current.offsetLeft + "px");
+    bar.style.setProperty("--mark-w", current.offsetWidth + "px");
+  }
+  /* A part is reached once its top is above the upper 40% of the window; the last one reached is read */
+  var reached = new Set();
+  var watch = new IntersectionObserver(function (seen) {
+    seen.forEach(function (one) { reached[one.isIntersecting ? "add" : "delete"](one.target); });
+    if (current) current.removeAttribute("aria-current");
+    current = null;
+    links.forEach(function (link, part) { if (reached.has(part)) current = link; });
+    if (current) current.setAttribute("aria-current", "true");
+    mark();
+  }, { rootMargin: "100000px 0px -60% 0px" });
+  links.forEach(function (link, part) { watch.observe(part); });
+  bar.setAttribute("data-glide", "");
+  new ResizeObserver(mark).observe(bar);
 });

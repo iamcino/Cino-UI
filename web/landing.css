@@ -100,6 +100,9 @@
 }
 .cino-lp-bar :is(a, button):hover { background: var(--cino-sidebar-hover); }
 .cino-lp-bar [aria-current="true"] { background: var(--cino-sidebar-sel); }
+/* With landing.js one mark glides to the link of the section being read */
+.cino-lp-bar[data-glide]::before { content: ""; position: absolute; z-index: -1; left: 0; top: 5px; height: 44px; width: var(--mark-w, 0); border-radius: 999px; background: var(--cino-sidebar-sel); opacity: var(--mark-on, 0); transform: translateX(var(--mark-x, 0)); transition: transform 260ms var(--lp-ease), width 260ms var(--lp-ease), opacity 160ms ease; }
+.cino-lp-bar[data-glide] [aria-current="true"] { background: none; }
 .cino-lp-bar .cino-lp-bar__brand { padding: 0 10px; }
 .cino-lp-bar .cino-lp-bar__brand img { width: 24px; height: 24px; }
 .cino-lp-bar .cino-lp-bar__icon { width: 44px; padding: 0; }
@@ -223,7 +226,7 @@
 }
 @media (forced-colors: active) {
   .cino-lp-cta, .cino-lp-ghost, .cino-lp-key, .cino-lp-chip, .cino-lp-bar, .cino-lp-field { border: 1px solid ButtonText; }
-  .cino-lp-close__name { display: none; }
+  .cino-lp-close__name, .cino-lp-scene { display: none !important; }
 }
 
 /* 13. Term: a dotted word that explains itself in place, for readers who do not know it */
@@ -341,6 +344,51 @@
 .cino-lp-lines h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.35; letter-spacing: -0.015em; }
 .cino-lp-lines p { margin-top: 6px; max-width: 46ch; color: var(--cino-label2); }
 @media (max-width: 40rem) { .cino-lp .cino-lp-lines ul, .cino-lp-lines li:first-child { grid-template-columns: minmax(0, 1fr); } .cino-lp-lines li:nth-child(even) { border-right: 0; } .cino-lp-lines li::before, .cino-lp-lines li::after { display: none; } }
+
+/* 24. Scene: the landscape of a material at the end of the page, the same one as in the
+   setup window (web/scenes/, drawn by tools/web_scenes.py). The name stands behind it.
+   data-cino-material on the page gives the grounds the colour of that material. */
+.cino-lp[data-cino-material="porcelain"] { --cino-tone-h: 258; --cino-tone-c: 0.5; }
+.cino-lp[data-cino-material="glass"] { --cino-tone-h: 264; --cino-tone-c: 0.6; }
+.cino-lp[data-cino-material="paper"] { --cino-tone-h: 62; --cino-tone-c: 0.55; }
+.cino-lp[data-cino-material="ink"] { --cino-tone-h: 95; --cino-tone-c: 0.12; }
+.cino-lp-land { position: relative; isolation: isolate; margin-top: clamp(16px, 3vw, 40px); }
+.cino-lp-land .cino-lp-close__name { position: absolute; z-index: -1; inset: var(--name-top, 0) 0 auto; height: auto; margin: 0 !important; }
+/* A low scene lets the name come down until it stands behind the leaves or the trees */
+.cino-lp-land:has([data-cino-scene="porcelain"]) { --name-top: 21%; margin-top: 2%; }
+:root[data-cino-season="christmas"] .cino-lp-land:has([data-cino-season="christmas"]) { --name-top: 25%; margin-top: -10%; }
+/* In the hero it lies behind the window, without its sky: words are there. A phone has no room for it */
+.cino-lp-stage > .cino-lp-scene { position: absolute; inset: auto 0 0; }
+.cino-lp .cino-lp-stage > .cino-lp-scene > img { -webkit-mask-image: linear-gradient(transparent 24%, #000 44%); mask-image: linear-gradient(transparent 24%, #000 44%); }
+@media (max-width: 40rem) { .cino-lp-stage > .cino-lp-scene { display: none !important; } }
+.cino-lp-stage > .cino-lp-wrap { position: relative; }
+.cino-lp-scene { aspect-ratio: 760 / 500; }
+.cino-lp-scene img { width: 100%; height: 100%; }
+.cino-lp-scene[data-cino-scene="glass"] img { -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); }
+.cino-lp-close .cino-lp-land + nav { margin-top: 0; border-top: 0; padding: 8px var(--lp-gutter); background: var(--lp-tone-chip); }
+
+/* A season is a fifth look. season.js puts data-cino-season on <html> while it lasts;
+   a scene that names the season takes the place of the others until then. */
+.cino-lp-scene[data-cino-season] { display: none; }
+:root[data-cino-season="christmas"] .cino-lp-scene { display: none; }
+:root[data-cino-season="christmas"] .cino-lp-scene[data-cino-season="christmas"] { display: block; }
+:root[data-cino-season="christmas"] .cino-lp { --cino-tone-h: 246; --cino-tone-c: 0.6; }
+
+/* The scene grows while the reader arrives, each in the way of its material */
+@property --lp-grown { syntax: "<number>"; inherits: true; initial-value: 1; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cino-lp-scene { --to: 90deg; --soft: 18%; animation: cino-lp-grow linear both; animation-timeline: view(); animation-range: entry 10% entry 95%;
+      --edge: calc(var(--lp-grown) * (100% + var(--soft)));
+      -webkit-mask-image: linear-gradient(var(--to), #000 calc(var(--edge) - var(--soft)), transparent var(--edge)); mask-image: linear-gradient(var(--to), #000 calc(var(--edge) - var(--soft)), transparent var(--edge)); }
+    .cino-lp-scene[data-cino-scene="glass"] { --to: 60deg; --soft: 30%; }
+    .cino-lp-scene[data-cino-scene="paper"] { --to: 20deg; --soft: 8%; }
+    .cino-lp-scene[data-cino-scene="ink"] { --to: 310deg; --soft: 60%; }
+    .cino-lp-scene[data-cino-season] { --soft: 40%; }
+    .cino-lp-stage > .cino-lp-scene { animation-timeline: auto; animation-duration: 1400ms; animation-timing-function: var(--lp-ease); }
+    @keyframes cino-lp-grow { from { --lp-grown: 0; } to { --lp-grown: 1; } }
+  }
+}
 
 /* Windows contrast themes drop shadows and grounds: draw the edges with real borders */
 @media (forced-colors: active) {
