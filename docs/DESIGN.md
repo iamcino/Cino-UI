@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](DESIGN.en.md)
 
-> `Cargo.toml`: `cino-ui` `0.17.0` (`v0.17.0`). Slint `1.19.1` (`compat-1-2`).
+> `Cargo.toml`: `cino-ui` `0.18.0` (`v0.18.0`). Slint `1.19.1` (`compat-1-2`).
 
 Trang này giải thích vì sao kit được làm như hiện nay, cho người sửa kit hoặc tự viết component trên nền kit. Cách dùng nằm ở [Giao diện](theming.md), [Component](components.md) và [Cửa sổ Windows](windows.md).
 

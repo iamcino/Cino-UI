@@ -10,6 +10,12 @@ python tools/upgrade_check.py <app folder>
 
 It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (should fix) and INFO (optional). It exits 1 while an ERROR is left.
 
+## 0.17.0 to 0.18.0
+
+- A small break: `material::Kind` and `Look` have a new variant `Ember`. A `match` without a `_` arm needs one more.
+- Apps that call `bind_materials!`: ordinary controls (buttons, fields, `Slider`, `Checkbox`, `ComboBox`, menus, dialogs, `DataTable`) are now drawn in the chosen material. Open each screen and look, above all where the app puts a ground of its own behind a control. Apps without a material see no change.
+- Apps that drew charcoal themselves under a number of their own: Ember in the kit is `Material.kind: 6`. Convert the value saved for the person, too.
+
 ## 0.15.0 to 0.15.3
 
 No code changes, only the version number. What changes by itself:

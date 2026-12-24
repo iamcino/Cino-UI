@@ -9,7 +9,7 @@ They stand beside Cinder and Liquid Glass and do not change them. An app that do
 ## Switch it on
 
 ```toml
-cino-ui = { version = "0.17.0", features = ["windows", "renderer-femtovg", "materials"] }
+cino-ui = { version = "0.18.0", features = ["windows", "renderer-femtovg", "materials"] }
 ```
 
 Export the global from the app's main `.slint`:
