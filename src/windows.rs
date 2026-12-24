@@ -352,6 +352,7 @@ pub fn bind_frame<C: slint::ComponentHandle + 'static>(
     let mut installed = false;
     let mut failed = false;
     let mut previous = None;
+    let mut repaint = Repaint::default();
     changed(
         ui,
         &config,
@@ -368,6 +369,11 @@ pub fn bind_frame<C: slint::ComponentHandle + 'static>(
             let Some(raw) = crate::window::win32_handle(ui.window()) else {
                 return;
             };
+            let hwnd = raw as HWND;
+            let seen = unsafe { IsWindowVisible(hwnd) != 0 && IsIconic(hwnd) == 0 };
+            if repaint.due(seen) {
+                ui.window().request_redraw();
+            }
             if !installed && !failed {
                 installed = apply_window_frame(raw, config.clone()).is_ok();
                 failed = !installed;
@@ -375,11 +381,10 @@ pub fn bind_frame<C: slint::ComponentHandle + 'static>(
             if !installed {
                 return;
             }
-            let hwnd = raw as HWND;
             // Skip cursor/hit-test polling while the window is hidden (tray)
             // or minimized so background windows stay idle.
             let state = unsafe {
-                if IsWindowVisible(hwnd) == 0 || IsIconic(hwnd) != 0 {
+                if !seen {
                     FrameVisualState::observed(false, false, 0, false, frame_is_smooth(hwnd))
                 } else {
                     let mut point = POINT { x: 0, y: 0 };
@@ -405,6 +410,26 @@ pub fn bind_frame<C: slint::ComponentHandle + 'static>(
         },
     );
     timer
+}
+
+/// Slint draws the first frame while the window is still hidden, and Windows
+/// may throw away what is drawn into a hidden window. Slint asks for no other
+/// frame, so a window at rest could stay empty, which is see-through where its
+/// background is `transparent`. This asks again once the window is seen: at
+/// once, then twice more for a driver that is slow to take the new window.
+#[derive(Default)]
+struct Repaint {
+    /// Ticks of 16 ms since the window came into sight.
+    ticks: u32,
+}
+
+impl Repaint {
+    const AT: [u32; 3] = [1, 8, 40];
+
+    fn due(&mut self, seen: bool) -> bool {
+        self.ticks = if seen { self.ticks.saturating_add(1) } else { 0 };
+        Self::AT.contains(&self.ticks)
+    }
 }
 
 // Numeric values are the Win32 HT* contract. Corners/edges take precedence,
@@ -1897,6 +1922,17 @@ pub fn should_reduce_transparency() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_window_that_comes_into_sight_is_drawn_again() {
+        let mut repaint = Repaint::default();
+        let mut asked = |seen, ticks| (0..ticks).filter(|_| repaint.due(seen)).count();
+        assert_eq!(asked(false, 100), 0, "a hidden window stays idle");
+        assert_eq!(asked(true, 1), 1, "at once");
+        assert_eq!(asked(true, 1000), 2, "then twice, and at rest again");
+        assert_eq!(asked(false, 1), 0);
+        assert_eq!(asked(true, 1000), 3, "back from the tray");
+    }
 
     fn key(width: i32, height: i32, dpi: u32, zoomed: bool) -> RegionKey {
         RegionKey {
