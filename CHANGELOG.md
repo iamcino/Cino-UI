@@ -8,9 +8,18 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ### Added
 
-- Web: landing kết bằng cảnh của một material (`cino-lp-land`, `cino-lp-scene`), tên app đứng sau núi, cảnh lớn dần khi cuộn tới; `data-cino-material` cho cả trang lấy màu của material đó. Ảnh trong `web/scenes/`, do kit tự vẽ bằng `tools/web_scenes.py`. / Web: a landing page can end in the scene of a material (`cino-lp-land`, `cino-lp-scene`), with the name behind the hills and the scene growing as the reader arrives; `data-cino-material` gives the page the colour of that material. Pictures in `web/scenes/`, drawn by the kit with `tools/web_scenes.py`.
+- Web: landing kết bằng cảnh của một material (`cino-lp-scene`), icon và tên app ở trên nút tải (`cino-lp-close__app`), cảnh lớn dần khi cuộn tới; `data-cino-material` cho cả trang lấy màu của material đó. Ảnh trong `web/scenes/`, do kit tự vẽ bằng `tools/web_scenes.py`. / Web: a landing page can end in the scene of a material (`cino-lp-scene`), with the icon and name of the app over the button (`cino-lp-close__app`) and the scene growing as the reader arrives; `data-cino-material` gives the page the colour of that material. Pictures in `web/scenes/`, drawn by the kit with `tools/web_scenes.py`.
 - Web: `season.js` bật Giáng sinh cho landing từ 1/12 tới 6/1 rồi tự trở về, không lưu và không gửi gì. / Web: `season.js` turns on Christmas for a landing page from 1 December to 6 January and goes back by itself; it stores and sends nothing.
-- Web: `cino-lp-bar` có dấu trượt tới mục đang đọc khi trang dùng `landing.js`. / Web: with `landing.js`, a mark on `cino-lp-bar` glides to the section being read.
+- Web: `cino-lp-bar` có dấu trượt tới mục đang đọc khi trang dùng `landing.js`, và tự nhường chỗ khi cuộn xuống. / Web: with `landing.js`, a mark on `cino-lp-bar` glides to the section being read, and the bar steps aside while the reader goes down.
+
+### Changed
+
+- Hoa văn của Sứ: thiên nga, tre, sóng bạc đầu theo bình gốm Chu Đậu thế kỷ 15, thay dây sen; có ở bộ cài, chân cửa sổ nhỏ và web. Đường viền của `ModeCard` và `TrayPanel` là sóng vào từ một đầu, không chạy kín ngang. / The pattern of porcelain: swans, bamboo and rollers with foam after a 15th century jar of Chu Dau, in place of the lotus scroll; in the setup, at the foot of small windows and on the web. The trim of `ModeCard` and `TrayPanel` is waves that come in from one end, not a band from edge to edge.
+- Nét của Mực rõ hơn: viền phím, đường kẻ và logo lúc chưa tô đậm hơn, có thớ bút. / Clearer strokes for ink: key outlines, rules and the unpainted mark are darker, with the hairs of the brush.
+
+### Fixed
+
+- Bộ cài bằng Kính: mảnh cuối của logo chờ sẵn bằng kính trong, không còn khuyết tới lúc xong. / The setup in glass: the last piece of the mark waits as clear glass instead of being missing until the end.
 
 ## [0.16.0] - 2026-12-24
 

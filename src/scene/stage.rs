@@ -609,7 +609,7 @@ impl Live {
 fn thumb(look: Look, dark: bool) -> SharedPixelBuffer<Rgba8Pixel> {
     const SIDE: usize = 112;
     let ([x, y], wide) = match look {
-        Look::Porcelain => ([662.0, 390.0], 134.0),
+        Look::Porcelain => ([424.0, 46.0], 92.0),
         Look::Glass => ([596.0, 300.0], 210.0),
         Look::Paper => ([566.0, 262.0], 240.0),
         Look::Ink => ([706.0, 300.0], 210.0),

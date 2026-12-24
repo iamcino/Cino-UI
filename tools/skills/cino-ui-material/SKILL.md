@@ -59,10 +59,13 @@ A scene, a pattern or an illustration takes its shapes from people who worked in
 that material for centuries. Learn how the thing is made, then draw that; do not
 paste a motif on top.
 
-- **Porcelain: blue-and-white (Thanh Hoa).** Cobalt is painted on the raw body,
+- **Porcelain: blue-and-white (Thanh Hoa, Chu Dau).** Cobalt is painted on the raw body,
   then glazed and fired. Outline first, then a wash that stops short of the line
-  and leaves a thin white margin; the cobalt pools darker in places. Lotus
-  scroll, clouds and border bands. One vine that grows beats ten loose flowers.
+  and leaves a thin white margin; the cobalt pools darker in places. The
+  kit follows the swan jar of Chu Dau: birds, bamboo, rollers with curled foam,
+  clouds. A jar has one picture with air around it, and quiet bands above and
+  below; an ornament repeated from edge to edge is wallpaper. A rim may be busy at
+  one end and run out in two plain rings at the other.
 - **Glass: Bohemian cut crystal.** Clear glass, sometimes under a layer of colour
   that is cut away. Bevels, diamonds, fans and stars. A flat pane with a pattern on
   it looks like a card; use small solids in the round. They turn, each facet bends

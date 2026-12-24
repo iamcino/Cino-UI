@@ -28,7 +28,7 @@ version: 3
 
 ## Behind the logo
 
-What stands behind a mark belongs to its material: a lotus vine behind porcelain,
+What stands behind a mark belongs to its material: swans and waves behind porcelain,
 a stream of cut crystals behind glass, folded hills behind paper, washed mountains behind ink. One shape
 behind all of them, such as a disc, makes four themes look like one.
 

@@ -36,7 +36,7 @@ This is a setup window. The mark takes its colour with the progress, and the las
   <img src="docs/images/materials-light-en.webp" alt="The setup in four materials: porcelain, glass, paper, ink">
 </picture>
 
-**Porcelain** grows blue lotus. **Glass** bends one sheet of crystal. **Paper** folds hills and lets cranes go. **Ink** soaks into a landscape. **Christmas** is a fifth choice, put away when the season ends.
+**Porcelain** paints swans, bamboo and waves after a jar of Chu Dau. **Glass** bends one sheet of crystal. **Paper** folds hills and lets cranes go. **Ink** soaks into a landscape. **Christmas** is a fifth choice, put away when the season ends.
 
 Every picture and sound is computed on the machine. No image files, no audio files. [Materials and sound](docs/materials.en.md) · [Setup window](docs/setup.en.md)
 

@@ -187,10 +187,10 @@ pub(crate) fn one(slot: usize, look: Look, dark: bool, scale: f32, mark: &Mark) 
         (0, Look::Paper) => plain(paint(full, scale, soft(&PAPER[d]))),
         (0 | 1, Look::Porcelain) => plain(paint(full, scale, porcelain::ground(dark, slot == 1))),
         (_, Look::Porcelain) => {
-            let vine = porcelain::Scroll::new();
+            let pond = porcelain::Pond::new();
             Picture {
-                image: paint(full, scale, |x, y| vine.at(x, y, dark).0),
-                when: times(full, 1.0, |x, y| vine.at(x, y, false).1),
+                image: paint(full, scale, |x, y| pond.at(x, y, dark).0),
+                when: times(full, 1.0, |x, y| pond.at(x, y, false).1),
             }
         }
         (0, Look::Ink) => plain(paint(full, scale, ink::ground(dark, fib))),
