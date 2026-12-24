@@ -672,69 +672,73 @@ export component NoticeStrip inherits Rectangle {
         : Theme.accent;
 
     height: strip.preferred-height;
-    opacity: root.enabled ? 1 : 0.5;
     // Read out when it appears or changes: danger at once, others politely.
     accessible-role: AccessibleRole.text;
     accessible-label: root.text;
     accessible-live-region: root.kind == NoticeKind.danger ? AccessibleLiveness.assertive : AccessibleLiveness.polite;
 
-    SmoothRect {
-        width: parent.width;
-        height: parent.height;
-        radius: Theme.r-control;
-        fill: root.ink.with-alpha(0.16);
-        stroke: root.ink.with-alpha(0.45);
-        stroke-width: 1px;
-    }
-
-    strip := HorizontalLayout {
-        padding: 10px;
-        spacing: 8px;
-        Text {
-            text: root.text;
-            font-size: Theme.fs-sub;
-            line-height-factor: Theme.lh-sub;
-            color: Theme.label;
-            wrap: word-wrap;
-            horizontal-stretch: 1;
-            vertical-alignment: center;
+    // The dimming sits on a layer, not on the root: Slint copies a component whose
+    // root has it into every place that uses it.
+    Rectangle {
+        opacity: root.enabled ? 1 : 0.5;
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: Theme.r-control;
+            fill: root.ink.with-alpha(0.16);
+            stroke: root.ink.with-alpha(0.45);
+            stroke-width: 1px;
         }
-        if root.dismissible: Rectangle {
-            width: 28px;
-            height: 28px;
-            border-radius: Theme.r-control;
-            background: dismiss-ta.has-hover ? Theme.group-alt : transparent;
-            accessible-role: button;
-            accessible-label: Lang.t("Đóng", "Dismiss");
-            Icon { icon: Fluent.dismiss; color: Theme.label2; width: 14px; height: 14px; x: 7px; y: 7px; }
-            dismiss-fs := FocusScope {
-                enabled: root.enabled;
-                x: 0px;
-                y: 0px;
-                width: parent.width;
-                height: parent.height;
-                key-pressed(event) => {
-                    if (event.text == Key.Space || event.text == Key.Return) {
-                        root.dismissed();
-                        return accept;
-                    }
-                    reject
-                }
-                focus-gained(reason) => {
-                    if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
-                    if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
-                }
+
+        strip := HorizontalLayout {
+            padding: 10px;
+            spacing: 8px;
+            Text {
+                text: root.text;
+                font-size: Theme.fs-sub;
+                line-height-factor: Theme.lh-sub;
+                color: Theme.label;
+                wrap: word-wrap;
+                horizontal-stretch: 1;
+                vertical-alignment: center;
             }
-            FocusRing { focused: dismiss-fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
-            dismiss-ta := TouchArea {
-                enabled: root.enabled;
-                mouse-cursor: pointer;
-                pointer-event(event) => {
-                    if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+            if root.dismissible: Rectangle {
+                width: 28px;
+                height: 28px;
+                border-radius: Theme.r-control;
+                background: dismiss-ta.has-hover ? Theme.group-alt : transparent;
+                accessible-role: button;
+                accessible-label: Lang.t("Đóng", "Dismiss");
+                Icon { icon: Fluent.dismiss; color: Theme.label2; width: 14px; height: 14px; x: 7px; y: 7px; }
+                dismiss-fs := FocusScope {
+                    enabled: root.enabled;
+                    x: 0px;
+                    y: 0px;
+                    width: parent.width;
+                    height: parent.height;
+                    key-pressed(event) => {
+                        if (event.text == Key.Space || event.text == Key.Return) {
+                            root.dismissed();
+                            return accept;
+                        }
+                        reject
+                    }
+                    focus-gained(reason) => {
+                        if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                        if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+                    }
                 }
-                clicked => {
-                    dismiss-fs.focus();
-                    root.dismissed();
+                FocusRing { focused: dismiss-fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+                dismiss-ta := TouchArea {
+                    enabled: root.enabled;
+                    mouse-cursor: pointer;
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+                    }
+                    clicked => {
+                        dismiss-fs.focus();
+                        root.dismissed();
+                    }
                 }
             }
         }
@@ -755,12 +759,6 @@ export component CountdownPill inherits Rectangle {
     private property <bool> fired: false;
     property <float> fraction: root.total-seconds <= 0 ? 0 : max(0, min(1, (root.left-seconds * 1.0) / root.total-seconds));
 
-    SmoothRect {
-        width: parent.width;
-        height: parent.height;
-        fill: Theme.group-alt;
-    }
-
     changed left-seconds => {
         if (root.left-seconds <= 0 && !root.fired) {
             root.fired = true;
@@ -772,40 +770,53 @@ export component CountdownPill inherits Rectangle {
     }
 
     height: Theme.h-control + Theme.line-grow;
-    opacity: root.enabled ? 1 : 0.5;
-    HorizontalLayout {
-        padding-left: 12px;
-        padding-right: 12px;
-        spacing: 8px;
-        alignment: center;
-        Rectangle {
-            width: 36px;
-            height: 6px;
 
-            SmoothRect {
-                width: parent.width;
-                height: parent.height;
-                fill: Theme.control-off;
-            }
+    // The dimming sits on a layer, not on the root: Slint copies a component whose
+    // root has it into every place that uses it.
+    Rectangle {
+        opacity: root.enabled ? 1 : 0.5;
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            fill: Theme.group-alt;
+        }
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            spacing: 8px;
+            alignment: center;
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 36px;
+                    height: 6px;
 
-            Rectangle {
-                width: parent.width * root.fraction;
-                height: 100%;
+                    SmoothRect {
+                        width: parent.width;
+                        height: parent.height;
+                        fill: Theme.control-off;
+                    }
 
-                SmoothRect {
-                    width: parent.width;
-                    height: parent.height;
-                    radius: 3px;
-                    fill: root.left-seconds <= 0 ? Theme.danger-text : Theme.accent-fill;
+                    Rectangle {
+                        width: parent.width * root.fraction;
+                        height: 100%;
+
+                        SmoothRect {
+                            width: parent.width;
+                            height: parent.height;
+                            radius: 3px;
+                            fill: root.left-seconds <= 0 ? Theme.danger-text : Theme.accent-fill;
+                        }
+                    }
                 }
             }
-        }
-        Text {
-            text: root.label;
-            font-size: Theme.fs-sub;
-            line-height-factor: Theme.lh-sub;
-            color: Theme.label;
-            vertical-alignment: center;
+            Text {
+                text: root.label;
+                font-size: Theme.fs-sub;
+                line-height-factor: Theme.lh-sub;
+                color: Theme.label;
+                vertical-alignment: center;
+            }
         }
     }
 }

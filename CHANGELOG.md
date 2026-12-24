@@ -10,8 +10,13 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 - `FrameConfig.clickable`: khai báo từng nút nằm trong hàng tiêu đề để bấm được, tính từ mép trái hoặc mép phải cửa sổ. / `FrameConfig.clickable`: list each control in the title row so that it takes clicks, measured from the left or the right edge of the window.
 
+### Changed
+
+- App dùng kit nhẹ hơn: `Icon`, `ProgressBar`, `StatTile`, `ToolbarButton`, `MaterialButton`, `MaterialKey`, `MaterialSwitch`, `MaterialOption`, `KeyPicker`, `NoticeStrip`, `CountdownPill` không còn bị Slint chép lại ở mỗi chỗ dùng. App mẫu điện thoại giảm từ 34,1 xuống 26,6 MB, hình vẽ ra không đổi. Nếu app tự đặt `opacity` trên một component đang tắt trong số này, độ mờ đó nay nhân thêm với độ mờ của kit. / Apps built on the kit are lighter: Slint no longer copies these components into every place that uses them. The phone sample went from 34.1 to 26.6 MB and draws the same pictures. If an app sets `opacity` on one of them while it is disabled, it now multiplies with the kit's dimming.
+
 ### Fixed
 
+- `CountdownPill`: thanh đếm nằm giữa, không còn dính lên mép trên. / `CountdownPill`: the bar sits in the middle instead of against the top edge.
 - Tài liệu bảo khai báo vùng bấm được trong `FrameConfig.exclusions`, nhưng kit không đọc trường này nên bấm vào nút là kéo cửa sổ. Tài liệu nay chỉ tới `clickable`; `exclusions` vẫn còn để app cũ biên dịch được. / The docs told apps to list clickable areas in `FrameConfig.exclusions`, which the kit does not read, so a click there dragged the window. They now point to `clickable`; `exclusions` stays so that older apps compile.
 - Chân cửa sổ của Sứ (`MaterialGround` có `foot`): cửa sổ rộng không còn cắt ngang thiên nga đang bay và ngọn tre; mọi hình đều nằm trọn, hai thiên nga cùng bơi, tre thấp hơn. / The porcelain foot of a window (`MaterialGround` with `foot`): a wide window no longer slices through the flying swan and the bamboo tops; every figure fits whole, both swans swim, the bamboo is younger.
 

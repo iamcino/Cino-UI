@@ -1682,7 +1682,6 @@ export component ProgressBar inherits Rectangle {
     // Thickness of the bar, e.g. 6px in a list row.
     in property <length> bar-height: 8px;
     height: root.label == "" ? (root.glass-droplet ? max(16px, root.bar-height) : root.bar-height) : 22px + root.bar-height;
-    opacity: root.enabled ? 1 : 0.5;
     // Percent, 0 to 100. Indeterminate reports no value. Paused and error
     // are read as the description.
     accessible-role: progress-indicator;
@@ -1704,72 +1703,77 @@ export component ProgressBar inherits Rectangle {
     animate shown { duration: Motion.enter; easing: Curves.standard; }
     in-out property <bool> phase: false;
 
-    VerticalLayout {
-        spacing: 4px;
-        alignment: center;
-        Rectangle {
-            height: root.bar-height;
-            background: transparent;
+    // The dimming sits on a layer, not on the root: Slint copies a component whose
+    // root has it into every place that uses it.
+    Rectangle {
+        opacity: root.enabled ? 1 : 0.5;
+        VerticalLayout {
+            spacing: 4px;
+            alignment: center;
             Rectangle {
-                width: 100%;
-                height: 100%;
-
-                SmoothRect {
-                    width: parent.width;
-                    height: parent.height;
-                    radius: parent.height / 2;
-                    fill: Theme.control-off;
-                    stroke: Theme.separator;
-                    stroke-width: Theme.glass ? 1px : 0px;
-                }
-
-                // Inside the hairline, where the old border clip kept it.
+                height: root.bar-height;
+                background: transparent;
                 Rectangle {
-                    property <length> edge: Theme.glass ? 1px : 0px;
-                    x: self.edge;
-                    y: self.edge;
-                    width: parent.width - 2 * self.edge;
-                    height: parent.height - 2 * self.edge;
-                    Rectangle {
-                        height: 100%;
-                        width: root.indeterminate ? (parent.width * 0.35) : (parent.width * root.shown);
-                        x: root.indeterminate ? (root.phase ? (parent.width - self.width) : 0px) : 0px;
-                        animate x { duration: 1200ms; easing: ease-in-out; }
+                    width: 100%;
+                    height: 100%;
 
-                        SmoothRect {
-                            width: parent.width;
-                            height: parent.height;
-                            radius: parent.height / 2;
-                            fill: root.ink;
+                    SmoothRect {
+                        width: parent.width;
+                        height: parent.height;
+                        radius: parent.height / 2;
+                        fill: Theme.control-off;
+                        stroke: Theme.separator;
+                        stroke-width: Theme.glass ? 1px : 0px;
+                    }
+
+                    // Inside the hairline, where the old border clip kept it.
+                    Rectangle {
+                        property <length> edge: Theme.glass ? 1px : 0px;
+                        x: self.edge;
+                        y: self.edge;
+                        width: parent.width - 2 * self.edge;
+                        height: parent.height - 2 * self.edge;
+                        Rectangle {
+                            height: 100%;
+                            width: root.indeterminate ? (parent.width * 0.35) : (parent.width * root.shown);
+                            x: root.indeterminate ? (root.phase ? (parent.width - self.width) : 0px) : 0px;
+                            animate x { duration: 1200ms; easing: ease-in-out; }
+
+                            SmoothRect {
+                                width: parent.width;
+                                height: parent.height;
+                                radius: parent.height / 2;
+                                fill: root.ink;
+                            }
                         }
                     }
                 }
+                if root.glass-droplet && !root.indeterminate && root.shown > 0.04: GlassDroplet {
+                    x: clamp(parent.width * root.shown - self.width / 2, 0px, max(0px, parent.width - self.width));
+                    y: (parent.height - self.height) / 2;
+                    color: root.ink;
+                    size: 12px;
+                }
             }
-            if root.glass-droplet && !root.indeterminate && root.shown > 0.04: GlassDroplet {
-                x: clamp(parent.width * root.shown - self.width / 2, 0px, max(0px, parent.width - self.width));
-                y: (parent.height - self.height) / 2;
-                color: root.ink;
-                size: 12px;
+            if root.label != "": Text {
+                text: root.label;
+                font-size: Theme.fs-sub;
+                line-height-factor: Theme.lh-sub;
+                color: Theme.label2;
             }
         }
-        if root.label != "": Text {
-            text: root.label;
-            font-size: Theme.fs-sub;
-            line-height-factor: Theme.lh-sub;
-            color: Theme.label2;
+        Timer {
+            interval: 1200ms;
+            running: !Motion.reduced && root.indeterminate && root.enabled;
+            triggered => { root.phase = !root.phase; }
         }
-    }
-    Timer {
-        interval: 1200ms;
-        running: !Motion.reduced && root.indeterminate && root.enabled;
-        triggered => { root.phase = !root.phase; }
     }
 }
 
 // One figure for a dashboard row: a big tabular number over a short label,
 // with optional unit denominator, semantic delta ("+14,88%"), and mini
 // sparkline path (0..100 x 0..32 viewbox). `idle` greys the number.
-export component StatTile inherits GlassSurface {
+export component StatTile inherits Rectangle {
     in property <string> value;
     in property <string> label;
     in property <string> unit: "";
@@ -1796,94 +1800,33 @@ export component StatTile inherits GlassSurface {
 
     // A tile usually sits on a GroupBox card that already blurs what is
     // behind it, so it skips a second blur.
-    blur: 0px;
+    in property <length> blur: 0px;
+    in property <color> fill: Theme.group;
+    in property <length> radius: Theme.r-group;
+    in property <bool> elevated: false;
     accessible-role: AccessibleRole.text;
     accessible-label: root.value + (root.unit != "" ? " " + root.unit : "") + " " + root.label;
     accessible-description: root.note + (root.note != "" && root.delta != "" ? ", " : "") + root.delta;
 
-    // An `if` directly under the surface would not give the tile a size.
-    VerticalLayout {
-        if root.dense: VerticalLayout {
-            padding-left: Theme.sp-3;
-            padding-right: Theme.sp-3;
-            padding-top: Theme.sp-2;
-            padding-bottom: Theme.sp-2;
-            alignment: start;
-            HorizontalLayout {
-                spacing: 6px;
-                if root.has-icon: VerticalLayout {
-                    alignment: center;
-                    Icon { width: 14px; height: 14px; icon: root.icon; color: Theme.label2; }
-                }
-                Text {
-                    horizontal-stretch: 1;
-                    text: root.label;
-                    font-size: Theme.fs-sub;
-                    color: Theme.label2;
-                    overflow: elide;
-                }
-            }
-            HorizontalLayout {
-                spacing: 4px;
+    // The surface is a child, not the base: Slint copies a component whose root blurs
+    // into every place that uses it.
+    GlassSurface {
+        fill: root.fill;
+        radius: root.radius;
+        blur: root.blur;
+        elevated: root.elevated;
+
+        // An `if` directly under the surface would not give the tile a size.
+        VerticalLayout {
+            if root.dense: VerticalLayout {
+                padding-left: Theme.sp-3;
+                padding-right: Theme.sp-3;
+                padding-top: Theme.sp-2;
+                padding-bottom: Theme.sp-2;
                 alignment: start;
-                Text {
-                    text: root.value;
-                    font-size: Theme.fs-title - 1px;
-                    font-weight: 600;
-                    color: root.value-color;
-                    overflow: elide;
-                }
-                if root.unit != "": Text {
-                    text: root.unit;
-                    font-size: Theme.fs-sub;
-                    color: Theme.label2;
-                    vertical-alignment: center;
-                }
-            }
-            if root.note != "": Text {
-                text: root.note;
-                font-size: Theme.fs-sub;
-                color: Theme.label2;
-                overflow: elide;
-            }
-        }
-        if !root.dense: HorizontalLayout {
-            padding-left: Theme.sp-4;
-            padding-right: Theme.sp-4;
-            padding-top: Theme.sp-3;
-            padding-bottom: Theme.sp-3;
-            spacing: Theme.sp-2;
-            VerticalLayout {
-                horizontal-stretch: 1;
-                alignment: center;
-                spacing: 2px;
                 HorizontalLayout {
-                    alignment: start;
-                    spacing: 4px;
-                    Text {
-                        text: root.value;
-                        font-size: Theme.fs-display - 2px;
-                        font-weight: 600;
-                        color: root.value-color;
-                        overflow: elide;
-                        vertical-alignment: bottom;
-                    }
-                    if root.unit != "": Text {
-                        text: root.unit;
-                        font-size: Theme.fs-sub;
-                        color: Theme.label2;
-                        vertical-alignment: bottom;
-                    }
-                }
-                if root.note != "": Text {
-                    text: root.note;
-                    font-size: Theme.fs-sub;
-                    color: Theme.label2;
-                    overflow: elide;
-                }
-                if root.has-icon: HorizontalLayout {
                     spacing: 6px;
-                    VerticalLayout {
+                    if root.has-icon: VerticalLayout {
                         alignment: center;
                         Icon { width: 14px; height: 14px; icon: root.icon; color: Theme.label2; }
                     }
@@ -1895,37 +1838,110 @@ export component StatTile inherits GlassSurface {
                         overflow: elide;
                     }
                 }
-                if !root.has-icon: Text {
-                    text: root.label;
+                HorizontalLayout {
+                    spacing: 4px;
+                    alignment: start;
+                    Text {
+                        text: root.value;
+                        font-size: Theme.fs-title - 1px;
+                        font-weight: 600;
+                        color: root.value-color;
+                        overflow: elide;
+                    }
+                    if root.unit != "": Text {
+                        text: root.unit;
+                        font-size: Theme.fs-sub;
+                        color: Theme.label2;
+                        vertical-alignment: center;
+                    }
+                }
+                if root.note != "": Text {
+                    text: root.note;
                     font-size: Theme.fs-sub;
-                    line-height-factor: Theme.lh-sub;
                     color: Theme.label2;
-                    wrap: word-wrap;
+                    overflow: elide;
                 }
             }
-            if root.sparkline-commands != "" || root.delta != "": VerticalLayout {
-                alignment: center;
-                spacing: 4px;
-                if root.sparkline-commands != "": Path {
-                    width: 56px;
-                    height: 22px;
-                    viewbox-x: 0;
-                    viewbox-y: 0;
-                    viewbox-width: 100;
-                    viewbox-height: 32;
-                    commands: root.sparkline-commands;
-                    stroke: root.delta-color;
-                    stroke-width: 2px;
-                    stroke-line-cap: round;
-                    stroke-line-join: round;
-                    fill: transparent;
+            if !root.dense: HorizontalLayout {
+                padding-left: Theme.sp-4;
+                padding-right: Theme.sp-4;
+                padding-top: Theme.sp-3;
+                padding-bottom: Theme.sp-3;
+                spacing: Theme.sp-2;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 2px;
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 4px;
+                        Text {
+                            text: root.value;
+                            font-size: Theme.fs-display - 2px;
+                            font-weight: 600;
+                            color: root.value-color;
+                            overflow: elide;
+                            vertical-alignment: bottom;
+                        }
+                        if root.unit != "": Text {
+                            text: root.unit;
+                            font-size: Theme.fs-sub;
+                            color: Theme.label2;
+                            vertical-alignment: bottom;
+                        }
+                    }
+                    if root.note != "": Text {
+                        text: root.note;
+                        font-size: Theme.fs-sub;
+                        color: Theme.label2;
+                        overflow: elide;
+                    }
+                    if root.has-icon: HorizontalLayout {
+                        spacing: 6px;
+                        VerticalLayout {
+                            alignment: center;
+                            Icon { width: 14px; height: 14px; icon: root.icon; color: Theme.label2; }
+                        }
+                        Text {
+                            horizontal-stretch: 1;
+                            text: root.label;
+                            font-size: Theme.fs-sub;
+                            color: Theme.label2;
+                            overflow: elide;
+                        }
+                    }
+                    if !root.has-icon: Text {
+                        text: root.label;
+                        font-size: Theme.fs-sub;
+                        line-height-factor: Theme.lh-sub;
+                        color: Theme.label2;
+                        wrap: word-wrap;
+                    }
                 }
-                if root.delta != "": Text {
-                    text: root.delta;
-                    font-size: Theme.fs-caption;
-                    font-weight: 600;
-                    color: root.delta-color;
-                    horizontal-alignment: right;
+                if root.sparkline-commands != "" || root.delta != "": VerticalLayout {
+                    alignment: center;
+                    spacing: 4px;
+                    if root.sparkline-commands != "": Path {
+                        width: 56px;
+                        height: 22px;
+                        viewbox-x: 0;
+                        viewbox-y: 0;
+                        viewbox-width: 100;
+                        viewbox-height: 32;
+                        commands: root.sparkline-commands;
+                        stroke: root.delta-color;
+                        stroke-width: 2px;
+                        stroke-line-cap: round;
+                        stroke-line-join: round;
+                        fill: transparent;
+                    }
+                    if root.delta != "": Text {
+                        text: root.delta;
+                        font-size: Theme.fs-caption;
+                        font-weight: 600;
+                        color: root.delta-color;
+                        horizontal-alignment: right;
+                    }
                 }
             }
         }

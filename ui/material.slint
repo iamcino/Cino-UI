@@ -286,7 +286,6 @@ export component MaterialKey {
     min-height: 40px + Theme.line-grow;
     horizontal-stretch: 0;
     vertical-stretch: 0;
-    opacity: root.enabled ? 1 : 0.45;
     accessible-role: button;
     accessible-label: root.name != "" ? root.name : root.text;
     accessible-checkable: root.checkable;
@@ -294,71 +293,76 @@ export component MaterialKey {
     accessible-enabled: root.enabled;
     accessible-action-default => { root.act(); }
 
-    face := KeyFace {
-        width: 100%;
-        height: 100%;
-        on: root.checkable && root.checked;
-        down: ta.pressed || fs.held;
-        radius: root.radius;
-        seed: root.seed;
-        touch-x: fs.held ? self.width / 2 : ta.pressed-x;
-        touch-y: fs.held ? self.height / 2 : ta.pressed-y;
-    }
-    if root.has-icon: Icon {
-        y: (parent.height - self.height) / 2 + face.sink;
-        width: 18px;
-        height: 18px;
-        icon: root.icon;
-        color: Material.on-fill.mix(Material.ink, face.legend);
-    }
-    legend := Text {
-        y: face.sink;
-        width: 100%;
-        height: 100%;
-        visible: !root.has-icon;
-        text: root.text;
-        color: Material.on-fill.mix(Material.ink, face.legend);
-        font-size: root.font-size;
-        font-weight: 500;
-        horizontal-alignment: center;
-        vertical-alignment: center;
-    }
-    fs := FocusScope {
-        property <bool> held: false;
-        enabled: root.enabled;
-        x: 0px;
-        y: 0px;
-        width: parent.width;
-        height: parent.height;
-        key-pressed(event) => {
-            if (event.text == Key.Space || event.text == Key.Return) {
-                if (!event.repeat) {
-                    self.held = true;
-                    root.act();
+    // The dimming sits on a layer, not on the root: Slint copies a component whose
+    // root has it into every place that uses it.
+    Rectangle {
+        opacity: root.enabled ? 1 : 0.45;
+        face := KeyFace {
+            width: 100%;
+            height: 100%;
+            on: root.checkable && root.checked;
+            down: ta.pressed || fs.held;
+            radius: root.radius;
+            seed: root.seed;
+            touch-x: fs.held ? self.width / 2 : ta.pressed-x;
+            touch-y: fs.held ? self.height / 2 : ta.pressed-y;
+        }
+        if root.has-icon: Icon {
+            y: (parent.height - self.height) / 2 + face.sink;
+            width: 18px;
+            height: 18px;
+            icon: root.icon;
+            color: Material.on-fill.mix(Material.ink, face.legend);
+        }
+        legend := Text {
+            y: face.sink;
+            width: 100%;
+            height: 100%;
+            visible: !root.has-icon;
+            text: root.text;
+            color: Material.on-fill.mix(Material.ink, face.legend);
+            font-size: root.font-size;
+            font-weight: 500;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        fs := FocusScope {
+            property <bool> held: false;
+            enabled: root.enabled;
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
+            key-pressed(event) => {
+                if (event.text == Key.Space || event.text == Key.Return) {
+                    if (!event.repeat) {
+                        self.held = true;
+                        root.act();
+                    }
+                    return accept;
                 }
-                return accept;
+                reject
             }
-            reject
+            key-released(event) => {
+                self.held = false;
+                reject
+            }
+            focus-lost(reason) => { self.held = false; }
+            focus-gained(reason) => {
+                if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+            }
         }
-        key-released(event) => {
-            self.held = false;
-            reject
-        }
-        focus-lost(reason) => { self.held = false; }
-        focus-gained(reason) => {
-            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
-            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
-        }
-    }
-    FocusRing { focused: fs.has-focus; radius: root.radius + 4px; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
-    ta := TouchArea {
-        enabled: root.enabled;
-        pointer-event(event) => {
-            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
-        }
-        clicked => {
-            fs.focus();
-            root.act();
+        FocusRing { focused: fs.has-focus; radius: root.radius + 4px; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+        ta := TouchArea {
+            enabled: root.enabled;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+            }
+            clicked => {
+                fs.focus();
+                root.act();
+            }
         }
     }
 }
@@ -391,104 +395,108 @@ export component MaterialButton {
     min-height: 36px + Theme.line-grow;
     horizontal-stretch: 0;
     vertical-stretch: 0;
-    opacity: root.enabled ? 1 : 0.45;
     accessible-role: button;
     accessible-label: root.text;
     accessible-description: root.busy ? Lang.t("Đang làm", "Working") + ", " + round(clamp(root.progress, 0, 1) * 100) + "%" : "";
     accessible-enabled: root.live;
     accessible-action-default => { root.act(); }
 
-    face := KeyFace {
-        width: 100%;
-        height: 100%;
-        on: root.primary && !root.busy;
-        latches: false;
-        down: ta.pressed || fs.held;
-        radius: root.radius;
-        seed: 21;
-        touch-x: fs.held ? self.width / 2 : ta.pressed-x;
-        touch-y: fs.held ? self.height / 2 : ta.pressed-y;
-    }
-    label := Text {
-        y: face.sink;
-        width: 100%;
-        height: 100%;
-        text: root.busy ? root.percent : root.text;
-        color: root.busy ? Material.ink : Material.on-fill.mix(Material.ink, face.legend);
-        font-size: Theme.fs-body;
-        font-weight: 500;
-        horizontal-alignment: center;
-        vertical-alignment: center;
-    }
-    // Kept to the button itself: a glow cut off at the filled part would show as a hard edge.
-    // Ink may bleed a little past it.
-    if root.busy: filled := Rectangle {
-        property <length> room: Material.kind == 3 ? 2px : 0px;
-        x: -self.room;
-        y: -self.room;
-        width: self.room + root.width * root.shown;
-        height: root.height + 2 * self.room;
-        clip: true;
-        visible: root.shown > 0;
-        MaterialSurface {
-            x: filled.room;
-            y: filled.room;
-            width: root.width;
-            height: root.height;
-            part: MaterialPart.key;
+    // The dimming sits on a layer, not on the root: Slint copies a component whose
+    // root has it into every place that uses it.
+    Rectangle {
+        opacity: root.enabled ? 1 : 0.45;
+        face := KeyFace {
+            width: 100%;
+            height: 100%;
+            on: root.primary && !root.busy;
+            latches: false;
+            down: ta.pressed || fs.held;
             radius: root.radius;
             seed: 21;
-            on: 1;
+            touch-x: fs.held ? self.width / 2 : ta.pressed-x;
+            touch-y: fs.held ? self.height / 2 : ta.pressed-y;
         }
-        Text {
-            x: filled.room;
-            y: filled.room;
-            width: root.width;
-            height: root.height;
-            text: root.percent;
-            color: Material.on-fill;
+        label := Text {
+            y: face.sink;
+            width: 100%;
+            height: 100%;
+            text: root.busy ? root.percent : root.text;
+            color: root.busy ? Material.ink : Material.on-fill.mix(Material.ink, face.legend);
             font-size: Theme.fs-body;
             font-weight: 500;
             horizontal-alignment: center;
             vertical-alignment: center;
         }
-    }
-    fs := FocusScope {
-        property <bool> held: false;
-        enabled: root.live;
-        x: 0px;
-        y: 0px;
-        width: parent.width;
-        height: parent.height;
-        key-pressed(event) => {
-            if (event.text == Key.Space || event.text == Key.Return) {
-                if (!event.repeat) {
-                    self.held = true;
-                    root.act();
-                }
-                return accept;
+        // Kept to the button itself: a glow cut off at the filled part would show as a hard edge.
+        // Ink may bleed a little past it.
+        if root.busy: filled := Rectangle {
+            property <length> room: Material.kind == 3 ? 2px : 0px;
+            x: -self.room;
+            y: -self.room;
+            width: self.room + root.width * root.shown;
+            height: root.height + 2 * self.room;
+            clip: true;
+            visible: root.shown > 0;
+            MaterialSurface {
+                x: filled.room;
+                y: filled.room;
+                width: root.width;
+                height: root.height;
+                part: MaterialPart.key;
+                radius: root.radius;
+                seed: 21;
+                on: 1;
             }
-            reject
+            Text {
+                x: filled.room;
+                y: filled.room;
+                width: root.width;
+                height: root.height;
+                text: root.percent;
+                color: Material.on-fill;
+                font-size: Theme.fs-body;
+                font-weight: 500;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
         }
-        key-released(event) => {
-            self.held = false;
-            reject
+        fs := FocusScope {
+            property <bool> held: false;
+            enabled: root.live;
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
+            key-pressed(event) => {
+                if (event.text == Key.Space || event.text == Key.Return) {
+                    if (!event.repeat) {
+                        self.held = true;
+                        root.act();
+                    }
+                    return accept;
+                }
+                reject
+            }
+            key-released(event) => {
+                self.held = false;
+                reject
+            }
+            focus-lost(reason) => { self.held = false; }
+            focus-gained(reason) => {
+                if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+            }
         }
-        focus-lost(reason) => { self.held = false; }
-        focus-gained(reason) => {
-            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
-            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
-        }
-    }
-    FocusRing { focused: fs.has-focus; radius: root.radius + 4px; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
-    ta := TouchArea {
-        enabled: root.live;
-        pointer-event(event) => {
-            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
-        }
-        clicked => {
-            fs.focus();
-            root.act();
+        FocusRing { focused: fs.has-focus; radius: root.radius + 4px; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+        ta := TouchArea {
+            enabled: root.live;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+            }
+            clicked => {
+                fs.focus();
+                root.act();
+            }
         }
     }
 }
@@ -515,7 +523,6 @@ export component MaterialSwitch {
     height: 26px;
     horizontal-stretch: 0;
     vertical-stretch: 0;
-    opacity: root.enabled ? 1 : 0.45;
     accessible-role: switch;
     accessible-label: root.label;
     accessible-checkable: true;
@@ -523,52 +530,57 @@ export component MaterialSwitch {
     accessible-enabled: root.enabled;
     accessible-action-default => { root.flip(); }
 
-    // Off: the outline carries the 3:1 edge. On: the colour does.
-    SmoothRect {
-        width: 100%;
-        height: 100%;
-        radius: Material.paper ? 4px : parent.height / 2;
-        fill: Material.fill.with-alpha(root.at);
-        stroke: root.checked ? Material.fill : Material.ink2;
-        stroke-width: 1.5px;
-    }
-    SmoothRect {
-        property <length> side: ta.pressed ? 18px : 16px;
-        x: 5px + root.at * (parent.width - self.side - 10px);
-        y: (parent.height - self.height) / 2;
-        width: self.side;
-        height: 16px;
-        radius: Material.paper ? 2px : self.height / 2;
-        fill: Material.on-fill.mix(Material.ink2, root.at);
-        animate side { duration: Motion.fast; easing: Curves.standard; }
-    }
-    fs := FocusScope {
-        enabled: root.enabled;
-        x: 0px;
-        y: 0px;
-        width: parent.width;
-        height: parent.height;
-        key-pressed(event) => {
-            if (event.text == Key.Space || event.text == Key.Return) {
-                if (!event.repeat) { root.flip(); }
-                return accept;
+    // The dimming sits on a layer, not on the root: Slint copies a component whose
+    // root has it into every place that uses it.
+    Rectangle {
+        opacity: root.enabled ? 1 : 0.45;
+        // Off: the outline carries the 3:1 edge. On: the colour does.
+        SmoothRect {
+            width: 100%;
+            height: 100%;
+            radius: Material.paper ? 4px : parent.height / 2;
+            fill: Material.fill.with-alpha(root.at);
+            stroke: root.checked ? Material.fill : Material.ink2;
+            stroke-width: 1.5px;
+        }
+        SmoothRect {
+            property <length> side: ta.pressed ? 18px : 16px;
+            x: 5px + root.at * (parent.width - self.side - 10px);
+            y: (parent.height - self.height) / 2;
+            width: self.side;
+            height: 16px;
+            radius: Material.paper ? 2px : self.height / 2;
+            fill: Material.on-fill.mix(Material.ink2, root.at);
+            animate side { duration: Motion.fast; easing: Curves.standard; }
+        }
+        fs := FocusScope {
+            enabled: root.enabled;
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
+            key-pressed(event) => {
+                if (event.text == Key.Space || event.text == Key.Return) {
+                    if (!event.repeat) { root.flip(); }
+                    return accept;
+                }
+                reject
             }
-            reject
+            focus-gained(reason) => {
+                if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+            }
         }
-        focus-gained(reason) => {
-            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
-            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
-        }
-    }
-    FocusRing { focused: fs.has-focus; radius: self.height / 2; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
-    ta := TouchArea {
-        enabled: root.enabled;
-        pointer-event(event) => {
-            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
-        }
-        clicked => {
-            fs.focus();
-            root.flip();
+        FocusRing { focused: fs.has-focus; radius: self.height / 2; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+        ta := TouchArea {
+            enabled: root.enabled;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+            }
+            clicked => {
+                fs.focus();
+                root.flip();
+            }
         }
     }
 }

@@ -63,32 +63,37 @@ export component ToolbarButton {
     accessible-label: root.label;
     accessible-enabled: root.enabled;
     accessible-action-default => { if (root.enabled) { root.clicked(); } }
-    opacity: root.enabled ? 1.0 : 0.5;
-    SmoothRect {
-        width: parent.width;
-        height: parent.height;
-        radius: parent.height / 2;
-        fill: ta.pressed ? (root.on-accent ? Theme.on-accent.with-alpha(0.24) : Theme.sidebar-sel)
-            : ta.has-hover ? (root.on-accent ? Theme.on-accent.with-alpha(0.14) : Theme.sidebar-hover) : transparent;
-        animate fill { duration: Motion.fast; easing: Curves.standard; }
-    }
-    Icon { icon: root.icon; width: 22px; height: 22px; color: root.on-accent ? Theme.on-accent : Theme.label; }
-    fs := FocusScope {
-        enabled: root.enabled;
-        key-pressed(event) => {
-            if (event.text == Key.Space || event.text == Key.Return) { root.clicked(); return accept; }
-            reject
+
+    // The dimming sits on a layer, not on the root: Slint copies a component whose
+    // root has it into every place that uses it.
+    Rectangle {
+        opacity: root.enabled ? 1.0 : 0.5;
+        SmoothRect {
+            width: parent.width;
+            height: parent.height;
+            radius: parent.height / 2;
+            fill: ta.pressed ? (root.on-accent ? Theme.on-accent.with-alpha(0.24) : Theme.sidebar-sel)
+                : ta.has-hover ? (root.on-accent ? Theme.on-accent.with-alpha(0.14) : Theme.sidebar-hover) : transparent;
+            animate fill { duration: Motion.fast; easing: Curves.standard; }
         }
-        focus-gained(reason) => {
-            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
-            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+        Icon { icon: root.icon; width: 22px; height: 22px; color: root.on-accent ? Theme.on-accent : Theme.label; }
+        fs := FocusScope {
+            enabled: root.enabled;
+            key-pressed(event) => {
+                if (event.text == Key.Space || event.text == Key.Return) { root.clicked(); return accept; }
+                reject
+            }
+            focus-gained(reason) => {
+                if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+            }
         }
-    }
-    FocusRing { focused: fs.has-focus; x: -2px; y: -2px; width: parent.width + 4px; height: parent.height + 4px; }
-    ta := TouchArea {
-        enabled: root.enabled;
-        pointer-event(event) => { if (event.kind == PointerEventKind.down) { InputModality.pointer(); } }
-        clicked => { fs.focus(); root.clicked(); }
+        FocusRing { focused: fs.has-focus; x: -2px; y: -2px; width: parent.width + 4px; height: parent.height + 4px; }
+        ta := TouchArea {
+            enabled: root.enabled;
+            pointer-event(event) => { if (event.kind == PointerEventKind.down) { InputModality.pointer(); } }
+            clicked => { fs.focus(); root.clicked(); }
+        }
     }
 }
 
