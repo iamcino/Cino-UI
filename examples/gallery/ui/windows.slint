@@ -1,0 +1,242 @@
+// Two gallery pages: the large windows of group two, and the small parts that the apps
+// drew first.
+
+import {
+    Theme, Lang, Page, GroupBox, Slider, Segmented, Switch, DataTable, SortOrder, RowSeparator, SelectorBar,
+    Material, MaterialGround, MaterialButton, MaterialBar, Glyphs,
+    ThreeColumns, SelectionBar, PreviewStage, PreviewRow, CommandPalette, CommandItem, KeyCap,
+    MaterialIcon, IconKey, WordButton, SecretField, TextArea, Countdown, ValueLine, HotkeyField, PageTabs,
+    LightString, Snowfall, FestiveThing, FestiveProp,
+} from "@cino-ui";
+
+component Title inherits Text {
+    color: Material.ink;
+    font-size: Theme.fs-heading;
+    font-weight: 600;
+}
+
+component Pick inherits GroupBox {
+    title: Lang.t("Chất liệu", "Material");
+    VerticalLayout {
+        padding: Theme.sp-3;
+        SelectorBar { label: Lang.t("Chất liệu", "Material"); items: [Material.names[0], Material.names[1], Material.names[2], Material.names[3], Lang.t("Noel", "Christmas"), "Tết", Material.ember-name]; current <=> Material.kind; }
+    }
+}
+
+export component WindowsPage inherits Page {
+    callback status(string);
+    in-out property <int> place;
+    in-out property <int> thing;
+    in-out property <[bool]> marks: [false, false, false, false, false];
+    property <[float]> weight: [8.2, 5.8, 1.4, 1.1, 0.7];
+    in-out property <int> marked;
+    property <float> sum;
+    in-out property <int> at: -1;
+    property <float> size: 14;
+    property <int> dense: 1;
+    property <bool> speed: true;
+    in-out property <int> command;
+    in-out property <string> query;
+    property <length> line: root.dense == 0 ? 30px : root.dense == 1 ? 38px : 46px;
+    function mark(i: int, on: bool) {
+        if (root.marks[i] != on) {
+            root.marks[i] = on;
+            root.marked += on ? 1 : -1;
+            root.sum += (on ? 1 : -1) * root.weight[i];
+        }
+    }
+    Pick { }
+    MaterialGround {
+        height: ground.preferred-height;
+        ground := VerticalLayout {
+            width: 100%;
+            height: self.preferred-height;
+            padding: 24px;
+            spacing: 18px;
+            alignment: start;
+            Title { text: Lang.t("Ba cột: ThreeColumns", "Three columns: ThreeColumns"); }
+            columns := ThreeColumns {
+                height: 300px;
+                places-width: 150px;
+                items-width: 210px;
+                fold-width: 600px;
+                places: [{ label: Lang.t("Cá nhân", "Personal"), count: "3", icon: Glyphs.person }, { label: Lang.t("Gia đình", "Family"), count: "1", icon: Glyphs.home }];
+                items: root.place == 0 ? [{ title: "GitHub", detail: "cino" }, { title: "Figma", detail: "cino@example.com" }, { title: Lang.t("Diễn đàn cũ", "Old forum"), detail: "cino90" }] : [{ title: "Wi-Fi", detail: "Cino Home" }];
+                place <=> root.place;
+                current <=> root.thing;
+                place-changed(i) => { root.status("place-" + i); }
+                current-changed(i) => { root.status("thing-" + i); }
+                VerticalLayout {
+                    padding: 24px;
+                    spacing: 10px;
+                    alignment: start;
+                    Text { text: columns.items[columns.current].title; color: Material.ink; font-size: 24px; font-weight: 500; }
+                    RowSeparator { }
+                    ValueLine { label: Lang.t("Tên đăng nhập", "Username"); value: columns.items[columns.current].detail; copy => { root.status("copied"); } }
+                }
+            }
+            Title { text: Lang.t("Chọn nhiều dòng: DataTable và SelectionBar", "Many rows: DataTable and SelectionBar"); }
+            Rectangle {
+                height: 350px;
+                DataTable {
+                    y: 0px;
+                    height: 260px;
+                    row-height: 38px;
+                    label: Lang.t("File đã tải", "Downloaded files");
+                    selectable: true;
+                    marks: root.marks;
+                    any-marked: root.marked > 0;
+                    // A model in Rust loops over the rows; five rows need no loop.
+                    mark-requested(a, b, on) => {
+                        if (a <= 0 && b >= 0) { root.mark(0, on); }
+                        if (a <= 1 && b >= 1) { root.mark(1, on); }
+                        if (a <= 2 && b >= 2) { root.mark(2, on); }
+                        if (a <= 3 && b >= 3) { root.mark(3, on); }
+                        if (a <= 4 && b >= 4) { root.mark(4, on); }
+                    }
+                    clear-requested => {
+                        root.marks = [false, false, false, false, false];
+                        root.marked = 0;
+                        root.sum = 0;
+                    }
+                    columns: [{ title: Lang.t("Tên", "Name"), width: 0px }, { title: Lang.t("Loại", "Kind"), width: 110px }, { title: Lang.t("Dung lượng", "Size"), width: 130px, end: true }];
+                    weight-column: 2;
+                    weights: [1, 0.7, 0.17, 0.13, 0.08];
+                    rows: [
+                        [Lang.t("phim-gia-dinh.mkv", "family-film.mkv"), "Video", Lang.t("8,2 GB", "8.2 GB")],
+                        ["ubuntu-26.04.iso", Lang.t("Ảnh đĩa", "Disk image"), Lang.t("5,8 GB", "5.8 GB")],
+                        [Lang.t("hoi-thao.mp4", "workshop.mp4"), "Video", Lang.t("1,4 GB", "1.4 GB")],
+                        [Lang.t("anh-da-lat.zip", "photos.zip"), Lang.t("File nén", "Archive"), Lang.t("1,1 GB", "1.1 GB")],
+                        [Lang.t("bai-giang.mp4", "lecture.mp4"), "Video", Lang.t("0,7 GB", "0.7 GB")],
+                    ];
+                }
+                SelectionBar {
+                    margin: 8px;
+                    count: root.marked;
+                    unit: Lang.t("file", root.marked == 1 ? "file" : "files");
+                    amount: root.sum;
+                    amount-unit: "GB";
+                    MaterialButton { text: Lang.t("Mở thư mục", "Open folder"); primary: true; clicked => { root.status("open"); } }
+                    MaterialButton { text: Lang.t("Xoá", "Delete"); clicked => { root.status("delete"); } }
+                }
+            }
+            Title { text: Lang.t("Cài đặt thấy ngay: PreviewStage và PreviewRow", "Settings you see at once: PreviewStage and PreviewRow"); }
+            stage := PreviewStage {
+                height: 250px;
+                at <=> root.at;
+                sample-width: min(480px, self.width - 48px);
+                spots: [
+                    { x: 8px, y: 8px, width: 220px, height: 38px },
+                    { x: 8px, y: 48px, width: self.sample-width - 16px, height: root.line * 3 },
+                    { x: self.sample-width - 116px, y: 48px, width: 108px, height: root.line * 3 },
+                ];
+                Text { x: 20px; y: 14px; text: Lang.t("Đang tải", "Downloading"); color: Material.ink; font-size: root.size * 1px + 3px; font-weight: 500; }
+                for f[i] in ["ubuntu-26.04.iso", "workshop.mp4", "photos.zip"]: Rectangle {
+                    x: 20px;
+                    y: 48px + i * root.line;
+                    width: parent.width - 40px;
+                    height: root.line;
+                    Text { x: 0px; text: f; color: Material.ink; font-size: root.size * 1px; }
+                    MaterialBar { x: 170px; width: 150px; height: 10px; part: 0.3 + 0.2 * i; }
+                    if root.speed: Text { x: parent.width - self.width - 6px; text: Lang.t("42,1 MB/s", "42.1 MB/s"); color: Material.ink2; font-size: root.size * 1px - 1px; }
+                }
+            }
+            VerticalLayout {
+                PreviewRow { index: 0; at <=> root.at; rule: false; title: Lang.t("Cỡ chữ", "Text size"); Slider { width: 240px; accessible-label: Lang.t("Cỡ chữ", "Text size"); minimum: 12; maximum: 18; step: 1; value <=> root.size; } }
+                PreviewRow { index: 1; at <=> root.at; title: Lang.t("Mật độ", "Density"); detail: Lang.t("Khoảng cách giữa các dòng", "Space between the rows"); Segmented { width: 260px; height: 34px; accessible-label: Lang.t("Mật độ", "Density"); options: [Lang.t("Gọn", "Compact"), Lang.t("Vừa", "Normal"), Lang.t("Thoáng", "Roomy")]; current <=> root.dense; } }
+                PreviewRow { index: 2; at <=> root.at; title: Lang.t("Hiện tốc độ từng file", "Show the speed of each file"); Switch { accessible-label: Lang.t("Hiện tốc độ từng file", "Show the speed of each file"); checked <=> root.speed; } }
+            }
+            Title { text: Lang.t("Cửa sổ lệnh: CommandPalette", "Command window: CommandPalette"); }
+            CommandPalette {
+                height: 360px;
+                text <=> root.query;
+                current <=> root.command;
+                typed(t) => { root.status("typed-" + t); }
+                accepted(i) => { root.status("run-" + i); }
+                dismissed => { root.status("dismissed"); }
+                details-width: 200px;
+                items: [
+                    { title: "GitHub", detail: Lang.t("Cá nhân", "Personal"), action: Lang.t("Copy mật khẩu", "Copy password"), icon: Glyphs.key },
+                    { title: Lang.t("Khoá ngay", "Lock now"), detail: Lang.t("Lệnh", "Command"), action: Lang.t("Chạy", "Run"), icon: Glyphs.power },
+                    { title: Lang.t("Đổi giao diện", "Change the look"), detail: Lang.t("Lệnh", "Command"), action: Lang.t("Chạy", "Run"), icon: Glyphs.appearance },
+                    { title: Lang.t("Cài đặt", "Settings"), detail: Lang.t("Lệnh", "Command"), action: Lang.t("Mở", "Open"), icon: Glyphs.settings },
+                ];
+                VerticalLayout {
+                    alignment: start;
+                    spacing: 6px;
+                    Text { text: Lang.t("Copy mã một lần", "Copy the one-time code"); color: Material.ink2; font-size: Theme.fs-body; wrap: word-wrap; }
+                    HorizontalLayout { alignment: start; spacing: 3px; KeyCap { text: "Ctrl"; } KeyCap { text: "2"; } }
+                }
+            }
+        }
+    }
+}
+
+export component PartsPage inherits Page {
+    callback status(string);
+    in-out property <int> tab;
+    in-out property <string> secret: "tam-thoi-9217";
+    in-out property <string> note;
+    Pick { }
+    MaterialGround {
+        height: ground.preferred-height;
+        ground := VerticalLayout {
+            width: 100%;
+            height: self.preferred-height;
+            padding: 24px;
+            spacing: 18px;
+            alignment: start;
+            PageTabs {
+                items: [{ glyph: Glyphs.all-downloads, label: Lang.t("Đang tải", "Active"), count: "3" }, { glyph: Glyphs.finished, label: Lang.t("Đã xong", "Finished"), count: "128" }, { glyph: Glyphs.settings, label: Lang.t("Cài đặt", "Settings"), count: "" }];
+                current <=> root.tab;
+                selected(i) => { root.status("tab-" + i); }
+            }
+            Title { text: Lang.t("Icon theo chất liệu: MaterialIcon", "Icons in the material: MaterialIcon"); }
+            for line in [
+                [Glyphs.all-downloads, Glyphs.search, Glyphs.settings, Glyphs.trash, Glyphs.images, Glyphs.videos, Glyphs.music, Glyphs.documents, Glyphs.archives, Glyphs.programs, Glyphs.folder, Glyphs.link],
+                [Glyphs.key, Glyphs.home, Glyphs.person, Glyphs.copy, Glyphs.play, Glyphs.pause, Glyphs.alert, Glyphs.verified, Glyphs.edit, Glyphs.schedule, Glyphs.speed, Glyphs.network],
+            ]: HorizontalLayout {
+                spacing: 18px;
+                alignment: start;
+                for g in line: MaterialIcon { size: 28px; icon: g; }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                IconKey { glyph: Glyphs.add; label: Lang.t("Thêm", "Add"); clicked => { root.status("add"); } }
+                IconKey { glyph: Glyphs.search; label: Lang.t("Tìm", "Search"); on: true; }
+                IconKey { glyph: Glyphs.alert; label: Lang.t("Thông báo", "Notices"); count: 4; }
+                IconKey { glyph: Glyphs.trash; label: Lang.t("Xoá", "Delete"); danger: true; }
+                IconKey { glyph: Glyphs.edit; label: Lang.t("Sửa", "Edit"); enabled: false; }
+                WordButton { text: Lang.t("Lưu", "Save"); primary: true; clicked => { root.status("save"); } }
+                WordButton { text: Lang.t("Để sau", "Later"); }
+                WordButton { text: Lang.t("Thu hồi", "Revoke"); danger: true; }
+                WordButton { text: Lang.t("Đang tắt", "Disabled"); enabled: false; }
+            }
+            Title { text: Lang.t("Field", "Fields"); }
+            SecretField { label: Lang.t("Mật khẩu", "Password"); placeholder: Lang.t("Nhập mật khẩu", "Type the password"); text <=> root.secret; }
+            TextArea { label: Lang.t("Ghi chú", "Note"); placeholder: Lang.t("Viết gì cũng được", "Write anything"); text <=> root.note; edited(t) => { root.status("note-" + t); } }
+            HotkeyField { label: Lang.t("Phím tắt mở cửa sổ", "Shortcut that opens the window"); value: { ctrl: true, alt: true, shift: false, win: false, key: "Z" }; changed(k) => { root.status((k.ctrl ? "Ctrl+" : "") + (k.alt ? "Alt+" : "") + (k.shift ? "Shift+" : "") + k.key); } }
+            HotkeyField { label: Lang.t("Phím tắt bị trùng", "Shortcut in use"); value: { ctrl: true, alt: false, shift: false, win: false, key: "F5" }; error: Lang.t("App khác đang dùng phím này.", "Another app uses this one."); }
+            HotkeyField { label: Lang.t("Phím tắt đang tắt", "Shortcut, off"); enabled: false; }
+            Title { text: Lang.t("Giá trị và thời gian còn lại", "Values and the time left"); }
+            ValueLine { label: Lang.t("Tên đăng nhập", "Username"); value: "cino"; can-edit: true; copy => { root.status("copied"); } saved(t) => { root.status("saved-" + t); } }
+            RowSeparator { }
+            ValueLine { label: Lang.t("Khoá bí mật", "Secret key"); value: "tam-thoi"; secret: true; }
+            Countdown { left: 19; }
+            Countdown { left: 4; }
+            Title { text: Lang.t("Đồ trang trí Noel", "Christmas things"); }
+            Rectangle {
+                height: 190px;
+                clip: true;
+                border-radius: Theme.r-group;
+                background: Theme.dark ? #10201b : #cfdcd6;
+                LightString { y: 0px; x: 0px; width: parent.width; pointer: lights.has-hover ? lights.mouse-x : -1000px; }
+                Snowfall { }
+                for t[i] in [FestiveThing.tree, FestiveThing.gift-red, FestiveThing.gift-green, FestiveThing.gift-gold, FestiveThing.gift-blue, FestiveThing.snowman, FestiveThing.cane, FestiveThing.hat]: FestiveProp { x: 28px + i * 76px; y: parent.height - self.height - 14px; scale: 1.3; thing: t; }
+                lights := TouchArea { }
+            }
+            LightString { share: 0.6; label: Lang.t("Đã xong", "Done"); }
+        }
+    }
+}

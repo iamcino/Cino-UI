@@ -21,7 +21,7 @@ export component ChartsPage inherits Page {
     ];
     GroupBox {
         title: Lang.t("Chất liệu", "Material");
-        VerticalLayout { padding: Theme.sp-3; Segmented { accessible-label: Lang.t("Chất liệu", "Material"); options: [Material.names[0], Material.names[1], Material.names[2], Material.names[3], Lang.t("Noel", "Christmas"), "Tết"]; current <=> Material.kind; } }
+        VerticalLayout { padding: Theme.sp-3; Segmented { accessible-label: Lang.t("Chất liệu", "Material"); options: [Material.names[0], Material.names[1], Material.names[2], Material.names[3], Lang.t("Noel", "Christmas"), "Tết", Material.ember-name]; current <=> Material.kind; } }
     }
     MaterialGround {
         height: ground.preferred-height;

@@ -26,6 +26,7 @@ import { Lexend } from "@cino-ui-fonts/lexend.slint";
 import { Geist } from "@cino-ui-fonts/geist.slint";
 import { MaterialsPage, LivePage } from "materials.slint";
 import { ChartsPage } from "charts.slint";
+import { WindowsPage, PartsPage } from "windows.slint";
 export { ProbeWindow, Dlg02bProbe, Dlg05bProbe, MobileProbe, DataPartsProbe } from "probes.slint";
 export { SidebarStretchProbe, SidebarFillerProbe, NavProbe, LogoProbe } from "layout_probes.slint";
 export { ShowcaseWindow } from "showcase.slint";
@@ -166,6 +167,8 @@ export component GalleryWindow inherits Window {
         { title: Lang.t("Chất liệu", "Materials"), icon: Fluent.star, filled: Fluent.star-filled },
         { title: Lang.t("Chuyển động", "Motion"), icon: Fluent.flash, filled: Fluent.flash-filled },
         { title: Lang.t("Biểu đồ", "Charts"), icon: Fluent.history, filled: Fluent.history-filled },
+        { title: Lang.t("Cửa sổ lớn", "Large windows"), icon: Fluent.board, filled: Fluent.board-filled },
+        { title: Lang.t("Phần nhỏ", "Small parts"), icon: Fluent.key, filled: Fluent.key-filled },
     ];
     // The other pages show the kit without a material.
     changed page => { Material.bound = root.page >= 8; }
@@ -235,6 +238,8 @@ export component GalleryWindow inherits Window {
                     if root.page == 8: MaterialsPage { status(s) => { root.status = s; } open-setup(kind) => { root.open-setup(kind); } }
                     if root.page == 9: LivePage { status(s) => { root.status = s; } }
                     if root.page == 10: ChartsPage { status(s) => { root.status = s; } }
+                    if root.page == 11: WindowsPage { status(s) => { root.status = s; } }
+                    if root.page == 12: PartsPage { status(s) => { root.status = s; } }
                     if root.page == 0: Page {
                         HorizontalLayout {
                             alignment: center;

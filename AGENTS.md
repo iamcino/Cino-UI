@@ -1,7 +1,8 @@
 # AGENTS.md
 
 Contributor guide for coding agents and humans working in this repository.
-This is the only agent guide here; do not add a second one.
+It is about changing the kit. To design an app or a page with the kit, read
+[docs/agents.en.md](docs/agents.en.md). Do not add a third guide.
 
 Read first:
 
@@ -57,6 +58,10 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `ui/controls.slint` | Phase D controls (0.12): `Checkbox`, `ComboBox`, `SearchBox`, `NumberBox`, `TooltipBubble`, `Expander`, `SelectorBar`, `Breadcrumb`, `CommandBar`, `EmptyState`, `Skeleton`, `Avatar` |
 | `ui/layouts.slint` | Layout blocks (0.12): `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell` |
 | `ui/table.slint` | `DataTable`, `TableColumn`, `SortOrder` (0.13) |
+| `ui/windows.slint` | Large windows, group two: `ThreeColumns`, `SelectionBar`, `PreviewStage`, `PreviewRow`, `CommandPalette`, `KeyCap` |
+| `ui/extras.slint` | Small parts gathered from the apps: `MaterialIcon`, `IconKey`, `WordButton`, `SecretField`, `TextArea`, `Countdown`, `ValueLine`, `HotkeyField`, `PageTabs` |
+| `ui/glyphs.slint` | `Glyphs`: icons as paths, drawn by `MaterialIcon` in the window's material |
+| `ui/festive.slint` | Christmas things: `LightString`, `Snowfall`, `FestiveProp` |
 | `ui/mobile.slint` | Phone and tablet parts (0.14.2): `MobileShell`, `NavBar`, `NavRail`, `TopAppBar`, `MobilePage`, `FloatingToolbar`, `ToolbarButton`, `Fab`, `BottomSheet`, `MobileBreakpoints` |
 | `ui/mobile-parts.slint` | Phone gestures and small parts (0.14.2): `BackScope`, `SwipeRow`, `Snackbar`, `FilterChips`, `ActionSheet`, `NowBar`, `OtpField`, `DatePicker`, `TimePicker`, `Calendar` |
 | `ui/mobile-pages.slint` | Whole-screen phone layouts (0.14.2): `SubPage`, `ListDetail`, `SearchView`, `Onboarding`, `AuthPage`, `CardGrid` |
@@ -86,6 +91,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `src/windows.rs` | Feature `windows` |
 | `src/glass.rs` | CPU lens renderer (feature `glass-optics`) |
 | `src/material.rs` | Per-pixel painter of the four materials, `bind_materials!` (feature `materials`) |
+| `src/ember.rs` | Charcoal: cracks that glow where the hand is, ash, sparks |
 | `src/wool.rs` | Knitted wool, the material of the Christmas theme: stitches, jumper pattern, keys |
 | `src/scene/` | The five setup scenes. `story.rs` turns a pose into a list of things to draw, `cpu.rs` and `gpu.rs` (feature `gl`) draw the same list, `stage.rs` moves the pose and holds `bind_setup!` |
 | `src/chart.rs` | Shapes of the charts and `bind_charts!` |

@@ -23,6 +23,8 @@ mod logo_tests;
 #[cfg(test)]
 mod material_tests;
 #[cfg(test)]
+mod windows_tests;
+#[cfg(test)]
 mod data_parts_tests;
 #[cfg(test)]
 mod mobile_parts_tests;
@@ -324,6 +326,8 @@ fn gallery_capture_state(page: &str) -> (i32, bool, bool) {
         "materials" | "glass" | "paper" | "ink" => 8,
         "live" => 9,
         "charts" => 10,
+        "windows" => 11,
+        "parts" => 12,
         _ => 0,
     };
     (index, page == "dialog", page == "sheet")

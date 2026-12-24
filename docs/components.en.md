@@ -106,7 +106,45 @@ This page says what each component is for. The full list of properties is at the
 
 | Name | What it does |
 |---|---|
-| `DataTable`, `TableColumn`, `SortOrder` | Text table under a header; columns fixed or sharing the rest, `end` right-aligns; a header click calls `sort-requested` so the app sorts; Up/Down, Page Up/Down, Home/End pick a row, Enter or a double click calls `row-activated`; `empty-text` when empty |
+| `DataTable`, `TableColumn`, `SortOrder` | Text table under a header; columns fixed or sharing the rest, `end` right-aligns; a header click calls `sort-requested` so the app sorts; Up/Down, Page Up/Down, Home/End pick a row, Enter or a double click calls `row-activated`; `empty-text` when empty. `selectable` adds a box to every row: press or draw down the rows, Space, Esc; the app keeps `marks` and answers `mark-requested(first, last, on)`. `weights` and `weight-column` put a fine bar under a number |
+
+## Large windows
+
+`ui/windows.slint`. Gallery: **Large windows**. How they fit a task: [Layouts](layouts.en.md#12-large-windows-by-task).
+
+| Name | What it does |
+|---|---|
+| `ThreeColumns`, `ColumnPlace`, `ColumnItem` | Places, the things in one place, and the open thing as a sheet that the chosen row is a tab of; the page is the children. Up/Down move, Left/Right change the column; under `fold-width` the places become a line over the list |
+| `SelectionBar` | Rises over the foot of its parent when `count` is above 0, counts, and says what the selection adds up to (`amount`, `amount-unit`); its buttons are the children |
+| `PreviewStage`, `PreviewSpot`, `PreviewRow` | A real sample as the children, and settings under it; the outline glides to the part that the row under the pointer changes. Bind `at` of all of them together |
+| `CommandPalette`, `CommandItem` | One line to type in; the chosen row goes down with the Enter key. `typed` asks the app for new `items`, `accepted(i)` runs one, `dismissed` on Esc in an empty line; details as the children |
+| `KeyCap` | A key on the screen that goes down with the real one (`down`) |
+
+## Small parts
+
+`ui/extras.slint`, `ui/glyphs.slint`. Gallery: **Small parts**. The apps drew these first.
+
+| Name | What it does |
+|---|---|
+| `MaterialIcon`, `Glyphs`, `Glyph` | 58 icons, drawn the way the material makes them, not recoloured; `heat` and `press` let a control warm and push them |
+| `IconKey` | A key with an icon: quiet, rises under the pointer, stays while `on`; `count` for a number at its corner, `danger` for what cannot be undone. `label` is also the tooltip |
+| `WordButton` | An action as one word, for rows with several actions; `primary`, `danger`, `flush` |
+| `ValueLine` | A name, a value and what can be done with it in words: show, copy, edit in place. `secret` hides the value; the app copies on `copy` |
+| `SecretField` | Password field with an eye; hides again by itself after `hides-after` |
+| `TextArea` | Several lines of text in a groove; scrolls, Ctrl+Enter calls `accepted` |
+| `HotkeyField`, `Hotkey` | Takes a key combination by pressing it; Backspace clears; `error` for a clash the app found; `modifiers-alone` for two modifiers without a key |
+| `Countdown` | The time left, burnt down in the material: beads, a line of light, folds, a stroke, bulbs. Put the number beside it |
+| `PageTabs`, `PageTabItem` | The places of a window without a sidebar, each with an icon and a count |
+
+## Christmas things
+
+`ui/festive.slint`. Gallery: **Small parts**. For the wool theme, see [the season](materials.en.md#the-season).
+
+| Name | What it does |
+|---|---|
+| `LightString` | Bulbs on a wire, brighter near `pointer`; `share` lights a part of them, as progress |
+| `Snowfall` | Snow that falls once and comes to rest; once more when `falls` grows |
+| `FestiveProp`, `FestiveThing` | A tree, a snowman, presents in four papers, a cane, a hat, cut out of felt; `scale` |
 
 ## Dialogs and notices
 
@@ -152,6 +190,10 @@ This page says what each component is for. The full list of properties is at the
 | `MaterialRule` | The line between rows: a groove, a lit edge, a fold, a brush stroke |
 | `MaterialKey`, `KeyFace` | A key that stays on, or does something with `checkable: false`; text or `icon`. `KeyFace` is only its drawing, for a key of your own; with `bare: true` nothing is there while it is off |
 | `SwitchFace` | Only the drawing of a switch: the colour runs through the groove, the knob slides over it |
+| `MaterialField` | The groove of a text field, lit while `active` |
+| `MaterialSheet` | A sheet that floats over the window: menu, dialog, bar |
+| `MaterialTick` | Only the drawing of a check box; `mixed` for partly on |
+| `MaterialBar` | How far something is: colour in a groove, `part` from 0 to 1 |
 | `MaterialButton` | Button, `primary` for the main one; `progress` fills it in place and shows the percent |
 | `MaterialSwitch` | On or off, at once |
 | `KeyPicker`, `KeyChoice` | Two or three keys, one of them down; arrow keys, Home/End; `legend-size` about 14px when the keys carry whole words |

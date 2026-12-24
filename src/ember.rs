@@ -357,3 +357,33 @@ pub(crate) fn rule_at(dark: bool, seed: u32, x: f32, y: f32, u: f32) -> Px {
     p.over(if dark { hex(0x8a7f77) } else { hex(0x3a322d) }, on * skip * ends * if dark { 0.55 } else { 0.42 });
     p
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::material::{surface, Kind, Part, Surface, PAD};
+
+    fn key(on: f32, press: f32, glow: f32) -> impl Fn(f32) -> f32 {
+        let q = Surface { kind: Kind::Ember, part: Part::Key, width: 200., height: 40., radius: 8., dark: true, accent: [255, 122, 26], on, press, glow, touch: (40., 20.), seed: 3 };
+        let picture = surface(&q, 1.);
+        // How much red light a stripe of 40 px gives, by its middle.
+        move |x| {
+            let (w, pad) = (picture.width() as usize, PAD as usize);
+            let mut sum = 0.;
+            for j in pad + 6..pad + 34 {
+                for i in 0..40 {
+                    let p = picture.as_slice()[j * w + pad + x as usize - 20 + i];
+                    sum += f32::from(p.r) - f32::from(p.b);
+                }
+            }
+            sum / (28. * 40.)
+        }
+    }
+
+    #[test]
+    fn coal_glows_where_it_is_touched_and_all_over_when_on() {
+        let (rest, near, on) = (key(0., 0., 0.), key(0., 0.6, 0.6), key(1., 0., 0.));
+        assert!(near(40.) > rest(40.) + 8., "under the hand: {} against {}", near(40.), rest(40.));
+        assert!(near(40.) > near(170.) + 8., "not at the far end: {} against {}", near(40.), near(170.));
+        assert!(on(40.) > rest(40.) + 20. && on(170.) > rest(170.) + 20., "on: {} and {}", on(40.), on(170.));
+    }
+}

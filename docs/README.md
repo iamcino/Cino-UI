@@ -10,6 +10,7 @@
 | Dùng kính / Use glass | [Liquid Glass](liquid-glass.md) | [Liquid Glass](liquid-glass.en.md) |
 | Dùng Sứ, Kính, Giấy, Mực và âm thanh / Use porcelain, glass, paper, ink and sounds | [Chất liệu](materials.md) | [Materials](materials.en.md) |
 | Dùng biểu đồ bấm được / Use charts to click and paint on | [Biểu đồ](charts.md) | [Charts](charts.en.md) |
+| Để Agent thiết kế bằng kit / Let an agent design with the kit | [Hướng dẫn cho Agent](agents.md) | [Guide for agents](agents.en.md) |
 | Làm bộ cài / Make a setup | [Bộ cài](setup.md) | [Setup window](setup.en.md) |
 | Lên bản mới / Move to a new version | [Nâng phiên bản](UPGRADING.md) | [Upgrading](UPGRADING.en.md) |
 | Hiểu vì sao kit làm vậy / See why the kit is this way | [Thiết kế](DESIGN.md) | [Design](DESIGN.en.md) |
@@ -19,7 +20,7 @@
 
 - [CHANGELOG](../CHANGELOG.md): thay đổi của từng bản / what changed in each version
 - [CONTRIBUTING](../CONTRIBUTING.md): đưa component về kit / bringing a component into the kit
-- [AGENTS](../AGENTS.md): hướng dẫn cho AI làm việc trong repo / guide for coding agents
+- [AGENTS](../AGENTS.md): hướng dẫn sửa chính bộ kit / guide for changing the kit itself
 - [Skills](../tools/skills/README.md): kinh nghiệm thiết kế, cho người và trợ lý AI / design lessons, for people and AI assistants
 - [COMMERCIAL](../COMMERCIAL.md), [NOTICE](../NOTICE.md), [LICENSE](../LICENSE): giấy phép / licence
 - [Web](../web/README.md): CSS và JavaScript cho trang web / CSS and JavaScript for web pages

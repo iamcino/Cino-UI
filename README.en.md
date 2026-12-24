@@ -158,6 +158,7 @@ cargo run -p cino-ui-gallery
 | Pick a layout | [Layouts](docs/layouts.en.md) |
 | Use porcelain, glass, paper, ink and sound | [Materials](docs/materials.en.md) |
 | Use charts to click and paint on | [Charts](docs/charts.en.md) |
+| Let an agent design with the kit | [Guide for agents](docs/agents.en.md) |
 | Make a setup | [Setup window](docs/setup.en.md) |
 | Change colours, fonts, density | [Theming](docs/theming.en.md) |
 | Use the window frame, Mica, the tray icon | [Windows](docs/windows.en.md) |

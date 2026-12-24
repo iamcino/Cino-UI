@@ -126,7 +126,7 @@ export component SetupLayout inherits Rectangle {
     in property <string> about;
     // 0 to 1, or below 0 when the work cannot say.
     in property <float> progress: -1;
-    // 0 to 3 a material, 4 Christmas, 5 Tết.
+    // 0 to 3 a material, 4 Christmas, 5 Tết. Others show porcelain.
     in-out property <int> material: 0;
     // Offers `Material.season` as a fifth choice. Take it away when the season is over.
     in property <bool> season: false;
@@ -165,7 +165,8 @@ export component SetupLayout inherits Rectangle {
     property <bool> busy: root.shown == 2 || root.shown == 6;
     // The colours of the words change together with the scene, not before it.
     property <bool> staged: SetupStage.bound && root.drawn && SetupStage.seen >= 0;
-    property <int> look: clamp(root.staged ? SetupStage.seen : root.material, 0, 5);
+    // Charcoal has no setup scene of its own: porcelain takes its place.
+    property <int> look: root.staged ? clamp(SetupStage.seen, 0, 5) : root.material > 5 ? 0 : max(0, root.material);
     property <bool> dim: root.staged ? SetupStage.seen-dark : Theme.dark;
     property <bool> wrapped: root.drawn && root.look == 4 && root.waiting;
     property <string> title: root.shown == 0 ? root.app
