@@ -6,22 +6,20 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
-### Fixed
-
-- Icon nửa vòng tròn của "Tự động" (`Fluent.dark-theme`, `dark-theme-filled`) có vòng mảnh và mịn như các icon khác. Trước đây FemtoVG vẽ vòng này đậm và gãy nét ở cỡ 14 đến 20px, rõ nhất trên màn hình 100%. / The half-disc icon of Auto (`Fluent.dark-theme`, `dark-theme-filled`) has a thin, smooth ring like the other icons. FemtoVG used to draw that ring heavy and stepped at 14 to 20px, most visibly on a 100% display.
+## [0.16.0] - 2026-12-24
 
 ### Added
 
 - `IconData.glyph-more`: nét thứ hai của một icon một màu, cho icon có mảng đặc nằm cạnh nét mảnh. `tools/fluent_icons.py` tự dùng khi app tạo file icon riêng. / `IconData.glyph-more`: a second path for a one-colour icon that has a solid area next to a thin line. `tools/fluent_icons.py` uses it by itself when an app generates its own icon file.
 - Web: `web/landing.css` và `web/landing.js`, bộ khối `cino-lp-*` cho trang giới thiệu app: sân khấu một tông có cửa sổ thật, thanh nổi, tiêu đề hai tông, mảng app chạy thử với dữ liệu mẫu, ô tính năng so le, hình do chữ chọn, bảng làm gì và không làm gì, từ khó tự giải nghĩa, hàng hỏi đáp, cảnh kết; 23 khối, kê trong `web/README.md`. Mỗi trang chỉ đặt `--cino-tone-h` và `--cino-tone-c`. Ví dụ: `web/examples/landing.html`. / Web: `web/landing.css` and `web/landing.js`, the `cino-lp-*` blocks for a page that presents an app: a one-tone stage with the real window, a floating bar, two-tone headings, a working bench with made-up data, an uneven grid of features, a picture chosen by words, a ledger of what the app does and does not do, words that explain themselves, question rows, a closing field; 23 blocks, listed in `web/README.md`. A page only sets `--cino-tone-h` and `--cino-tone-c`. Example: `web/examples/landing.html`.
 - Bốn material Sứ, Kính, Giấy, Mực cho cửa sổ nhỏ (feature `materials`): surface tính theo từng pixel ngay trên máy, không kèm ảnh. Thêm global `Material`, macro `bind_materials!` và các thành phần `MaterialGround`, `MaterialSurface`, `MaterialRule`, `MaterialKey`, `KeyFace`, `MaterialButton`, `MaterialSwitch`, `KeyPicker`, `KeyCaps`, `ModeCard`, `MaterialRow`, `MaterialOption`, `TrayPanel`, `UpdateBlock`, `MaterialPicker`. Hướng dẫn: `docs/materials.md`. / Four materials for small windows, porcelain, glass, paper and ink (feature `materials`): surfaces computed pixel by pixel on the computer, no pictures shipped. Adds the `Material` global, the `bind_materials!` macro and the components listed before the slash. Guide: `docs/materials.en.md`.
-- `SetupLayout`: bộ cài một màn hình 760x500 cho cài, cập nhật, lỗi và gỡ, tiếng Việt và tiếng Anh. Mỗi material có một cảnh lớn lên theo tiến trình, còn logo của app lấy màu dần. Nối bằng `bind_setup!`. Feature `gl` cho card đồ hoạ vẽ, không có thì CPU vẽ cùng cảnh đó. Hướng dẫn: `docs/setup.md`. / `SetupLayout`: a setup on one screen of 760x500 for install, update, failure and removal, in Vietnamese and English. Each material has a scene that grows with the progress while the app's mark takes its colour. Connected by `bind_setup!`. The feature `gl` lets the graphics card draw; without one the CPU draws the same scene. Guide: `docs/setup.en.md`.
+- `SetupLayout`: bộ cài một màn hình 760x500 cho cài, cập nhật, lỗi và gỡ, tiếng Việt và tiếng Anh. Mỗi material có một cảnh lớn lên theo tiến trình, còn logo của app lấy màu dần. Nối bằng `bind_setup!`. Feature `gl` cho card đồ họa vẽ, không có thì CPU vẽ cùng cảnh đó. Hướng dẫn: `docs/setup.md`. / `SetupLayout`: a setup on one screen of 760x500 for install, update, failure and removal, in Vietnamese and English. Each material has a scene that grows with the progress while the app's mark takes its colour. Connected by `bind_setup!`. The feature `gl` lets the graphics card draw; without one the CPU draws the same scene. Guide: `docs/setup.en.md`.
 - `MaterialGround.foot`: cảnh của bộ cài đứng yên ở chân cửa sổ nhỏ, cho cả bốn material và Giáng sinh; thẻ và bảng khay có đường viền trang trí cùng nghề. Nền và thẻ bản tối mang màu của từng material. / `MaterialGround.foot`: the scene of the setup stands still at the foot of a small window, for the four materials and Christmas; cards and the tray panel have a line of trim from the same craft. Dark grounds and cards have the colours of their material.
-- Theme Giáng sinh, `Material.kind` 4: lựa chọn thứ năm cạnh bốn material, bằng len đan, có hoạ tiết, cảnh và tiếng chuông riêng. / The Christmas theme, `Material.kind` 4: a fifth choice beside the four materials, in knitted wool, with a pattern, a scene and bells of its own.
+- Theme Giáng sinh, `Material.kind` 4: lựa chọn thứ năm cạnh bốn material, bằng len đan, có họa tiết, cảnh và tiếng chuông riêng. / The Christmas theme, `Material.kind` 4: a fifth choice beside the four materials, in knitted wool, with a pattern, a scene and bells of its own.
 - Bộ 19 âm thanh cho mỗi material, tính bằng Rust, phát trên Windows (`cino_ui::sound`). Tiếng thông báo bật sẵn, tiếng chạm tắt sẵn. / A set of 19 sounds for each material, computed in Rust, played on Windows (`cino_ui::sound`). Notice sounds are on at first, touch sounds off.
 - `StateCard`, `RollingNumber`, `SplitBar`, `TickMeter` cho số liệu và trạng thái, dùng được với mọi chủ đề. / `StateCard`, `RollingNumber`, `SplitBar`, `TickMeter` for numbers and state, in any theme.
 - `PillButton.progress` tô dần ngay trong nút, `PillButton.confirm` hỏi lại ngay trên nút. `ContextMenu` nhận `icons`, `notes`, `danger`. `Page.fade-edges` cho nội dung mờ dần ở mép còn cuộn được. / `PillButton.progress` fills the button in place, `PillButton.confirm` asks again on the button. `ContextMenu` takes `icons`, `notes`, `danger`. `Page.fade-edges` fades the content where there is more to scroll.
-- Icon `Fluent.keyboard`, `Fluent.keyboard-filled` (web: `cino-keyboard`) cho phím tắt; `Fluent.key` là chìa khoá. / Icons `Fluent.keyboard`, `Fluent.keyboard-filled` (web: `cino-keyboard`) for shortcuts; `Fluent.key` is a door key.
+- Icon `Fluent.keyboard`, `Fluent.keyboard-filled` (web: `cino-keyboard`) cho phím tắt; `Fluent.key` là chìa khóa. / Icons `Fluent.keyboard`, `Fluent.keyboard-filled` (web: `cino-keyboard`) for shortcuts; `Fluent.key` is a door key.
 - Bộ skill thiết kế trong `tools/skills/`: `cino-ui-design`, `-layout`, `-material`, `-motion`, `-sound`, `-logo`, cho cửa sổ nhỏ và lớn, điện thoại, web app, landing, email, bộ cài và theme theo mùa. / Design skills in `tools/skills/`: `cino-ui-design`, `-layout`, `-material`, `-motion`, `-sound`, `-logo`, for small and large windows, phones, web apps, landing pages, email, setup and seasonal themes.
 - `UpdateBlock` có `failed-title` và `can-retry` cho lỗi không phải do tải về. `note` của `ModeCard` và `TrayPanel` tự xuống dòng, phím của `KeyCaps` và tên chế độ lớn theo cỡ chữ. / `UpdateBlock` has `failed-title` and `can-retry` for a failure that is not the download. The `note` of `ModeCard` and `TrayPanel` wraps, and the keys of `KeyCaps` and the mode name grow with the text size.
 
@@ -31,6 +29,10 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 - Giấy phép đổi từ PolyForm Noncommercial sang PolyForm Shield 1.0.0: công ty được dùng, kể cả trong sản phẩm bán ra, miễn là không cạnh tranh với bộ này hoặc sản phẩm làm từ nó. Giải thích ở `COMMERCIAL.md`. Các bản đã phát hành giữ giấy phép cũ. / The license moves from PolyForm Noncommercial to PolyForm Shield 1.0.0: companies may use the kit, also in products they sell, as long as those do not compete with it or with products made with it. Explained in `COMMERCIAL.md`. Versions already released keep their license.
 - Tiêu đề trang và hộp thoại dùng font weight 600 thay cho 700, cả trong app lẫn trên web. Indicator của `SelectorBar` và highlight của `ContextMenu` trượt sang mục mới. / Page and dialog titles use weight 600 instead of 700, in apps and on the web. The mark of `SelectorBar` and the light of `ContextMenu` glide to the new item.
 - Skill `email-templates` và `kit-gates` đổi tên thành `cino-ui-email` và `cino-ui-gates`. / The skills `email-templates` and `kit-gates` are now `cino-ui-email` and `cino-ui-gates`.
+
+### Fixed
+
+- Icon nửa vòng tròn của "Tự động" (`Fluent.dark-theme`, `dark-theme-filled`) có vòng mảnh và mịn như các icon khác. Trước đây FemtoVG vẽ vòng này đậm và gãy nét ở cỡ 14 đến 20px, rõ nhất trên màn hình 100%. / The half-disc icon of Auto (`Fluent.dark-theme`, `dark-theme-filled`) has a thin, smooth ring like the other icons. FemtoVG used to draw that ring heavy and stepped at 14 to 20px, most visibly on a 100% display.
 
 ## [0.15.4] - 2026-12-23
 
@@ -766,7 +768,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.15.4...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/iamcino/Cino-UI/compare/v0.15.4...v0.16.0
 [0.15.4]: https://github.com/iamcino/Cino-UI/compare/v0.15.3...v0.15.4
 [0.15.3]: https://github.com/iamcino/Cino-UI/compare/v0.15.2...v0.15.3
 [0.15.2]: https://github.com/iamcino/Cino-UI/compare/v0.15.1...v0.15.2
