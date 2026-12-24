@@ -9,7 +9,7 @@ Chúng đứng cạnh Cinder và Liquid Glass, không thay đổi hai theme đó
 ## Bật lên
 
 ```toml
-cino-ui = { version = "0.16.0", features = ["windows", "renderer-femtovg", "materials"] }
+cino-ui = { version = "0.16.1", features = ["windows", "renderer-femtovg", "materials"] }
 ```
 
 Export global từ file `.slint` chính của app:

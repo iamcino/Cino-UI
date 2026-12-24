@@ -83,16 +83,16 @@ No layout is mandatory. An app picks, adds and tells its own story.
 
 Copy the [`examples/starter`](examples/starter) folder and change it. Or add the kit to your app, in four places:
 
-**`Cargo.toml`** (current version 0.16.0)
+**`Cargo.toml`** (current version 0.16.1)
 
 ```toml
 [dependencies]
 slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg", "accessibility", "compat-1-2"] }
-cino-ui = { version = "0.16.0", features = ["windows", "renderer-femtovg"] }
+cino-ui = { version = "0.16.1", features = ["windows", "renderer-femtovg"] }
 
 [build-dependencies]
 slint-build = "1.19.1"
-cino-ui = { version = "0.16.0", default-features = false }
+cino-ui = { version = "0.16.1", default-features = false }
 ```
 
 **`build.rs`**

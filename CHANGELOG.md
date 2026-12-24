@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-24
+
 ### Added
 
 - Web: landing kết bằng cảnh của một material (`cino-lp-scene`), icon và tên app ở trên nút tải (`cino-lp-close__app`), cảnh lớn dần khi cuộn tới; `data-cino-material` cho cả trang lấy màu của material đó. Ảnh trong `web/scenes/`, do kit tự vẽ bằng `tools/web_scenes.py`. / Web: a landing page can end in the scene of a material (`cino-lp-scene`), with the icon and name of the app over the button (`cino-lp-close__app`) and the scene growing as the reader arrives; `data-cino-material` gives the page the colour of that material. Pictures in `web/scenes/`, drawn by the kit with `tools/web_scenes.py`.
@@ -784,7 +786,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.16.1...HEAD
+[0.16.1]: https://github.com/iamcino/Cino-UI/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/iamcino/Cino-UI/compare/v0.15.4...v0.16.0
 [0.15.4]: https://github.com/iamcino/Cino-UI/compare/v0.15.3...v0.15.4
 [0.15.3]: https://github.com/iamcino/Cino-UI/compare/v0.15.2...v0.15.3
