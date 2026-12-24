@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-24
+
 ### Added
 
 - Tết, theme mùa thứ hai: `Material.kind: 5`, sơn mài. Chạm vào phím là mài qua các lớp sơn tới lá vàng hoặc son; bộ cài mài dần theo tiến độ tới khi hiện đêm giao thừa bên nồi bánh chưng; 19 tiếng riêng gồm gõ hộp sơn, đàn tranh, trống hội. Có đủ sáng và tối, không kèm file hình hay tiếng. / Tết, the second season: `Material.kind: 5`, polished lacquer. Touching a key grinds through the coats to gold leaf or cinnabar; the setup is polished open as the work goes on, until New Year's Eve by the pot of rice cakes is there; 19 sounds of its own from a lacquered box, a zither and the drum of the festival. Light and dark, with no picture or sound file.
