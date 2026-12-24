@@ -697,11 +697,11 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
             // resting: one turn of an almost dry brush
             let ang = (y - q.height / 2.).atan2(x - q.width / 2.);
             let run = (ang + 2.5).rem_euclid(std::f32::consts::TAU) / std::f32::consts::TAU;
-            let wd = mix(1.25, 0.45, run) * mix(1., 0.8, 1. - k);
+            let wd = mix(1.9, 0.95, run) * mix(1., 0.8, 1. - k);
             let ro = d + 2.6 * k + n1 * 1.8 * k;
             let ring = (1. - (ro.abs() - wd * 0.5).max(0.) * 1.7).clamp(0., 1.);
-            let dry = sm(0.36, 0.56, noise(run * 90., ro * 2.2, 5) + (1. - run) * 0.5);
-            p.over(ink, ring * dry * mix(0.62, 0.34, run) * (1. - on));
+            let dry = sm(0.36, 0.56, noise(run * 90., ro * 2.2, 5) + 0.16 + (1. - run) * 0.5);
+            p.over(ink, ring * dry * mix(0.92, 0.66, run) * (1. - on));
             if q.press > 0. && on < 0.5 {
                 p.over(ink, cov(d + 3.) * 0.05 * q.press);
             }
@@ -831,7 +831,7 @@ fn rule_at(m: Kind, dark: bool, seed: u32, x: f32, y: f32, u: f32) -> Px {
         }
         Kind::Ink => {
             let c = 0.6 + (fbm(x * 0.006, seed as f32, 7) - 0.5) * 2.2;
-            let wd = mix(1.7, 0.5, u) * (0.7 + 0.6 * noise(x * 0.02, 1., seed));
+            let wd = mix(2.2, 1.0, u) * (0.7 + 0.6 * noise(x * 0.02, 1., seed));
             let a = (1. - ((y - c).abs() - wd * 0.5).max(0.) * 1.2).clamp(0., 1.);
             let dry = sm(
                 0.18,
@@ -840,7 +840,7 @@ fn rule_at(m: Kind, dark: bool, seed: u32, x: f32, y: f32, u: f32) -> Px {
             );
             p.over(
                 if dark { [0.9; 3] } else { [0.08; 3] },
-                a * dry * mix(0.42, 0.22, u) * sm(0., 0.01, u) * sm(1., 0.96, u),
+                a * dry * mix(0.66, 0.42, u) * sm(0., 0.01, u) * sm(1., 0.96, u),
             );
         }
     }

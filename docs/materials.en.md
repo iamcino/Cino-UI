@@ -75,7 +75,7 @@ Every part is listed in [Components](components.en.md#materials).
 
 ## The scene at the foot of a window
 
-`foot` of `MaterialGround` brings the scene of the setup to the foot of a window: the lotus scroll of porcelain, the ribbon of glass, folded paper hills, a landscape in ink, the jumper pattern of Christmas. It stands still and is drawn once. Keep that height free and put no text on it.
+`foot` of `MaterialGround` brings the scene of the setup to the foot of a window: the swan on the waves of porcelain, the ribbon of glass, folded paper hills, a landscape in ink, the jumper pattern of Christmas. It stands still and is drawn once. Keep that height free and put no text on it.
 
 ```slint
 MaterialGround {
@@ -83,7 +83,7 @@ MaterialGround {
 }
 ```
 
-`ModeCard` and `TrayPanel` carry a line of trim from the same craft: lotus petals, a line of spectrum, a folded strip, a brush stroke, a row of wool. Where a window has a `foot`, give `ModeCard` `scene: false`: one scene is enough.
+`ModeCard` and `TrayPanel` carry a line of trim from the same craft: waves that come in from one end, a line of spectrum, a folded strip, a brush stroke, a row of wool. Where a window has a `foot`, give `ModeCard` `scene: false`: one scene is enough.
 
 ## Setup
 

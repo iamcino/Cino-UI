@@ -10,7 +10,7 @@ type Paint = Box<dyn Fn(f32, f32) -> Px + Send + Sync>;
 /// Which part of the scene a window shows: left, top, right, bottom.
 fn cut(kind: Kind) -> [f32; 4] {
     match kind {
-        Kind::Porcelain => [22.0, 338.0, 640.0, 497.0],
+        Kind::Porcelain => [260.0, 368.0, 760.0, 500.0],
         Kind::Glass => [20.0, 330.0, 560.0, 500.0],
         Kind::Paper => [0.0, 244.0, 500.0, 496.0],
         _ => [170.0, 318.0, 740.0, 500.0],
@@ -35,8 +35,8 @@ fn view(q: Surface, scale: f32) -> Paint {
     let place = move |x: f32, y: f32| (left + x * across, bottom - (q.height - y) * (bottom - top) / q.height);
     let draw: Paint = match q.kind {
         Kind::Porcelain => {
-            let vine = porcelain::Scroll::new();
-            Box::new(move |x, y| vine.at(x, y, q.dark).0)
+            let pond = porcelain::Pond::new();
+            Box::new(move |x, y| pond.at(x, y, q.dark).0)
         }
         Kind::Glass | Kind::Paper => {
             let mut canvas = Canvas::new(WIDTH, HEIGHT, (scale / across).clamp(0.5, 3.0));
@@ -105,24 +105,18 @@ fn trim(q: Surface) -> Paint {
         let up = h - y;
         let ends = sm(0.0, 1.0, -corner);
         match q.kind {
-            // A row of lotus petals over a ring, as round the foot of a bowl.
+            // Rollers that come in from one end, and two rings of the wheel that run out
+            // to the other: a rim is not filled from edge to edge.
             Kind::Porcelain => {
                 let line: V = if q.dark { [0.58, 0.73, 1.0] } else { [0.07, 0.20, 0.60] };
                 let brush = 0.75 + 0.5 * noise(x * 0.12, y * 0.12, 9);
-                let n = (w / 15.0).round().max(1.0);
-                let u = ((x / w * n).fract() * 2.0 - 1.0).abs();
-                // A petal is round at the shoulder and comes to a point.
-                let edge = |u: f32| 10.5 * (1.0 - u.powf(2.4)).max(0.0).powf(0.62) + 1.2 * (1.0 - u * 5.0).max(0.0);
-                let foot = up - 3.6;
-                let d = (foot - edge(u)).max((u - 0.93) * 7.5);
                 let mark = |d: f32, w: f32| 1.0 - sm(-0.35, 0.55, d.abs() - w * brush);
-                if foot > 0.0 {
-                    let heart = foot - edge((u * 1.75).min(1.0)) * 0.62;
-                    p.over(line, sm(0.6, -0.6, heart) * 0.42);
-                    p.over(line, mark(d, 0.42) * 0.72);
-                }
-                p.over(line, mark(foot, 0.45) * 0.8);
-                p.over(line, mark(up - 1.6, 0.25) * 0.6);
+                let t = x / w;
+                let calm = sm(0.0, 0.06, t) * sm(0.80, 0.55, t);
+                p.over(line, mark(up - 4.0, 0.45) * 0.75 * calm);
+                p.over(line, mark(up - 1.8, 0.22) * 0.55 * calm);
+                let sea = porcelain::rim(w - x, up, q.dark);
+                p.over(sea.c, sea.a * sm(0.52, 0.74, t));
             }
             // White light, taken apart at a cut edge.
             Kind::Glass => {

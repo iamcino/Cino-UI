@@ -402,6 +402,15 @@ fn the_mark(ops: &mut Vec<Op>, pose: &Pose, mark: &Mark, since: f32, gone: f32, 
         let still = Move { by: [0.0; 2], turn: 0.0, size: 1.0, pivot: [658.0, 120.0] };
         let moved = Move { by: [x, y], turn, size, ..still };
         let flash = if ring > 0.0 { (-ring * 2.4).exp() } else { 0.0 };
+        // Clear glass waits where the last piece will land, as the mould does in
+        // the other looks, so that the mark is whole from the start.
+        let waits = if gone > 0.0 { lifted * fades } else { 1.0 - smooth((falling - 0.5) / 0.12) };
+        let place = mark.bars.last().map(|bar| Piece {
+            fill: 0.0,
+            alpha: waits,
+            flash,
+            ..bar.piece(area, pose.dark, &still)
+        });
         let list = mark.bars.iter().enumerate().map(|(i, bar)| {
             let tip = i == last;
             Piece {
@@ -411,10 +420,12 @@ fn the_mark(ops: &mut Vec<Op>, pose: &Pose, mark: &Mark, since: f32, gone: f32, 
                 ..bar.piece(area, pose.dark, if tip { &moved } else { &still })
             }
         });
-        ops.push(Op::Lens(list.collect()));
+        ops.push(Op::Lens(place.into_iter().chain(list).collect()));
         return;
     }
-    ops.push(Op::Layer(Layer { alpha: fades, ..Layer::new(slot::MOLD, area) }));
+    // The dry gaps of the finished strokes show paper, not the first wash.
+    let mold = if pose.look == Look::Ink { fades * (1.0 - 0.75 * smooth(since / TIP)) } else { fades };
+    ops.push(Op::Layer(Layer { alpha: mold, ..Layer::new(slot::MOLD, area) }));
     ops.push(Op::Layer(Layer { mode: Mode::Reveal, reach: fill, ..Layer::new(slot::BODY, area) }));
     if pose.look == Look::Ink {
         // A drop that spreads instead of a piece that falls.

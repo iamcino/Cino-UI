@@ -133,8 +133,8 @@ fn colours(look: Look, dark: bool) -> [V; 4] {
         (Look::Glass, true) => [[0.10, 0.38, 0.98], [0.30, 0.74, 1.0], [0.50, 0.90, 1.0], [0.40, 0.46, 0.58]],
         (Look::Paper, false) => [[0.60, 0.155, 0.085], [0.80, 0.27, 0.155], [0.90, 0.42, 0.20], [0.86, 0.78, 0.67]],
         (Look::Paper, true) => [[0.80, 0.40, 0.17], [1.0, 0.70, 0.38], [1.0, 0.83, 0.56], [0.36, 0.26, 0.20]],
-        (Look::Ink, false) => [[0.06, 0.063, 0.075], [0.10, 0.105, 0.12], [0.10, 0.105, 0.12], [0.60, 0.605, 0.62]],
-        (Look::Ink, true) => [[0.90, 0.905, 0.92], [0.97, 0.972, 0.98], [0.97, 0.972, 0.98], [0.40, 0.405, 0.43]],
+        (Look::Ink, false) => [[0.06, 0.063, 0.075], [0.10, 0.105, 0.12], [0.10, 0.105, 0.12], [0.20, 0.205, 0.225]],
+        (Look::Ink, true) => [[0.90, 0.905, 0.92], [0.97, 0.972, 0.98], [0.97, 0.972, 0.98], [0.76, 0.765, 0.79]],
         (Look::Christmas, false) => [[0.045, 0.300, 0.205], [0.090, 0.450, 0.300], [0.800, 0.125, 0.095], [0.86, 0.80, 0.70]],
         (Look::Christmas, true) => [[0.045, 0.300, 0.205], [0.090, 0.450, 0.300], [0.800, 0.125, 0.095], [0.52, 0.52, 0.56]],
     }
@@ -186,7 +186,14 @@ pub(crate) fn picture(mark: &Mark, look: Look, dark: bool, part: MarkPart, side:
                         - (y - bar.from[1]) * (bar.to[0] - bar.from[0]);
                     let across = across / (bar.to[0] - bar.from[0]).hypot(bar.to[1] - bar.from[1]);
                     let gap = sm(0.62, 0.40, noise(across * 0.62, along * 3.2, 21 + *i as u32) + dry * -0.30 + 0.22);
-                    let alpha = if bare { 0.42 } else { 0.96 };
+                    // Ink gathers at the rim, and each hair of the brush leaves its line.
+                    let pool = sm(-7.0, -0.5, edge);
+                    let hair = noise(across * 0.95, along * 2.2, 33 + *i as u32);
+                    let alpha = if bare {
+                        0.20 + pool * 0.34 + sm(0.45, 0.80, hair) * 0.26
+                    } else {
+                        0.88 + pool * 0.10 - sm(0.55, 0.85, hair) * 0.16
+                    };
                     px.over(c, (1.0 - sm(-1.0, 9.0, edge)) * 0.18 * alpha);
                     px.over(c, (1.0 - sm(-1.1, 0.8, edge)) * (1.0 - gap * dry) * alpha);
                 }

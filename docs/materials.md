@@ -75,7 +75,7 @@ Danh sách đủ các thành phần nằm ở [Component](components.md#chất-l
 
 ## Cảnh ở chân cửa sổ
 
-`foot` của `MaterialGround` đưa cảnh của bộ cài xuống chân cửa sổ: sen dây của Sứ, dải pha lê của Kính, núi gấp của Giấy, sơn thuỷ của Mực, hoạ tiết áo len của Giáng sinh. Cảnh đứng yên và chỉ vẽ một lần. Chừa chiều cao đó, đừng đặt chữ lên.
+`foot` của `MaterialGround` đưa cảnh của bộ cài xuống chân cửa sổ: thiên nga trên sóng của Sứ, dải pha lê của Kính, núi gấp của Giấy, sơn thuỷ của Mực, hoạ tiết áo len của Giáng sinh. Cảnh đứng yên và chỉ vẽ một lần. Chừa chiều cao đó, đừng đặt chữ lên.
 
 ```slint
 MaterialGround {
@@ -83,7 +83,7 @@ MaterialGround {
 }
 ```
 
-`ModeCard` và `TrayPanel` mang một đường viền cùng nghề: cánh sen, vạch quang phổ, giải giấy gấp, nét bút, hàng len. Cửa sổ đã có `foot` thì cho `ModeCard` `scene: false`, một cảnh là đủ.
+`ModeCard` và `TrayPanel` mang một đường viền cùng nghề: sóng vào từ một đầu, vạch quang phổ, giải giấy gấp, nét bút, hàng len. Cửa sổ đã có `foot` thì cho `ModeCard` `scene: false`, một cảnh là đủ.
 
 ## Bộ cài
 

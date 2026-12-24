@@ -38,14 +38,14 @@ version: 3
   where the brush touched down.
 - Two to three seconds at most after the work is done.
 - Sliding a finished picture into place is not a scene. The picture should come to
-  be: the vine grows, the wash fills, the hill folds up, the mountain soaks in.
+  be: the brush draws, the wash fills, the hill folds up, the mountain soaks in.
 
 ### A cheap way to make a picture come to be
 
 Give each layer a second, gray picture of the same size: an **arrival map**, which
 says when every point is reached. One number from 0 to 1 then reveals the layer.
 
-- Vine: the map follows the stem, so it grows. Lines use the first half of the
+- Porcelain: the map follows the brush, stroke by stroke. Lines use the first half of the
   range and the colour wash the second.
 - Ink: the map follows the brush and the grain of the paper. The front is dark and
   wet, and pales behind.
