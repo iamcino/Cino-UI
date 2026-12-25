@@ -10,7 +10,7 @@ python tools/upgrade_check.py <thư mục app>
 
 Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa), WARN (nên sửa) và INFO (tùy chọn). Thoát với mã 1 khi còn ERROR.
 
-## 0.19.0 lên 0.19.1
+## 0.19.0 lên 0.20.0
 
 App chỉ dùng component thì không phải sửa gì.
 
