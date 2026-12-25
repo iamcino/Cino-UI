@@ -35,14 +35,23 @@ fn crest(b: usize, x: f32) -> f32 {
         - (noise(x * 0.16, 0.7, s + 3) - 0.5) * (2. + h * 0.022)
 }
 pub fn mount(b: usize, dark: bool, fib: &Fibre) -> impl Fn(f32, f32) -> Px + Sync + '_ {
+    // The ridge is asked for several times by every pixel, so it is looked up. It bends too
+    // slowly for a step of a quarter to show.
+    const FROM: f32 = -60.;
+    let line: Vec<f32> = (0..=((W + 120.) * 4.) as usize).map(|i| crest(b, FROM + i as f32 / 4.)).collect();
+    let ridge_at = move |x: f32| {
+        let at = ((x - FROM) * 4.).clamp(0., line.len() as f32 - 1.001);
+        let i = at as usize;
+        mix(line[i], line[i + 1], at - i as f32)
+    };
     move |x, y| {
         let mut p = clear();
         let gx = x * 2.2;
         let gy = y * 2.2;
         let s = 80 + b as u32 * 11;
         let bl = (fbm(gx * 0.05, gy * 0.05, s + 2) - 0.5) * 5.;
-        let t = crest(b, x + bl * 0.6);
-        let sl = (crest(b, x + 2.) - crest(b, x - 2.)) / 4.;
+        let t = ridge_at(x + bl * 0.6);
+        let sl = (ridge_at(x + 2.) - ridge_at(x - 2.)) / 4.;
         let d = (y - t) / (1. + sl * sl * 0.5).sqrt() + bl * 0.4;
         if d < -5. || (y - FOOT[b]) > 40. {
             return p;
@@ -72,12 +81,16 @@ pub fn mount(b: usize, dark: bool, fib: &Fibre) -> impl Fn(f32, f32) -> Px + Syn
                             (i as f32 + hash(i, j, s + 22)) * g,
                             (j as f32 + hash(i, j, s + 23)) * g,
                         );
-                        let dd = qy - crest(b, qx);
+                        let r = 1.1 + 1.5 * hash(i, j, s + 25);
+                        let e = (((x - qx) / 1.35).powi(2) + (y - qy).powi(2)).sqrt() - r;
+                        // Most dots lie elsewhere, and where the ridge runs is dear to ask.
+                        if e >= 0.9 {
+                            continue;
+                        }
+                        let dd = qy - ridge_at(qx);
                         let near = (1. - sm(3., 15. + 12. * noise(qx * 0.03, 2., s + 9), dd))
                             * sm(-3., 1., dd);
                         let grp = sm(0.48, 0.62, noise(qx * 0.026, 5., s + 24));
-                        let r = 1.1 + 1.5 * hash(i, j, s + 25);
-                        let e = (((x - qx) / 1.35).powi(2) + (y - qy).powi(2)).sqrt() - r;
                         m = m.max((1. - sm(-0.7, 0.9, e)) * near * grp);
                     }
                 }

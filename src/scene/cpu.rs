@@ -267,6 +267,7 @@ impl<'a> Shade<'a> {
                 Mode::Glaze => 0.07,
                 Mode::Ink => 0.16,
                 Mode::Polish => 0.13,
+                Mode::Glow => 0.40,
                 _ => 0.05,
             };
             let z = (l.reach * (1.0 + wide) - m) / wide;

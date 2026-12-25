@@ -63,7 +63,8 @@ pub enum Part {
     /// A sunk place: the tray under the keys, the row that is chosen.
     Well,
     /// The painting on the top card: waves under porcelain glaze, hills in ink wash.
-    /// Clear in the other two. With no corner radius the waves fade at the foot.
+    /// With no corner radius the waves fade at the foot. `on` shows it half made and
+    /// `press` only its bare material: see [`Surface::stage`].
     Scene,
     /// Only the shadow around a floating panel, nothing inside it.
     Frame,
@@ -102,6 +103,14 @@ pub struct Surface {
     pub seed: u32,
 }
 impl Surface {
+    /// How much of a scene is there: 2 all of it, 1 half of it, 0 the bare material.
+    pub(crate) fn stage(&self) -> usize {
+        if self.press > 0.5 {
+            0
+        } else {
+            1 + usize::from(self.on <= 0.5)
+        }
+    }
     fn fill(&self) -> V {
         self.accent.map(|v| v as f32 / 255.)
     }
@@ -1316,6 +1325,28 @@ mod tests {
                 };
                 assert!(above(110.) > 1500, "{kind:?}");
                 assert_eq!(above(75.), 0, "{kind:?} draws where the words are");
+            }
+        }
+    }
+    #[test]
+    fn a_scene_has_three_stages_and_none_is_cut_by_the_top_edge() {
+        for i in 0..7 {
+            let kind = Kind::from_index(i);
+            for dark in [false, true] {
+                let shots = [(0., 1.), (1., 0.), (0., 0.)].map(|(on, press)| {
+                    let q = Surface { part: Part::Scene, width: 400., height: 120., radius: 0., dark, on, press, ..key(kind, 0.) };
+                    let b = surface(&q, 1.);
+                    let (w, pad) = (b.width() as usize, PAD as usize);
+                    let top = &b.as_slice()[pad * w..(pad + 3) * w];
+                    assert!(top.iter().all(|p| p.a < 40), "{kind:?} dark {dark}: cut at the top");
+                    b
+                });
+                for (a, b) in [(0, 1), (1, 2), (0, 2)] {
+                    let far = |a: u8, b: u8| a.abs_diff(b) > 12;
+                    let n = shots[a].as_slice().iter().zip(shots[b].as_slice());
+                    let n = n.filter(|(a, b)| far(a.r, b.r) || far(a.a, b.a) || far(a.b, b.b)).count();
+                    assert!(n > 700, "{kind:?} dark {dark}: stages {a} and {b} differ in {n} places");
+                }
             }
         }
     }

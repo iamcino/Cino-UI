@@ -365,6 +365,8 @@ button.cino-m-row:active, a.cino-m-row:active { background: var(--cino-sidebar-s
   cursor: grab;
   touch-action: none;
 }
+.cino-m-sheet__grabber:focus-visible { outline: none; }
+.cino-m-sheet__grabber:focus-visible::before { outline: 2px solid var(--cino-focus-ring); outline-offset: 4px; }
 .cino-m-sheet__grabber::before { content: ""; width: 32px; height: 4px; border-radius: 2px; background: var(--cino-label3); }
 .cino-m-sheet__title { margin: 0; font-size: var(--cino-fs-title); font-weight: 600; }
 @keyframes cino-m-sheet-in { from { transform: translateY(100%); } }

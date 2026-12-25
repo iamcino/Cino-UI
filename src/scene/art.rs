@@ -3,7 +3,7 @@
 
 use super::shape::hex;
 use super::mark::{picture, reached, Mark, MarkPart};
-use super::{christmas, ink, porcelain, tet, Canvas, Look};
+use super::{christmas, hearth, ink, porcelain, tet, Canvas, Look};
 use crate::material::{fibres, hash, Fibre, Px, V};
 
 pub(crate) const W: f32 = super::WIDTH;
@@ -135,6 +135,7 @@ pub(crate) fn list(look: Look) -> &'static [usize] {
         Look::Paper => &[0, 13, 14, 15],
         Look::Porcelain => &[0, 13, 2, 1, 14, 15],
         Look::Ink => &[0, 13, 1, 2, 3, 4, 5, 14, 15],
+        Look::Cinder => &[0, 13, 1, 2, 3, 14, 15],
         // The coat is what shows first.
         Look::Tet => &[0, 13, 1, 14, 15],
         // The present is what shows first.
@@ -210,6 +211,10 @@ pub(crate) fn one(slot: usize, look: Look, dark: bool, scale: f32, mark: &Mark) 
         (12, Look::Christmas) => plain(paint([BOW[2], BOW[3]], scale, christmas::bow())),
         (0, Look::Tet) => plain(paint(full, scale, tet::coat(dark))),
         (1, Look::Tet) => Picture { image: tet::picture(dark, scale), when: times(full, 0.5, tet::when) },
+        (0, Look::Cinder) => plain(paint(full, scale, hearth::ground(dark))),
+        (1, Look::Cinder) => plain(hearth::hearth(dark, false, scale)),
+        (2, Look::Cinder) => Picture { image: hearth::hearth(dark, true, scale), when: times(full, 0.5, hearth::when) },
+        (3, Look::Cinder) => plain(paint(full, scale, hearth::banked(dark))),
         _ => plain(Canvas::new(1.0, 1.0, 1.0)),
     }
 }

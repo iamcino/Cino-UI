@@ -17,6 +17,7 @@ import { Icon, IconData } from "icons.slint";
 import { Fluent } from "fluent.slint";
 import { Lang } from "lang.slint";
 import { Haptics } from "haptics.slint";
+import { Material, MaterialGround, MaterialSurface, MaterialTick } from "material.slint";
 import { PillButton } from "widgets.slint";
 import { SearchBox } from "controls.slint";
 import { MobileBreakpoints, MobilePage, PageAction, ToolbarButton } from "mobile.slint";
@@ -110,8 +111,9 @@ export component SubPage {
                 y: 0px;
                 width: root.docked ? root.width - root.pane-x : root.width;
                 height: root.height;
-                background: Theme.window-bg;
+                background: Material.drawn ? transparent : Theme.window-bg;
                 clip: true;
+                if Material.drawn: MaterialGround { width: 100%; height: 100%; see-through: false; }
                 animate x { duration: root.docked || root.drag > 0px ? 0ms : Motion.slow; easing: root.open ? Curves.decelerate : Curves.accelerate; }
                 // Taps on empty places stay on this page.
                 TouchArea { }
@@ -197,7 +199,8 @@ export component SearchView {
             root.level = 0;
         }
     }
-    Rectangle { background: Theme.window-bg; }
+    if Material.drawn: MaterialGround { width: 100%; height: 100%; see-through: false; }
+    if !Material.drawn: Rectangle { background: Theme.window-bg; }
     TouchArea { }
     fs := FocusScope {
         width: 100%;
@@ -257,7 +260,7 @@ export component SearchView {
                             root.text = h;
                             root.edited(h);
                         }
-                        Rectangle { background: ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent; }
+                        Rectangle { background: ta.pressed ? Material.chosen : ta.has-hover ? Material.hover : transparent; }
                         row-fs := FocusScope {
                             focus-on-click: false;
                             key-pressed(event) => {
@@ -330,7 +333,8 @@ export component Onboarding {
         }
     }
     init => { if (root.auto-focus) { fs.focus(); } }
-    Rectangle { background: Theme.window-bg; }
+    if Material.drawn: MaterialGround { width: 100%; height: 100%; see-through: false; }
+    if !Material.drawn: Rectangle { background: Theme.window-bg; }
     fs := FocusScope {
         width: 100%;
         height: 100%;
@@ -403,7 +407,7 @@ export component Onboarding {
                     width: i == root.current ? 24px : 8px;
                     height: 8px;
                     radius: 4px;
-                    fill: i == root.current ? Theme.accent-fill : Theme.control-off-ring;
+                    fill: i == root.current ? (Material.drawn ? Material.mark : Theme.accent-fill) : Theme.control-off-ring;
                     animate width { duration: Motion.base; easing: Curves.decelerate; }
                 }
             }
@@ -431,7 +435,8 @@ export component AuthPage {
     height: 100%;
     accessible-role: groupbox;
     accessible-label: root.title;
-    Rectangle { background: Theme.window-bg; }
+    if Material.drawn: MaterialGround { width: 100%; height: 100%; see-through: false; }
+    if !Material.drawn: Rectangle { background: Theme.window-bg; }
     flick := Flickable {
         y: root.top-inset;
         height: root.height - root.top-inset - max(root.keyboard, root.bottom-inset);
@@ -492,6 +497,7 @@ export component CardGrid {
         width: root.card-w;
         height: root.card-h;
         property <bool> press-fired: false;
+        property <length> corner: Material.drawn ? min(Material.r-card, root.photo ? 4px : 18px) : root.photo ? 4px : Theme.r-group;
         accessible-role: list-item;
         accessible-label: c.title;
         accessible-description: c.subtitle;
@@ -500,9 +506,10 @@ export component CardGrid {
         accessible-item-index: i;
         accessible-item-count: root.cards.length;
         accessible-action-default => { root.clicked(i); }
+        if Material.drawn && !root.photo: MaterialSurface { width: 100%; height: 100%; radius: card.corner; seed: 1 + Math.mod(i, 3); }
         Rectangle {
-            border-radius: root.photo ? 4px : Theme.r-group;
-            background: Theme.group;
+            border-radius: card.corner;
+            background: Material.drawn ? transparent : Theme.group;
             clip: true;
             Rectangle {
                 y: 0px;
@@ -521,11 +528,11 @@ export component CardGrid {
                 Text { text: c.title; overflow: elide; font-size: Theme.fs-body; font-weight: 600; color: Theme.label; }
                 if c.subtitle != "": Text { text: c.subtitle; overflow: elide; font-size: Theme.fs-sub; color: Theme.label2; }
             }
-            Rectangle { background: ta.pressed ? Theme.sidebar-sel : ta.has-hover ? Theme.sidebar-hover : transparent; }
+            Rectangle { background: ta.pressed ? Material.chosen : ta.has-hover ? Material.hover : transparent; }
         }
         Rectangle {
-            border-radius: root.photo ? 4px : Theme.r-group;
-            border-width: c.selected ? 3px : root.photo ? 0px : 1px;
+            border-radius: card.corner;
+            border-width: c.selected ? 3px : root.photo || Material.drawn ? 0px : 1px;
             border-color: c.selected ? Theme.accent-text : Theme.separator;
         }
         if c.selected: Rectangle {
@@ -533,8 +540,9 @@ export component CardGrid {
             y: 8px;
             width: 24px;
             height: 24px;
-            SmoothRect { width: 24px; height: 24px; radius: 12px; fill: Theme.accent-fill; }
-            Icon { width: 16px; height: 16px; icon: Fluent.checkmark; color: Theme.on-accent; }
+            if Material.drawn: MaterialTick { width: 24px; height: 24px; on: true; }
+            if !Material.drawn: SmoothRect { width: 24px; height: 24px; radius: 12px; fill: Theme.accent-fill; }
+            if !Material.drawn: Icon { width: 16px; height: 16px; icon: Fluent.checkmark; color: Theme.on-accent; }
         }
         fs := FocusScope {
             focus-on-click: false;

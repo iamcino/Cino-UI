@@ -7,6 +7,8 @@ import { Lang } from "lang.slint";
 import { Motion, Curves } from "motion.slint";
 import { Icon, IconData } from "icons.slint";
 import { Fluent } from "fluent.slint";
+import { Glyph } from "glyphs.slint";
+import { MaterialIcon } from "extras.slint";
 import { FocusRing, InputModality } from "focus.slint";
 import { SmoothRect } from "smooth.slint";
 import { Material, MaterialPart, MaterialSurface, MaterialGround, MaterialRule, KeyFace, MaterialButton } from "material.slint";
@@ -235,6 +237,8 @@ export component MaterialRow {
     in property <string> text;
     in property <string> value;
     in property <IconData> icon;
+    // An icon made of the material, in place of `icon`. It warms under the pointer.
+    in property <Glyph> glyph;
     // Keys at the end instead of a value.
     in property <[string]> keys;
     in property <bool> expandable: false;
@@ -256,7 +260,10 @@ export component MaterialRow {
     }
     property <length> row-height: 44px + Theme.line-grow;
     property <bool> has-icon: root.icon.glyph != "" || root.icon.uses-asset || root.icon.stroke != "" || root.icon.parts.length > 0;
-    property <length> start: root.has-icon ? 46px : 16px;
+    property <bool> has-glyph: root.glyph.body != "" || root.glyph.piece != "" || root.glyph.shape != "";
+    property <float> heat: ta.has-hover || (fs.has-focus && InputModality.keyboard) ? 1 : 0;
+    animate heat { duration: Motion.fast; easing: Curves.standard; }
+    property <length> start: root.has-icon || root.has-glyph ? 46px : 16px;
     property <float> opened: root.open && root.expandable ? 1 : 0;
     animate opened { duration: Motion.slow; easing: Curves.decelerate; }
 
@@ -288,7 +295,8 @@ export component MaterialRow {
             stroke-width: Theme.high-contrast && ta.has-hover ? 1px : 0px;
             animate fill { duration: Motion.fast; easing: Curves.standard; }
         }
-        if root.has-icon: Icon { x: 16px; y: (parent.height - 18px) / 2; width: 18px; height: 18px; icon: root.icon; color: Material.ink2; }
+        if root.has-glyph: MaterialIcon { x: 15px; y: (parent.height - 20px) / 2; size: 20px; icon: root.glyph; color: Material.ink2.mix(Material.ink, 1 - root.heat); heat: root.heat; }
+        if root.has-icon && !root.has-glyph: Icon { x: 16px; y: (parent.height - 18px) / 2; width: 18px; height: 18px; icon: root.icon; color: Material.ink2; }
         name := Ink { x: root.start; height: 100%; width: min(self.preferred-width, parent.width - root.start - 40px); text: root.text; overflow: elide; }
         if root.keys.length == 0: Quiet {
             x: name.x + name.width + 12px;

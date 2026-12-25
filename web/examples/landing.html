@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" data-font="be-vietnam-pro">
+<html lang="vi" data-cino-material="porcelain" data-font="be-vietnam-pro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,11 +9,16 @@
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../components.css">
 <link rel="stylesheet" href="../landing.css">
-<script src="../season.js"></script>
+<link rel="stylesheet" href="../materials/material.css">
+<link rel="stylesheet" href="../materials/porcelain.css">
+<link rel="stylesheet" href="../materials/christmas.css">
+<link rel="stylesheet" href="../materials/tet.css">
+<script src="../season.js" data-cino-materials></script>
 <script src="../landing.js" defer></script>
-<!-- The one tone of the page: hue and strength. A page with the colours of a material
-     says data-cino-material="paper" on <body> instead. -->
-<style>:root { --cino-tone-h: 258; --cino-tone-c: 1; }
+<script src="../materials/material.js" defer></script>
+<!-- One material for the whole page. To keep the tone of the app instead, leave the materials out and
+     set :root { --cino-tone-h: 258; --cino-tone-c: 1; }, the hue and strength of every ground. -->
+<style>
 /* The pictures of the docs have a ground of their own: show the window alone */
 .cino-lp-main img { object-view-box: inset(4.62% 3.5% 0 3.5%); }
 .cino-lp-tour__view img { object-view-box: inset(4.62% 3.5% 4.75% 3.5%); }</style>
@@ -36,7 +41,7 @@
         <div>
           <p>Mọi ghi chú nằm trên máy bạn, mở ra là gõ được ngay.</p>
           <div class="cino-lp-actions">
-            <a class="cino-lp-cta" href="#"><svg class="cino-icon" aria-hidden="true"><use href="../icons/sprite.svg#cino-download"/></svg>Tải cho Windows<span class="cino-lp-cta__file">.exe 8 MB</span></a>
+            <a class="cino-lp-cta cino-piece-key" href="#"><svg class="cino-icon" aria-hidden="true"><use href="../icons/sprite.svg#cino-download"/></svg>Tải cho Windows<span class="cino-lp-cta__file">.exe 8 MB</span></a>
           </div>
           <ul class="cino-lp-facts"><li><a href="#">Bản 1.0.0</a></li><li>Windows 11</li><li>Không telemetry</li></ul>
         </div>
@@ -106,7 +111,7 @@
 </main>
 <footer class="cino-lp-field cino-lp-close">
   <div class="cino-lp-wrap">
-    <div class="cino-lp-close__top"><p class="cino-lp-close__app"><img src="../icons/cino-ui.svg" alt="" width="48" height="48">Ghi chú</p><h2 class="cino-lp-title">Tải về, <span class="cino-lp-rest">dùng ngay.</span></h2><a class="cino-lp-cta" href="#"><svg class="cino-icon" aria-hidden="true"><use href="../icons/sprite.svg#cino-download"/></svg>Tải cho Windows</a></div>
+    <div class="cino-lp-close__top"><p class="cino-lp-close__app"><img src="../icons/cino-ui.svg" alt="" width="48" height="48">Ghi chú</p><h2 class="cino-lp-title">Tải về, <span class="cino-lp-rest">dùng ngay.</span></h2><a class="cino-lp-cta cino-piece-key" href="#"><svg class="cino-icon" aria-hidden="true"><use href="../icons/sprite.svg#cino-download"/></svg>Tải cho Windows</a></div>
   </div>
   <div class="cino-lp-scene cino-themed" aria-hidden="true" data-cino-scene="porcelain"><img class="cino-on-light" src="../scenes/porcelain-light.avif" alt="" width="1520" height="1000" loading="lazy"><img class="cino-on-dark" src="../scenes/porcelain-dark.avif" alt="" width="1520" height="1000" loading="lazy"></div>
   <div class="cino-lp-scene cino-themed" aria-hidden="true" data-cino-season="christmas"><img class="cino-on-light" src="../scenes/christmas-light.avif" alt="" width="1520" height="1000" loading="lazy"><img class="cino-on-dark" src="../scenes/christmas-dark.avif" alt="" width="1520" height="1000" loading="lazy"></div>

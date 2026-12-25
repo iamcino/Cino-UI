@@ -4,6 +4,7 @@
 use super::art::{clear, paint};
 use super::lens::Piece;
 use super::{Canvas, Look};
+use crate::cinder::dust;
 use crate::lacquer::{leaf, shell};
 use crate::material::{fbm, hash, m3, mix, noise, sm, Fibre, V};
 use crate::wool::{fuzz, knit, yarn};
@@ -140,6 +141,9 @@ fn colours(look: Look, dark: bool) -> [V; 4] {
         (Look::Christmas, true) => [[0.045, 0.300, 0.205], [0.090, 0.450, 0.300], [0.800, 0.125, 0.095], [0.52, 0.52, 0.56]],
         (Look::Tet, false) => [[0.105, 0.045, 0.032], [0.900, 0.665, 0.270], [0.965, 0.930, 0.860], [0.300, 0.060, 0.035]],
         (Look::Tet, true) => [[0.660, 0.105, 0.060], [0.900, 0.665, 0.270], [0.965, 0.930, 0.860], [0.150, 0.062, 0.040]],
+        // Embers by day, coal that gives its own light by night. Cold, both are black coal.
+        (Look::Cinder, false) => [[0.560, 0.165, 0.070], [0.745, 0.255, 0.085], [0.880, 0.400, 0.140], [0.215, 0.200, 0.190]],
+        (Look::Cinder, true) => [[0.610, 0.170, 0.050], [0.830, 0.310, 0.085], [0.970, 0.530, 0.200], [0.080, 0.074, 0.070]],
     }
 }
 
@@ -159,7 +163,7 @@ pub(crate) fn picture(mark: &Mark, look: Look, dark: bool, part: MarkPart, side:
         .collect();
     let scale = side as f32 / 256.0;
     let paper = look == Look::Paper;
-    let round = if look == Look::Ink { 4.0 } else if paper { 2.5 } else if look == Look::Christmas { 9.0 } else if look == Look::Tet { 5.0 } else { 7.0 };
+    let round = if look == Look::Ink { 4.0 } else if paper { 2.5 } else if look == Look::Christmas { 9.0 } else if look == Look::Tet || look == Look::Cinder { 5.0 } else { 7.0 };
     paint([256.0, 256.0], scale, move |x, y| {
         let mut px = clear();
         for (i, bar) in &bars {
@@ -219,6 +223,18 @@ pub(crate) fn picture(mark: &Mark, look: Look, dark: bool, part: MarkPart, side:
                     }
                     let gloss = (1.0 - (d + 9.4).abs() / 1.8).clamp(0.0, 1.0) * lit.max(0.0).powi(2);
                     px.over([1.0; 3], gloss * if bare { 0.16 } else { 0.42 });
+                }
+                Look::Cinder => {
+                    // Sawn coal: matt, a cut edge one step lighter, and one even heat inside.
+                    let shade: V = if dark { [0.0; 3] } else { [0.16, 0.11, 0.07] };
+                    px.over(shade, soft(3.0, 8.0, 10.0) * if dark { 0.46 } else { 0.26 });
+                    if !bare {
+                        px.over(c, (1.0 - (d.max(0.0) / 24.0)).max(0.0).powi(2) * if dark { 0.42 } else { 0.14 });
+                    }
+                    let cut = sm(-5.0, -1.0, d) * lit.max(0.0);
+                    let cool = if bare { 0.0 } else { 0.16 * sm(-9.0, 0.0, d) };
+                    let face = c.map(|v| v * (1.0 - cool) + cut * if bare { 0.055 } else { 0.02 } + dust(x * 1.7, y * 1.7) * 0.014);
+                    px.over(face, cover(d));
                 }
                 Look::Christmas => {
                     // A stuffed toy, knitted along the bar.

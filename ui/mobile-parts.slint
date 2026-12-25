@@ -18,6 +18,7 @@ import { Icon, IconData } from "icons.slint";
 import { Fluent } from "fluent.slint";
 import { Lang } from "lang.slint";
 import { Haptics } from "haptics.slint";
+import { Material, MaterialPart, MaterialSurface, MaterialSheet, MaterialRule, MaterialField, MaterialTick, MaterialBar, KeyFace } from "material.slint";
 import { ToolbarButton, BottomSheet } from "mobile.slint";
 
 // Keyboard focus and press handling shared by the parts below.
@@ -26,6 +27,8 @@ component Pressable {
     in property <length> ring-radius: Theme.r-control;
     out property <bool> pressed: ta.pressed;
     out property <bool> hovered: ta.has-hover;
+    out property <length> at-x: ta.pressed-x;
+    out property <length> at-y: ta.pressed-y;
     callback clicked();
     width: 100%;
     height: 100%;
@@ -106,7 +109,7 @@ export component SwipeRow inherits Rectangle {
     in property <bool> selected: false;
     in property <bool> last: false;
     // What shows under the content; set it to the list's own colour.
-    in property <color> surface: Theme.window-bg;
+    in property <color> surface: Material.drawn ? Material.sheet : Theme.window-bg;
     callback clicked();
     callback held();
     callback leading-action();
@@ -176,7 +179,7 @@ export component SwipeRow inherits Rectangle {
             background: root.surface;
             animate x { duration: swipe.swiping ? 0ms : Motion.base; easing: Curves.decelerate; }
             Rectangle {
-                background: root.selected ? Theme.sidebar-sel : ta.pressed || ta.has-hover ? Theme.sidebar-hover : transparent;
+                background: root.selected ? Material.chosen : ta.pressed || ta.has-hover ? Material.hover : transparent;
             }
             fs := FocusScope {
                 focus-on-click: false;
@@ -217,7 +220,8 @@ export component SwipeRow inherits Rectangle {
                     Rectangle {
                         width: 24px;
                         height: 24px;
-                        SmoothRect {
+                        if Material.drawn: MaterialTick { width: 24px; height: 24px; on: root.selected; down: ta.pressed; }
+                        if !Material.drawn: SmoothRect {
                             width: 24px;
                             height: 24px;
                             radius: 12px;
@@ -225,12 +229,13 @@ export component SwipeRow inherits Rectangle {
                             stroke: root.selected ? transparent : Theme.control-off-ring;
                             stroke-width: 1.5px;
                         }
-                        if root.selected: Icon { width: 16px; height: 16px; icon: Fluent.checkmark; color: Theme.on-accent; }
+                        if root.selected && !Material.drawn: Icon { width: 16px; height: 16px; icon: Fluent.checkmark; color: Theme.on-accent; }
                     }
                 }
                 HorizontalLayout { horizontal-stretch: 1; spacing: 12px; @children }
             }
-            if !root.last: Rectangle { x: 16px; y: parent.height - 1px; width: parent.width - 16px; height: 1px; background: Theme.separator; }
+            if !root.last && Material.drawn: MaterialRule { x: 16px; y: parent.height - 3px; width: parent.width - 16px; }
+            if !root.last && !Material.drawn: Rectangle { x: 16px; y: parent.height - 1px; width: parent.width - 16px; height: 1px; background: Theme.separator; }
             FocusRing { focused: fs.has-focus; x: 2px; y: 2px; width: parent.width - 4px; height: parent.height - 4px; }
         }
     }
@@ -255,7 +260,8 @@ export component Snackbar {
     accessible-role: AccessibleRole.text;
     accessible-label: root.text;
     accessible-live-region: polite;
-    SmoothRect {
+    if Material.drawn: MaterialSheet { width: root.bar-w; height: 100%; }
+    if !Material.drawn: SmoothRect {
         width: root.bar-w;
         height: parent.height;
         radius: Theme.r-group;
@@ -346,7 +352,18 @@ export component FilterChips {
                 changed only => {
                     if (root.single && root.only != i && c.selected) { c.selected = false; }
                 }
-                SmoothRect {
+                face := KeyFace {
+                    visible: Material.drawn;
+                    width: 100%;
+                    height: 100%;
+                    on: c.selected;
+                    down: press.pressed;
+                    hover: press.hovered;
+                    seed: i + 3;
+                    touch-x: press.hovered ? press.at-x : self.width / 2;
+                    touch-y: press.hovered ? press.at-y : self.height / 2;
+                }
+                if !Material.drawn: SmoothRect {
                     width: parent.width;
                     height: parent.height;
                     radius: Theme.r-control;
@@ -355,11 +372,14 @@ export component FilterChips {
                     stroke-width: 1px;
                 }
                 chip := HorizontalLayout {
+                    y: Material.drawn ? face.sink : 0px;
+                    width: 100%;
+                    height: 100%;
                     padding-left: c.selected ? 10px : 14px;
                     padding-right: 14px;
                     spacing: 6px;
-                    if c.selected: VerticalLayout { alignment: center; Icon { width: 16px; height: 16px; icon: Fluent.checkmark; color: Theme.on-accent; } }
-                    Text { text: c.text; vertical-alignment: center; font-size: Theme.fs-body; font-weight: 500; color: c.selected ? Theme.on-accent : Theme.label; }
+                    if c.selected: VerticalLayout { alignment: center; Icon { width: 16px; height: 16px; icon: Fluent.checkmark; color: Material.on-fill; } }
+                    Text { text: c.text; vertical-alignment: center; font-size: Theme.fs-body; font-weight: 500; color: Material.drawn ? Material.on-fill.mix(Material.ink, face.legend) : c.selected ? Theme.on-accent : Theme.label; }
                 }
                 press := Pressable { clicked => { root.flip(i); } }
             }
@@ -403,7 +423,7 @@ export component ActionSheet {
                     x: -8px;
                     width: parent.width + 16px;
                     border-radius: Theme.r-group;
-                    background: press.pressed ? Theme.sidebar-sel : press.hovered ? Theme.sidebar-hover : transparent;
+                    background: press.pressed ? Material.chosen : press.hovered ? Material.hover : transparent;
                 }
                 HorizontalLayout {
                     spacing: 16px;
@@ -445,7 +465,8 @@ export component NowBar {
     accessible-action-default => { root.clicked(); }
     Rectangle {
         width: root.bar-w;
-        SmoothRect {
+        if Material.drawn: MaterialSheet { width: 100%; height: 100%; }
+        if !Material.drawn: SmoothRect {
             width: parent.width;
             height: parent.height;
             radius: 16px;
@@ -490,9 +511,12 @@ export component NowBar {
             y: parent.height - 5px;
             width: parent.width - 48px;
             height: 3px;
-            border-radius: 1.5px;
-            background: Theme.separator;
-            Rectangle { x: 0px; width: parent.width * clamp(root.progress, 0, 1); border-radius: 1.5px; background: Theme.accent-fill; }
+            if Material.drawn: MaterialBar { width: 100%; height: 100%; part: root.progress; }
+            if !Material.drawn: Rectangle {
+                border-radius: 1.5px;
+                background: Theme.separator;
+                Rectangle { x: 0px; width: parent.width * clamp(root.progress, 0, 1); border-radius: 1.5px; background: Theme.accent-fill; }
+            }
         }
     }
 }
@@ -523,7 +547,9 @@ export component OtpField {
         width: root.box-w;
         height: root.height;
         property <bool> here: input.has-focus && i == min(root.text.character-count, root.length - 1);
-        SmoothRect {
+        if Material.drawn: MaterialField { width: 100%; height: 100%; active: cell.here; seed: i + 8; }
+        if Material.drawn && root.error: Rectangle { border-radius: Material.r-small; border-width: 2px; border-color: Theme.danger-text; }
+        if !Material.drawn: SmoothRect {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
@@ -716,16 +742,24 @@ export component DatePicker {
             accessible-checkable: true;
             accessible-checked: self.on;
             accessible-action-default => { root.pick(self.date); }
-            SmoothRect {
+            if Material.drawn && day.on: MaterialSurface {
                 width: min(parent.width, parent.height) - 4px;
                 height: self.width;
-                radius: self.width / 2;
+                part: MaterialPart.key;
+                on: 1;
+                radius: Material.paper ? Material.r-key : self.width / 2;
+                seed: 7;
+            }
+            if !Material.drawn || !day.on: SmoothRect {
+                width: min(parent.width, parent.height) - 4px;
+                height: self.width;
+                radius: Material.paper ? Material.r-key : self.width / 2;
                 fill: day.on ? Theme.accent-fill : touch.pressed ? Theme.sidebar-sel : touch.has-hover ? Theme.sidebar-hover : transparent;
                 stroke: day.is-today && !day.on ? Theme.accent-text : transparent;
                 stroke-width: 1.5px;
             }
             FocusRing { focused: grid.has-focus && day.on; width: min(parent.width, parent.height); height: self.width; }
-            Text { text: n + 1; font-size: Theme.fs-body; font-weight: day.on || day.is-today ? 600 : 400; color: day.on ? Theme.on-accent : day.is-today ? Theme.accent-text : Theme.label; }
+            Text { text: n + 1; font-size: Theme.fs-body; font-weight: day.on || day.is-today ? 600 : 400; color: day.on ? Material.on-fill : day.is-today ? Theme.accent-text : Theme.label; }
             touch := TouchArea {
                 enabled: day.open;
                 clicked => { InputModality.pointer(); grid.focus(); root.pick(day.date); }
@@ -766,7 +800,8 @@ component TimeWheel {
     Rectangle {
         y: 48px;
         height: 64px + Theme.line-grow;
-        SmoothRect {
+        if Material.drawn: MaterialField { width: 100%; height: 100%; radius: Material.r-well; active: fs.has-focus; }
+        if !Material.drawn: SmoothRect {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-group;

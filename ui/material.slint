@@ -255,6 +255,8 @@ export component MaterialSurface inherits Rectangle {
     // be, and stretched on the way there.
     in property <bool> steady: false;
     in property <length> end-width: root.width;
+    // For a scene: 2 all of it, 1 half of it, 0 the bare material it is made of.
+    in property <int> stage: 2;
 
     if root.part == MaterialPart.card && Material.clear && Material.card-cover > 0: SmoothRect {
         width: root.width;
@@ -280,7 +282,8 @@ export component MaterialSurface inherits Rectangle {
         wide: root.end-width;
         tall: root.height;
         source: Material.surface(Material.kind, root.part == MaterialPart.key ? 0 : root.part == MaterialPart.card ? 1 : root.part == MaterialPart.well ? 2 : root.part == MaterialPart.scene ? 3 : 4,
-            self.paint-width, self.paint-height, root.radius, Theme.dark, Material.fill, root.on, root.press, root.glow, root.touch-x, root.touch-y, root.seed, 1px / 1phx);
+            self.paint-width, self.paint-height, root.radius, Theme.dark, Material.fill,
+            root.part == MaterialPart.scene ? (root.stage == 1 ? 1 : 0) : root.on, root.part == MaterialPart.scene ? (root.stage == 0 ? 1 : 0) : root.press, root.glow, root.touch-x, root.touch-y, root.seed, 1px / 1phx);
     }
     if root.warms && Material.cinder: Warmth { width: root.width; height: root.height; radius: root.radius; }
     if !Material.drawn && root.part != MaterialPart.scene && root.part != MaterialPart.frame: SmoothRect {
@@ -306,6 +309,11 @@ export component MaterialGround inherits Rectangle {
     // Height of the scene at the foot of the window, 0 for none. Leave that much
     // free of text; 100px to 120px suits a small window.
     in property <length> foot: 0px;
+    // How much of the scene is there: 2 all of it, 1 half of it, 0 the bare material. An app
+    // can tell a state with it; it goes from one to the other step by step.
+    in property <int> foot-stage: 2;
+    property <float> made: clamp(root.foot-stage, 0, 2);
+    animate made { duration: Motion.reduced ? 0ms : 360ms; easing: ease-in-out; }
     if !Material.drawn: Rectangle { background: Theme.window-bg; }
     if Material.drawn && !root.clear: SteadyImage {
         width: 100%;
@@ -320,7 +328,20 @@ export component MaterialGround inherits Rectangle {
     if root.clear: Rectangle {
         background: @linear-gradient(155deg, #ffffff.with-alpha(Theme.dark ? 0.09 : 0.32) 0%, #ffffff.with-alpha(0.0) 42%);
     }
-    if Material.drawn && root.foot > 0px: MaterialSurface { x: 0px; y: root.height - root.foot; width: 100%; height: root.foot; part: MaterialPart.scene; radius: 0px; }
+    // One picture for each stage, painted when it is first seen and kept. The one above
+    // comes in over the one below, which goes so that what both show keeps its strength.
+    for i in Material.drawn && root.foot > 0px ? 3 : 0: MaterialSurface {
+        property <float> over: root.made - i;
+        x: 0px;
+        y: root.height - root.foot;
+        width: root.width;
+        height: root.foot;
+        part: MaterialPart.scene;
+        radius: 0px;
+        stage: i;
+        visible: self.over > -1 && self.over < 1;
+        opacity: self.over <= 0 ? 1 + self.over : (1 - self.over) / (1 - 0.9 * self.over);
+    }
     @children
 }
 
@@ -541,15 +562,18 @@ export component SwitchFace inherits Rectangle {
         height: root.height - 8px;
         opacity: spot.rest;
         if !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.key; radius: Material.paper ? 2px : Material.christmas ? 7px : Material.tet ? 4px : parent.height / 2; seed: 7; }
-        // Dark or clear knobs carry the colour of the words, so the place is seen at a glance.
-        if Material.ink-kind || Material.glass || Theme.dark: SmoothRect {
+        // A knob at rest carries the colour of the words, so its place is seen at a glance: pale
+        // porcelain, paper, wool and ash would be lost on their own pale groove. On, by day, these
+        // are bare again: the coloured groove around them tells the place.
+        if Material.drawn: SmoothRect {
+            property <bool> bare: !(Material.ink-kind || Material.glass || Theme.dark);
             property <length> inset: Material.ink-kind ? 0px : 1.5px;
             x: self.inset;
             y: self.inset;
             width: parent.width - 2 * self.inset;
             height: parent.height - 2 * self.inset;
             radius: Material.paper ? 1px : Material.christmas ? 5.5px : Material.tet ? 2.5px : self.height / 2;
-            fill: Material.on-fill.mix(Material.ink2, root.at);
+            fill: self.bare ? Material.ink2.with-alpha(0.86 * (1 - root.at)) : Material.on-fill.mix(Material.ink2, root.at);
         }
     }
 }

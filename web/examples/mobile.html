@@ -14,9 +14,20 @@
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../app.css">
 <link rel="stylesheet" href="../mobile.css">
+<link rel="stylesheet" href="../materials/material.css">
+<link rel="stylesheet" href="../materials/porcelain.css">
+<link rel="stylesheet" href="../materials/glass.css">
+<link rel="stylesheet" href="../materials/paper.css">
+<link rel="stylesheet" href="../materials/ink.css">
+<link rel="stylesheet" href="../materials/christmas.css">
+<link rel="stylesheet" href="../materials/tet.css">
+<link rel="stylesheet" href="../materials/cinder.css">
+<link rel="stylesheet" href="../materials/mobile.css">
 <script src="../theme.js"></script>
 <script src="../app.js" defer></script>
 <script src="../mobile.js" defer></script>
+<script src="../materials/material.js" defer></script>
+<style>.cino-m-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 12px 4px; }</style>
 </head>
 <body class="cino-app cino-mobile">
 <nav class="cino-m-nav cino-m-nav--floating" aria-label="Điều hướng">
@@ -158,6 +169,7 @@
         <button class="cino-btn" type="button" data-cino-page-open="intro">Xem lại giới thiệu</button>
       </div>
       <h2 class="cino-m-section">Giao diện</h2>
+      <div class="cino-m-tiles" role="group" aria-label="Chất liệu"><button class="cino-tile" type="button" data-cino-set-material="porcelain"><span>Sứ</span></button><button class="cino-tile" type="button" data-cino-set-material="glass"><span>Kính</span></button><button class="cino-tile" type="button" data-cino-set-material="paper"><span>Giấy</span></button><button class="cino-tile" type="button" data-cino-set-material="ink"><span>Mực</span></button><button class="cino-tile" type="button" data-cino-set-material="christmas"><span>Noel</span></button><button class="cino-tile" type="button" data-cino-set-material="tet"><span>Tết</span></button><button class="cino-tile" type="button" data-cino-set-material="cinder"><span>Cinder</span></button><button class="cino-tile" type="button" data-cino-set-material=""><span>Trơn</span></button></div>
       <ul class="cino-m-list">
         <li><label class="cino-m-row"><span class="cino-m-row__main"><span class="cino-m-row__title">Thanh tab nổi</span><span class="cino-m-row__sub">Viên nang nổi trên nội dung, thu nhỏ khi cuộn xuống</span></span><input type="checkbox" role="switch" class="cino-switch" id="floating" checked></label></li>
         <li><div class="cino-m-row"><span class="cino-m-row__main"><span class="cino-m-row__title">Chế độ màu</span></span>

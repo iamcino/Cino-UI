@@ -615,6 +615,7 @@ fn thumb(look: Look, dark: bool) -> SharedPixelBuffer<Rgba8Pixel> {
         Look::Ink => ([706.0, 300.0], 210.0),
         Look::Christmas => ([548.0, 200.0], 250.0),
         Look::Tet => ([468.0, 396.0], 200.0),
+        Look::Cinder => ([654.0, 400.0], 210.0),
     };
     let scale = SIDE as f32 / wide;
     let mark = Mark { bars: Vec::new(), ..Mark::default() };

@@ -126,10 +126,12 @@ export component SetupLayout inherits Rectangle {
     in property <string> about;
     // 0 to 1, or below 0 when the work cannot say.
     in property <float> progress: -1;
-    // 0 to 3 a material, 4 Christmas, 5 Tết. Others show porcelain.
+    // 0 to 3 a material, 4 Christmas, 5 Tết, 6 Cinder.
     in-out property <int> material: 0;
-    // Offers `Material.season` as a fifth choice. Take it away when the season is over.
+    // Offers `Material.season` as the last choice. Take it away when the season is over.
     in property <bool> season: false;
+    // Offers Cinder too, after the four materials.
+    in property <bool> cinder: false;
     in property <string> option: Lang.t("Mở cùng Windows", "Start with Windows");
     in-out property <bool> option-on: true;
     // The box shown when the app is being removed. Empty hides it.
@@ -165,8 +167,7 @@ export component SetupLayout inherits Rectangle {
     property <bool> busy: root.shown == 2 || root.shown == 6;
     // The colours of the words change together with the scene, not before it.
     property <bool> staged: SetupStage.bound && root.drawn && SetupStage.seen >= 0;
-    // Charcoal has no setup scene of its own: porcelain takes its place.
-    property <int> look: root.staged ? clamp(SetupStage.seen, 0, 5) : root.material > 5 ? 0 : max(0, root.material);
+    property <int> look: root.staged ? clamp(SetupStage.seen, 0, 6) : clamp(root.material, 0, 6);
     property <bool> dim: root.staged ? SetupStage.seen-dark : Theme.dark;
     property <bool> wrapped: root.drawn && root.look == 4 && root.waiting;
     property <string> title: root.shown == 0 ? root.app
@@ -198,6 +199,7 @@ export component SetupLayout inherits Rectangle {
         { ink: #131418, ink2: #45464d, fill: #15161a, on-fill: #ffffff },
         { ink: #0d2b3c, ink2: #2c4a5c, fill: #c22a1c, on-fill: #ffffff },
         { ink: #fff1da, ink2: #f6d3a6, fill: #f0b84c, on-fill: #2c0d04 },
+        { ink: #2a2522, ink2: #5f554e, fill: #a8380f, on-fill: #ffffff },
     ];
     property <[SetupInk]> night: [
         { ink: #eef4ff, ink2: #b7c8ee, fill: #dfe9ff, on-fill: #10255e },
@@ -206,6 +208,7 @@ export component SetupLayout inherits Rectangle {
         { ink: #f2f3f6, ink2: #b6b8c1, fill: #f2f3f6, on-fill: #0c0d10 },
         { ink: #f4f7ff, ink2: #ccd8ec, fill: #d22f23, on-fill: #ffffff },
         { ink: #ffeccb, ink2: #e0c096, fill: #e8ae48, on-fill: #2c0d04 },
+        { ink: #f5eee8, ink2: #c9beb5, fill: #f0802a, on-fill: #1f0b03 },
     ];
     // On the paper card of the present the words are always dark.
     property <SetupInk> set: !root.drawn ? { ink: Theme.label, ink2: Theme.label2, fill: Theme.accent-fill, on-fill: Theme.on-accent }
@@ -232,15 +235,18 @@ export component SetupLayout inherits Rectangle {
             root.close();
         } else {
             root.old = root.shown == 1 || (root.shown == 4 && root.old);
-            root.festive = root.material >= 4;
+            root.festive = root.seasonal;
             root.install();
         }
     }
     // Which theme is at a place of the picker, and the other way round.
-    pure function theme(i: int) -> int { return i == 4 ? Material.season : i; }
-    property <int> place: min(root.material, 4);
+    pure function theme(i: int) -> int { return i < 4 ? i : root.cinder && i == 4 ? 6 : Material.season; }
+    property <bool> seasonal: root.material == 4 || root.material == 5;
+    property <int> count: 4 + (root.cinder ? 1 : 0) + (root.season ? 1 : 0);
+    // -1 while the material in use is not among the choices.
+    property <int> place: root.material < 4 ? root.material : root.material == 6 ? (root.cinder ? 4 : -1) : root.season ? root.count - 1 : -1;
     function choose(i: int) {
-        if (i < 0 || i >= (root.season ? 5 : 4) || root.theme(i) == root.material || !root.picks) { return; }
+        if (i < 0 || i >= root.count || root.theme(i) == root.material || !root.picks) { return; }
         SetupStage.from-x = (picker.x + (i + 0.5) * picker.cell) / 1px;
         SetupStage.from-y = (picker.y + picker.height / 2) / 1px;
         root.material = root.theme(i);
@@ -251,7 +257,7 @@ export component SetupLayout inherits Rectangle {
     changed given => { root.tell(); }
     changed progress => { root.tell(); }
     changed state => {
-        if (root.state == SetupState.upgrade) { root.old = true; root.festive = root.season && root.material >= 4; }
+        if (root.state == SetupState.upgrade) { root.old = true; root.festive = root.season && root.seasonal; }
         if (root.state == SetupState.start) { root.old = false; }
     }
 
@@ -395,7 +401,7 @@ export component SetupLayout inherits Rectangle {
                         y: go.sink;
                         width: 100%;
                         height: 100%;
-                        radius: root.look == 2 || root.wrapped ? 7px : go.height / 2;
+                        radius: root.look == 2 || root.look == 6 || root.wrapped ? 7px : go.height / 2;
                         fill: gt.has-hover && !go.down ? root.set.fill.mix(root.set.on-fill, 90%) : root.set.fill;
                     }
                     name := Text { x: 0px; y: go.sink; width: 100%; height: 100%; text: root.action; color: root.set.on-fill; font-size: Theme.fs-body + 3px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
@@ -426,7 +432,7 @@ export component SetupLayout inherits Rectangle {
                             if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
                         }
                     }
-                    FocusRing { focused: gf.has-focus; radius: root.look == 2 || root.wrapped ? 11px : go.height / 2 + 4px; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
+                    FocusRing { focused: gf.has-focus; radius: root.look == 2 || root.look == 6 || root.wrapped ? 11px : go.height / 2 + 4px; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
                     gt := TouchArea {
                         enabled: root.action != "";
                         pointer-event(event) => {
@@ -444,8 +450,8 @@ export component SetupLayout inherits Rectangle {
 
     // The themes, each a small round view into its scene.
     picker := Rectangle {
-        property <length> cell: 62px;
-        property <int> count: root.season ? 5 : 4;
+        property <int> count: root.count;
+        property <length> cell: self.count > 5 ? 58px : 62px;
         property <bool> live: root.picks && root.drawn;
         x: 37px;
         y: parent.height - 78px;
@@ -487,7 +493,7 @@ export component SetupLayout inherits Rectangle {
             width: picker.cell;
             height: picker.height;
             accessible-role: radio-button;
-            accessible-label: i == 4 ? Material.season-name : Material.names[i];
+            accessible-label: i < 4 ? Material.names[i] : root.theme(i) == 6 ? Material.cinder-name : Material.season-name;
             accessible-checkable: true;
             accessible-checked: self.on;
             accessible-item-index: i;
@@ -498,7 +504,7 @@ export component SetupLayout inherits Rectangle {
             if self.on: SmoothRect { width: parent.side + 10px; height: self.width; radius: self.width / 2; fill: root.set.fill; }
             SmoothRect { width: parent.side + 4px; height: self.width; radius: self.width / 2; fill: white; }
             // Until its picture is painted.
-            SmoothRect { width: parent.side; height: self.width; radius: self.width / 2; fill: [#9fb6e4, #bfe0ee, #e6a878, #8d8f96, #1c4a34, #8a1a10][root.theme(i)]; }
+            SmoothRect { width: parent.side; height: self.width; radius: self.width / 2; fill: [#9fb6e4, #bfe0ee, #e6a878, #8d8f96, #1c4a34, #8a1a10, #3a322d][root.theme(i)]; }
             if root.theme(i) < SetupStage.thumbs.length: Image { width: parent.side; height: parent.side; source: SetupStage.thumbs[root.theme(i)]; image-rendering: smooth; }
             FocusRing { focused: ps.has-focus && parent.on; radius: 33px; width: parent.side + 16px; height: self.width; }
             pt := TouchArea {
@@ -539,7 +545,7 @@ export component SetupLayout inherits Rectangle {
         Icon { width: 14px; height: 14px; icon: Fluent.dismiss; color: root.top; }
     }
     init => {
-        if (root.state == SetupState.upgrade) { root.old = true; root.festive = root.season && root.material >= 4; }
+        if (root.state == SetupState.upgrade) { root.old = true; root.festive = root.season && root.seasonal; }
         root.tell();
         if (root.focus-first) { gf.focus(); }
     }

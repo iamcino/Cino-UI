@@ -129,4 +129,6 @@
 :root[data-cino-material="ink"] :is(.cino-piece-well, .cino-input, .cino-select > select, .cino-number > input) {
   background: linear-gradient(90deg, var(--cino-label) 60%, var(--cino-label2)) 50% calc(100% - 2px) / calc(100% - 4px) 2px no-repeat;
 }
+/* A switch that is off is an empty ring of ink; without it only the dot would be left. */
+:root[data-cino-material="ink"] .cino-switch:not(:checked) { border-radius: var(--cino-r-control); box-shadow: inset 0 0 0 1.5px var(--cino-label2); }
 }

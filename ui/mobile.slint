@@ -31,6 +31,7 @@ import { Icon, IconData } from "icons.slint";
 import { Fluent } from "fluent.slint";
 import { Lang } from "lang.slint";
 import { Haptics } from "haptics.slint";
+import { Material, MaterialPart, MaterialSurface, MaterialGround, MaterialRule, MaterialSheet, KeyFace } from "material.slint";
 
 export struct NavDestination {
     text: string,
@@ -72,11 +73,11 @@ export component ToolbarButton {
             width: parent.width;
             height: parent.height;
             radius: parent.height / 2;
-            fill: ta.pressed ? (root.on-accent ? Theme.on-accent.with-alpha(0.24) : Theme.sidebar-sel)
-                : ta.has-hover ? (root.on-accent ? Theme.on-accent.with-alpha(0.14) : Theme.sidebar-hover) : transparent;
+            fill: ta.pressed ? (root.on-accent ? Material.on-fill.with-alpha(0.24) : Material.chosen)
+                : ta.has-hover ? (root.on-accent ? Material.on-fill.with-alpha(0.14) : Material.hover) : transparent;
             animate fill { duration: Motion.fast; easing: Curves.standard; }
         }
-        Icon { icon: root.icon; width: 22px; height: 22px; color: root.on-accent ? Theme.on-accent : Theme.label; }
+        Icon { icon: root.icon; width: 22px; height: 22px; color: root.on-accent ? Material.on-fill : Material.ink; }
         fs := FocusScope {
             enabled: root.enabled;
             key-pressed(event) => {
@@ -110,7 +111,19 @@ export component Fab {
     accessible-role: button;
     accessible-label: root.label;
     accessible-action-default => { root.clicked(); }
-    SmoothRect {
+    face := KeyFace {
+        visible: Material.drawn;
+        width: 100%;
+        height: 100%;
+        on: true;
+        latches: false;
+        down: ta.pressed;
+        hover: ta.has-hover;
+        seed: 9;
+        touch-x: ta.pressed-x;
+        touch-y: ta.pressed-y;
+    }
+    if !Material.drawn: SmoothRect {
         width: parent.width;
         height: parent.height;
         radius: 16px;
@@ -121,17 +134,20 @@ export component Fab {
         animate fill, shadow-blur { duration: Motion.fast; easing: Curves.standard; }
     }
     row := HorizontalLayout {
+        y: Material.drawn ? face.sink : 0px;
+        width: 100%;
+        height: 100%;
         padding-left: 16px;
         padding-right: root.text == "" ? 16px : 20px;
         spacing: 12px;
         alignment: center;
-        Icon { icon: root.icon; width: 24px; height: 24px; color: Theme.on-accent; y: (parent.height - self.height) / 2; }
+        Icon { icon: root.icon; width: 24px; height: 24px; color: Material.on-fill; y: (parent.height - self.height) / 2; }
         if root.text != "": Text {
             text: root.text;
             vertical-alignment: center;
             font-size: Theme.fs-heading;
             font-weight: 600;
-            color: Theme.on-accent;
+            color: Material.on-fill;
         }
     }
     fs := FocusScope {
@@ -183,16 +199,45 @@ component NavItem {
     property <length> pill-h: root.inline ? 40px : 32px;
     property <length> stack-h: root.pill-h + (root.show-label ? 4px + label.preferred-height : 0px);
 
+    // 0 to 1: how far the key under the icon has taken the colour.
+    property <float> lit: !Material.drawn ? 0 : root.wide ? root.shown : face.legend;
+    property <float> shown: root.selected ? 1 : 0;
+    animate shown { duration: Motion.base; easing: Curves.decelerate; }
+
     pill := Rectangle {
         x: (parent.width - root.pill-w) / 2;
         y: root.inline ? (parent.height - root.pill-h) / 2 : (parent.height - root.stack-h) / 2;
         width: root.pill-w;
         height: root.pill-h;
-        SmoothRect {
+        // The chosen place is a key of the material, pressed where the finger was.
+        face := KeyFace {
+            visible: Material.drawn && !root.wide;
+            width: 100%;
+            height: 100%;
+            on: self.visible && root.selected;
+            bare: true;
+            down: ta.pressed;
+            hover: ta.has-hover;
+            radius: min(Material.r-key, root.pill-h / 2);
+            seed: root.index + 3;
+            touch-x: ta.has-hover ? ta.pressed-x - pill.x : self.width / 2;
+            touch-y: ta.has-hover ? ta.pressed-y - pill.y : self.height / 2;
+        }
+        // A key as wide as the rail is painted once and fades in.
+        if Material.drawn && root.wide && root.shown > 0: MaterialSurface {
+            width: 100%;
+            height: 100%;
+            part: MaterialPart.key;
+            on: 1;
+            press: Material.porcelain || Material.paper || Material.christmas || Material.tet ? 1 : 0;
+            seed: root.index + 3;
+            opacity: root.shown;
+        }
+        if !Material.drawn || !root.selected: SmoothRect {
             width: parent.width;
             height: parent.height;
-            radius: parent.height / 2;
-            fill: root.selected ? Theme.sidebar-sel : ta.pressed ? Theme.sidebar-hover.darker(5%) : ta.has-hover ? Theme.sidebar-hover : transparent;
+            radius: Material.drawn ? min(Material.r-key, self.height / 2) : self.height / 2;
+            fill: Material.drawn ? (ta.has-hover || ta.pressed ? Material.hover : transparent) : root.selected ? Theme.sidebar-sel : ta.pressed ? Theme.sidebar-hover.darker(5%) : ta.has-hover ? Theme.sidebar-hover : transparent;
             stroke: root.selected && Theme.high-contrast ? Theme.sel-outline : transparent;
             stroke-width: Theme.high-contrast ? 2px : 0px;
             animate fill { duration: Motion.base; easing: Curves.decelerate; }
@@ -203,7 +248,7 @@ component NavItem {
             width: 24px;
             height: 24px;
             icon: root.selected && root.has-selected-icon ? root.item.selected-icon : root.item.icon;
-            color: root.selected ? Theme.accent-text : Theme.label2;
+            color: Material.drawn ? Material.on-fill.mix(Material.ink2, root.lit) : root.selected ? Theme.accent-text : Theme.label2;
         }
         if root.inline && root.show-label: Text {
             x: 16px + 24px + (root.wide ? 12px : 8px);
@@ -212,7 +257,7 @@ component NavItem {
             text: root.item.text;
             font-size: Theme.fs-sub;
             font-weight: 600;
-            color: root.selected ? Theme.label : Theme.label2;
+            color: Material.drawn ? Material.on-fill.mix(Material.ink2, root.lit) : root.selected ? Theme.label : Theme.label2;
         }
         // Badge on the icon's top-right corner.
         if root.item.badge != "": Rectangle {
@@ -222,6 +267,8 @@ component NavItem {
             width: self.dot ? 8px : max(16px, badge-text.preferred-width + 8px);
             height: self.dot ? 8px : 16px;
             SmoothRect { width: parent.width; height: parent.height; radius: parent.height / 2; fill: Theme.danger; }
+            // On a key of the same red the badge needs an edge to be told from it.
+            if Material.drawn && root.selected: SmoothRect { x: -1.5px; y: -1.5px; width: parent.width + 3px; height: parent.height + 3px; radius: self.height / 2; stroke: Material.on-fill; stroke-width: 1.5px; }
             badge-text := Text {
                 visible: !parent.dot;
                 text: root.item.badge;
@@ -313,8 +360,9 @@ export component NavBar {
     }
 
     if !root.floating: Rectangle {
-        background: Theme.group;
-        Rectangle { y: 0px; height: 1px; background: Theme.separator; }
+        background: Material.drawn ? Material.sheet : Theme.group;
+        if Material.drawn: MaterialRule { y: -1px; width: 100%; }
+        if !Material.drawn: Rectangle { y: 0px; height: 1px; background: Theme.separator; }
         HorizontalLayout {
             y: 0px;
             height: root.bar-h;
@@ -345,7 +393,8 @@ export component NavBar {
         width: root.mini ? root.bar-h : root.full-w;
         height: root.bar-h;
         animate width { duration: Motion.base; easing: Curves.decelerate; }
-        SmoothRect {
+        if Material.drawn: MaterialSheet { width: 100%; height: 100%; }
+        if !Material.drawn: SmoothRect {
             width: parent.width;
             height: parent.height;
             radius: parent.height / 2;
@@ -358,7 +407,7 @@ export component NavBar {
         }
         // Rounded clip, so the shadow above stays outside it.
         Rectangle {
-            border-radius: parent.height / 2;
+            border-radius: Material.drawn ? Material.r-card : parent.height / 2;
             clip: true;
             if !root.mini: HorizontalLayout {
                 padding-left: 6px;
@@ -388,7 +437,8 @@ export component NavBar {
         y: 0px;
         width: root.search-w;
         height: root.bar-h;
-        SmoothRect {
+        if Material.drawn: MaterialSheet { width: 100%; height: 100%; }
+        if !Material.drawn: SmoothRect {
             width: parent.width;
             height: parent.height;
             radius: parent.height / 2;
@@ -437,8 +487,8 @@ export component NavRail {
             root.selected(i);
         }
     }
-    Rectangle { background: Theme.sidebar-bg; }
-    Rectangle { x: parent.width - 1px; width: 1px; background: Theme.separator; }
+    Rectangle { background: Material.pane; }
+    Rectangle { x: parent.width - 1px; width: 1px; background: Material.drawn ? Material.pane-edge : Theme.separator; }
     VerticalLayout {
         padding-top: root.top-inset + 12px;
         padding-bottom: 12px;
@@ -499,10 +549,11 @@ export component TopAppBar {
     property <length> big-h: root.large ? (52px + 1.6 * Theme.line-grow) * (1 - clamp(root.collapse, 0, 1)) : 0px;
     height: root.top-inset + root.bar-h + root.big-h;
     Rectangle {
-        background: root.raised ? Theme.group : Theme.window-bg;
+        background: root.raised ? (Material.drawn ? Material.sheet : Theme.group) : Material.drawn ? Material.sheet.with-alpha(0) : Theme.window-bg;
         animate background { duration: Motion.base; easing: Curves.standard; }
     }
-    if root.raised: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.separator; }
+    if root.raised && Material.drawn: MaterialRule { y: parent.height - 3px; width: 100%; }
+    if root.raised && !Material.drawn: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.separator; }
     HorizontalLayout {
         y: root.top-inset;
         height: root.bar-h;
@@ -671,7 +722,9 @@ export component FloatingToolbar {
     horizontal-stretch: 0;
     accessible-role: groupbox;
     accessible-label: root.label;
-    SmoothRect {
+    if Material.drawn && root.vibrant: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.key; on: 1; seed: 5; }
+    if Material.drawn && !root.vibrant: MaterialSheet { width: 100%; height: 100%; }
+    if !Material.drawn: SmoothRect {
         width: parent.width;
         height: parent.height;
         radius: parent.height / 2;
@@ -765,7 +818,8 @@ export component BottomSheet {
             accessible-role: groupbox;
             accessible-label: root.title;
             TouchArea { }
-            SmoothRect {
+            if Material.drawn: MaterialSheet { width: 100%; height: 100%; }
+            if !Material.drawn: SmoothRect {
                 width: parent.width;
                 height: parent.height;
                 radius: 28px;
@@ -875,7 +929,8 @@ export component MobileShell {
             root.selected(i);
         }
     }
-    Rectangle { background: Theme.window-bg; }
+    if Material.drawn: MaterialGround { width: 100%; height: 100%; see-through: false; }
+    if !Material.drawn: Rectangle { background: Theme.window-bg; }
     rail := NavRail {
         visible: root.window-class > 0;
         x: root.inset-left;

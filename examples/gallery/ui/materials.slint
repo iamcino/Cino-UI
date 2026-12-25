@@ -3,7 +3,7 @@
 
 import {
     Theme, Lang, Fluent, Page, GroupBox, Segmented, Switch, ToggleRow, PillButton, SelectorBar, ContextMenu,
-    Material, MaterialGround, MaterialSurface, MaterialKey, MaterialButton, MaterialSwitch,
+    Material, MaterialGround, MaterialSurface, MaterialKey, MaterialButton, MaterialSwitch, Glyphs,
     KeyPicker, ModeCard, MaterialRow, MaterialOption, TrayPanel, UpdateBlock, UpdateState,
     DropArea, RollingNumber, SplitBar, TickMeter, StateCard,
 } from "@cino-ui";
@@ -48,8 +48,12 @@ export component MaterialsPage inherits Page {
         }
     }
     MaterialGround {
-        height: ground.preferred-height;
+        height: ground.preferred-height + self.foot;
+        // The scene tells the mode: all of it, half of it, the bare material.
+        foot: 120px;
+        foot-stage: 2 - root.mode;
         ground := VerticalLayout {
+            y: 0px;
             width: 100%;
             height: self.preferred-height;
             padding: 24px;
@@ -69,10 +73,10 @@ export component MaterialsPage inherits Page {
                     y: 3px;
                     width: 100%;
                     height: self.preferred-height;
-                    MaterialRow { text: Lang.t("Chuyển bằng phím", "Switch keys"); icon: Fluent.keyboard; keys: ["Ctrl", "Alt", "Shift"]; clicked => { root.status("keys"); } }
+                    MaterialRow { text: Lang.t("Chuyển bằng phím", "Switch keys"); glyph: Glyphs.keyboard; keys: ["Ctrl", "Alt", "Shift"]; clicked => { root.status("keys"); } }
                     method-row := MaterialRow {
                         text: Lang.t("Kiểu gõ", "Input method");
-                        icon: Fluent.edit;
+                        glyph: Glyphs.letters;
                         value: root.method;
                         expandable: true;
                         seed: 15;
@@ -85,7 +89,7 @@ export component MaterialsPage inherits Page {
                             }
                         }
                     }
-                    MaterialRow { text: Lang.t("Gõ tắt", "Shortcuts"); icon: Fluent.flash; value: Lang.t("24 mục", "24 items"); enabled: false; rule: false; }
+                    MaterialRow { text: Lang.t("Gõ tắt", "Shortcuts"); glyph: Glyphs.words; value: Lang.t("24 mục", "24 items"); enabled: false; rule: false; }
                 }
             }
             HorizontalLayout {

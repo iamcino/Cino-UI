@@ -49,7 +49,7 @@ fn fire(f: &[V; 4], t: f32) -> V {
     }
 }
 /// Ash is a fine powder: hardly any grain at arm's length.
-fn dust(x: f32, y: f32) -> f32 {
+pub(crate) fn dust(x: f32, y: f32) -> f32 {
     noise(x * 1.7, y * 1.7, 61) * 0.5 + noise(x * 0.6 + 9.0, y * 0.6, 62) * 0.3 + noise(x * 0.05 + 3.0, y * 0.05, 63) * 0.5 - 0.65
 }
 /// What a face shows at a heat: by night its own light, by day a solid ember in white ash.
@@ -198,7 +198,8 @@ fn bed(q: &Surface, f: &[V; 4], scale: f32, x: f32, y: f32) -> Px {
     let grain = dust(x, y) * 0.02;
     // The coals lie at a third from the right; their heat has no edge.
     let across = (x - w * 0.68) / (w * 0.30).max(60.0);
-    let bed = (-across * across).exp();
+    // Cold ash, a fire that is catching, and one that burns through.
+    let bed = (-across * across).exp() * [0.0, 0.42, 1.0][q.stage()];
     for b in if line { 2..3 } else { 0..3 } {
         let k = b as f32 / 2.0;
         let wave = |step: f32, seed: u32| noise(x / step + b as f32 * 7.3 + q.seed as f32, 0.5, seed) - 0.5;

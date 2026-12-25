@@ -101,7 +101,7 @@ impl Art {
 }
 
 /// Reads the path words M L H V Q C and Z, large ones absolute, small ones relative.
-fn path(d: &str) -> Vec<Vec<P>> {
+pub(crate) fn path(d: &str) -> Vec<Vec<P>> {
     let mut words = Vec::new();
     let mut at = 0;
     let bytes = d.as_bytes();
@@ -189,7 +189,8 @@ const TREE: Place = Place { at: [656.0, 176.0], turn: 0.0, size: 0.36, alpha: 1.
 /// The fire, in the window.
 const FIRE: P = [502.0, 456.0];
 
-fn land(tone: &Tone, trees: bool) -> Art {
+/// `stage` 0 is the hills and the pond, 1 adds the house in its bamboo, 2 the evening in the yard.
+fn land(tone: &Tone, trees: bool, stage: usize) -> Art {
     let mut a = Art { colour: Shapes::default(), of: Shapes::default(), at: HOME, seed: 7 };
     use Of::*;
     // Each hill is the edge of one coat. They run past both sides of the window.
@@ -211,6 +212,9 @@ fn land(tone: &Tone, trees: bool) -> Art {
         let (x, y, l) = (a.between(-120.0, 1750.0), a.between(840.0, 896.0), a.between(30.0, 130.0));
         let (c, of) = if i % 3 > 0 { (AMBER, Lacquer) } else { (GOLD, Gold) };
         a.line(&format!("M{x} {y}h{l}"), c, 2.4, of, 0.8);
+    }
+    if stage == 0 {
+        return a;
     }
     // Bamboo behind the house.
     for i in 0..40 {
@@ -257,6 +261,9 @@ fn land(tone: &Tone, trees: bool) -> Art {
     for _ in 0..40 {
         let (x, y, l) = (a.between(-100.0, 1700.0), a.between(752.0, 812.0), a.between(14.0, 60.0));
         a.line(&format!("M{x} {y}h{l}"), 0x8a3a1a, 2.0, Lacquer, 0.6);
+    }
+    if stage == 1 {
+        return a;
     }
     // The pole of the new year, with its leaves, clay bells and streamer.
     a.at = if trees { POLE } else { HOME };
@@ -406,7 +413,7 @@ fn finish(art: &Art, scale: f32) -> impl Fn(f32, f32) -> Px + Sync {
 
 /// The finished picture, over the whole window.
 pub(crate) fn picture(dark: bool, scale: f32) -> Canvas {
-    let land = finish(&land(if dark { &NIGHT } else { &RED }, true), scale);
+    let land = finish(&land(if dark { &NIGHT } else { &RED }, true, 2), scale);
     paint([WIDTH, HEIGHT], scale, |x, y| {
         let v = y / HEIGHT;
         let mut sky: V = if dark {
@@ -462,8 +469,8 @@ pub(crate) fn when(x: f32, y: f32) -> f32 {
 }
 
 /// The land alone, at the foot of a window.
-pub(crate) fn foot(dark: bool, scale: f32) -> Canvas {
-    let land = finish(&land(if dark { &NIGHT } else { &SHELL }, false), scale);
+pub(crate) fn foot(stage: usize, dark: bool, scale: f32) -> Canvas {
+    let land = finish(&land(if dark { &NIGHT } else { &SHELL }, false, stage), scale);
     paint([WIDTH, HEIGHT], scale, land)
 }
 

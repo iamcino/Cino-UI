@@ -276,6 +276,7 @@ impl Gpu {
             Mode::Ink => (2.0, 0.16),
             Mode::Reveal => (3.0, 0.05),
             Mode::Polish => (4.0, 0.13),
+            Mode::Glow => (3.0, 0.40),
         };
         four("B", l.area);
         four("X", [l.by[0], l.by[1], l.pivot[0], l.pivot[1]]);

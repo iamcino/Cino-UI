@@ -971,14 +971,14 @@ fn table_sort_number(column: i32, cell: &str) -> f64 {
 /// `cino-ui-mobile --render <dir>` drew.
 /// The setup window at the end of its work, in the season and in each material.
 fn render_setups(only: &str, dir: &Path, meta: &cino_ui::render::Meta) -> Result<(), slint::PlatformError> {
-    let looks = [("setup", 4), ("setup-porcelain", 0), ("setup-glass", 1), ("setup-paper", 2), ("setup-ink", 3), ("setup-tet", 5)];
+    let looks = [("setup", 4), ("setup-porcelain", 0), ("setup-glass", 1), ("setup-paper", 2), ("setup-ink", 3), ("setup-tet", 5), ("setup-cinder", 6)];
     for (name, kind) in looks.into_iter().filter(|s| only.is_empty() || s.0 == only) {
         for v in cino_ui::render::VARIANTS {
             let ui = SetupWindow::new()?;
             ui.global::<Theme>().set_dark(v.dark);
             ui.global::<Lang>().set_english(v.english);
             ui.global::<Motion>().set_reduced(true);
-            ui.global::<Material>().set_season(kind.max(4));
+            ui.global::<Material>().set_season(if kind == 5 { 5 } else { 4 });
             ui.global::<Material>().set_kind(kind);
             ui.set_state(SetupState::Done);
             let stage = cino_ui::bind_setup!(ui, SetupStage, cino_ui::scene::mark::Mark::default());

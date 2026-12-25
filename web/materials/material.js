@@ -16,8 +16,10 @@
    Nothing moves when the system asks for less motion, and nothing runs while the page is at rest. */
 (() => {
   const KEY = "cino-material";
-  const PIECES = ".cino-piece-off, .cino-piece-key, .cino-button, .cino-btn, .cino-icon-button, .cino-icon-btn, .cino-segmented > button";
-  const WARM = `${PIECES}, .cino-piece-card, .cino-piece-well, .cino-card, .cino-group, .cino-input`;
+  const PIECES = ".cino-piece-off, .cino-piece-key, .cino-button, .cino-btn, .cino-icon-button, .cino-icon-btn, .cino-segmented > button, .cino-m-nav__item, .cino-m-nav__search, .cino-m-fab, .cino-m-chip, .cino-m-card, .cino-m-menu__item";
+  // The part of a tab in the bar of a phone that is the key.
+  const face = (e) => e.querySelector("[data-cino-glide-to], .cino-m-nav__pill") || e;
+  const WARM = `${PIECES}, .cino-piece-card, .cino-piece-well, .cino-card, .cino-group, .cino-input, .cino-m-list, .cino-m-stat`;
   const CHOICES = '[role="tab"], .cino-segmented > button';
   const DROP = { width: 132, height: 74 };
   const root = document.documentElement;
@@ -122,7 +124,7 @@
   function glide(from, to) {
     if (get() !== "glass" || still.matches || !from || !to || from === to) return;
     clear();
-    const [a, b] = [from, to].map((e) => middle(e.querySelector("[data-cino-glide-to]") || e));
+    const [a, b] = [from, to].map((e) => middle(face(e)));
     const between = (t, up = 0) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + up];
     const way = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const far = Math.min(1, way / 500);
@@ -206,7 +208,7 @@
     before = choice && choice.parentElement.querySelector('[aria-selected="true"], [aria-pressed="true"]');
     const piece = e.target.closest(PIECES);
     if (!piece || piece.disabled || piece.getAttribute("aria-disabled") === "true") return;
-    touch(piece, e);
+    touch(piece.matches(".cino-m-nav__item") ? face(piece) : piece, e);
     if (get() === "glass" && piece.closest("[data-cino-drop]")) hold(piece);
   });
   addEventListener("pointermove", rest, { passive: true });

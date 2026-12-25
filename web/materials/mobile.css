@@ -1,0 +1,143 @@
+/* cino-ui web: the bars, sheets and cards of mobile.css made of a material (optional).
+   Load it after mobile.css, material.css and <id>.css. It adds no colours and no pictures
+   of its own; what a finger wakes comes from material.js.
+
+   What people hold is a piece: the tab they are on and the main button are keys of the colour
+   of the material, filters and other buttons are bare keys. What things lie on is a sheet:
+   the bar, the bottom sheet, lists and cards. */
+
+@media not (forced-colors: active) {
+
+:root[data-cino-material] {
+  --cino-m-sheet: var(--cino-piece-card) 128 fill / 64px / 23px;
+  --cino-m-key: var(--cino-piece-key) 90 fill / 45px / 23px;
+  --cino-m-off: var(--cino-piece-off) 90 fill / 45px / 23px;
+}
+
+/* ---- Bars ---- */
+/* The docked bar is one long sheet; only its upper edge is in the picture. */
+:root[data-cino-material] .cino-m-nav::before {
+  inset: 0 -32px -64px;
+  border: 1px solid transparent;
+  border-image: var(--cino-m-sheet);
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-cino-material] .cino-m-now {
+  border: 1px solid transparent;
+  border-image: var(--cino-m-sheet);
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (max-width: 599.98px) {
+  :root[data-cino-material] .cino-m-nav--floating .cino-m-nav__tabs {
+    border: 1px solid transparent;
+    border-image: var(--cino-m-sheet);
+    border-radius: var(--cino-r-group);
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root[data-cino-material] .cino-m-nav--floating .cino-m-nav__search {
+    border: 1px solid transparent;
+    border-image: var(--cino-m-off);
+    border-radius: var(--cino-r-control);
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* The tab people are on is a key that has been pressed in. */
+:root[data-cino-material] .cino-m-nav__pill { isolation: isolate; border: 1px solid transparent; border-radius: var(--cino-r-control); }
+:root[data-cino-material] .cino-m-nav__item:is([aria-selected="true"], [aria-current="page"]) .cino-m-nav__pill {
+  border-image: var(--cino-m-key);
+  background: none;
+  color: var(--cino-on-accent);
+}
+:root[data-cino-material] .cino-m-nav__item:active .cino-m-nav__pill { transform: translateY(2px); }
+@media (min-width: 840px) {
+  :root[data-cino-material] .cino-mobile:not([data-rail-collapsed]) .cino-m-nav__item:is([aria-selected="true"], [aria-current="page"]) .cino-m-nav__label { color: var(--cino-on-accent); }
+}
+
+/* ---- Keys ---- */
+:root[data-cino-material] :is(.cino-m-fab, .cino-m-toolbar, .cino-m-chip[aria-pressed="true"]) {
+  border: 1px solid transparent;
+  border-image: var(--cino-m-key);
+  background: none;
+  box-shadow: none;
+  color: var(--cino-on-accent);
+}
+:root[data-cino-material] :is(.cino-m-toolbar--standard, .cino-m-chip:not([aria-pressed="true"])) {
+  border: 1px solid transparent;
+  border-image: var(--cino-m-off);
+  background: none;
+  color: var(--cino-label);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-cino-material] :is(.cino-m-chip, .cino-m-card, .cino-m-menu__item) { position: relative; isolation: isolate; }
+:root[data-cino-material] :is(.cino-m-fab, .cino-m-toolbar, .cino-m-chip, .cino-m-nav__search) { isolation: isolate; border-radius: var(--cino-r-control); }
+:root[data-cino-material] :is(.cino-m-fab, .cino-m-chip, .cino-m-nav__search):active { transform: translateY(2px); }
+/* Room for the shadow of a key, which a scrolling row would cut */
+:root[data-cino-material] .cino-m-chips { gap: 12px; margin-block: -8px; padding-block: 14px; }
+
+/* ---- Sheets, lists and cards ---- */
+:root[data-cino-material] .cino-m-sheet {
+  border: 1px solid transparent;
+  border-image: var(--cino-m-sheet);
+  border-radius: var(--cino-r-hero) var(--cino-r-hero) 0 0;
+  background: var(--cino-group);
+  box-shadow: none;
+}
+@media (max-width: 640px) {
+  /* The sides and the foot of the sheet lie outside the screen */
+  :root[data-cino-material] .cino-m-sheet { width: calc(100% + 32px); max-width: none; margin-inline: -16px; padding-inline: calc(var(--cino-sp-4) + 16px); }
+}
+:root[data-cino-material] :is(.cino-m-list, .cino-m-stat, .cino-m-card, .cino-m-snackbar) {
+  border: 1px solid transparent;
+  border-image: var(--cino-m-sheet);
+  border-radius: var(--cino-r-group);
+  background: none;
+  box-shadow: none;
+}
+:root[data-cino-material] .cino-m-search .cino-m-list { border-image: none; }
+:root[data-cino-material] .cino-m-emblem { border: 1px solid transparent; border-image: var(--cino-m-off); background: none; border-radius: var(--cino-r-control); }
+:root[data-cino-material] .cino-m-otp span { border-radius: var(--cino-r-control); }
+
+/* A wash of ink is thin: what floats has a sheet of paper under it. */
+:root[data-cino-material="ink"] :is(.cino-m-now, .cino-m-snackbar, .cino-m-toolbar--standard, .cino-m-nav__search),
+:root[data-cino-material="ink"] .cino-m-nav::before { background: var(--cino-group); }
+@media (max-width: 599.98px) { :root[data-cino-material="ink"] .cino-m-nav--floating .cino-m-nav__tabs { background: var(--cino-group); } }
+
+/* Clear glass would let the words behind it through: what floats keeps a frosted pane under it. */
+:root[data-cino-material="glass"] :is(.cino-m-now, .cino-m-snackbar, .cino-m-toolbar--standard),
+:root[data-cino-material="glass"] .cino-m-nav::before {
+  background: var(--cino-m-glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+@media (max-width: 599.98px) {
+  :root[data-cino-material="glass"] .cino-m-nav--floating :is(.cino-m-nav__tabs, .cino-m-nav__search) {
+    background: var(--cino-m-glass);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+  }
+}
+:root[data-cino-material="glass"] :is(.cino-m-fab, .cino-m-toolbar:not(.cino-m-toolbar--standard)) { background: var(--cino-accent-fill); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-cino-material] :is(.cino-m-fab, .cino-m-chip, .cino-m-nav__search):active,
+  :root[data-cino-material] .cino-m-nav__item:active .cino-m-nav__pill { transform: none; }
+}
+
+}
+
+/* On a key of the same red the badge needs an edge to be told from it. */
+:root[data-cino-material] :is([aria-selected="true"], [aria-current="page"]) > .cino-m-nav__pill .cino-m-badge,
+:root[data-cino-material] :is([aria-selected="true"], [aria-current="page"]) > .cino-m-badge { box-shadow: 0 0 0 1.5px var(--cino-on-accent); }

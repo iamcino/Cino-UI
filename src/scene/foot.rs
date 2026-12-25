@@ -37,26 +37,26 @@ fn view(q: Surface, scale: f32) -> Paint {
     let place = move |x: f32, y: f32| (left + x * across, bottom - (q.height - y) * (bottom - top) / q.height);
     let draw: Paint = match q.kind {
         Kind::Porcelain => {
-            let pond = porcelain::Pond::foot();
+            let pond = porcelain::Pond::foot(q.stage());
             Box::new(move |x, y| pond.at(x, y, q.dark).0)
         }
         Kind::Tet => {
-            let land = tet::foot(q.dark, (scale / across).clamp(0.5, 3.0));
+            let land = tet::foot(q.stage(), q.dark, (scale / across).clamp(0.5, 3.0));
             Box::new(move |x, y| look_up(&land, x, y))
         }
         Kind::Glass | Kind::Paper => {
             let mut canvas = Canvas::new(WIDTH, HEIGHT, (scale / across).clamp(0.5, 3.0));
             if q.kind == Kind::Glass {
-                ribbon::draw(&mut canvas, &ribbon::Pose { flow: 1.0, lamp: 4.2, ring: -1.0, dark: q.dark });
+                ribbon::draw(&mut canvas, &ribbon::Pose { flow: [0.52, 0.66, 1.0][q.stage()], lamp: 4.2, ring: -1.0, dark: q.dark });
             } else {
-                let hills = fold::mesh(1.0, q.dark);
+                let hills = fold::mesh([0.0, 0.34, 1.0][q.stage()], q.dark);
                 canvas.bands(|band| fold::draw(band, &hills, washi(), q.dark, 1.0));
             }
             Box::new(move |x, y| look_up(&canvas, x, y))
         }
         _ => {
             let fib = fibres();
-            let hills: Vec<_> = (0..3).map(|b| ink::mount(b, q.dark, fib)).collect();
+            let hills: Vec<_> = (0..q.stage() + usize::from(q.stage() > 0)).map(|b| ink::mount(b, q.dark, fib)).collect();
             let boat = ink::boat(q.dark);
             Box::new(move |x, y| {
                 let mut p = clear();
@@ -191,7 +191,7 @@ mod tests {
 
     #[test]
     fn no_figure_of_the_porcelain_foot_is_cut_by_its_top_edge() {
-        let pond = porcelain::Pond::foot();
+        let pond = porcelain::Pond::foot(2);
         let top = cut(Kind::Porcelain)[1];
         for x in 0..WIDTH as i32 {
             for y in 0..6 {

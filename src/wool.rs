@@ -172,7 +172,13 @@ pub(crate) fn surface_at(q: &Surface, s: f32, sx: f32, sy: f32) -> Px {
                 _ if low => 0,
                 // Clear of the words on the left, by whole motifs.
                 5.. if (at.i - i.rem_euclid(44)) as f32 * w < q.width * 0.40 => 0,
-                _ => pattern(i, up),
+                // The snow is knitted first, then the firs, then the deer.
+                _ => match (pattern(i, up), q.stage()) {
+                    (_, 0) if up > 3 => 0,
+                    (2, 1) => 0,
+                    (3, 1) if up > 3 => 0,
+                    (what, _) => what,
+                },
             };
             let colour: V = match (what, dark) {
                 (1, false) => [0.13, 0.44, 0.33],

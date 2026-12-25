@@ -247,8 +247,8 @@ impl Pond {
 
     /// The pond as the foot of a window shows it, from y = 368 down. A figure cut by the
     /// top edge reads as a stray line, so everything here fits whole: young bamboo, and
-    /// both swans on the water.
-    pub fn foot() -> Self {
+    /// both swans on the water. `stage` 1 has no swans and 0 only water and bank.
+    pub fn foot(stage: usize) -> Self {
         let mut pond = Pond { shapes: vec![] };
         pond.bamboo([((718., 470.), 386., 8., 0.02), ((746., 476.), 406., -4., 0.06)], 4, &[
             ((720., 440.), -1., 0.62, 0.16),
@@ -259,6 +259,9 @@ impl Pond {
         ]);
         pond.swimming(Place { at: (404., 447.), size: 0.90, turn: 0., left: false }, 0.46);
         pond.swimming(Place { at: (176., 452.), size: 0.66, turn: 0., left: true }, 0.80);
+        // The brush comes to the plants first and to the swans last.
+        let last = [0.0, 0.40, 9.0][stage];
+        pond.shapes.retain(|s| s.at < last);
         pond
     }
 

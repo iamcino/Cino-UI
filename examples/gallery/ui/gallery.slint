@@ -42,6 +42,7 @@ component PhoneFrame inherits Rectangle {
     border-color: Theme.separator;
     background: Theme.window-bg;
     clip: true;
+    if Material.drawn: MaterialGround { width: 100%; height: 100%; see-through: false; }
 }
 
 // A bordered, clipped box of fixed height for one layout demo.
@@ -293,6 +294,8 @@ export component GalleryWindow inherits Window {
                                 enabled: false;
                                 checked: true;
                             }
+                            RowSeparator { }
+                            ToggleRow { title: Lang.t("Đang tắt", "Switched off"); }
                             RowSeparator { }
                             Row {
                                 title: "Segmented";

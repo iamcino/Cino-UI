@@ -86,6 +86,8 @@ pub(crate) enum Mode {
     Ink,
     /// Along the picture's map, with a soft edge.
     Reveal,
+    /// Heat that comes up, with no edge to be seen.
+    Glow,
     /// Lacquer that is polished away: the coats show as rings along the map.
     Polish,
 }
@@ -238,6 +240,17 @@ pub(crate) fn frame(pose: &Pose, mark: &Mark) -> Frame {
                     tet::sparks(&mut s, since - LANDS);
                     ops.push(Op::Shapes(s));
                 }
+            }
+            Look::Cinder => {
+                // The hearth is laid as the window opens; removing the app clears it away.
+                let laid = out(part(opened, 0.1, 1.2)) * (1.0 - away);
+                ops.push(Op::Layer(Layer { alpha: laid, ..Layer::new(1, FULL) }));
+                // The heat goes back to the middle first, as a fire does that gets no air.
+                let out_ = 1.0 - smooth(gone / 1.5);
+                let bank = smooth(part(since, 0.5, 2.6)) * out_;
+                let burns = smooth(part(t, 0.0, 0.12)) * (1.0 - 0.30 * bank);
+                ops.push(Op::Layer(Layer { mode: Mode::Glow, reach: t.min(1.0) * out_, alpha: burns * laid, ..Layer::new(2, FULL) }));
+                ops.push(Op::Layer(Layer { alpha: bank * laid, ..Layer::new(3, FULL) }));
             }
             Look::Christmas => {
                 for (k, i) in [3, 2, 1].into_iter().enumerate() {
