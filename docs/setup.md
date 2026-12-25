@@ -10,7 +10,7 @@ Không có "Tiếp, Tiếp, Xong".
 
 ```toml
 slint = { version = "1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2"] }
-cino-ui = { version = "0.20.0", features = ["windows", "gl", "renderer-software"] }
+cino-ui = { version = "0.19.1", features = ["windows", "gl", "renderer-software"] }
 ```
 
 `gl` cho card đồ hoạ vẽ cảnh. Máy không có card phù hợp thì CPU vẽ đúng cảnh đó.

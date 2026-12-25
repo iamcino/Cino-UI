@@ -9,7 +9,7 @@ They stand beside Cinder and do not change it. An app that does not turn on the 
 ## Switch it on
 
 ```toml
-cino-ui = { version = "0.20.0", features = ["windows", "renderer-femtovg", "materials"] }
+cino-ui = { version = "0.19.1", features = ["windows", "renderer-femtovg", "materials"] }
 ```
 
 Export the global from the app's main `.slint`:

@@ -10,7 +10,7 @@ python tools/upgrade_check.py <app folder>
 
 It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (should fix) and INFO (optional). It exits 1 while an ERROR is left.
 
-## 0.19.0 to 0.20.0
+## 0.19.0 to 0.19.1
 
 An app that only uses components has nothing to change.
 

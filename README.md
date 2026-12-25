@@ -83,16 +83,16 @@ Không có bố cục nào bắt buộc. App tự chọn, tự thêm, tự kể 
 
 Chép thư mục [`examples/starter`](examples/starter) rồi sửa. Hoặc thêm vào app đang có, ở bốn chỗ:
 
-**`Cargo.toml`** (phiên bản hiện hành 0.20.0)
+**`Cargo.toml`** (phiên bản hiện hành 0.19.1)
 
 ```toml
 [dependencies]
 slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg", "accessibility", "compat-1-2"] }
-cino-ui = { version = "0.20.0", features = ["windows", "renderer-femtovg"] }
+cino-ui = { version = "0.19.1", features = ["windows", "renderer-femtovg"] }
 
 [build-dependencies]
 slint-build = "1.19.1"
-cino-ui = { version = "0.20.0", default-features = false }
+cino-ui = { version = "0.19.1", default-features = false }
 ```
 
 **`build.rs`**
