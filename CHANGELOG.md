@@ -11,6 +11,13 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 - Phần vẽ của kit (chất liệu, cảnh, biểu đồ, giọt kính, âm thanh) dùng được mà không cần Slint: `cino_ui::draw` với feature `draw`, thêm `draw-gpu` để vẽ trên card đồ hoạ. App dùng Slint không phải sửa gì, hình giống hệt. Xem `docs/core.md`. / What the kit draws (materials, scenes, charts, the drop of glass, sounds) can be used without Slint: `cino_ui::draw` with the feature `draw`, and `draw-gpu` for the graphics card. An app with Slint changes nothing and looks exactly the same. See `docs/core.en.md`.
 - `draw::window` vẽ cả cửa sổ thành một texture trên card đồ hoạ, để Kính thật sự bẻ cong cảnh và thẻ nằm sau nó. Dành cho lớp vỏ dùng toolkit khác Slint; component của kit chưa đổi. Xem `docs/core.md`. / `draw::window` draws a whole window into one texture on the graphics card, so Glass really bends the scene and the card behind it. It is for shells on a toolkit other than Slint; the components of the kit are unchanged. See `docs/core.en.md`.
 
+### Fixed
+
+- `PageHeader` không còn làm Slint báo binding loop; hình không đổi. / `PageHeader` no longer makes Slint report a binding loop; it looks the same.
+- Web: nút chính, công tắc bật và mục đang chọn làm bằng chất liệu có một lớp màu bên dưới, nên đọc được chữ khi hình chưa tải xong, và ở màn hình 125% hay 150% gần như không còn thấy vệt ghép. / Web: main buttons, switches that are on and chosen segments made of a material have a colour under the picture, so words can be read before it arrives, and the seams on screens at 125 or 150 percent are hardly seen any more.
+- Web: `material.js` không làm trang dài thêm một dòng khi Content-Security-Policy chặn inline style. / Web: `material.js` no longer makes the page a line longer where a Content-Security-Policy refuses inline styles.
+- Web: ấm nước Cinder ở cuối landing không còn chạm vào nút khi tiêu đề xuống hai dòng. / Web: the Cinder kettle at the end of a landing page no longer runs into the button under a title of two lines.
+
 ## [0.20.0] - 2026-12-25
 
 ### Added

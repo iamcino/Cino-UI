@@ -148,4 +148,13 @@
 :root[data-cino-material="glass"] .cino-floating.cino-floating { background: var(--cino-group); }
 :root[data-cino-material="glass"] .cino-floating:not(.cino-piece-card) { border-radius: var(--cino-r-control); }
 :root[data-cino-material="glass"] .cino-floating:is(.cino-piece-key, .cino-button--primary, .cino-btn--primary) { background: var(--cino-accent-fill); }
+
+/* The key lets light through, so the colour under it takes its whole shape or its edge would show. */
+:root[data-cino-material="glass"] :is(
+  .cino-piece-key, .cino-button--primary, .cino-btn--primary, .cino-switch:checked,
+  .cino-segmented > [aria-pressed="true"], .cino-segmented > [aria-selected="true"]
+) {
+  --cino-piece-under: var(--cino-piece-fill) border-box;
+  border-radius: 14px;
+}
 }

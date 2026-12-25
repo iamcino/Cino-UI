@@ -228,8 +228,8 @@ export component GalleryWindow inherits Window {
                 Flickable {
                     vertical-stretch: 1;
                     min-height: 0px;
-                    viewport-width: self.width;
-                    viewport-height: list.preferred-height;
+                    content-width: self.width;
+                    content-height: list.preferred-height;
                     list := VerticalLayout {
                         width: 100%;
                         height: self.preferred-height;

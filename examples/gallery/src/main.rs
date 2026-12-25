@@ -655,7 +655,7 @@ fn setup_window(from: &GalleryWindow, what: i32) -> Result<(SetupWindow, cino_ui
     });
     let stage = cino_ui::bind_setup!(setup, SetupStage, cino_ui::scene::mark::Mark::default());
     let weak = setup.as_weak();
-    setup.on_close(move || {
+    setup.on_close_window(move || {
         if let Some(ui) = weak.upgrade() {
             let _ = ui.hide();
         }

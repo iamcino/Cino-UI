@@ -18,6 +18,7 @@
 }
 /* A command that cannot be used yet is cold coal, not a faded flame. */
 :root[data-cino-material="cinder"] :is(.cino-piece-key, .cino-button--primary, .cino-btn--primary):is(:disabled, [aria-disabled="true"]) {
+  background: none;
   border-image-source: var(--cino-piece-off);
   color: var(--cino-label2);
   opacity: 1;

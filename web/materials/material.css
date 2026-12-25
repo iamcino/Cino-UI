@@ -44,6 +44,13 @@
   .cino-piece-key, .cino-button--primary, .cino-btn--primary, .cino-switch:checked,
   .cino-segmented > [aria-pressed="true"], .cino-segmented > [aria-selected="true"]
 ) {
+  /* A plain colour under the picture, short of its edges: words can be read before the picture is
+     there, and the seams Chromium leaves between its nine parts at 125 and 150 percent do not show. */
+  --cino-piece-fill: var(--cino-accent-fill);
+  --cino-piece-under:
+    linear-gradient(var(--cino-piece-fill) 0 0) center / calc(100% - 30px) calc(100% - 9px) no-repeat border-box,
+    linear-gradient(var(--cino-piece-fill) 0 0) center / calc(100% - 12px) calc(100% - 30px) no-repeat border-box;
+  background: var(--cino-piece-under);
   border-image: var(--cino-piece-key) 90 fill / 45px / 23px;
   color: var(--cino-on-accent);
 }

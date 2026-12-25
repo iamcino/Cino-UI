@@ -406,7 +406,7 @@
 .cino-lp .cino-lp-hearth > img { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
 :root:not([data-cino-season="christmas"], [data-cino-season="tet"]) .cino-lp-windows:has(> .cino-lp-hearth) .cino-lp-main { justify-self: start; width: min(940px, 88%); }
 @media (min-width: 75.01rem) {
-  .cino-lp-close > .cino-lp-scene[data-cino-scene="cinder"]:not([data-cino-season]) { margin-top: -36%; }
+  .cino-lp-close > .cino-lp-scene[data-cino-scene="cinder"]:not([data-cino-season]) { margin-top: -27%; }
   .cino-lp-windows > .cino-lp-hearth { right: -92px; width: 470px; }
   :root:not([data-cino-season="christmas"], [data-cino-season="tet"]) .cino-lp-windows:has(> .cino-lp-hearth) .cino-lp-main { width: min(940px, 100%); }
 }
@@ -429,9 +429,9 @@
 }
 
 /* A download button made of the material: add cino-piece-key and load materials/material.css */
-:root[data-cino-material] .cino-lp .cino-lp-cta.cino-piece-key { padding-inline: 28px; border-radius: 0; background: none; box-shadow: none; color: var(--cino-on-accent); white-space: nowrap; }
+:root[data-cino-material] .cino-lp .cino-lp-cta.cino-piece-key { padding-inline: 28px; border-radius: 0; background: var(--cino-piece-under); box-shadow: none; color: var(--cino-on-accent); white-space: nowrap; }
 :root[data-cino-material] .cino-lp-cta.cino-piece-key .cino-lp-cta__file { color: inherit; opacity: 0.85; }
-:root[data-cino-season="tet"][data-cino-material="tet"] .cino-lp :is(.cino-lp-stage, .cino-lp-close) .cino-lp-cta.cino-piece-key { border-image-source: url("materials/art/key-tet-dark.webp"); color: #2a0d06; }
+:root[data-cino-season="tet"][data-cino-material="tet"] .cino-lp :is(.cino-lp-stage, .cino-lp-close) .cino-lp-cta.cino-piece-key { border-image-source: url("materials/art/key-tet-dark.webp"); --cino-piece-fill: #e2a745; color: #2a0d06; }
 @media (max-width: 40rem) { :root[data-cino-material] .cino-lp .cino-lp-cta.cino-piece-key { padding-inline: 20px; gap: 8px; } }
 
 /* A season is a fifth look. season.js puts data-cino-season on <html> while it lasts;

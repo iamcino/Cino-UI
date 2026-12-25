@@ -58,7 +58,7 @@
       return `${move(`bent-${name}`, "map", scale)}<feColorMatrix in="bent-${name}" values="${rows.join(" ")}" result="${name}"/>`;
     };
     const holder = document.createElement("div");
-    holder.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    holder.innerHTML = `<svg width="0" height="0" aria-hidden="true">
       ${ragged("cino-ink", 20, 'baseFrequency=".035" numOctaves="3" seed="4"', 46)}
       ${ragged("cino-rub", 10, 'baseFrequency=".09" numOctaves="3" seed="8"', 13)}
       <filter id="cino-lens" ${box} filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
@@ -67,6 +67,8 @@
         <feBlend in="red" in2="green" mode="screen" result="two"/><feBlend in="two" in2="blue" mode="screen"/>
         <feGaussianBlur stdDeviation=".45"/>
       </filter></svg>`;
+    // Not as an attribute: a page whose Content-Security-Policy refuses inline styles would grow by a line.
+    holder.firstElementChild.style.position = "absolute";
     document.body.append(holder.firstElementChild);
   }
 

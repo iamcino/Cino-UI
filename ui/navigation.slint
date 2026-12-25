@@ -908,9 +908,7 @@ export component Pane inherits Rectangle {
 // `top-inset: Theme.sp-2`. `parent` turns the title into a breadcrumb
 // ("Parent › Title"); clicking the parent emits `parent-clicked`. Put the
 // action buttons inside (at most one primary).
-// Give it a full row of a VerticalLayout and put the actions inside it: next
-// to other items in a HorizontalLayout, its side padding follows its width and
-// Slint reports a binding loop.
+// Give it a full row of a VerticalLayout and put the actions inside it.
 export component PageHeader {
     in property <string> title;
     in property <string> description;
@@ -924,10 +922,20 @@ export component PageHeader {
     accessible-label: root.title;
     // As tall as its text: the page below takes the rest.
     vertical-stretch: 0;
-    property <length> side: !root.inset ? 0px : max(Theme.sp-6, (root.width - root.column-max) / 2);
-    HorizontalLayout {
-        padding-left: root.side;
-        padding-right: root.side;
+    horizontal-stretch: 1;
+    property <length> least: root.inset ? Theme.sp-6 : 0px;
+    property <length> side: !root.inset ? 0px : max(root.least, (root.width - root.column-max) / 2);
+    // The row is placed by hand, so that the space beside it, which follows
+    // the width, is no part of the width the header asks for.
+    min-width: row.min-width + 2 * root.least;
+    preferred-width: row.preferred-width + 2 * root.least;
+    min-height: row.min-height;
+    preferred-height: row.preferred-height;
+    row := HorizontalLayout {
+        x: root.side;
+        y: 0px;
+        width: root.width - 2 * root.side;
+        height: root.height;
         padding-top: root.inset ? Theme.sp-6 : 0px;
         padding-bottom: Theme.sp-3;
         spacing: Theme.sp-3;

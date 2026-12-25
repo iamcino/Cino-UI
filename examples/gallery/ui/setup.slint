@@ -6,7 +6,7 @@ export component SetupWindow inherits Window {
     in-out property <SetupState> state <=> layout.state;
     in-out property <float> progress <=> layout.progress;
     callback drag <=> layout.drag;
-    callback close <=> layout.close;
+    callback close-window <=> layout.close;
     title: "Cino Notes";
     width: 760px;
     height: 500px;
@@ -42,6 +42,6 @@ export component SetupWindow inherits Window {
             root.progress = 0;
             root.state = SetupState.removing;
         }
-        open-app => { root.close(); }
+        open-app => { root.close-window(); }
     }
 }
