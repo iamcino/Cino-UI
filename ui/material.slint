@@ -142,7 +142,7 @@ export global Material {
     out property <color> chosen: root.drawn ? root.words.with-alpha(Theme.dark ? 0.17 : 0.11) : Theme.sidebar-sel;
 
     // Corners: hard glaze and glass are round, cut paper is nearly square,
-    // ink has no box at all.
+    // a wash of ink has the corners the brush left.
     out property <length> r-card: root.shape.card;
     out property <length> r-well: root.shape.well;
     out property <length> r-key: root.shape.key;
@@ -225,7 +225,7 @@ export component MaterialSurface inherits Rectangle {
         source: Material.surface(Material.kind, 0, root.width, root.height, root.radius, Theme.dark, Material.fill,
             root.on, root.press, root.glow, root.touch-x, root.touch-y, root.seed, 1px / 1phx);
     }
-    if Material.drawn && root.part != MaterialPart.key && !(Material.ink-kind && root.part == MaterialPart.card): SteadyImage {
+    if Material.drawn && root.part != MaterialPart.key: SteadyImage {
         x: -24px;
         y: -24px;
         width: root.width + 48px;

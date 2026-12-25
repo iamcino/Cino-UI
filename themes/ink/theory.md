@@ -8,7 +8,7 @@ A landscape painted with one brush: a ridge set down in a few strokes, mist left
 
 ## Objects
 
-- There are no cards. The sheet is the window, and order comes from space and tone.
+- A group is one pale wash on the sheet. Its edge wanders a little and is the darkest part, because soot gathers where water dries last. Nothing stands above the sheet.
 - A key that is off is a dry brush ring. One that is on is a wet blot with white letters.
 - A line is a brush stroke, and no two are the same.
 - What holds something is an ink stone or a dish for water. The brush lies on its rest.
@@ -27,7 +27,7 @@ A landscape painted with one brush: a ridge set down in a few strokes, mist left
 
 ## Never
 
-- No boxes and no raised keys.
+- No boxes with a ruled outline and no raised keys.
 - No red seal: beside a logo it reads as a second mark.
 - No blots as decoration. A blot means "on".
 - No brush standing in a full ink pot. Nobody keeps it so.
@@ -36,3 +36,4 @@ A landscape painted with one brush: a ridge set down in a few strokes, mist left
 
 - 24 December 2026, the owner: brush strokes were too faint. The strong tone is now near black, and strokes have a clear edge.
 - 25 December 2026, the owner: a brush was drawn sunk in the ink. Show things the way people really use them.
+- 25 December 2026, the owner: "Mực không có ô chia vùng à". Space alone did not tell one group from the next, so groups became washes.

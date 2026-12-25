@@ -774,6 +774,24 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
                 }
             }
         }
+        // A group is a pale wash: water carries the soot outwards and leaves it at the edge
+        // where it dries last, so the edge is the darkest part and never quite straight.
+        (Kind::Ink, Part::Card) => {
+            if d > 3. {
+                return p;
+            }
+            let ink: V = if dark { [0.86, 0.88, 0.94] } else { [0.10, 0.11, 0.14] };
+            let uneven = if d > -12. {
+                (noise(gx * 0.007, gy * 0.007, q.seed + 70) - 0.5) * 3.4 + (noise(gx * 0.035, gy * 0.035, q.seed + 71) - 0.5) * 1.1
+            } else {
+                0.
+            };
+            let in_wash = d + 1.4 + uneven;
+            let body = 1. - sm(-1.2, 1.2, in_wash);
+            let dried = body * (sm(-2.6, -0.4, in_wash) + 0.3 * sm(-14., -1., in_wash));
+            let cloud = noise(gx * 0.008, gy * 0.011, q.seed + 72) - 0.5;
+            p.over(ink, body * (0.036 + 0.016 * cloud) + dried * if dark { 0.13 } else { 0.15 });
+        }
         (Kind::Ink, _) => {}
     }
     p
@@ -1257,6 +1275,16 @@ mod tests {
                     "{k:?} {s}"
                 );
             }
+        }
+    }
+    #[test]
+    fn a_group_in_ink_is_a_pale_wash_that_dried_dark_at_the_edge() {
+        for dark in [false, true] {
+            let b = surface(&Surface { part: Part::Card, width: 300., height: 120., radius: 0., dark, ..key(Kind::Ink, 0.) }, 1.);
+            let row = &b.as_slice()[(b.width() * b.height() / 2) as usize..][..b.width() as usize];
+            let (middle, edge) = (row[row.len() / 2].a, row[..40].iter().map(|p| p.a).max().unwrap());
+            assert!((4..=16).contains(&middle), "words need a quiet ground: {middle}");
+            assert!(edge > middle * 2, "{edge} at the edge, {middle} inside");
         }
     }
     #[test]

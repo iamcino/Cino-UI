@@ -90,8 +90,7 @@ fn text_reads_on_every_surface() {
                 let q = Surface { kind, part, width, height, radius: 14., dark, accent: [fill.red(), fill.green(), fill.blue()], on, press, glow: 0., touch: (width / 2., height / 2.), seed: 3 };
                 words_area(&surface(&q, 1.), 24, below)
             };
-            // Ink has no cards: its words stand on the ground.
-            let card = if kind == Kind::Ink { words_area(&base, 0, floor) } else { draw(Part::Card, 300., 120., 0., 0., floor) };
+            let card = draw(Part::Card, 300., 120., 0., 0., floor);
             let sheet = mean(&card);
             let well = draw(Part::Well, 300., 44., 0., 0., sheet);
             let mut check = |what: &str, ink: Color, under: &[[f32; 3]]| {
