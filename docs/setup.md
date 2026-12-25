@@ -63,9 +63,13 @@ App chỉ đổi `state`. Chữ, cảnh và tiếng đi theo.
 
 Chữ "xong" chờ cảnh tới nơi mới hiện, nên hai thứ không bao giờ nói lệch nhau. `SetupLayout.shown` cho biết đoạn đang hiện.
 
+## Cinder
+
+`cinder: true` thêm Cinder cạnh bốn chất liệu. Cảnh là một bếp than: than và ấm nước được xếp sẵn, than ấm dần từ giữa ra theo tiến độ, xong việc thì tro phủ lên giữ lửa. Bếp chỉ nóng đều lên, không có ngọn lửa hay tia lửa. App chỉ dùng Cinder thì đặt `material: 6`.
+
 ## Mùa lễ
 
-`season: true` thêm mùa trong `Material.season` làm lựa chọn thứ năm.
+`season: true` thêm mùa trong `Material.season` làm lựa chọn cuối.
 
 - Giáng sinh (`material: 4`): bộ cài thành hộp quà, mở nơ, ông già Noel giao từng mảnh logo.
 - Tết (`material: 5`): lớp sơn được mài dần theo tiến độ, hiện ra đêm giao thừa bên nồi bánh chưng, xong thì có pháo hoa.
@@ -74,7 +78,7 @@ Với bản cập nhật mang theo mùa, mở ở `state: upgrade` và `material
 
 ## Logo của bạn
 
-`Mark` là hình của logo trong ô vuông 256: các thanh, và đường màu chạy qua chúng. Thanh cuối là thanh rơi vào chỗ. Kit tự vẽ các thanh bằng sứ, kính, giấy, mực, và len hoặc sơn mài khi vào mùa.
+`Mark` là hình của logo trong ô vuông 256: các thanh, và đường màu chạy qua chúng. Thanh cuối là thanh rơi vào chỗ. Kit tự vẽ các thanh bằng sứ, kính, giấy, mực, than, và len hoặc sơn mài khi vào mùa.
 
 ```rust
 use cino_ui::scene::mark::{Bar, Mark};
@@ -89,6 +93,8 @@ let mark = Mark {
 ```
 
 Đã có hình vẽ riêng thì trả chúng qua `paint`: mỗi chất liệu ba hình, `Mold` (chưa có màu), `Body` và `Tip` (miếng cuối). `hat` và `snow` đặt chỗ cho mũ và tuyết của Giáng sinh; `None` là không có. Giấy gói quà tự in logo này.
+
+Icon khay cũng làm được từ `Mark` này, xem [Windows](windows.md#icon-khay).
 
 ## Sẵn có
 

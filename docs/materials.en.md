@@ -73,7 +73,7 @@ Every part is listed in [Components](components.en.md#materials).
 
 `Material.kind: 6` is coal banked under ash: black coal by night, white ash by day. It belongs to no season; an app offers it beside the four when it fits. Coal takes light in, so there are no lit rims, no gloss and no reflections; form comes only from darker and lighter faces and a soft shadow. All bright colour is heat: a card warms evenly around the pointer and cools slowly, a chosen key glows right through. The sounds are a stove: a draught, wood that splits, water on the coals.
 
-The accent is a true colour of fire: `Material.flame` from 0 to 4 is orange (coal), red (strontium), green (copper), blue (burning gas) and violet (potassium). `Material.flame-names` are the names to show, `Material.flame-fill(i)` the colour for a swatch. With `Material.theme-accent` on, the flame nearest to `Theme.accent` burns. The app saves the choice of `flame` itself. For a surface of your own that warms under the hand, set `warms: true` on `MaterialSurface` or `GlassSurface`; leave it off when something that takes clicks lies below. The [setup window](setup.en.md) has no scene of Cinder yet and shows porcelain instead.
+The accent is a true colour of fire: `Material.flame` from 0 to 4 is orange (coal), red (strontium), green (copper), blue (burning gas) and violet (potassium). `Material.flame-names` are the names to show, `Material.flame-fill(i)` the colour for a swatch. With `Material.theme-accent` on, the flame nearest to `Theme.accent` burns. The app saves the choice of `flame` itself. For a surface of your own that warms under the hand, set `warms: true` on `MaterialSurface` or `GlassSurface`; leave it off when something that takes clicks lies below. In the [setup window](setup.en.md) Cinder is a hearth that is laid, lit and banked with ash.
 
 ## The controls follow too
 
@@ -135,13 +135,15 @@ Christmas needs its things, not only its wool: `LightString`, `Snowfall` and `Fe
 
 ## The scene at the foot of a window
 
-`foot` of `MaterialGround` brings the scene of the setup to the foot of a window: the swan on the waves of porcelain, the ribbon of glass, folded paper hills, a landscape in ink, the jumper pattern of Christmas, the house and the pot of rice cakes of Tết. It stands still and is drawn once. Keep that height free and put no text on it.
+`foot` of `MaterialGround` brings the scene of the setup to the foot of a window: the swan on the waves of porcelain, the ribbon of glass, folded paper hills, a landscape in ink, the jumper pattern of Christmas, the house and the pot of rice cakes of Tết, the bed of coal of Cinder. It stands still and is drawn once. Keep that height free and put no text on it.
 
 ```slint
 MaterialGround {
     foot: 104px;
 }
 ```
+
+`foot-stage` lets the scene tell a state of the app: `2` is all of it (the default), `1` half of it, `0` the bare material. When the number changes the scene goes over in 0.36 seconds, at once with `Motion.reduced`. Each stage is drawn when it is first seen and then kept. The scene is only a reminder: the state still needs its words.
 
 `ModeCard` and `TrayPanel` carry a line of trim from the same craft: waves that come in from one end, a line of spectrum, a folded strip, a brush stroke, a row of wool, a thread of gold. Where a window has a `foot`, give `ModeCard` `scene: false`: one scene is enough.
 

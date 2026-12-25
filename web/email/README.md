@@ -36,6 +36,17 @@ Nineteen templates in the kit's look, for any sending service. Each is one HTML 
 
 `--out DIR --accent purple` writes the whole set in another accent (blue, green, orange, pink, purple).
 
+## In a material
+
+`--material porcelain --out DIR` writes the set in one of the kit's materials: `porcelain`, `glass`, `paper`, `ink`, `christmas`, `tet` or `cinder`, light and dark. Colours, corners and the edge of the button are those of the material, and its scene closes the card, below the message, so the text comes first and loads first.
+
+- Host `scene-light.jpg` and `scene-dark.jpg` from the folder (1200x376, 14 to 75 KB) and fill `{{scene_light_url}}` and `{{scene_dark_url}}`.
+- The scene has no words and an empty `alt`: with pictures blocked nothing is lost.
+- Christmas and Tết are for their season.
+- One material per brand. Take the one your app or page uses.
+- Outlook for Windows draws the button as a plain rectangle in the same colour.
+- `python tools/web_email.py --art` cuts the scenes anew when a painting changes.
+
 ## Make a new mail
 
 A mail is a short JSON file of blocks. The tool adds the header, footer, opt-out, dark colours, Outlook code and plain text, so nobody writes HTML. The files in `vi/` and `en/` are generated: change `specs/*.json` or `tools/web_email.py`, not the HTML.

@@ -134,6 +134,19 @@ let rgba = frame.render_on(&look, bar);
 - `tray.bin` tạo từ SVG của app bằng `tools/make_icons.py`.
 - Chấm báo bản cập nhật kiểu Windows 11: `render_badged` với `Badge::Dot { fill: DOT_BLUE }`.
 - Vẽ lại khi `on_os_changed` chạy hoặc khi người dùng đổi màu nhấn. Kit không theo dõi riêng thanh tác vụ, nên app cần vẽ lại khi nhận `WM_SETTINGCHANGE` nếu muốn theo sát nó.
+- App đổi theo chất liệu thì vẽ icon từ `Mark` của [bộ cài](setup.md#logo-của-bạn), không cần `tray.bin`:
+
+```rust
+use cino_ui::scene::{mark::icon, Look};
+
+let side = cino_ui::windows::tray_icon_size();
+let dark_bar = !cino_ui::windows::taskbar_prefers_light();
+// `lit` là app đang bật; tắt thì là chất liệu khi chưa có màu.
+let mut rgba = icon(&mark, Look::from_index(kind), dark_bar, lit, side);
+cino_ui::tray::paint_update_dot(&mut rgba, side, cino_ui::tray::DOT_BLUE);  // khi có bản mới
+```
+
+  Dưới 48px hình là các thanh phẳng với màu của chất liệu, đủ tương phản trên thanh tác vụ sáng và tối. Từ 48px là logo bằng đúng chất liệu, hoặc hình riêng trong `Mark.paint`.
 - `cino_ui::windows::set_menu_theme(dark)` đổi menu khay sang tối hoặc sáng.
 
 ## Khi có lỗi

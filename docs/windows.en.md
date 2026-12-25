@@ -134,6 +134,19 @@ let rgba = frame.render_on(&look, bar);
 - `tray.bin` is made from the app's SVG by `tools/make_icons.py`.
 - For the Windows 11 style update dot, use `render_badged` with `Badge::Dot { fill: DOT_BLUE }`.
 - Redraw when `on_os_changed` runs or the user changes the accent. The kit does not watch the taskbar on its own, so an app that wants to follow it closely redraws on `WM_SETTINGCHANGE`.
+- An app that changes with the material draws its icon from the `Mark` of the [setup](setup.en.md#your-own-mark) and needs no `tray.bin`:
+
+```rust
+use cino_ui::scene::{mark::icon, Look};
+
+let side = cino_ui::windows::tray_icon_size();
+let dark_bar = !cino_ui::windows::taskbar_prefers_light();
+// `lit` is the app switched on; off is the material before it has any colour.
+let mut rgba = icon(&mark, Look::from_index(kind), dark_bar, lit, side);
+cino_ui::tray::paint_update_dot(&mut rgba, side, cino_ui::tray::DOT_BLUE);  // when an update is out
+```
+
+  Below 48px it is flat bars in the colours of the material, with enough contrast on a light and a dark taskbar. From 48px on it is the mark in the material itself, or your own picture from `Mark.paint`.
 - `cino_ui::windows::set_menu_theme(dark)` turns the tray menu dark or light.
 
 ## When something fails

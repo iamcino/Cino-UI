@@ -301,6 +301,147 @@ pub(crate) fn picture(mark: &Mark, look: Look, dark: bool, part: MarkPart, side:
     })
 }
 
+/// The mark as an icon for the tray, a title row or the taskbar: straight RGBA, `side`
+/// pixels each way, for a bar that is `dark` or light. `lit` false is the resting state,
+/// the material before it has any colour. Add an update dot with
+/// [`crate::tray::paint_update_dot`].
+///
+/// From 48 pixels on it is the mark in its material, the app's own pictures if it has any.
+/// Below that no material can be seen, so the bars are flat, in the colours of the
+/// material, set to stand off the bar and with at least a pixel between them.
+pub fn icon(mark: &Mark, look: Look, dark: bool, lit: bool, side: usize) -> Vec<u8> {
+    let side = side.clamp(1, 512);
+    let last = mark.bars.len().saturating_sub(1);
+    if side >= 48 {
+        // Twice as fine, then halved: an edge of cloth or ink keeps its shape.
+        let fine = side * 2;
+        let part = |part| match &mark.paint {
+            Some(own) => own(look, dark, part, fine),
+            None => picture(mark, look, dark, part, fine, crate::material::fibres()),
+        };
+        let mut whole = part(if lit { MarkPart::Body } else { MarkPart::Mold });
+        if lit {
+            whole.lay(&part(MarkPart::Tip));
+        }
+        return straight(side, |x, y| {
+            let (w, h) = (whole.width.max(1), whole.height.max(1));
+            let mut sum = [0.0; 4];
+            for (ox, oy) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+                let p = whole.pixels[(y * 2 + oy).min(h - 1) * w + (x * 2 + ox).min(w - 1)];
+                for (s, v) in sum.iter_mut().zip(p) {
+                    *s += v as f32 / 1020.0;
+                }
+            }
+            // Cold coal and bare lacquer are as dark as the bar: here they lie under ash or dust.
+            let dust = if !dark || lit { 0.0 } else if look == Look::Cinder { 0.27 } else if look == Look::Tet { 0.20 } else { 0.0 };
+            let dust = dust * sum[3].powi(6);
+            sum[..3].iter_mut().for_each(|v| *v += dust);
+            sum
+        });
+    }
+    let shown = colours(look, dark).map(|c| stands_off(c, dark));
+    let edge = |at: f32, i: usize, f: fn(f32, f32) -> f32| mark.bars.iter().map(|b| f(b.from[i], b.to[i]) + at * b.radius).fold(f32::NAN, f);
+    let (low, high) = ([0, 1].map(|i| edge(-1.0, i, f32::min)), [0, 1].map(|i| edge(1.0, i, f32::max)));
+    let size = (high[0] - low[0]).max(high[1] - low[1]);
+    if !(size > 0.0) {
+        return vec![0; side * side * 4];
+    }
+    // The mark fills the icon but for a margin of about a sixteenth.
+    let step = size / (side as f32 * 0.90);
+    let middle = [0, 1].map(|i| (low[i] + high[i]) / 2.0);
+    let gap = (step * 0.62 - 4.0).max(0.0);
+    let bars: Vec<Bar> = mark.bars.iter().map(|b| Bar { above: b.above + gap, below: b.below - gap, ..*b }).collect();
+    straight(side, |px, py| {
+        let mut sum = [0.0f32; 4];
+        for k in 0..16 {
+            let at = |p: usize, k: usize, m: f32| m + (p as f32 + (k as f32 + 0.5) / 4.0 - side as f32 / 2.0) * step;
+            let (x, y) = (at(px, k % 4, middle[0]), at(py, k / 4, middle[1]));
+            let hit = bars.iter().enumerate().rev().find(|(_, bar)| bar.at(x, y, 0.0).0 <= 0.0);
+            if let Some((i, _)) = hit {
+                let c = shown[if !lit { 3 } else if i == last { 2 } else { i.min(1) }];
+                for (s, v) in sum.iter_mut().zip([c[0], c[1], c[2], 1.0]) {
+                    *s += v / 16.0;
+                }
+            }
+        }
+        sum
+    })
+}
+
+/// Pixels painted with the colour multiplied by its cover, as straight RGBA.
+fn straight(side: usize, paint: impl Fn(usize, usize) -> [f32; 4]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(side * side * 4);
+    for i in 0..side * side {
+        let [r, g, b, a] = paint(i % side, i / side);
+        out.extend([r, g, b].map(|v| (v / a.max(1e-4) * 255.0).round().clamp(0.0, 255.0) as u8));
+        out.push((a * 255.0).round() as u8);
+    }
+    out
+}
+
+/// The colour, moved towards white or black until it is 3:1 on the taskbar of Windows 11.
+fn stands_off(c: V, dark: bool) -> V {
+    let light = |c: V| {
+        let [r, g, b] = c.map(|v| if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) });
+        0.2126 * r + 0.7152 * g + 0.0722 * b
+    };
+    let (bar, end) = if dark { (0.0137, [1.0; 3]) } else { (0.855, [0.0; 3]) };
+    let ratio = |c: V| {
+        let l = light(c);
+        (l.max(bar) + 0.05) / (l.min(bar) + 0.05)
+    };
+    (0..=20).map(|k| m3(c, end, k as f32 * 0.05)).find(|c| ratio(*c) >= 3.1).unwrap_or(end)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Small icons can be told from the bar they lie on, lit from resting, in every material.
+    #[test]
+    fn an_icon_is_seen_on_both_bars_and_tells_its_state() {
+        let mark = Mark::default();
+        for look in Look::ALL {
+            for dark in [false, true] {
+                for side in [16, 20, 24, 32, 48] {
+                    let [on, off] = [true, false].map(|lit| icon(&mark, look, dark, lit, side));
+                    assert_eq!(on.len(), side * side * 4);
+                    assert_ne!(on, off, "{look:?} {dark} {side}");
+                    for (name, icon) in [("on", &on), ("off", &off)] {
+                        let solid = icon.chunks(4).filter(|p| p[3] > 90).count();
+                        assert!(solid * 12 > side * side, "{look:?} {dark} {side} {name}: {solid} solid pixels");
+                        let light = icon.chunks(4).filter(|p| p[3] > 90).map(|p| p[..3].iter().map(|v| *v as usize).sum::<usize>() / 3).sum::<usize>() / solid;
+                        assert!(light.abs_diff(if dark { 32 } else { 238 }) > 30, "{look:?} {dark} {side} {name}: {light}");
+                        assert_eq!(icon[3], 0, "{look:?} {dark} {side}: the corner is clear");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn odd_sizes_and_an_empty_mark_draw_without_a_panic() {
+        let none = Mark { bars: vec![], flow: vec![], ..Mark::default() };
+        for side in [0, 1, 3, 47, 49] {
+            for mark in [&Mark::default(), &none] {
+                assert_eq!(icon(mark, Look::Ink, true, true, side).len(), side.max(1).pow(2) * 4);
+            }
+        }
+    }
+
+    /// `ICON_SHEET=folder` writes every icon to look at.
+    #[test]
+    #[ignore = "writes pictures to look at"]
+    fn icons() {
+        let folder = std::env::var("ICON_SHEET").expect("ICON_SHEET names a folder");
+        for look in Look::ALL {
+            for (dark, lit, side) in [false, true].iter().flat_map(|d| [true, false].map(|l| (*d, l))).flat_map(|(d, l)| [16, 24, 32, 64].map(|s| (d, l, s))) {
+                std::fs::write(format!("{folder}/{}-{}-{}-{side}.rgba", look as u8, dark as u8, lit as u8), icon(&Mark::default(), look, dark, lit, side)).unwrap();
+            }
+        }
+    }
+}
+
 /// When the colour reaches a point, 0..1 along the way it runs.
 pub(crate) fn reached(flow: &[[f32; 2]], x: f32, y: f32) -> f32 {
     let legs = || flow.windows(2).map(|w| (w[0], w[1], (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1]).max(1e-3)));

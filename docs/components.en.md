@@ -184,7 +184,7 @@ This page says what each component is for. The full list of properties is at the
 | Name | What it does |
 |---|---|
 | `Material` | Global: which material (`kind`), its text colours, corners and times, and the sounds |
-| `MaterialGround` | The ground of a window; `see-through` for real glass |
+| `MaterialGround` | The ground of a window; `see-through` for real glass, `foot` and `foot-stage` for the scene at its foot |
 | `MaterialSurface`, `MaterialPart` | One surface, sized by the app: `card`, `well` (sunk), `key`, `scene` (the scene of the material; lower than 100px it is one line of trim) or `frame` (only the shadow around a panel) |
 | `MaterialRule` | The line between rows: a groove, a lit edge, a fold, a brush stroke |
 | `MaterialKey`, `KeyFace` | A key that stays on, or does something with `checkable: false`; text or `icon`. `KeyFace` is only its drawing, for a key of your own; with `bare: true` nothing is there while it is off |
@@ -200,7 +200,7 @@ This page says what each component is for. The full list of properties is at the
 | `KeyPicker`, `KeyChoice` | Two or three keys, one of them down; arrow keys, Home/End; `legend-size` about 14px when the keys carry whole words |
 | `KeyCaps` | A shortcut drawn as its keys, to look at |
 | `ModeCard` | The top of a small window: the mode in large words and its `KeyPicker`; `note` says what stands in the way, `scene: false` leaves out the trim |
-| `MaterialRow`, `MaterialOption` | Row with icon, name and value; `expandable` opens it in place onto its options, Esc shuts it |
+| `MaterialRow`, `MaterialOption` | Row with icon, name and value; `glyph` takes an icon of `Glyphs` that warms with the pointer; `expandable` opens it in place onto its options, Esc shuts it |
 | `TrayPanel` | Panel beside the tray icon: state, modes, and rows put inside; `dismissed` on Esc |
 | `UpdateBlock`, `UpdateState` | A new version: what, how large, what is new, progress in the button, reopen, or why it failed. `failed-title` and `can-retry: false` are for a failure that is not the download |
 | `MaterialPicker`, `MaterialChoice` | Choose the material by the app's mark in each |

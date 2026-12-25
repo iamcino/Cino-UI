@@ -184,7 +184,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | Tên | Công dụng |
 |---|---|
 | `Material` | Global: đang dùng chất liệu nào (`kind`), màu chữ, bo góc, thời lượng và âm thanh của nó |
-| `MaterialGround` | Nền cửa sổ; `see-through` cho kính thật |
+| `MaterialGround` | Nền cửa sổ; `see-through` cho kính thật, `foot` và `foot-stage` cho cảnh ở chân |
 | `MaterialSurface`, `MaterialPart` | Một surface, app đặt kích thước: `card` (thẻ), `well` (lõm), `key` (phím), `scene` (cảnh của chất liệu; thấp hơn 100px thì chỉ còn một đường viền trang trí) hoặc `frame` (chỉ bóng quanh panel) |
 | `MaterialRule` | Đường giữa hai hàng: rãnh men, cạnh sáng, nếp gấp, nét bút |
 | `MaterialKey`, `KeyFace` | Phím giữ trạng thái bật, hoặc chỉ làm một việc khi `checkable: false`; chữ hoặc `icon`. `KeyFace` chỉ là phần vẽ, dùng cho phím tự làm; có `bare: true` thì lúc tắt không hiện gì |
@@ -200,7 +200,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `KeyPicker`, `KeyChoice` | Hai hoặc ba phím, một phím đang nhấn; phím mũi tên, Home/End; `legend-size` khoảng 14px khi trên phím là cả từ |
 | `KeyCaps` | Phím tắt vẽ thành các phím, chỉ để xem |
 | `ModeCard` | Đầu cửa sổ nhỏ: chế độ bằng chữ lớn và `KeyPicker`; `note` nói điều đang cản trở, `scene: false` bỏ đường viền trang trí |
-| `MaterialRow`, `MaterialOption` | Hàng có icon, tên và giá trị; `expandable` mở các lựa chọn ngay tại chỗ, Esc đóng lại |
+| `MaterialRow`, `MaterialOption` | Hàng có icon, tên và giá trị; `glyph` nhận icon của `Glyphs`, ấm lên theo con trỏ; `expandable` mở các lựa chọn ngay tại chỗ, Esc đóng lại |
 | `TrayPanel` | Bảng nhỏ cạnh icon khay: trạng thái, các chế độ và hàng đặt bên trong; Esc gọi `dismissed` |
 | `UpdateBlock`, `UpdateState` | Có bản mới: bản nào, nặng bao nhiêu, có gì mới, tiến trình trong nút, mở lại, hoặc vì sao lỗi. `failed-title` và `can-retry: false` dùng khi lỗi không phải do tải về |
 | `MaterialPicker`, `MaterialChoice` | Chọn chất liệu bằng cách nhìn logo của app trong từng loại |

@@ -481,8 +481,8 @@ export component TrayPanel {
 
     width: 320px;
     height: body.preferred-height;
-    if Material.porcelain || Material.paper || Material.christmas || Material.tet || !Material.drawn: MaterialSurface { width: 100%; height: 100%; seed: 7; }
-    if root.scene && (Material.porcelain || Material.paper || Material.christmas || Material.tet): MaterialSurface { x: 0px; y: 0px; width: 100%; height: 75px; part: MaterialPart.scene; radius: 0px; opacity: root.note == "" ? 1 : 0.45; }
+    if !Material.glass && !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; seed: 7; }
+    if root.scene && !Material.glass && !Material.ink-kind: MaterialSurface { x: 0px; y: 0px; width: 100%; height: 75px; part: MaterialPart.scene; radius: 0px; opacity: root.note == "" ? 1 : 0.45; }
     if Material.glass || Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.frame; radius: root.frame-radius; }
     if Material.glass || Material.ink-kind: Rectangle {
         border-radius: root.frame-radius;

@@ -77,13 +77,21 @@ Mỗi chất liệu trả lời một kiểu, theo `themes/<tên>/theory.md`: me
 
 Mỗi chất liệu có đồ của nó: bình gạo, hũ kẹo, túi cà phê, lọ mực, hộp bánh, bao lì xì, bếp than. Hình không thay được con số, luôn viết số bên cạnh. Hợp với ngân sách, dung lượng, tiến độ gom góp; không hợp với số cần so chính xác, lúc đó dùng biểu đồ hoặc bảng.
 
+## Trên điện thoại
+
+`mobile.css` cần thêm `web/materials/mobile.css` sau file của chất liệu: thanh dưới, thanh bên, nút nổi, bảng kéo và nút trên thanh thành miếng của chất liệu đang dùng. Mẫu: [`web/examples/mobile.html`](../web/examples/mobile.html).
+
+## Trong email
+
+`python tools/web_email.py --material porcelain --out <thư mục>` làm cả 19 mẫu theo một chất liệu, sáng và tối. Xem [`web/email/README.md`](../web/email/README.md).
+
 ## Trên landing
 
-`landing.css` dùng cùng thuộc tính đó: nền trang lấy màu của chất liệu, và `cino-piece-key` cạnh `cino-lp-cta` biến nút tải thành một miếng của nó. `season.js` phủ Giáng sinh và Tết lên chất liệu bất kỳ trong mùa. Xem [`web/examples/landing-cinder.html`](../web/examples/landing-cinder.html) và [hướng dẫn web](../web/README.md).
+`landing.css` dùng cùng thuộc tính đó: nền trang lấy màu của chất liệu. Trang dùng chất liệu nào thì để nút tải cũng bằng chất liệu đó: `cino-piece-key` cạnh `cino-lp-cta` là đủ. `season.js` phủ Giáng sinh và Tết lên chất liệu bất kỳ trong mùa. Xem [`web/examples/landing-cinder.html`](../web/examples/landing-cinder.html) và [hướng dẫn web](../web/README.md).
 
 ## Đã thử tới đâu
 
-Bản này xem trong Chromium, cỡ máy tính và 390 px. Chưa thử trên Safari, Firefox và điện thoại thật. `mobile.css` lấy màu của chất liệu nhưng thanh và bảng kéo chưa có mảnh riêng.
+Bản này xem trong Chromium, cỡ máy tính và 390 px. Chưa thử trên Safari, Firefox và điện thoại thật.
 
 ## Thêm hoặc sửa một chất liệu
 

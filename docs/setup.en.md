@@ -63,9 +63,13 @@ The app only changes `state`. The words, the scene and the sounds follow.
 
 The word "done" waits until the scene gets there, so the two never disagree. `SetupLayout.shown` says which part is on screen.
 
+## Cinder
+
+`cinder: true` adds Cinder beside the four materials. Its scene is a hearth: coal and a kettle are laid, the coal warms from the middle outwards with the progress, and in the end ash covers it to keep the fire in. The hearth only grows evenly hot, with no flames and no sparks. An app that uses Cinder alone sets `material: 6`.
+
 ## The season
 
-`season: true` adds the season in `Material.season` as a fifth choice.
+`season: true` adds the season in `Material.season` as the last choice.
 
 - Christmas (`material: 4`): the setup becomes a present, the bow opens and Santa delivers the mark piece by piece.
 - Tết (`material: 5`): the lacquer is polished away as the work goes on, until New Year's Eve by the pot of rice cakes is there, and fireworks end it.
@@ -74,7 +78,7 @@ For an update that brings the season, open with `state: upgrade` and `material: 
 
 ## Your own mark
 
-`Mark` is the shape of your logo in a square of 256: its bars, and the line the colour runs along. The last bar is the one that falls in place. The kit makes the bars in porcelain, glass, paper and ink, and in wool or lacquer when the season is on.
+`Mark` is the shape of your logo in a square of 256: its bars, and the line the colour runs along. The last bar is the one that falls in place. The kit makes the bars in porcelain, glass, paper, ink and coal, and in wool or lacquer when the season is on.
 
 ```rust
 use cino_ui::scene::mark::{Bar, Mark};
@@ -89,6 +93,8 @@ let mark = Mark {
 ```
 
 If you have your own drawings, return them from `paint`: three for each material, `Mold` (no colour yet), `Body` and `Tip` (the last piece). `hat` and `snow` place the Christmas hat and snow; `None` leaves them out. The wrapping paper prints this mark by itself.
+
+Tray icons can be made from the same `Mark`, see [Windows](windows.en.md#tray-icon).
 
 ## Included
 

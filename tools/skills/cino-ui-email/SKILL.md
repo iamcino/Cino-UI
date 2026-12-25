@@ -16,6 +16,9 @@ break on ordinary web code, and the generated files are overwritten.
    what each is for). If one fits, only fill its fields: go to step 4.
 2. **Copy its spec** from `web/email/specs/` to your own file and change the
    blocks. The block list is in `web/email/README.md`.
+   If the brand's app or page uses a material (porcelain, glass, paper, ink,
+   christmas, tet, cinder), add `--material <id>` to `--design` and `--out`.
+   Its scene stands below the message; do not add a picture for decoration.
 3. **Check**: `python tools/web_email.py --spec my.json`. It prints one line
    per problem with the block's number. Fix and repeat until it says "is fine".
 4. **Look**: `--spec my.json --design look`, then open `look/vi/my.html` and

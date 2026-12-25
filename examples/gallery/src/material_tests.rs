@@ -349,14 +349,10 @@ fn a_bar_is_told_from_its_groove() {
     assert!(bad.is_empty(), "{bad:#?}");
 }
 
-/// Dragging the edge of a window must not paint its large pictures at every step, and must
-/// end with sharp ones.
-#[test]
-fn a_window_that_is_dragged_wider_paints_when_it_rests() {
+/// A platform that draws for real, on a clock the test moves.
+fn drawing() -> (std::rc::Rc<slint::platform::software_renderer::MinimalSoftwareWindow>, std::rc::Rc<std::cell::Cell<std::time::Duration>>) {
     use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
-    use std::time::Duration;
-    use std::{cell::Cell, cell::RefCell, rc::Rc};
-    // Draws for real, on a clock the test moves.
+    use std::{cell::Cell, rc::Rc, time::Duration};
     struct Drawing(Rc<MinimalSoftwareWindow>, Rc<Cell<Duration>>);
     impl slint::platform::Platform for Drawing {
         fn create_window_adapter(&self) -> Result<Rc<dyn slint::platform::WindowAdapter>, slint::PlatformError> {
@@ -369,6 +365,63 @@ fn a_window_that_is_dragged_wider_paints_when_it_rests() {
     let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     let clock = Rc::new(Cell::new(Duration::ZERO));
     slint::platform::set_platform(Box::new(Drawing(window.clone(), clock.clone()))).unwrap();
+    (window, clock)
+}
+
+/// The scene at the foot goes from one stage to the next, is still again, and a stage that
+/// was seen before is the same picture when it comes back.
+#[test]
+fn the_foot_of_a_window_tells_the_mode() {
+    use std::time::Duration;
+    let (window, clock) = drawing();
+    let ui = GalleryWindow::new().unwrap();
+    ui.global::<Lang>().set_english(true);
+    ui.global::<Material>().set_bound(true);
+    // Each stage is one colour nothing else has, and every other piece is clear.
+    ui.global::<Material>().on_surface(|_, part, _, height, _, _, _, on, press, _, _, _, _, _| {
+        let stage = if part != 3 || height < 100. { [0; 4] } else if on >= 1. { [0, 255, 0, 255] } else if press >= 1. { [255, 0, 0, 255] } else { [0, 0, 255, 255] };
+        slint::Image::from_rgba8(SharedPixelBuffer::clone_from_slice(&stage.repeat(16), 4, 4))
+    });
+    window.set_size(slint::PhysicalSize::new(1000, 900));
+    ui.show().unwrap();
+    ui.set_page(8);
+    let shot = |wait: u64| {
+        for _ in 0..2 {
+            clock.set(clock.get() + Duration::from_millis(wait / 2));
+            slint::platform::update_timers_and_animations();
+        }
+        ui.window().take_snapshot().unwrap()
+    };
+    // How much of the window is the colour of each stage, red, green and blue.
+    let seen = |ms: u64| {
+        let picture = shot(ms);
+        [[255, 0, 0], [0, 255, 0], [0, 0, 255]].map(|c| picture.as_slice().iter().filter(|p| [p.r, p.g, p.b] == c).count())
+    };
+    let pick = |name: &str| first(&ui, AccessibleRole::RadioButton, name).invoke_accessible_default_action();
+    shot(1000);
+    let whole = shot(1000);
+    assert!(seen(0)[2] > 50_000, "the whole scene is not there: {:?}", seen(0));
+    pick("Mixed");
+    assert_eq!(seen(180), [0; 3], "the scene jumps");
+    let half = seen(1000);
+    assert!(half[1] > 50_000 && half[0] + half[2] == 0, "{half:?}");
+    pick("English");
+    shot(1000);
+    let bare = seen(1000);
+    assert!(bare[0] > 50_000 && bare[1] + bare[2] == 0, "{bare:?}");
+    assert!(!ui.window().has_active_animations(), "it is not still at rest");
+    pick("Vietnamese");
+    shot(1000);
+    assert!(shot(1000).as_slice() == whole.as_slice(), "it does not come back as it was");
+}
+
+/// Dragging the edge of a window must not paint its large pictures at every step, and must
+/// end with sharp ones.
+#[test]
+fn a_window_that_is_dragged_wider_paints_when_it_rests() {
+    use std::time::Duration;
+    use std::{cell::RefCell, rc::Rc};
+    let (window, clock) = drawing();
     let ui = GalleryWindow::new().unwrap();
     let painted: Rc<RefCell<Vec<f32>>> = Rc::default();
     ui.global::<Material>().set_bound(true);

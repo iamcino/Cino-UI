@@ -77,13 +77,21 @@ Each material answers in its own way, as told in `themes/<id>/theory.md`: glaze 
 
 Each material has its own things: a jar of rice, a jar of sweets, a bag of coffee, a bottle of ink, a box of biscuits, a lucky money envelope, a coal stove. A picture is never the number, so always write it beside. Good for budgets, storage and saving up; not for numbers that must be compared exactly, where a chart or a table is better.
 
+## On a phone
+
+`mobile.css` needs `web/materials/mobile.css` after the file of the material: the bottom bar, the rail, the floating button, the sheet and the buttons on the bars become pieces of the material in use. Sample: [`web/examples/mobile.html`](../web/examples/mobile.html).
+
+## In email
+
+`python tools/web_email.py --material porcelain --out <folder>` makes all 19 templates in one material, light and dark. See [`web/email/README.md`](../web/email/README.md).
+
 ## On a landing page
 
-`landing.css` takes the same attribute: the grounds get the colour of the material, and `cino-piece-key` beside `cino-lp-cta` makes the download button a piece of it. `season.js` lays Christmas and Tết over any material while they last. See [`web/examples/landing-cinder.html`](../web/examples/landing-cinder.html) and [the web guide](../web/README.md).
+`landing.css` takes the same attribute: the grounds get the colour of the material. Let the download button be of the same material as the page: `cino-piece-key` beside `cino-lp-cta` is all it takes. `season.js` lays Christmas and Tết over any material while they last. See [`web/examples/landing-cinder.html`](../web/examples/landing-cinder.html) and [the web guide](../web/README.md).
 
 ## How far it is tried
 
-This version was looked at in Chromium, at desktop size and at 390 px. Safari, Firefox and real phones are untried. `mobile.css` takes the colours of a material, but its bars and sheets have no pieces of their own yet.
+This version was looked at in Chromium, at desktop size and at 390 px. Safari, Firefox and real phones are untried.
 
 ## Add or change a material
 

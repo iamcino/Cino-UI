@@ -73,7 +73,7 @@ Danh sách đủ các thành phần nằm ở [Component](components.md#chất-l
 
 `Material.kind: 6` là than ủ dưới tro: bản tối là than đen, bản sáng là tro trắng. Nó không thuộc mùa nào; app đưa ra cạnh bốn chất liệu khi thấy hợp. Than hút ánh sáng nên không có viền sáng, không bóng, không phản chiếu; hình khối chỉ đến từ mặt đậm nhạt và bóng mềm. Mọi màu rực đều là nhiệt: thẻ ấm lên đều quanh con trỏ rồi nguội dần, phím đang chọn hồng đều cả khối. Tiếng là bếp than: gió lùa, củi nứt, nước rơi lên than.
 
-Màu nhấn là màu lửa thật: `Material.flame` từ 0 tới 4 là cam (than), đỏ (stronti), lục (đồng), lam (khí gas), tím (kali). `Material.flame-names` là tên để hiện, `Material.flame-fill(i)` là màu cho ô chọn. Khi `Material.theme-accent` bật, ngọn lửa gần `Theme.accent` nhất được dùng. App tự lưu lựa chọn `flame`. Muốn mặt tự làm cũng ấm theo tay thì đặt `warms: true` cho `MaterialSurface` hay `GlassSurface`; bỏ qua nó khi bên dưới còn thứ nhận bấm. [Cửa sổ cài đặt](setup.md) chưa có cảnh Cinder nên hiện Sứ thay thế.
+Màu nhấn là màu lửa thật: `Material.flame` từ 0 tới 4 là cam (than), đỏ (stronti), lục (đồng), lam (khí gas), tím (kali). `Material.flame-names` là tên để hiện, `Material.flame-fill(i)` là màu cho ô chọn. Khi `Material.theme-accent` bật, ngọn lửa gần `Theme.accent` nhất được dùng. App tự lưu lựa chọn `flame`. Muốn mặt tự làm cũng ấm theo tay thì đặt `warms: true` cho `MaterialSurface` hay `GlassSurface`; bỏ qua nó khi bên dưới còn thứ nhận bấm. Trong [bộ cài](setup.md), Cinder là bếp than được xếp, nhóm lên rồi ủ tro.
 
 ## Các control cũng theo
 
@@ -135,13 +135,15 @@ Noel cần đồ vật của nó, không chỉ cần len: `LightString`, `Snowfa
 
 ## Cảnh ở chân cửa sổ
 
-`foot` của `MaterialGround` đưa cảnh của bộ cài xuống chân cửa sổ: thiên nga trên sóng của Sứ, dải pha lê của Kính, núi gấp của Giấy, sơn thuỷ của Mực, hoạ tiết áo len của Giáng sinh, nếp nhà và nồi bánh chưng của Tết. Cảnh đứng yên và chỉ vẽ một lần. Chừa chiều cao đó, đừng đặt chữ lên.
+`foot` của `MaterialGround` đưa cảnh của bộ cài xuống chân cửa sổ: thiên nga trên sóng của Sứ, dải pha lê của Kính, núi gấp của Giấy, sơn thuỷ của Mực, hoạ tiết áo len của Giáng sinh, nếp nhà và nồi bánh chưng của Tết, luống than của Cinder. Cảnh đứng yên và chỉ vẽ một lần. Chừa chiều cao đó, đừng đặt chữ lên.
 
 ```slint
 MaterialGround {
     foot: 104px;
 }
 ```
+
+`foot-stage` cho cảnh nói một trạng thái của app: `2` là cả cảnh (mặc định), `1` là một nửa, `0` chỉ còn chất liệu trần. Đổi số thì cảnh chuyển dần trong 0,36 giây, `Motion.reduced` thì đổi ngay. Mỗi mức vẽ một lần khi thấy lần đầu rồi giữ lại. Cảnh chỉ nhắc thêm: trạng thái vẫn phải có chữ.
 
 `ModeCard` và `TrayPanel` mang một đường viền cùng nghề: sóng vào từ một đầu, vạch quang phổ, giải giấy gấp, nét bút, hàng len, chỉ vàng. Cửa sổ đã có `foot` thì cho `ModeCard` `scene: false`, một cảnh là đủ.
 

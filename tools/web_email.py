@@ -8,7 +8,9 @@
     python tools/web_email.py --design DIR        # pages to look at or import into Figma
 
 Options for --spec, --out and --design: `--values FILE` fills the {{names}}
-from JSON ({"vi": {...}, "en": {...}}), `--accent purple` changes the colour.
+from JSON ({"vi": {...}, "en": {...}}), `--accent purple` changes the colour,
+`--material porcelain` (or glass, paper, ink, christmas, tet, cinder) makes the
+mail of that material, with its scene at the foot. `--art` cuts those scenes.
 --design shows sample.json, or the name in brackets, where no value is given.
 
 A mail is a short JSON file of blocks: see web/email/README.md and the ones in
@@ -29,6 +31,7 @@ import html
 import json
 import pathlib
 import re
+import shutil
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -41,6 +44,7 @@ SPECS = OUT / "specs"
 LANGS = ("vi", "en")
 FONT = "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif"
 WIDTH = 600
+SCENE = (600, 188)  # shown; the file is twice that
 MAX_BYTES = 60_000
 MAX_BLOCKS = 14
 MAX_SUBJECT = 60
@@ -60,7 +64,10 @@ def _hex(rgb) -> str:
 
 
 def palette(dark: bool, accent: str) -> dict:
-    """Opaque colours: mail programs handle alpha differently."""
+    """Opaque colours: mail programs handle alpha differently. `accent` is one of the
+    accents of the kit, or the name of a material."""
+    if accent in MATERIALS:
+        return material_palette(dark, accent)
     s = web_tokens.scope(contrast.ThemeModel(web_tokens.THEME.read_text(encoding="utf-8")),
                          dark, web_tokens.ACCENTS[accent])
     card = s["group"].rgb
@@ -73,6 +80,53 @@ def palette(dark: bool, accent: str) -> dict:
         "text": over("label"), "text2": over("label2"), "line": over("separator"),
         "link": over("accent-text"), "btn": over("accent-fill"), "on-btn": over("on-accent"),
     }
+
+
+def materials() -> dict[str, dict]:
+    """The finished themes, by name: themes/<id>/theme.json."""
+    found = {p.parent.name: json.loads(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "themes").glob("*/theme.json"))}
+    return {k: t for k, t in found.items() if t.get("state") == "done"}
+
+
+MATERIALS = materials()
+
+
+def mix(a: str, b: str, k: float) -> str:
+    """`k` of the way from one colour to the other."""
+    return _hex([x + (y - x) * k for x, y in zip(contrast.parse_hex(a)[0], contrast.parse_hex(b)[0])])
+
+
+def material_palette(dark: bool, name: str) -> dict:
+    theme = MATERIALS[name]
+    c = theme["colours"]["dark" if dark else "light"]
+    if "fill" not in c:  # coal has the colour of its flame: embers by day, a flame by night
+        ember, flame = theme["flames"]["orange"]["heat"][1:3]
+        c = {**c, "fill": flame if dark else ember, "on-fill": "#1f0b03" if dark else "#ffffff", "words": flame if dark else ember}
+    sheet, ink = c["sheet"], c["ink"]
+    return {
+        "bg": mix(sheet, "#000000", 0.34) if dark else mix(sheet, mix(ink, c["fill"], 0.3), 0.065),
+        "card": sheet, "alt": mix(sheet, ink, 0.055 if dark else 0.04), "text": ink, "text2": c["ink2"],
+        "line": mix(sheet, ink, 0.17), "link": c["words"], "btn": c["fill"], "on-btn": c["on-fill"],
+        "edge": EDGES[name](c["fill"], c["on-fill"]),
+    }
+
+
+# The edge of a button, which is where a material shows first: glaze that gathers at the
+# foot, a lit rim, the cut side of card, a stitch, a line of gold. Ink and coal have none.
+EDGES = {
+    "porcelain": lambda fill, on: mix(fill, "#04102e", 0.45), "glass": lambda fill, on: mix(fill, "#ffffff", 0.55),
+    "paper": lambda fill, on: mix(fill, "#2a1003", 0.42), "ink": lambda fill, on: fill,
+    "christmas": lambda fill, on: mix(fill, on, 0.62), "tet": lambda fill, on: "#e2a745" if on.startswith("#f") else "#8f180d",
+    "cinder": lambda fill, on: fill,
+}
+# How that edge is drawn on the cell and on the link inside it. No program needs it to
+# show the button: Outlook draws the plain cell.
+BUTTONS = {
+    "porcelain": ("border-bottom:3px solid {edge};", ""), "glass": ("border:1px solid {edge};", ""),
+    "paper": ("border-bottom:2px solid {edge};", ""), "ink": ("", ""),
+    "christmas": ("padding:4px;", "border:1px dashed {edge};border-radius:7px;"),
+    "tet": ("padding:3px;", "border:1px solid {edge};border-radius:4px;"), "cinder": ("", ""),
+}
 
 
 # --- specs -----------------------------------------------------------------
@@ -252,8 +306,13 @@ def load_specs() -> dict[str, dict]:
 class Mail:
     """Collects one mail as HTML rows and as plain text."""
 
-    def __init__(self, lang: str, colors: dict):
+    def __init__(self, lang: str, colors: dict, material: str | None = None):
         self.lang, self.c = lang, colors
+        corners = MATERIALS[material]["corners"] if material else {"card": 12, "well": 12, "key": 8, "small": 8}
+        self.big, self.well = corners["card"], corners["well"]
+        # A stroke of ink ends a little differently on every side.
+        self.key = "13px 9px 14px 8px" if material == "ink" else f"{corners['key']}px"
+        self.edge, self.inner = (x.format(**colors) for x in BUTTONS[material]) if material else ("", "")
         self.rows: list[str] = []
         self.text: list[str] = []
         self.last = self.block = ""
@@ -320,8 +379,8 @@ class Mail:
         self.row(
             '<table role="presentation" class="e-full" cellpadding="0" cellspacing="0" border="0"><tr>'
             f'<td class="e-btn" data-figma-name="Button" align="center" bgcolor="{c["btn"]}" style="background-color:{c["btn"]};'
-            f'border-radius:8px;mso-padding-alt:12px 24px;"><a class="e-btn-a" href="{url}" '
-            f'style="display:block;padding:12px 24px;font-family:{FONT};font-size:16px;line-height:24px;'
+            f'border-radius:{self.key};{self.edge}mso-padding-alt:12px 24px;"><a class="e-btn-a" href="{url}" '
+            f'style="display:block;{self.inner}padding:12px 24px;font-family:{FONT};font-size:16px;line-height:24px;'
             f'font-weight:600;color:{c["on-btn"]};text-decoration:none;">{html.escape(label)}</a></td></tr></table>', 24)
 
     def b_link(self, label: str, url: str) -> None:
@@ -331,7 +390,7 @@ class Mail:
     def b_image(self, src: str, alt: str) -> None:
         w = WIDTH - 48
         self.row(f'<img class="e-img e-alt" data-figma-name="Picture" src="{src}" width="{w}" height="310" alt="{html.escape(alt)}" '
-                 f'style="display:block;width:100%;max-width:{w}px;height:auto;border:0;border-radius:12px;'
+                 f'style="display:block;width:100%;max-width:{w}px;height:auto;border:0;border-radius:{self.well}px;'
                  f'background-color:{self.c["alt"]};font-family:{FONT};font-size:14px;line-height:21px;color:{self.c["text2"]};">', 24)
 
     def b_list(self, items: list[dict], numbered: bool = False) -> None:
@@ -354,7 +413,7 @@ class Mail:
                 f'<td class="e-text e-line" valign="top" style="{line}padding:12px 16px 12px 8px;{self.style(16, "text", weight=600)}">{html.escape(v)}</td></tr>')
             self.text.append(f"{k}: {v}")
         self.row(f'<table class="e-alt" data-figma-name="Details" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{c["alt"]}" '
-                 f'style="width:100%;border-collapse:separate;background-color:{c["alt"]};border-radius:12px;">\n' + "\n".join(out) + "\n</table>", 24)
+                 f'style="width:100%;border-collapse:separate;background-color:{c["alt"]};border-radius:{self.well}px;">\n' + "\n".join(out) + "\n</table>", 24)
 
     def b_score(self, url: str) -> None:
         """0 to 10. The squares wrap by themselves, so no phone has to scroll."""
@@ -365,7 +424,7 @@ class Mail:
             cells.append(
                 f'<!--[if mso]><td width="44" height="44" align="center" bgcolor="{c["alt"]}"><![endif]-->'
                 f'<a class="e-cell e-text e-line" data-figma-name="Score {n}" href="{url}{n}" aria-label="{name}" style="display:inline-block;width:42px;margin:0 6px 6px 0;'
-                f'border:1px solid {c["line"]};border-radius:8px;background-color:{c["alt"]};text-align:center;text-decoration:none;'
+                f'border:1px solid {c["line"]};border-radius:{min(self.well, 8)}px;background-color:{c["alt"]};text-align:center;text-decoration:none;'
                 f'font-family:{FONT};font-size:16px;line-height:42px;font-weight:600;color:{c["text"]};">{n}</a>'
                 '<!--[if mso]></td><td width="5"></td><![endif]-->')
             self.text.append(f"{n}: {url}{n}")
@@ -382,7 +441,7 @@ class Mail:
             self.text.append(f"{label}: {url}")
             self.row(
                 '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;"><tr>'
-                f'<td class="e-alt e-line" data-figma-name="Choice" bgcolor="{c["alt"]}" style="background-color:{c["alt"]};border:1px solid {c["line"]};border-radius:8px;'
+                f'<td class="e-alt e-line" data-figma-name="Choice" bgcolor="{c["alt"]}" style="background-color:{c["alt"]};border:1px solid {c["line"]};border-radius:{min(self.well, 8)}px;'
                 f'mso-padding-alt:11px 16px;"><a class="e-text" href="{url}" style="display:block;padding:11px 16px;font-family:{FONT};'
                 f'font-size:16px;line-height:24px;font-weight:600;color:{c["text"]};text-decoration:none;">{html.escape(label)}</a></td></tr></table>',
                 24 if i == 0 else 8)
@@ -422,7 +481,7 @@ class Mail:
             f'<td class="e-stack" valign="top" width="{wide}%" style="padding:16px 4px 16px 16px;"><p class="e-text" style="{self.style(20, "text", 1.3, 700)}">{html.escape(x["value"])}</p>'
             f'<p class="e-text2" style="{self.style(14, "text2")}">{html.escape(x["label"])}</p></td>' for x in items)
         self.row(f'<table role="presentation" class="e-alt" data-figma-name="Stats" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{c["alt"]}" '
-                 f'style="width:100%;table-layout:fixed;border-collapse:separate;background-color:{c["alt"]};border-radius:12px;"><tr>{cells}</tr></table>', 24)
+                 f'style="width:100%;table-layout:fixed;border-collapse:separate;background-color:{c["alt"]};border-radius:{self.well}px;"><tr>{cells}</tr></table>', 24)
         self.text += [""] + [f'{x["label"]}: {x["value"]}' for x in items]
 
     def b_story(self, title: str, text: str, url: str) -> None:
@@ -468,12 +527,29 @@ def dark_rules(d: dict, prefix: str = "") -> str:
         (".e-line", f"border-color:{d['line']}"), (".e-link", f"color:{d['link']}"),
         (".e-btn", f"background-color:{d['btn']}"), (".e-btn-a", f"color:{d['on-btn']}"),
     ]
-    return "\n".join(f"  {prefix}{sel} {{ {decl} !important; }}" for sel, decl in rules)
+    if "edge" in d:
+        rules.append((".e-btn, .e-btn-a", f"border-color:{d['edge']}"))
+    return "\n".join(f"  {prefix}{sel} {{ {decl} !important; }}" for sels, decl in rules for sel in sels.split(", "))
+
+
+SPACE = '<tr><td height="32" style="height:32px;font-size:0;line-height:0;">&nbsp;</td></tr>'
+
+
+def scene(corner: int) -> str:
+    """The scene of the material closes the card. It is a picture beside the message, so
+    it stays silent for screen readers, and nothing is lost where pictures are blocked."""
+    def one(mode, style):
+        return (f'<img class="e-logo-{mode} e-scene" data-figma-name="Scene" src="{{{{scene_{mode}_url}}}}" width="{SCENE[0]}" height="{SCENE[1]}" alt="" '
+                f'style="{style}width:100%;max-width:{SCENE[0]}px;border:0;border-radius:0 0 {corner}px {corner}px;')
+
+    return (f'<tr><td data-figma-name="Scene" style="padding:28px 0 0 0;font-size:0;line-height:0;">{one("light", "display:block;")}height:auto;">\n'
+            f'<!--[if !mso]><!-->{one("dark", "display:none;")}height:auto;max-height:0;"><!--<![endif]--></td></tr>')
 
 
 def render(spec: dict, lang: str, accent: str = "blue") -> tuple[str, str]:
     c, d = palette(False, accent), palette(True, accent)
-    m = Mail(lang, c)
+    material = accent if accent in MATERIALS else None
+    m = Mail(lang, c, material)
     m.draw(spec["blocks"])
     foot, foot_text = footer(m, spec.get("opt_out", True))
     subj, preheader = subject(spec, lang), pick(spec["preheader"], lang)
@@ -523,9 +599,9 @@ def render(spec: dict, lang: str, accent: str = "blue") -> tuple[str, str]:
 </tr></table>
 </td></tr>
 <tr><td>
-<table role="presentation" class="e-card" data-figma-name="Card" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{c['card']}" style="width:100%;border-collapse:separate;background-color:{c['card']};border-radius:12px;">
+<table role="presentation" class="e-card" data-figma-name="Card" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{c['card']}" style="width:100%;border-collapse:separate;background-color:{c['card']};border-radius:{m.big}px;">
 {chr(10).join(m.rows)}
-<tr><td height="32" style="height:32px;font-size:0;line-height:0;">&nbsp;</td></tr>
+{scene(m.big) if material else SPACE}
 </table>
 </td></tr>
 {foot}
@@ -584,8 +660,8 @@ def build(accent: str = "blue") -> dict[str, str]:
 def inline(value: str) -> str:
     """A picture next to the templates as a data: address, so a page is one file."""
     path = OUT / value
-    if value.endswith(".png") and not value.startswith("http") and path.is_file():
-        return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode()
+    if value.endswith((".png", ".jpg")) and not value.startswith("http") and path.is_file():
+        return f"data:image/{'png' if value.endswith('.png') else 'jpeg'};base64," + base64.b64encode(path.read_bytes()).decode()
     return value
 
 
@@ -603,6 +679,8 @@ def design_pages(specs: dict[str, dict], values: dict, accent: str) -> dict[str,
             page = design_page(render(spec, lang, accent)[0], accent)
             pictures = names_in(*re.findall(r'src="([^"]*)"', page))
             given = {n: stand_in(n, n in pictures) for n in names_in(page)} | values[lang]
+            if accent in MATERIALS:
+                given |= {f"scene_{mode}_url": f"art/{accent}-{mode}.jpg" for mode in ("light", "dark")}
             page = fill(page, {k: inline(v) for k, v in given.items()}, True)
             files[f"{lang}/{name}.html"] = page
             files[f"{lang}/{name}.dark.html"] = page.replace('data-theme="light"', 'data-theme="dark"', 1)
@@ -669,11 +747,58 @@ def contrast_problems(accent: str) -> list[str]:
     return bad
 
 
+# Where the scene is cut from the painting of the slides, 2660 wide: its lowest row, and
+# how many rows from the top fade into the card.
+CUTS = {"porcelain": (2730, 150), "glass": (2730, 300), "paper": (2730, 260), "ink": (2730, 260), "christmas": (2730, 260), "tet": (2730, 330)}
+
+
+def draw_art() -> None:
+    """web/email/art: the scenes, twice the size they are shown at. JPEG, since not every
+    mail program knows WebP."""
+    from PIL import Image
+
+    size = (SCENE[0] * 2, SCENE[1] * 2)
+    (OUT / "art").mkdir(exist_ok=True)
+    for name in MATERIALS:
+        for mode in ("light", "dark"):
+            if name == "cinder":  # the hearth, which the paintings of the slides leave out
+                drawn = Image.open(ROOT / "web" / "scenes" / f"cinder-lit-{mode}.avif").convert("RGBA")
+                hearth = Image.new("RGBA", drawn.size, palette(mode == "dark", name)["card"])
+                hearth = Image.alpha_composite(hearth, drawn).convert("RGB")
+                # Room for the whole kettle: the bare drifts on the left run a little longer.
+                bare, more, low, fade = 280, 300, 1000, 0
+                whole = Image.new("RGB", (hearth.width + more, hearth.height))
+                whole.paste(hearth.crop((0, 0, bare, hearth.height)).resize((bare + more, hearth.height), Image.BICUBIC), (0, 0))
+                whole.paste(hearth.crop((bare, 0, hearth.width, hearth.height)), (bare + more, 0))
+            else:
+                whole, (low, fade) = Image.open(ROOT / "web" / "slides" / "art" / f"painting-{name}-{mode}.webp"), CUTS[name]
+            whole = whole.convert("RGB")
+            rows = round(whole.width * SCENE[1] / SCENE[0])
+            cut = whole.crop((0, low - rows, whole.width, low)).resize(size, Image.LANCZOS)
+            sheet = Image.new("RGB", size, palette(mode == "dark", name)["card"])
+            mask = Image.new("L", size, 255)
+            rise = round(fade * size[1] / rows)
+            # Eased at both ends, so that no line shows where the picture begins.
+            for y in range(rise):
+                k = y / rise
+                mask.paste(round(255 * k * k * (3 - 2 * k)), (0, y, size[0], y + 1))
+            out = OUT / "art" / f"{name}-{mode}.jpg"
+            Image.composite(cut, sheet, mask).save(out, quality=84, progressive=True, optimize=True)
+            print(f"{out.relative_to(ROOT)}  {out.stat().st_size // 1024} KB")
+
+
 def selftest() -> int:
     specs, files = load_specs(), build()
     assert not problems(files, specs), problems(files, specs)
     for accent in web_tokens.ACCENTS:
         assert not contrast_problems(accent), contrast_problems(accent)
+    for name in MATERIALS:
+        assert not contrast_problems(name), contrast_problems(name)
+        dressed = build(name)
+        assert not problems(dressed, specs), problems(dressed, specs)
+        assert all("{{scene_dark_url}}" in t for p, t in dressed.items() if p.endswith(".html")), name
+        assert all((OUT / "art" / f"{name}-{mode}.jpg").is_file() for mode in ("light", "dark")), f"{name}: run --art"
+    assert "scene_" not in "".join(files.values())
     # The checks do catch what they are for.
     broken = dict(files)
     broken["vi/offer.html"] = files["vi/offer.html"].replace("{{unsubscribe_url}}", "#").replace(' alt=""', "", 1) + "display:flex"
@@ -712,8 +837,19 @@ def main(argv=None) -> int:
     def option(flag, default=None):
         return argv[argv.index(flag) + 1] if flag in argv else default
 
+    if "--art" in argv:
+        draw_art()
+        return 0
     accent = option("--accent", "blue")
-    if accent not in web_tokens.ACCENTS:
+    if "--material" in argv:
+        accent = option("--material")
+        if accent not in MATERIALS:
+            print(f"web_email: material is one of {', '.join(MATERIALS)}", file=sys.stderr)
+            return 2
+        if "--out" not in argv and "--design" not in argv and "--check" not in argv:
+            print("web_email: --material needs --out DIR or --design DIR", file=sys.stderr)
+            return 2
+    elif accent not in web_tokens.ACCENTS:
         print(f"web_email: accent is one of {', '.join(web_tokens.ACCENTS)}", file=sys.stderr)
         return 2
     files = build(accent)
@@ -760,6 +896,9 @@ def main(argv=None) -> int:
             target = pathlib.Path(folder) / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(text, encoding="utf-8", newline="\n")
+        if accent in MATERIALS and folder == option("--out"):
+            for mode in ("light", "dark"):
+                shutil.copy(OUT / "art" / f"{accent}-{mode}.jpg", pathlib.Path(folder) / f"scene-{mode}.jpg")
         print(f"web_email: wrote {len(pages)} files to {folder}")
     return 0
 
