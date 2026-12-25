@@ -231,6 +231,9 @@ pub(crate) fn open(backends: Backends, cpu: bool) -> Option<slint::wgpu_30::WGPU
         ..Default::default()
     }))?
     .ok()?;
+    // Slint keeps the card until the thread ends. By then Windows has shut the driver down,
+    // and letting go of it ends the program with an error, so Windows takes it back itself.
+    std::mem::forget((instance.clone(), adapter.clone(), device.clone(), queue.clone()));
     Some(WGPUConfiguration::Manual { instance, adapter, device, queue })
 }
 
@@ -256,6 +259,17 @@ pub(crate) mod tests {
                 None
             }
         }
+    }
+
+    /// Letting go of the card is left to the system, see `open`.
+    #[test]
+    fn the_card_outlives_what_slint_keeps_of_it() {
+        let Some(card) = card() else { return };
+        let kept = std::sync::Arc::new(());
+        let held = kept.clone();
+        card.device.set_device_lost_callback(move |_, _| drop(held.clone()));
+        drop(card);
+        assert_eq!(std::sync::Arc::strong_count(&kept), 2, "the device is gone with its last user");
     }
 
     #[test]

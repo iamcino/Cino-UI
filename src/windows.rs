@@ -665,11 +665,24 @@ pub fn select_backend() {
 /// `require_wgpu_30`, and on `None` ask for the renderer `software`. [`select_backend`]
 /// does both. The card is asked for through Direct3D 12 unless `WGPU_BACKEND` names
 /// something else, and it has started when this returns, so a driver that cannot is
-/// known before the window opens. All windows share it.
+/// known before the window opens. All windows share it, and it stays until the program
+/// ends. An app that rests in the tray takes [`graphics_when_shown`] instead.
 #[cfg(feature = "renderer-femtovg-wgpu")]
 pub fn graphics() -> Option<slint::wgpu_30::WGPUConfiguration> {
     use slint::wgpu_30::wgpu::Backends;
     crate::gpu::open(Backends::from_env().unwrap_or(Backends::DX12), std::env::var_os("SLINT_WGPU_CPU").is_some())
+}
+
+/// As [`graphics`], but the card starts with each window and is given back when the window
+/// goes, for an app that rests in the tray. Pass it to `require_wgpu_30`. A driver that
+/// does not start is found out only then: showing the window or running the event loop
+/// returns an error. See the chapter on the tray in `docs/windows.en.md`.
+#[cfg(feature = "renderer-femtovg-wgpu")]
+pub fn graphics_when_shown() -> slint::wgpu_30::WGPUConfiguration {
+    use slint::wgpu_30::{wgpu::Backends, WGPUConfiguration, WGPUSettings};
+    let mut settings = WGPUSettings::default();
+    settings.backends = Backends::from_env().unwrap_or(Backends::DX12);
+    WGPUConfiguration::Automatic(settings)
 }
 
 /// The renderer to ask for on this PC, or `None` to leave the choice to Slint.

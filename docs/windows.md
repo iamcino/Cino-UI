@@ -23,6 +23,28 @@ Với `renderer-femtovg-wgpu`, hàm này mở card đồ hoạ qua Direct3D 12 t
 
 App còn dùng OpenGL (`renderer-femtovg`) thì hàm chọn CPU trên Radeon 740M, 760M, 780M tích hợp, vì cửa sổ OpenGL trống ở đó; `BackendSelector` riêng thì hỏi `windows::safe_renderer()`.
 
+**App nằm ở khay** có thể trả card lại khi không mở cửa sổ nào. `select_backend()` giữ card, nên cửa sổ sau mở ra ngay, nhưng driver luôn chiếm khoảng 90 MB bộ nhớ. `windows::graphics_when_shown()` thì chỉ mở card cùng cửa sổ:
+
+```rust
+// Trước mọi cửa sổ, và trước khi có thread khác.
+unsafe { std::env::set_var("SLINT_DESTROY_WINDOW_ON_HIDE", "1") };
+slint::BackendSelector::new()
+    .backend_name("winit".into())
+    .require_wgpu_30(cino_ui::windows::graphics_when_shown())
+    .select()?;
+
+// Sau khi ẩn cửa sổ:
+cino_ui::material::forget();
+```
+
+| Bộ nhớ riêng, Radeon RX 7600 XT | Ở khay lúc đầu | Mở cửa sổ | Đóng lại |
+|---|---|---|---|
+| Giữ card | 103 MB | 237 MB | 237 MB |
+| Trả card | 13 MB | 229 MB | 31 tới 160 MB |
+| CPU | 13 MB | 45 MB | 26 MB |
+
+Đổi lại, mỗi lần mở cửa sổ mất khoảng nửa giây thay vì 30 ms. Ở cách này CPU không tự vẽ thay: nếu lúc hiện cửa sổ hoặc chạy event loop báo lỗi, hãy mở lại app với `SLINT_BACKEND=winit-software`. App có khung riêng cần `bind_frame` từ 0.20.0, bản này gắn khung cho mỗi cửa sổ mới.
+
 **2. Trong `.slint`,** cho cửa sổ một thuộc tính `frame` và truyền nó cho cả `WindowShell`, `AppLayout` (hoặc `TitleBar`) và `ResizeFrame`:
 
 ```slint
