@@ -331,6 +331,7 @@ fn frame_is_smooth(hwnd: HWND) -> bool {
 /// Keep the returned timer alive until the window closes. The callback maps
 /// config + state to the generated Slint `WindowFrame` property. Configuration
 /// is fixed for this binding; drop/rebind to change caption geometry or flags.
+/// The frame goes on again when Slint gives the component a new window.
 /// A lazy HWND is retried; native failures are logged and leave Slint callbacks
 /// usable (`native == false`). DWM hint failures never disable required clipping.
 #[must_use = "keep the binding timer alive for the lifetime of the window"]
@@ -349,8 +350,7 @@ pub fn bind_frame<C: slint::ComponentHandle + 'static>(
     };
     let weak = ui.as_weak();
     let timer = slint::Timer::default();
-    let mut installed = false;
-    let mut failed = false;
+    let mut fitted = Fitted::default();
     let mut previous = None;
     let mut repaint = Repaint::default();
     changed(
@@ -367,18 +367,19 @@ pub fn bind_frame<C: slint::ComponentHandle + 'static>(
         move || {
             let Some(ui) = weak.upgrade() else { return };
             let Some(raw) = crate::window::win32_handle(ui.window()) else {
+                fitted = Fitted::default();
                 return;
             };
             let hwnd = raw as HWND;
+            if fitted.due(raw, || has_frame(hwnd)) {
+                fitted.ok = apply_window_frame(raw, config.clone()).is_ok();
+                repaint = Repaint::default();
+            }
             let seen = unsafe { IsWindowVisible(hwnd) != 0 && IsIconic(hwnd) == 0 };
             if repaint.due(seen) {
                 ui.window().request_redraw();
             }
-            if !installed && !failed {
-                installed = apply_window_frame(raw, config.clone()).is_ok();
-                failed = !installed;
-            }
-            if !installed {
+            if !fitted.ok {
                 return;
             }
             // Skip cursor/hit-test polling while the window is hidden (tray)
@@ -410,6 +411,31 @@ pub fn bind_frame<C: slint::ComponentHandle + 'static>(
         },
     );
     timer
+}
+
+/// Whether a window of Windows carries the frame of the kit.
+fn has_frame(hwnd: HWND) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::GetPropW;
+    // SAFETY: reads a property; a window that is gone has none.
+    !unsafe { GetPropW(hwnd, FRAME_STATE_PROPERTY.as_ptr()) }.is_null()
+}
+
+/// The window the frame was put on last. An app may give its window back to Windows
+/// while it rests in the tray; Slint then opens a new one, which needs the frame again.
+#[derive(Default)]
+struct Fitted {
+    on: Option<isize>,
+    ok: bool,
+}
+
+impl Fitted {
+    /// Whether to put the frame on. A window that refused it is not asked twice. Windows
+    /// may give a new window the number of an old one, so the frame itself is looked for.
+    fn due(&mut self, window: isize, framed: impl FnOnce() -> bool) -> bool {
+        let due = self.on != Some(window) || (self.ok && !framed());
+        self.on = Some(window);
+        due
+    }
 }
 
 /// Slint draws the first frame while the window is still hidden, and Windows
@@ -2021,6 +2047,20 @@ mod tests {
         ] {
             assert_eq!(leaves_windows_empty(id), empty, "{id}");
         }
+    }
+
+    #[test]
+    fn a_window_made_again_gets_its_frame_again() {
+        let mut fitted = Fitted::default();
+        assert!(fitted.due(7, || false), "the first window");
+        fitted.ok = true;
+        assert!(!fitted.due(7, || true), "it keeps its frame");
+        assert!(fitted.due(9, || false), "another window");
+        fitted.ok = true;
+        assert!(fitted.due(9, || false), "a new window with the old number");
+        fitted.ok = false;
+        assert!(!fitted.due(9, || false), "a window that refused is left alone");
+        assert!(fitted.due(11, || false), "the one after it is asked again");
     }
 
     #[test]

@@ -35,6 +35,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 ### Fixed
 
 - Cửa sổ trống trên máy dùng Radeon 740M, 760M, 780M tích hợp (thấy trên Ryzen 7 7840HS): OpenGL không vẽ ra gì ở đó, nay vẽ qua Direct3D 12. `windows::select_backend` mở card trước khi có cửa sổ, không được thì CPU vẽ; `windows::graphics()` cho app tự gọi `BackendSelector`. App còn dùng OpenGL thì được chuyển sang CPU trên các máy đó (`windows::safe_renderer()`). `SLINT_BACKEND` vẫn được ưu tiên. / A window that stayed empty on built-in Radeon 740M, 760M and 780M graphics (seen on a Ryzen 7 7840HS): OpenGL draws nothing there, Direct3D 12 now does. `windows::select_backend` starts the card before there is a window and takes the CPU when it does not start; `windows::graphics()` is for an app with its own `BackendSelector`. An app still on OpenGL is moved to the CPU on those computers (`windows::safe_renderer()`). `SLINT_BACKEND` still wins.
+- `windows::bind_frame` gắn lại khung khi app trả cửa sổ cho Windows lúc nằm ở khay rồi mở lại. / `windows::bind_frame` puts the frame on again when an app gives its window back to Windows while in the tray and opens it later.
 - Công tắc lúc tắt ở bản sáng của Sứ, Giấy và Noel nay nhìn ra ngay. / A switch that is off can be told at a glance in light porcelain, paper and Christmas.
 - `TrayPanel` ở Cinder có lại tấm nền. / `TrayPanel` has its sheet again in Cinder.
 - Cảnh sơn thuỷ của Mực vẽ nhanh gấp ba. / The landscape of Ink is painted three times faster.
