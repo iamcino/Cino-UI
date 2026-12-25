@@ -130,11 +130,15 @@ pub(crate) fn hash(x: i32, y: i32, s: u32) -> f32 {
     h ^= h >> 16;
     h as f32 / u32::MAX as f32
 }
+/// `f32::floor` is a call into a library on plain x86-64, and this runs for every pixel.
+pub(crate) fn floor(x: f32) -> i32 {
+    let i = x as i32;
+    i - i32::from(x < i as f32)
+}
 pub(crate) fn noise(x: f32, y: f32, s: u32) -> f32 {
-    let (i, j) = (x.floor(), y.floor());
+    let (i, j) = (floor(x), floor(y));
     let f = |t: f32| t * t * (3. - 2. * t);
-    let (u, v) = (f(x - i), f(y - j));
-    let (i, j) = (i as i32, j as i32);
+    let (u, v) = (f(x - i as f32), f(y - j as f32));
     mix(
         mix(hash(i, j, s), hash(i + 1, j, s), u),
         mix(hash(i, j + 1, s), hash(i + 1, j + 1, s), u),
@@ -541,11 +545,19 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
         // ---- paper: every fibre scatters, so there is no mirror image at all ------------
         (Kind::Paper | Kind::Christmas | Kind::Tet | Kind::Ember, _) => {
             let key = q.part == Part::Key;
-            let rough = (fbm(gx * 0.21, gy * 0.21, q.seed + 1) - 0.5) * if key { 1.1 } else { 1.3 };
             let d0 = d;
+            // The torn edge, the shadow and the cut show near the edge only.
+            let flat = d0 < -7.;
+            let rough = if flat {
+                0.
+            } else {
+                (fbm(gx * 0.21, gy * 0.21, q.seed + 1) - 0.5) * if key { 1.1 } else { 1.3 }
+            };
             let fb = fib.at(gx, gy);
             let fbs = fb - fib.at(gx + 2., gy + 2.);
-            let cloud = fbm(gx * 0.018, gy * 0.018, 21) - 0.5;
+            // Below the sheet there is only its shadow; a well has no clouds.
+            let bare = q.part == Part::Well || d0 > 1.5;
+            let cloud = if bare { 0. } else { fbm(gx * 0.018, gy * 0.018, 21) - 0.5 };
             if q.part == Part::Well {
                 // a window cut in the top sheet
                 let d = d0 + rough * 0.35;
@@ -598,7 +610,8 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
                     let cy = (y / q.height).clamp(0., 1.);
                     cx.powi(4) * sm(0.3, 1., cy)
                 }; // the corners stand up a little
-                if !(dark && on > 0.4) {
+                if flat {
+                } else if !(dark && on > 0.4) {
                     let sc: V = if dark {
                         [0., 0., 0.]
                     } else {
@@ -616,6 +629,9 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
                 } // lantern light on what is around it
                 let d = d0 + rough * if key { 0.35 } else { 0.25 };
                 let a = cov(d);
+                if a <= 0. {
+                    return p;
+                }
                 let mut c = if dark {
                     if key {
                         [0.330, 0.185, 0.100]
@@ -632,18 +648,14 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
                         - ((x / q.width - 0.5).powi(2) * 1.6 + (y / q.height - 0.55).powi(2) * 1.8);
                     c = c.map(|v| v * (0.80 + 0.32 * gl));
                 }
-                if !key {
+                if !key && !dark {
                     // the pine-needle brush leaves streaks of crushed shell
                     let wv = gy + (noise(gx * 0.006, gy * 0.01, 30) - 0.5) * 14.;
                     let st = noise(gx * 0.012, wv * 0.16, 31) * 0.55
                         + noise(gx * 0.02, wv * 0.55, 32) * 0.45;
                     let sp = sm(0.86, 0.97, hash((gx / 1.6) as i32, (gy / 1.6) as i32, 40))
                         * sm(0.52, 0.72, st);
-                    c = m3(
-                        c,
-                        if dark { [0.32, 0.27, 0.21] } else { [1.; 3] },
-                        sm(0.45, 0.8, st) * if dark { 0.0 } else { 0.24 },
-                    );
+                    c = m3(c, [1.; 3], sm(0.45, 0.8, st) * 0.24);
                     c = m3(
                         c,
                         if (gx as i32 / 3) % 2 == 0 {
@@ -651,11 +663,9 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
                         } else {
                             [0.90, 0.98, 1.]
                         },
-                        sp * if dark { 0.0 } else { 0.60 },
+                        sp * 0.60,
                     );
-                    if !dark {
-                        c = c.map(|v| v * (1. - 0.012 * (1. - st)));
-                    }
+                    c = c.map(|v| v * (1. - 0.012 * (1. - st)));
                 }
                 c = c.map(|v| {
                     v * (1.
@@ -697,6 +707,9 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
                         t = t.map(|v| v * (1. - fb * 0.16));
                     }
                     c = m3(c, t, ed * if dark { 1. } else { cover } * on);
+                }
+                if flat {
+                    return Px { c, a: 1. };
                 }
                 p.over(c, a);
                 let li = -(g[0] * 0.55 + g[1] * 0.83);
@@ -961,6 +974,11 @@ pub fn surface(q: &Surface, scale: f32) -> SharedPixelBuffer<Rgba8Pixel> {
         return fill(px(q.width), px(q.height), |i, j| foot::at(&scene, (i as f32 + 0.5) / s, (j as f32 + 0.5) / s));
     }
     fill(px(q.width), px(q.height), |i, j| {
+        if q.kind == Kind::Christmas {
+            if let Some(p) = wool::easy(q, s, (i as f32 + 0.5) / s, (j as f32 + 0.5) / s) {
+                return p;
+            }
+        }
         fine(q.kind, |a, b| surface_at(q, fib, s, (i as f32 + a) / s, (j as f32 + b) / s))
     })
 }

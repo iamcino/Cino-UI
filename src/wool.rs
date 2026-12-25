@@ -1,7 +1,7 @@
 //! Christmas, knitted: the season's own material. A surface is counted in
 //! stitches, so colour, pattern and light change stitch by stitch.
 
-use crate::material::{fbm, hash, m3, mix, noise, sd, sm, Part, Px, Surface, PAD, V};
+use crate::material::{fbm, floor, hash, m3, mix, noise, sd, sm, Part, Px, Surface, PAD, V};
 
 /// One point of a knitted cloth: which stitch, where its middle is, how light.
 #[derive(Clone, Copy)]
@@ -15,21 +15,40 @@ pub(crate) struct Stitch {
 
 /// Plain knitting, columns of small Vs, each `w` wide.
 pub(crate) fn knit(x: f32, y: f32, w: f32) -> Stitch {
+    knit_at(x + pull(x, y, w), y, w)
+}
+/// Hands do not pull every row alike.
+fn pull(x: f32, y: f32, w: f32) -> f32 {
+    (noise(x / w * 0.35, y / w * 0.35, 71) - 0.5) * w * 0.16
+}
+fn knit_at(x: f32, y: f32, w: f32) -> Stitch {
     let h = w * 0.80;
-    // Hands do not pull every row alike.
-    let x = x + (noise(x / w * 0.35, y / w * 0.35, 71) - 0.5) * w * 0.16;
-    let i = (x / w).floor();
-    let across = x / w - i - 0.5;
-    let side = across.signum();
+    let i = floor(x / w);
+    let across = x / w - i as f32 - 0.5;
     let t = y / h + across.abs() * 1.35;
-    let j = t.floor();
-    let along = t - j - 0.5;
+    let j = floor(t);
+    let at = |v: f32| ((v * TILE as f32) as usize).min(TILE - 1);
+    let light = tile()[at(t - j as f32) * TILE + at(across + 0.5)];
+    Stitch { i, j, middle: [(i as f32 + 0.5) * w, (j as f32 + 0.16) * h], light }
+}
+/// Every stitch takes the light alike, so it is worked out once: 64 KB instead of a sine
+/// and a root for each point.
+const TILE: usize = 128;
+fn tile() -> &'static [f32] {
+    static T: std::sync::OnceLock<Vec<f32>> = std::sync::OnceLock::new();
+    T.get_or_init(|| {
+        let mid = |k: usize| (k as f32 + 0.5) / TILE as f32 - 0.5;
+        (0..TILE * TILE).map(|k| stitch(mid(k % TILE), mid(k / TILE))).collect()
+    })
+}
+/// The light on one point of a stitch, both ways from its middle, -0.5 to 0.5.
+fn stitch(across: f32, along: f32) -> f32 {
+    let side = across.signum();
     let s = (across.abs() - 0.25) / 0.25;
     let round = (1. - s * s).max(0.).sqrt() * (1. - (along * 2.).powi(4) * 0.45);
     // Two plies, twisted.
     let ply = ((along * 1.6 + s * 0.42 * side) * std::f32::consts::TAU).sin();
-    let light = 0.72 + 0.34 * round - 0.13 * s * side * 0.7 - 0.10 * along + 0.035 * ply * round;
-    Stitch { i: i as i32, j: j as i32, middle: [(i + 0.5) * w, (j + 0.16) * h], light }
+    0.72 + 0.34 * round - 0.13 * s * side * 0.7 - 0.10 * along + 0.035 * ply * round
 }
 /// Loose hairs over the threads.
 pub(crate) fn fuzz(x: f32, y: f32) -> f32 {
@@ -91,6 +110,31 @@ pub(crate) fn pattern(i: i32, up: i32) -> u8 {
     }
 }
 
+/// So far from the edge no loose hair reaches.
+const OUT: f32 = 1.5;
+fn card(dark: bool) -> V {
+    if dark { [0.090, 0.185, 0.160] } else { [0.985, 0.976, 0.955] }
+}
+/// One whole pixel where a single look is enough, or nothing where it takes the mean of
+/// four points. Outside there is only a soft shadow; in the middle of a card only
+/// knitting: no shadow, no roll, no loose hairs.
+pub(crate) fn easy(q: &Surface, s: f32, sx: f32, sy: f32) -> Option<Px> {
+    let (x, y) = (sx - PAD, sy - PAD);
+    let d = sd(x, y, q.width, q.height, q.radius);
+    if d > OUT {
+        return Some(surface_at(q, s, sx, sy));
+    }
+    if q.part != Part::Card || d > -8. {
+        return None;
+    }
+    let own = q.seed as f32 * 17.;
+    let (x, y, e) = (x + own, y + own, 0.25 / s);
+    let x = x + pull(x, y, 5.);
+    let (c, deep) = (card(q.dark), if q.dark { 0.62 } else { 0.24 });
+    let light = knit_at(x - e, y - e, 5.).light + knit_at(x + e, y - e, 5.).light
+        + knit_at(x - e, y + e, 5.).light + knit_at(x + e, y + e, 5.).light;
+    Some(Px { c: yarn(c, light * 0.25, deep), a: 1. })
+}
 /// One pixel of a surface of the season, like the other materials' `surface_at`.
 pub(crate) fn surface_at(q: &Surface, s: f32, sx: f32, sy: f32) -> Px {
     let mut p = Px { c: [0.; 3], a: 0. };
@@ -155,9 +199,12 @@ pub(crate) fn surface_at(q: &Surface, s: f32, sx: f32, sy: f32) -> Px {
             let w = 5.;
             p.over(night, soft(2., 7., 12.) * if dark { 0.5 } else { 0.15 });
             p.over(night, soft(0.6, 2., 3.) * if dark { 0.5 } else { 0.20 });
+            if d > OUT {
+                return p;
+            }
             let edge = d + fuzz(sx * 1.7, sy * 1.7) * 0.9;
             let at = knit(x + own, y + own, w);
-            let c: V = if dark { [0.090, 0.185, 0.160] } else { [0.985, 0.976, 0.955] };
+            let c = card(dark);
             // The edge is rolled: light above, shade below.
             let roll = sm(-7., -0.5, d);
             let slope = (box_at(x, y + 0.5) - box_at(x, y - 0.5)) + 0.5 * (box_at(x + 0.5, y) - box_at(x - 0.5, y));
@@ -181,6 +228,9 @@ fn key(p: &mut Px, q: &Surface, [x, y]: [f32; 2], [sx, sy]: [f32; 2], d: f32, s:
     let night: V = if dark { [0.; 3] } else { [0.13, 0.15, 0.13] };
     let shadow = 1. - sm(-lift * 1.8 - 1., lift * 1.8 + 1., box_at(x - lift * 0.4, y - lift));
     p.over(night, shadow * if dark { 0.60 } else { 0.30 });
+    if d > OUT {
+        return;
+    }
     let w = if small { 3.6 } else { 4.4 };
     let at = knit(x + own, y + own, w);
     let far = (at.middle[0] - own - q.touch.0).hypot(at.middle[1] - own - q.touch.1);

@@ -84,14 +84,24 @@ pub(crate) fn surface_at(q: &Surface, s: f32, sx: f32, sy: f32) -> Px {
             p.over([0.04, 0.015, 0.01], out * soft(0., 1., 3.) * if dark { 0.65 } else { 0.26 });
         }
         Part::Card => {
-            p.over(night, soft(1., 6., 12.) * if dark { 0.55 } else { 0.15 });
-            p.over(night, soft(0.4, 1.6, 2.4) * if dark { 0.55 } else { 0.22 });
+            // Away from the edge there is only the top coat.
+            let flat = d < -6.;
+            if !flat {
+                p.over(night, soft(1., 6., 12.) * if dark { 0.55 } else { 0.15 });
+                p.over(night, soft(0.4, 1.6, 2.4) * if dark { 0.55 } else { 0.22 });
+            }
+            if d > 1. {
+                return p;
+            }
             let m = fbm((x + own) * 0.010, (y + own) * 0.010, 98);
             let c: V = if dark {
                 m3([0.066, 0.036, 0.028], [0.122, 0.052, 0.034], sm(0.35, 0.80, m))
             } else {
                 m3([0.996, 0.982, 0.950], [0.984, 0.960, 0.915], sm(0.30, 0.75, m))
             };
+            if flat {
+                return Px { c, a: 1. };
+            }
             p.over(c, cover(d));
             // The ground edge shows the coats as thin lines.
             p.over(if dark { [0.52, 0.12, 0.06] } else { [0.62, 0.16, 0.09] }, line(0.9, 0.7) * if dark { 0.75 } else { 0.42 });
