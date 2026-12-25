@@ -4,7 +4,7 @@
 
 Bốn theme cho cửa sổ nhỏ, mỗi cái dựng theo một vật thật: **Sứ**, **Kính**, **Giấy** và **Mực**. Surface được tính ngay trên máy theo đúng kích thước, screen scale và màu đang dùng, nên không kèm file ảnh nào và sắc nét ở mọi mức scale. Mười chín tiếng động cũng được tính ra.
 
-Chúng đứng cạnh Cinder và Liquid Glass, không thay đổi hai theme đó. App không bật feature `materials` thì không mang theo phần vẽ này.
+Chúng đứng cạnh Cinder và không thay đổi theme đó. App không bật feature `materials` thì không mang theo phần vẽ này.
 
 ## Bật lên
 
@@ -155,7 +155,7 @@ Phím đang bật mang màu của chính material: xanh cobalt, kính xanh, dấ
 
 ## Kính thật
 
-`MaterialGround` và `TrayPanel` có `see-through`. Chỉ bật khi cửa sổ thật sự trong suốt và có lớp mờ phía sau, như ở [Cửa sổ Windows](windows.md#nền-cửa-sổ) với `BackdropMode::ClearGlass`, và `cino_ui::windows::should_reduce_transparency()` trả về false. Các trường hợp khác, kính là một tấm nền trơn và chữ vẫn dễ đọc.
+Kính có thể cho desktop hiện qua cửa sổ, và người dùng chỉnh được độ trong. Cách bật ở [Kính](glass.md). Không bật thì kính là một tấm nền trơn và chữ vẫn dễ đọc.
 
 ## Âm thanh
 

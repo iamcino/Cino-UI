@@ -101,6 +101,7 @@ component Overview inherits VerticalLayout {
         }
         GroupBox {
             title: Lang.t("Gần đây", "Recent");
+            framed: false;
             DataTable {
                 height: Theme.h-control + 5 * Theme.h-item + 20px;
                 label: Lang.t("Gần đây", "Recent");
@@ -344,12 +345,12 @@ export component ShowcaseWindow inherits Window {
         y: 40px;
         width: parent.width - 96px;
         height: parent.height - 80px;
-        fill: Theme.window-bg;
-        stroke: Theme.glass ? (Theme.dark ? #ffffff38 : #ffffffb0) : Theme.separator;
+        fill: Material.clear ? transparent : Theme.window-bg;
+        stroke: Material.clear ? (Theme.dark ? #ffffff38 : #ffffffb0) : Theme.separator;
         stroke-width: 1px;
         radius: Theme.r-window;
         // Glass is see-through: a shadow would show inside the window.
-        shadow-color: Theme.glass ? transparent : Theme.dark ? #00000080 : #1b2f6b40;
+        shadow-color: Material.clear ? transparent : Theme.dark ? #00000080 : #1b2f6b40;
         shadow-blur: 40px;
         shadow-offset-y: 16px;
     }
@@ -360,6 +361,7 @@ export component ShowcaseWindow inherits Window {
         height: parent.height - 80px;
         border-radius: Theme.r-window;
         clip: true;
+        if Material.drawn: MaterialGround { width: 100%; height: 100%; }
         AppLayout {
             width: 100%;
             height: 100%;

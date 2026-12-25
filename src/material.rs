@@ -230,6 +230,15 @@ fn mirror(n: V) -> (f32, f32) {
     let win = sm(-1.05, -0.84, v) * (1. - sm(-0.74, -0.42, v)) * (1. - sm(0.22, 0.66, u.abs()));
     (win, sm(0.35, -0.9, r[1]))
 }
+/// How strongly heavy crystal bends red, green and blue.
+const GLASS: V = [1.46, 1.55, 1.68];
+/// Light laid over a pixel: white where the three colours meet, coloured where they part.
+fn spectrum(p: &mut Px, light: V, a: f32) {
+    let most = light.iter().fold(0f32, |m, &v| m.max(v));
+    if most > 0.004 && a > 0. {
+        p.over(light.map(|v| mix(v / most, 1., 0.22)), a * most);
+    }
+}
 /// One pixel of a surface; `sx`, `sy` count logical pixels from the corner of the picture.
 fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
     if q.kind == Kind::Christmas {
@@ -411,107 +420,122 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
             );
         }
         // ---- glass: no colour of its own, all of it is in the edge and the shadow ------
-        (Kind::Glass, Part::Key) => {
+        (Kind::Glass, Part::Key | Part::Card) => {
+            let card = q.part == Part::Card;
+            let a = cov(d);
+            let out = 1. - a;
             let up = 1. - 0.6 * q.press;
             let k = if small { 0.6 } else { 1. };
-            let b = if small { 4.0 } else { 6.5 };
-            p.over(
-                [0.03, 0.05, 0.14],
-                shade(f(x - 1.5 * k, y - 4. * up * k), 6. * k)
-                    * (1. - cov(d))
-                    * if dark { 0.36 } else { 0.27 },
-            );
-            // light gathered by the slab lands in its own shadow
-            let sp = shade(
-                sd(
-                    x - q.width * 0.20,
-                    y - q.height * 0.80,
-                    q.width * 0.70,
-                    q.height * 0.26,
-                    q.height * 0.13,
-                ),
-                9. * k,
-            ) * (1. - cov(d));
+            // How wide the round shoulder is; the middle is flat and bends nothing.
+            // A card is a thin pane, a key a thick piece of crystal.
+            let thin = q.width.min(q.height);
+            let b = f32::min(if card { 7. } else if small { 6. } else { 9. }, thin * 0.42);
+            let li = -(g[0] * 0.57 + g[1] * 0.82); // 1 facing the lamp
+            let away = (-li).max(0.);
+            if out > 0. {
+                p.over(
+                    [0.03, 0.05, 0.14],
+                    out * if card {
+                        shade(f(x - 2., y - 8.), 14.) * if dark { 0.26 } else { 0.12 }
+                    } else {
+                        shade(f(x - 1.5 * k, y - 4. * up * k), 6. * k) * if dark { 0.36 } else { 0.25 }
+                    },
+                );
+            }
+            // The light that went through lands in its own shadow, in the colour of the
+            // glass, and further out where the rim threw it apart into its colours.
             let cc = m3([1.; 3], m3(fill, [1.; 3], 0.25), on);
-            p.over(cc, sp * mix(if dark { 0.14 } else { 0.60 }, 0.75, on));
-            let a = cov(d);
-            let s = (-d / b).clamp(0., 1.);
-            let sl = 1. - s;
-            let li = -(g[0] * 0.57 + g[1] * 0.82); // 1 facing the light
-            let front = 1. - sm(reach * on - 10., reach * on + 2., td);
+            if out > 0. && !card && thin > 16. {
+                let pool = shade(
+                    sd(x - q.width * 0.06, y - q.height * 0.80, q.width * 0.88, q.height * 0.26, q.height * 0.13),
+                    9. * k,
+                );
+                // It thins out to both ends, so it has no corner of its own.
+                let wide = (-((x / q.width - 0.55) / 0.36).powi(2)).exp();
+                p.over(cc, out * pool * wide * mix(if dark { 0.12 } else { 0.50 }, 0.75, on));
+            }
+            if d > 0. {
+                let reach = if card { 0.9 } else { k * mix(0.45, 1., up) };
+                let ring = [3.4, 4.9, 6.6].map(|at| (-((d / reach - at) / 1.5).powi(2)).exp());
+                spectrum(&mut p, ring, out * away.powi(3) * if card { 0.12 } else if small { 0.17 } else { 0.27 } * (1. - 0.3 * on));
+            }
+            // The body: almost nothing, or coloured glass that is deeper where the way
+            // through it is longer.
             p.over(
                 if dark { [0.05, 0.07, 0.12] } else { [1.; 3] },
-                a * if dark { 0.22 } else { 0.30 },
+                a * if card { if dark { 0.10 } else { 0.30 } } else if dark { 0.22 } else { 0.30 },
             );
+            let front = 1. - sm(reach * on - 10., reach * on + 2., td);
             if on > 0. {
                 let v = y / q.height;
-                let t = m3(fill.map(|c| c * 0.86), m3(fill, [1.; 3], 0.16), v);
+                let t = m3(fill.map(|c| c * 0.84), m3(fill, [1.; 3], 0.17), v);
                 p.over(t, a * front * 0.90);
             }
+            let glow = |p: &mut Px| {
+                if q.glow > 0. {
+                    p.over([1.; 3], a * q.glow * 0.62 * (-(td / (q.width * 0.42)).powi(2)).exp());
+                }
+            };
+            // Behind the shoulder the glass is flat: no light to bend, nothing to work out.
+            if d < -b - 1. {
+                glow(&mut p);
+                return p;
+            }
+            // Snell: how far each colour is bent on the shoulder, red least, blue most.
+            let u = (-d / b).clamp(0., 1.);
+            let slope = 1. - u;
+            let tilt = slope.atan2((1. - slope * slope).max(1e-4).sqrt());
+            let bent = GLASS.map(|n| (tilt - (tilt.sin() / n).asin()).tan());
+            // Rays from the dark side of the room reach the eye through the steep part.
             p.over(
                 if on > 0.5 {
-                    fill.map(|c| c * 0.45)
+                    fill.map(|c| c * 0.42)
                 } else if dark {
                     [0., 0.02, 0.05]
                 } else {
-                    [0.16, 0.34, 0.42]
+                    [0.13, 0.25, 0.42]
                 },
-                a * sl
-                    * sl
-                    * (0.5 + 0.5 * li.abs().mul_add(-1., 1.))
-                    * if on > 0.5 {
-                        0.55
-                    } else if dark {
-                        0.34
-                    } else {
-                        0.50
-                    },
-            ); // long path at the edge: deeper
-            let line = sm(0., 0.6, -d) * (1. - sm(0.9, 1.9, -d));
-            p.over(
-                [1.; 3],
-                a * line * (0.16 + 0.84 * li.max(0.).powf(1.3) + 0.62 * (-li).max(0.).powi(2)),
-            ); // in at one side, out at the other
-            p.over(
-                [1.; 3],
-                a * sl.powi(2) * (li.max(0.).powi(2) * 0.34 + (-li).max(0.).powi(3) * 0.22),
+                a * slope.powi(2)
+                    * (1. - 0.7 * away)
+                    * if card { 0.5 } else { 1. }
+                    * if on > 0.5 { 0.60 } else if dark { 0.36 } else { 0.30 },
             );
-            if q.glow > 0. {
-                p.over(
-                    [1.; 3],
-                    a * q.glow * 0.62 * (-(td / (q.width * 0.42)).powi(2)).exp(),
-                );
+            // The lamp is seen again opposite, gathered by the shoulder: each colour
+            // where it is bent by the same angle, so they lie side by side.
+            let lamp = |at: f32, wide: f32| bent.map(|t| (-((t - at) / wide).powi(2)).exp());
+            let calm = if card { 0.42 } else if thin < 16. { 0.5 } else { 1. };
+            spectrum(&mut p, lamp(0.26, 0.10), a * away.powf(1.3) * calm * 0.78);
+            // Some light comes back from below on the near side, weaker and reversed.
+            spectrum(&mut p, lamp(0.34, 0.14), a * li.max(0.).powi(2) * calm * 0.22);
+            // Fresnel: at the very rim glass is a mirror.
+            let bright = if card && dark { 0.62 } else { 1. };
+            let line = sm(0., 0.5, -d) * (1. - sm(0.7, 1.5, -d));
+            p.over(
+                [1.; 3],
+                a * line * bright * (0.20 + 0.80 * li.max(0.).powf(1.3) + 0.62 * away.powi(2)),
+            );
+            p.over([1.; 3], a * slope.powi(2) * li.max(0.).powi(2) * 0.30 * calm);
+            // On a light ground a fine line holds the edge.
+            if !dark {
+                p.over([0.10, 0.18, 0.36], (1. - ((d + 0.1).abs() / 0.8)).clamp(0., 1.) * (0.22 - 0.16 * li.abs()));
             }
-        }
-        (Kind::Glass, Part::Card) => {
-            let a = cov(d);
-            p.over(
-                [0.03, 0.05, 0.14],
-                shade(f(x - 2., y - 8.), 14.) * (1. - a) * if dark { 0.30 } else { 0.16 },
-            );
-            let li = -(g[0] * 0.57 + g[1] * 0.82);
-            let line = sm(0., 0.6, -d) * (1. - sm(0.9, 1.9, -d));
-            p.over([1.; 3], a * if dark { 0.055 } else { 0.30 });
-            p.over(
-                [1.; 3],
-                a * line
-                    * (0.10 + 0.70 * li.max(0.).powf(1.3) + 0.34 * (-li).max(0.).powi(2))
-                    * if dark { 0.55 } else { 1. },
-            );
+            glow(&mut p);
         }
         (Kind::Glass, Part::Well) => {
             let a = cov(d);
             let top = (-g[1] * 0.8 - g[0] * 0.4).max(0.);
+            let low = (g[1] * 0.8 + g[0] * 0.4).max(0.);
             p.over(
                 [0.04, 0.07, 0.18],
                 a * (if dark { 0.30 } else { 0.09 }
                     + (1. - sm(0., 6., -d)) * top * if dark { 0.35 } else { 0.16 }),
             );
+            // A groove is a lens the other way round: its lower wall catches the lamp.
+            let wall = [1.6, 2.5, 3.6].map(|at| (-((-d - at) / 1.1).powi(2)).exp());
+            spectrum(&mut p, wall, a * low.powi(2) * 0.26);
             p.over(
                 [1.; 3],
-                (1. - ((d + 0.4).abs() / 0.8)).clamp(0., 1.)
-                    * (g[1] * 0.8 + g[0] * 0.4).max(0.)
-                    * if dark { 0.35 } else { 0.9 },
+                (1. - ((d + 0.4).abs() / 0.8)).clamp(0., 1.) * low * if dark { 0.35 } else { 0.9 },
             );
         }
         // ---- paper: every fibre scatters, so there is no mirror image at all ------------
@@ -881,7 +905,8 @@ fn fine(kind: Kind, at: impl Fn(f32, f32) -> Px) -> Px {
     let c = std::array::from_fn(|i| four.iter().map(|p| p.c[i] * p.a).sum::<f32>() / a.max(1e-6));
     Px { c, a: a / 4. }
 }
-/// Fills a picture, large ones on several threads.
+/// Fills a picture, on several threads from the size of a key: a key is drawn anew for each
+/// step of a press, so its time decides whether the press runs smoothly.
 fn fill(w: u32, h: u32, at: impl Fn(u32, u32) -> Px + Sync) -> SharedPixelBuffer<Rgba8Pixel> {
     let mut buf = SharedPixelBuffer::<Rgba8Pixel>::new(w.max(1), h.max(1));
     let (w, h) = (buf.width(), buf.height());
@@ -898,7 +923,7 @@ fn fill(w: u32, h: u32, at: impl Fn(u32, u32) -> Px + Sync) -> SharedPixelBuffer
         }
     };
     let px = buf.make_mut_slice();
-    let n = if w * h < 60_000 {
+    let n = if w * h < 16_000 {
         1
     } else {
         std::thread::available_parallelism().map_or(1, |n| n.get().min(8))
@@ -1270,6 +1295,26 @@ mod tests {
         assert_eq!(at(124, 74), 0);
         assert!(at(124, 24 + 100 + 4) > 20);
         assert!(at(124, 147) < 8, "the shadow must end inside the picture");
+    }
+    /// How long one picture of each material takes, at 200 percent:
+    /// `cargo test --release --lib paint_time -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "measures, checks nothing"]
+    fn paint_time() {
+        let c = slint::Color::from_rgb_u8(0, 90, 200);
+        for kind in 0..7 {
+            let ms = [(0, 120., 36.), (1, 360., 100.), (1, 1000., 340.)].map(|(part, w, h)| {
+                let mut best = f32::MAX;
+                for _ in 0..5 {
+                    forget();
+                    let start = std::time::Instant::now();
+                    slint_surface(kind, part, w, h, 12., true, c, 0., 0., 0., 0., 0., 1, 2.);
+                    best = best.min(start.elapsed().as_secs_f32() * 1000.);
+                }
+                best
+            });
+            println!("material {kind}: key {:.2} ms, tile {:.2} ms, large card {:.2} ms", ms[0], ms[1], ms[2]);
+        }
     }
     #[test]
     fn a_still_surface_is_kept_and_the_store_is_bounded() {

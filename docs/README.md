@@ -7,7 +7,7 @@
 | Chọn bố cục / Pick a layout | [Bố cục](layouts.md) | [Layouts](layouts.en.md) |
 | Đổi màu, chữ, mật độ / Change colours, type, density | [Giao diện](theming.md) | [Theming](theming.en.md) |
 | Dùng khung cửa sổ, Mica, icon khay / Use the window frame, Mica, tray icon | [Cửa sổ Windows](windows.md) | [Windows](windows.en.md) |
-| Dùng kính / Use glass | [Liquid Glass](liquid-glass.md) | [Liquid Glass](liquid-glass.en.md) |
+| Dùng kính / Use glass | [Kính](glass.md) | [Glass](glass.en.md) |
 | Dùng Sứ, Kính, Giấy, Mực và âm thanh / Use porcelain, glass, paper, ink and sounds | [Chất liệu](materials.md) | [Materials](materials.en.md) |
 | Dùng biểu đồ bấm được / Use charts to click and paint on | [Biểu đồ](charts.md) | [Charts](charts.en.md) |
 | Làm bài thuyết trình, PowerPoint và web / Make a talk, PowerPoint and web | [Thuyết trình](slides.md) | [Presentations](slides.en.md) |

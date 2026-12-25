@@ -29,7 +29,7 @@ Vòng focus trắng ở chế độ tối và đen ở chế độ sáng, để 
 
 ### Hai chủ đề, một bố cục
 
-Cinder là bề mặt đặc kiểu Windows 11. Liquid Glass là bề mặt trong mờ. Hai chủ đề dùng chung vị trí, khoảng cách và bo góc, để người dùng đổi chủ đề mà không phải tìm lại chỗ. Riêng nút, `Segmented` và `Badge` có dạng viên thuốc ở Liquid Glass. Xem [Liquid Glass](liquid-glass.md).
+Cinder là bề mặt đặc kiểu Windows 11. Các chất liệu là vật thật được vẽ ra: sứ, kính, giấy, mực. Tất cả dùng chung vị trí và khoảng cách, để người dùng đổi theme mà không phải tìm lại chỗ. Bo góc đi theo chất liệu. Xem [Chất liệu](materials.md) và [Kính](glass.md).
 
 ## Vùng bấm và mật độ
 

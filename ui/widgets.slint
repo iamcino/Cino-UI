@@ -59,56 +59,30 @@ export component Switch {
             height: parent.height;
             fill: root.checked ? Theme.switch-on-bg : Theme.control-off;
             stroke: Theme.control-off-ring;
-            stroke-width: !Theme.glass && !root.checked ? 1px : 0px;
-            rim-stops: root.checked ? Theme.glass-control-rim-stops : Theme.switch-off-border-stops;
-            rim-width: Theme.glass ? 1px : 0px;
-            shadow-blur: Theme.glass ? (root.checked ? 10px : 6px) : 0px;
-            shadow-offset-y: Theme.glass ? 2px : 0px;
-            shadow-color: root.checked && Theme.glass ? Theme.pill-primary-shadow : Theme.shadow;
+            stroke-width: !root.checked ? 1px : 0px;
             animate fill { duration: Motion.base; easing: ease-in-out; }
-        }
-
-        if Theme.glass && !Material.drawn: Rectangle {
-            x: 1px;
-            y: 1px;
-            width: parent.width - 2px;
-            height: parent.height - 2px;
-            border-radius: self.height / 2;
-            background: root.checked ? Theme.glass-pill-sheen : Theme.glass-sheen;
-            border-width: 1px;
-            border-color: Theme.glass-control-bevel;
         }
 
         if !Material.drawn: Rectangle {
             x: root.checked
-                ? parent.width - self.width - (Theme.glass && ta.pressed ? -1px : 2.5px)
-                : (Theme.glass && ta.pressed ? -1px : 2.5px);
-            y: Theme.glass && ta.pressed ? -1px : 2.5px;
-            width: Theme.glass && ta.pressed ? 30px : 21px;
-            height: Theme.glass && ta.pressed ? 28px : 21px;
+                ? parent.width - self.width - 2.5px
+                : 2.5px;
+            y: 2.5px;
+            width: 21px;
+            height: 21px;
             animate x, y, width, height { duration: Motion.slow; easing: Curves.decelerate; }
 
             SmoothRect {
                 width: parent.width;
                 height: parent.height;
                 fill: ta.pressed ? Theme.knob-pressed : (root.checked ? Theme.knob-on : Theme.knob);
-                rim-stops: ta.pressed ? Theme.glass-pill-border-stops : Theme.glass-control-rim-stops;
-                rim-width: Theme.glass ? (ta.pressed ? 1.5px : 1px) : 0px;
-                shadow-blur: Theme.glass && ta.pressed ? 14px : (Theme.glass ? 6px : 3px);
-                shadow-color: Theme.glass && ta.pressed ? Theme.knob-pressed-glow : Theme.knob-shadow;
-                shadow-offset-y: Theme.glass && ta.pressed ? 2px : 1px;
+                shadow-blur: 3px;
+                shadow-color: Theme.knob-shadow;
+                shadow-offset-y: 1px;
                 animate fill { duration: Motion.slow; easing: Curves.decelerate; }
                 animate shadow-blur { duration: Motion.slow; easing: Curves.decelerate; }
             }
 
-            if Theme.glass: Rectangle {
-                x: 1px;
-                y: 1px;
-                width: parent.width - 2px;
-                height: parent.height - 2px;
-                border-radius: self.height / 2;
-                background: Theme.glass-pill-sheen;
-            }
         }
     }
 
@@ -145,190 +119,12 @@ export component Switch {
     public function take-focus() { fs.focus(); }
 }
 
-// Liquid Glass Light/Dark mode toggle with a sliding glass droplet carrying a
-// glowing Sun (Light) or Crescent Moon (Dark) glyph and a Light/Dark label.
-export component ThemeSwitch {
-    in-out property <bool> dark;
-    // Shown inside the track and read by screen readers. Default to the
-    // app language through Lang ("Sáng" / "Light", "Tối" / "Dark").
-    in property <string> light-label: Lang.t("Sáng", "Light");
-    in property <string> dark-label: Lang.t("Tối", "Dark");
-    in property <bool> enabled: true;
-    callback toggled(bool);
-    callback focus-noted();
-    out property <bool> has-focus: fs.has-focus;
-    changed has-focus => {
-        if (root.has-focus) { root.focus-noted(); }
-    }
-
-    // Grows with the longer label so it never clips at large text sizes
-    // (Windows text size up to 225%): the label needs its own width plus
-    // the knob's 50px. 100px at 100% text size, as before.
-    width: max(100px, max(light-measure.preferred-width, dark-measure.preferred-width) + 58px);
-    height: 36px;
-    accessible-role: switch;
-    accessible-checkable: true;
-    accessible-checked: root.dark;
-
-    light-measure := Text {
-        visible: false;
-        text: root.light-label;
-        font-size: Theme.fs-sub;
-        font-weight: 600;
-    }
-    dark-measure := Text {
-        visible: false;
-        text: root.dark-label;
-        font-size: Theme.fs-sub;
-        font-weight: 600;
-    }
-    // Checked means dark: read as "Dark mode, on" with the shown label.
-    accessible-label: Lang.t("Chế độ tối", "Dark mode");
-    accessible-value: root.dark ? root.dark-label : root.light-label;
-    accessible-enabled: root.enabled;
-
-    // Sleek single-rim glass pill track.
-    Rectangle {
-        y: 4px;
-        width: parent.width;
-        height: 28px;
-        opacity: root.enabled ? 1.0 : 0.5;
-
-        SmoothRect {
-            width: parent.width;
-            height: parent.height;
-            fill: Theme.glass-track-bg;
-            stroke: Theme.control-off-ring;
-            stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-            rim-stops: Theme.glass-control-rim-stops;
-            rim-width: Theme.glass ? 1px : 0px;
-        }
-
-        if Theme.glass: Rectangle {
-            x: 1px;
-            y: 1px;
-            width: parent.width - 2px;
-            height: parent.height - 2px;
-            border-radius: self.height / 2;
-            background: Theme.glass-sheen;
-        }
-
-        // Mode label inside the open half of the track.
-        Text {
-            x: root.dark ? 10px : 40px;
-            width: parent.width - 50px;
-            height: parent.height;
-            text: root.dark ? root.dark-label : root.light-label;
-            font-size: Theme.fs-sub;
-            font-weight: 600;
-            color: Material.ink2;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-            animate x { duration: Motion.slow; easing: Curves.decelerate; }
-        }
-    }
-
-    // Oversized crystal-clear glass lens droplet with soft moonlight / warm sunlight glow.
-    Rectangle {
-        x: root.dark
-            ? parent.width - self.width + (ta.pressed ? 4px : 2px)
-            : (ta.pressed ? -4px : -2px);
-        y: ta.pressed ? -1px : 0px;
-        width: ta.pressed ? 42px : 38px;
-        height: ta.pressed ? 38px : 36px;
-        opacity: root.enabled ? 1.0 : 0.6;
-        animate x, y, width, height { duration: Motion.slow; easing: Curves.decelerate; }
-
-        SmoothRect {
-            width: parent.width;
-            height: parent.height;
-            fill: ta.pressed ? Theme.theme-droplet-pressed : Theme.theme-droplet-bg;
-            stroke: Theme.control-off-ring;
-            stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-            rim-stops: Theme.glass-pill-border-stops;
-            rim-width: Theme.glass ? 1px : 0px;
-            shadow-blur: ta.pressed ? 14px : 10px;
-            shadow-offset-y: 2px;
-            shadow-color: root.dark ? Theme.theme-moon-glow : Theme.segment-shadow;
-            animate fill { duration: Motion.slow; easing: Curves.decelerate; }
-            animate shadow-blur { duration: Motion.slow; easing: Curves.decelerate; }
-        }
-
-        if Theme.glass: Rectangle {
-            x: 1px;
-            y: 1px;
-            width: parent.width - 2px;
-            height: parent.height - 2px;
-            border-radius: self.height / 2;
-            background: Theme.glass-pill-sheen;
-        }
-
-        // Soft diffused ambient halo: moonlight in Dark, warm gentle sunlight in Light.
-        Rectangle {
-            x: (parent.width - self.width) / 2;
-            y: (parent.height - self.height) / 2;
-            width: 18px;
-            height: 18px;
-
-            SmoothRect {
-                width: parent.width;
-                height: parent.height;
-                fill: root.dark ? Theme.theme-moon-glow.with-alpha(0.28) : Theme.theme-sun-glow.with-alpha(0.32);
-                shadow-blur: 14px;
-                shadow-color: root.dark ? Theme.theme-moon-glow : Theme.theme-sun-glow;
-            }
-        }
-
-        Icon {
-            x: (parent.width - self.width) / 2;
-            y: (parent.height - self.height) / 2;
-            width: 16px;
-            height: 16px;
-            icon: root.dark ? Cino.moon : Cino.sun;
-            color: root.dark ? Theme.theme-moon-ink : Theme.theme-sun-ink;
-            stroke-width: 1.7px;
-        }
-    }
-
-    fs := FocusScope {
-        enabled: root.enabled;
-        x: 0px;
-        y: 0px;
-        width: parent.width;
-        height: parent.height;
-        key-pressed(event) => {
-            if (event.text == Key.Space || event.text == Key.Return) {
-                root.dark = !root.dark;
-                root.toggled(root.dark);
-                return accept;
-            }
-            reject
-        }
-        focus-gained(reason) => {
-            if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
-            if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
-        }
-    }
-    FocusRing { focused: fs.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
-    ta := TouchArea {
-        enabled: root.enabled;
-        mouse-cursor: pointer;
-        pointer-event(event) => {
-            if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
-        }
-        clicked => {
-            fs.focus();
-            root.dark = !root.dark;
-            root.toggled(root.dark);
-        }
-    }
-
-    public function take-focus() { fs.focus(); }
-}
-
 // Grouped list container, like a System Settings card.
 export component GroupBox {
     in property <string> title;
+    // Off for content that brings its own card, such as a DataTable: only the heading
+    // stays, so no card lies in a card.
+    in property <bool> framed: true;
     accessible-role: groupbox;
     accessible-label: root.title;
     VerticalLayout {
@@ -344,11 +140,11 @@ export component GroupBox {
                 color: Material.ink;
             }
         }
-        // The card is the shared GlassSurface: one card finish (fill,
-        // edge, glass rims and sheen) for every card in both families.
-        GlassSurface {
+        // The card is the shared GlassSurface: one card finish for every card.
+        Rectangle {
+            if root.framed: GlassSurface { width: 100%; height: 100%; }
             VerticalLayout {
-                padding: 4px;
+                padding: root.framed ? 4px : 0px;
                 @children
             }
         }
@@ -578,21 +374,11 @@ export component Segmented {
         if !Material.drawn: SmoothRect {
             width: parent.width;
             height: parent.height;
-            radius: Theme.glass ? parent.height / 2 : Theme.r-control;
-            fill: Theme.glass-track-bg;
-            rim-stops: Theme.glass-control-rim-stops;
-            rim-width: Theme.glass ? 1px : 0px;
+            radius: Theme.r-control;
+            fill: Theme.control-off;
             animate fill, radius { duration: Motion.base; easing: Curves.standard; }
         }
 
-        if Theme.glass && !Material.drawn: Rectangle {
-            x: 1px;
-            y: 1px;
-            width: parent.width - 2px;
-            height: parent.height - 2px;
-            border-radius: self.height / 2;
-            background: Theme.glass-sheen;
-        }
         // Physically gliding glass lens indicator across equal-width segments.
         if root.options.length > 0 && !Material.drawn: Rectangle {
             property <int> count: max(1, root.options.length);
@@ -607,25 +393,15 @@ export component Segmented {
             SmoothRect {
                 width: parent.width;
                 height: parent.height;
-                radius: Theme.glass ? parent.height / 2 : Theme.r-control - 2px;
+                radius: Theme.r-control - 2px;
                 fill: Theme.segment-sel;
                 stroke: Theme.sel-outline;
                 stroke-width: Theme.high-contrast ? (2px) : 0px;
-                rim-stops: Theme.glass-pill-border-stops;
-                rim-width: Theme.glass ? 1px : 0px;
-                shadow-blur: Theme.glass ? 6px : 2px;
-                shadow-offset-y: Theme.glass ? 2px : 1px;
+                shadow-blur: 2px;
+                shadow-offset-y: 1px;
                 shadow-color: Theme.segment-shadow;
             }
 
-            if Theme.glass: Rectangle {
-                x: 1px;
-                y: 1px;
-                width: parent.width - 2px;
-                height: parent.height - 2px;
-                border-radius: self.height / 2;
-                background: Theme.glass-pill-sheen;
-            }
         }
         spot := DropSpot {
             x: root.aim;
@@ -681,7 +457,7 @@ export component Segmented {
                 if !Material.drawn || (i != root.current && seg-ta.has-hover): SmoothRect {
                     width: parent.width;
                     height: parent.height;
-                    radius: Material.drawn ? Material.r-small : Theme.glass ? parent.height / 2 : Theme.r-control - 2px;
+                    radius: Material.drawn ? Material.r-small : Theme.r-control - 2px;
                     fill: i != root.current && seg-ta.has-hover ? Material.hover : transparent;
                     stroke: i != root.current && seg-ta.has-hover ? Theme.sel-outline : transparent;
                     stroke-width: Theme.high-contrast ? (1px) : 0px;
@@ -871,29 +647,16 @@ export component PillButton {
         if !Material.drawn: SmoothRect {
             width: parent.width;
             height: parent.height;
-            radius: Theme.glass ? parent.height / 2 : Theme.r-control;
+            radius: Theme.r-control;
             fill: root.solid
                 ? (ta.pressed ? Theme.pill-primary-bg.darker(15%) : Theme.pill-primary-bg)
                 : (ta.pressed ? Theme.pill-bg.darker(8%) : Theme.pill-bg);
             stroke: root.asking ? Theme.danger-text : root.solid ? transparent : Theme.pill-edge;
-            stroke-width: root.asking ? 1px : root.solid || Theme.glass ? 0px : 1px;
-            rim-stops: Theme.glass-control-rim-stops;
-            rim-width: Theme.glass ? 1px : 0px;
-            shadow-blur: Theme.glass ? (ta.pressed ? 3px : 6px) : 0px;
-            shadow-offset-y: Theme.glass ? (ta.pressed ? 1px : 2px) : 0px;
-            shadow-color: root.solid && Theme.glass ? Theme.pill-primary-shadow : Theme.segment-shadow;
+            stroke-width: root.asking ? 1px : root.solid ? 0px : 1px;
             animate fill, radius { duration: Motion.base; easing: Curves.decelerate; }
             animate shadow-blur { duration: Motion.base; easing: Curves.decelerate; }
         }
 
-        if Theme.glass && !Material.drawn: Rectangle {
-            x: 1px;
-            y: 1px;
-            width: parent.width - 2px;
-            height: parent.height - 2px;
-            border-radius: self.height / 2;
-            background: root.solid ? Theme.glass-pill-sheen : Theme.glass-sheen;
-        }
         HorizontalLayout {
             padding-left: 16px;
             padding-right: 16px;
@@ -928,7 +691,7 @@ export component PillButton {
             height: parent.height;
             clip: true;
             if Material.drawn: MaterialSurface { x: 0px; y: 0px; width: root.width; height: root.height; part: MaterialPart.key; on: 1; radius: Material.r-small + 2px; seed: 21; }
-            if !Material.drawn: SmoothRect { x: 0px; y: 0px; width: root.width; height: root.height; radius: Theme.glass ? root.height / 2 : Theme.r-control; fill: Theme.pill-primary-bg; }
+            if !Material.drawn: SmoothRect { x: 0px; y: 0px; width: root.width; height: root.height; radius: Theme.r-control; fill: Theme.pill-primary-bg; }
             PillWords { x: 0px; y: 0px; width: root.width; height: root.height; text: root.words; color: Material.on-fill; }
         }
         fs := FocusScope {
@@ -1514,9 +1277,9 @@ export component PowerButton {
         height: parent.height - 8px;
         border-radius: self.width / 2;
         background: root.active ? Theme.accent.with-alpha(0.01) : transparent;
-        drop-shadow-blur: root.active ? 44px : (Theme.glass ? 14px : 0px);
-        drop-shadow-offset-y: root.active ? 0px : (Theme.glass ? 4px : 0px);
-        drop-shadow-color: root.active ? Theme.accent.with-alpha(Theme.dark ? 0.62 : 0.42) : (Theme.glass ? Theme.shadow : transparent);
+        drop-shadow-blur: root.active ? 44px : 0px;
+        drop-shadow-offset-y: 0px;
+        drop-shadow-color: root.active ? Theme.accent.with-alpha(Theme.dark ? 0.62 : 0.42) : transparent;
         animate drop-shadow-blur { duration: Motion.slow; easing: Curves.decelerate; }
     }
     // Analytical resvg anti-aliased disc avoids FemtoVG stair-stepping on
@@ -1528,29 +1291,17 @@ export component PowerButton {
         colorize: root.active ? Material.fill : Theme.group;
         image-fit: contain;
     }
-    if !root.active || Theme.glass: Rectangle {
+    if !root.active: Rectangle {
         width: parent.width;
         height: parent.height;
         border-radius: self.width / 2;
-        backdrop-blur: Theme.glass-blur;
 
         SmoothRect {
             width: parent.width;
             height: parent.height;
             fill: transparent;
             stroke: Theme.control-off-ring;
-            stroke-width: Theme.glass && !Theme.high-contrast ? 0px : (root.active ? 1px : 2px);
-            rim-stops: Theme.glass-control-rim-stops;
-            rim-width: Theme.glass ? (root.active ? 1px : 1.5px) : 0px;
-        }
-
-        if Theme.glass: Rectangle {
-            x: 1px;
-            y: 1px;
-            width: parent.width - 2px;
-            height: parent.height - 2px;
-            border-radius: self.width / 2;
-            background: root.active ? Theme.glass-pill-sheen : Theme.glass-sheen;
+            stroke-width: 2px;
         }
     }
     Image {
@@ -1634,7 +1385,6 @@ export component ScrollBar {
     }
 }
 
-
 // Badge colour role. `neutral` is grey for "not found" / "off" states.
 export enum BadgeTone { accent, success, warning, danger, neutral }
 
@@ -1661,10 +1411,9 @@ export component Badge {
             fill: root.tone == BadgeTone.neutral ? Theme.group-alt
                 // Glass: nearly solid, or the wallpaper shows through and
                 // the text loses its contrast.
-                : Theme.glass && !Theme.high-contrast ? root.color.mix(Theme.badge-base, 0.10).with-alpha(0.90)
                 : root.color.with-alpha(0.10);
             stroke: root.tone == BadgeTone.neutral ? Theme.separator : root.color.with-alpha(0.32);
-            stroke-width: Theme.glass ? 1px : 0px;
+            stroke-width: 0px;
         }
     }
     HorizontalLayout {
@@ -1733,61 +1482,17 @@ export component LinkText inherits Text {
 
 export enum ProgressState { normal, paused, error, indeterminate, success }
 
-// Shared glowing liquid-glass bead used at the active tip of both ProgressBar
-// and RingProgress so both stay visually identical with zero seam bleed-through.
-component GlassDroplet {
-    in property <color> color: Material.fill;
-    in property <length> size: 12px;
-    width: root.size;
-    height: root.size;
-
-    // Feathered radial glow emitter (visible on both Dark and Light surfaces).
-    Rectangle {
-        width: 100%;
-        height: 100%;
-
-        SmoothRect {
-            width: parent.width;
-            height: parent.height;
-            fill: root.color;
-            shadow-blur: 14px;
-            shadow-offset-y: 0px;
-            shadow-color: root.color.with-alpha(Theme.dark ? 0.92 : 0.72);
-        }
-    }
-    // Glossy optical bead cap (masks the bar/arc end cleanly with a glass highlight).
-    // The gradient sits inside the rim, so its own (FemtoVG-stepped) edge
-    // is covered by the smooth rim drawn over it.
-    Rectangle {
-        x: 1px;
-        y: 1px;
-        width: parent.width - 2px;
-        height: parent.height - 2px;
-        border-radius: self.width / 2;
-        background: @linear-gradient(135deg, Theme.bead-highlight 0%, root.color.with-alpha(0.75) 52%, root.color 100%);
-    }
-    SmoothRect {
-        width: 100%;
-        height: 100%;
-        fill: transparent;
-        stroke: Theme.bead-rim;
-        stroke-width: 1.2px;
-    }
-}
-
 // Determinate fill follows `value` (0 to 1). Indeterminate slides a chunk
 // on 1200ms. Reduced motion leaves that chunk parked at the start,
-// which is still a visible indeterminate state. In Liquid Glass, an optional
-// glowing translucent glass droplet rides the active tip of determinate bars.
+// which is still a visible indeterminate state.
 export component ProgressBar inherits Rectangle {
     in property <float> value: 0;
     in property <ProgressState> state: ProgressState.normal;
     in property <string> label;
     in property <bool> enabled: true;
-    in property <bool> glass-droplet: Theme.glass;
     // Thickness of the bar, e.g. 6px in a list row.
     in property <length> bar-height: 8px;
-    height: root.label == "" ? (root.glass-droplet ? max(16px, root.bar-height) : root.bar-height) : 22px + root.bar-height;
+    height: root.label == "" ? root.bar-height : 22px + root.bar-height;
     // Percent, 0 to 100. Indeterminate reports no value. Paused and error
     // are read as the description.
     accessible-role: progress-indicator;
@@ -1840,12 +1545,12 @@ export component ProgressBar inherits Rectangle {
                         radius: parent.height / 2;
                         fill: Theme.control-off;
                         stroke: Theme.separator;
-                        stroke-width: Theme.glass ? 1px : 0px;
+                        stroke-width: 0px;
                     }
 
                     // Inside the hairline, where the old border clip kept it.
                     Rectangle {
-                        property <length> edge: Theme.glass ? 1px : 0px;
+                        property <length> edge: 0px;
                         x: self.edge;
                         y: self.edge;
                         width: parent.width - 2 * self.edge;
@@ -1864,12 +1569,6 @@ export component ProgressBar inherits Rectangle {
                             }
                         }
                     }
-                }
-                if root.glass-droplet && !Material.drawn && !root.indeterminate && root.shown > 0.04: GlassDroplet {
-                    x: clamp(parent.width * root.shown - self.width / 2, 0px, max(0px, parent.width - self.width));
-                    y: (parent.height - self.height) / 2;
-                    color: root.ink;
-                    size: 12px;
                 }
             }
             if root.label != "": Text {
@@ -1915,9 +1614,6 @@ export component StatTile inherits Rectangle {
         : root.delta-tone == BadgeTone.accent ? Material.words
         : Material.ink2;
 
-    // A tile usually sits on a GroupBox card that already blurs what is
-    // behind it, so it skips a second blur.
-    in property <length> blur: 0px;
     in property <color> fill: Theme.group;
     in property <length> radius: Theme.r-group;
     in property <bool> elevated: false;
@@ -1925,8 +1621,6 @@ export component StatTile inherits Rectangle {
     accessible-label: root.value + (root.unit != "" ? " " + root.unit : "") + " " + root.label;
     accessible-description: root.note + (root.note != "" && root.delta != "" ? ", " : "") + root.delta;
 
-    // The surface is a child, not the base: Slint copies a component whose root blurs
-    // into every place that uses it.
     if Material.drawn: MaterialSurface {
         width: 100%;
         height: 100%;
@@ -1938,7 +1632,6 @@ export component StatTile inherits Rectangle {
         height: 100%;
         fill: root.fill;
         radius: root.radius;
-        blur: root.blur;
         elevated: root.elevated;
     }
 
@@ -2081,7 +1774,6 @@ export component RingProgress {
     in property <string> center-text: Math.round(clamp(root.value, 0.0, 1.0) * 100) + "%";
     in property <length> size: 68px;
     in property <length> stroke-width: 7px;
-    in property <bool> glass-droplet: Theme.glass;
     // What the ring measures, read by screen readers ("CPU").
     in property <string> label;
 
@@ -2112,7 +1804,7 @@ export component RingProgress {
         width: 2 * root.track-outer;
         height: 2 * root.track-outer;
         fill: transparent;
-        stroke: Theme.control-off;
+        stroke: Material.drawn ? Material.ink.with-alpha(0.13) : Theme.control-off;
         stroke-width: root.stroke-width;
     }
 
@@ -2139,16 +1831,6 @@ export component RingProgress {
             large-arc: root.sweep-frac > 0.5;
             sweep: true;
         }
-    }
-
-    if root.glass-droplet && root.clamped > 0.04: GlassDroplet {
-        // The stroked Path maps its 100-unit viewbox onto `path-scale`,
-        // inset by half the stroke, so the droplet uses the same mapping
-        // to sit centred on the arc's end.
-        x: root.stroke-width / 2 + root.end-x * root.path-scale - self.width / 2;
-        y: root.stroke-width / 2 + root.end-y * root.path-scale - self.height / 2;
-        color: root.color;
-        size: 11px;
     }
 
     Text {
@@ -2258,7 +1940,6 @@ export component SummaryCard {
 
     GlassSurface {
         fill: ta.has-hover ? Theme.group-alt : Theme.group;
-        blur: 0px;
         animate fill { duration: Motion.fast; easing: Curves.standard; }
     }
     HorizontalLayout {
@@ -2426,8 +2107,6 @@ export component Slider {
             height: parent.height;
             radius: 3px;
             fill: Theme.control-off;
-            rim-stops: Theme.dark ? Theme.glass-border-stops : Theme.glass-ambient-ring-stops;
-            rim-width: Theme.glass ? 1px : 0px;
         }
 
         Rectangle {
@@ -2450,8 +2129,8 @@ export component Slider {
         // Rectangle snaps to the pixel grid on its own and sits off centre.
         x: round((parent.width - self.width) * root.ratio / 1px) * 1px;
         y: (parent.height - self.height) / 2;
-        width: Theme.glass && ta.pressed ? 28px : 18px;
-        height: Theme.glass && ta.pressed ? 24px : 18px;
+        width: 18px;
+        height: 18px;
         opacity: root.enabled ? 1.0 : 0.6;
         animate width, height { duration: Motion.fast; easing: Curves.standard; }
 
@@ -2460,29 +2139,17 @@ export component Slider {
             height: parent.height;
             fill: ta.pressed ? Theme.knob-pressed : Theme.slider-thumb;
             // Dark glass: an even ring marks the dark disc on a dark card.
-            property <bool> even-ring: Theme.glass && Theme.dark && !Theme.high-contrast && !ta.pressed;
-            stroke: self.even-ring ? Material.ink2 : Theme.knob-ring;
-            stroke-width: Theme.glass && !Theme.high-contrast && !self.even-ring ? 0px : 1px;
-            rim-stops: ta.pressed ? Theme.glass-pill-border-stops : Theme.glass-control-rim-stops;
-            rim-width: Theme.glass && !self.even-ring ? (ta.pressed ? 1.5px : 1px) : 0px;
-            shadow-blur: Theme.glass && ta.pressed ? 12px : (Theme.glass ? 6px : 4px);
-            shadow-offset-y: Theme.glass && ta.pressed ? 2px : 1px;
-            shadow-color: Theme.glass && ta.pressed ? Theme.knob-pressed-glow : Theme.knob-shadow;
+            stroke: Theme.knob-ring;
+            stroke-width: 1px;
+            shadow-blur: 4px;
+            shadow-offset-y: 1px;
+            shadow-color: Theme.knob-shadow;
             animate fill { duration: Motion.fast; easing: Curves.standard; }
             animate shadow-blur { duration: Motion.fast; easing: Curves.standard; }
         }
 
-        if Theme.glass && Theme.dark: Rectangle {
-            x: 1px;
-            y: 1px;
-            width: parent.width - 2px;
-            height: parent.height - 2px;
-            border-radius: self.height / 2;
-            background: Theme.glass-pill-sheen;
-        }
-
         // WinUI thumb dot: carries the 3:1 the thumb needs on any card.
-        if !(Theme.glass && ta.pressed): SmoothRect {
+        SmoothRect {
             x: (parent.width - self.width) / 2;
             y: (parent.height - self.height) / 2;
             width: 8px;

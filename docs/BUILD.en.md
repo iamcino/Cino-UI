@@ -40,9 +40,6 @@ These environment variables set how it opens:
 | `GALLERY_FONT` | font name | Font |
 | `GALLERY_COMPACT` | `1` | Compact density |
 | `GALLERY_TOUCH` | `1` | Touch density |
-| `GALLERY_GLASS` | set to turn on | Liquid Glass |
-| `GALLERY_GLASS_STYLE` | `regular`, `clear`, `crystal` | Glass style |
-| `GALLERY_GLASS_OPACITY` | `0.0` to `1.0` | Glass density |
 | `GALLERY_FROSTED` | set to turn on | Frosted background |
 | `GALLERY_HC` | `dark`, `light` | High contrast |
 | `GALLERY_TEXT_SCALE` | `1.0` to `2.25` | Text size |

@@ -6,7 +6,7 @@ rust-version = "1.95"
 authors = ["Cino"]
 # PolyForm Shield 1.0.0 has no SPDX name, which `license` would need.
 license-file = "LICENSE"
-description = "Cino's shared Slint UI library: Cinder and Liquid Glass themes (dark/light + accent), widgets, sidebar, window chrome, dialogs, accent tray icon"
+description = "Cino's shared Slint UI library: Cinder and drawn materials such as porcelain, glass, paper and ink (dark/light + accent), widgets, sidebar, window chrome, dialogs, accent tray icon"
 repository = "https://github.com/iamcino/Cino-UI"
 documentation = "https://docs.rs/cino-ui"
 keywords = ["slint", "ui", "windows", "theme", "widgets"]
@@ -34,8 +34,6 @@ render = ["runtime", "slint/renderer-software", "slint/software-renderer-path", 
 windows = ["winit", "dep:windows-sys"]
 # Android touch feedback (`cino_ui::haptics`); needs android.permission.VIBRATE.
 android = ["dep:jni", "dep:ndk-context"]
-# Opt-in CPU optical Liquid Glass lens renderer (`cino_ui::glass`, showcase/demo).
-glass-optics = ["runtime"]
 
 # The four materials (`cino_ui::material`) and their sounds (`cino_ui::sound`),
 # both computed: no pictures and no audio files.

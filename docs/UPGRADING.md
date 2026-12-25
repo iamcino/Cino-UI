@@ -10,6 +10,27 @@ python tools/upgrade_check.py <thư mục app>
 
 Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa), WARN (nên sửa) và INFO (tùy chọn). Thoát với mã 1 khi còn ERROR.
 
+## 0.18.0 lên 0.19.0
+
+Liquid Glass cũ được gộp vào chất liệu Kính, nên chỉ còn một theme kính. App chỉ dùng Cinder hoặc các chất liệu thì hầu như không phải sửa.
+
+Phải sửa:
+
+- `Theme.family`, `Theme.families`, `Theme.glass` và mọi `Theme.glass-*` không còn. Dùng `Material.kind: 1` cho kính, `Material.glass` để hỏi đang là kính hay không. Bỏ các lệnh `set_family(...)` bên Rust.
+- `Theme.glass-popup` thành `Theme.popup-bg`. `Theme.glass-track-bg` thành `Theme.control-off`.
+- `AppearanceGroup` bỏ `show-family`, `family-changed`, `glass-style-changed`, `glass-icon-style-changed`, `glass-opacity-changed`. Thanh độ trong mới báo qua `clarity-changed`.
+- Bỏ `ThemeSwitch`, thuộc tính `glass-droplet`, `GlassSurface.blur` và `StatTile.blur`.
+- Bỏ feature `glass-optics` và module `cino_ui::glass`.
+- `prefs::Appearance`: `family`, `glass_style`, `glass_opacity`, `glass_icon_style` nhường chỗ cho `material` và `clarity`. Người từng chọn Liquid Glass sẽ mở app ở Kính. App không dùng chất liệu thì mở ở Cinder.
+
+Nên xem lại:
+
+- Nền thanh bên đi theo chất liệu đang dùng.
+- `MobileTabBar` và các thanh trên điện thoại dính cạnh theo mặc định. Muốn dạng viên nang thì đặt `floating: true`.
+- Thẻ lồng trong thẻ, ví dụ `DataTable` trong `GroupBox`: đặt `framed: false` cho `GroupBox`.
+
+Có thể bật thêm: `WindowShell { ground: true; }` và desktop hiện qua kính, xem [Kính](glass.md).
+
 ## 0.17.0 lên 0.18.0
 
 - Phá tương thích nhỏ: `material::Kind` và `Look` có thêm `Ember`. `match` nào không có nhánh `_` cần thêm một nhánh.

@@ -35,7 +35,6 @@ slint::include_modules!();
 
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -240,18 +239,6 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
         .set_english(arg_value(args, "--lang").as_deref() == Some("en"));
     ui.global::<Motion>()
         .set_reduced(has_flag(args, "--freeze"));
-    // Liquid Glass shots: --glass, --icon-style line|clear|color.
-    if has_flag(args, "--glass") {
-        ui.global::<Theme>().set_family(1);
-    }
-    if let Some(style) = arg_value(args, "--icon-style") {
-        let index = match style.as_str() {
-            "clear" => 1,
-            "color" => 2,
-            _ => 0,
-        };
-        ui.global::<Theme>().set_glass_icon_style(index);
-    }
     let page = arg_value(args, "--page").unwrap_or_else(|| "controls".into());
     let (page_index, dialog, sheet) = gallery_capture_state(&page);
     ui.set_page(page_index);
@@ -264,7 +251,7 @@ fn capture_gallery(args: &[String]) -> Result<(), slint::PlatformError> {
         .set_size(slint::LogicalSize::new(width as f32, height as f32));
     ui.show()?;
     #[cfg(windows)]
-    let _frame_binding = apply_gallery_frame(&ui, false);
+    let _frame_binding = apply_gallery_frame(&ui);
     let out = PathBuf::from(arg_value(args, "--out").unwrap());
     let status = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let result = status.clone();
@@ -334,17 +321,12 @@ fn gallery_capture_state(page: &str) -> (i32, bool, bool) {
 }
 
 #[cfg(windows)]
-fn apply_gallery_frame(ui: &GalleryWindow, start_glass: bool) -> slint::Timer {
-    let backdrop = if start_glass && !cino_ui::windows::should_reduce_transparency() {
-        cino_ui::windows::BackdropMode::Acrylic
-    } else {
-        cino_ui::windows::BackdropMode::None
-    };
+fn apply_gallery_frame(ui: &GalleryWindow) -> slint::Timer {
     let config = cino_ui::windows::FrameConfig {
         // Theme owns the radius token; Rust receives the very same value.
         radius: ui.global::<Theme>().get_r_window() as i32,
         corners: cino_ui::windows::CornerMode::Auto,
-        backdrop,
+        backdrop: cino_ui::windows::BackdropMode::None,
         ..Default::default()
     };
     cino_ui::windows::bind_frame(ui, config, |ui, config, state| {
@@ -366,35 +348,20 @@ fn apply_gallery_frame(ui: &GalleryWindow, start_glass: bool) -> slint::Timer {
     })
 }
 
-/// Backdrop for the current family and the Frosted background setting.
-/// Cinder gets Mica only when frosted is on and DWM rounds the corners;
+/// Backdrop for the Frosted background setting: Mica only when frosted is on and DWM rounds the corners;
 /// `Theme.mica-active` turns true only after Mica was applied, so a failed
-/// call leaves Cinder solid instead of see-through.
+/// call leaves the window solid instead of see-through.
 #[cfg(windows)]
 fn apply_gallery_backdrop(ui: &GalleryWindow) {
     use cino_ui::windows::{set_window_backdrop, should_reduce_transparency, BackdropMode};
     let theme = ui.global::<Theme>();
     let dark = theme.get_dark();
     let reduce = should_reduce_transparency();
-    let want_mica = theme.get_family() == 0
-        && theme.get_frosted()
+    let want_mica = theme.get_frosted()
         && !reduce
         && ui.get_frame().native
         && ui.get_frame().smooth;
-    let mode = if theme.get_family() == 1 && !reduce {
-        if theme.get_frosted() {
-            // Frosted ON: dense Windows 11 Acrylic veil for maximum legibility on busy backgrounds.
-            BackdropMode::Acrylic
-        } else {
-            // Frosted OFF: real-time ClearGlass blur without Windows' heavy luminosity coat,
-            // so Regular (45%), Clear (20%), and Crystal (5%) step cleanly from frosted to crystal-clear.
-            BackdropMode::ClearGlass
-        }
-    } else if want_mica {
-        BackdropMode::Mica
-    } else {
-        BackdropMode::None
-    };
+    let mode = if want_mica { BackdropMode::Mica } else { BackdropMode::None };
     let applied = set_window_backdrop(ui.window(), mode, dark).is_ok();
     if std::env::var_os("GALLERY_DIAGNOSTICS").is_some() {
         eprintln!("KIT_BACKDROP {applied}");
@@ -714,44 +681,17 @@ fn interactive() -> Result<(), slint::PlatformError> {
     cino_ui::bind_drops!(ui, Drops, charts);
 
     let saved_dark = std::env::var("GALLERY_LIGHT").is_err();
-    let start_glass = std::env::var("GALLERY_GLASS").is_ok();
     let saved_accent =
         std::env::var("GALLERY_ACCENT").unwrap_or_else(|_| cino_ui::color::DEFAULT_ACCENT.into());
     let theme = ui.global::<Theme>();
     theme.set_dark(saved_dark);
-    if start_glass {
-        theme.set_family(1);
-    }
     #[cfg(windows)]
     theme.set_reduced_transparency(cino_ui::windows::should_reduce_transparency());
-    let start_style = match std::env::var("GALLERY_GLASS_STYLE")
-        .unwrap_or_default()
-        .trim()
-        .to_ascii_lowercase()
-        .as_str()
-    {
-        "clear" | "1" => 1,
-        "crystal" | "2" => 2,
-        _ => 0,
-    };
-    theme.set_glass_style(start_style);
-    if let Ok(op) = std::env::var("GALLERY_GLASS_OPACITY") {
-        if let Ok(v) = op.parse::<f32>() {
-            theme.set_glass_opacity(v.clamp(0.0, 1.0));
-        }
-    } else if std::env::var("GALLERY_GLASS_STYLE").is_ok() {
-        let default_op = match start_style {
-            1 => 0.20,
-            2 => 0.05,
-            _ => 0.45,
-        };
-        theme.set_glass_opacity(default_op);
-    }
     if let Some(c) = cino_ui::color::parse_slint(&saved_accent) {
         theme.set_accent(c);
     }
-    // GALLERY_FROSTED: start with the frosted background on (Liquid Glass
-    // takes it at once; Cinder still waits for `mica-active`).
+    // GALLERY_FROSTED: start with the frosted background on (it waits
+    // for `mica-active`).
     if std::env::var("GALLERY_FROSTED").is_ok() {
         theme.set_frosted(true);
     }
@@ -789,24 +729,6 @@ fn interactive() -> Result<(), slint::PlatformError> {
     if std::env::var("GALLERY_TOUCH").is_ok_and(|v| v == "1") || std::env::args().any(|a| a == "--touch") {
         theme.set_touch(true);
     }
-    let showcase_cache: Rc<RefCell<HashMap<(bool, i32), slint::Image>>> = Default::default();
-    let get_showcase = {
-        let cache = showcase_cache.clone();
-        move |dark: bool, style: i32| -> slint::Image {
-            let mut map = cache.borrow_mut();
-            map.entry((dark, style))
-                .or_insert_with(|| {
-                    cino_ui::glass::render_showcase_scene_styled(
-                        640,
-                        240,
-                        dark,
-                        cino_ui::glass::GlassMaterial::from_index(style),
-                    )
-                })
-                .clone()
-        }
-    };
-    ui.set_glass_showcase(get_showcase(saved_dark, start_style));
     ui.global::<Lang>()
         .set_english(std::env::var("GALLERY_EN").is_ok());
     // Auto for dark mode, language and accent, where the system tells them.
@@ -869,16 +791,6 @@ fn interactive() -> Result<(), slint::PlatformError> {
     });
 
     let w = ui.as_weak();
-    ui.on_set_family(move |idx| {
-        if let Some(ui) = w.upgrade() {
-            #[cfg(windows)]
-            apply_gallery_backdrop(&ui);
-            #[cfg(not(windows))]
-            let _ = &ui;
-        }
-        println!("save family = {idx}");
-    });
-    let w = ui.as_weak();
     ui.on_set_frosted(move |on| {
         if let Some(ui) = w.upgrade() {
             #[cfg(windows)]
@@ -889,30 +801,16 @@ fn interactive() -> Result<(), slint::PlatformError> {
         println!("save frosted = {on}");
     });
     let w = ui.as_weak();
-    let get_showcase_style = get_showcase.clone();
-    ui.on_set_glass_style(move |idx| {
-        if let Some(ui) = w.upgrade() {
-            #[cfg(windows)]
-            apply_gallery_backdrop(&ui);
-            let dark = ui.global::<Theme>().get_dark();
-            ui.set_glass_showcase(get_showcase_style(dark, idx));
-        }
-        println!("save glass_style = {idx}");
-    });
-    ui.on_set_glass_opacity(|v| println!("save glass_opacity = {v:.2}"));
-    let w = ui.as_weak();
-    let get_showcase_dark = get_showcase.clone();
     ui.on_set_dark(move |on| {
         #[cfg(windows)]
         cino_ui::windows::set_menu_theme(on);
         if let Some(ui) = w.upgrade() {
-            // Mica and Acrylic pick their light or dark tint when applied.
+            let _ = &ui;
+            // Mica picks its light or dark tint when applied.
             #[cfg(windows)]
-            if ui.global::<Theme>().get_mica_active() || ui.global::<Theme>().get_family() == 1 {
+            if ui.global::<Theme>().get_mica_active() {
                 apply_gallery_backdrop(&ui);
             }
-            let style = ui.global::<Theme>().get_glass_style();
-            ui.set_glass_showcase(get_showcase_dark(on, style));
         }
         println!("save dark = {on}");
     });
@@ -964,18 +862,10 @@ fn interactive() -> Result<(), slint::PlatformError> {
 
     ui.show()?;
     #[cfg(windows)]
-    let _frame_binding = apply_gallery_frame(&ui, start_glass);
+    let _frame_binding = apply_gallery_frame(&ui);
     #[cfg(windows)]
     {
         cino_ui::windows::set_menu_theme(saved_dark);
-        if start_glass && !cino_ui::windows::should_reduce_transparency() {
-            let w = ui.as_weak();
-            slint::Timer::single_shot(std::time::Duration::from_millis(120), move || {
-                if let Some(ui) = w.upgrade() {
-                    apply_gallery_backdrop(&ui);
-                }
-            });
-        }
     }
     #[cfg(windows)]
     if std::env::var_os("GALLERY_DIAGNOSTICS").is_some() {
@@ -985,9 +875,8 @@ fn interactive() -> Result<(), slint::PlatformError> {
                 let t = ui.global::<Theme>();
                 let c = t.get_accent();
                 eprintln!(
-                    "KIT_STATE {} {} {} {} {:.2} {} {} #{:02x}{:02x}{:02x}",
+                    "KIT_STATE {} {} {} {} #{:02x}{:02x}{:02x}",
                     ui.get_page(), ui.global::<Lang>().get_english(), t.get_dark(),
-                    t.get_glass_style(), t.get_glass_opacity(), t.get_family(),
                     t.get_reduced_transparency(), c.red(), c.green(), c.blue()
                 );
             }
@@ -1119,18 +1008,16 @@ fn render_showcase(args: &[String], dir: &Path) -> Result<(), slint::PlatformErr
     if only.is_empty() || only.starts_with("setup") {
         render_setups(&only, dir, &meta)?;
     }
-    // (name, scene, Liquid Glass)
     let phones = arg_value(args, "--phones").map(PathBuf::from);
-    let mut scenes = vec![("overview", 0, false), ("notes", 1, false), ("settings", 2, false), ("glass", 0, true), ("small", 4, false), ("small-tet", 4, false)];
+    let mut scenes = vec![("overview", 0), ("notes", 1), ("settings", 2), ("glass", 0), ("small", 4), ("small-tet", 4)];
     if phones.is_some() {
-        scenes.push(("phones", 3, false));
+        scenes.push(("phones", 3));
     }
-    for (name, scene, glass) in scenes.into_iter().filter(|s| only.is_empty() || s.0 == only) {
+    for (name, scene) in scenes.into_iter().filter(|s| only.is_empty() || s.0 == only) {
         for v in cino_ui::render::VARIANTS {
             let ui = ShowcaseWindow::new()?;
             let theme = ui.global::<Theme>();
             theme.set_dark(v.dark);
-            theme.set_family(i32::from(glass));
             ui.global::<Lang>().set_english(v.english);
             ui.global::<Motion>().set_reduced(true);
             ui.set_scene(scene);
@@ -1138,6 +1025,11 @@ fn render_showcase(args: &[String], dir: &Path) -> Result<(), slint::PlatformErr
             if scene == 4 {
                 cino_ui::bind_materials!(ui.global::<Material>());
                 ui.global::<Material>().set_kind(if name == "small" { 4 } else { 5 });
+            }
+            if name == "glass" {
+                cino_ui::bind_materials!(ui.global::<Material>());
+                ui.global::<Material>().set_kind(1);
+                ui.global::<Material>().set_see_through(true);
             }
             if name == "settings" {
                 theme.set_accent(slint::Color::from_rgb_u8(0xaf, 0x52, 0xde));

@@ -69,14 +69,14 @@ pub const DEFAULT_FONT: &str = "Inter";
 /// The choices `AppearanceGroup` offers, as they are saved.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Appearance {
-    /// `Theme.family`: 0 Cinder, 1 Liquid Glass.
-    pub family: i32,
+    /// `Material.kind`, when a material was chosen. A file from before 0.19 with Liquid
+    /// Glass reads as glass (1).
+    pub material: Option<i32>,
     pub dark: bool,
     /// `#rrggbb`.
     pub accent: String,
-    pub glass_style: i32,
-    pub glass_opacity: f32,
-    pub glass_icon_style: i32,
+    /// `Material.clarity`: how much of the desktop shows through glass.
+    pub clarity: f32,
     pub frosted: bool,
     /// `Lang.english`.
     pub english: bool,
@@ -96,12 +96,10 @@ pub struct Appearance {
 impl Default for Appearance {
     fn default() -> Self {
         Self {
-            family: 0,
+            material: None,
             dark: true,
             accent: crate::color::DEFAULT_ACCENT.to_string(),
-            glass_style: 0,
-            glass_opacity: 0.45,
-            glass_icon_style: 1,
+            clarity: 0.5,
             frosted: false,
             english: false,
             font: DEFAULT_FONT.to_string(),
@@ -138,20 +136,20 @@ impl Appearance {
                 _ => None,
             };
             match key.trim() {
-                "family" => a.family = int(1).unwrap_or(a.family),
+                "material" => a.material = int(6).or(a.material),
+                // Liquid Glass until 0.18: Glass is the material that took it over.
+                "family" if value == "1" => a.material = a.material.or(Some(1)),
                 "dark" => a.dark = flag().unwrap_or(a.dark),
                 "accent" => {
                     if let Some(rgb) = crate::color::parse_hex(value) {
                         a.accent = crate::color::to_hex(rgb);
                     }
                 }
-                "glass-style" => a.glass_style = int(2).unwrap_or(a.glass_style),
-                "glass-opacity" => {
+                "clarity" => {
                     if let Some(v) = value.parse::<f32>().ok().filter(|v| v.is_finite()) {
-                        a.glass_opacity = v.clamp(0.0, 1.0);
+                        a.clarity = v.clamp(0.0, 1.0);
                     }
                 }
-                "glass-icon-style" => a.glass_icon_style = int(2).unwrap_or(a.glass_icon_style),
                 "frosted" => a.frosted = flag().unwrap_or(a.frosted),
                 "english" => a.english = flag().unwrap_or(a.english),
                 "compact" => a.compact = flag().unwrap_or(a.compact),
@@ -170,14 +168,12 @@ impl Appearance {
 
     /// The file's text, one `key = value` line each.
     pub fn to_text(&self) -> String {
+        let material = self.material.map(|m| format!("material = {m}\n")).unwrap_or_default();
         format!(
-            "# cino-ui appearance\nfamily = {}\ndark = {}\naccent = {}\nglass-style = {}\nglass-opacity = {:.2}\nglass-icon-style = {}\nfrosted = {}\nenglish = {}\nfont = {}\ncompact = {}\nauto-dark = {}\nauto-language = {}\nauto-accent = {}\n",
-            self.family,
+            "# cino-ui appearance\n{material}dark = {}\naccent = {}\nclarity = {:.2}\nfrosted = {}\nenglish = {}\nfont = {}\ncompact = {}\nauto-dark = {}\nauto-language = {}\nauto-accent = {}\n",
             self.dark,
             self.accent,
-            self.glass_style,
-            self.glass_opacity,
-            self.glass_icon_style,
+            self.clarity,
             self.frosted,
             self.english,
             self.font,
@@ -310,6 +306,12 @@ macro_rules! set_os_look {
     }};
 }
 
+/// The material to keep for the next start: the one that is on, or what was kept
+/// before while a season (4 or 5) is on, because a season ends by itself.
+pub fn lasting_material(on: i32, kept: Option<i32>) -> Option<i32> {
+    if matches!(on, 4 | 5) { kept } else { Some(on) }
+}
+
 /// What [`bootstrap!`] returns: the choices it loaded, where it saves them,
 /// and the OS watch. Drop it to stop watching.
 pub struct Kit {
@@ -344,14 +346,10 @@ macro_rules! bootstrap {
             .unwrap_or_else($crate::prefs::Appearance::first_run);
         {
             let theme = ui.global::<Theme>();
-            theme.set_family(appearance.family);
             theme.set_dark(appearance.dark);
             if let Some(c) = $crate::color::parse_slint(&appearance.accent) {
                 theme.set_accent(c);
             }
-            theme.set_glass_style(appearance.glass_style);
-            theme.set_glass_opacity(appearance.glass_opacity);
-            theme.set_glass_icon_style(appearance.glass_icon_style);
             theme.set_frosted(appearance.frosted);
             theme.set_font(appearance.font.as_str().into());
             theme.set_compact(appearance.compact);
@@ -360,6 +358,10 @@ macro_rules! bootstrap {
         let first_look = $crate::prefs::os_look();
         {
             let events = ui.global::<AppearanceEvents>();
+            if let Some(material) = appearance.material {
+                events.set_material(material);
+            }
+            events.set_clarity(appearance.clarity);
             events.set_auto_dark(appearance.auto_dark);
             events.set_auto_language(appearance.auto_language);
             events.set_auto_accent(appearance.auto_accent);
@@ -396,17 +398,16 @@ macro_rules! bootstrap {
         let save = {
             let weak = ui.as_weak();
             let path = path.clone();
+            let material = appearance.material;
             move || {
                 let (Some(ui), Some(path)) = (weak.upgrade(), path.as_deref()) else { return };
                 let theme = ui.global::<Theme>();
                 let events = ui.global::<AppearanceEvents>();
                 let now = $crate::prefs::Appearance {
-                    family: theme.get_family(),
+                    material: $crate::prefs::lasting_material(events.get_material(), material),
                     dark: theme.get_dark(),
                     accent: $crate::color::slint_to_hex(theme.get_accent()),
-                    glass_style: theme.get_glass_style(),
-                    glass_opacity: theme.get_glass_opacity(),
-                    glass_icon_style: theme.get_glass_icon_style(),
+                    clarity: events.get_clarity(),
                     frosted: theme.get_frosted(),
                     english: ui.global::<Lang>().get_english(),
                     font: theme.get_font().to_string(),
@@ -451,12 +452,10 @@ mod tests {
     #[test]
     fn text_round_trips() {
         let a = Appearance {
-            family: 1,
+            material: Some(2),
             dark: false,
             accent: "#34c759".into(),
-            glass_style: 2,
-            glass_opacity: 0.05,
-            glass_icon_style: 0,
+            clarity: 0.05,
             frosted: true,
             english: true,
             font: "Be Vietnam Pro".into(),
@@ -471,15 +470,29 @@ mod tests {
     #[test]
     fn bad_or_unknown_lines_keep_the_defaults() {
         let a = Appearance::parse(
-            "family = 7\ndark = maybe\naccent = blue\nglass-opacity = 3\nfuture = 1\nno equals sign\n",
+            "material = 7\ndark = maybe\naccent = blue\nclarity = 3\nfuture = 1\nno equals sign\n",
         );
         let d = Appearance::default();
-        assert_eq!(a.family, d.family);
+        assert_eq!(a.material, d.material);
         assert_eq!(a.dark, d.dark);
         assert_eq!(a.accent, d.accent);
-        assert_eq!(a.glass_opacity, 1.0); // clamped, not dropped
+        assert_eq!(a.clarity, 1.0); // clamped, not dropped
         assert_eq!(Appearance::parse("font =\n").font, DEFAULT_FONT);
         assert_eq!(Appearance::parse(&format!("font = {}\n", "x".repeat(65))).font, DEFAULT_FONT);
+    }
+
+    #[test]
+    fn liquid_glass_becomes_the_glass_material() {
+        assert_eq!(Appearance::parse("family = 1\nglass-style = 2\n").material, Some(1));
+        assert_eq!(Appearance::parse("family = 0\n").material, None);
+        assert_eq!(Appearance::parse("material = 3\nfamily = 1\n").material, Some(3));
+    }
+
+    #[test]
+    fn a_season_is_not_kept() {
+        assert_eq!(lasting_material(4, Some(1)), Some(1));
+        assert_eq!(lasting_material(5, None), None);
+        assert_eq!(lasting_material(2, Some(1)), Some(2));
     }
 
     #[test]

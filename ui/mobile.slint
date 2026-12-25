@@ -273,8 +273,7 @@ component NavItem {
 //         bottom-inset: root.safe-area-insets.bottom;
 //     }
 //
-// `floating`: a capsule over the content (iOS 26 / Liquid Glass look; the
-// default in the Liquid Glass family), else docked full width (Material 3
+// `floating`: a capsule over the content (the iOS 26 look), else docked full width (Material 3
 // Expressive flexible bar). `minimized` (floating only) shrinks it to the
 // current destination while the page scrolls down; bind it to
 // MobilePage.scrolled-down. `show-search` adds a round search button
@@ -282,7 +281,7 @@ component NavItem {
 export component NavBar {
     in property <[NavDestination]> destinations;
     in-out property <int> current: 0;
-    in property <bool> floating: Theme.glass;
+    in property <bool> floating: false;
     in property <bool> minimized: false;
     // Labels beside the icons (medium widths). Auto from 600px.
     in property <bool> inline: root.width >= MobileBreakpoints.medium;
@@ -314,7 +313,7 @@ export component NavBar {
     }
 
     if !root.floating: Rectangle {
-        background: Theme.glass ? Theme.glass-popup : Theme.group;
+        background: Theme.group;
         Rectangle { y: 0px; height: 1px; background: Theme.separator; }
         HorizontalLayout {
             y: 0px;
@@ -350,7 +349,7 @@ export component NavBar {
             width: parent.width;
             height: parent.height;
             radius: parent.height / 2;
-            fill: Theme.glass ? Theme.glass-popup : Theme.group;
+            fill: Theme.group;
             stroke: Theme.separator;
             stroke-width: 1px;
             shadow-blur: 18px;
@@ -393,7 +392,7 @@ export component NavBar {
             width: parent.width;
             height: parent.height;
             radius: parent.height / 2;
-            fill: Theme.glass ? Theme.glass-popup : Theme.group;
+            fill: Theme.group;
             stroke: Theme.separator;
             stroke-width: 1px;
             shadow-blur: 18px;
@@ -438,7 +437,7 @@ export component NavRail {
             root.selected(i);
         }
     }
-    Rectangle { background: Theme.glass ? Theme.glass-popup : Theme.sidebar-bg; }
+    Rectangle { background: Theme.sidebar-bg; }
     Rectangle { x: parent.width - 1px; width: 1px; background: Theme.separator; }
     VerticalLayout {
         padding-top: root.top-inset + 12px;
@@ -500,7 +499,7 @@ export component TopAppBar {
     property <length> big-h: root.large ? (52px + 1.6 * Theme.line-grow) * (1 - clamp(root.collapse, 0, 1)) : 0px;
     height: root.top-inset + root.bar-h + root.big-h;
     Rectangle {
-        background: root.raised ? (Theme.glass ? Theme.glass-popup : Theme.group) : Theme.window-bg;
+        background: root.raised ? Theme.group : Theme.window-bg;
         animate background { duration: Motion.base; easing: Curves.standard; }
     }
     if root.raised: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.separator; }
@@ -676,7 +675,7 @@ export component FloatingToolbar {
         width: parent.width;
         height: parent.height;
         radius: parent.height / 2;
-        fill: root.vibrant ? Theme.accent-fill : (Theme.glass ? Theme.glass-popup : Theme.group);
+        fill: root.vibrant ? Theme.accent-fill : Theme.group;
         stroke: root.vibrant ? transparent : Theme.separator;
         stroke-width: 1px;
         shadow-blur: 18px;
@@ -770,7 +769,7 @@ export component BottomSheet {
                 width: parent.width;
                 height: parent.height;
                 radius: 28px;
-                fill: Theme.glass ? Theme.glass-popup : Theme.group;
+                fill: Theme.group;
                 shadow-blur: 24px;
                 shadow-color: Theme.shadow;
             }
@@ -824,8 +823,8 @@ export component BottomSheet {
 //         if root.tab == 0: page := MobilePage { title: "Trang chủ"; bottom-space: shell.content-bottom; ... }
 //     }
 //
-// Compact windows get a NavBar at the bottom (floating in Liquid Glass,
-// docked in Cinder; the content runs under a floating bar, so give pages
+// Compact windows get a NavBar at the bottom (docked, or floating with
+// `floating-bar`; the content runs under a floating bar, so give pages
 // `bottom-space: content-bottom`); medium windows a collapsed NavRail;
 // expanded windows an expanded one.
 export component MobileShell {
@@ -835,7 +834,7 @@ export component MobileShell {
     in property <length> inset-bottom: 0px;
     in property <length> inset-left: 0px;
     in property <length> inset-right: 0px;
-    in property <bool> floating-bar: Theme.glass;
+    in property <bool> floating-bar: false;
     in property <bool> minimized: false;
     in property <bool> show-search: false;
     in property <bool> show-fab: false;

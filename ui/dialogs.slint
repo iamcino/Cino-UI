@@ -1,5 +1,5 @@
 // cino-ui: themed popups. Never a stock MessageBox or toast: every popup
-// follows Theme (family, dark/light + accent).
+// follows Theme (dark/light + accent).
 
 import { Material, MaterialSheet, MaterialPart, MaterialSurface, MaterialField } from "material.slint";
 import { Theme } from "theme.slint";
@@ -118,7 +118,6 @@ export component Dialog inherits Rectangle {
         opacity: root.entered ? 1 : 0;
         animate y { duration: Motion.enter; easing: Curves.decelerate; }
         animate opacity { duration: Motion.enter; easing: Curves.standard; }
-        backdrop-blur: Theme.glass-blur-heavy;
 
         if Material.drawn: MaterialSheet { width: 100%; height: 100%; radius: Material.r-card; }
         if !Material.drawn: SmoothRect {
@@ -127,9 +126,7 @@ export component Dialog inherits Rectangle {
             radius: Theme.r-group;
             fill: Material.sheet;
             stroke: Theme.separator;
-            stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-            rim-stops: Theme.glass-border-stops;
-            rim-width: Theme.glass ? 1px : 0px;
+            stroke-width: 1px;
             shadow-blur: 24px;
             shadow-color: Theme.shadow;
             shadow-offset-y: 8px;
@@ -343,7 +340,6 @@ export component ListSheet {
             opacity: root.entered ? 1 : 0;
             animate y { duration: Motion.enter; easing: Curves.decelerate; }
             animate opacity { duration: Motion.enter; easing: Curves.standard; }
-            backdrop-blur: Theme.glass-blur-heavy;
 
             if Material.drawn: MaterialSheet { width: 100%; height: 100%; radius: Material.r-card; }
             if !Material.drawn: SmoothRect {
@@ -352,9 +348,7 @@ export component ListSheet {
                 radius: Theme.r-group;
                 fill: Material.sheet;
                 stroke: Theme.separator;
-                stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-                rim-stops: Theme.glass-border-stops;
-                rim-width: Theme.glass ? 1px : 0px;
+                stroke-width: 1px;
                 shadow-blur: 24px;
                 shadow-color: Theme.shadow;
             }
@@ -493,10 +487,8 @@ export component ListSheet {
 // click-through and no-activate, sets `shown: true`, holds ~1.2 s, sets
 // `shown: false` and hides it after the 190 ms fade.
 // EXPERIMENTAL: the Rust glue is not in the library yet (see docs).
-// The shadow under the pill is drop-shadow-blur, not backdrop-blur;
-// it uses `Theme.glass-blur-heavy` (Skia only). Slint globals are per
-// window: copy every Theme input (family, dark, accent, glass-style,
-// glass-opacity, reduced-transparency) into this window's Theme before showing it.
+// Slint globals are per window: copy every Theme input (dark, accent,
+// reduced-transparency) into this window's Theme before showing it.
 export component Flyout inherits Window {
     in property <string> badge: "V";
     in property <bool> badge-on: true;       // accent badge, else faint grey
@@ -517,7 +509,6 @@ export component Flyout inherits Window {
         y: 12px;                              // the shadow sits 4 px lower
         height: 64px + 2 * Theme.line-grow;
         width: 12px + 40px + 14px + max(t.preferred-width, d.preferred-width) + 22px;
-        backdrop-blur: Theme.glass-blur-heavy;
         opacity: root.shown ? 1 : 0;
         animate opacity { duration: root.shown ? Motion.none : Motion.base; easing: Curves.standard; }
 
@@ -526,9 +517,7 @@ export component Flyout inherits Window {
             height: parent.height;
             fill: Theme.toast-bg;
             stroke: Theme.toast-edge;
-            stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-            rim-stops: Theme.toast-border-stops;
-            rim-width: Theme.glass ? 1px : 0px;
+            stroke-width: 1px;
             shadow-blur: 16px;
             shadow-offset-y: 4px;
             shadow-color: Theme.toast-shadow;
@@ -579,7 +568,6 @@ export component DialogFrame inherits Rectangle {
     in property <length> content-width: 480px;
     width: root.content-width;
     height: content.preferred-height;
-    backdrop-blur: Theme.glass-blur-heavy;
     border-radius: Theme.r-group;
 
     if Material.drawn: MaterialSheet { width: 100%; height: 100%; radius: Material.r-card; }
@@ -589,9 +577,7 @@ export component DialogFrame inherits Rectangle {
         radius: Theme.r-group;
         fill: Material.sheet;
         stroke: Theme.separator;
-        stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-        rim-stops: Theme.glass-border-stops;
-        rim-width: Theme.glass ? 1px : 0px;
+        stroke-width: 1px;
     }
 
     content := VerticalLayout {
@@ -1035,7 +1021,6 @@ export component ContextMenu inherits Rectangle {
     opacity: root.open ? 1 : 0;
     animate opacity { duration: root.open ? Motion.enter : Motion.none; easing: Curves.standard; }
     height: menu.preferred-height;
-    backdrop-blur: Theme.glass-blur-heavy;
     accessible-role: list;
 
     if Material.drawn: MaterialSheet { width: 100%; height: 100%; radius: min(Material.r-card, 12px); }
@@ -1045,9 +1030,7 @@ export component ContextMenu inherits Rectangle {
         radius: Theme.r-popup;
         fill: Material.sheet;
         stroke: Theme.separator;
-        stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-        rim-stops: Theme.glass-border-stops;
-        rim-width: Theme.glass ? 1px : 0px;
+        stroke-width: 1px;
         shadow-blur: 16px;
         shadow-color: Theme.shadow;
     }
@@ -1195,7 +1178,6 @@ export component Toast inherits Rectangle {
         duration: root.shown ? Motion.enter : Motion.base;
         easing: root.shown ? Curves.decelerate : Curves.accelerate;
     }
-    backdrop-blur: Theme.glass-blur;
     accessible-role: AccessibleRole.text;
     accessible-label: root.text;
     // Status message (WCAG 4.1.3): announced without moving focus.
@@ -1204,14 +1186,12 @@ export component Toast inherits Rectangle {
     SmoothRect {
         width: parent.width;
         height: parent.height;
-        radius: Theme.glass ? parent.height / 2 : Theme.r-control + 2px;
+        radius: Theme.r-control + 2px;
         // The toast floats over whatever is below it, so it takes the
         // popup floor, never the translucent group-alt (about 2:1 on glass).
         fill: Theme.toast-bg;
         stroke: Theme.separator;
-        stroke-width: Theme.glass && !Theme.high-contrast ? 0px : 1px;
-        rim-stops: Theme.glass-border-stops;
-        rim-width: Theme.glass ? 1px : 0px;
+        stroke-width: 1px;
         shadow-blur: 20px;
         shadow-offset-y: 6px;
         shadow-color: Theme.shadow;

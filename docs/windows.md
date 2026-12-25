@@ -83,15 +83,15 @@ Kính và Mica cần `Smooth` hoặc `Auto`.
 | `BackdropMode` | Dùng cho |
 |---|---|
 | `None` (mặc định) | Cinder, nền đặc |
-| `ClearGlass` | Liquid Glass, nên dùng |
-| `CrystalAcrylic` | Liquid Glass có lớp phủ màu nhẹ |
+| `ClearGlass` | Chất liệu Kính, xem [Kính](glass.md) |
+| `CrystalAcrylic` | Như trên, có lớp phủ màu nhẹ |
 | `Mica`, `Acrylic`, `Tabbed` | Vật liệu có sẵn của Windows 11 |
 
 `ClearGlass` và `CrystalAcrylic` dùng một hàm Windows không công bố, nên có thể đổi sau một bản cập nhật Windows. Hãy thử lại trên nền sáng và tối.
 
 ### Nền mờ và Mica
 
-Ở Cinder, tùy chọn "Nền mờ" cho màu hình nền hiện qua Mica. Kit chỉ làm nền trong suốt khi app báo Mica đã áp xong, để cửa sổ không bao giờ trống nền. Hàm sau lo cả hai chủ đề:
+Ở Cinder, tùy chọn "Nền mờ" cho màu hình nền hiện qua Mica. Kit chỉ làm nền trong suốt khi app báo Mica đã áp xong, để cửa sổ không bao giờ trống nền. Hàm sau lo cả Mica lẫn [kính](glass.md):
 
 ```rust
 #[cfg(windows)]
@@ -99,9 +99,11 @@ fn apply_backdrop(ui: &AppWindow) {
     use cino_ui::windows::{set_window_backdrop, should_reduce_transparency, BackdropMode};
     let theme = ui.global::<Theme>();
     let reduce = should_reduce_transparency();
-    let want_mica = theme.get_family() == 0 && theme.get_frosted() && !reduce
+    let material = ui.global::<Material>();
+    let glass = material.get_glass() && !reduce;
+    let want_mica = !material.get_drawn() && theme.get_frosted() && !reduce
         && ui.get_frame().native && ui.get_frame().smooth;
-    let mode = if theme.get_family() == 1 && !reduce {
+    let mode = if glass {
         BackdropMode::ClearGlass
     } else if want_mica {
         BackdropMode::Mica
@@ -110,6 +112,7 @@ fn apply_backdrop(ui: &AppWindow) {
     };
     let applied = set_window_backdrop(ui.window(), mode, theme.get_dark()).is_ok();
     theme.set_mica_active(want_mica && applied);
+    material.set_see_through(glass && applied);
 }
 ```
 

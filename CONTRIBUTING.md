@@ -25,7 +25,7 @@ Trước khi chuyển một component từ app sang đây:
 
 ## Gallery và test
 
-- Mọi component mới cần một ô trong [examples/gallery/ui/gallery.slint](examples/gallery/ui/gallery.slint), đủ trạng thái thường, tắt, và chọn khi component có các trạng thái đó. Ô gallery chụp cả Cinder và Liquid Glass (`GALLERY_GLASS=1`).
+- Mọi component mới cần một ô trong [examples/gallery/ui/gallery.slint](examples/gallery/ui/gallery.slint), đủ trạng thái thường, tắt, và chọn khi component có các trạng thái đó. Xem ô đó ở Cinder và ở ít nhất hai chất liệu.
 - Logic phía Rust cần một characterization test: test khoá hành vi hiện tại trước khi sửa, rồi giữ test đó khi hành vi là chủ đích.
 - Ghi một dòng trong [docs/components.md](docs/components.md) và [docs/components.en.md](docs/components.en.md), và một mục trong [CHANGELOG.md](CHANGELOG.md).
 - SemVer, như CHANGELOG: thêm component hoặc thuộc tính thì tăng số cuối; đổi tên, xoá, hoặc đổi ý nghĩa thì tăng số giữa khi còn 0.x, và viết cách chuyển.

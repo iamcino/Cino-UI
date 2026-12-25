@@ -34,7 +34,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 
 | Tên | Công dụng |
 |---|---|
-| `Sidebar` | Thanh bên đầy chiều cao, cùng bố cục ở cả hai theme (Liquid Glass dùng nền kính trong và thêm vạch `sidebar-edge`); tự giãn hết chiều cao cửa sổ, các mục xếp từ trên xuống |
+| `Sidebar` | Thanh bên đầy chiều cao, màu theo chất liệu đang dùng (`Material.pane`); tự giãn hết chiều cao cửa sổ, các mục xếp từ trên xuống |
 | `SidebarBrand` | Tên và dấu ứng dụng trên đầu thanh bên |
 | `SidebarSection` | Nhãn nhóm nhỏ chia các mục thanh bên |
 | `SidebarItem` | Một mục điều hướng trên thanh bên; `dot` hiện chấm trạng thái; `indicator` thêm vạch nhấn ngắn ở mục đang chọn (dùng cho thanh trang Cài đặt); `compact` chỉ hiện icon (thanh icon 48px), `selected-icon` là bản Filled khi chọn; `badge` hiện số đếm ở cuối dòng; `has-focus` báo dòng đang giữ focus |
@@ -54,7 +54,6 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | Tên | Công dụng |
 |---|---|
 | `Switch` | Công tắc trượt bật/tắt |
-| `ThemeSwitch` | Công tắc Sáng/Tối có icon mặt trời và mặt trăng; `light-label`/`dark-label` mặc định "Sáng"/"Tối" theo `Lang`; trình đọc màn hình đọc "Chế độ tối" kèm giá trị hiện tại |
 | `Slider` | Thanh trượt chọn giá trị trong khoảng `minimum` đến `maximum`, bước `step`, callback `changed` |
 | `GroupBox` | Thẻ nhóm cài đặt bo góc |
 | `RowSeparator` | Vạch ngăn mảnh giữa các dòng |
@@ -75,9 +74,9 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `StatTile` | Ô số liệu: một con số lớn và nhãn. `idle` làm mờ khi chưa có số; `icon`, `note`, `value-color`; `dense` cho ô nhỏ |
 | `SummaryCard` | Thẻ tóm tắt bấm được: icon, tiêu đề, mô tả, nhãn trạng thái, mũi tên |
 | `LinkText` | Chữ dạng liên kết theo màu nhấn |
-| `ProgressBar` | Thanh tiến độ xác định hoặc không xác định; `glass-droplet` (mặc định bật ở Liquid Glass) gắn giọt kính ở đầu thanh; `bar-height` đổi độ dày |
+| `ProgressBar` | Thanh tiến độ xác định hoặc không xác định; `bar-height` đổi độ dày |
 | `ProgressState` | Enum trạng thái: `normal`, `paused`, `error`, `indeterminate`, `success` |
-| `RingProgress` | Vòng tiến độ: `value` 0 đến 1, `center-text` ở giữa (mặc định phần trăm), `size`, `stroke-width`, `color`; `glass-droplet` như `ProgressBar` |
+| `RingProgress` | Vòng tiến độ: `value` 0 đến 1, `center-text` ở giữa (mặc định phần trăm), `size`, `stroke-width`, `color` |
 | `BarDatum` | Struct một cột: `label`, `value` (0 đến 1), `highlight` |
 | `MiniBarChart` | Biểu đồ cột nhỏ từ `bars: [BarDatum]`; cột `highlight` tô màu nhấn. `title` là tên biểu đồ cho trình đọc màn hình (mặc định "Biểu đồ cột"), `value-texts` là chữ đọc cho từng cột (mặc định phần trăm) |
 
@@ -264,9 +263,9 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | Tên | Công dụng |
 |---|---|
 | `AccentPicker` | Hàng ô chọn màu nhấn; có ô "Tự động" khi biết màu nhấn của hệ thống |
-| `AppearanceGroup` | Nhóm Giao diện: chủ đề, kiểu kính, kiểu biểu tượng và độ đục (khi Liquid Glass), nền mờ (`show-frosted`), chế độ màu, màu nhấn, ngôn ngữ (mỗi mục có "Tự động" khi app cho kit biết giá trị của hệ thống, `bootstrap!` tự làm trên Windows) |
+| `AppearanceGroup` | Nhóm Giao diện: độ trong của kính (khi kính đang nhìn xuyên ra desktop), nền mờ (`show-frosted`), chế độ màu, màu nhấn, ngôn ngữ (mỗi mục có "Tự động" khi app cho kit biết giá trị của hệ thống, `bootstrap!` tự làm trên Windows) |
 | `AccentLogo` | Logo theo màu nhấn, ô nền tự đổi theo chủ đề; `follow-theme: false` giữ ô than cố định |
-| `GlassSurface` | Nền thẻ dùng chung: kính ở Liquid Glass, thẻ đặc ở Cinder. `GroupBox`, `StatTile` và `SummaryCard` dựng trên nó |
+| `GlassSurface` | Nền thẻ dùng chung: làm bằng chất liệu đang dùng, hoặc thẻ đặc ở Cinder. `GroupBox`, `StatTile` và `SummaryCard` dựng trên nó |
 | `SmoothRect` | Hình tròn, viên thuốc hoặc chữ nhật bo góc có mép mịn trên mọi renderer. Có `fill`, `stroke`, `radius`, bóng (`shadow-*`) và viền chuyển màu (`rim-stops`). Đừng đặt vào từng dòng của danh sách dài, vì mỗi cái tạo nhiều phần tử con |
 | `AppearanceEvents` | Global nối `AppearanceGroup` với Rust: lựa chọn "Tự động", giá trị của hệ thống, và báo khi có thay đổi. `bootstrap!` dùng nó. Xem [Bắt đầu](getting-started.md) |
 

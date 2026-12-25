@@ -63,15 +63,14 @@ fn focus_ring_shows_outside_the_row_with_and_without_the_accent_bar() {
     }
 }
 
-/// The accent dot sits in the middle of its ring: seen once 0.5px off on dark
-/// glass, where a second ring snapped to the pixel grid on its own.
+/// The accent dot sits in the middle of its ring: seen once 0.5px off,
+/// where a second ring snapped to the pixel grid on its own.
 #[test]
 fn slider_dot_is_centred_in_its_ring() {
     cino_ui::render::init().unwrap();
     for scale in [1.0, 1.25, 1.5, 2.0] {
         for value in [0.3, 0.45, 0.5, 0.72] {
             let ui = ThumbProbe::new().unwrap();
-            ui.global::<Theme>().set_family(1);
             ui.global::<Theme>().set_dark(true);
             ui.global::<Motion>().set_reduced(true);
             ui.set_value(value);
@@ -92,10 +91,10 @@ fn slider_dot_is_centred_in_its_ring() {
                 assert!(sum > 0.0, "nothing drawn at {scale}, {value}");
                 at / sum
             };
-            // The dot through the middle; the ring 6px higher, clear of the
+            // The dot through the middle; the ring (lighter than the card) 6px higher, clear of the
             // track and the dot.
             let dot = row(20.0, 6.0, &|p| (p.b as f32 - p.r as f32 - 60.0).max(0.0));
-            let ring = row(14.5, 11.0, &|p| (p.r as f32 - 90.0).max(0.0));
+            let ring = row(14.5, 11.0, &|p| (p.r as f32 - 62.0).max(0.0));
             let off = (dot - ring) / scale;
             assert!(
                 off.abs() < 0.25,

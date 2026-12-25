@@ -90,12 +90,10 @@ Lệnh trên dành cho MSVC. Mức dự trữ stack 32 MiB tránh lỗi tràn st
 khi mở gallery ở chế độ debug. Thư mục đích phải trống. Chạy gallery
 tương tác, không dùng `--out` vì đường dẫn đó tạo cửa sổ chụp riêng.
 
-| Trang | Giao diện | Ngôn ngữ | Độ đục |
-|---|---|---|---|
-| 0 | Cinder tối | VI | Không dùng kính |
-| 4 | Regular sáng | EN | 45% |
-| 4 | Clear sáng | EN | 20% |
-| 4 | Crystal sáng | EN | 5% |
+| Trang | Giao diện | Ngôn ngữ |
+|---|---|---|
+| 0 | Cinder tối | VI |
+| 4 | Cinder sáng | EN |
 
 UX-NATIVE-01 và UX-COLOR-01 yêu cầu đối chiếu cửa sổ thật với kết quả
 PrintWindow trên nền ba màu. Chỉ lưu pixel của cửa sổ và lề cố định
@@ -105,5 +103,5 @@ kiểm tra thủ công độ rõ chữ theo UX-TEXT-01 và UX-CONTRAST-01.
 
 Mỗi ảnh được đọc OCR hai lần, theo trang và theo từng cụm chữ rời.
 Kiểm tra địa chỉ IP trên cả nội dung ảnh và metadata. Không dùng văn
-bản lưu sẵn để thay thế OCR. Chỉ thay bộ ảnh hiện hành sau khi cả bốn
+bản lưu sẵn để thay thế OCR. Chỉ thay bộ ảnh hiện hành sau khi cả hai
 ảnh và sidecar cùng đạt yêu cầu.

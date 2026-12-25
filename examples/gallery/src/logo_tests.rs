@@ -22,9 +22,6 @@ fn tip_follows_dark_and_light() {
     assert_eq!(ui.get_tip(), DARK_TIP);
     t.set_dark(false);
     assert_eq!(ui.get_tip(), LIGHT_TIP);
-    // Liquid Glass light keeps the dark tip too.
-    t.set_family(1);
-    assert_eq!(ui.get_tip(), LIGHT_TIP);
     assert!(!ui.get_mono());
 }
 
@@ -34,7 +31,7 @@ fn high_contrast_is_one_colour_on_the_window_colour() {
     let t = ui.global::<Theme>();
     t.set_high_contrast(true);
     assert!(ui.get_mono());
-    assert_eq!(ui.get_tile(), t.get_glass_icon_tile_bg());
+    assert_eq!(ui.get_tile(), Brush::from(t.get_window_bg()));
 }
 
 #[test]

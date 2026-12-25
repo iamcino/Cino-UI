@@ -27,7 +27,8 @@ mod tests {
         i_slint_backend_testing::init_no_event_loop();
         let path = temp_file("save");
         let saved = cino_ui::prefs::Appearance {
-            family: 1,
+            material: Some(1),
+            clarity: 0.25,
             dark: false,
             accent: "#34c759".into(),
             english: true,
@@ -41,7 +42,8 @@ mod tests {
         let kit = cino_ui::bootstrap!(ui, path: Some(path.clone()));
         let theme = ui.global::<Theme>();
         assert_eq!(kit.appearance, saved);
-        assert_eq!(theme.get_family(), 1);
+        assert_eq!(ui.global::<AppearanceEvents>().get_material(), 1);
+        assert_eq!(ui.global::<AppearanceEvents>().get_clarity(), 0.25);
         assert!(!theme.get_dark());
         assert!(theme.get_compact());
         assert_eq!(theme.get_accent(), slint::Color::from_rgb_u8(0x34, 0xc7, 0x59));

@@ -56,7 +56,7 @@ Mọi hình và tiếng đều tính ra trên máy. Không kèm file ảnh, khô
 
 <table>
 <tr>
-<td><img src="docs/images/glass-dark-vi.webp" alt="Cùng app đó ở Liquid Glass, chế độ tối"></td>
+<td><img src="docs/images/glass-dark-vi.webp" alt="Cùng app đó bằng kính, nhìn xuyên ra desktop, chế độ tối"></td>
 <td><img src="docs/images/notes-light-vi.webp" alt="App ghi chú, chế độ sáng"></td>
 </tr>
 <tr>
@@ -162,7 +162,7 @@ cargo run -p cino-ui-gallery
 | Làm bộ cài | [Bộ cài](docs/setup.md) |
 | Đổi màu, phông chữ, mật độ | [Giao diện](docs/theming.md) |
 | Dùng khung cửa sổ, Mica, icon khay | [Cửa sổ Windows](docs/windows.md) |
-| Dùng theme Liquid Glass | [Liquid Glass](docs/liquid-glass.md) |
+| Dùng kính nhìn xuyên ra desktop | [Kính](docs/glass.md) |
 | Làm app Android | [App mẫu](examples/mobile/README.md) |
 | Làm bài thuyết trình, PowerPoint và web | [Thuyết trình](docs/slides.md) |
 | Làm web, landing, email | [Web](web/README.md), [Email](web/email/README.md) |

@@ -1,49 +1,42 @@
 # -*- coding: utf-8 -*-
-"""Contrast gate for cino-ui theme tokens, both theme families.
+"""Contrast gate for the cino-ui theme tokens and the glass material.
 
 Reads theme.slint and evaluates the Theme global with a small evaluator for
 the subset of Slint expressions the theme uses (ternaries, comparisons,
 arithmetic, max / min / clamp, `.with-alpha()`, array indexing), so tokens
-that branch on `family`, `glass-opacity` or `frosted` are measured as Slint
+that branch on `dark` or `frosted` are measured as Slint
 computes them.
 
   python tools/contrast.py --theme ui/theme.slint
   python tools/contrast.py --selftest
 
-Cinder (family 0) is exact: every surface is solid, so alpha is composited
+The theme is exact: every surface is solid, so alpha is composited
 onto the real surface before the WCAG ratio is taken. Over Mica, the
-backdrop is estimated by the solid Cinder base. Liquid Glass (family 1) is
-composited layer by layer over five solid reference backdrops (black, dark,
-neutral, light, white): backdrop, then window-bg, then the card or sidebar,
-then the text. A blurred desktop keeps roughly its average brightness, so a
-solid backdrop is a fair estimate; a busy photo can still land lower.
+backdrop is estimated by the solid base. Glass that lets the desktop through
+(`Material.see-through`, ui/material.slint) is composited layer by layer over
+five solid reference backdrops (black, dark, neutral, light, white): backdrop,
+then the ground, then a card, then the text. A blurred desktop keeps roughly
+its average brightness, so a solid backdrop is a fair estimate; a busy photo
+can still land lower.
 
 Gates (exit 1 when any misses):
   Cinder, solid and over Mica: label and label2 on the four surfaces and
     label on popups, 4.5:1; the off-switch edge on group, 3:1.
-  Liquid Glass, every preset and backdrop: label on group, sidebar and
-    popup, 4.5:1. label2 on group, 4.5:1 for Regular and Clear, and for
-    Crystal too when `frosted` is on. Page title (label on window-bg, large
-    text), 3:1 when `frosted` is on. Reduced transparency: the Cinder pairs.
-  Glass separator on group, every preset and backdrop: 1.3:1 (hairline).
-  Liquid Glass with `frosted` on: label and label2 straight on the window
-    (group headings, page leads), 4.5:1; label on the toast, always.
-  Accent and status roles, every curated accent (Cinder, Cinder over Mica,
-    reduced transparency, and Liquid Glass when `frosted` is on):
+  Glass over the desktop, every step of `Material.clarity` and every backdrop:
+    text and quiet text on a card, 4.5:1; straight on the ground the same up to
+    0.5, where the kit stands, and large text 3:1 above it.
+  Accent and status roles, every curated accent (solid and over Mica):
     on-accent on accent-fill and accent-text, success / warning /
     danger-text on group, group-alt and their 10% badge tint, 4.5:1;
     accent-fill on group and on the track, knob-on on the fill, the slider
-    dot on its thumb, status inks on the track, focus ring, 3:1. The
-    solid pairs (text and knob on the fill, the slider dot) and the badges
-    are gated in every glass case, since the wallpaper cannot reach them.
+    dot on its thumb, status inks on the track, focus ring, 3:1.
   Sweep: every Oklch hue, chroma and lightness as the accent, Cinder roles
     on-accent / accent-fill / accent-text, so an app's own accent is safe.
-  Contrast themes (Windows High Contrast, Aquatic and Desert), both
-    families: every text role on every surface 4.5:1, edges, focus ring,
+  Contrast themes (Windows High Contrast, Aquatic and Desert):
+    every text role on every surface 4.5:1, edges, focus ring,
     selection outline and knobs 3:1, and every surface the system window
     colour (no tints or translucency left).
-Cinder hairlines (separator, sidebar-sel) and the ungated glass pairs are
-printed with `--` for review.
+Hairlines (separator, sidebar-sel) are printed with `--` for review.
 
 Exit 0 when every gate passes. Exit 1 when one misses. Exit 2 when the
 theme cannot be read or a PAIRS name is missing.
@@ -78,8 +71,7 @@ PAIRS = (
     ("label2", "group-alt"),
 )
 
-# Liquid Glass material presets, as AppearanceGroup sets them.
-GLASS_PRESETS = (("Regular", 0, 0.45), ("Clear", 1, 0.20), ("Crystal", 2, 0.05))
+# What may lie behind a window of clear glass.
 BACKDROPS = (
     ("black", "#000000"),
     ("dark", "#1e2430"),
@@ -359,25 +351,29 @@ class _Parser:
 
 
 class ThemeModel:
-    """Theme global properties and an evaluator over a set of inputs."""
+    """The properties of a global and an evaluator over a set of inputs."""
 
     _PROP_RE = re.compile(
         r"(?:in-out|in|out|private)?\s*property\s*<([A-Za-z\[\]]+)>\s*([a-z0-9-]+)\s*(?::\s*(.*?))?;",
         re.S,
     )
 
-    def __init__(self, text):
+    def __init__(self, text, name="Theme"):
         if isinstance(text, bytes):
             text = text.decode("utf-8")
         text = re.sub(r"//[^\n]*", "", text.replace("\r\n", "\n").replace("\r", "\n"))
-        body = re.search(r"export\s+global\s+Theme\s*\{(.*)\}", text, re.S)
+        body = re.search(r"export\s+global\s+" + name + r"\s*\{(.*?)\n\}", text, re.S)
         self.props, self.types = {}, {}
         if not body:
             return
         for m in self._PROP_RE.finditer(body.group(1)):
             self.types[m.group(2)] = m.group(1)
             if m.group(3) is not None:
-                self.props[m.group(2)] = _Parser(_tokenize(m.group(3))).parse()
+                try:
+                    self.props[m.group(2)] = _Parser(_tokenize(m.group(3))).parse()
+                except ValueError:
+                    if name == "Theme":
+                        raise
 
     def bind(self, **inputs):
         """A scope with inputs overridden (snake_case names map to kebab-case)."""
@@ -402,6 +398,8 @@ class _Scope:
         if kind == "lit":
             return node[1]
         if kind == "ref":
+            if node[1] == "root":
+                return self
             return self[node[1]]
         if kind == "?":
             return self.ev(node[2]) if self.ev(node[1]) else self.ev(node[3])
@@ -446,6 +444,8 @@ class _Scope:
             target = self.ev(node[2])
             if node[1] == "length":
                 return len(target)
+            if isinstance(target, _Scope):
+                return target[node[1]]
             if isinstance(target, dict) and node[1] in target:
                 return target[node[1]]
             raise ValueError(f"unknown field {node[1]}")
@@ -463,7 +463,7 @@ class _Scope:
 def dump_tokens(text) -> dict:
     """Cinder colour tokens: name -> {'light': (rgb, alpha), 'dark': ...}."""
     model = ThemeModel(text)
-    scopes = {"dark": model.bind(family=0, dark=True), "light": model.bind(family=0, dark=False)}
+    scopes = {"dark": model.bind(dark=True), "light": model.bind(dark=False)}
     out = {}
     for name, typ in model.types.items():
         if typ != "color" or name not in model.props:
@@ -559,7 +559,7 @@ def evaluate(tokens):
     return 0, lines
 
 
-# --- Layered checks (both families) -----------------------------------------
+# --- Layered checks  -----------------------------------------
 
 
 def _over(paint, under_rgb):
@@ -582,7 +582,7 @@ def surfaces(scope, backdrop_rgb):
         "sidebar-bg": _over(scope["sidebar-bg"], window),
         "group": group,
         "group-alt": _over(scope["group-alt"], group),
-        "glass-popup": _over(scope["glass-popup"], window),
+        "popup-bg": _over(scope["popup-bg"], window),
         "toast-bg": _over(scope["toast-bg"], window),
     }
 
@@ -608,15 +608,15 @@ def check_cinder(model, report):
     for frosted in (False, True):
         for dark in (True, False):
             mode = "dark" if dark else "light"
-            scope = model.bind(family=0, dark=dark, frosted=frosted, mica_active=frosted)
+            scope = model.bind(dark=dark, frosted=frosted, mica_active=frosted)
             surf = surfaces(scope, parse_hex(MICA[mode])[0])
             tag = f"cinder{' mica' if frosted else ''} {mode}"
             for fg, bg in PAIRS:
                 report.gate(f"{tag} {fg} on {bg}", ratio_on(scope, fg, surf[bg]), AA_FLOOR)
-            report.gate(f"{tag} label on glass-popup", ratio_on(scope, "label", surf["glass-popup"]), AA_FLOOR)
+            report.gate(f"{tag} label on popup-bg", ratio_on(scope, "label", surf["popup-bg"]), AA_FLOOR)
             report.gate(
-                f"{tag} switch-off-border on group",
-                ratio_on(scope, "switch-off-border", surf["group"]),
+                f"{tag} control-off-ring on group",
+                ratio_on(scope, "control-off-ring", surf["group"]),
                 NON_TEXT_FLOOR,
             )
             for bg in ("window-bg", "group"):
@@ -625,24 +625,9 @@ def check_cinder(model, report):
             report.info(f"{tag} sidebar-sel on sidebar-bg", ratio_on(scope, "sidebar-sel", surf["sidebar-bg"]))
 
 
-GLASS_PAIRS = (
-    ("label/group", "label", "group"),
-    ("label2/group", "label2", "group"),
-    ("label/sidebar", "label", "sidebar-bg"),
-    ("label/popup", "label", "glass-popup"),
-    ("title/window", "label", "window-bg"),
-    ("label2/window", "label2", "window-bg"),
-    ("label/toast", "label", "toast-bg"),
-    ("separator/group", "separator", "group"),
-)
-
-
 # Accent and status roles (WinUI AccentFill / AccentText / TextOnAccent).
-# Each entry: (label, floor, fn(scope, surfaces) -> ratio). `solid` roles
-# sit on opaque fills, so the backdrop cannot move them; `glass` roles sit on
-# the translucent card or window.
+# Each entry: (label, floor, fn(scope, surfaces) -> ratio).
 BADGE_TINT = 0.10
-BADGE_GLASS_ALPHA = 0.90
 
 
 def _on(scope, fg, under):
@@ -650,14 +635,8 @@ def _on(scope, fg, under):
 
 
 def _tinted(scope, ink, surf):
-    """Badge text on its own fill (ui/widgets.slint, Badge). On glass the fill
-    is the tint mixed into `badge-base` at BADGE_GLASS_ALPHA, and the badge
-    may sit on a card or straight on the window: the worse one counts."""
-    tint, base = scope[ink], scope["badge-base"]
-    if scope["glass"] and not scope["high-contrast"]:
-        rgb = [t * BADGE_TINT + b * (1 - BADGE_TINT) for t, b in zip(tint.rgb, base.rgb)]
-        fill = Color(rgb, BADGE_GLASS_ALPHA)
-        return min(_on(scope, ink, _over(fill, surf[name])) for name in ("group", "window-bg"))
+    """Badge text on its own fill (ui/widgets.slint, Badge)."""
+    tint = scope[ink]
     return _on(scope, ink, _over(tint.with_alpha(BADGE_TINT), surf["group"]))
 
 
@@ -688,49 +667,31 @@ STATUS_ROLES = tuple(
 
 
 def _accents(model):
-    return model.bind(family=0, dark=True)["accents"]
+    return model.bind(dark=True)["accents"]
 
 
 def check_accent_roles(model, report):
-    """Accent and status roles, every curated accent. Cinder (solid and over
-    Mica) and reduced transparency are exact; Liquid Glass takes the worst
-    of the reference backdrops and gates text on glass when `frosted` is on
-    (without it the wallpaper decides, printed with `--`)."""
+    """Accent and status roles, every curated accent, solid and over Mica."""
     accents = _accents(model)
     for dark in (True, False):
         mode = "dark" if dark else "light"
         cases = [
-            (f"cinder {mode}", dict(family=0, frosted=False), (("mica", MICA[mode]),), True),
-            (f"cinder mica {mode}", dict(family=0, frosted=True, mica_active=True), (("mica", MICA[mode]),), True),
-            (f"glass reduced {mode}", dict(family=1, reduced_transparency=True), (("grey", "#808080"),), True),
+            (f"cinder {mode}", dict(frosted=False)),
+            (f"cinder mica {mode}", dict(frosted=True, mica_active=True)),
         ]
-        for frosted in (False, True):
-            for preset, style, opacity in GLASS_PRESETS:
-                cases.append((
-                    f"glass{' frosted' if frosted else ''} {mode} {preset}",
-                    dict(family=1, frosted=frosted, glass_style=style, glass_opacity=opacity),
-                    BACKDROPS,
-                    frosted,
-                ))
-        for tag, inputs, backdrops, gate_surface in cases:
+        for tag, inputs in cases:
             worst = {}
             for accent in accents:
                 scope = model.bind(dark=dark, accent=accent, **inputs)
-                for back_name, back_hex in backdrops:
-                    surf = surfaces(scope, parse_hex(back_hex)[0])
-                    roles = SOLID_ROLES + SURFACE_ROLES + (STATUS_ROLES if accent == accents[0] else ())
-                    for label, floor, fn in roles:
-                        r = fn(scope, surf)
-                        if label not in worst or r < worst[label][0]:
-                            worst[label] = (r, floor, accent, back_name)
+                surf = surfaces(scope, parse_hex(MICA[mode])[0])
+                roles = SOLID_ROLES + SURFACE_ROLES + (STATUS_ROLES if accent == accents[0] else ())
+                for label, floor, fn in roles:
+                    r = fn(scope, surf)
+                    if label not in worst or r < worst[label][0]:
+                        worst[label] = (r, floor, accent)
             for label, floor, fn in SOLID_ROLES + SURFACE_ROLES + STATUS_ROLES:
-                r, floor, accent, back = worst[label]
-                where = f" worst {accent!r}"[:-2] + (f" on {back}" if len(backdrops) > 1 else "")
-                # A badge brings its own nearly solid fill, so it is gated too.
-                if label in dict((x[0], 1) for x in SOLID_ROLES) or label.endswith(" badge") or gate_surface:
-                    report.gate(f"{tag} {label}{where}", r, floor)
-                else:
-                    report.info(f"{tag} {label}{where}", r)
+                r, floor, accent = worst[label]
+                report.gate(f"{tag} {label} worst {accent!r}"[:-2], r, floor)
 
 
 def check_accent_sweep(model, report):
@@ -747,7 +708,7 @@ def check_accent_sweep(model, report):
         mode = "dark" if dark else "light"
         worst = {}
         for accent in sweep:
-            scope = model.bind(family=0, dark=dark, accent=accent)
+            scope = model.bind(dark=dark, accent=accent)
             surf = surfaces(scope, parse_hex(MICA[mode])[0])
             for label, floor, fn in (SOLID_ROLES[0], SURFACE_ROLES[0], SURFACE_ROLES[1], SURFACE_ROLES[3]):
                 r = fn(scope, surf)
@@ -757,46 +718,30 @@ def check_accent_sweep(model, report):
             report.gate(f"sweep cinder {mode} {label} worst {accent!r}"[:-2], r, floor)
 
 
-def check_glass(model, report):
+def check_glass(text, report):
+    """Glass that lets the desktop through: the ground, then a card on it, at every step
+    of `Material.clarity` over every backdrop."""
+    model = ThemeModel(text, "Material")
+    theme = {"dark": True, "reduced-transparency": False, "high-contrast": False}
     for dark in (True, False):
         mode = "dark" if dark else "light"
-        scope = model.bind(family=1, dark=dark, reduced_transparency=True)
-        surf = surfaces(scope, (128, 128, 128))
-        for fg, bg in PAIRS:
-            report.gate(f"glass reduced {mode} {fg} on {bg}", ratio_on(scope, fg, surf[bg]), AA_FLOOR)
-    for frosted in (False, True):
-        for dark in (True, False):
-            mode = "dark" if dark else "light"
-            for preset, style, opacity in GLASS_PRESETS:
-                scope = model.bind(
-                    family=1, dark=dark, glass_style=style, glass_opacity=opacity, frosted=frosted
-                )
-                tag = f"glass{' frosted' if frosted else ''} {mode} {preset}"
-                worst = {}
-                for back_name, back_hex in BACKDROPS:
-                    surf = surfaces(scope, parse_hex(back_hex)[0])
-                    for key, fg, bg in GLASS_PAIRS:
-                        r = ratio_on(scope, fg, surf[bg])
-                        if key not in worst or r < worst[key][0]:
-                            worst[key] = (r, back_name)
-                for key in ("label/group", "label/sidebar", "label/popup", "label/toast"):
-                    r, back = worst[key]
-                    report.gate(f"{tag} {key} worst on {back}", r, AA_FLOOR)
-                r, back = worst["label2/group"]
-                if frosted or style != 2:
-                    report.gate(f"{tag} label2/group worst on {back}", r, AA_FLOOR)
-                else:
-                    report.info(f"{tag} label2/group worst on {back}", r)
-                # Text straight on the window: group headings (13px) and page
-                # leads. AA for normal text once `frosted` is on.
-                for key in ("title/window", "label2/window"):
-                    r, back = worst[key]
-                    if frosted:
-                        report.gate(f"{tag} {key} worst on {back}", r, AA_FLOOR)
-                    else:
-                        report.info(f"{tag} {key} worst on {back}", r)
-                r, back = worst["separator/group"]
-                report.gate(f"{tag} separator/group worst on {back}", r, HAIRLINE_FLOOR)
+        inks = model.bind(Theme=dict(theme, dark=dark))["night" if dark else "light"][1]
+        for step in range(11):
+            scope = model.bind(clarity=step / 10, Theme=dict(theme, dark=dark))
+            worst = {}
+            for name, back in BACKDROPS:
+                ground = _over(scope["veil"].with_alpha(scope["ground-cover"]), parse_hex(back)[0])
+                card = _over(scope["veil"].with_alpha(scope["card-cover"]), ground)
+                for key, ink, under in (("text on a card", "ink", card), ("quiet text on a card", "ink2", card),
+                                        ("text on the ground", "ink", ground), ("quiet text on the ground", "ink2", ground)):
+                    ratio = contrast_ratio(inks[ink].rgb, under)
+                    if key not in worst or ratio < worst[key][0]:
+                        worst[key] = (ratio, name)
+            for key, (ratio, name) in worst.items():
+                floor = AA_FLOOR if "card" in key or step <= 5 else LARGE_FLOOR
+                if key == "quiet text on the ground" and step > 5:
+                    continue
+                report.gate(f"glass {mode} clarity {step / 10:.1f} {key} worst on {name}", ratio, floor)
 
 
 # Windows 11 contrast themes (the Theme default is Aquatic). The OS owns
@@ -818,27 +763,25 @@ CONTRAST_THEMES = (
 def check_high_contrast(model, report):
     for name, dark, palette in CONTRAST_THEMES:
         colors = {k: Color(*parse_hex(v)) for k, v in palette.items()}
-        for family in (0, 1):
-            scope = model.bind(family=family, dark=dark, high_contrast=True, contrast_colors=colors,
-                               frosted=True, mica_active=True)
-            surf = surfaces(scope, (128, 128, 128))
-            tag = f"contrast {name} {'glass' if family else 'cinder'}"
-            for fg, bg in PAIRS + (("label3", "group"), ("label", "glass-popup"), ("label", "toast-bg")):
-                report.gate(f"{tag} {fg} on {bg}", ratio_on(scope, fg, surf[bg]), AA_FLOOR)
-            for fg in ("accent-text", "success-text", "warning-text", "danger-text"):
-                report.gate(f"{tag} {fg} on group", ratio_on(scope, fg, surf["group"]), AA_FLOOR)
-            report.gate(f"{tag} pill-edge on window-bg", ratio_on(scope, "pill-edge", surf["window-bg"]), NON_TEXT_FLOOR)
-            fill = _over(scope["accent-fill"], surf["group"])
-            report.gate(f"{tag} on-accent on accent-fill", ratio_on(scope, "on-accent", fill), AA_FLOOR)
-            report.gate(f"{tag} knob-on on accent-fill", ratio_on(scope, "knob-on", fill), NON_TEXT_FLOOR)
-            for fg in ("separator", "card-border", "focus-ring", "sel-outline", "control-off-ring", "knob"):
-                report.gate(f"{tag} {fg} on group", ratio_on(scope, fg, surf["group"]), NON_TEXT_FLOOR)
-            for fg in ("window-bg", "group", "group-alt", "sidebar-bg", "glass-popup", "toast-bg"):
-                if surf[fg] != surf["window-bg"]:
-                    report.gate(f"{tag} {fg} is the system window colour", 0.0, 1.0)
+        scope = model.bind(dark=dark, high_contrast=True, contrast_colors=colors, frosted=True, mica_active=True)
+        surf = surfaces(scope, (128, 128, 128))
+        tag = f"contrast {name}"
+        for fg, bg in PAIRS + (("label3", "group"), ("label", "popup-bg"), ("label", "toast-bg")):
+            report.gate(f"{tag} {fg} on {bg}", ratio_on(scope, fg, surf[bg]), AA_FLOOR)
+        for fg in ("accent-text", "success-text", "warning-text", "danger-text"):
+            report.gate(f"{tag} {fg} on group", ratio_on(scope, fg, surf["group"]), AA_FLOOR)
+        report.gate(f"{tag} pill-edge on window-bg", ratio_on(scope, "pill-edge", surf["window-bg"]), NON_TEXT_FLOOR)
+        fill = _over(scope["accent-fill"], surf["group"])
+        report.gate(f"{tag} on-accent on accent-fill", ratio_on(scope, "on-accent", fill), AA_FLOOR)
+        report.gate(f"{tag} knob-on on accent-fill", ratio_on(scope, "knob-on", fill), NON_TEXT_FLOOR)
+        for fg in ("separator", "card-border", "focus-ring", "sel-outline", "control-off-ring", "knob"):
+            report.gate(f"{tag} {fg} on group", ratio_on(scope, fg, surf["group"]), NON_TEXT_FLOOR)
+        for fg in ("window-bg", "group", "group-alt", "sidebar-bg", "popup-bg", "toast-bg"):
+            if surf[fg] != surf["window-bg"]:
+                report.gate(f"{tag} {fg} is the system window colour", 0.0, 1.0)
 
 
-def run_theme(text):
+def run_theme(text, material=None):
     code, lines = evaluate(dump_tokens(text))
     if code == 2:
         return 2, lines
@@ -846,7 +789,8 @@ def run_theme(text):
     try:
         model = ThemeModel(text)
         check_cinder(model, report)
-        check_glass(model, report)
+        if material is not None:
+            check_glass(material, report)
         check_accent_roles(model, report)
         check_accent_sweep(model, report)
         check_high_contrast(model, report)
@@ -921,12 +865,11 @@ def solve_dark(hue: float, sat: float, background_hex: str, target: float):
 
 _SELFTEST_THEME = """
 export global Theme {
-    in-out property <int> family: 0;
     in-out property <bool> dark: true;
-    in-out property <float> glass-opacity: 0.35;
-    out property <bool> glass: family == 1;
+    in-out property <float> clarity: 0.35;
+    in-out property <bool> glass: false;
     // A comment with a ; inside.
-    private property <float> t: clamp(glass-opacity, 0.0, 1.0);
+    private property <float> t: clamp(clarity, 0.0, 1.0);
     private property <color> ink: dark ? #ffffff : #000000;
     out property <color> a: glass
         ? #121722.with-alpha(dark ? (0.50 + t * 0.36) : 0.4)
@@ -959,16 +902,16 @@ def selftest() -> int:
         return 1
     print("PASS E-2 missing names exit 2")
     model = ThemeModel(_SELFTEST_THEME)
-    cinder = model.bind(family=0, dark=False)
-    glass = model.bind(family=1, dark=True, glass_opacity=0.05)
+    plain = model.bind(dark=False)
+    glass = model.bind(glass=True, dark=True, clarity=0.05)
     checks = (
-        ("cinder light a", repr(cinder["a"]), "#ffffffff"),
+        ("plain light a", repr(plain["a"]), "#ffffffff"),
         # 0.50 + 0.05 * 0.36 = 0.518; Slint quantizes alpha to round(132.09) = 0x84.
         ("glass dark a", repr(glass["a"]), "#12172284"),
-        ("ink alpha", repr(cinder["b"]), "#00000017"),
-        ("length", cinder["r"], 12.0),
+        ("ink alpha", repr(plain["b"]), "#00000017"),
+        ("length", plain["r"], 12.0),
         ("glass length", glass["r"], 16.0),
-        ("gradient stops", len(cinder["g"].stops), 2),
+        ("gradient stops", len(plain["g"].stops), 2),
     )
     for name, got_v, want_v in checks:
         if got_v != want_v:
@@ -993,7 +936,9 @@ def main(argv=None) -> int:
     if not path.is_file():
         print(f"config: theme missing: {path}", file=sys.stderr)
         return 2
-    code, lines = run_theme(path.read_bytes().decode("utf-8"))
+    beside = path.with_name("material.slint")
+    material = beside.read_text(encoding="utf-8") if beside.is_file() else None
+    code, lines = run_theme(path.read_bytes().decode("utf-8"), material)
     sink = sys.stderr if code == 2 else sys.stdout
     for line in lines:
         print(line, file=sink)

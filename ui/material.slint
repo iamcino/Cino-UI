@@ -80,6 +80,23 @@ export global Material {
         if (root.notice-sounds && root.bound) { root.sound(root.kind, cue); }
     }
 
+    // Glass only: the window lets the desktop through (Rust put
+    // `BackdropMode::ClearGlass` behind it and Windows transparency is on). A ground, a
+    // tray and the cards on them then make room for it. Solid when the OS asks for less
+    // transparency.
+    in-out property <bool> see-through: false;
+    // How much of the desktop shows then: 0 none, 0.5 as the kit ships, 1 the most. Text
+    // on a card or a sheet keeps 4.5:1 at every step over any desktop, because the glass
+    // of a card is denser where the ground gets thinner. From 0.5 on, put text on cards.
+    in-out property <float> clarity: 0.5;
+    out property <bool> clear: root.glass && root.see-through && !Theme.reduced-transparency;
+    // How much a ground and a card cover, 0 to 1. A card lies on the ground.
+    private property <float> at-half: Theme.dark ? 0.70 : 0.66;
+    out property <float> ground-cover: root.clarity <= 0.5 ? 1 - (1 - root.at-half) * 2 * max(0, root.clarity)
+        : root.at-half - (root.at-half - 0.48) * (2 * min(1, root.clarity) - 1);
+    out property <float> card-cover: max(0, 1 - (1 - root.at-half) / (1 - min(0.99, root.ground-cover)));
+    out property <color> veil: Theme.dark ? oklch(0.17, 0.025, 265) : oklch(0.985, 0.006, 262);
+
     out property <bool> porcelain: root.drawn && root.kind == 0;
     out property <bool> glass: root.drawn && root.kind == 1;
     // The drop of liquid glass is there (`bind_drops!`).
@@ -124,7 +141,7 @@ export global Material {
     out property <color> words: root.own ? root.set.words : Theme.accent-text;
 
     // A solid sheet, for what floats over a window: a menu, a dialog, a tooltip.
-    out property <color> sheet: !root.drawn ? Theme.glass-popup
+    out property <color> sheet: !root.drawn ? Theme.popup-bg
         : root.kind == 0 ? (Theme.dark ? #19213b : #fbfcfe)
         : root.kind == 1 ? (Theme.dark ? #181d3c : #fafbff)
         : root.kind == 2 ? (Theme.dark ? #371e10 : #fbf4e8)
@@ -132,6 +149,12 @@ export global Material {
         : root.kind == 5 ? (Theme.dark ? #3a130c : #fbf1df)
         : root.kind == 6 ? (Theme.dark ? #2d2723 : #fffdfa)
         : (Theme.dark ? #19312b : #fcfaf5);
+    // A pane beside the page, such as the sidebar: a quiet wash over the ground, and the
+    // line between the two.
+    out property <color> pane: !root.drawn ? Theme.sidebar-bg
+        : root.clear ? root.veil.with-alpha(max(0.24, root.card-cover))
+        : root.set.ink.with-alpha(Theme.dark ? 0.05 : 0.035);
+    out property <color> pane-edge: root.drawn ? root.set.ink.with-alpha(Theme.dark ? 0.12 : 0.09) : Theme.sidebar-edge;
     // The quiet wash under the pointer, and the one on what is chosen.
     out property <color> hover: root.drawn ? root.set.ink.with-alpha(Theme.dark ? 0.09 : 0.055) : Theme.sidebar-hover;
     out property <color> chosen: root.drawn ? root.words.with-alpha(Theme.dark ? 0.17 : 0.11) : Theme.sidebar-sel;
@@ -167,6 +190,12 @@ export component MaterialSurface inherits Rectangle {
     in property <length> touch-x: root.width / 2;
     in property <length> touch-y: root.height / 2;
 
+    if root.part == MaterialPart.card && Material.clear && Material.card-cover > 0: SmoothRect {
+        width: root.width;
+        height: root.height;
+        radius: root.radius;
+        fill: Material.veil.with-alpha(Material.card-cover);
+    }
     if Material.drawn && !(Material.ink-kind && root.part == MaterialPart.card): Image {
         x: -24px;
         y: -24px;
@@ -189,28 +218,27 @@ export component MaterialSurface inherits Rectangle {
 }
 
 // The ground of a window or panel. Porcelain stands on unglazed clay, paper is
-// a sheet, ink the face of an ink stick. Glass shows what is behind the window:
-// set `see-through` only when the window really is transparent with a blur
-// behind it (BackdropMode::ClearGlass) and Windows transparency is on.
+// a sheet, ink the face of an ink stick. Glass shows what is behind the window when
+// `Material.see-through` is on, as much as `Material.clarity` says.
 export component MaterialGround inherits Rectangle {
-    in property <bool> see-through: false;
-    // How much of the desktop is covered. These keep text at 4.5:1 over a
-    // white and over a black desktop.
-    in property <float> veil: Theme.dark ? 0.70 : 0.66;
+    in property <bool> see-through: Material.see-through;
+    // How much of the desktop is covered.
+    in property <float> veil: Material.ground-cover;
+    property <bool> clear: Material.glass && root.see-through && !Theme.reduced-transparency;
     // Height of the scene at the foot of the window, 0 for none. Leave that much
     // free of text; 100px to 120px suits a small window.
     in property <length> foot: 0px;
     if !Material.drawn: Rectangle { background: Theme.window-bg; }
-    if Material.drawn && !(Material.glass && root.see-through): Image {
+    if Material.drawn && !root.clear: Image {
         width: 100%;
         height: 100%;
         image-fit: ImageFit.fill;
         source: Material.ground(Material.kind, root.width, root.height, Theme.dark, 1px / 1phx);
     }
-    if Material.glass && root.see-through: Rectangle {
-        background: Theme.dark ? oklch(0.17, 0.025, 265).with-alpha(root.veil) : oklch(0.985, 0.006, 262).with-alpha(root.veil);
+    if root.clear: Rectangle {
+        background: Material.veil.with-alpha(root.veil);
     }
-    if Material.glass && root.see-through: Rectangle {
+    if root.clear: Rectangle {
         background: @linear-gradient(155deg, #ffffff.with-alpha(Theme.dark ? 0.09 : 0.32) 0%, #ffffff.with-alpha(0.0) 42%);
     }
     if Material.drawn && root.foot > 0px: MaterialSurface { x: 0px; y: root.height - root.foot; width: 100%; height: root.foot; part: MaterialPart.scene; radius: 0px; }

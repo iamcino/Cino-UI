@@ -56,7 +56,7 @@ Every picture and sound is computed on the machine. No image files, no audio fil
 
 <table>
 <tr>
-<td><img src="docs/images/glass-dark-en.webp" alt="The same app in Liquid Glass, dark"></td>
+<td><img src="docs/images/glass-dark-en.webp" alt="The same app in glass, with the desktop showing through, dark"></td>
 <td><img src="docs/images/notes-light-en.webp" alt="A notes app, light"></td>
 </tr>
 <tr>
@@ -162,7 +162,7 @@ cargo run -p cino-ui-gallery
 | Make a setup | [Setup window](docs/setup.en.md) |
 | Change colours, fonts, density | [Theming](docs/theming.en.md) |
 | Use the window frame, Mica, the tray icon | [Windows](docs/windows.en.md) |
-| Use the Liquid Glass theme | [Liquid Glass](docs/liquid-glass.en.md) |
+| Use glass that shows the desktop | [Glass](docs/glass.en.md) |
 | Make an Android app | [Sample app](examples/mobile/README.md) |
 | Make a talk, PowerPoint and web | [Presentations](docs/slides.en.md) |
 | Make web pages, landing pages, email | [Web](web/README.md), [Email](web/email/README.md) |

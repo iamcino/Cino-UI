@@ -3,8 +3,7 @@
 //
 // Data flow: the switch flips Theme.dark itself (two-way binding), then `dark-changed` lets Rust
 // save. Swatches only call `accent-picked`; Rust saves and sets Theme.accent
-// back, so Rust stays the single source of truth for the accent. The theme
-// picker flips Theme.family itself, then `family-changed` lets Rust save.
+// back, so Rust stays the single source of truth for the accent.
 // Every change also calls the AppearanceEvents global, which
 // `cino_ui::bootstrap!` listens to, so an app need not wire each callback.
 
@@ -13,7 +12,7 @@ import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
 import { InputModality } from "focus.slint";
 import { Fluent } from "fluent.slint";
-import { Swatch, Slider, GroupBox, ToggleRow, Row, RowSeparator, Segmented, ThemeSwitch, RadioRow } from "widgets.slint";
+import { Swatch, Slider, GroupBox, ToggleRow, Row, RowSeparator, Segmented, RadioRow } from "widgets.slint";
 
 // One place Rust can listen to every Appearance change, whatever component
 // the app put the rows in: `cino_ui::bootstrap!` saves the choices here and
@@ -42,6 +41,9 @@ export global AppearanceEvents {
     in-out property <bool> os-dark: false;
     in-out property <bool> os-english: false;
     in-out property <color> os-accent: #0a7aff;
+    // The material the app wears and how clear its glass is, for bootstrap! to keep.
+    in-out property <int> material <=> Material.kind;
+    in-out property <float> clarity <=> Material.clarity;
     // The system changed a value that is on Auto; Theme / Lang already have
     // the new one. For what lives outside Slint: tray art, window backdrop,
     // strings built in Rust.
@@ -173,28 +175,23 @@ export component AccentPicker {
     }
 }
 
-// The whole Appearance group: theme, dark mode, accent and (optional)
+// The whole Appearance group: glass clarity, dark mode, accent and (optional)
 // language.
 export component AppearanceGroup inherits GroupBox {
     // Host palette override, keeping the shared Theme's input contract.
     in property <[color]> accents: Theme.accents;
-    in property <bool> show-family: true;
     in property <bool> show-language: true;
-    // Frosted background row (Theme.frosted). Off by default so apps opt
-    // in. Liquid Glass needs nothing else. Cinder needs a Windows 11 Mica
-    // backdrop: set `mica-available` when the window's corners are rounded
-    // by DWM (`WindowFrame.smooth`), apply Mica in `frosted-changed`, and
-    // set Theme.mica-active once it is in place. Without it the row shows
-    // greyed out in Cinder with the reason.
+    // Frosted background row (Theme.frosted). Off by default so apps opt in. It needs
+    // a Windows 11 Mica backdrop: set `mica-available` when the window's corners are
+    // rounded by DWM (`WindowFrame.smooth`), apply Mica in `frosted-changed`, and set
+    // Theme.mica-active once it is in place. Without it the row shows greyed out with
+    // the reason.
     in property <bool> show-frosted: false;
     in property <bool> mica-available: false;
     // A "Compact density" row bound to Theme.compact (phase F).
     in property <bool> show-density: false;
     callback density-changed(bool);
-    callback family-changed(int);      // index into Theme.families
-    callback glass-style-changed(int); // index into Theme.glass-styles
-    callback glass-icon-style-changed(int); // index into Theme.glass-icon-styles
-    callback glass-opacity-changed(float);
+    callback clarity-changed(float);   // Material.clarity, while the desktop shows through
     callback dark-changed(bool);
     callback frosted-changed(bool);
     callback accent-picked(color);
@@ -209,81 +206,23 @@ export component AppearanceGroup inherits GroupBox {
     callback font-changed(string);
 
     title: Lang.t("Giao diện", "Appearance");
-    if root.show-family: Row {
-        title: Lang.t("Chủ đề", "Theme");
-        Segmented {
-            accessible-label: Lang.t("Chủ đề", "Theme");
-            options: Theme.families;
-            current: Theme.family;
-            selected(i) => {
-                Theme.family = i;
-                root.family-changed(i);
-                AppearanceEvents.changed();
-            }
+    if Material.clear: Row {
+        title: Lang.t("Độ trong của kính", "Glass clarity");
+        Slider {
+            accessible-label: Lang.t("Độ trong của kính", "Glass clarity");
+            value <=> Material.clarity;
+            minimum: 0.0;
+            maximum: 1.0;
+            changed(v) => { root.clarity-changed(v); AppearanceEvents.changed(); }
         }
     }
-    if root.show-family && Theme.glass: RowSeparator { }
-    if root.show-family && Theme.glass: Row {
-        title: Lang.t("Kiểu kính", "Glass style");
-        Segmented {
-            accessible-label: Lang.t("Kiểu kính", "Glass style");
-            options: Theme.glass-styles;
-            current: Theme.glass-style;
-            selected(i) => {
-                Theme.glass-style = i;
-                Theme.glass-opacity = Theme.glass-style-opacity;
-                root.glass-style-changed(i);
-                AppearanceEvents.changed();
-                root.glass-opacity-changed(Theme.glass-opacity);
-            }
-        }
-    }
-    if root.show-family && Theme.glass: RowSeparator { }
-    if root.show-family && Theme.glass: Row {
-        title: Lang.t("Kiểu biểu tượng", "Icon style");
-        Segmented {
-            accessible-label: Lang.t("Kiểu biểu tượng", "Icon style");
-            options: Theme.glass-icon-styles;
-            current: Theme.glass-icon-style;
-            selected(i) => {
-                Theme.glass-icon-style = i;
-                root.glass-icon-style-changed(i);
-                AppearanceEvents.changed();
-            }
-        }
-    }
-    if root.show-family && Theme.glass: RowSeparator { }
-    if root.show-family && Theme.glass: Row {
-        title: Lang.t("Độ đục kính", "Glass opacity");
-        HorizontalLayout {
-            spacing: 10px;
-            alignment: center;
-            Text {
-                text: Math.round(Theme.glass-opacity * 100) + "%";
-                font-size: Theme.fs-sub;
-                color: Material.ink2;
-                width: 36px * (Theme.fs-body / 14px);
-                horizontal-alignment: right;
-                vertical-alignment: center;
-            }
-            Slider {
-                accessible-label: Lang.t("Độ đục kính", "Glass opacity");
-                value <=> Theme.glass-opacity;
-                minimum: 0.0;
-                maximum: 1.0;
-                changed(v) => { root.glass-opacity-changed(v); AppearanceEvents.changed(); }
-            }
-        }
-    }
-    if root.show-family: RowSeparator { }
+    if Material.clear: RowSeparator { }
     if root.show-frosted: ToggleRow {
         title: Lang.t("Nền mờ", "Frosted background");
-        subtitle: Theme.glass
-            ? Lang.t("Kính đục hơn để chữ dễ đọc trên mọi nền", "Denser glass so text reads on any background")
-            : (root.mica-available
-                ? Lang.t("Lấy màu hình nền desktop (Mica)", "Tinted by your desktop wallpaper (Mica)")
-                : Lang.t("Cần Windows 11 và góc cửa sổ bo mịn", "Needs Windows 11 with smooth window corners"));
-        enabled: Theme.glass || root.mica-available;
+        subtitle: root.mica-available
+            ? Lang.t("Lấy màu hình nền desktop (Mica)", "Tinted by your desktop wallpaper (Mica)")
+            : Lang.t("Cần Windows 11 và góc cửa sổ bo mịn", "Needs Windows 11 with smooth window corners");
+        enabled: root.mica-available;
         checked <=> Theme.frosted;
         toggled(on) => { root.frosted-changed(on); AppearanceEvents.changed(); }
     }
@@ -320,19 +259,10 @@ export component AppearanceGroup inherits GroupBox {
             }
         }
     }
-    if !Theme.glass && !AppearanceEvents.has-os-dark: ToggleRow {
+    if !AppearanceEvents.has-os-dark: ToggleRow {
         title: Lang.t("Chế độ tối", "Dark mode");
         checked <=> Theme.dark;
         toggled(on) => { AppearanceEvents.auto-dark = false; root.dark-changed(on); AppearanceEvents.changed(); }
-    }
-    if Theme.glass && !AppearanceEvents.has-os-dark: Row {
-        title: Lang.t("Chế độ tối", "Dark mode");
-        ThemeSwitch {
-            dark <=> Theme.dark;
-            light-label: Lang.t("Sáng", "Light");
-            dark-label: Lang.t("Tối", "Dark");
-            toggled(on) => { AppearanceEvents.auto-dark = false; root.dark-changed(on); AppearanceEvents.changed(); }
-        }
     }
     RowSeparator { }
     Row {

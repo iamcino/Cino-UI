@@ -16,9 +16,8 @@ from PIL import Image, ImageChops, ImageOps
 import ip_guard
 from shot_metadata import ROOT, git, package_version, provenance, write_sidecar
 
-ROWS = {"controls-cinder-dark-vi.png": (0, "cinder", "0.45"),
-        **{f"appearance-{s}-light-en.png": (4, s, op) for s, op in
-           [("regular", "0.45"), ("clear", "0.20"), ("crystal", "0.05")]}}
+# Name and gallery page: page 0 is dark and Vietnamese, page 4 light and English.
+ROWS = {"controls-cinder-dark-vi.png": 0, "appearance-cinder-light-en.png": 4}
 PAD = (216, 229, 248)
 SIZE = (880, 620)
 ACCENT = "#0a7aff"
@@ -41,9 +40,8 @@ def backdrop():
 
 
 def state(name):
-    page, style, opacity = ROWS[name]
-    return dict(page=page, style=style, opacity=float(opacity) if page else None,
-                dark=not page, locale="en" if page else "vi", accent=ACCENT,
+    page = ROWS[name]
+    return dict(page=page, dark=not page, locale="en" if page else "vi", accent=ACCENT,
                 backend="winit-skia", reduced_transparency=False)
 
 
@@ -91,7 +89,7 @@ def pixels(path, meta):
     body = image.crop((8, 8, 888, 628))
     gray = body.convert("L")
     require(sum(bool(n) for n in gray.histogram()) > 40, "blank frame")
-    light = ROWS[path.name][0] == 4
+    light = ROWS[path.name] == 4
     require((sum(gray.histogram()[128:]) > 880*620/2) == light,
             "wrong theme")
     text = scan(path, image, meta)
@@ -99,14 +97,6 @@ def pixels(path, meta):
             "powerbutton" in text and "danh sach" in text), "gallery heading or sidebar")
     require(any(b > 200 and b - r > 100 and g > 75 for _, (r, g, b) in
                 body.getcolors(880 * 620)), "missing blue accent")
-    if light:
-        # Sample unobstructed title-strip areas above the panel. A successful
-        # Win32 call can still return a solid black underlay on virtual GPUs.
-        left, middle, right = [body.getpixel((x, 51)) for x in (260, 420, 740)]
-        require(left[2] > left[0] + 8 and right[0] > right[2] + 8
-                and middle[0] > left[0] + 5, "native backdrop absent")
-        require(str(round(100 * state(path.name)["opacity"])) + "%" in text.replace(" ", ""),
-                "wrong glass style")
     return body
 
 
@@ -125,7 +115,7 @@ def check(directory, release, version):
         git(ROOT, "merge-base", "--is-ancestor", meta["commit"], release)
         check_shot(ROOT, path, release, version)
         frames.add(digest(pixels(path, meta).tobytes()))
-    require(len(binaries) == 1 and len(frames) == 4, "mixed builds or duplicate frames")
+    require(len(binaries) == 1 and len(frames) == len(ROWS), "mixed builds or duplicate frames")
 
 
 def print_window(hwnd):
@@ -173,13 +163,12 @@ def capture_one(exe, name, directory, source):
     user = ctypes.windll.user32
     env = {k: v for k, v in os.environ.items()
            if not k.upper().startswith(("GALLERY_", "SLINT_"))}
-    page, style, opacity = ROWS[name]
+    page = ROWS[name]
     env.update(SLINT_BACKEND="winit-skia", SLINT_DEBUG_PERFORMANCE="refresh_lazy,console",
                GALLERY_PAGE=str(page), GALLERY_TEXT_SCALE="1", GALLERY_ACCENT=ACCENT,
                GALLERY_DIAGNOSTICS="1")
     if page:
-        env.update(GALLERY_LIGHT="1", GALLERY_EN="1", GALLERY_GLASS="1",
-                   GALLERY_GLASS_STYLE=style, GALLERY_GLASS_OPACITY=opacity)
+        env.update(GALLERY_LIGHT="1", GALLERY_EN="1")
     with tempfile.TemporaryFile() as log:
         proc = subprocess.Popen([exe], env=env, stdout=log, stderr=log)
         try:
@@ -219,12 +208,10 @@ def capture_one(exe, name, directory, source):
             log.seek(0)
             report = log.read().decode("utf8", "replace")
             print([line for line in report.splitlines() if "KIT_" in line or "Backend:" in line])
-    index = ("regular", "clear", "crystal").index(style) if page else 0
     expected = (f"KIT_STATE {page} {str(bool(page)).lower()} {str(not page).lower()} "
-                f"{index} {opacity} {int(bool(page))} false {ACCENT}")
+                f"false {ACCENT}")
     require("Error:" not in report, "gallery renderer error")
     require(expected in report and "Skia renderer" in report, "renderer or state mismatch")
-    require(not page or "KIT_BACKDROP true" in report, "native backdrop failed")
     path = directory / name
     ImageOps.expand(body, 8, PAD).save(path)
     meta = metadata(name)

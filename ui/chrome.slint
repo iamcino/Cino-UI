@@ -5,11 +5,11 @@
 // Legacy Rust side: cino_ui::window::{drag, resize, minimize} (feature "winit") and,
 // on Windows, cino_ui::windows::apply_chrome. The shell owns the 8px curve.
 // apply_chrome keeps DWMSBT_NONE. `apply_window_frame`/`bind_frame` follow
-// `FrameConfig.backdrop` (None by default; ClearGlass for Liquid Glass).
+// `FrameConfig.backdrop` (None by default; ClearGlass for the glass material).
 // backdrop-blur is Skia only; under femtovg glass surfaces keep tint and rim
 // without blur.
 
-import { Material } from "material.slint";
+import { Material, MaterialGround } from "material.slint";
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
 import { Motion, Curves } from "motion.slint";
@@ -243,7 +243,7 @@ export component TitleBar {
 // layout (e.g. a HorizontalLayout of Sidebar + pages) inside.
 //
 // `sidebar-width`: paint only. When set, the left part of the caption strip
-// takes `Theme.sidebar-bg` for that width, so the sidebar colour runs to the
+// takes the colour of the pane for that width, so the sidebar colour runs to the
 // top edge with no notch under the strip. The band is not a sidebar: it holds
 // nothing, takes no clicks, and the whole strip still drags. Match it to the
 // Sidebar's width (220px). With a band, leave `title` empty or keep it short,
@@ -277,11 +277,11 @@ export component AppLayout {
         y: 0px;
         width: min(root.sidebar-width, root.width);
         height: root.frame.caption-height;
-        background: Theme.sidebar-bg;
+        background: Material.pane;
         Rectangle {
             x: parent.width - 1px;
             width: 1px;
-            background: Theme.sidebar-edge;
+            background: Material.pane-edge;
         }
     }
     VerticalLayout {
@@ -314,8 +314,8 @@ export component AppLayout {
 // arc. Corners are cut by the native window region (see apply_chrome), or
 // by DWM when `frame.smooth` (then the body is square under DWM's curve);
 // the shell background stays opaque Theme.window-bg so the cut shows
-// the desktop, not transparency artifacts (under Liquid Glass `window-bg` is
-// translucent, and DWM-rounded corners are needed).
+// the desktop, not transparency artifacts (a window that shows the desktop
+// through needs DWM-rounded corners).
 export component WindowShell inherits Rectangle {
     in property <WindowFrame> frame: FrameDefaults.state;
     in property <bool> maximized: false;
@@ -325,26 +325,16 @@ export component WindowShell inherits Rectangle {
     // Square under DWM's anti-aliased corners, so nothing dark shows between
     // DWM's arc and ours; the straight 1px border stays.
     property <bool> square: root.zoomed || (root.frame.native && root.frame.smooth);
-    // In Liquid Glass under DWM-rounded corners, keep the background fill
-    // square (zero crescent artifacts) and paint a 1px rounded specular rim
-    // that follows DWM's 8px corner arc instead of getting clipped off.
-    property <bool> glass-rim: Theme.glass && !root.zoomed && root.square;
     border-radius: root.square ? 0px : (root.frame.native ? root.frame.radius : root.radius);
-    background: Theme.window-bg;
-    border-width: (root.zoomed || root.glass-rim) ? 0px : 1px;
-    border-color: Theme.glass-border;
+    // Lay the ground of the material that is on under everything (MaterialGround). Off
+    // for an app that puts its own ground inside.
+    in property <bool> ground: false;
+    background: root.ground && Material.drawn ? transparent : Theme.window-bg;
+    border-width: root.zoomed ? 0px : 1px;
+    border-color: Theme.separator;
     clip: true;
+    if root.ground && Material.drawn: MaterialGround { x: 0px; y: 0px; width: root.width; height: root.height; }
     @children
-    if root.glass-rim: Rectangle {
-        x: 0px;
-        y: 0px;
-        width: parent.width;
-        height: parent.height;
-        border-radius: root.frame.native ? root.frame.radius : root.radius;
-        background: transparent;
-        border-width: 1px;
-        border-color: Theme.glass-border;
-    }
 }
 
 // A strip along an edge of the frameless window that starts a resize.

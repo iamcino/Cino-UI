@@ -13,16 +13,12 @@ Mọi màu, cỡ chữ và khoảng cách nằm trong global `Theme`. App chỉ 
 
 | Đầu vào | Kiểu | Mặc định | Tác dụng |
 |---|---|---|---|
-| `family` | số | `0` | Chủ đề: `0` Cinder, `1` Liquid Glass |
 | `dark` | bật/tắt | `true` | Chế độ tối |
 | `accent` | màu | `#0a7aff` | Màu nhấn |
 | `font` | chuỗi | `"Inter"` | Phông chữ |
 | `compact` | bật/tắt | `false` | Mật độ gọn: nút 28px |
 | `touch` | bật/tắt | `false` | Mật độ cho ngón tay: nút 44px. Mạnh hơn `compact` |
-| `frosted` | bật/tắt | `false` | Nền mờ. Kính đục hơn, hoặc Mica ở Cinder |
-| `glass-style` | số | `0` | Kiểu kính: `0` Thường, `1` Trong, `2` Pha lê |
-| `glass-opacity` | 0 đến 1 | `0.45` | Độ đục của kính |
-| `glass-icon-style` | số | `1` | Icon trên kính: `0` Nét, `1` Trong, `2` Màu |
+| `frosted` | bật/tắt | `false` | Nền mờ: Mica của Windows 11 |
 | `high-contrast` | bật/tắt | `false` | Tương phản cao |
 | `contrast-colors` | struct | bảng Aquatic | Tám màu hệ thống khi bật tương phản cao |
 | `text-scale` | 1.0 đến 2.25 | `1.0` | Cỡ chữ theo Windows |
@@ -35,7 +31,7 @@ Năm đầu vào cuối do hệ thống quyết định. `bootstrap!` đặt b�
 
 ## Màu
 
-Trong component của app, luôn lấy màu từ `Theme`, đừng viết mã màu. Như vậy app tự đúng ở cả hai chủ đề, sáng, tối và tương phản cao.
+Trong component của app, luôn lấy màu từ `Theme`, đừng viết mã màu. Như vậy app tự đúng ở sáng, tối và tương phản cao.
 
 | Nhóm | Token | Tối | Sáng |
 |---|---|---|---|
@@ -60,7 +56,7 @@ Trong component của app, luôn lấy màu từ `Theme`, đừng viết mã mà
 | Nút đóng | `close-hover` / `close-pressed` | `#c42b1c` / `#c83c31` | `#c42b1c` / `#c83c31` |
 | Vòng focus | `focus-ring` | `#ffffff` | `#000000` |
 
-Bảng trên là giá trị của Cinder với màu nhấn mặc định. Liquid Glass dùng màu trong suốt theo `glass-opacity`.
+Bảng trên là giá trị của Cinder với màu nhấn mặc định. App dùng chất liệu thì lấy màu từ `Material`, xem [Chất liệu](materials.md).
 
 Ba điều dễ nhầm:
 
@@ -161,4 +157,4 @@ theme.set_text_scale(cino_ui::windows::text_scale_factor());
 - chữ trên nền nhấn dưới 4,5:1, với cả năm màu có sẵn và mọi sắc độ khác;
 - biên của control dưới 3:1.
 
-Ở Liquid Glass, chữ còn phụ thuộc hình nền. Bật `frosted` thì mọi chữ đạt 4,5:1 trên mọi hình nền. Tắt `frosted` thì chữ chính trên thẻ vẫn đạt, còn chữ màu và chữ đặt thẳng lên nền cửa sổ thì không chắc.
+Với kính nhìn xuyên ra desktop, chữ trên thẻ đạt 4,5:1 trên mọi hình nền ở mọi mức `Material.clarity`, xem [Kính](glass.md).

@@ -201,7 +201,7 @@ VerticalLayout {
 
 A Slint app on Android or a small touch screen, after Material 3 Expressive and iOS 26. `MobileShell` follows the width: under 600px a bottom tab bar (`NavBar`), 600-839px a collapsed rail (`NavRail`, 96px), from 840px an open rail (220px, labels beside the icons). Turn on `Theme.touch` for 44px controls and pass the window's safe area (`safe-area-insets`).
 
-- The floating tab bar (a capsule, the Liquid Glass default) shrinks to the current tab while the page scrolls down (`minimized` bound to `MobilePage.scrolled-down`); a round search button stands apart (`show-search`). The docked bar (Cinder) spans the width.
+- The floating tab bar (a capsule, turned on by `floating: true`) shrinks to the current tab while the page scrolls down (`minimized` bound to `MobilePage.scrolled-down`); a round search button stands apart (`show-search`). The docked bar (the default) spans the width.
 - `MobilePage` has a 34px large title that folds into the `TopAppBar` as the page scrolls.
 - Contextual actions (an item picked) use a `FloatingToolbar` in place of the `Fab`; adding uses the `Fab` or a `BottomSheet`.
 - Swipe left or right on the content to change tabs (`swipe-tabs`).

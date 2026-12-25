@@ -14,19 +14,16 @@ import { ScrollBar } from "widgets.slint";
 // Put SidebarItems inside; an empty `Rectangle { }` pushes what follows to
 // the bottom.
 //
-// One layout for both families: a pane flush with the window's left edge,
+// A pane flush with the window's left edge,
 // running from the caption strip (AppLayout paints that part) to the bottom
-// edge, with the same padding, so every item sits at the same pixel in
-// Cinder and Liquid Glass. Switching theme changes the pane's material
-// (solid tone, or translucent glass with a hairline edge), never
-// where things are.
+// edge.
 export component Sidebar inherits Rectangle {
     callback drag();
     // Navigation landmark; name it with `accessible-label` if the app has
     // more than one.
     accessible-role: navigation;
     width: 220px;
-    background: Theme.sidebar-bg;
+    background: Material.pane;
     // No in-app backdrop-blur: the only thing behind the sidebar is the
     // window shell's flat fill (the desktop blur comes from DWM), and a blur
     // here only bleeds the caption strip above into a bright seam.
@@ -35,7 +32,7 @@ export component Sidebar inherits Rectangle {
     Rectangle {
         x: parent.width - 1px;
         width: 1px;
-        background: Theme.sidebar-edge;
+        background: Material.pane-edge;
     }
     TouchArea {
         pointer-event(e) => {
@@ -194,14 +191,6 @@ export component SidebarItem {
             animate fill { duration: Motion.fast; easing: Curves.standard; }
         }
 
-        // Liquid Glass: the selected row is a small lit glass plate (rim
-        // and sheen), the same rounded shape as Cinder's selection.
-        if Theme.glass && root.selected: Rectangle {
-            border-radius: Theme.r-control;
-            background: Theme.dark ? Theme.glass-pill-sheen : transparent;
-            border-width: 1px;
-            border-color: Theme.glass-inner-rim;
-        }
         // The bar grows from the middle when the row becomes selected and
         // shrinks away when it stops being selected.
         // Its own clip, so the focus ring outside the row is not cut off.
@@ -230,14 +219,11 @@ export component SidebarItem {
             padding-left: root.compact ? max(0px, (root.width - 26px) / 2) : 10px;
             padding-right: root.compact ? 0px : 12px;
             spacing: 10px;
-            // Fixed 26px icon slot in both families: a 20px glyph centres
-            // in it, a 26px Liquid Glass icon tile fills it, and the label
-            // starts at the same x either way.
+            // Fixed 26px icon slot: a 20px glyph centres in it.
             Rectangle {
                 width: 26px;
                 Icon {
-                    // Mono Fluent glyphs never get a glass tile, so they stay 20px.
-                    property <length> side: Theme.glass && Theme.glass-icon-style > 0 && root.icon.glyph == "" ? 26px : 20px;
+                    property <length> side: 20px;
                     icon: root.selected && root.has-selected-icon ? root.selected-icon : root.icon;
                     width: self.side;
                     height: self.side;
@@ -687,14 +673,14 @@ export component NavigationView {
         x: 0px;
         width: root.pane-width;
         height: root.height;
-        background: Theme.sidebar-bg;
+        background: Material.pane;
         accessible-role: navigation;
         accessible-label: Lang.t("Điều hướng", "Navigation");
         animate background { duration: Motion.base; easing: Curves.standard; }
         Rectangle {
             x: parent.width - 1px;
             width: 1px;
-            background: Theme.sidebar-edge;
+            background: Material.pane-edge;
         }
         TouchArea {
             pointer-event(e) => {
@@ -738,7 +724,7 @@ export component NavigationView {
                 reject
             }
             Rectangle {
-                background: Theme.glass ? Material.sheet : Theme.window-bg;
+                background: Material.drawn ? Material.sheet : Theme.window-bg;
                 drop-shadow-blur: 24px;
                 drop-shadow-color: Theme.shadow;
                 accessible-role: navigation;
@@ -746,7 +732,7 @@ export component NavigationView {
                 Rectangle {
                     x: parent.width - 1px;
                     width: 1px;
-                    background: Theme.sidebar-edge;
+                    background: Material.pane-edge;
                 }
                 TouchArea { }
                 NavPaneContent {

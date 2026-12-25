@@ -3,7 +3,7 @@
 //! what each key does. Focus itself is not observable here, so every test
 //! ends in an effect a user would see (a choice made, a value changed).
 
-use crate::{GalleryWindow, Lang, Theme};
+use crate::{GalleryWindow, Lang, Material, Theme};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, Model, SharedString};
@@ -94,8 +94,14 @@ fn segmented_follows_arrow_keys() {
 #[test]
 fn slider_home_end_and_page_keys() {
     let ui = english_gallery();
-    ui.global::<Theme>().set_family(1); // the opacity slider shows with Liquid Glass
     ui.set_page(4);
+    // The gallery turns the material off on this page as it opens.
+    slint::platform::update_timers_and_animations();
+    // The clarity slider shows with glass over the desktop.
+    let material = ui.global::<Material>();
+    material.set_bound(true);
+    material.set_kind(1);
+    material.set_see_through(true);
     let slider = i_slint_backend_testing::ElementQuery::from_root(&ui)
         .match_descendants()
         .match_accessible_role(AccessibleRole::Slider)

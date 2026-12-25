@@ -29,7 +29,7 @@ The focus ring is white in dark mode and black in light mode, so it reaches 3:1 
 
 ### Two themes, one layout
 
-Cinder has solid surfaces in the style of Windows 11. Liquid Glass has see-through ones. Both share positions, spacing and corners, so people can switch without looking for things again. Only buttons, `Segmented` and `Badge` become pills in Liquid Glass. See [Liquid Glass](liquid-glass.en.md).
+Cinder has solid surfaces in the style of Windows 11. The materials are real things, drawn: porcelain, glass, paper, ink. All share positions and spacing, so people can switch without looking for things again. The corners follow the material. See [Materials](materials.en.md) and [Glass](glass.en.md).
 
 ## Hit targets and density
 

@@ -12,7 +12,7 @@ Read first:
 ## Project status
 
 cino-ui is a public, shared Slint design system for Windows 11 apps, in
-Vietnamese and English: Cinder and Liquid Glass themes (dark/light + accent),
+Vietnamese and English: Cinder plus drawn materials such as porcelain, glass, paper and ink (dark/light + accent),
 widgets, sidebar navigation, frameless window chrome, dialogs, and an accent
 tray icon. The crate is published on crates.io (current version 0.18.0) and
 built against Slint 1.19.1 with `compat-1-2`.
@@ -89,7 +89,6 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `src/tray.rs` | Accent tray icon from `tray.bin`, light or dark taskbar (`Taskbar`, `render_on`) |
 | `src/window.rs` | Feature `winit` |
 | `src/windows.rs` | Feature `windows` |
-| `src/glass.rs` | CPU lens renderer (feature `glass-optics`) |
 | `src/material.rs` | Per-pixel painter of the four materials, `bind_materials!` (feature `materials`) |
 | `src/ember.rs` | Charcoal: cracks that glow where the hand is, ash, sparks |
 | `src/wool.rs` | Knitted wool, the material of the Christmas theme: stitches, jumper pattern, keys |
@@ -134,8 +133,8 @@ python tools/junk-guard.py
 python tools/test-junk-guard.py
 ```
 
-`cargo check --all-features` turns on the `winit`, `windows`, renderer, and
-`glass-optics` features. The gallery package is `cino-ui-gallery`, not a
+`cargo check --all-features` turns on every feature, `winit`, `windows` and the
+renderers included. The gallery package is `cino-ui-gallery`, not a
 Cargo example target named `gallery`. CI additionally runs
 `cargo build --workspace` and `cargo test --workspace` on Windows and Linux.
 
@@ -195,7 +194,7 @@ is green at the bump commit.
 - Import `WindowFrame`, `WindowShell`, `TitleBar` and `ResizeFrame` from `@cino-ui`. Add one `in property <WindowFrame> frame` to each app Window and pass that value to all three surfaces. Keep the existing `maximized: root.maximized` fallback and title callbacks for keyboard actions and non-Windows hosts.
 - On Windows after `show()`, call `windows::bind_frame(&ui, FrameConfig { radius: ui.global::<Theme>().get_r_window() as i32, clickable: vec![/* one rectangle per control in the title row */], ..Default::default() }, callback)`. Keep its returned `slint::Timer` alive until the window closes. In the callback set the generated `WindowFrame` fields from the identically named `FrameConfig` and `FrameVisualState` fields (`caption_height`/`button_width`/`radius` become f32 Slint lengths). See `apply_gallery_frame` in the gallery for the complete mapping. Drop/rebind to change configuration; one binding per Window.
 - `FrameConfig` owns caption height, button width, button_height, corners, backdrop, minimize/maximize visibility, resizability, and `clickable` controls in the title row, in logical pixels (negative left or right <= 0 counts from the right edge; `exclusions` is no longer read). `FrameVisualState` supplies `native`, `active`, `maximized`, `hover_hit`, `pressed_hit`, `smooth` (DWM rounds the corners; map it to `WindowFrame.smooth`); restored means `!maximized`. Pass the same property to standalone `CaptionButton` and `ResizeEdge` instances. Caption HT codes are 8 minimize, 9 maximize/restore, 20 close; they come from `WM_NCHITTEST`. Native mode disables Slint pointer drag/resize/button handling; keyboard callbacks stay app-wired. Do not guess hit zones in Slint.
-- Use `Theme.r-window` (8 DIP) or `Theme.r-window-small` (4 DIP) for the config radius; WindowShell consumes the same value from `frame.radius`. Maximized shells have no radius or border. Default `CornerMode::Classic`: GDI clipping is authoritative, no system backdrop or DWM shadow, `BackdropMode::None`. `Smooth`/`Auto` hand the corners (and shadow) to DWM; Liquid Glass adds `BackdropMode::ClearGlass` and needs `Smooth` or `Auto`.
+- Use `Theme.r-window` (8 DIP) or `Theme.r-window-small` (4 DIP) for the config radius; WindowShell consumes the same value from `frame.radius`. Maximized shells have no radius or border. Default `CornerMode::Classic`: GDI clipping is authoritative, no system backdrop or DWM shadow, `BackdropMode::None`. `Smooth`/`Auto` hand the corners (and shadow) to DWM; the Glass material over the desktop adds `BackdropMode::ClearGlass` and needs `Smooth` or `Auto` (docs/glass.md).
 - Missing HWNDs retry while the binding lives. Native installation errors log and leave `frame.native == false`, preserving Slint callbacks. DWM hint failures log and continue through GDI clipping. No helper aborts the app.
-- App-side: backend/renderer selection, title text, content, business actions, close/minimize/maximize callbacks, `clickable` title-row controls, persistence, and retaining/dropping the binding timer. Call `windows::select_backend()` before constructing the Window. Do not also install an app frame subclass or a second kit binding. Liquid Glass in-app blur needs `renderer-skia` and `SLINT_BACKEND=winit-skia`.
+- App-side: backend/renderer selection, title text, content, business actions, close/minimize/maximize callbacks, `clickable` title-row controls, persistence, and retaining/dropping the binding timer. Call `windows::select_backend()` before constructing the Window. Do not also install an app frame subclass or a second kit binding.
 - Caption-strip rule: the titlebar row holds the full app or window name centered plus the caption buttons only. Menu, brand, and other interactive regions sit below the strip, never inside it.

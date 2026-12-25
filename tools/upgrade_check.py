@@ -25,6 +25,23 @@ SKIP = {".git", "target", "node_modules", ".venv", "vendor", "__pycache__"}
 LINE_RULES = (
     (
         "ERROR",
+        "liquid-glass",
+        re.compile(
+            r"\bTheme\.(famil(y|ies)|glass)(?![\w])[\w-]*|\b(ThemeSwitch|glass-droplet|show-family)\b"
+            r"|\b(family|glass-(style|opacity|icon-style))-changed\b"
+        ),
+        ".slint",
+        "Liquid Glass became the Glass material (Material.kind: 1), see docs/UPGRADING.md.",
+    ),
+    (
+        "ERROR",
+        "liquid-glass-rust",
+        re.compile(r"\b[sg]et_(family|glass_\w+)\s*\(|\bcino_ui::glass\b"),
+        ".rs",
+        "Liquid Glass became the Glass material (Material.kind: 1), see docs/UPGRADING.md.",
+    ),
+    (
+        "ERROR",
         "icons-renamed",
         re.compile(r"(?<![\w-])Icons\.(?=[a-z])"),
         ".slint",
@@ -162,12 +179,13 @@ SAMPLES = {
         "component A { GlassSurface { fill: @linear-gradient(90deg, red 0%, blue 100%); } }\n"
         "component B { Rectangle { background: Theme.accent; } Text { color: Theme.label3; } }\n"
         "component C { ContextMenu { entries: []; } }\n"
+        "component E { ProgressBar { glass-droplet: false; } Rectangle { background: Theme.glass-popup; } }\n"
     ),
     "ui/clash.slint": (
         'import { ComboBox } from "@cino-ui";\n'
         'import { ComboBox } from "std-widgets.slint";\n'
     ),
-    "src/main.rs": "fn main() { let _kit = cino_ui::bootstrap!(ui, \"app\"); }\n",
+    "src/main.rs": "fn main() { let _kit = cino_ui::bootstrap!(ui, \"app\"); theme.set_family(1); }\n",
 }
 
 CLEAN = {
@@ -197,7 +215,7 @@ def selftest() -> int:
         _write(good, CLEAN)
         found = {line.split()[1] for line in check(bad)}
         want = {"glass-fill-gradient", "raw-accent-paint", "label3-text", "context-menu-esc",
-                "bootstrap-export:", "icons-renamed", "icons-import", "name-clash"}
+                "bootstrap-export:", "icons-renamed", "icons-import", "name-clash", "liquid-glass", "liquid-glass-rust"}
         missing = want - found
         if missing:
             print(f"selftest failed: missing {sorted(missing)} in {sorted(found)}")

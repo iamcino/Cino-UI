@@ -11,8 +11,7 @@
 //!   `windows` the frameless window helpers and Windows chrome,
 //!   [`accessibility`] (contrast theme palette, text size), [`prefs`] (saved
 //!   Appearance choices and the `bootstrap!` macro), [`haptics`] (touch
-//!   feedback, Android with feature `android`), and, with
-//!   feature `glass-optics`, [`glass`] (CPU lens renderer for showcases).
+//!   feedback, Android with feature `android`).
 //!   Feature `materials` adds `material` (porcelain, glass, paper and ink
 //!   surfaces) and `sound` (their interface sounds).
 //!
@@ -30,8 +29,6 @@ mod os_events;
 pub mod prefs;
 pub mod chart;
 pub mod color;
-#[cfg(feature = "glass-optics")]
-pub mod glass;
 #[cfg(feature = "render")]
 pub mod render;
 pub mod haptics;

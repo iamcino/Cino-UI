@@ -83,15 +83,15 @@ Glass and Mica need `Smooth` or `Auto`.
 | `BackdropMode` | Used for |
 |---|---|
 | `None` (default) | Cinder, a solid background |
-| `ClearGlass` | Liquid Glass, recommended |
-| `CrystalAcrylic` | Liquid Glass with a light tint |
+| `ClearGlass` | The Glass material, see [Glass](glass.en.md) |
+| `CrystalAcrylic` | The same with a light tint |
 | `Mica`, `Acrylic`, `Tabbed` | The materials built into Windows 11 |
 
 `ClearGlass` and `CrystalAcrylic` use a Windows function that is not documented, so a Windows update may change them. Test on light and dark wallpapers.
 
 ### Frosted background and Mica
 
-In Cinder, the "Frosted background" choice lets the wallpaper colour show through Mica. The kit only makes the background see-through once the app says Mica is applied, so a window never ends up with no background. This function handles both themes:
+In Cinder, the "Frosted background" choice lets the wallpaper colour show through Mica. The kit only makes the background see-through once the app says Mica is applied, so a window never ends up with no background. This function handles Mica and [glass](glass.en.md):
 
 ```rust
 #[cfg(windows)]
@@ -99,9 +99,11 @@ fn apply_backdrop(ui: &AppWindow) {
     use cino_ui::windows::{set_window_backdrop, should_reduce_transparency, BackdropMode};
     let theme = ui.global::<Theme>();
     let reduce = should_reduce_transparency();
-    let want_mica = theme.get_family() == 0 && theme.get_frosted() && !reduce
+    let material = ui.global::<Material>();
+    let glass = material.get_glass() && !reduce;
+    let want_mica = !material.get_drawn() && theme.get_frosted() && !reduce
         && ui.get_frame().native && ui.get_frame().smooth;
-    let mode = if theme.get_family() == 1 && !reduce {
+    let mode = if glass {
         BackdropMode::ClearGlass
     } else if want_mica {
         BackdropMode::Mica
@@ -110,6 +112,7 @@ fn apply_backdrop(ui: &AppWindow) {
     };
     let applied = set_window_backdrop(ui.window(), mode, theme.get_dark()).is_ok();
     theme.set_mica_active(want_mica && applied);
+    material.set_see_through(glass && applied);
 }
 ```
 

@@ -40,9 +40,6 @@ Các biến môi trường sau đặt trạng thái lúc mở:
 | `GALLERY_FONT` | tên phông | Phông chữ |
 | `GALLERY_COMPACT` | `1` | Mật độ gọn |
 | `GALLERY_TOUCH` | `1` | Mật độ chạm |
-| `GALLERY_GLASS` | có là bật | Liquid Glass |
-| `GALLERY_GLASS_STYLE` | `regular`, `clear`, `crystal` | Kiểu kính |
-| `GALLERY_GLASS_OPACITY` | `0.0` đến `1.0` | Độ đục của kính |
 | `GALLERY_FROSTED` | có là bật | Nền mờ |
 | `GALLERY_HC` | `dark`, `light` | Tương phản cao |
 | `GALLERY_TEXT_SCALE` | `1.0` đến `2.25` | Cỡ chữ |

@@ -34,7 +34,7 @@ This page says what each component is for. The full list of properties is at the
 
 | Name | What it does |
 |---|---|
-| `Sidebar` | Full-height navigation sidebar, same layout in both themes (Liquid Glass uses a translucent glass fill and adds the `sidebar-edge` line); fills the window height, entries stack from the top |
+| `Sidebar` | Full-height navigation sidebar, coloured by the material in use (`Material.pane`); fills the window height, entries stack from the top |
 | `SidebarBrand` | App name and mark at the top of the sidebar |
 | `SidebarSection` | Small group label between sidebar entries |
 | `SidebarItem` | Single sidebar entry; `dot` shows a status dot; `indicator` adds a short accent bar on the selected entry (for a Settings page rail); `compact` shows the icon only (the 48px rail), `selected-icon` is the Filled twin while selected; `badge` shows a count at the end of the row; `has-focus` tells whether it holds focus |
@@ -54,7 +54,6 @@ This page says what each component is for. The full list of properties is at the
 | Name | What it does |
 |---|---|
 | `Switch` | Sliding toggle switch |
-| `ThemeSwitch` | Light/Dark switch with sun and moon icons; `light-label`/`dark-label` default to "Sáng"/"Tối" or "Light"/"Dark" by `Lang`; screen readers hear "Dark mode" with the current value |
 | `Slider` | Value slider over `minimum` to `maximum` with `step` and a `changed` callback |
 | `GroupBox` | Rounded settings card |
 | `RowSeparator` | Hairline divider between rows |
@@ -75,9 +74,9 @@ This page says what each component is for. The full list of properties is at the
 | `StatTile` | Figure tile: one large value and a label. `idle` dims it until there is a value; `icon`, `note`, `value-color`; `dense` for a small tile |
 | `SummaryCard` | Clickable summary card: icon, title, detail, status badge, chevron |
 | `LinkText` | Accent-colored link text |
-| `ProgressBar` | Determinate or indeterminate progress bar; `glass-droplet` (on by default in Liquid Glass) puts a glass bead at the tip; `bar-height` sets the thickness |
+| `ProgressBar` | Determinate or indeterminate progress bar; `bar-height` sets the thickness |
 | `ProgressState` | State enum: `normal`, `paused`, `error`, `indeterminate`, `success` |
-| `RingProgress` | Progress ring: `value` 0 to 1, `center-text` in the middle (percent by default), `size`, `stroke-width`, `color`; `glass-droplet` as on `ProgressBar` |
+| `RingProgress` | Progress ring: `value` 0 to 1, `center-text` in the middle (percent by default), `size`, `stroke-width`, `color` |
 | `BarDatum` | One bar: `label`, `value` (0 to 1), `highlight` |
 | `MiniBarChart` | Small bar chart from `bars: [BarDatum]`; `highlight` bars use the accent. `title` names the chart for screen readers (default "Bar chart"), `value-texts` gives the spoken value per bar (percent by default) |
 
@@ -264,9 +263,9 @@ This page says what each component is for. The full list of properties is at the
 | Name | What it does |
 |---|---|
 | `AccentPicker` | Row of accent swatches; starts with "Auto" when the system's accent is known |
-| `AppearanceGroup` | Appearance group: theme, glass style, icon style and opacity (Liquid Glass), frosted background (`show-frosted`), colour mode, accent, language (each with "Auto" when the app hands the kit the system's value; `bootstrap!` does so on Windows) |
+| `AppearanceGroup` | Appearance group: how clear the glass is (while it shows the desktop), frosted background (`show-frosted`), colour mode, accent, language (each with "Auto" when the app hands the kit the system's value; `bootstrap!` does so on Windows) |
 | `AccentLogo` | Logo in the accent colour on a tile that follows the theme; `follow-theme: false` keeps the graphite tile |
-| `GlassSurface` | The shared card surface: glass in Liquid Glass, a solid card in Cinder. `GroupBox`, `StatTile` and `SummaryCard` are built on it |
+| `GlassSurface` | The shared card surface: made of the material in use, or a solid card in Cinder. `GroupBox`, `StatTile` and `SummaryCard` are built on it |
 | `SmoothRect` | Circle, pill or rounded rectangle with a smooth edge on every renderer. Has `fill`, `stroke`, `radius`, a shadow (`shadow-*`) and a gradient edge (`rim-stops`). Keep it out of the rows of a long list, because each one creates many child elements |
 | `AppearanceEvents` | Global between `AppearanceGroup` and Rust: the Auto choices, the system's values, and a call when something changes. `bootstrap!` uses it. See [Getting started](getting-started.en.md) |
 

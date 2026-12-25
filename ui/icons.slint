@@ -46,8 +46,8 @@ export struct IconData {
     // The paths must not overlap: a translucent colour would show it.
     glyph-more: string,
     // One-colour line art of an icon with `parts` (ui/glyphs/line, written
-    // by tools/line_svg.py): Liquid Glass `Line` and `Clear` draw these
-    // through Image.colorize, which stays smooth on every renderer, instead
+    // by tools/line_svg.py): contrast themes draw these through
+    // Image.colorize, which stays smooth on every renderer, instead
     // of the `parts` paths. `line-fill` is the duotone backdrop.
     line: image,
     line-fill: image,
@@ -73,7 +73,7 @@ export global IconPalette {
     // brand mark and the few icons that need it.
     out property <color> slate: Theme.dark ? #94a3b8 : #475569;
     out property <color> ink: Theme.dark ? #f5f5f7 : #1d1d1f;
-    // Soft translucent duotone fill for Liquid Glass vector icons.
+    // Soft translucent duotone fill of vector icons.
     out property <color> glass-fill: Theme.dark ? #ffffff2b : #0000001c;
     // Brand white (the Chrome ring): theme-invariant on purpose.
     out property <color> paper: #ffffff;
@@ -157,12 +157,12 @@ export global Cino {
     // (back to the list in a narrow window).
     out property <IconData> menu: { stroke: "M 4 7 h 16 M 4 12 h 16 M 4 17 h 16" };
     out property <IconData> back: { stroke: "M 19 12 H 5.5 M 11 6 L 5 12 L 11 18" };
-    // Sun (Light mode glyph for ThemeSwitch)
+    // Sun (light mode)
     out property <IconData> sun: {
         fill: "M 8 12 a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0",
         stroke: "M 12 3 v 2.2 M 12 18.8 v 2.2 M 3 12 h 2.2 M 18.8 12 h 2.2 M 5.6 5.6 l 1.6 1.6 M 16.8 16.8 l 1.6 1.6 M 18.4 5.6 l -1.6 1.6 M 7.2 16.8 l -1.6 1.6",
     };
-    // Crescent moon (Dark mode glyph for ThemeSwitch)
+    // Crescent moon (dark mode)
     out property <IconData> moon: {
         fill: "M 14.5 4.5 a 7.5 7.5 0 1 0 5.5 12.5 a 6 6 0 1 1 -5.5 -12.5 Z",
     };
@@ -243,12 +243,12 @@ export global Cino {
     // aliases remain). Pack entries own the concept name; where a stroke
     // utility glyph already owns it, the pack entry takes the qualified
     // Fluent-style name. Consumers updated in their own lanes.
-    // 6-tooth mechanical gear mark (Settings). Fluent colored in Cinder; Line / Clear / Clear Colored in Liquid Glass.
+    // 6-tooth mechanical gear mark (Settings).
     out property <IconData> settings: {
         line: @image-url("glyphs/line/settings.svg"),
         line-fill: @image-url("glyphs/line/settings-fill.svg"),
         asset: @image-url("glyphs/settings.svg"),
-        uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
+        uses-asset: true,
         parts: [
             { fill: "M 9.30 6.07 Q 9.80 5.78 9.89 5.16 L 10.11 3.80 Q 10.21 3.18 11.07 3.18 L 12.93 3.18 Q 13.79 3.18 13.89 3.80 L 14.11 5.16 Q 14.20 5.78 14.70 6.07 L 15.79 6.69 Q 16.29 6.98 16.88 6.75 L 18.15 6.26 Q 18.74 6.04 19.17 6.78 L 20.10 8.40 Q 20.53 9.14 20.04 9.54 L 18.98 10.40 Q 18.49 10.80 18.49 11.37 L 18.49 12.63 Q 18.49 13.20 18.98 13.60 L 20.04 14.46 Q 20.53 14.86 20.10 15.60 L 19.17 17.22 Q 18.74 17.96 18.15 17.74 L 16.88 17.25 Q 16.29 17.02 15.79 17.31 L 14.70 17.93 Q 14.20 18.22 14.11 18.84 L 13.89 20.20 Q 13.79 20.82 12.93 20.82 L 11.07 20.82 Q 10.21 20.82 10.11 20.20 L 9.89 18.84 Q 9.80 18.22 9.30 17.93 L 8.21 17.31 Q 7.71 17.02 7.12 17.25 L 5.85 17.74 Q 5.26 17.96 4.83 17.22 L 3.90 15.60 Q 3.47 14.86 3.96 14.46 L 5.02 13.60 Q 5.51 13.20 5.51 12.63 L 5.51 11.37 Q 5.51 10.80 5.02 10.40 L 3.96 9.54 Q 3.47 9.14 3.90 8.40 L 4.83 6.78 Q 5.26 6.04 5.85 6.26 L 7.12 6.75 Q 7.71 6.98 8.21 6.69 Z M 12 9.1 A 2.9 2.9 0 1 0 12 14.9 A 2.9 2.9 0 1 0 12 9.1 Z", ink: IconPalette.glass-fill },
             { stroke: "M 9.30 6.07 Q 9.80 5.78 9.89 5.16 L 10.11 3.80 Q 10.21 3.18 11.07 3.18 L 12.93 3.18 Q 13.79 3.18 13.89 3.80 L 14.11 5.16 Q 14.20 5.78 14.70 6.07 L 15.79 6.69 Q 16.29 6.98 16.88 6.75 L 18.15 6.26 Q 18.74 6.04 19.17 6.78 L 20.10 8.40 Q 20.53 9.14 20.04 9.54 L 18.98 10.40 Q 18.49 10.80 18.49 11.37 L 18.49 12.63 Q 18.49 13.20 18.98 13.60 L 20.04 14.46 Q 20.53 14.86 20.10 15.60 L 19.17 17.22 Q 18.74 17.96 18.15 17.74 L 16.88 17.25 Q 16.29 17.02 15.79 17.31 L 14.70 17.93 Q 14.20 18.22 14.11 18.84 L 13.89 20.20 Q 13.79 20.82 12.93 20.82 L 11.07 20.82 Q 10.21 20.82 10.11 20.20 L 9.89 18.84 Q 9.80 18.22 9.30 17.93 L 8.21 17.31 Q 7.71 17.02 7.12 17.25 L 5.85 17.74 Q 5.26 17.96 4.83 17.22 L 3.90 15.60 Q 3.47 14.86 3.96 14.46 L 5.02 13.60 Q 5.51 13.20 5.51 12.63 L 5.51 11.37 Q 5.51 10.80 5.02 10.40 L 3.96 9.54 Q 3.47 9.14 3.90 8.40 L 4.83 6.78 Q 5.26 6.04 5.85 6.26 L 7.12 6.75 Q 7.71 6.98 8.21 6.69 Z M 12 9.1 A 2.9 2.9 0 1 0 12 14.9 A 2.9 2.9 0 1 0 12 9.1 Z", ink: IconPalette.ink },
@@ -269,7 +269,7 @@ export global Cino {
         line: @image-url("glyphs/line/lists.svg"),
         line-fill: @image-url("glyphs/line/lists-fill.svg"),
         asset: @image-url("glyphs/lists.png"),
-        uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
+        uses-asset: true,
         parts: [
             { fill: "M 4.5 6.5 a 1.2 1.2 0 0 1 1.2 -1.2 h 12.6 a 1.2 1.2 0 0 1 0 2.4 H 5.7 a 1.2 1.2 0 0 1 -1.2 -1.2 Z M 4.5 12 a 1.2 1.2 0 0 1 1.2 -1.2 h 12.6 a 1.2 1.2 0 0 1 0 2.4 H 5.7 a 1.2 1.2 0 0 1 -1.2 -1.2 Z M 4.5 17.5 a 1.2 1.2 0 0 1 1.2 -1.2 h 9.6 a 1.2 1.2 0 0 1 0 2.4 H 5.7 a 1.2 1.2 0 0 1 -1.2 -1.2 Z", ink: IconPalette.glass-fill },
             { stroke: "M 5 7 h 14 M 5 12 h 14 M 5 17 h 10", ink: IconPalette.ink },
@@ -280,7 +280,7 @@ export global Cino {
         line: @image-url("glyphs/line/dialogs.svg"),
         line-fill: @image-url("glyphs/line/dialogs-fill.svg"),
         asset: @image-url("glyphs/dialogs.png"),
-        uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
+        uses-asset: true,
         parts: [
             { fill: "M 5 5.5 h 14 a 2 2 0 0 1 2 2 v 8 a 2 2 0 0 1 -2 2 h -7 l -4 3 v -3 h -3 a 2 2 0 0 1 -2 -2 v -8 a 2 2 0 0 1 2 -2 Z", ink: IconPalette.glass-fill },
             { stroke: "M 5.5 5.5 h 13 a 2 2 0 0 1 2 2 v 7.5 a 2 2 0 0 1 -2 2 h -6.5 l -3.5 2.8 v -2.8 h -3 a 2 2 0 0 1 -2 -2 v -7.5 a 2 2 0 0 1 2 -2 Z M 8 10.5 h 8 M 8 13.5 h 5", ink: IconPalette.ink },
@@ -291,7 +291,7 @@ export global Cino {
         line: @image-url("glyphs/line/shapes.svg"),
         line-fill: @image-url("glyphs/line/shapes-fill.svg"),
         asset: @image-url("glyphs/shapes.png"),
-        uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
+        uses-asset: true,
         parts: [
             { fill: "M 4 8.5 a 4.5 4.5 0 1 0 9 0 a 4.5 4.5 0 1 0 -9 0 M 11.5 13 a 1.5 1.5 0 0 1 1.5 -1.5 h 5.5 a 1.5 1.5 0 0 1 1.5 1.5 v 5.5 a 1.5 1.5 0 0 1 -1.5 1.5 h -5.5 a 1.5 1.5 0 0 1 -1.5 -1.5 Z", ink: IconPalette.glass-fill },
             { stroke: "M 4 8.5 a 4.5 4.5 0 1 0 9 0 a 4.5 4.5 0 1 0 -9 0 M 11.5 13 a 1.5 1.5 0 0 1 1.5 -1.5 h 5.5 a 1.5 1.5 0 0 1 1.5 1.5 v 5.5 a 1.5 1.5 0 0 1 -1.5 1.5 h -5.5 a 1.5 1.5 0 0 1 -1.5 -1.5 Z", ink: IconPalette.ink },
@@ -301,7 +301,7 @@ export global Cino {
     out property <IconData> theme: {
         line: @image-url("glyphs/line/theme.svg"),
         asset: @image-url("glyphs/theme.svg"),
-        uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
+        uses-asset: true,
         parts: [
             { fill: "M 12 3.5 a 8.5 8.5 0 0 1 0 17 Z", ink: IconPalette.ink },
             { stroke: "M 3.5 12 a 8.5 8.5 0 1 0 17 0 a 8.5 8.5 0 1 0 -17 0", ink: IconPalette.ink },
@@ -312,7 +312,7 @@ export global Cino {
         line: @image-url("glyphs/line/pack-shield.svg"),
         line-fill: @image-url("glyphs/line/pack-shield-fill.svg"),
         asset: @image-url("glyphs/pack-shield.svg"),
-        uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
+        uses-asset: true,
         parts: [
             { fill: "M 12 3.5 l 6.8 2.6 v 5.2 c 0 4.2 -2.8 7.8 -6.8 9.2 c -4 -1.4 -6.8 -5 -6.8 -9.2 V 6.1 Z", ink: IconPalette.glass-fill },
             { stroke: "M 12 3.5 l 6.8 2.6 v 5.2 c 0 4.2 -2.8 7.8 -6.8 9.2 c -4 -1.4 -6.8 -5 -6.8 -9.2 V 6.1 Z M 9 12 l 2.2 2.2 L 15.4 10", ink: IconPalette.ink },
@@ -323,7 +323,7 @@ export global Cino {
         line: @image-url("glyphs/line/pack-bolt.svg"),
         line-fill: @image-url("glyphs/line/pack-bolt-fill.svg"),
         asset: @image-url("glyphs/pack-bolt.svg"),
-        uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
+        uses-asset: true,
         parts: [
             { fill: "M 13.5 3 L 5.5 13.5 h 6 l -1 7.5 l 8 -10.5 h -6 Z", ink: IconPalette.glass-fill },
             { stroke: "M 13.5 3 L 5.5 13.5 h 6 l -1 7.5 l 8 -10.5 h -6 Z", ink: IconPalette.ink },
@@ -334,7 +334,7 @@ export global Cino {
         line: @image-url("glyphs/line/pack-globe.svg"),
         line-fill: @image-url("glyphs/line/pack-globe-fill.svg"),
         asset: @image-url("glyphs/pack-globe.svg"),
-        uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
+        uses-asset: true,
         parts: [
             { fill: "M 3.5 12 a 8.5 8.5 0 1 0 17 0 a 8.5 8.5 0 1 0 -17 0", ink: IconPalette.glass-fill },
             { stroke: "M 3.5 12 a 8.5 8.5 0 1 0 17 0 a 8.5 8.5 0 1 0 -17 0 M 8.4 12 a 3.6 8.5 0 1 0 7.2 0 a 3.6 8.5 0 1 0 -7.2 0 M 4 9 h 16 M 4 15 h 16", ink: IconPalette.ink },
@@ -345,7 +345,7 @@ export global Cino {
         line: @image-url("glyphs/line/pack-block.svg"),
         line-fill: @image-url("glyphs/line/pack-block-fill.svg"),
         asset: @image-url("glyphs/pack-block.svg"),
-        uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
+        uses-asset: true,
         parts: [
             { fill: "M 8.5 3.5 h 7 l 5 5 v 7 l -5 5 h -7 l -5 -5 v -7 Z", ink: IconPalette.glass-fill },
             { stroke: "M 8.5 3.5 h 7 l 5 5 v 7 l -5 5 h -7 l -5 -5 v -7 Z M 8 12 h 8", ink: IconPalette.ink },
@@ -356,7 +356,7 @@ export global Cino {
         line: @image-url("glyphs/line/pack-home.svg"),
         line-fill: @image-url("glyphs/line/pack-home-fill.svg"),
         asset: @image-url("glyphs/pack-home.svg"),
-        uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
+        uses-asset: true,
         parts: [
             { fill: "M 6 10.2 L 12 4.5 L 18 10.2 V 19.5 H 14 V 14.5 H 10 V 19.5 H 6 Z", ink: IconPalette.glass-fill },
             { stroke: "M 4 11 L 12 4 L 20 11 M 6 9.5 V 19.5 h 4.2 v -5 h 3.6 V 19.5 H 18 V 9.5", ink: IconPalette.ink },
@@ -367,7 +367,7 @@ export global Cino {
         line: @image-url("glyphs/line/pack-network.svg"),
         line-fill: @image-url("glyphs/line/pack-network-fill.svg"),
         asset: @image-url("glyphs/pack-network.svg"),
-        uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
+        uses-asset: true,
         parts: [
             { fill: "M 4.5 14 h 15 a 1.5 1.5 0 0 1 1.5 1.5 v 3 a 1.5 1.5 0 0 1 -1.5 1.5 h -15 a 1.5 1.5 0 0 1 -1.5 -1.5 v -3 a 1.5 1.5 0 0 1 1.5 -1.5 Z", ink: IconPalette.glass-fill },
             { stroke: "M 4.5 14 h 15 a 1.5 1.5 0 0 1 1.5 1.5 v 3 a 1.5 1.5 0 0 1 -1.5 1.5 h -15 a 1.5 1.5 0 0 1 -1.5 -1.5 v -3 a 1.5 1.5 0 0 1 1.5 -1.5 Z M 7 17 h 0.1 M 10 17 h 0.1 M 8.5 10.5 a 5 5 0 0 1 7 0 M 6 8 a 8.5 8.5 0 0 1 12 0", ink: IconPalette.ink },
@@ -378,7 +378,7 @@ export global Cino {
         line: @image-url("glyphs/line/pack-license.svg"),
         line-fill: @image-url("glyphs/line/pack-license-fill.svg"),
         asset: @image-url("glyphs/pack-license.svg"),
-        uses-asset: !Theme.glass || Theme.glass-icon-style == 2,
+        uses-asset: true,
         parts: [
             { fill: "M 6 3.5 h 9 l 3.5 3.5 v 13.5 h -12.5 Z", ink: IconPalette.glass-fill },
             { stroke: "M 6 3.5 h 9 l 3.5 3.5 v 13.5 h -12.5 Z M 9 10 h 6 M 9 13.5 h 6 M 9 17 h 4", ink: IconPalette.ink },
@@ -409,16 +409,6 @@ export component Icon {
     width: 18px;
     height: 18px;
 
-    // Pack icons (which carry `parts` or `uses-asset`) get a translucent frosted
-    // squircle tile in Liquid Glass `Clear` (1) and `Color` (2) modes.
-    property <bool> glass-tile: Theme.glass && Theme.glass-icon-style > 0 && root.icon.glyph == "" && (root.icon.parts.length > 0 || root.icon.uses-asset);
-    property <bool> frosted-mold: root.glass-tile && Theme.glass-icon-style == 1 && root.icon.parts.length > 0;
-    property <length> pad: root.glass-tile ? round(self.width * 0.14 / 1px) * 1px : 0px;
-    // Higher-contrast monochrome mold brush for single-part filled glyphs in Clear mode.
-    property <brush> frosted-solid: Theme.dark
-        ? @linear-gradient(135deg, #ffffffff 0%, #e2ebf8dc 100%)
-        : @linear-gradient(135deg, #1d1d1ff2 0%, #1d1d1fcc 100%);
-
     // Mono Fluent glyph (`Fluent.*`): a filled 20-unit path in Icon.color.
     property <bool> mono: root.icon.glyph != "";
 
@@ -427,39 +417,15 @@ export component Icon {
     // parts shows those (its outline) instead.
     property <bool> show-asset: root.icon.uses-asset && !(Theme.high-contrast && root.icon.parts.length > 0);
 
-    // Liquid Glass `Line` (0) and `Clear` frosted mold (1): the line SVGs,
-    // rasterised at the shown size and tinted, so edges stay smooth on
-    // FemtoVG too. The outline is solid ink (3:1 and more on the tile).
+    // The line SVGs, rasterised at the shown size and tinted, so edges stay smooth on
+    // FemtoVG too.
     property <bool> line-art: !root.mono && !root.show-asset && root.icon.parts.length > 0 && root.icon.line.width > 0;
 
     // The dimming sits on a layer, not on the root: Slint copies a component whose
     // root has it into every place that uses it.
     Rectangle {
         opacity: root.enabled ? 1.0 : 0.45;
-        // Neutral translucent frosted glass squircle tile (Clear & Clear Colored).
-        if root.glass-tile: Rectangle {
-            width: 100%;
-            height: 100%;
-            border-radius: self.width * 0.28;
-            background: Theme.glass-icon-tile-bg;
-            border-width: 1px;
-            border-color: Theme.glass-control-rim;
-            drop-shadow-blur: 4px;
-            drop-shadow-offset-y: 1px;
-            drop-shadow-color: Theme.segment-shadow;
-        }
 
-        // Subtle curved-glass specular sheen on the squircle tile, under the
-        // glyph: over it, the white sheen washed the glyph out in light mode.
-        if root.glass-tile: Rectangle {
-            x: 1px;
-            y: 1px;
-            width: parent.width - 2px;
-            height: parent.height - 2px;
-            border-radius: max(0px, parent.width * 0.28 - 1px);
-            background: Theme.glass-pill-sheen;
-            opacity: root.frosted-mold ? (Theme.dark ? 0.22 : 0.42) : 0.14;
-        }
         if root.mono: Path {
             width: 100%;
             height: 100%;
@@ -501,12 +467,10 @@ export component Icon {
             commands: root.icon.fill;
         }
 
-        // Cinder Fluent asset OR Liquid Glass `Clear Colored` (asset sealed inside neutral glass tile).
+        // The colour asset.
         if !root.mono && root.show-asset: Image {
-            x: root.pad;
-            y: root.pad;
-            width: parent.width - root.pad * 2;
-            height: parent.height - root.pad * 2;
+            width: 100%;
+            height: 100%;
             source: root.icon.asset;
             image-fit: contain;
             opacity: 1.0;
@@ -515,19 +479,15 @@ export component Icon {
             colorize: Theme.high-contrast ? Theme.label : transparent;
         }
         if root.line-art && root.icon.line-fill.width > 0 && !Theme.high-contrast: Image {
-            x: root.pad;
-            y: root.pad;
-            width: parent.width - root.pad * 2;
-            height: parent.height - root.pad * 2;
+            width: 100%;
+            height: 100%;
             source: root.icon.line-fill;
             image-fit: contain;
-            colorize: root.frosted-mold ? Theme.glass-icon-glyph-frosted : IconPalette.glass-fill;
+            colorize: IconPalette.glass-fill;
         }
         if root.line-art: Image {
-            x: root.pad;
-            y: root.pad;
-            width: parent.width - root.pad * 2;
-            height: parent.height - root.pad * 2;
+            width: 100%;
+            height: 100%;
             source: root.icon.line;
             image-fit: contain;
             colorize: Theme.high-contrast ? Theme.label : IconPalette.ink;
@@ -535,10 +495,8 @@ export component Icon {
 
         // Vector parts for an app's own icons without line SVGs.
         if !root.mono && !root.show-asset && root.icon.parts.length > 0 && root.icon.line.width == 0: Rectangle {
-            x: root.pad;
-            y: root.pad;
-            width: parent.width - root.pad * 2;
-            height: parent.height - root.pad * 2;
+            width: 100%;
+            height: 100%;
             for part in root.icon.parts: Rectangle {
                 x: 0px;
                 y: 0px;
@@ -554,8 +512,6 @@ export component Icon {
                     // The duotone backdrop (`glass-fill`) under an outline would
                     // fill the whole shape in a contrast theme: drop it there.
                     fill: Theme.high-contrast ? (part.stroke == "" && part.ink != IconPalette.glass-fill ? Theme.label : transparent)
-                        : root.frosted-mold
-                        ? (root.icon.parts.length == 1 && part.stroke == "" ? root.frosted-solid : Theme.glass-icon-glyph-frosted)
                         : part.ink;
                     stroke: transparent;
                     stroke-width: root.stroke-width;
@@ -572,8 +528,8 @@ export component Icon {
                     viewbox-height: 24;
                     fill: transparent;
                     stroke: Theme.high-contrast ? Theme.label
-                        : root.frosted-mold ? IconPalette.ink.with-alpha(Theme.dark ? 0.92 : 0.86) : part.ink;
-                    stroke-width: root.frosted-mold ? 1.25px : root.stroke-width;
+                        : part.ink;
+                    stroke-width: root.stroke-width;
                     stroke-line-cap: round;
                     stroke-line-join: round;
                     commands: part.stroke;

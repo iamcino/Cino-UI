@@ -5,12 +5,11 @@ def claims(text):
 class T(unittest.TestCase):
     def test_all_claims_equal_cargo(self):
         ver=re.search(r'^version = "([^"]+)"',(root/'Cargo.toml').read_text(),re.M).group(1)
-        for n in ['README.md','README.en.md','AGENTS.md','CONTRIBUTING.md','docs/getting-started.md','docs/getting-started.en.md','docs/DESIGN.md','docs/DESIGN.en.md','docs/liquid-glass.md','docs/liquid-glass.en.md']:
+        for n in ['README.md','README.en.md','AGENTS.md','CONTRIBUTING.md','docs/getting-started.md','docs/getting-started.en.md','docs/DESIGN.md','docs/DESIGN.en.md']:
             for c in claims((root/n).read_text()): self.assertEqual(c,ver,n)
     def test_stale_fails(self):
         self.assertNotEqual(claims('current version 0.0.1')[0],'0.7.2')
         self.assertNotEqual(claims('cino-ui = { version = "0.0.1"')[0],'0.7.2')
-    def test_opacity(self): self.assertIn('glass-opacity: 0.45',(root/'ui/theme.slint').read_text())
 if __name__=='__main__': unittest.main()
 # negative stale temp tree + tint + gate census legs
 import tempfile, shutil

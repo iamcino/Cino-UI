@@ -9,6 +9,18 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 ### Added
 
 - Giọt kính lỏng cho chất liệu Kính, bản đầu vẽ cho UDM: chỗ đang chọn của `Segmented`, `SelectorBar`, `Switch`, `MaterialSwitch`, `Slider` và các nút nổi lên thành giọt khi chạm, chạy, kéo dài và bẻ cong thật hình bên dưới, có tán sắc. `DropArea` cho một vùng hình có giọt theo con trỏ và gợn sóng khi bấm, `DropSpot` cho control tự làm. Nối bằng `bind_drops!`, cần feature `gl`. Xem `docs/materials.md`. / A drop of liquid glass for the Glass material, first drawn for UDM: the chosen place of `Segmented`, `SelectorBar`, `Switch`, `MaterialSwitch`, `Slider` and the buttons rises as a drop when touched, runs, grows longer and really bends what lies under it, colours apart. `DropArea` is a picture with a drop at the pointer and a ring on each click, `DropSpot` is for controls of your own. Connect it with `bind_drops!`; it needs the feature `gl`. See `docs/materials.en.md`.
+- Độ trong của kính: khi desktop hiện qua cửa sổ, `Material.clarity` chỉnh từ kính đặc tới trong nhất, thẻ tự đặc hơn để chữ luôn đọc được. `AppearanceGroup` có thanh kéo, `bootstrap!` lưu lại. Nối bằng `Material.see-through`, xem `docs/glass.md`. / How clear glass is: while the desktop shows through the window, `Material.clarity` goes from solid to the clearest, and cards get denser by themselves so that text stays readable. `AppearanceGroup` has the slider, `bootstrap!` keeps it. Connect it with `Material.see-through`, see `docs/glass.en.md`.
+- `WindowShell.ground` lót cả cửa sổ bằng chất liệu; `Material.pane` và `Material.pane-edge` cho thanh bên; `GroupBox.framed: false` cho nội dung đã có thẻ riêng. / `WindowShell.ground` lays the material under the whole window; `Material.pane` and `Material.pane-edge` for a sidebar; `GroupBox.framed: false` for content with a card of its own.
+
+### Changed
+
+- Kính là theme kính duy nhất, và có luôn quang học lúc đứng yên: mép khúc xạ theo định luật Snell, tách màu, ánh sáng tụ trong bóng. Phím là khối pha lê, thẻ là tấm mỏng có mép nhẹ. / Glass is the one glass theme and has its optics at rest too: edges that refract by Snell's law, colours that part, light gathered in the shadow. A key is a piece of crystal, a card a thin sheet with a quiet edge.
+- Phím vẽ lại nhanh hơn khoảng ba lần ở mọi chất liệu khi nhấn, thẻ lớn bằng kính nhanh hơn. / Keys are redrawn about three times faster in every material while pressed, and large cards of glass faster too.
+- Thanh bên đi theo chất liệu đang dùng. Các thanh trên điện thoại dính cạnh theo mặc định, đặt `floating: true` để có dạng viên nang. / The sidebar follows the material in use. The bars on phones are docked by default; set `floating: true` for the capsule.
+
+### Removed
+
+- Phá tương thích: theme Liquid Glass cũ cùng `Theme.family`, `Theme.glass-*`, `ThemeSwitch`, `glass-droplet`, `GlassSurface.blur`, feature `glass-optics` và module `cino_ui::glass`. Lựa chọn Liquid Glass đã lưu thành Kính. Cách sửa ở `docs/UPGRADING.md`. / Breaking: the old Liquid Glass theme with `Theme.family`, `Theme.glass-*`, `ThemeSwitch`, `glass-droplet`, `GlassSurface.blur`, the feature `glass-optics` and the module `cino_ui::glass`. A saved choice of Liquid Glass becomes Glass. What to change is in `docs/UPGRADING.en.md`.
 
 ## [0.18.0] - 2026-12-24
 

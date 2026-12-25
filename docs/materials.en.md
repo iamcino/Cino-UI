@@ -4,7 +4,7 @@
 
 Four themes for small windows, each made like a real thing: **porcelain**, **glass**, **paper** and **ink**. Surfaces are computed on the computer for the size, screen scale and colour they are shown at, so there are no picture files and they are sharp at any scale. The nineteen sounds are computed too.
 
-They stand beside Cinder and Liquid Glass and do not change them. An app that does not turn on the `materials` feature carries nothing of the painter.
+They stand beside Cinder and do not change it. An app that does not turn on the `materials` feature carries nothing of the painter.
 
 ## Switch it on
 
@@ -155,7 +155,7 @@ A key that is on has the material's own colour: cobalt, blue glass, vermilion, b
 
 ## Real glass
 
-`MaterialGround` and `TrayPanel` have `see-through`. Set it only when the window really is transparent with a blur behind it, as in [Windows](windows.en.md#window-backdrop) with `BackdropMode::ClearGlass`, and `cino_ui::windows::should_reduce_transparency()` is false. Otherwise glass is a plain sheet and the text stays readable.
+Glass can let the desktop show through the window, and people can choose how clear it is. [Glass](glass.en.md) says how to turn it on. Otherwise glass is a plain sheet and the text stays readable.
 
 ## Sounds
 

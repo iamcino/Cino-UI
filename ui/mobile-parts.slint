@@ -258,7 +258,7 @@ export component Snackbar {
     SmoothRect {
         width: root.bar-w;
         height: parent.height;
-        radius: Theme.glass ? parent.height / 2 : Theme.r-group;
+        radius: Theme.r-group;
         fill: Theme.toast-bg;
         stroke: Theme.separator;
         stroke-width: 1px;
@@ -349,7 +349,7 @@ export component FilterChips {
                 SmoothRect {
                     width: parent.width;
                     height: parent.height;
-                    radius: Theme.glass ? parent.height / 2 : Theme.r-control;
+                    radius: Theme.r-control;
                     fill: c.selected ? Theme.accent-fill : press.pressed ? Theme.sidebar-sel : press.hovered ? Theme.sidebar-hover : transparent;
                     stroke: c.selected ? transparent : Theme.control-off-ring;
                     stroke-width: 1px;
@@ -448,7 +448,7 @@ export component NowBar {
         SmoothRect {
             width: parent.width;
             height: parent.height;
-            radius: Theme.glass ? parent.height / 2 : 16px;
+            radius: 16px;
             fill: Theme.toast-bg;
             stroke: Theme.separator;
             stroke-width: 1px;
@@ -466,7 +466,7 @@ export component NowBar {
                 Rectangle {
                     width: 40px;
                     height: 40px;
-                    border-radius: Theme.glass ? 20px : 10px;
+                    border-radius: 10px;
                     background: Theme.sidebar-sel;
                     clip: true;
                     if root.cover.width == 0: Icon { width: 22px; height: 22px; icon: root.icon; color: Theme.accent-text; }

@@ -165,16 +165,12 @@ fn contrast_theme_paints_with_the_system_palette() {
     );
     theme.set_contrast_colors(cino_ui::contrast_colors!(ContrastColors, palette));
     theme.set_high_contrast(true);
-    for family in [0, 1] {
-        theme.set_family(family);
-        assert_eq!(theme.get_label(), palette.window_text, "family {family}");
-        assert_eq!(theme.get_group(), palette.window, "family {family}");
-        assert_eq!(theme.get_window_bg(), palette.window, "family {family}");
-        assert_eq!(theme.get_accent_fill(), palette.highlight, "family {family}");
-        assert_eq!(theme.get_on_accent(), palette.highlight_text, "family {family}");
-        assert_eq!(theme.get_accent_text(), palette.hotlight, "family {family}");
-        assert_eq!(theme.get_glass_blur(), 0.0, "family {family}");
-    }
+    assert_eq!(theme.get_label(), palette.window_text);
+    assert_eq!(theme.get_group(), palette.window);
+    assert_eq!(theme.get_window_bg(), palette.window);
+    assert_eq!(theme.get_accent_fill(), palette.highlight);
+    assert_eq!(theme.get_on_accent(), palette.highlight_text);
+    assert_eq!(theme.get_accent_text(), palette.hotlight);
 }
 
 #[test]
@@ -195,35 +191,26 @@ fn text_field_takes_its_own_name() {
 }
 
 #[test]
-fn theme_switch_grows_with_its_label() {
+fn glass_clarity_shows_only_where_the_desktop_shows_through() {
     i_slint_backend_testing::init_no_event_loop();
     let ui = GalleryWindow::new().unwrap();
     ui.window().set_size(slint::LogicalSize::new(880., 1600.));
     ui.show().unwrap();
-    let theme = ui.global::<crate::Theme>();
-    theme.set_family(1);
-    theme.set_dark(false);
     ui.set_page(4);
-    let switch = || labelled(&ui, AccessibleRole::Switch, "Chế độ tối").expect("theme switch");
-    assert_eq!(switch().accessible_value().as_deref(), Some("Sáng"));
-    assert!((switch().size().width - 100.0).abs() < 0.5, "100%: {}", switch().size().width);
-    theme.set_text_scale(2.25);
-    // "Sáng" at 27px semibold needs more than the 50px the old track left.
-    assert!(switch().size().width > 110.0, "225%: {}", switch().size().width);
-}
-
-#[test]
-fn glass_preset_names_follow_the_language() {
-    use slint::Model;
-    i_slint_backend_testing::init_no_event_loop();
-    let ui = GalleryWindow::new().unwrap();
-    let theme = ui.global::<crate::Theme>();
-    let names = |m: slint::ModelRc<slint::SharedString>| m.iter().map(|s| s.to_string()).collect::<Vec<_>>();
-    assert_eq!(names(theme.get_glass_styles()), ["Thường", "Trong", "Pha lê"]);
-    assert_eq!(names(theme.get_glass_icon_styles()), ["Nét", "Trong", "Màu"]);
-    ui.global::<Lang>().set_english(true);
-    assert_eq!(names(theme.get_glass_styles()), ["Regular", "Clear", "Crystal"]);
-    assert_eq!(names(theme.get_glass_icon_styles()), ["Line", "Clear", "Color"]);
-    theme.set_glass_style(1);
-    assert!((theme.get_glass_style_opacity() - 0.20).abs() < 1e-6);
+    let material = ui.global::<crate::Material>();
+    material.set_bound(true);
+    material.set_kind(1);
+    let row = || labelled(&ui, AccessibleRole::Slider, "Độ trong của kính").is_some();
+    assert!(!row(), "a solid window has nothing to look through");
+    material.set_see_through(true);
+    assert!(row());
+    assert!((material.get_ground_cover() - 0.70).abs() < 0.01 && material.get_card_cover() < 0.01);
+    // A clearer ground is made up for by a denser card, so its text reads the same.
+    material.set_clarity(1.0);
+    let both = 1.0 - (1.0 - material.get_ground_cover()) * (1.0 - material.get_card_cover());
+    assert!(material.get_ground_cover() < 0.5 && (both - 0.70).abs() < 0.01, "{both}");
+    material.set_clarity(0.0);
+    assert!((material.get_ground_cover() - 1.0).abs() < 1e-3);
+    ui.global::<crate::Theme>().set_reduced_transparency(true);
+    assert!(!row(), "the OS asked for less transparency");
 }

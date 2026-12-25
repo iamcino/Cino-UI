@@ -530,8 +530,8 @@ export component DataPartsProbe inherits Window {
             Badge { text: "Paused"; tone: BadgeTone.warning; icon: Fluent.pause; }
             Badge { text: "Queued"; icon: Fluent.history; }
         }
-        thin := ProgressBar { value: root.progress; bar-height: 6px; glass-droplet: false; }
-        plain := ProgressBar { value: root.progress; glass-droplet: false; }
+        thin := ProgressBar { value: root.progress; bar-height: 6px; }
+        plain := ProgressBar { value: root.progress; }
         ProgressBar { value: 1; state: ProgressState.success; label: "Finished"; }
         h1 := PageHeader { title: "Header"; }
         h2 := PageHeader { title: "Header"; inset: false; }

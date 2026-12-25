@@ -13,16 +13,12 @@ Every colour, type size and spacing lives in the `Theme` global. An app sets a f
 
 | Input | Type | Default | Effect |
 |---|---|---|---|
-| `family` | number | `0` | Theme: `0` Cinder, `1` Liquid Glass |
 | `dark` | on/off | `true` | Dark mode |
 | `accent` | colour | `#0a7aff` | Accent colour |
 | `font` | text | `"Inter"` | Font family |
 | `compact` | on/off | `false` | Compact density: 28px buttons |
 | `touch` | on/off | `false` | Density for fingers: 44px buttons. Wins over `compact` |
-| `frosted` | on/off | `false` | Frosted background. Denser glass, or Mica in Cinder |
-| `glass-style` | number | `0` | Glass style: `0` Regular, `1` Clear, `2` Crystal |
-| `glass-opacity` | 0 to 1 | `0.45` | How dense the glass is |
-| `glass-icon-style` | number | `1` | Icons on glass: `0` Line, `1` Clear, `2` Color |
+| `frosted` | on/off | `false` | Frosted background: Mica of Windows 11 |
 | `high-contrast` | on/off | `false` | High contrast |
 | `contrast-colors` | struct | the Aquatic palette | The eight system colours used in high contrast |
 | `text-scale` | 1.0 to 2.25 | `1.0` | The Windows text size |
@@ -35,7 +31,7 @@ Set the density once, as the app opens. A window should have one density.
 
 ## Colours
 
-In your own components, always take colours from `Theme` and never write a hex value. The app is then right in both themes, in light, dark and high contrast.
+In your own components, always take colours from `Theme` and never write a hex value. The app is then right in light, dark and high contrast.
 
 | Group | Token | Dark | Light |
 |---|---|---|---|
@@ -60,7 +56,7 @@ In your own components, always take colours from `Theme` and never write a hex v
 | Close button | `close-hover` / `close-pressed` | `#c42b1c` / `#c83c31` | `#c42b1c` / `#c83c31` |
 | Focus ring | `focus-ring` | `#ffffff` | `#000000` |
 
-The table shows Cinder with the default accent. Liquid Glass uses see-through colours that depend on `glass-opacity`.
+The table shows Cinder with the default accent. An app that uses a material takes its colours from `Material`, see [Materials](materials.en.md).
 
 Three easy mistakes:
 
@@ -161,4 +157,4 @@ theme.set_text_scale(cino_ui::windows::text_scale_factor());
 - text on the accent is under 4.5:1, for the five built-in accents and for every other hue;
 - the edge of a control is under 3:1.
 
-In Liquid Glass, text also depends on the wallpaper. With `frosted` on, all text reaches 4.5:1 over any wallpaper. With it off, primary text on cards still does, but accent text and text placed straight on the window may not.
+With glass that shows the desktop, text on a card reaches 4.5:1 over any wallpaper at every step of `Material.clarity`, see [Glass](glass.en.md).

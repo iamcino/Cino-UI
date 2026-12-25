@@ -10,6 +10,27 @@ python tools/upgrade_check.py <app folder>
 
 It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (should fix) and INFO (optional). It exits 1 while an ERROR is left.
 
+## 0.18.0 to 0.19.0
+
+The old Liquid Glass is now part of the Glass material, so there is one glass theme. Apps on Cinder or on the materials have next to nothing to change.
+
+Must change:
+
+- `Theme.family`, `Theme.families`, `Theme.glass` and every `Theme.glass-*` are gone. Use `Material.kind: 1` for glass and `Material.glass` to ask whether it is glass. Remove the calls to `set_family(...)` in Rust.
+- `Theme.glass-popup` is now `Theme.popup-bg`. `Theme.glass-track-bg` is now `Theme.control-off`.
+- `AppearanceGroup` lost `show-family`, `family-changed`, `glass-style-changed`, `glass-icon-style-changed` and `glass-opacity-changed`. The new clarity slider reports through `clarity-changed`.
+- `ThemeSwitch`, the property `glass-droplet`, `GlassSurface.blur` and `StatTile.blur` are gone.
+- The feature `glass-optics` and the module `cino_ui::glass` are gone.
+- `prefs::Appearance`: `family`, `glass_style`, `glass_opacity` and `glass_icon_style` give way to `material` and `clarity`. People who had chosen Liquid Glass open the app in Glass. An app without materials opens in Cinder.
+
+Should look at:
+
+- The ground of the sidebar follows the material in use.
+- `MobileTabBar` and the other bars on phones are docked by default. Set `floating: true` for the capsule.
+- A card in a card, such as `DataTable` in `GroupBox`: set `framed: false` on the `GroupBox`.
+
+Can turn on: `WindowShell { ground: true; }` and the desktop through the glass, see [Glass](glass.en.md).
+
 ## 0.17.0 to 0.18.0
 
 - A small break: `material::Kind` and `Look` have a new variant `Ember`. A `match` without a `_` arm needs one more.

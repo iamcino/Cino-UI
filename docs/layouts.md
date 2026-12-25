@@ -201,7 +201,7 @@ VerticalLayout {
 
 App Slint trên Android hoặc màn hình cảm ứng nhỏ, theo Material 3 Expressive và iOS 26. `MobileShell` đổi theo bề rộng: dưới 600px là thanh tab dưới đáy (`NavBar`), 600-839px là rail thu gọn (`NavRail`, 96px), từ 840px là rail mở (220px, nhãn bên cạnh icon). Bật `Theme.touch` cho control 44px, truyền vùng an toàn của cửa sổ (`safe-area-insets`).
 
-- Thanh tab nổi (viên nang, mặc định ở Liquid Glass) thu nhỏ còn tab hiện tại khi trang cuộn xuống (`minimized` nối với `MobilePage.scrolled-down`); nút tìm kiếm tròn đứng riêng (`show-search`). Thanh dính đáy (Cinder) chiếm hết bề ngang.
+- Thanh tab nổi (viên nang, bật bằng `floating: true`) thu nhỏ còn tab hiện tại khi trang cuộn xuống (`minimized` nối với `MobilePage.scrolled-down`); nút tìm kiếm tròn đứng riêng (`show-search`). Thanh dính đáy (mặc định) chiếm hết bề ngang.
 - `MobilePage` có tiêu đề lớn 34px, cuộn lên thì gập vào `TopAppBar`.
 - Thao tác theo ngữ cảnh (đã chọn một mục) dùng `FloatingToolbar` thay chỗ `Fab`; thêm mới dùng `Fab` hoặc `BottomSheet`.
 - Vuốt trái/phải trên nội dung để chuyển tab (`swipe-tabs`).
