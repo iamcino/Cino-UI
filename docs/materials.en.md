@@ -77,6 +77,41 @@ Every part is listed in [Components](components.en.md#materials).
 
 Once `bind_materials!` is called, the ordinary controls are made of the material as well: buttons, fields, `Slider`, `Checkbox`, `RadioRow`, `ComboBox`, menus, tooltips, dialogs, tables. Nothing has to be changed in the app. For drawing of your own use `Material.sheet` (a floating sheet), `Material.hover` and `Material.chosen` (a row under the pointer, a chosen row), and `MaterialIcon` for icons.
 
+## The drop of glass
+
+In the Glass material the chosen place rises as a drop of liquid glass when it is touched: it swells out of its tray, runs to the new place, grows longer with its speed and sinks back into the key. What lies under it, words and icons included, is really bent at the shoulder of the drop by Snell's law, blue more than red; the middle stays as it is, so it can be read. `Segmented`, `SelectorBar`, `Switch`, `MaterialSwitch`, `Slider` and the buttons use it by themselves. Drag the drop along a `Segmented` and the place where you let go is chosen.
+
+Export one more global, turn on the feature `gl` with FemtoVG, and connect it once:
+
+```slint
+export { Material, Drops } from "@cino-ui";
+```
+
+```rust
+let _drops = cino_ui::bind_drops!(ui, Drops);
+```
+
+A window has only one rendering notifier. One that already has [charts](charts.en.md) shares it:
+
+```rust
+let charts = cino_ui::bind_charts!(ui, Charts);
+cino_ui::bind_drops!(ui, Drops, charts);
+```
+
+`DropArea` is a picture with a drop that follows the pointer and a ring that runs from each click, for an illustration or a scene. Do not lay it over numbers people have to read.
+
+```slint
+DropArea {
+    height: 220px;
+    clicked => { root.open(); }
+    Image { width: 100%; height: 100%; source: @image-url("scene.webp"); }
+}
+```
+
+For a control of your own put a `DropSpot` where the key is, call `rise()` on press and `leave()` on release, and multiply the `opacity` of the key by `rest` so that it makes room for the drop.
+
+The drop is drawn last, over everything in the window, and is there only while something is touched. Do not use `DropSpot` inside a `PopupWindow`: places there count from the popup. Without a graphics card, with reduced motion or with reduced transparency, the controls stay as they were.
+
 ## The season
 
 A season stands beside the four materials as a fifth choice and replaces none of them. `Material.season` is the season on offer (4 or 5), `Material.season-name` the name to show.

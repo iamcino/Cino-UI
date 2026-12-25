@@ -710,7 +710,8 @@ fn interactive() -> Result<(), slint::PlatformError> {
     cino_ui::bind_materials!(ui.global::<Material>());
     // The pages before "Materials" show the kit as it is without one.
     ui.global::<Material>().set_bound(false);
-    let _charts = cino_ui::bind_charts!(ui, Charts);
+    let charts = cino_ui::bind_charts!(ui, Charts);
+    cino_ui::bind_drops!(ui, Drops, charts);
 
     let saved_dark = std::env::var("GALLERY_LIGHT").is_err();
     let start_glass = std::env::var("GALLERY_GLASS").is_ok();

@@ -196,6 +196,8 @@ This page says what each component is for. The full list of properties is at the
 | `MaterialBar` | How far something is: colour in a groove, `part` from 0 to 1 |
 | `MaterialButton` | Button, `primary` for the main one; `progress` fills it in place and shows the percent |
 | `MaterialSwitch` | On or off, at once |
+| `DropArea` | A picture with a [drop of glass](materials.en.md#the-drop-of-glass) that follows the pointer and a ring on each click; `size` is its diameter |
+| `DropSpot`, `Drops`, `DropPlace` | The place a drop rises from in a control of your own; the global connected by `bind_drops!` |
 | `KeyPicker`, `KeyChoice` | Two or three keys, one of them down; arrow keys, Home/End; `legend-size` about 14px when the keys carry whole words |
 | `KeyCaps` | A shortcut drawn as its keys, to look at |
 | `ModeCard` | The top of a small window: the mode in large words and its `KeyPicker`; `note` says what stands in the way, `scene: false` leaves out the trim |

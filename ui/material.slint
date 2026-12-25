@@ -9,6 +9,7 @@
 // Without that call, and in a Windows contrast theme, the same parts draw
 // flat shapes from `Theme`, so nothing here depends on the painter to work.
 
+import { Drops } from "drop.slint";
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
 import { Motion, Curves } from "motion.slint";
@@ -81,6 +82,8 @@ export global Material {
 
     out property <bool> porcelain: root.drawn && root.kind == 0;
     out property <bool> glass: root.drawn && root.kind == 1;
+    // The drop of liquid glass is there (`bind_drops!`).
+    out property <bool> drops: root.glass && Drops.lit && !Motion.reduced && !Theme.reduced-transparency;
     out property <bool> paper: root.drawn && root.kind == 2;
     out property <bool> ink-kind: root.drawn && root.kind == 3;
     // Knitted wool.
@@ -227,6 +230,73 @@ export component MaterialRule inherits Rectangle {
     if !Material.drawn: Rectangle { y: 1px; height: 1px; background: Theme.separator; }
 }
 
+// A place the drop of liquid glass can rise from or run to: put it where the key is.
+// It shows nothing itself, and does nothing while `Material.drops` is off.
+export component DropSpot inherits Rectangle {
+    in property <length> radius: root.height / 2;
+    // How far the drop stands out over this place on each side.
+    in property <length> swell-x: 5px;
+    in property <length> swell-y: 4px;
+    property <int> id: Material.drops ? Drops.join() : 0;
+    // How much of the resting key shows, 0 while the drop is up.
+    out property <float> rest: Drops.rest(root.id);
+
+    // The drop comes here. When it is not up yet it rises at `from`, a place in the same
+    // parent. It stays while `held`, otherwise it lands and sinks in.
+    public function go(from-x: length, from-width: length, held: bool) {
+        if (root.id > 0) {
+            Drops.place({
+                id: root.id,
+                x: root.absolute-position.x / 1px,
+                y: root.absolute-position.y / 1px,
+                width: root.width / 1px,
+                height: root.height / 1px,
+                from-x: (root.absolute-position.x - root.x + from-x) / 1px,
+                from-y: root.absolute-position.y / 1px,
+                from-width: from-width / 1px,
+                from-height: root.height / 1px,
+                swell-x: root.swell-x / 1px,
+                swell-y: root.swell-y / 1px,
+                radius: root.radius / 1px,
+                held: held,
+                dark: Theme.dark,
+            });
+        }
+    }
+    public function rise() { root.go(root.x, root.width, true); }
+    public function leave() { if (root.id > 0) { Drops.leave(root.id); } }
+}
+
+// A picture with a drop of liquid glass that follows the pointer over it and a ring that
+// runs from each click. The drop bends whatever is drawn inside.
+export component DropArea inherits Rectangle {
+    in property <length> size: 84px;
+    in property <bool> enabled: true;
+    callback clicked();
+    ta := TouchArea {
+        enabled: root.enabled;
+        changed has-hover => { if (self.has-hover) { spot.rise(); } else { spot.leave(); } }
+        changed mouse-x => { if (self.has-hover) { spot.rise(); } }
+        changed mouse-y => { if (self.has-hover) { spot.rise(); } }
+        pointer-event(event) => {
+            if (Material.drops && event.kind == PointerEventKind.down) {
+                Drops.ring((root.absolute-position.x + self.mouse-x) / 1px, (root.absolute-position.y + self.mouse-y) / 1px,
+                    root.absolute-position.x / 1px, root.absolute-position.y / 1px, root.width / 1px, root.height / 1px);
+            }
+        }
+        clicked => { root.clicked(); }
+    }
+    @children
+    spot := DropSpot {
+        x: ta.mouse-x - self.width / 2;
+        y: ta.mouse-y - self.height / 2;
+        width: root.size;
+        height: root.size;
+        swell-x: 0px;
+        swell-y: 0px;
+    }
+}
+
 // The moving part of a key: how the colour comes and goes. No input of its own.
 export component KeyFace inherits Rectangle {
     in property <bool> on;
@@ -246,11 +316,22 @@ export component KeyFace inherits Rectangle {
     // How far the legend sinks with the key.
     out property <length> sink: Material.porcelain ? root.push * 1.6px : Material.christmas ? root.push * 1px : 0px;
 
+    // Pressed glass swells into a drop and bends its own words at the rim.
+    if Material.drops && !root.bare: spot := DropSpot {
+        property <bool> down: root.down;
+        changed down => { if (self.down) { self.rise(); } else { self.leave(); } }
+        width: 100%;
+        height: 100%;
+        radius: root.radius;
+        swell-x: 4px;
+        swell-y: 3px;
+    }
+
     property <float> spread: root.on ? 1 : 0;
     property <float> fade: root.on ? 1 : 0;
     // A glazed or paper key that is on stays pushed in.
     property <float> push: root.down || (root.on && root.latches && (Material.porcelain || Material.paper || Material.christmas || Material.tet)) ? 1 : 0;
-    property <float> light: (Material.glass || Material.ember) && root.down ? 1 : Material.ember && root.hover ? 0.6 : 0;
+    property <float> light: (Material.glass || Material.ember) && root.down ? (Material.drops && !root.bare ? 0.35 : 1) : Material.ember && root.hover ? 0.6 : 0;
     property <float> wet: root.on ? 0 : 1;
     animate spread { duration: root.on ? Material.on-time : 0ms; easing: ease-out; }
     animate fade { duration: root.on ? 0ms : Material.off-time; easing: ease-in-out; }
@@ -317,6 +398,31 @@ export component SwitchFace inherits Rectangle {
         stroke: Material.ink2.with-alpha(1 - root.at);
         stroke-width: 1.5px;
     }
+    // In glass the knob rises as a drop and runs over the groove.
+    property <bool> touched: false;
+    property <length> side: root.height - 8px;
+    changed down => {
+        if (root.down) {
+            root.touched = true;
+            spot.rise();
+        } else {
+            spot.leave();
+        }
+    }
+    changed on => {
+        if (root.touched) {
+            root.touched = false;
+            spot.go(root.on ? 4px : root.width - root.side - 4px, root.side, root.down);
+        }
+    }
+    spot := DropSpot {
+        x: root.on ? root.width - self.width - 4px : 4px;
+        y: 4px;
+        width: root.side;
+        height: root.side;
+        swell-x: 9px;
+        swell-y: 6px;
+    }
     // The knob is a small key of the same material; in ink, a drop.
     Rectangle {
         property <length> side: root.height - 8px + (root.down ? 3px : 0px);
@@ -325,6 +431,7 @@ export component SwitchFace inherits Rectangle {
         y: 4px;
         width: self.side;
         height: root.height - 8px;
+        opacity: spot.rest;
         if !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.key; radius: Material.paper ? 2px : Material.christmas ? 7px : Material.tet ? 4px : parent.height / 2; seed: 7; }
         // Dark or clear knobs carry the colour of the words, so the place is seen at a glance.
         if Material.ink-kind || Material.glass || Theme.dark: SmoothRect {

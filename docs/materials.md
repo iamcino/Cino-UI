@@ -77,6 +77,41 @@ Danh sách đủ các thành phần nằm ở [Component](components.md#chất-l
 
 Khi đã gọi `bind_materials!`, các control thường cũng làm từ chất liệu: nút, field, `Slider`, `Checkbox`, `RadioRow`, `ComboBox`, menu, tooltip, hộp thoại, bảng. App không phải sửa gì. Khi tự vẽ, dùng `Material.sheet` (tấm nổi), `Material.hover` và `Material.chosen` (dòng dưới con trỏ, dòng được chọn), và `MaterialIcon` cho icon.
 
+## Giọt kính
+
+Ở chất liệu Kính, chỗ đang chọn nổi lên thành một giọt kính lỏng khi chạm vào: nó phồng khỏi khay, chạy tới chỗ mới, kéo dài ra theo tốc độ rồi lắng xuống thành phím. Hình bên dưới, cả chữ và icon, bị bẻ cong thật ở vai giọt theo định luật Snell, xanh lệch nhiều hơn đỏ; phần giữa giữ nguyên nên vẫn đọc được. `Segmented`, `SelectorBar`, `Switch`, `MaterialSwitch`, `Slider` và các nút dùng nó sẵn. Kéo giọt trên `Segmented` rồi thả ở đâu thì chọn ở đó.
+
+Export thêm global, bật feature `gl` với FemtoVG, rồi nối một lần:
+
+```slint
+export { Material, Drops } from "@cino-ui";
+```
+
+```rust
+let _drops = cino_ui::bind_drops!(ui, Drops);
+```
+
+Mỗi cửa sổ chỉ có một rendering notifier. Cửa sổ đã có [biểu đồ](charts.md) thì dùng chung:
+
+```rust
+let charts = cino_ui::bind_charts!(ui, Charts);
+cino_ui::bind_drops!(ui, Drops, charts);
+```
+
+`DropArea` là một vùng hình có giọt kính chạy theo con trỏ và gợn sóng khi bấm, hợp với tranh hoặc cảnh minh hoạ. Đừng phủ lên chỗ người ta phải đọc số.
+
+```slint
+DropArea {
+    height: 220px;
+    clicked => { root.open(); }
+    Image { width: 100%; height: 100%; source: @image-url("canh.webp"); }
+}
+```
+
+Control tự làm thì đặt `DropSpot` đúng chỗ của phím, gọi `rise()` khi nhấn, `leave()` khi thả, và nhân `opacity` của phím với `rest` để phím nhường chỗ cho giọt.
+
+Giọt kính vẽ sau cùng, bên trên mọi thứ của cửa sổ, và chỉ có mặt trong lúc chạm. Không dùng `DropSpot` trong `PopupWindow`: toạ độ ở đó tính từ popup. Không có card đồ hoạ, khi giảm chuyển động hoặc giảm trong suốt, control vẫn như cũ.
+
 ## Theme mùa lễ
 
 Theme mùa đứng cạnh bốn chất liệu như lựa chọn thứ năm, không thay chúng. `Material.season` là mùa đang đưa ra (4 hoặc 5), `Material.season-name` là tên để hiện.

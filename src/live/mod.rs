@@ -8,11 +8,12 @@
 
 #[cfg(feature = "gl")]
 mod board;
+mod drop;
 #[cfg(feature = "gl")]
 mod gpu;
 #[cfg(feature = "gl")]
 pub use board::Board;
-
+pub use drop::{Place, Seen};
 
 /// Tells the window what changed.
 pub enum Tell {
@@ -34,6 +35,10 @@ impl Board {
     pub fn show(&self, _: Frame, _: What) -> slint::Image {
         slint::Image::default()
     }
+    pub fn hear(&self, _: Box<dyn Fn(Seen)>) {}
+    pub fn place(&self, _: Place) {}
+    pub fn leave(&self, _: i32) {}
+    pub fn ring(&self, _: [f32; 2], _: [f32; 4]) {}
 }
 
 /// A material by its number in `Material.kind`.

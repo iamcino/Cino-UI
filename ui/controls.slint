@@ -7,7 +7,7 @@
 // screen readers, the shared FocusRing, 32px controls that grow with the
 // text size (Theme.line-grow).
 
-import { Material, MaterialPart, MaterialSurface, MaterialField, MaterialSheet, MaterialTick, KeyFace } from "material.slint";
+import { Material, MaterialPart, MaterialSurface, MaterialField, MaterialSheet, MaterialTick, KeyFace, DropSpot } from "material.slint";
 import { Theme } from "theme.slint";
 import { SmoothRect } from "smooth.slint";
 import { Motion, Curves } from "motion.slint";
@@ -674,8 +674,19 @@ export component SelectorBar {
     public function take-focus() { fs.focus(); }
     function go(i: int) {
         if (i < 0 || i >= root.items.length || i == root.current) { return; }
+        if (Material.drops) { root.glides = true; }
         root.current = i;
         root.selected(i);
+    }
+    // In glass a drop runs from tab to tab and lands on the mark.
+    property <length> tab-x;
+    property <length> tab-width;
+    property <length> aim-x;
+    property <length> aim-width;
+    function call(x: length, width: length, held: bool) {
+        root.aim-x = x;
+        root.aim-width = width;
+        spot.go(root.tab-x, root.tab-width, held);
     }
 
     height: Theme.h-bar + Theme.line-grow;
@@ -725,6 +736,15 @@ export component SelectorBar {
             background: Material.fill;
             animate x, width { duration: root.glides ? Motion.slow : 0ms; easing: Curves.decelerate; }
         }
+        spot := DropSpot {
+            x: root.aim-x;
+            y: 5px;
+            width: root.aim-width;
+            height: root.height - 10px;
+            radius: self.height / 2;
+            swell-x: 3px;
+            swell-y: 3px;
+        }
         row := HorizontalLayout {
             alignment: start;
             spacing: Theme.sp-1;
@@ -736,6 +756,10 @@ export component SelectorBar {
                     if (self.on) {
                         root.mark-width = min(self.width - 2 * Theme.sp-3, 24px);
                         root.mark-x = self.x + (self.width - root.mark-width) / 2;
+                        if (!root.glides) {
+                            root.tab-x = self.x;
+                            root.tab-width = self.width;
+                        }
                     }
                 }
                 init => { self.mark(); }
@@ -744,6 +768,9 @@ export component SelectorBar {
                 changed on => {
                     self.mark();
                     if (self.on) {
+                        if (Material.drops && root.glides) { root.call(self.x, self.width, tta.pressed); }
+                        root.tab-x = self.x;
+                        root.tab-width = self.width;
                         root.glides = true;
                         // Scroll so the whole tab shows.
                         flick.content-x = max(min(0px, flick.width - flick.content-width),
@@ -776,7 +803,13 @@ export component SelectorBar {
                 FocusRing { focused: fs.has-focus && cell.on; x: 0px; y: 2px; width: parent.width; height: parent.height - 4px; }
                 tta := TouchArea {
                     pointer-event(event) => {
-                        if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+                        if (event.kind == PointerEventKind.down) {
+                            InputModality.pointer();
+                            root.call(cell.x, cell.width, true);
+                        }
+                        if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                            root.call(self.has-hover ? cell.x : root.tab-x, self.has-hover ? cell.width : root.tab-width, false);
+                        }
                     }
                     clicked => {
                         fs.focus();

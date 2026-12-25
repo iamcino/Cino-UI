@@ -5,7 +5,7 @@ import {
     Theme, Lang, Fluent, Page, GroupBox, Segmented, Switch, ToggleRow, PillButton, SelectorBar, ContextMenu,
     Material, MaterialGround, MaterialSurface, MaterialKey, MaterialButton, MaterialSwitch,
     KeyPicker, ModeCard, MaterialRow, MaterialOption, TrayPanel, UpdateBlock, UpdateState,
-    RollingNumber, SplitBar, TickMeter, StateCard,
+    DropArea, RollingNumber, SplitBar, TickMeter, StateCard,
 } from "@cino-ui";
 
 export component MaterialsPage inherits Page {
@@ -139,6 +139,27 @@ export component MaterialsPage inherits Page {
                 PillButton { text: Lang.t("Cài đặt", "Install"); primary: true; clicked => { root.open-setup(0); } }
                 PillButton { text: Lang.t("Cập nhật", "Update"); clicked => { root.open-setup(1); } }
                 PillButton { text: Lang.t("Gỡ", "Remove"); clicked => { root.open-setup(2); } }
+            }
+        }
+    }
+    // The drop of liquid glass over a cut crystal pattern; it needs the Glass material.
+    GroupBox {
+        title: "DropArea";
+        VerticalLayout {
+            padding: Theme.sp-3;
+            DropArea {
+                height: 180px;
+                border-radius: 12px;
+                clip: true;
+                background: @linear-gradient(160deg, #ffd9b0, #ff9f8a 40%, #6a6bd8 75%, #203a8c);
+                clicked => { root.status("drop"); }
+                for i in 12: Rectangle {
+                    x: (i + 0.15) * parent.width / 12;
+                    y: 50px + mod(i * 47, 60) * 1px;
+                    width: parent.width / 17;
+                    height: 180px;
+                    background: mod(i, 2) == 0 ? #27408f : #f7f2ff;
+                }
             }
         }
     }

@@ -1,8 +1,9 @@
 //! Keeps the charts of a window moving: takes what each one shows, draws those that
 //! changed before the next frame, and rests when nothing moves.
 
+use super::drop::{Droplet, Wave};
 use super::gpu::{Card, Target};
-use super::{Frame, Shown, Tell, What, Window, MARGIN};
+use super::{Frame, Place, Seen, Shown, Tell, What, Window, MARGIN};
 use slint::{GraphicsAPI, Image, RenderingState, Timer};
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -15,6 +16,8 @@ pub struct Board(Rc<Inner>);
 struct Inner {
     window: Window,
     tell: Box<dyn Fn(Tell)>,
+    /// Who wants to know about the drop.
+    hear: RefCell<Option<Box<dyn Fn(Seen)>>>,
     live: RefCell<Live>,
 }
 
@@ -25,6 +28,9 @@ struct Live {
     turn: i32,
     last: Option<Instant>,
     asked: bool,
+    drop: Droplet,
+    /// What was last said about the drop.
+    seen: Seen,
 }
 
 struct Chart {
@@ -39,7 +45,7 @@ const STEP: f32 = 0.05;
 
 impl Board {
     pub fn new(window: Window, tell: Box<dyn Fn(Tell)>) -> Self {
-        let inner = Rc::new(Inner { window, tell, live: RefCell::default() });
+        let inner = Rc::new(Inner { window, tell, hear: RefCell::default(), live: RefCell::default() });
         let weak = Rc::downgrade(&inner);
         (inner.window)(&mut |w| {
             let weak = weak.clone();
@@ -54,11 +60,14 @@ impl Board {
                         let lit = card.is_some();
                         inner.live.borrow_mut().card = card;
                         (inner.tell)(Tell::Lit(lit));
+                        inner.say();
                     }
                     (RenderingState::BeforeRendering, _) => inner.draw(&weak),
+                    (RenderingState::AfterRendering, _) => inner.glass(),
                     (RenderingState::RenderingTeardown, _) => {
                         *inner.live.borrow_mut() = Live::default();
                         (inner.tell)(Tell::Lit(false));
+                        inner.say();
                     }
                     _ => {}
                 }
@@ -102,6 +111,41 @@ impl Board {
     }
 }
 
+impl Board {
+    /// Tells about the drop from now on.
+    pub fn hear(&self, f: Box<dyn Fn(Seen)>) {
+        *self.0.hear.borrow_mut() = Some(f);
+        self.0.live.borrow_mut().seen = Seen::default();
+        self.0.say();
+    }
+
+    /// A control asks for the drop, or moves the one it has.
+    pub fn place(&self, place: Place) {
+        self.touch(|drop| drop.take(place));
+    }
+
+    pub fn leave(&self, id: i32) {
+        self.touch(|drop| drop.leave(id));
+    }
+
+    /// A ring from a touch, kept inside a box.
+    pub fn ring(&self, from: [f32; 2], inside: [f32; 4]) {
+        self.touch(|drop| drop.wave = Some(Wave { from, t: 0.0, inside }));
+    }
+
+    fn touch(&self, change: impl FnOnce(&mut Droplet)) {
+        let mut live = self.0.live.borrow_mut();
+        if live.card.is_none() {
+            return;
+        }
+        change(&mut live.drop);
+        if !live.asked {
+            live.asked = true;
+            ask(&Rc::downgrade(&self.0), Duration::ZERO);
+        }
+    }
+}
+
 /// Asks for a frame, never from inside another one.
 fn ask(inner: &Weak<Inner>, wait: Duration) {
     let inner = inner.clone();
@@ -142,6 +186,9 @@ impl Inner {
                 moves |= shown.dirty;
                 drew |= card.draw(shown, &mut chart.target);
             }
+            if live.drop.moves() {
+                moves |= live.drop.step(if gone > STEP { 0.016 } else { gone });
+            }
             live.last = Some(now);
             if drew {
                 live.turn += 1;
@@ -155,6 +202,33 @@ impl Inner {
         }
         if let Some(turn) = turn {
             (self.tell)(Tell::Turn(turn));
+        }
+        self.say();
+    }
+
+    /// Bends the finished picture of the window under the drop.
+    fn glass(&self) {
+        let mut size = ([0; 2], 1.0);
+        (self.window)(&mut |w| size = ([w.size().width as i32, w.size().height as i32], w.scale_factor()));
+        let live = &mut *self.live.borrow_mut();
+        if let (true, Some(card)) = (live.drop.moves(), &mut live.card) {
+            card.glass(&live.drop, size.1, size.0);
+        }
+    }
+
+    /// Says how the drop is, when that has changed.
+    fn say(&self) {
+        let seen = {
+            let mut live = self.live.borrow_mut();
+            let seen = Seen { lit: live.card.is_some(), id: live.drop.place.id, lift: live.drop.lift };
+            if seen == live.seen {
+                return;
+            }
+            live.seen = seen;
+            seen
+        };
+        if let Some(hear) = &*self.hear.borrow() {
+            hear(seen);
         }
     }
 }

@@ -1,11 +1,11 @@
 //! The four materials: text on every surface is readable, keys and rows work
 //! from the keyboard, and screen readers get names and states.
 
-use crate::{GalleryWindow, Lang, Material, Theme};
+use crate::{Drops, GalleryWindow, Lang, Material, Theme};
 use cino_ui::material::{ground, surface, Kind, Part, Surface};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
-use slint::{Color, ComponentHandle, Rgba8Pixel, SharedPixelBuffer, SharedString};
+use slint::{Color, ComponentHandle, LogicalPosition, Rgba8Pixel, SharedPixelBuffer, SharedString};
 
 fn page(index: i32) -> GalleryWindow {
     i_slint_backend_testing::init_no_event_loop();
@@ -256,4 +256,54 @@ fn a_setup_goes_from_one_button_to_the_app() {
     assert_eq!(data.accessible_checked(), Some(false));
     find(AccessibleRole::Button, "Remove").unwrap().invoke_accessible_default_action();
     assert_eq!(ui.get_state(), SetupState::Removing);
+}
+
+#[test]
+fn the_drop_of_glass_is_dragged_to_a_choice_and_stays_away_when_it_should() {
+    use std::{cell::RefCell, rc::Rc};
+    let ui = page(8);
+    let m = ui.global::<Material>();
+    m.set_bound(true);
+    m.set_kind(1);
+    let (drops, seen) = (ui.global::<Drops>(), Rc::new(RefCell::new(Vec::new())));
+    let to = seen.clone();
+    drops.on_join(|| 5);
+    drops.on_place(move |p| to.borrow_mut().push(p));
+    drops.set_lit(true);
+    let at = |label: &str| {
+        let e = first(&ui, AccessibleRole::RadioButton, label);
+        let (p, s) = (e.absolute_position(), e.size());
+        LogicalPosition::new(p.x + s.width / 2.0, p.y + s.height / 2.0)
+    };
+    let send = |e: WindowEvent| {
+        ui.window().dispatch_event(e);
+        slint::platform::update_timers_and_animations();
+    };
+    let button = PointerEventButton::Left;
+    let (from, to) = (at("Glass"), at("Porcelain"));
+    send(WindowEvent::PointerMoved { position: from });
+    send(WindowEvent::PointerPressed { position: from, button });
+    let up = seen.borrow().last().cloned().expect("a press calls the drop");
+    assert!(up.held && (up.x + up.width / 2.0 - from.x).abs() < 1.0);
+    send(WindowEvent::PointerMoved { position: LogicalPosition::new((from.x + to.x) / 2.0, from.y) });
+    let half = seen.borrow().last().cloned().unwrap();
+    assert!(half.held && half.x < up.x, "it follows the finger");
+    send(WindowEvent::PointerMoved { position: to });
+    send(WindowEvent::PointerReleased { position: to, button });
+    assert_eq!(m.get_kind(), 0, "where it is let go is chosen");
+
+    // A key press in another material, or with reduced motion, calls no drop.
+    seen.borrow_mut().clear();
+    let press_at = |p| {
+        send(WindowEvent::PointerMoved { position: p });
+        send(WindowEvent::PointerPressed { position: p, button });
+        send(WindowEvent::PointerReleased { position: p, button });
+    };
+    press_at(at("Paper"));
+    m.set_kind(1);
+    ui.global::<crate::Motion>().set_reduced(true);
+    slint::platform::update_timers_and_animations();
+    press_at(at("Ink"));
+    assert_eq!(m.get_kind(), 3);
+    assert!(seen.borrow().is_empty());
 }

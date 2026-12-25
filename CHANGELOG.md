@@ -6,6 +6,10 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- Giọt kính lỏng cho chất liệu Kính, bản đầu vẽ cho UDM: chỗ đang chọn của `Segmented`, `SelectorBar`, `Switch`, `MaterialSwitch`, `Slider` và các nút nổi lên thành giọt khi chạm, chạy, kéo dài và bẻ cong thật hình bên dưới, có tán sắc. `DropArea` cho một vùng hình có giọt theo con trỏ và gợn sóng khi bấm, `DropSpot` cho control tự làm. Nối bằng `bind_drops!`, cần feature `gl`. Xem `docs/materials.md`. / A drop of liquid glass for the Glass material, first drawn for UDM: the chosen place of `Segmented`, `SelectorBar`, `Switch`, `MaterialSwitch`, `Slider` and the buttons rises as a drop when touched, runs, grows longer and really bends what lies under it, colours apart. `DropArea` is a picture with a drop at the pointer and a ring on each click, `DropSpot` is for controls of your own. Connect it with `bind_drops!`; it needs the feature `gl`. See `docs/materials.en.md`.
+
 ## [0.18.0] - 2026-12-24
 
 ### Added

@@ -1,5 +1,6 @@
 //! Draws a chart into a texture on the graphics card, inside Slint's FemtoVG renderer.
 
+use super::drop::{ring, Droplet, WAVE};
 use super::{Shown, MARGIN, ROWS, WIDE};
 use crate::scene::gpu::{bytes, fill, program, texture};
 use glow::HasContext;
@@ -16,6 +17,14 @@ pub(crate) struct Card {
     layout: Option<glow::VertexArray>,
     corners: glow::Buffer,
     frame: glow::Framebuffer,
+    /// The drop of liquid glass, made when there first is one.
+    drop: Option<Option<Lens>>,
+}
+
+struct Lens {
+    program: glow::Program,
+    /// What the window shows under the drop.
+    under: Target,
 }
 
 /// The texture of one chart.
@@ -50,7 +59,7 @@ impl Card {
             }
             gl.bind_texture(glow::TEXTURE_2D, None);
             let frame = gl.create_framebuffer()?;
-            Ok(Self { head, programs: HashMap::new(), data: vec![[0.0; 4]; WIDE * ROWS], rows, layout, corners, frame, gl })
+            Ok(Self { head, programs: HashMap::new(), data: vec![[0.0; 4]; WIDE * ROWS], rows, layout, corners, frame, drop: None, gl })
         }
     }
 
@@ -62,6 +71,82 @@ impl Card {
             // SAFETY: as in `new`.
             unsafe { program(gl, [&vertex, &fragment], &["a"]) }.map_err(|e| eprintln!("cino-ui: {e}")).ok()
         })
+    }
+
+    /// Bends what the window shows under the drop. Call it when the window is drawn, with
+    /// its size in physical pixels.
+    pub fn glass(&mut self, drop: &Droplet, scale: f32, [wide, high]: [i32; 2]) {
+        let (gl, head) = (&self.gl, self.head);
+        let lens = self.drop.get_or_insert_with(|| {
+            let vertex = format!("{head}{}", include_str!("live.vert"));
+            let fragment = format!("{head}{}", include_str!("drop.frag"));
+            // SAFETY: as in `new`.
+            let made = unsafe {
+                program(gl, [&vertex, &fragment], &["a"])
+                    .and_then(|program| Ok(Lens { program, under: Target { texture: texture(gl, glow::CLAMP_TO_EDGE)?, size: [0; 2] } }))
+            };
+            made.map_err(|e| eprintln!("cino-ui: {e}")).ok()
+        });
+        let Some(Lens { program, under }) = lens else { return };
+        // The first row of OpenGL is the lowest one.
+        let [x0, y0, x1, y1] = drop.reach().map(|v| v * scale);
+        let (x, right) = (x0.floor().max(0.0) as i32, x1.ceil().min(wide as f32) as i32);
+        let (y, top) = ((high as f32 - y1).floor().max(0.0) as i32, (high as f32 - y0).ceil().min(high as f32) as i32);
+        let size = [right - x, top - y];
+        if size.iter().any(|s| *s < 1) {
+            return;
+        }
+        let flip = |[px, py]: [f32; 2]| [px * scale - x as f32, high as f32 - py * scale - y as f32];
+        // SAFETY: as in `new`; the state changed here is put back below.
+        unsafe {
+            let mut old_view = [0; 4];
+            gl.get_parameter_i32_slice(glow::VIEWPORT, &mut old_view);
+            gl.active_texture(glow::TEXTURE0);
+            gl.bind_texture(glow::TEXTURE_2D, Some(under.texture));
+            // It only grows, so a moving drop does not ask for memory in each frame.
+            if (0..2).any(|i| under.size[i] < size[i]) {
+                under.size = [0, 1].map(|i| under.size[i].max((size[i] + 63) / 64 * 64));
+                // OpenGL ES copies only into a texture that has nothing the window lacks.
+                let bare = gl.version().is_embedded && gl.get_parameter_i32(glow::ALPHA_BITS) == 0;
+                let kind = if bare { glow::RGB } else { glow::RGBA };
+                let [w, h] = under.size;
+                gl.tex_image_2d(glow::TEXTURE_2D, 0, kind as i32, w, h, 0, kind, glow::UNSIGNED_BYTE, glow::PixelUnpackData::Slice(None));
+            }
+            gl.copy_tex_sub_image_2d(glow::TEXTURE_2D, 0, 0, 0, x, y, size[0], size[1]);
+            gl.viewport(x, y, size[0], size[1]);
+            for off in [glow::SCISSOR_TEST, glow::STENCIL_TEST, glow::CULL_FACE, glow::BLEND] {
+                gl.disable(off);
+            }
+            gl.bind_vertex_array(self.layout);
+            gl.bind_buffer(glow::ARRAY_BUFFER, Some(self.corners));
+            gl.enable_vertex_attrib_array(0);
+            gl.vertex_attrib_pointer_f32(0, 2, glow::FLOAT, false, 0, 0);
+            gl.use_program(Some(*program));
+            let set = |name, v: [f32; 4]| gl.uniform_4_f32_slice(gl.get_uniform_location(*program, name).as_ref(), &v);
+            let [cx, cy, w, h] = drop.shape();
+            let ([mx, my], [tx, ty]) = (flip([cx, cy]), flip(drop.tail()));
+            gl.uniform_1_i32(gl.get_uniform_location(*program, "S").as_ref(), 0);
+            set("V", [x as f32, y as f32, size[0] as f32, size[1] as f32]);
+            set("Z", [under.size[0] as f32, under.size[1] as f32, 0.0, 0.0]);
+            set("A", [mx, my, w * scale, h * scale]);
+            set("T", [tx, ty, drop.radius() * scale, drop.lift]);
+            set("D", [scale, f32::from(drop.place.dark), f32::from(drop.place.id != 0), 0.0]);
+            let (mut wave, mut inside) = ([0.0; 4], [0.0; 4]);
+            if let Some(w) = drop.wave {
+                let ([wx, wy], b) = (flip(w.from), w.inside);
+                let ([left, up], [right, low]) = (flip([b[0], b[1]]), flip([b[0] + b[2], b[1] + b[3]]));
+                wave = [wx, wy, ring(w.t) * scale, (1.0 - w.t / WAVE).max(0.0).powf(1.5)];
+                inside = [left, low, right, up];
+            }
+            set("W", wave);
+            set("B", inside);
+            gl.draw_arrays(glow::TRIANGLES, 0, 3);
+            gl.bind_texture(glow::TEXTURE_2D, None);
+            gl.bind_vertex_array(None);
+            gl.bind_buffer(glow::ARRAY_BUFFER, None);
+            gl.use_program(None);
+            gl.viewport(old_view[0], old_view[1], old_view[2], old_view[3]);
+        }
     }
 
     /// Draws `shown` into `target`, made or resized as needed. False when this card can not.
@@ -151,6 +236,10 @@ impl Drop for Card {
         unsafe {
             for p in self.programs.values().flatten() {
                 self.gl.delete_program(*p);
+            }
+            if let Some(Some(lens)) = &self.drop {
+                self.gl.delete_program(lens.program);
+                self.gl.delete_texture(lens.under.texture);
             }
             if let Some(layout) = self.layout {
                 self.gl.delete_vertex_array(layout);

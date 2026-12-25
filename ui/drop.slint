@@ -1,0 +1,43 @@
+// The drop of liquid glass, one in a window. Rust moves it and bends the picture under
+// it (`bind_drops!`, src/live/drop.rs). Ordinary controls use it by themselves in the
+// Glass material; `Material.drops` says whether it is there.
+
+export struct DropPlace {
+    // From `Drops.join()`.
+    id: int,
+    // What it lies over, from the window's corner, in logical pixels.
+    x: float,
+    y: float,
+    width: float,
+    height: float,
+    // Where it rises when it is not up yet.
+    from-x: float,
+    from-y: float,
+    from-width: float,
+    from-height: float,
+    // How far it stands out over that on each side.
+    swell-x: float,
+    swell-y: float,
+    radius: float,
+    // It stays up while this is on.
+    held: bool,
+    dark: bool,
+}
+
+export global Drops {
+    // Set by Rust: the graphics card can draw it; the part that has it now, 0 for none;
+    // how far it is up, 0 to 1.
+    in property <bool> lit: false;
+    in property <int> id: 0;
+    in property <float> lift: 0;
+    // A new number for each part that uses it.
+    pure callback join() -> int;
+    callback place(DropPlace);
+    callback leave(int);
+    // A ring from a point, inside a box: x, y, then x, y, width and height of the box.
+    callback ring(float, float, float, float, float, float);
+    // How much of the resting key shows: it hides while the drop is up.
+    public pure function rest(id: int) -> float {
+        return id > 0 && root.id == id ? 1 - root.lift : 1;
+    }
+}

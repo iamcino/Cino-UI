@@ -9,7 +9,7 @@ import { InputModality, FocusRing } from "focus.slint";
 import { Icon, IconData, Cino } from "icons.slint";
 import { Fluent } from "fluent.slint";
 import { SmoothRect } from "smooth.slint";
-import { Material, MaterialPart, MaterialSurface, MaterialRule, MaterialField, MaterialBar, KeyFace, SwitchFace } from "material.slint";
+import { Material, MaterialPart, MaterialSurface, MaterialRule, MaterialField, MaterialBar, KeyFace, SwitchFace, DropSpot } from "material.slint";
 
 // Apple-style sliding switch.
 export component Switch {
@@ -535,8 +535,27 @@ export component Segmented {
     // segment; Left/Right (and Up/Down) select the neighbour, Home/End the
     // ends, and the focus follows.
     private property <int> focus-to: -1;
+    // In glass the chosen key rises as a drop: a press calls it, a drag takes it along,
+    // and where it is let go is chosen.
+    property <length> each: (root.width - 4px) / max(1, root.options.length);
+    property <length> aim;
+    property <bool> gripped: false;
+    function key-x(i: int) -> length { return 2px + clamp(i, 0, root.options.length - 1) * root.each; }
+    function call(to: length) {
+        root.aim = to;
+        spot.go(root.key-x(root.current), root.each, root.gripped);
+    }
+    function let-go() {
+        root.gripped = false;
+        root.aim = root.key-x(root.current);
+        spot.leave();
+        spot.go(root.aim, root.each, false);
+    }
     function choose(i: int) {
-        if (i != root.current) { Material.touched(4); }
+        if (i != root.current) {
+            Material.touched(4);
+            if (Material.drops) { root.call(root.key-x(i)); }
+        }
         root.current = i;
         root.selected(i);
     }
@@ -608,6 +627,15 @@ export component Segmented {
                 background: Theme.glass-pill-sheen;
             }
         }
+        spot := DropSpot {
+            x: root.aim;
+            y: 2px;
+            width: root.each;
+            height: parent.height - 4px;
+            radius: Material.r-small;
+            swell-x: 5px;
+            swell-y: 5px;
+        }
         HorizontalLayout {
             padding: 2px;
             spacing: 0px;
@@ -639,6 +667,7 @@ export component Segmented {
                     width: parent.width;
                     height: parent.height;
                     visible: Material.drawn;
+                    opacity: spot.rest;
                     bare: true;
                     on: i == root.current;
                     down: seg-ta.pressed;
@@ -648,7 +677,7 @@ export component Segmented {
                     touch-x: seg-ta.has-hover ? seg-ta.pressed-x : self.width / 2;
                     touch-y: seg-ta.has-hover ? seg-ta.pressed-y : self.height / 2;
                 }
-                property <color> words: Material.drawn ? Material.on-fill.mix(Material.ink, face.legend) : Material.ink;
+                property <color> words: Material.drawn ? Material.on-fill.mix(i == root.current && Material.glass ? Material.words : Material.ink, face.legend * clamp((spot.rest - 0.45) * 5, 0, 1)) : Material.ink;
                 if !Material.drawn || (i != root.current && seg-ta.has-hover): SmoothRect {
                     width: parent.width;
                     height: parent.height;
@@ -722,8 +751,28 @@ export component Segmented {
                 seg-ta := TouchArea {
                     enabled: root.enabled;
                     mouse-cursor: pointer;
+                    property <bool> drags: false;
                     pointer-event(event) => {
                         if (event.kind == PointerEventKind.down) { InputModality.pointer(); }
+                        if (!Material.drops) { return; }
+                        if (event.kind == PointerEventKind.down) {
+                            self.drags = false;
+                            root.gripped = true;
+                            root.call(root.key-x(i));
+                        } else if (event.kind == PointerEventKind.up) {
+                            let to = round((root.aim - 2px) / root.each);
+                            // A click inside chooses by itself.
+                            if (self.drags && to != i && to != root.current) { root.choose(to); }
+                            root.let-go();
+                        } else if (event.kind == PointerEventKind.cancel) {
+                            root.let-go();
+                        }
+                    }
+                    moved => {
+                        self.drags = self.drags || abs(self.mouse-x - self.pressed-x) > 4px;
+                        if (Material.drops && self.pressed && self.drags) {
+                            root.call(clamp(2px + (i - 0.5) * root.each + self.mouse-x, 2px, root.key-x(root.options.length - 1)));
+                        }
                     }
                     clicked => {
                         fs.focus();
@@ -2327,10 +2376,21 @@ export component Slider {
         let usable = max(1px, root.width - 18px);
         let r = clamp((px - 9px) / usable, 0.0, 1.0);
         let v = root.minimum + r * root.span;
+        let old = spot.x;
         root.value = v;
         root.changed(v);
+        spot.go(old, 22px, true);
     }
 
+    // In glass the knob is a drop while it is moved, and the groove shows through it.
+    spot := DropSpot {
+        x: root.ratio * (root.width - 22px);
+        y: (root.height - 22px) / 2;
+        width: 22px;
+        height: 22px;
+        swell-x: 9px;
+        swell-y: 4px;
+    }
     // Of the material: colour in a groove and a knob that is a small key.
     if Material.drawn: Rectangle {
         opacity: root.enabled ? 1.0 : 0.5;
@@ -2342,6 +2402,7 @@ export component Slider {
             part: (11px + root.ratio * (parent.width - 22px)) / parent.width;
         }
         MaterialSurface {
+            opacity: spot.rest;
             x: round(root.ratio * (parent.width - 22px) / 1px) * 1px;
             y: (parent.height - 22px) / 2;
             width: 22px;
@@ -2480,6 +2541,7 @@ export component Slider {
                 fs.focus();
                 root.set-from-x(self.mouse-x);
             }
+            if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) { spot.leave(); }
         }
         moved => {
             if (self.pressed) {
