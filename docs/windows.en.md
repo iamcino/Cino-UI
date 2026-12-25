@@ -37,13 +37,13 @@ slint::BackendSelector::new()
 cino_ui::material::forget();
 ```
 
-| Private memory, Radeon RX 7600 XT | In the tray at first | Window open | Closed again |
+| Private memory, Radeon RX 7600 XT / 780M | In the tray at first | Window open | Closed again |
 |---|---|---|---|
-| Card kept | 103 MB | 237 MB | 237 MB |
-| Card given back | 13 MB | 229 MB | 31 to 160 MB |
-| CPU | 13 MB | 45 MB | 26 MB |
+| Card kept | 103 / 105 MB | 237 / 303 MB | 237 / 303 MB |
+| Card given back | 13 / 13 MB | 229 / 285 MB | 31 to 160 / 215 to 251 MB |
+| CPU | 13 / 13 MB | 45 / 49 MB | 26 / 27 MB |
 
-Opening a window again then takes about half a second instead of 30 ms. The CPU does not take over by itself here: if showing the window or running the event loop returns an error, start the app again with `SLINT_BACKEND=winit-software`. An app with a frame needs `bind_frame` from 0.20.0, which puts the frame on each new window.
+So the gain is certain until the first window opens; how much comes back after it is up to the driver (measured 2.5 seconds after closing). An app that must stay small all day draws on the CPU. Opening a window again takes 0.5 to 0.9 seconds instead of 30 ms. The CPU does not take over by itself here: if showing the window or running the event loop returns an error, start the app again with `SLINT_BACKEND=winit-software`. An app with a frame needs `bind_frame` from 0.20.0, which puts the frame on each new window.
 
 **2. In `.slint`,** give the window a `frame` property and pass it to `WindowShell`, `AppLayout` (or `TitleBar`) and `ResizeFrame`:
 

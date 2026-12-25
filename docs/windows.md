@@ -37,13 +37,13 @@ slint::BackendSelector::new()
 cino_ui::material::forget();
 ```
 
-| Bộ nhớ riêng, Radeon RX 7600 XT | Ở khay lúc đầu | Mở cửa sổ | Đóng lại |
+| Bộ nhớ riêng, Radeon RX 7600 XT / 780M | Ở khay lúc đầu | Mở cửa sổ | Đóng lại |
 |---|---|---|---|
-| Giữ card | 103 MB | 237 MB | 237 MB |
-| Trả card | 13 MB | 229 MB | 31 tới 160 MB |
-| CPU | 13 MB | 45 MB | 26 MB |
+| Giữ card | 103 / 105 MB | 237 / 303 MB | 237 / 303 MB |
+| Trả card | 13 / 13 MB | 229 / 285 MB | 31 tới 160 / 215 tới 251 MB |
+| CPU | 13 / 13 MB | 45 / 49 MB | 26 / 27 MB |
 
-Đổi lại, mỗi lần mở cửa sổ mất khoảng nửa giây thay vì 30 ms. Ở cách này CPU không tự vẽ thay: nếu lúc hiện cửa sổ hoặc chạy event loop báo lỗi, hãy mở lại app với `SLINT_BACKEND=winit-software`. App có khung riêng cần `bind_frame` từ 0.20.0, bản này gắn khung cho mỗi cửa sổ mới.
+Vậy phần lợi chắc chắn là tới khi mở cửa sổ đầu tiên; sau đó trả lại bao nhiêu là tuỳ driver (đo 2,5 giây sau khi đóng). App cần nhẹ cả ngày thì vẽ bằng CPU. Mỗi lần mở lại cửa sổ mất 0,5 tới 0,9 giây thay vì 30 ms. Ở cách này CPU không tự vẽ thay: nếu lúc hiện cửa sổ hoặc chạy event loop báo lỗi, hãy mở lại app với `SLINT_BACKEND=winit-software`. App có khung riêng cần `bind_frame` từ 0.20.0, bản này gắn khung cho mỗi cửa sổ mới.
 
 **2. Trong `.slint`,** cho cửa sổ một thuộc tính `frame` và truyền nó cho cả `WindowShell`, `AppLayout` (hoặc `TitleBar`) và `ResizeFrame`:
 
