@@ -16,6 +16,7 @@ import { Motion, Curves } from "motion.slint";
 import { Icon, IconData, Cino } from "icons.slint";
 import { FocusRing, InputModality } from "focus.slint";
 import { SmoothRect } from "smooth.slint";
+import { ThemeData, ThemeInk, ThemeShape, ElementCurves } from "theme-data.slint";
 
 export enum MaterialPart {
     // A key or button: raised, takes the colour when it is on.
@@ -32,20 +33,12 @@ export enum MaterialPart {
     frame,
 }
 
-struct MaterialInk {
-    fill: color,
-    on-fill: color,
-    ink: color,
-    ink2: color,
-    words: color,
-}
-
 export global Material {
     // 0 porcelain, 1 glass, 2 paper, 3 ink, and the seasons: 4 Christmas,
     // 5 Tết. An app offers a season only while it lasts (`cino_ui::season::on`) and
     // then goes back to what it had. 6 ember: charcoal with a fire in it, which burns
     // in the accent; made for UDM, and free for any app.
-    in-out property <int> kind: 0;
+    in-out property <int> kind <=> ThemeData.kind;
     out property <[string]> names: [Lang.t("Sứ", "Porcelain"), Lang.t("Kính", "Glass"), Lang.t("Giấy", "Paper"), Lang.t("Mực", "Ink")];
     // The season to offer as a fifth choice, 4 or 5, and its name.
     in-out property <int> season: 4;
@@ -111,26 +104,10 @@ export global Material {
     out property <bool> ember: root.drawn && root.kind == 6;
     out property <string> ember-name: Lang.t("Than", "Ember");
 
-    private property <[MaterialInk]> light: [
-        { fill: #1650b8, on-fill: #ffffff, ink: #101a2b, ink2: #4c5a70, words: #1650b8 },
-        { fill: #0a58d8, on-fill: #ffffff, ink: #0e1626, ink2: #2b3547, words: #0a50c4 },
-        { fill: #b23a22, on-fill: #fffaf0, ink: #2a1c10, ink2: #665039, words: #a5341d },
-        { fill: #15161a, on-fill: #ffffff, ink: #121317, ink2: #53545a, words: #121317 },
-        { fill: #b3221a, on-fill: #ffffff, ink: #14302a, ink2: #45605a, words: #a3201a },
-        { fill: #a5190f, on-fill: #fff1d8, ink: #2b0f08, ink2: #6a4130, words: #9a1a0e },
-        { fill: #ae4c00, on-fill: #ffffff, ink: #221a16, ink2: #62564e, words: #a04500 },
-    ];
-    private property <[MaterialInk]> night: [
-        { fill: #2f62c4, on-fill: #ffffff, ink: #eff3fa, ink2: #a9b4c6, words: #86b2ff },
-        { fill: #55adff, on-fill: #04101f, ink: #f4f7fd, ink2: #dbe2ee, words: #9fd0ff },
-        { fill: #f09a55, on-fill: #2a1003, ink: #f6ead6, ink2: #c4b097, words: #ffb878 },
-        { fill: #eeeff2, on-fill: #0c0d10, ink: #f0f0f2, ink2: #a9a9b0, words: #f0f0f2 },
-        { fill: #b8281f, on-fill: #ffffff, ink: #f6f3ea, ink2: #b7ccc3, words: #ffa294 },
-        { fill: #e2a745, on-fill: #2c0d04, ink: #ffeccb, ink2: #d9b78d, words: #f2bd62 },
-        { fill: #ae4c00, on-fill: #ffffff, ink: #f6eee7, ink2: #c2b4a9, words: #ffab6b },
-    ];
-    private property <int> at: clamp(root.kind, 0, 6);
-    private property <MaterialInk> set: Theme.dark ? root.night[root.at] : root.light[root.at];
+    // Every number of a theme comes from its themes/<id>/theme.json, by way of ThemeData.
+    private property <int> at: clamp(root.kind, 0, ThemeData.shape.length - 1);
+    private property <ThemeInk> set: Theme.dark ? ThemeData.dark[root.at] : ThemeData.light[root.at];
+    private property <ThemeShape> shape: ThemeData.shape[root.at];
     private property <bool> own: root.drawn && !root.theme-accent;
     // Colour of a key that is on, and the text on it.
     out property <color> fill: root.own ? root.set.fill : Theme.accent-fill;
@@ -140,15 +117,14 @@ export global Material {
     out property <color> ink2: root.drawn ? root.set.ink2 : Theme.label2;
     out property <color> words: root.own ? root.set.words : Theme.accent-text;
 
+    // Three tones for data, and text on the strong one.
+    out property <color> strong: root.set.strong;
+    out property <color> middle: root.set.middle;
+    out property <color> pale: root.set.pale;
+    out property <color> on-strong: root.set.on-strong;
+
     // A solid sheet, for what floats over a window: a menu, a dialog, a tooltip.
-    out property <color> sheet: !root.drawn ? Theme.popup-bg
-        : root.kind == 0 ? (Theme.dark ? #19213b : #fbfcfe)
-        : root.kind == 1 ? (Theme.dark ? #181d3c : #fafbff)
-        : root.kind == 2 ? (Theme.dark ? #371e10 : #fbf4e8)
-        : root.kind == 3 ? (Theme.dark ? #1b1b23 : #f8f8f6)
-        : root.kind == 5 ? (Theme.dark ? #3a130c : #fbf1df)
-        : root.kind == 6 ? (Theme.dark ? #2d2723 : #fffdfa)
-        : (Theme.dark ? #19312b : #fcfaf5);
+    out property <color> sheet: root.drawn ? root.set.sheet : Theme.popup-bg;
     // A pane beside the page, such as the sidebar: a quiet wash over the ground, and the
     // line between the two.
     out property <color> pane: !root.drawn ? Theme.sidebar-bg
@@ -161,20 +137,20 @@ export global Material {
 
     // Corners: hard glaze and glass are round, cut paper is nearly square,
     // ink has no box at all.
-    out property <length> r-card: root.paper ? 5px : root.ink-kind ? 0px : root.christmas ? 14px : root.tet ? 8px : root.ember ? 12px : 18px;
-    out property <length> r-well: root.paper ? 4px : root.ink-kind ? 0px : root.christmas ? 12px : root.tet ? 7px : root.ember ? 9px : 13px;
-    out property <length> r-key: root.paper ? 5px : root.ink-kind ? 13px : root.christmas ? 11px : root.tet ? 7px : root.ember ? 9px : 14px;
-    out property <length> r-small: root.paper ? 3.5px : root.ink-kind ? 8px : root.tet ? 5.5px : root.ember ? 7px : 9.5px;
+    out property <length> r-card: root.shape.card;
+    out property <length> r-well: root.shape.well;
+    out property <length> r-key: root.shape.key;
+    out property <length> r-small: root.shape.small;
 
     // How each material answers a finger. Glaze is hard: a short, dead stop.
     // Glass lights up from the touch. Paper is printed at once. Ink runs into
     // the fibres and slows as the root of time. Wool gives way softly, and its
     // colour runs from stitch to stitch. Lacquer does not move: a touch polishes
     // it, and the coats below come out in rings.
-    out property <duration> press-time: Motion.reduced ? 0ms : root.paper || root.christmas ? 110ms : root.glass ? 90ms : 60ms;
-    out property <duration> on-time: Motion.reduced ? 0ms : root.porcelain ? 190ms : root.glass ? 300ms : root.ink-kind ? 430ms : root.christmas ? 280ms : root.tet ? 420ms : root.paper ? 0ms : root.ember ? 260ms : 160ms;
-    out property <duration> off-time: Motion.reduced ? 0ms : root.porcelain ? 170ms : root.glass ? 220ms : root.ink-kind ? 400ms : root.paper || root.christmas || root.tet ? 240ms : root.ember ? 520ms : 160ms;
-    out property <duration> wet-time: Motion.reduced ? 0ms : root.ink-kind ? 1300ms : root.ember ? 900ms : 420ms;
+    out property <duration> press-time: Motion.reduced ? 0ms : root.shape.press;
+    out property <duration> on-time: Motion.reduced ? 0ms : root.shape.on;
+    out property <duration> off-time: Motion.reduced ? 0ms : root.shape.off;
+    out property <duration> wet-time: Motion.reduced ? 0ms : root.shape.linger;
 }
 
 // One surface of the material. It takes the size it is given.
@@ -361,8 +337,8 @@ export component KeyFace inherits Rectangle {
     property <float> push: root.down || (root.on && root.latches && (Material.porcelain || Material.paper || Material.christmas || Material.tet)) ? 1 : 0;
     property <float> light: (Material.glass || Material.ember) && root.down ? (Material.drops && !root.bare ? 0.35 : 1) : Material.ember && root.hover ? 0.6 : 0;
     property <float> wet: root.on ? 0 : 1;
-    animate spread { duration: root.on ? Material.on-time : 0ms; easing: ease-out; }
-    animate fade { duration: root.on ? 0ms : Material.off-time; easing: ease-in-out; }
+    animate spread { duration: root.on ? Material.on-time : 0ms; easing: ElementCurves.on; }
+    animate fade { duration: root.on ? 0ms : Material.off-time; easing: ElementCurves.off; }
     animate push { duration: Material.press-time; easing: ease-in-out; }
     animate light { duration: root.down || root.hover ? 80ms : Material.wet-time; easing: ease-out; }
     animate wet { duration: root.on ? Material.wet-time : 0ms; easing: ease-out; }

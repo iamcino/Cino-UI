@@ -1,0 +1,67 @@
+{
+  "kind": 0,
+  "name": {
+    "vi": "Sứ",
+    "en": "Porcelain"
+  },
+  "state": "done",
+  "use": "always",
+  "material": "porcelain",
+  "elements": [
+    "earth",
+    "metal"
+  ],
+  "own": "Colour lies under the glaze and stops before the edge.",
+  "sound": "metal",
+  "times": {
+    "press": {
+      "from": "earth"
+    },
+    "on": {
+      "from": "earth"
+    },
+    "off": {
+      "from": "earth"
+    },
+    "linger": {
+      "from": "earth"
+    }
+  },
+  "corners": {
+    "card": 18,
+    "well": 13,
+    "key": 14,
+    "small": 9.5
+  },
+  "colours": {
+    "light": {
+      "fill": "#1650b8",
+      "on-fill": "#ffffff",
+      "ink": "#101a2b",
+      "ink2": "#4c5a70",
+      "words": "#1650b8",
+      "sheet": "#fbfcfe",
+      "strong": "#133799",
+      "middle": "#5780d1",
+      "pale": "#b8cff2",
+      "on-strong": "#ffffff"
+    },
+    "dark": {
+      "fill": "#2f62c4",
+      "on-fill": "#ffffff",
+      "ink": "#eff3fa",
+      "ink2": "#a9b4c6",
+      "words": "#86b2ff",
+      "sheet": "#19213b",
+      "strong": "#548afa",
+      "middle": "#3357b2",
+      "pale": "#1f3066",
+      "on-strong": "#071129"
+    }
+  },
+  "gaps": {
+    "facts": "to be written",
+    "theory": "to be written",
+    "web": "the web sample waits for approval"
+  }
+}

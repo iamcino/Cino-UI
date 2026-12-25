@@ -9,6 +9,19 @@ Read first:
 1. [CONTRIBUTING.md](CONTRIBUTING.md) - how components are generalized and promoted.
 2. [README.md](README.md) - what the project is (English: [README.en.md](README.en.md)).
 
+## Before you touch a theme
+
+A theme is anything that looks or moves like porcelain, glass, paper, ink, wool,
+lacquer or coal, in any kit: Slint, web, email, slides.
+
+1. Read [docs/design-system.en.md](docs/design-system.en.md), then the theme's
+   `themes/<id>/theory.md` and its `themes/materials/<material>.md`.
+2. Run `python tools/theme.py next <id>` for the open step, and do that step.
+   Steps 1 and 4 need the owner: do not answer them yourself.
+3. Numbers live in `themes/<id>/theme.json` only. Then `theme.py sync`,
+   `theme.py check` and, after painting work, `theme.py speed`.
+4. Never do what stands under "Never". Write the owner's complaints under "Lessons".
+
 ## Project status
 
 cino-ui is a public, shared Slint design system for Windows 11 apps, in
@@ -52,6 +65,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | Path | Role |
 |---|---|
 | `ui/theme.slint` | `Theme`: its inputs are listed in [docs/theming.en.md](docs/theming.en.md); everything else is derived |
+| `ui/theme-data.slint` | Written by `tools/theme.py` from `system/` and `themes/`; do not edit |
 | `ui/lang.slint` | `Lang.t(vi, en)` |
 | `ui/icons.slint` | `Cino`, `Icon`, `IconData` |
 | `ui/widgets.slint` | Settings controls |

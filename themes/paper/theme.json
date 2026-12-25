@@ -1,0 +1,68 @@
+{
+  "kind": 2,
+  "name": {
+    "vi": "Giấy",
+    "en": "Paper"
+  },
+  "state": "done",
+  "use": "always",
+  "material": "paper",
+  "elements": [
+    "wood"
+  ],
+  "own": "The colour is there at once, as a stamp, and the shadow closes under the sheet.",
+  "sound": "wood",
+  "times": {
+    "press": {
+      "from": "wood"
+    },
+    "on": {
+      "from": "wood",
+      "ms": 0,
+      "why": "a stamp prints at once"
+    },
+    "off": {
+      "from": "wood"
+    },
+    "linger": {
+      "from": "wood"
+    }
+  },
+  "corners": {
+    "card": 5,
+    "well": 4,
+    "key": 5,
+    "small": 3.5
+  },
+  "colours": {
+    "light": {
+      "fill": "#b23a22",
+      "on-fill": "#fffaf0",
+      "ink": "#2a1c10",
+      "ink2": "#665039",
+      "words": "#a5341d",
+      "sheet": "#fbf4e8",
+      "strong": "#bb341b",
+      "middle": "#f18855",
+      "pale": "#fbcb99",
+      "on-strong": "#ffffff"
+    },
+    "dark": {
+      "fill": "#f09a55",
+      "on-fill": "#2a1003",
+      "ink": "#f6ead6",
+      "ink2": "#c4b097",
+      "words": "#ffb878",
+      "sheet": "#371e10",
+      "strong": "#fc9947",
+      "middle": "#a0421b",
+      "pale": "#5c2512",
+      "on-strong": "#2a0f04"
+    }
+  },
+  "gaps": {
+    "facts": "to be written",
+    "theory": "to be written",
+    "web": "the web sample waits for approval"
+  }
+}

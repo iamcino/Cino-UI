@@ -1,0 +1,69 @@
+{
+  "kind": 3,
+  "name": {
+    "vi": "Mực",
+    "en": "Ink"
+  },
+  "state": "done",
+  "use": "always",
+  "material": "ink",
+  "elements": [
+    "water",
+    "wood"
+  ],
+  "own": "Colour runs into the fibres as the root of time and leaves white letters.",
+  "sound": "water",
+  "times": {
+    "press": {
+      "from": "water"
+    },
+    "on": {
+      "from": "water"
+    },
+    "off": {
+      "from": "wood",
+      "ms": 400,
+      "why": "a stain leaves the fibres slowly"
+    },
+    "linger": {
+      "from": "water"
+    }
+  },
+  "corners": {
+    "card": 0,
+    "well": 0,
+    "key": 13,
+    "small": 8
+  },
+  "colours": {
+    "light": {
+      "fill": "#15161a",
+      "on-fill": "#ffffff",
+      "ink": "#121317",
+      "ink2": "#53545a",
+      "words": "#121317",
+      "sheet": "#f8f8f6",
+      "strong": "#121214",
+      "middle": "#66666a",
+      "pale": "#c3c2bf",
+      "on-strong": "#ffffff"
+    },
+    "dark": {
+      "fill": "#eeeff2",
+      "on-fill": "#0c0d10",
+      "ink": "#f0f0f2",
+      "ink2": "#a9a9b0",
+      "words": "#f0f0f2",
+      "sheet": "#1b1b23",
+      "strong": "#e6e7ed",
+      "middle": "#787985",
+      "pale": "#3c3c46",
+      "on-strong": "#0d0d10"
+    }
+  },
+  "gaps": {
+    "facts": "to be written",
+    "theory": "to be written",
+    "web": "the web sample waits for approval"
+  }
+}

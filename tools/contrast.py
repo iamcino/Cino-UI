@@ -43,6 +43,7 @@ theme cannot be read or a PAIRS name is missing.
 """
 from __future__ import annotations
 
+import json
 import math
 import re
 import sys
@@ -722,10 +723,12 @@ def check_glass(text, report):
     """Glass that lets the desktop through: the ground, then a card on it, at every step
     of `Material.clarity` over every backdrop."""
     model = ThemeModel(text, "Material")
+    source = Path(__file__).resolve().parents[1] / "themes" / "glass" / "theme.json"
+    colours = json.loads(source.read_text(encoding="utf-8"))["colours"]
     theme = {"dark": True, "reduced-transparency": False, "high-contrast": False}
     for dark in (True, False):
         mode = "dark" if dark else "light"
-        inks = model.bind(Theme=dict(theme, dark=dark))["night" if dark else "light"][1]
+        inks = colours[mode]
         for step in range(11):
             scope = model.bind(clarity=step / 10, Theme=dict(theme, dark=dark))
             worst = {}
@@ -734,7 +737,7 @@ def check_glass(text, report):
                 card = _over(scope["veil"].with_alpha(scope["card-cover"]), ground)
                 for key, ink, under in (("text on a card", "ink", card), ("quiet text on a card", "ink2", card),
                                         ("text on the ground", "ink", ground), ("quiet text on the ground", "ink2", ground)):
-                    ratio = contrast_ratio(inks[ink].rgb, under)
+                    ratio = contrast_ratio(parse_hex(inks[ink])[0], under)
                     if key not in worst or ratio < worst[key][0]:
                         worst[key] = (ratio, name)
             for key, (ratio, name) in worst.items():

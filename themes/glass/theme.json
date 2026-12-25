@@ -1,0 +1,73 @@
+{
+  "kind": 1,
+  "name": {
+    "vi": "Kính",
+    "en": "Glass"
+  },
+  "state": "done",
+  "use": "always",
+  "material": "glass",
+  "elements": [
+    "water",
+    "metal"
+  ],
+  "own": "What lies under the touched place is bent by a drop that runs with the hand.",
+  "sound": "metal",
+  "times": {
+    "press": {
+      "from": "water",
+      "ms": 90,
+      "why": "thick glass gives a little light before it answers"
+    },
+    "on": {
+      "from": "water",
+      "ms": 300,
+      "why": "light runs faster than ink"
+    },
+    "off": {
+      "from": "metal",
+      "ms": 220,
+      "why": "the ring dies a little sooner than in metal"
+    },
+    "linger": {
+      "from": "water",
+      "ms": 420,
+      "why": "only the glow under the finger lasts"
+    }
+  },
+  "corners": {
+    "card": 18,
+    "well": 13,
+    "key": 14,
+    "small": 9.5
+  },
+  "colours": {
+    "light": {
+      "fill": "#0a58d8",
+      "on-fill": "#ffffff",
+      "ink": "#0e1626",
+      "ink2": "#2b3547",
+      "words": "#0a50c4",
+      "sheet": "#fafbff",
+      "strong": "#0d54ed",
+      "middle": "#5ca8ff",
+      "pale": "#adccff",
+      "on-strong": "#ffffff"
+    },
+    "dark": {
+      "fill": "#55adff",
+      "on-fill": "#04101f",
+      "ink": "#f4f7fd",
+      "ink2": "#dbe2ee",
+      "words": "#9fd0ff",
+      "sheet": "#181d3c",
+      "strong": "#6bb8ff",
+      "middle": "#4c80ff",
+      "pale": "#333d9e",
+      "on-strong": "#04102e"
+    }
+  },
+  "gaps": {
+    "web": "the web sample waits for approval"
+  }
+}

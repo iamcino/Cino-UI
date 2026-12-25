@@ -1,0 +1,72 @@
+// Written by tools/theme.py from system/elements.json and themes/*/theme.json.
+// Do not edit it here: change the theme and run `python tools/theme.py sync`.
+
+export struct ThemeInk {
+    fill: color,
+    on-fill: color,
+    ink: color,
+    ink2: color,
+    words: color,
+    sheet: color,
+    strong: color,
+    middle: color,
+    pale: color,
+    on-strong: color,
+}
+
+export struct ThemeShape {
+    card: length,
+    well: length,
+    key: length,
+    small: length,
+    press: duration,
+    on: duration,
+    off: duration,
+    linger: duration,
+}
+
+export global ThemeData {
+    // `Material.kind`, which is bound to it.
+    in-out property <int> kind: 0;
+    out property <[ThemeInk]> light: [
+        { fill: #1650b8, on-fill: #ffffff, ink: #101a2b, ink2: #4c5a70, words: #1650b8, sheet: #fbfcfe, strong: #133799, middle: #5780d1, pale: #b8cff2, on-strong: #ffffff }, // Porcelain
+        { fill: #0a58d8, on-fill: #ffffff, ink: #0e1626, ink2: #2b3547, words: #0a50c4, sheet: #fafbff, strong: #0d54ed, middle: #5ca8ff, pale: #adccff, on-strong: #ffffff }, // Glass
+        { fill: #b23a22, on-fill: #fffaf0, ink: #2a1c10, ink2: #665039, words: #a5341d, sheet: #fbf4e8, strong: #bb341b, middle: #f18855, pale: #fbcb99, on-strong: #ffffff }, // Paper
+        { fill: #15161a, on-fill: #ffffff, ink: #121317, ink2: #53545a, words: #121317, sheet: #f8f8f6, strong: #121214, middle: #66666a, pale: #c3c2bf, on-strong: #ffffff }, // Ink
+        { fill: #b3221a, on-fill: #ffffff, ink: #14302a, ink2: #45605a, words: #a3201a, sheet: #fcfaf5, strong: #b21c21, middle: #6eab8a, pale: #ccd7c4, on-strong: #ffffff }, // Christmas
+        { fill: #a5190f, on-fill: #fff1d8, ink: #2b0f08, ink2: #6a4130, words: #9a1a0e, sheet: #fbf1df, strong: #a3180f, middle: #e2a745, pale: #f1d095, on-strong: #fff1d8 }, // Tết
+        { fill: #ae4c00, on-fill: #ffffff, ink: #221a16, ink2: #62564e, words: #a04500, sheet: #fffdfa, strong: #ae4c00, middle: #e0925a, pale: #f0cfb4, on-strong: #ffffff }, // Ember
+    ];
+    out property <[ThemeInk]> dark: [
+        { fill: #2f62c4, on-fill: #ffffff, ink: #eff3fa, ink2: #a9b4c6, words: #86b2ff, sheet: #19213b, strong: #548afa, middle: #3357b2, pale: #1f3066, on-strong: #071129 }, // Porcelain
+        { fill: #55adff, on-fill: #04101f, ink: #f4f7fd, ink2: #dbe2ee, words: #9fd0ff, sheet: #181d3c, strong: #6bb8ff, middle: #4c80ff, pale: #333d9e, on-strong: #04102e }, // Glass
+        { fill: #f09a55, on-fill: #2a1003, ink: #f6ead6, ink2: #c4b097, words: #ffb878, sheet: #371e10, strong: #fc9947, middle: #a0421b, pale: #5c2512, on-strong: #2a0f04 }, // Paper
+        { fill: #eeeff2, on-fill: #0c0d10, ink: #f0f0f2, ink2: #a9a9b0, words: #f0f0f2, sheet: #1b1b23, strong: #e6e7ed, middle: #787985, pale: #3c3c46, on-strong: #0d0d10 }, // Ink
+        { fill: #b8281f, on-fill: #ffffff, ink: #f6f3ea, ink2: #b7ccc3, words: #ffa294, sheet: #19312b, strong: #f75e54, middle: #45785e, pale: #264537, on-strong: #250606 }, // Christmas
+        { fill: #e2a745, on-fill: #2c0d04, ink: #ffeccb, ink2: #d9b78d, words: #f2bd62, sheet: #3a130c, strong: #e2a745, middle: #8f180d, pale: #451b0d, on-strong: #2c0d04 }, // Tết
+        { fill: #ae4c00, on-fill: #ffffff, ink: #f6eee7, ink2: #c2b4a9, words: #ffab6b, sheet: #2d2723, strong: #ee8130, middle: #9c4313, pale: #4a2814, on-strong: #220c02 }, // Ember
+    ];
+    out property <[ThemeShape]> shape: [
+        { card: 18px, well: 13px, key: 14px, small: 9.5px, press: 60ms, on: 190ms, off: 170ms, linger: 420ms }, // Porcelain
+        { card: 18px, well: 13px, key: 14px, small: 9.5px, press: 90ms, on: 300ms, off: 220ms, linger: 420ms }, // Glass
+        { card: 5px, well: 4px, key: 5px, small: 3.5px, press: 110ms, on: 0ms, off: 240ms, linger: 420ms }, // Paper
+        { card: 0px, well: 0px, key: 13px, small: 8px, press: 60ms, on: 430ms, off: 400ms, linger: 1300ms }, // Ink
+        { card: 14px, well: 12px, key: 11px, small: 9.5px, press: 110ms, on: 280ms, off: 240ms, linger: 420ms }, // Christmas
+        { card: 8px, well: 7px, key: 7px, small: 5.5px, press: 60ms, on: 420ms, off: 240ms, linger: 420ms }, // Tết
+        { card: 12px, well: 9px, key: 9px, small: 7px, press: 60ms, on: 260ms, off: 520ms, linger: 900ms }, // Ember
+    ];
+}
+
+// How each element runs from start to end. Apart from ThemeData, because Slint cannot hand
+// an easing to Rust.
+export global ElementCurves {
+    out property <easing> earth: cubic-bezier(0.1, 0.9, 0.2, 1.0);
+    out property <easing> fire: cubic-bezier(0.16, 0.7, 0.3, 1.0);
+    out property <easing> water: cubic-bezier(0.12, 0.62, 0.32, 1.0);
+    out property <easing> wood: cubic-bezier(0.25, 0.8, 0.3, 1.0);
+    out property <easing> metal: cubic-bezier(0.0, 0.75, 0.15, 1.0);
+    // The colour comes.
+    out property <easing> on: ThemeData.kind == 0 ? root.earth : ThemeData.kind == 1 ? root.water : ThemeData.kind == 3 ? root.water : ThemeData.kind == 6 ? root.fire : root.wood;
+    // The colour goes.
+    out property <easing> off: ThemeData.kind == 0 ? root.earth : ThemeData.kind == 1 ? root.metal : ThemeData.kind == 5 ? root.metal : ThemeData.kind == 6 ? root.fire : root.wood;
+}

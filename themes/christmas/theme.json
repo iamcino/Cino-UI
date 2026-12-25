@@ -1,0 +1,67 @@
+{
+  "kind": 4,
+  "name": {
+    "vi": "Noel",
+    "en": "Christmas"
+  },
+  "state": "done",
+  "use": "season",
+  "material": "wool",
+  "elements": [
+    "wood",
+    "metal"
+  ],
+  "own": "Colour goes from stitch to stitch, never through one.",
+  "sound": "metal",
+  "times": {
+    "press": {
+      "from": "wood"
+    },
+    "on": {
+      "from": "wood"
+    },
+    "off": {
+      "from": "wood"
+    },
+    "linger": {
+      "from": "wood"
+    }
+  },
+  "corners": {
+    "card": 14,
+    "well": 12,
+    "key": 11,
+    "small": 9.5
+  },
+  "colours": {
+    "light": {
+      "fill": "#b3221a",
+      "on-fill": "#ffffff",
+      "ink": "#14302a",
+      "ink2": "#45605a",
+      "words": "#a3201a",
+      "sheet": "#fcfaf5",
+      "strong": "#b21c21",
+      "middle": "#6eab8a",
+      "pale": "#ccd7c4",
+      "on-strong": "#ffffff"
+    },
+    "dark": {
+      "fill": "#b8281f",
+      "on-fill": "#ffffff",
+      "ink": "#f6f3ea",
+      "ink2": "#b7ccc3",
+      "words": "#ffa294",
+      "sheet": "#19312b",
+      "strong": "#f75e54",
+      "middle": "#45785e",
+      "pale": "#264537",
+      "on-strong": "#250606"
+    }
+  },
+  "gaps": {
+    "facts": "to be written",
+    "theory": "to be written",
+    "web": "the web sample waits for approval"
+  }
+}

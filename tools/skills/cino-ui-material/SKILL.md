@@ -1,7 +1,7 @@
 ---
 name: cino-ui-material
 description: How porcelain, glass, paper and ink are drawn, touched and used. Read before using the Material parts, changing src/material.rs or adding a material.
-version: 3
+version: 4
 ---
 
 # Materials
@@ -10,6 +10,10 @@ A theme is a material, not a colour. Each one is worked out from how the real
 thing treats light and a finger. Code: `src/material.rs` (painter),
 `ui/material.slint` (surfaces, keys), `ui/material-parts.slint` (whole parts).
 How to switch it on: `docs/materials.en.md`.
+
+To make or change a theme, follow `docs/design-system.en.md`. The facts about a
+material are in `themes/materials/`, the choices of a theme in `themes/<id>/theory.md`,
+its numbers in `themes/<id>/theme.json`. This file keeps what holds for all of them.
 
 ## Ask before drawing any material
 
@@ -33,8 +37,9 @@ One lamp for everything, at the upper left.
   and stops before the edge. A press is short and dead, 60 ms.
 - **Glass** has an empty face; the light is in the edge and in the shadow. It
   must really be see-through: never paint a view behind it. No glass on glass.
-  Lit from the touch outwards. Windows can blur the desktop, not bend it, so do
-  not draw refraction. Solid when transparency is off.
+  Lit from the touch outwards. Only the round shoulder bends light and parts its
+  colours; the middle is flat. Keys are thick, cards are thin. Solid when
+  transparency is off.
 - **Paper** has no gloss at all. It is seen by its shadow and its cut edge.
   Fibres are long, thin and few: even straight streaks read as wood. The chosen
   key is a vermilion stamp, printed at once. In the dark it is a lantern.

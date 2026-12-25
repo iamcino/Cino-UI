@@ -67,14 +67,6 @@ export struct ChartFrame {
     down: bool,
 }
 
-struct Tones {
-    strong: color,
-    middle: color,
-    pale: color,
-    // Text on the strong tone.
-    on: color,
-}
-
 export global Charts {
     pure callback bands([Band], float, float, float) -> [string];
     pure callback band-at([Band], float, float, float, float, float) -> int;
@@ -95,35 +87,14 @@ export global Charts {
     // True when charts are drawn as pieces of the material.
     out property <bool> drawn: root.lit && Material.drawn;
 
-    // Three tones of each material, in the order of `Material.kind`.
-    property <[Tones]> light: [
-        { strong: #133799, middle: #5780d1, pale: #b8cff2, on: #ffffff },
-        { strong: #0d54ed, middle: #5ca8ff, pale: #adccff, on: #ffffff },
-        { strong: #bb341b, middle: #f18855, pale: #fbcb99, on: #ffffff },
-        { strong: #121214, middle: #66666a, pale: #c3c2bf, on: #ffffff },
-        { strong: #b21c21, middle: #6eab8a, pale: #ccd7c4, on: #ffffff },
-        { strong: #a3180f, middle: #e2a745, pale: #f1d095, on: #fff1d8 },
-        { strong: #ae4c00, middle: #e0925a, pale: #f0cfb4, on: #ffffff },
-    ];
-    property <[Tones]> night: [
-        { strong: #548afa, middle: #3357b2, pale: #1f3066, on: #071129 },
-        { strong: #6bb8ff, middle: #4c80ff, pale: #333d9e, on: #04102e },
-        { strong: #fc9947, middle: #a0421b, pale: #5c2512, on: #2a0f04 },
-        { strong: #e6e7ed, middle: #787985, pale: #3c3c46, on: #0d0d10 },
-        { strong: #f75e54, middle: #45785e, pale: #264537, on: #250606 },
-        { strong: #e2a745, middle: #8f180d, pale: #451b0d, on: #2c0d04 },
-        { strong: #ee8130, middle: #9c4313, pale: #4a2814, on: #220c02 },
-    ];
     property <color> paper: Theme.dark ? #17181b : #ffffff;
     property <color> accent: Theme.high-contrast ? Theme.label : Theme.dark ? Theme.accent-fill : Theme.accent;
-    property <int> at: clamp(Material.kind, 0, 6);
     // Without a material, or with the app's own accent, the tones are the accent and two paler ones.
-    property <Tones> set: Material.drawn && !Material.theme-accent ? (Theme.dark ? root.night[root.at] : root.light[root.at])
-        : { strong: root.accent, middle: root.accent.mix(root.paper, 0.57), pale: root.accent.mix(root.paper, 0.20), on: Theme.on-accent };
-    out property <color> strong: root.set.strong;
-    out property <color> middle: root.set.middle;
-    out property <color> pale: root.set.pale;
-    out property <color> on-strong: root.set.on;
+    property <bool> plain: !Material.drawn || Material.theme-accent;
+    out property <color> strong: root.plain ? root.accent : Material.strong;
+    out property <color> middle: root.plain ? root.accent.mix(root.paper, 0.57) : Material.middle;
+    out property <color> pale: root.plain ? root.accent.mix(root.paper, 0.20) : Material.pale;
+    out property <color> on-strong: root.plain ? Theme.on-accent : Material.on-strong;
     // Tone `i` of `n`, from strong to pale: for the swatch beside a row.
     public pure function tone(i: int, n: int) -> color {
         return Theme.high-contrast ? Theme.label.with-alpha(1 - i / max(1, n))

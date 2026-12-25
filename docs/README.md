@@ -10,6 +10,7 @@
 | Dùng kính / Use glass | [Kính](glass.md) | [Glass](glass.en.md) |
 | Dùng Sứ, Kính, Giấy, Mực và âm thanh / Use porcelain, glass, paper, ink and sounds | [Chất liệu](materials.md) | [Materials](materials.en.md) |
 | Dùng biểu đồ bấm được / Use charts to click and paint on | [Biểu đồ](charts.md) | [Charts](charts.en.md) |
+| Tạo theme mới từ một vật liệu / Make a new theme from a material | [Hệ thống tạo theme](design-system.md) | [The system that makes themes](design-system.en.md) |
 | Làm bài thuyết trình, PowerPoint và web / Make a talk, PowerPoint and web | [Thuyết trình](slides.md) | [Presentations](slides.en.md) |
 | Để Agent thiết kế bằng kit / Let an agent design with the kit | [Hướng dẫn cho Agent](agents.md) | [Guide for agents](agents.en.md) |
 | Làm bộ cài / Make a setup | [Bộ cài](setup.md) | [Setup window](setup.en.md) |

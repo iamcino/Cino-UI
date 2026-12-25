@@ -1,0 +1,43 @@
+{
+  "about": "Five ways to answer a hand. A theme borrows from one or two of them by how its material behaves, not by what it was made from. Milliseconds. Real physics wins over an element, and speed and comfort win over both.",
+  "earth": {
+    "name": { "vi": "Thổ", "en": "Earth" },
+    "is": "heavy, hard, still",
+    "moves": "a short stop with no rebound",
+    "sounds": "a low, dead knock",
+    "ms": { "press": 60, "on": 190, "off": 170, "linger": 420 },
+    "curve": [0.1, 0.9, 0.2, 1.0]
+  },
+  "fire": {
+    "name": { "vi": "Hỏa", "en": "Fire" },
+    "is": "hot, giving light of its own",
+    "moves": "heats quickly, cools slowly",
+    "sounds": "a crackle, a breath of air",
+    "ms": { "press": 60, "on": 260, "off": 520, "linger": 900 },
+    "curve": [0.16, 0.7, 0.3, 1.0]
+  },
+  "water": {
+    "name": { "vi": "Thủy", "en": "Water" },
+    "is": "flowing, clear, never square",
+    "moves": "runs out from the touch, fast and then slower, as the root of time",
+    "sounds": "a drop, a soft wash",
+    "ms": { "press": 60, "on": 430, "off": 400, "linger": 1300 },
+    "curve": [0.12, 0.62, 0.32, 1.0]
+  },
+  "wood": {
+    "name": { "vi": "Mộc", "en": "Wood" },
+    "is": "light, grown in fibres, bending",
+    "moves": "gives way and comes back, along its grain",
+    "sounds": "a dry rustle, a hollow tap",
+    "ms": { "press": 110, "on": 280, "off": 240, "linger": 420 },
+    "curve": [0.25, 0.8, 0.3, 1.0]
+  },
+  "metal": {
+    "name": { "vi": "Kim", "en": "Metal" },
+    "is": "bright, sharp at the edge, mirroring",
+    "moves": "answers at once, then rings and dies away",
+    "sounds": "a clear note with a long tail",
+    "ms": { "press": 60, "on": 160, "off": 240, "linger": 700 },
+    "curve": [0.0, 0.75, 0.15, 1.0]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": {
+    "vi": "Cinder",
+    "en": "Cinder"
+  },
+  "state": "draft",
+  "brief": {
+    "material": "Wood charcoal under its own ash",
+    "why": "Black coal takes light in and gives heat back. No other theme does that",
+    "story": "A fire banked under ash. It is quiet until a hand or a task wakes it",
+    "people": "Anyone who works long or at night in a dark window; the kit's own theme",
+    "never": "The patchy, half-done lava of the Ember theme: bright cracks beside black. Reflections. Pink or yellow",
+    "guessed": [
+      "people"
+    ]
+  },
+  "material": "coal",
+  "elements": [
+    "earth",
+    "fire"
+  ],
+  "own": "The face takes light in: where a hand rests, warmth spreads evenly through it and cools by itself.",
+  "sound": "fire",
+  "times": {
+    "press": {
+      "from": "earth"
+    },
+    "on": {
+      "from": "fire"
+    },
+    "off": {
+      "from": "fire"
+    },
+    "linger": {
+      "from": "fire"
+    }
+  },
+  "flames": {
+    "orange": "coal",
+    "red": "strontium",
+    "green": "copper",
+    "blue": "burning gas",
+    "violet": "potassium"
+  }
+}

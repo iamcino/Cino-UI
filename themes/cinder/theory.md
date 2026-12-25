@@ -1,0 +1,43 @@
+# Cinder
+
+What it is made of: [coal](../materials/coal.md). Elements: earth, because it is heavy, matt and still; fire, because it heats fast, cools slowly and gives its own light. A draft: nothing of it is in the kit before the owner has approved a sample.
+
+## Story
+
+A fire banked for the night. The window is cold ash and dark coal, and nothing in it asks for attention. A hand warms the place it rests on. A long task is a fire that is kept in.
+
+## Objects
+
+- The ground is fine ash. Cards are pieces of coal with a sawn edge. Trays are hollows in the ash.
+- A gauge is a bed of coal that heats from one end. A finished task is a layer of ash.
+- The setup is a hearth: laid, lit, burning evenly, banked.
+- True scale: ash is a fine powder, almost no grain at arm's length. One piece of coal is as large as a card.
+
+## What it does under a hand
+
+- Rest on it: one even, dim warmth around the pointer. It follows slowly and leaves a trail that cools.
+- Press: a short stop, and the heat rises one step.
+- Chosen: the piece glows evenly right through, words on it stay readable.
+- Let go: it cools through orange, red and dark red to black. Half a second, not longer.
+- At work: warmth breathes along the gauge, faster with more speed, as air does it.
+
+## Light and colour
+
+- Coal reflects nothing: no rim, no gloss, no highlight. Form comes from darker and lighter faces, a cut edge one step lighter, and a soft shadow.
+- All bright colour is heat. How bright says how hot; what is cold has no accent at all.
+- Five flames: orange (coal, the default), red (strontium), green (copper), blue (burning gas), violet (potassium). The accent of Windows goes to the nearest flame.
+- Light mode is white ash by daylight. A fire is hard to see by day, so what is chosen is a solid ember with white words, and warmth shows as a soft tint of the ash.
+
+## Never
+
+- No cracks, veins or patches of light. Heat is one smooth field.
+- No glow without a reason, and none that loops while the window rests.
+- No flames, sparks or smoke as decoration.
+- No pink and no yellow accent.
+- No pure black ground: edges and shadows would be lost.
+
+## Lessons
+
+- 25 December 2026, the owner, about Ember: bright here and black there, like lava that did not get there. Hence one even field.
+- The same day: coal takes light in and hardly bends or mirrors any. Hence no rims at all.
+- The same day: the accent should be a true colour of fire, and what does not fit goes. Hence five flames.
