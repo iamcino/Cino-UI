@@ -57,4 +57,7 @@ The thinner the ground, the denser the cards, so text on a card keeps at least 4
 
 - `BackdropMode::ClearGlass` uses an unpublished Windows function, which an update may change. Try it again over light and dark wallpapers.
 - With transparency effects off in Windows, or in high contrast, glass is a solid ground.
+- An app with its own `MaterialGround` in `WindowShell` must not turn on `ground: true`, or the veil is laid twice. Make the `background` of `WindowShell` transparent while `Material.clear` is on.
+- `Page.fade-edges` with a solid colour shows as a band on clear glass. Turn it off while `Material.clear` is on.
+- A list that opens over the whole window and has a ground of its own: hide the page below, or it shows through the glass.
 - The blur of the desktop is made by Windows. The kit does not blur what is inside the app.

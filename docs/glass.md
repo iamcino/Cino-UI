@@ -57,4 +57,7 @@ Nền càng trong thì thẻ càng đặc để bù lại, nên chữ trên th�
 
 - `BackdropMode::ClearGlass` dùng một hàm Windows không công bố, có thể đổi sau một bản cập nhật. Hãy thử lại trên nền sáng và tối.
 - Windows tắt hiệu ứng trong suốt, hoặc bật tương phản cao: kính thành nền đặc.
+- App tự đặt `MaterialGround` trong `WindowShell` thì đừng bật `ground: true`, nếu không lớp phủ bị đặt hai lần. Cho `background` của `WindowShell` trong suốt khi `Material.clear` bật.
+- `Page.fade-edges` với màu đặc hiện thành một dải trên kính trong. Tắt nó khi `Material.clear` bật.
+- Danh sách mở ra kín cửa sổ và có nền riêng: ẩn trang bên dưới, nếu không trang đó hiện qua kính.
 - Phần làm mờ desktop là của Windows. Kit không làm mờ nội dung bên trong app.

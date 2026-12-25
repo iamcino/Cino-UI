@@ -193,7 +193,7 @@ fn shade(d: f32, blur: f32) -> f32 {
     1. - sm(-blur, blur, d)
 }
 /// Long fibres of bast paper: thin curved hairs on a wrapping tile.
-pub(crate) struct Fibre(Vec<f32>);
+pub(crate) struct Fibre(pub(crate) Vec<f32>);
 const T: usize = 512;
 impl Fibre {
     fn new(n: usize) -> Self {

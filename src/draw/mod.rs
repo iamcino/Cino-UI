@@ -24,6 +24,8 @@ pub mod scene;
 pub mod season;
 #[cfg(feature = "draw")]
 pub mod sound;
+#[cfg(feature = "draw-gpu")]
+pub mod window;
 #[cfg(feature = "draw")]
 mod wool;
 

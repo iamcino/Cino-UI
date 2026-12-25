@@ -54,12 +54,50 @@ if gpu.ready() == Some(true) {
 - `ready()` trả `None` khi shader còn đang build. Trong lúc đó `scene::cpu::Cpu` vẽ được cùng cảnh.
 - Texture trả về là RGBA8, màu đã nhân với độ phủ (premultiplied).
 
+## Vẽ cả cửa sổ trong một hình
+
+`window::Painter` vẽ nền, thẻ, phím, đường ngăn và hình khác vào một texture. Lớp vỏ đặt texture đó dưới chữ. Đây là cách nên dùng cho một lớp vỏ mới.
+
+```rust
+use cino_ui::draw::{gpu::Card, material::{Kind, Part, Surface}};
+use cino_ui::draw::window::{Ground, Item, Painter, What, Window};
+
+let mut painter = Painter::on(Card { device, queue });
+let card = Surface {
+    kind: Kind::Glass, part: Part::Card,
+    width: 400.0, height: 130.0, radius: 18.0,
+    dark: false, accent: [0, 90, 200],
+    on: 0.0, press: 0.0, glow: 0.0, touch: (0.0, 0.0),
+    seed: 1,
+};
+let key = Surface { part: Part::Key, width: 116.0, height: 88.0, radius: 14.0, seed: 2, ..card };
+let items = [
+    Item { at: [20.0, 60.0], alpha: 1.0, what: What::Surface(card) },
+    Item { at: [36.0, 80.0], alpha: 1.0, what: What::Surface(key) },
+];
+if painter.ready(Kind::Glass) == Some(true) {
+    let texture = painter.draw(&Window {
+        kind: Kind::Glass, dark: false,
+        width: 440.0, height: 528.0, scale: 1.5,
+        ground: Ground::Clear(0.5), items: &items,
+    });
+}
+```
+
+- Thứ tự trong `items` là từ dưới lên trên. Mỗi miếng kính bẻ cong những gì đã vẽ trước nó: thẻ bẻ cong cảnh ở chân cửa sổ, phím bẻ cong thẻ.
+- Kính và Giấy được tính ngay trên card. Các chất liệu khác vẽ bằng CPU rồi được painter giữ lại; cách gọi giống nhau cho cả bảy.
+- `What::Picture` nhận texture của `scene::gpu`, `live::gpu` hoặc của app, màu đã nhân với độ phủ. `Part::Scene` cho cảnh ở chân cửa sổ.
+- `Ground::Clear` để desktop hiện qua Kính, và cần cửa sổ trong suốt. Desktop hiện thẳng, không bị bẻ cong, vì Windows không đưa hình của nó cho app.
+- Chỉ gọi `draw` khi có gì đó đổi. Texture trả về là cùng một cái cho tới khi đổi cỡ.
+- Gọi `ready` trước lúc đổi chất liệu để shader kịp build. Không có card thì vẽ từng bề mặt bằng `material::surface`.
+
 ## Có gì trong lõi
 
 | Module | Cho gì |
 |---|---|
 | `material` | Phím, thẻ, rãnh, nền, đường ngăn của bảy chất liệu |
 | `scene` | Cảnh cài đặt; `director` chuyển trạng thái thành chuyển động, `mark` vẽ logo và icon khay |
+| `window` | Cả cửa sổ trong một texture, kính bẻ cong thứ nằm sau |
 | `chart` | Hình của dải, ô và phép tìm ô dưới con trỏ |
 | `live` | Biểu đồ bằng chất liệu và giọt kính, vẽ trên card (`live::gpu::Painter`) |
 | `sound` | Âm thanh dạng số hoặc WAV |

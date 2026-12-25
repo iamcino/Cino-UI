@@ -26,7 +26,14 @@ pub(crate) enum Blend {
     Over,
     /// Lies on it; colours are multiplied by their cover.
     Layer,
+    /// Takes away as much as its cover says.
+    Room,
+    /// Is added to it.
+    Add,
 }
+
+const ROOM: BlendComponent = BlendComponent { src_factor: BlendFactor::Zero, dst_factor: BlendFactor::OneMinusSrcAlpha, operation: BlendOperation::Add };
+const ADD: BlendComponent = BlendComponent { src_factor: BlendFactor::One, dst_factor: BlendFactor::One, operation: BlendOperation::Add };
 
 /// A program that is being made ready. Direct3D takes its time over a long one, so that
 /// is not done while the window waits.
@@ -96,7 +103,12 @@ impl Card {
                 compilation_options: PipelineCompilationOptions::default(),
                 targets: &[Some(ColorTargetState {
                     format: PICTURE,
-                    blend: (blend == Blend::Layer).then_some(BlendState::PREMULTIPLIED_ALPHA_BLENDING),
+                    blend: match blend {
+                        Blend::Over => None,
+                        Blend::Layer => Some(BlendState::PREMULTIPLIED_ALPHA_BLENDING),
+                        Blend::Room => Some(BlendState { color: ROOM, alpha: ROOM }),
+                        Blend::Add => Some(BlendState { color: ADD, alpha: ADD }),
+                    },
                     write_mask: ColorWrites::ALL,
                 })],
             }),

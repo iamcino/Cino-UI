@@ -9,6 +9,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 ### Added
 
 - Phần vẽ của kit (chất liệu, cảnh, biểu đồ, giọt kính, âm thanh) dùng được mà không cần Slint: `cino_ui::draw` với feature `draw`, thêm `draw-gpu` để vẽ trên card đồ hoạ. App dùng Slint không phải sửa gì, hình giống hệt. Xem `docs/core.md`. / What the kit draws (materials, scenes, charts, the drop of glass, sounds) can be used without Slint: `cino_ui::draw` with the feature `draw`, and `draw-gpu` for the graphics card. An app with Slint changes nothing and looks exactly the same. See `docs/core.en.md`.
+- `draw::window` vẽ cả cửa sổ thành một texture trên card đồ hoạ, để Kính thật sự bẻ cong cảnh và thẻ nằm sau nó. Dành cho lớp vỏ dùng toolkit khác Slint; component của kit chưa đổi. Xem `docs/core.md`. / `draw::window` draws a whole window into one texture on the graphics card, so Glass really bends the scene and the card behind it. It is for shells on a toolkit other than Slint; the components of the kit are unchanged. See `docs/core.en.md`.
 
 ## [0.20.0] - 2026-12-25
 
