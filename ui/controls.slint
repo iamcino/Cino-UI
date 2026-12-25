@@ -984,7 +984,7 @@ export component EmptyState {
                 SmoothRect {
                     width: parent.width;
                     height: parent.height;
-                    fill: Theme.group-alt;
+                    fill: Material.quiet;
                     stroke: Theme.separator;
                     stroke-width: 1px;
                 }
@@ -1040,7 +1040,7 @@ export component Skeleton inherits Rectangle {
         width: parent.width;
         height: parent.height;
         radius: min(root.radius, parent.height / 2);
-        fill: Theme.control-off;
+        fill: Material.groove;
         opacity: root.dim ? 0.45 : 0.9;
         animate opacity { duration: Motion.reduced ? 0ms : 900ms; easing: ease-in-out; }
     }

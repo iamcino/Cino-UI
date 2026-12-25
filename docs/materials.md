@@ -75,7 +75,7 @@ Danh sách đủ các thành phần nằm ở [Component](components.md#chất-l
 
 ## Các control cũng theo
 
-Khi đã gọi `bind_materials!`, các control thường cũng làm từ chất liệu: nút, field, `Slider`, `Checkbox`, `RadioRow`, `ComboBox`, menu, tooltip, hộp thoại, bảng. App không phải sửa gì. Khi tự vẽ, dùng `Material.sheet` (tấm nổi), `Material.hover` và `Material.chosen` (dòng dưới con trỏ, dòng được chọn), và `MaterialIcon` cho icon.
+Khi đã gọi `bind_materials!`, các control thường cũng làm từ chất liệu: nút, field, `Slider`, `Checkbox`, `RadioRow`, `ComboBox`, menu, tooltip, hộp thoại, bảng. App không phải sửa gì. Khi tự vẽ, dùng `Material.sheet` (tấm nổi), `Material.hover` và `Material.chosen` (dòng dưới con trỏ, dòng được chọn), `Material.quiet` (mảng nhỏ yên), `Material.mark` trên `Material.groove` (vạch phẳng), và `MaterialIcon` cho icon.
 
 ## Giọt kính
 

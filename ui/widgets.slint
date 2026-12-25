@@ -138,6 +138,7 @@ export component GroupBox {
                 font-size: Theme.fs-heading;
                 font-weight: 600;
                 color: Material.ink;
+                wrap: word-wrap;
             }
         }
         // The card is the shared GlassSurface: one card finish for every card.
@@ -174,7 +175,7 @@ export component ListRow {
     in property <string> label;
     callback clicked();
     callback double-clicked();
-    min-height: 44px - Theme.density-cut;
+    min-height: 44px - Theme.density-cut + Theme.line-grow;
     accessible-role: list-item;
     accessible-label: root.label;
     accessible-item-selected: root.selected;
@@ -257,45 +258,59 @@ export component Row {
     in property <string> subtitle;
     // Extra left inset for a child row under a parent switch.
     in property <length> indent: 0px;
-    HorizontalLayout {
-        padding-left: Theme.sp-4 + root.indent;
-        padding-right: Theme.sp-4;
-        padding-top: Theme.sp-2;
-        padding-bottom: Theme.sp-2;
-        spacing: Theme.sp-4;
-        // Text column takes the free width so labels stay flush left and the
-        // trailing control stays flush right on every row.
-        VerticalLayout {
-            alignment: center;
-            horizontal-stretch: 1;
-            spacing: 2px;
-            Text {
-                text: root.title;
-                color: Material.ink;
-                font-size: Theme.fs-body;
-                line-height-factor: Theme.lh-body;
-                font-weight: 500;
-            }
-            if root.subtitle != "": Text {
-                text: root.subtitle;
-                color: Material.ink2;
-                font-size: Theme.fs-sub;
-                line-height-factor: Theme.lh-sub;
-                wrap: word-wrap;
-            }
+
+    // Placed by hand rather than by a layout, because the control moves below its title
+    // when large text leaves no room for both beside each other.
+    property <length> start: Theme.sp-4 + root.indent;
+    property <length> room: max(0px, root.width - root.start - Theme.sp-4);
+    // At the normal text size a control may narrow down to its smallest; large text gets
+    // the width it asks for.
+    property <length> wanted: Theme.text-scale > 1 ? controls.preferred-width : controls.min-width;
+    // A small control, such as a switch, always stays beside its title, which wraps.
+    property <bool> stacked: root.width > 0px && root.wanted > 120px && heading.preferred-width + Theme.sp-4 + root.wanted > root.room;
+    property <length> controls-width: root.stacked ? min(controls.preferred-width, root.room)
+        : clamp(controls.preferred-width, controls.min-width, max(controls.min-width, root.room - Theme.sp-4 - heading.preferred-width));
+    // One-line rows are 48px high (44px compact).
+    property <length> content-height: root.stacked ? words.preferred-height + Theme.sp-2 + controls.preferred-height
+        : max(36px - Theme.density-cut, max(words.preferred-height, controls.preferred-height));
+    min-width: root.start + Theme.sp-4 + max(120px, controls.min-width);
+    preferred-width: root.start + heading.preferred-width + Theme.sp-4 + controls.preferred-width + Theme.sp-4;
+    min-height: root.content-height + 2 * Theme.sp-2;
+    preferred-height: self.min-height;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+
+    // The words take the free width, so labels stay flush left and the
+    // control stays flush right on every row.
+    words := VerticalLayout {
+        x: root.start;
+        y: root.stacked ? (root.height - root.content-height) / 2 : (root.height - self.height) / 2;
+        width: root.stacked || controls.preferred-width <= 0px ? root.room : max(0px, root.room - Theme.sp-4 - root.controls-width);
+        height: self.preferred-height;
+        spacing: 2px;
+        heading := Text {
+            text: root.title;
+            color: Material.ink;
+            font-size: Theme.fs-body;
+            line-height-factor: Theme.lh-body;
+            font-weight: 500;
+            wrap: word-wrap;
         }
-        // Keeps one-line rows at 48px (44px compact). Set on the row itself, a min-height
-        // would replace the layout's own and wrapped subtitles would spill
-        // out of the group.
-        VerticalLayout {
-            alignment: center;
-            horizontal-stretch: 0;
-            min-height: 36px - Theme.density-cut;
-            HorizontalLayout {
-                spacing: 8px;
-                @children
-            }
+        if root.subtitle != "": Text {
+            text: root.subtitle;
+            color: Material.ink2;
+            font-size: Theme.fs-sub;
+            line-height-factor: Theme.lh-sub;
+            wrap: word-wrap;
         }
+    }
+    controls := HorizontalLayout {
+        x: root.stacked ? root.start : root.start + root.room - self.width;
+        y: root.stacked ? words.y + words.height + Theme.sp-2 : (root.height - self.height) / 2;
+        width: root.controls-width;
+        height: self.preferred-height;
+        spacing: 8px;
+        @children
     }
 }
 
@@ -364,8 +379,10 @@ export component Segmented {
     }
 
     height: Theme.h-control + Theme.line-grow;
-    // Grows with the text size (equal-width segments would clip labels).
-    min-width: (root.options.length > 2 ? 210px : 208px) * (Theme.fs-body / 14px);
+    // Wants more room as the text grows (equal-width segments would clip labels), but gives
+    // way in a narrow window, where the labels are shortened.
+    min-width: root.options.length > 2 ? 210px : 208px;
+    preferred-width: self.min-width * (Theme.fs-body / 14px);
     Rectangle {
         opacity: root.enabled ? 1.0 : 0.6;
 
@@ -1002,7 +1019,7 @@ export component TextField {
             height: parent.height;
             radius: Theme.r-control;
             fill: Theme.group-alt;
-            stroke: input.has-focus ? Material.fill : Theme.separator;
+            stroke: input.has-focus ? Material.fill : Theme.control-off-ring;
             stroke-width: 1px;
         }
 
@@ -1288,7 +1305,7 @@ export component PowerButton {
         width: parent.width;
         height: parent.height;
         source: @image-url("glyphs/power-disc.svg");
-        colorize: root.active ? Material.fill : Theme.group;
+        colorize: root.active ? Material.fill : Material.drawn ? Material.sheet : Theme.group;
         image-fit: contain;
     }
     if !root.active: Rectangle {
@@ -1300,7 +1317,7 @@ export component PowerButton {
             width: parent.width;
             height: parent.height;
             fill: transparent;
-            stroke: Theme.control-off-ring;
+            stroke: Material.drawn ? Material.ink2 : Theme.control-off-ring;
             stroke-width: 2px;
         }
     }
@@ -1408,7 +1425,7 @@ export component Badge {
         SmoothRect {
             width: parent.width;
             height: parent.height;
-            fill: root.tone == BadgeTone.neutral ? Theme.group-alt
+            fill: root.tone == BadgeTone.neutral ? Material.quiet
                 // Glass: nearly solid, or the wallpaper shows through and
                 // the text loses its contrast.
                 : root.color.with-alpha(0.10);
@@ -1492,7 +1509,7 @@ export component ProgressBar inherits Rectangle {
     in property <bool> enabled: true;
     // Thickness of the bar, e.g. 6px in a list row.
     in property <length> bar-height: 8px;
-    height: root.label == "" ? root.bar-height : 22px + root.bar-height;
+    height: root.label == "" ? root.bar-height : 22px + Theme.line-grow + root.bar-height;
     // Percent, 0 to 100. Indeterminate reports no value. Paused and error
     // are read as the description.
     accessible-role: progress-indicator;
@@ -1525,15 +1542,13 @@ export component ProgressBar inherits Rectangle {
                 height: root.bar-height;
                 background: transparent;
                 if Material.drawn: MaterialBar { width: 100%; height: 100%; part: root.indeterminate ? 0 : root.shown; tinted: root.state != ProgressState.normal; tint: root.ink; }
-                if Material.drawn && root.indeterminate: MaterialSurface {
+                if Material.drawn && root.indeterminate: MaterialBar {
                     width: parent.width * 0.35;
                     height: 100%;
                     x: root.phase ? parent.width - self.width : 0px;
                     animate x { duration: 1200ms; easing: ease-in-out; }
-                    part: MaterialPart.key;
-                    on: 1;
-                    radius: Material.paper ? 1.5px : self.height / 2;
-                    seed: 4;
+                    part: 1;
+                    groove: false;
                 }
                 if !Material.drawn: Rectangle {
                     width: 100%;
@@ -1583,6 +1598,46 @@ export component ProgressBar inherits Rectangle {
             running: !Motion.reduced && root.indeterminate && root.enabled;
             triggered => { root.phase = !root.phase; }
         }
+    }
+}
+
+// A number and its unit that get smaller, down to 16px, before they are cut.
+component Figure inherits Rectangle {
+    in property <string> value;
+    in property <string> unit;
+    in property <length> size;
+    in property <color> ink;
+    // Width of the number at its full size, with its unit.
+    out property <length> full: probe.preferred-width + root.beside;
+    property <length> beside: root.unit == "" ? 0px : 4px + of.preferred-width;
+    property <length> fitted: root.width <= 0px || root.width >= root.full ? root.size
+        : clamp(root.size * 0.98 * (max(0px, root.width - root.beside) / max(1px, probe.preferred-width)), min(root.size, 16px), root.size);
+    min-width: 0px;
+    preferred-width: root.full;
+    min-height: probe.preferred-height;
+    preferred-height: self.min-height;
+    vertical-stretch: 0;
+    probe := Text { visible: false; text: root.value; font-size: root.size; font-weight: 600; }
+    number := Text {
+        x: 0px;
+        width: min(self.preferred-width, max(0px, root.width - root.beside));
+        height: 100%;
+        text: root.value;
+        font-size: root.fitted;
+        font-weight: 600;
+        color: root.ink;
+        overflow: elide;
+        vertical-alignment: bottom;
+    }
+    of := Text {
+        x: number.width + 4px;
+        width: self.preferred-width;
+        height: 100%;
+        visible: root.unit != "";
+        text: root.unit;
+        font-size: Theme.fs-sub;
+        color: Material.ink2;
+        vertical-alignment: bottom;
     }
 }
 
@@ -1657,23 +1712,7 @@ export component StatTile inherits Rectangle {
                     overflow: elide;
                 }
             }
-            HorizontalLayout {
-                spacing: 4px;
-                alignment: start;
-                Text {
-                    text: root.value;
-                    font-size: Theme.fs-title - 1px;
-                    font-weight: 600;
-                    color: root.value-color;
-                    overflow: elide;
-                }
-                if root.unit != "": Text {
-                    text: root.unit;
-                    font-size: Theme.fs-sub;
-                    color: Material.ink2;
-                    vertical-alignment: center;
-                }
-            }
+            Figure { value: root.value; unit: root.unit; size: Theme.fs-title - 1px; ink: root.value-color; }
             if root.note != "": Text {
                 text: root.note;
                 font-size: Theme.fs-sub;
@@ -1681,33 +1720,33 @@ export component StatTile inherits Rectangle {
                 overflow: elide;
             }
         }
-        if !root.dense: HorizontalLayout {
-            padding-left: Theme.sp-4;
-            padding-right: Theme.sp-4;
-            padding-top: Theme.sp-3;
-            padding-bottom: Theme.sp-3;
-            spacing: Theme.sp-2;
-            VerticalLayout {
-                horizontal-stretch: 1;
-                alignment: center;
+        // Placed by hand: what stands beside the number makes way for it, which a layout
+        // cannot decide from its own width.
+        if !root.dense: Rectangle {
+            property <length> room: max(0px, self.width - 2 * Theme.sp-4);
+            property <length> spark: root.sparkline-commands != "" ? 56px : 0px;
+            property <length> delta: root.delta != "" ? change.preferred-width : 0px;
+            property <bool> spark-fits: self.spark > 0px && figure.full + Theme.sp-2 + max(self.spark, self.delta) <= self.room;
+            property <bool> delta-fits: self.delta > 0px && figure.full + Theme.sp-2 + self.delta <= self.room;
+            property <length> beside: max(self.spark-fits ? self.spark : 0px, self.delta-fits ? self.delta : 0px);
+            min-width: 2 * Theme.sp-4 + 48px;
+            preferred-width: 2 * Theme.sp-4 + figure.full + (max(self.spark, self.delta) > 0px ? Theme.sp-2 + max(self.spark, self.delta) : 0px);
+            min-height: words.preferred-height + 2 * Theme.sp-3;
+            preferred-height: self.min-height;
+            words := VerticalLayout {
+                x: Theme.sp-4;
+                y: (parent.height - self.height) / 2;
+                width: parent.room - (parent.beside > 0px ? parent.beside + Theme.sp-2 : 0px);
+                height: self.preferred-height;
                 spacing: 2px;
-                HorizontalLayout {
-                    alignment: start;
-                    spacing: 4px;
-                    Text {
-                        text: root.value;
-                        font-size: Theme.fs-display - 2px;
-                        font-weight: 600;
-                        color: root.value-color;
-                        overflow: elide;
-                        vertical-alignment: bottom;
-                    }
-                    if root.unit != "": Text {
-                        text: root.unit;
-                        font-size: Theme.fs-sub;
-                        color: Material.ink2;
-                        vertical-alignment: bottom;
-                    }
+                figure := Figure { value: root.value; unit: root.unit; size: Theme.fs-display - 2px; ink: root.value-color; }
+                // No room beside the number: the change goes under it.
+                if root.delta != "" && !parent.delta-fits: Text {
+                    text: root.delta;
+                    font-size: Theme.fs-caption;
+                    font-weight: 600;
+                    color: root.delta-color;
+                    overflow: elide;
                 }
                 if root.note != "": Text {
                     text: root.note;
@@ -1737,32 +1776,69 @@ export component StatTile inherits Rectangle {
                     wrap: word-wrap;
                 }
             }
-            if root.sparkline-commands != "" || root.delta != "": VerticalLayout {
-                alignment: center;
-                spacing: 4px;
-                if root.sparkline-commands != "": Path {
-                    width: 56px;
-                    height: 22px;
-                    viewbox-x: 0;
-                    viewbox-y: 0;
-                    viewbox-width: 100;
-                    viewbox-height: 32;
-                    commands: root.sparkline-commands;
-                    stroke: root.delta-color;
-                    stroke-width: 2px;
-                    stroke-line-cap: round;
-                    stroke-line-join: round;
-                    fill: transparent;
-                }
-                if root.delta != "": Text {
-                    text: root.delta;
-                    font-size: Theme.fs-caption;
-                    font-weight: 600;
-                    color: root.delta-color;
-                    horizontal-alignment: right;
-                }
+            property <length> stack: (self.spark-fits ? 22px : 0px) + (self.spark-fits && self.delta-fits ? 4px : 0px) + (self.delta-fits ? change.preferred-height : 0px);
+            if self.spark-fits: Path {
+                x: parent.width - Theme.sp-4 - self.width;
+                y: (parent.height - parent.stack) / 2;
+                width: 56px;
+                height: 22px;
+                viewbox-x: 0;
+                viewbox-y: 0;
+                viewbox-width: 100;
+                viewbox-height: 32;
+                commands: root.sparkline-commands;
+                stroke: root.delta-color;
+                stroke-width: 2px;
+                stroke-line-cap: round;
+                stroke-line-join: round;
+                fill: transparent;
+            }
+            change := Text {
+                x: parent.width - Theme.sp-4 - self.width;
+                y: (parent.height + parent.stack) / 2 - self.height;
+                width: self.preferred-width;
+                height: self.preferred-height;
+                visible: parent.delta-fits;
+                text: root.delta;
+                font-size: Theme.fs-caption;
+                font-weight: 600;
+                color: root.delta-color;
             }
         }
+    }
+}
+
+// The stroke of a ring on the circle of radius 40 in a box of 100, from the top.
+component RingArc inherits Path {
+    in property <length> size;
+    in property <length> thick;
+    // Where the centre stands.
+    in property <length> at;
+    in property <float> end-x;
+    in property <float> end-y;
+    in property <bool> large;
+    in property <color> colour;
+    x: root.at - self.width / 2;
+    y: root.at - self.height / 2;
+    width: root.size;
+    height: root.size;
+    viewbox-x: 0;
+    viewbox-y: 0;
+    viewbox-width: 100;
+    viewbox-height: 100;
+    stroke: root.colour;
+    stroke-width: root.thick;
+    stroke-line-cap: round;
+    fill: transparent;
+    MoveTo { x: 50; y: 10; }
+    ArcTo {
+        x: root.end-x;
+        y: root.end-y;
+        radius-x: 40;
+        radius-y: 40;
+        x-rotation: 0;
+        large-arc: root.large;
+        sweep: true;
     }
 }
 
@@ -1770,7 +1846,7 @@ export component StatTile inherits Rectangle {
 // refractive droplet riding the active tip of the arc.
 export component RingProgress {
     in property <float> value: 0.5;
-    in property <color> color: Material.fill;
+    in property <color> color: Material.mark;
     in property <string> center-text: Math.round(clamp(root.value, 0.0, 1.0) * 100) + "%";
     in property <length> size: 68px;
     in property <length> stroke-width: 7px;
@@ -1804,34 +1880,15 @@ export component RingProgress {
         width: 2 * root.track-outer;
         height: 2 * root.track-outer;
         fill: transparent;
-        stroke: Material.drawn ? Material.ink.with-alpha(0.13) : Theme.control-off;
+        stroke: Material.groove;
         stroke-width: root.stroke-width;
     }
 
-    if root.clamped > 0.005: Path {
-        x: 0px;
-        y: 0px;
-        width: 100%;
-        height: 100%;
-        viewbox-x: 0;
-        viewbox-y: 0;
-        viewbox-width: 100;
-        viewbox-height: 100;
-        stroke: root.color;
-        stroke-width: root.stroke-width;
-        stroke-line-cap: round;
-        fill: transparent;
-        MoveTo { x: 50; y: 10; }
-        ArcTo {
-            x: root.end-x;
-            y: root.end-y;
-            radius-x: 40;
-            radius-y: 40;
-            x-rotation: 0;
-            large-arc: root.sweep-frac > 0.5;
-            sweep: true;
-        }
-    }
+    // Two strokes, one a little wider and half as strong: on a dense screen FemtoVG gives a
+    // path only half a pixel of soft edge, and the curve would step.
+    property <length> soft: min(0.5px, 0.5phx);
+    if root.clamped > 0.005: RingArc { size: root.size + root.soft; thick: root.stroke-width + root.soft; at: root.size / 2; end-x: root.end-x; end-y: root.end-y; large: root.sweep-frac > 0.5; colour: root.color.with-alpha(root.color.alpha / 510); }
+    if root.clamped > 0.005: RingArc { size: root.size - root.soft; thick: root.stroke-width - root.soft; at: root.size / 2; end-x: root.end-x; end-y: root.end-y; large: root.sweep-frac > 0.5; colour: root.color; }
 
     Text {
         x: 0px;
@@ -1839,7 +1896,7 @@ export component RingProgress {
         width: 100%;
         height: 100%;
         text: root.center-text;
-        font-size: Theme.fs-heading;
+        font-size: min(Theme.fs-heading, root.size * 0.24);
         font-weight: 600;
         color: Material.ink;
         horizontal-alignment: center;
@@ -1860,7 +1917,7 @@ export struct BarDatum {
 // ("12 GB"). Highlighted bars add "highlighted".
 export component MiniBarChart {
     in property <[BarDatum]> bars;
-    in property <color> accent: Material.fill;
+    in property <color> accent: Material.mark;
     in property <length> bar-height: 72px;
     in property <string> title: Lang.t("Biểu đồ cột", "Bar chart");
     in property <[string]> value-texts: [];
@@ -1895,7 +1952,7 @@ export component MiniBarChart {
                             width: parent.width;
                             height: parent.height;
                             radius: 8px;
-                            fill: Theme.chart-track;
+                            fill: Material.drawn ? Material.groove : Theme.chart-track;
                         }
 
                         Rectangle {
@@ -1905,7 +1962,7 @@ export component MiniBarChart {
                             border-radius: 8px;
                             background: b.highlight
                                 ? @linear-gradient(180deg, root.accent 0%, root.accent.with-alpha(0.72) 100%)
-                                : Theme.chart-bar;
+                                : Material.drawn ? Material.ink2.with-alpha(0.6) : Theme.chart-bar;
                         }
                     }
                 }

@@ -426,7 +426,7 @@ export component NavRail {
     in property <length> top-inset: 0px;
     callback selected(int);
     callback fab-clicked();
-    width: root.expanded ? 220px : 96px;
+    width: root.expanded ? Theme.side-pane : 96px;
     animate width { duration: Motion.base; easing: Curves.decelerate; }
     accessible-role: tab-list;
     accessible-label: root.label;

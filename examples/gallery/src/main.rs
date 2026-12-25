@@ -1066,6 +1066,8 @@ fn render_pages(args: &[String], dir: &Path) -> Result<(), slint::PlatformError>
         commit: env!("CINO_UI_CAPTURE_COMMIT").into(),
         ..Default::default()
     };
+    // --material 0..6 dresses every page, --text 1.0..2.25 is the text size.
+    let dressed: Option<i32> = arg_value(args, "--material").and_then(|v| v.parse().ok());
     for page in pages.split(',') {
         for v in cino_ui::render::VARIANTS {
             let ui = GalleryWindow::new()?;
@@ -1080,11 +1082,14 @@ fn render_pages(args: &[String], dir: &Path) -> Result<(), slint::PlatformError>
                 "glass" => 1,
                 "paper" => 2,
                 "ink" => 3,
-                _ => 0,
+                _ => dressed.unwrap_or(0),
             });
             let (index, dialog, sheet) = gallery_capture_state(page);
             ui.set_page(index);
-            ui.global::<Material>().set_bound(index >= 8);
+            ui.global::<Material>().set_bound(index >= 8 || dressed.is_some());
+            if let Some(v) = arg_value(args, "--text").and_then(|v| v.parse::<f32>().ok()) {
+                ui.global::<Theme>().set_text_scale(v);
+            }
             ui.set_dialog_open(dialog);
             ui.set_sheet_open(sheet);
             ui.set_mobile_sheet_open(page == "mobile-sheet");

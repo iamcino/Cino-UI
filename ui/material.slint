@@ -131,6 +131,12 @@ export global Material {
         : root.clear ? root.veil.with-alpha(max(0.24, root.card-cover))
         : root.set.ink.with-alpha(Theme.dark ? 0.05 : 0.035);
     out property <color> pane-edge: root.drawn ? root.set.ink.with-alpha(Theme.dark ? 0.12 : 0.09) : Theme.sidebar-edge;
+    // A flat mark that has to be seen at a glance, as in a thin bar or a ring, and the
+    // groove it runs in: 3:1 and more between the two.
+    out property <color> mark: root.own ? root.set.strong : Theme.accent-text;
+    out property <color> groove: root.drawn ? root.set.ink.with-alpha(0.13) : Theme.control-off;
+    // A small quiet plate on a card: a badge, a pill, the circle of an empty state.
+    out property <color> quiet: root.drawn ? root.set.ink.with-alpha(Theme.dark ? 0.08 : 0.06) : Theme.group-alt;
     // The quiet wash under the pointer, and the one on what is chosen.
     out property <color> hover: root.drawn ? root.set.ink.with-alpha(Theme.dark ? 0.09 : 0.055) : Theme.sidebar-hover;
     out property <color> chosen: root.drawn ? root.words.with-alpha(Theme.dark ? 0.17 : 0.11) : Theme.sidebar-sel;
@@ -153,6 +159,43 @@ export global Material {
     out property <duration> wet-time: Motion.reduced ? 0ms : root.shape.linger;
 }
 
+// A large painted picture. While its size keeps changing, as when a window is dragged by
+// its edge, the picture it has is stretched, and a sharp one is drawn once the size rests:
+// painting a whole window anew at every step cannot keep up with the hand. The first two
+// changes are sharp at once: a window that opens, or jumps to another size, never shows a
+// stretched picture.
+component SteadyImage inherits Image {
+    in property <length> wide;
+    in property <length> tall;
+    // The size to paint.
+    out property <length> paint-width: root.kept-width > 0px ? root.kept-width : root.wide;
+    out property <length> paint-height: root.kept-width > 0px ? root.kept-height : root.tall;
+    property <length> kept-width: 0px;
+    property <length> kept-height: 0px;
+    // Both sides in one number, so a drag by the corner is one change.
+    property <float> measure: root.wide / 1px * 16384 + root.tall / 1px;
+    image-fit: ImageFit.fill;
+    property <int> steps: 0;
+    changed measure => {
+        root.steps += 1;
+        if (root.steps == 2) {
+            root.kept-width = root.wide;
+            root.kept-height = root.tall;
+        }
+        rest.start();
+        rest.restart();
+    }
+    rest := Timer {
+        interval: 140ms;
+        running: false;
+        triggered => {
+            self.stop();
+            root.steps = 0;
+            root.kept-width = 0px;
+        }
+    }
+}
+
 // One surface of the material. It takes the size it is given.
 export component MaterialSurface inherits Rectangle {
     in property <MaterialPart> part: MaterialPart.card;
@@ -172,14 +215,25 @@ export component MaterialSurface inherits Rectangle {
         radius: root.radius;
         fill: Material.veil.with-alpha(Material.card-cover);
     }
-    if Material.drawn && !(Material.ink-kind && root.part == MaterialPart.card): Image {
+    // A key is small and changes under the finger: always drawn as it is.
+    if Material.drawn && root.part == MaterialPart.key: Image {
         x: -24px;
         y: -24px;
         width: root.width + 48px;
         height: root.height + 48px;
         image-fit: ImageFit.fill;
-        source: Material.surface(Material.kind, root.part == MaterialPart.key ? 0 : root.part == MaterialPart.card ? 1 : root.part == MaterialPart.well ? 2 : root.part == MaterialPart.scene ? 3 : 4,
-            root.width, root.height, root.radius, Theme.dark, Material.fill, root.on, root.press, root.glow, root.touch-x, root.touch-y, root.seed, 1px / 1phx);
+        source: Material.surface(Material.kind, 0, root.width, root.height, root.radius, Theme.dark, Material.fill,
+            root.on, root.press, root.glow, root.touch-x, root.touch-y, root.seed, 1px / 1phx);
+    }
+    if Material.drawn && root.part != MaterialPart.key && !(Material.ink-kind && root.part == MaterialPart.card): SteadyImage {
+        x: -24px;
+        y: -24px;
+        width: root.width + 48px;
+        height: root.height + 48px;
+        wide: root.width;
+        tall: root.height;
+        source: Material.surface(Material.kind, root.part == MaterialPart.card ? 1 : root.part == MaterialPart.well ? 2 : root.part == MaterialPart.scene ? 3 : 4,
+            self.paint-width, self.paint-height, root.radius, Theme.dark, Material.fill, root.on, root.press, root.glow, root.touch-x, root.touch-y, root.seed, 1px / 1phx);
     }
     if !Material.drawn && root.part != MaterialPart.scene && root.part != MaterialPart.frame: SmoothRect {
         width: root.width;
@@ -205,11 +259,12 @@ export component MaterialGround inherits Rectangle {
     // free of text; 100px to 120px suits a small window.
     in property <length> foot: 0px;
     if !Material.drawn: Rectangle { background: Theme.window-bg; }
-    if Material.drawn && !root.clear: Image {
+    if Material.drawn && !root.clear: SteadyImage {
         width: 100%;
         height: 100%;
-        image-fit: ImageFit.fill;
-        source: Material.ground(Material.kind, root.width, root.height, Theme.dark, 1px / 1phx);
+        wide: root.width;
+        tall: root.height;
+        source: Material.ground(Material.kind, self.paint-width, self.paint-height, Theme.dark, 1px / 1phx);
     }
     if root.clear: Rectangle {
         background: Material.veil.with-alpha(root.veil);
@@ -541,7 +596,8 @@ export component MaterialTick inherits Rectangle {
 }
 
 // How far something is, as the material shows it: colour in a groove. In ink
-// one stroke over a thin line. No input of its own.
+// one stroke over a thin line. A thin bar has no room for grain and light, so it is flat,
+// in `Material.mark`, which is told from the groove at 3:1 and more in every material. No input of its own.
 export component MaterialBar inherits Rectangle {
     // 0 to 1.
     in property <float> part;
@@ -552,9 +608,14 @@ export component MaterialBar inherits Rectangle {
     property <length> corner: Material.paper ? 1.5px : root.height / 2;
     // Whole pixels, so a slow bar does not draw a new picture for nothing.
     property <length> reach: max(root.height, round(root.width * clamp(root.part, 0, 1) / 1px) * 1px);
-    if root.groove && !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.well; radius: root.corner; seed: 3; }
+    property <bool> thin: root.height < 12px;
+    if root.groove && !Material.ink-kind && root.thin: SmoothRect { width: 100%; height: 100%; radius: root.corner; fill: Material.groove; }
+    if root.groove && !Material.ink-kind && !root.thin: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.well; radius: root.corner; seed: 3; }
     if root.groove && Material.ink-kind: Rectangle { y: (root.height - 1px) / 2; height: 1px; background: Material.ink.with-alpha(0.45); }
-    if root.part > 0 && !root.tinted: MaterialSurface { x: 0px; width: root.reach; height: 100%; part: MaterialPart.key; on: 1; radius: root.corner; seed: 4; }
+    if root.part > 0 && !root.tinted && root.thin: SmoothRect { x: 0px; width: root.reach; height: 100%; radius: root.corner; fill: Material.mark; }
+    if root.part > 0 && !root.tinted && !root.thin: MaterialSurface { x: 0px; width: root.reach; height: 100%; part: MaterialPart.key; on: 1; radius: root.corner; seed: 4; }
+    // By night a deep colour in a dark groove needs an edge to be told from it.
+    if root.part > 0 && !root.tinted && !root.thin && Theme.dark && !Material.ink-kind: SmoothRect { x: 0px; width: root.reach; height: 100%; radius: root.corner; fill: transparent; stroke: Material.mark; stroke-width: 1px; }
     if root.part > 0 && root.tinted: SmoothRect { x: 0px; width: root.reach; height: 100%; radius: root.corner; fill: root.tint; }
 }
 

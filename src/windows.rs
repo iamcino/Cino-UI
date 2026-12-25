@@ -1913,6 +1913,16 @@ pub fn text_scale_factor() -> f32 {
     crate::accessibility::text_scale_from_percent((rc == 0).then_some(value))
 }
 
+/// Whether "Animation effects" (Settings > Accessibility > Visual effects) is
+/// on. True when Windows does not say. Re-read on WM_SETTINGCHANGE.
+pub fn is_animation_enabled() -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{SystemParametersInfoW, SPI_GETCLIENTAREAANIMATION};
+    let mut on: windows_sys::core::BOOL = 1;
+    // SAFETY: this action writes one BOOL to the pointer it is given.
+    let ok = unsafe { SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &mut on as *mut _ as *mut _, 0) };
+    ok == 0 || on != 0
+}
+
 /// True when the OS asks for solid, high-contrast surfaces (either
 /// `EnableTransparency == 0` or High Contrast mode is enabled).
 pub fn should_reduce_transparency() -> bool {

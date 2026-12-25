@@ -27,6 +27,9 @@ Should look at:
 
 - The ground of the sidebar follows the material in use.
 - `MobileTabBar` and the other bars on phones are docked by default. Set `floating: true` for the capsule.
+- `AppLayout.sidebar-width: 220px` should become `Theme.side-pane`, because `Sidebar` now grows with the Windows text size (up to 300px). At 100% it is still 220px.
+- An app that builds `OsSettings { ... }` itself adds `reduced_motion`. With a reduced motion choice of its own: `bootstrap!` sets `Motion.reduced` only when Windows changes, so apply the app's choice after `bootstrap!`.
+- A `Row` with a wide control puts it below its label when there is no room beside it.
 - A card in a card, such as `DataTable` in `GroupBox`: set `framed: false` on the `GroupBox`.
 
 Can turn on: `WindowShell { ground: true; }` and the desktop through the glass, see [Glass](glass.en.md).

@@ -27,6 +27,9 @@ Nên xem lại:
 
 - Nền thanh bên đi theo chất liệu đang dùng.
 - `MobileTabBar` và các thanh trên điện thoại dính cạnh theo mặc định. Muốn dạng viên nang thì đặt `floating: true`.
+- `AppLayout.sidebar-width: 220px` nên thành `Theme.side-pane`, vì `Sidebar` nay rộng theo cỡ chữ Windows (tới 300px). Ở 100% vẫn là 220px.
+- App tự tạo `OsSettings { ... }` cần thêm `reduced_motion`. App có mục giảm chuyển động riêng: `bootstrap!` chỉ đặt `Motion.reduced` khi Windows đổi, nên đặt lựa chọn của app sau `bootstrap!`.
+- Hàng `Row` có control rộng sẽ xếp control xuống dưới nhãn khi chật.
 - Thẻ lồng trong thẻ, ví dụ `DataTable` trong `GroupBox`: đặt `framed: false` cho `GroupBox`.
 
 Có thể bật thêm: `WindowShell { ground: true; }` và desktop hiện qua kính, xem [Kính](glass.md).

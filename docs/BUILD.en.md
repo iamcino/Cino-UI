@@ -56,7 +56,7 @@ No display needed; works on Linux:
 cargo run -p cino-ui-gallery -- --render shots --pages controls,inputs --size 1100x760 --scale 2
 ```
 
-Each page gives four pictures: light, dark, Vietnamese, English. Add `--compact` or `--touch` to change the density. An app can do the same with the `render` feature.
+Each page gives four pictures: light, dark, Vietnamese, English. Add `--compact` or `--touch` to change the density, `--text 2.25` for the text size, `--material 0` to `6` to dress every page in that material. An app can do the same with the `render` feature.
 
 The pictures in the README and docs come from one command. Run it again when the look of the kit changes:
 

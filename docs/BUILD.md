@@ -56,7 +56,7 @@ Không cần màn hình, chạy được trên Linux:
 cargo run -p cino-ui-gallery -- --render shots --pages controls,inputs --size 1100x760 --scale 2
 ```
 
-Mỗi trang ra bốn ảnh: sáng, tối, tiếng Việt, tiếng Anh. Thêm `--compact` hoặc `--touch` để đổi mật độ. App cũng làm được như vậy với feature `render`.
+Mỗi trang ra bốn ảnh: sáng, tối, tiếng Việt, tiếng Anh. Thêm `--compact` hoặc `--touch` để đổi mật độ, `--text 2.25` cho cỡ chữ, `--material 0` tới `6` để mọi trang mặc chất liệu đó. App cũng làm được như vậy với feature `render`.
 
 Ảnh trong README và tài liệu vẽ bằng một lệnh, chạy lại khi giao diện kit đổi:
 

@@ -58,7 +58,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `GroupBox` | Thẻ nhóm cài đặt bo góc |
 | `RowSeparator` | Vạch ngăn mảnh giữa các dòng |
 | `ListRow` | Một dòng của danh sách phẳng (lượt tải, tệp, lịch sử): không thẻ riêng, vạch mảnh giữa các dòng, nền nhạt khi rê chuột hoặc chọn, vạch nhấn ngắn ở mép trái dòng đang chọn |
-| `Row` | Dòng tiêu đề, phụ đề và nội dung đuôi |
+| `Row` | Dòng tiêu đề, phụ đề và nội dung đuôi. Control rộng xuống dưới nhãn khi chật, ví dụ lúc chữ Windows lớn |
 | `ToggleRow` | Dòng có sẵn `Switch` |
 | `Segmented` | Chọn một trong vài lựa chọn nằm ngang; `icons` thêm icon trước nhãn |
 | `PillButton` | Nút viên; `primary` tô màu nhấn, hỗ trợ `loading`; `progress` tô dần ngay trong nút, `confirm` hỏi lại ngay trên nút rồi mới gọi `clicked` |
@@ -71,10 +71,10 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `ScrollBar` | Thanh cuộn mảnh cho `Flickable` |
 | `Badge` | Nhãn viên nhỏ; `tone` chọn màu theo token trạng thái; `icon` thêm icon 12px trước chữ |
 | `BadgeTone` | Enum tông nhãn: `accent`, `success`, `warning`, `danger`, `neutral` |
-| `StatTile` | Ô số liệu: một con số lớn và nhãn. `idle` làm mờ khi chưa có số; `icon`, `note`, `value-color`; `dense` cho ô nhỏ |
+| `StatTile` | Ô số liệu: một con số lớn và nhãn. `idle` làm mờ khi chưa có số; `icon`, `note`, `value-color`; `dense` cho ô nhỏ. Khi chật thì ẩn đường nhỏ trước, rồi thu nhỏ con số |
 | `SummaryCard` | Thẻ tóm tắt bấm được: icon, tiêu đề, mô tả, nhãn trạng thái, mũi tên |
 | `LinkText` | Chữ dạng liên kết theo màu nhấn |
-| `ProgressBar` | Thanh tiến độ xác định hoặc không xác định; `bar-height` đổi độ dày |
+| `ProgressBar` | Thanh tiến độ xác định hoặc không xác định; `bar-height` đổi độ dày; dưới 12px thì vẽ phẳng cho rõ |
 | `ProgressState` | Enum trạng thái: `normal`, `paused`, `error`, `indeterminate`, `success` |
 | `RingProgress` | Vòng tiến độ: `value` 0 đến 1, `center-text` ở giữa (mặc định phần trăm), `size`, `stroke-width`, `color` |
 | `BarDatum` | Struct một cột: `label`, `value` (0 đến 1), `highlight` |
@@ -192,7 +192,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `MaterialField` | Rãnh của field nhập chữ, sáng lên khi `active` |
 | `MaterialSheet` | Tấm nổi trên cửa sổ: menu, hộp thoại, thanh nổi |
 | `MaterialTick` | Chỉ phần vẽ của ô chọn; `mixed` là bật một phần |
-| `MaterialBar` | Đã được bao nhiêu: màu nằm trong rãnh, `part` từ 0 đến 1 |
+| `MaterialBar` | Đã được bao nhiêu: màu nằm trong rãnh, `part` từ 0 đến 1. Dưới 12px thì phẳng, màu `Material.mark` trên `Material.groove` |
 | `MaterialButton` | Nút, `primary` cho nút chính; `progress` tô dần ngay trong nút và hiện phần trăm |
 | `MaterialSwitch` | Bật hoặc tắt ngay |
 | `DropArea` | Vùng hình có [giọt kính](materials.md#giọt-kính) chạy theo con trỏ, gợn sóng khi bấm; `size` là đường kính |
@@ -302,7 +302,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 |---|---|
 | `Theme` | Mọi màu, cỡ chữ, khoảng cách, và các đầu vào để đổi chúng. Xem [Giao diện](theming.md) |
 | `Lang` | `Lang.t(vi, en)` trả chuỗi theo ngôn ngữ đang chọn; `Lang.english` đổi ngôn ngữ |
-| `Motion` | Thời lượng chuyển động: `fast` 90ms, `base` 160ms, `enter` 200ms, `slow` 260ms, và độ trượt `rise` 8px. `reduced: true` đưa tất cả về 0 |
+| `Motion` | Thời lượng chuyển động: `fast` 90ms, `base` 160ms, `enter` 200ms, `slow` 260ms, và độ trượt `rise` 8px. `reduced: true` đưa tất cả về 0; `bootstrap!` bật nó khi Windows tắt "Animation effects" |
 | `InputModality` | Theo dõi thao tác bàn phím hay chuột; Tab bật vòng focus |
 | `FocusRing` | Vòng focus chỉ hiện khi điều hướng bằng bàn phím; `returns-focus` + `note()` + `restore` cho control tự viết muốn nhận lại focus khi hộp thoại đóng (`FocusReturn`) |
 | `Curves` | Đường cong chuyển động: `decelerate` khi hiện, `standard` khi di chuyển, `accelerate` khi ẩn. Chỉ `import`, đừng `export` lại |

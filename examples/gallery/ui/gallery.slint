@@ -2,6 +2,7 @@
 // a component, show it here too.
 
 import {
+    MaterialGround,
     Theme, Lang, Cino, Fluent, Icon, IconData, InputModality, AccentLogo,
     Material, Switch, GroupBox, RowSeparator, ListRow, Row, ToggleRow, Segmented, PillButton, RadioRow, TextField, ValueRow, LinkRow, PowerButton, Badge, BadgeTone, StatTile, SummaryCard, LinkText,
     ProgressBar, ProgressState, RingProgress, MiniBarChart, SmoothRect,
@@ -51,6 +52,7 @@ component LayoutFrame inherits Rectangle {
     border-color: Theme.separator;
     background: Theme.window-bg;
     clip: true;
+    if Material.drawn: MaterialGround { width: 100%; height: 100%; }
 }
 
 export component GalleryWindow inherits Window {
@@ -166,12 +168,13 @@ export component GalleryWindow inherits Window {
         { title: Lang.t("Cửa sổ lớn", "Large windows"), icon: Fluent.board, filled: Fluent.board-filled },
         { title: Lang.t("Phần nhỏ", "Small parts"), icon: Fluent.key, filled: Fluent.key-filled },
     ];
-    // The other pages show the kit without a material.
-    changed page => { Material.bound = root.page >= 8; }
+    // The picker in the sidebar dresses every page. The pages about materials need one.
+    changed page => { if (root.page >= 8) { Material.bound = true; } }
 
     WindowShell {
         frame: root.frame;
         maximized: root.maximized;
+        ground: true;
         FocusScope {
             width: 100%;
             height: 100%;
@@ -187,7 +190,7 @@ export component GalleryWindow inherits Window {
             frame: root.frame;
             title: root.pages[root.page].title;
             // The sidebar colour runs up through the caption strip (paint only).
-            sidebar-width: 220px;
+            sidebar-width: Theme.side-pane;
             show-maximize: true;
             maximized: root.maximized;
             maximize => { root.maximized = !root.maximized; }
@@ -209,16 +212,37 @@ export component GalleryWindow inherits Window {
                     }
                 }
                 Rectangle { height: 10px; }
-                SidebarSection { text: Lang.t("Thành phần", "Components"); }
-                for p[i] in root.pages: SidebarItem {
-                    text: p.title;
-                    icon: p.icon;
-                    selected-icon: p.filled;
-                    selected: root.page == i;
-                    dot: i == 0 && root.powered ? Theme.success : transparent;
-                    clicked => { root.page = i; }
+                ComboBox {
+                    label: Lang.t("Chất liệu của cả thư viện", "Material of the whole gallery");
+                    model: [Lang.t("Không chất liệu", "No material"), Material.names[0], Material.names[1], Material.names[2], Material.names[3],
+                        Lang.t("Noel", "Christmas"), "Tết", Material.ember-name];
+                    current-index: Material.bound ? Material.kind + 1 : 0;
+                    selected(i, name) => {
+                        if (i > 0) { Material.kind = i - 1; }
+                        Material.bound = i > 0 || root.page >= 8;
+                        self.current-index = Material.bound ? Material.kind + 1 : 0;
+                    }
                 }
-                Rectangle { }
+                SidebarSection { text: Lang.t("Thành phần", "Components"); }
+                Flickable {
+                    vertical-stretch: 1;
+                    min-height: 0px;
+                    viewport-width: self.width;
+                    viewport-height: list.preferred-height;
+                    list := VerticalLayout {
+                        width: 100%;
+                        height: self.preferred-height;
+                        spacing: 4px;
+                        for p[i] in root.pages: SidebarItem {
+                            text: p.title;
+                            icon: p.icon;
+                            selected-icon: p.filled;
+                            selected: root.page == i;
+                            dot: i == 0 && root.powered ? Theme.success : transparent;
+                            clicked => { root.page = i; }
+                        }
+                    }
+                }
                 HorizontalLayout {
                     padding-left: 12px;
                     padding-right: 12px;
@@ -275,7 +299,7 @@ export component GalleryWindow inherits Window {
                                 Segmented {
                                     options: [Lang.t("Tự động", "Auto"), Lang.t("Nhanh", "Fast"), Lang.t("Chắc", "Safe")];
                                     icons: [Fluent.sync, Fluent.flash, Fluent.shield];
-                                    min-width: 282px * (Theme.fs-body / 14px);
+                                    preferred-width: 282px * (Theme.fs-body / 14px);
                                     current <=> root.segment;
                                 }
                             }
@@ -481,6 +505,7 @@ export component GalleryWindow inherits Window {
                         }
                         GroupBox {
                             title: Lang.t("Bảng dữ liệu · DataTable", "Data table · DataTable");
+                            framed: false;
                             DataTable {
                                 height: Theme.h-control + 6 * Theme.h-item + 7 * Theme.line-grow + 20px;
                                 label: Lang.t("Tệp đã tải", "Downloaded files");
@@ -537,7 +562,7 @@ export component GalleryWindow inherits Window {
                             title: "TitleBar · title-parent";
                             Rectangle {
                                 height: 52px;
-                                background: Theme.window-bg;
+                                background: Material.drawn ? Material.quiet : Theme.window-bg;
                                 border-radius: Theme.r-control;
                                 clip: true;
                                 TitleBar {

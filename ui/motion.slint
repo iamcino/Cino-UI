@@ -1,5 +1,6 @@
 // Duration routing. Widgets bind every animation to these properties.
-// Motion.reduced is an input: the app or a future detector sets it.
+// Motion.reduced is an input: `bootstrap!` sets it when "Animation effects" is
+// off in Windows, or the app does.
 // Slint 1.19 already drops its own animations when Windows asks for
 // reduced motion. That detector is replaceable. This global is the part
 // that stays, so a widget cannot ship a literal duration.

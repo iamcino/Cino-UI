@@ -58,7 +58,7 @@ This page says what each component is for. The full list of properties is at the
 | `GroupBox` | Rounded settings card |
 | `RowSeparator` | Hairline divider between rows |
 | `ListRow` | One row of a flat list (downloads, files, history): no card per row, a hairline between rows, a soft fill on hover or selection, and a short accent bar inside the selected row's left edge |
-| `Row` | Title, subtitle, and trailing slot |
+| `Row` | Title, subtitle, and trailing slot. A wide control moves below its label when room is short, for example with large Windows text |
 | `ToggleRow` | Row with a `Switch` |
 | `Segmented` | Pick one of a few choices side by side; `icons` puts an icon before each label |
 | `PillButton` | Pill button; `primary` uses accent fill, supports `loading`; `progress` fills it in place, `confirm` asks again on the button before it calls `clicked` |
@@ -71,10 +71,10 @@ This page says what each component is for. The full list of properties is at the
 | `ScrollBar` | Thin scrollbar for `Flickable` |
 | `Badge` | Small pill label; `tone` picks a status token color; `icon` puts a 12px icon before the text |
 | `BadgeTone` | Badge tone enum: `accent`, `success`, `warning`, `danger`, `neutral` |
-| `StatTile` | Figure tile: one large value and a label. `idle` dims it until there is a value; `icon`, `note`, `value-color`; `dense` for a small tile |
+| `StatTile` | Figure tile: one large value and a label. `idle` dims it until there is a value; `icon`, `note`, `value-color`; `dense` for a small tile. When room is short the sparkline goes first, then the number gets smaller |
 | `SummaryCard` | Clickable summary card: icon, title, detail, status badge, chevron |
 | `LinkText` | Accent-colored link text |
-| `ProgressBar` | Determinate or indeterminate progress bar; `bar-height` sets the thickness |
+| `ProgressBar` | Determinate or indeterminate progress bar; `bar-height` sets the thickness; under 12px it is flat, to be seen clearly |
 | `ProgressState` | State enum: `normal`, `paused`, `error`, `indeterminate`, `success` |
 | `RingProgress` | Progress ring: `value` 0 to 1, `center-text` in the middle (percent by default), `size`, `stroke-width`, `color` |
 | `BarDatum` | One bar: `label`, `value` (0 to 1), `highlight` |
@@ -192,7 +192,7 @@ This page says what each component is for. The full list of properties is at the
 | `MaterialField` | The groove of a text field, lit while `active` |
 | `MaterialSheet` | A sheet that floats over the window: menu, dialog, bar |
 | `MaterialTick` | Only the drawing of a check box; `mixed` for partly on |
-| `MaterialBar` | How far something is: colour in a groove, `part` from 0 to 1 |
+| `MaterialBar` | How far something is: colour in a groove, `part` from 0 to 1. Under 12px it is flat, `Material.mark` on `Material.groove` |
 | `MaterialButton` | Button, `primary` for the main one; `progress` fills it in place and shows the percent |
 | `MaterialSwitch` | On or off, at once |
 | `DropArea` | A picture with a [drop of glass](materials.en.md#the-drop-of-glass) that follows the pointer and a ring on each click; `size` is its diameter |
@@ -302,7 +302,7 @@ This page says what each component is for. The full list of properties is at the
 |---|---|
 | `Theme` | Every colour, type size and spacing, and the inputs that change them. See [Theming](theming.en.md) |
 | `Lang` | `Lang.t(vi, en)` returns the text for the chosen language; `Lang.english` switches it |
-| `Motion` | Animation times: `fast` 90ms, `base` 160ms, `enter` 200ms, `slow` 260ms, and the slide distance `rise` 8px. `reduced: true` sets them all to 0 |
+| `Motion` | Animation times: `fast` 90ms, `base` 160ms, `enter` 200ms, `slow` 260ms, and the slide distance `rise` 8px. `reduced: true` sets them all to 0; `bootstrap!` turns it on when "Animation effects" is off in Windows |
 | `InputModality` | Tracks keyboard vs pointer input; Tab enables focus rings |
 | `FocusRing` | Focus ring shown only during keyboard navigation; `returns-focus` + `note()` + `restore` let an app's own control take the focus back when a dialog closes (`FocusReturn`) |
 | `Curves` | Easing curves: `decelerate` to appear, `standard` to move, `accelerate` to leave. Only `import` it, never re-export it |

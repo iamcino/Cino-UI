@@ -307,3 +307,101 @@ fn the_drop_of_glass_is_dragged_to_a_choice_and_stays_away_when_it_should() {
     assert_eq!(m.get_kind(), 3);
     assert!(seen.borrow().is_empty());
 }
+
+/// WCAG 1.4.11: how far a bar has come is told from its groove at 3:1, thin or thick, on a
+/// card and on the ground.
+#[test]
+fn a_bar_is_told_from_its_groove() {
+    let ui = page(8);
+    let m = ui.global::<Material>();
+    m.set_bound(true);
+    let mut bad = Vec::new();
+    let kinds = [Kind::Porcelain, Kind::Glass, Kind::Paper, Kind::Ink, Kind::Christmas, Kind::Tet, Kind::Ember];
+    for (index, kind) in kinds.into_iter().enumerate() {
+        for dark in [false, true] {
+            ui.global::<Theme>().set_dark(dark);
+            m.set_kind(index as i32);
+            let rgb = |c: Color| [c.red() as f32 / 255., c.green() as f32 / 255., c.blue() as f32 / 255.];
+            let fill = m.get_fill();
+            let floor = mean(&words_area(&ground(kind, 300., 200., dark, 1.), 0, [0.; 3]));
+            let draw = |part, width, height, on, below| {
+                let q = Surface { kind, part, width, height, radius: height / 2., dark, accent: [fill.red(), fill.green(), fill.blue()], on, press: 0., glow: 0., touch: (width / 2., height / 2.), seed: 3 };
+                mean(&words_area(&surface(&q, 2.), 48, below))
+            };
+            let card = if kind == Kind::Ink { floor } else { draw(Part::Card, 300., 120., 0., floor) };
+            for (place, below) in [("ground", floor), ("card", card)] {
+                let groove = m.get_groove();
+                let a = groove.alpha() as f32 / 255.;
+                let flat = std::array::from_fn(|i| rgb(groove)[i] * a + below[i] * (1. - a));
+                let thin = contrast(rgb(m.get_mark()), flat);
+                // Ink draws a line instead of a groove.
+                let well = if kind == Kind::Ink { below } else { draw(Part::Well, 200., 14., 0., below) };
+                // By night the edge is drawn as a mark.
+                let edge = if dark { contrast(rgb(m.get_mark()), well) } else { 1. };
+                let thick = contrast(draw(Part::Key, 120., 14., 1., well), well).max(edge);
+                for (what, ratio) in [("thin", thin), ("thick", thick)] {
+                    if ratio < 3. {
+                        bad.push(format!("{kind:?} dark {dark}, {what} bar on the {place}: {ratio:.2}"));
+                    }
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+/// Dragging the edge of a window must not paint its large pictures at every step, and must
+/// end with sharp ones.
+#[test]
+fn a_window_that_is_dragged_wider_paints_when_it_rests() {
+    use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
+    use std::time::Duration;
+    use std::{cell::Cell, cell::RefCell, rc::Rc};
+    // Draws for real, on a clock the test moves.
+    struct Drawing(Rc<MinimalSoftwareWindow>, Rc<Cell<Duration>>);
+    impl slint::platform::Platform for Drawing {
+        fn create_window_adapter(&self) -> Result<Rc<dyn slint::platform::WindowAdapter>, slint::PlatformError> {
+            Ok(self.0.clone())
+        }
+        fn duration_since_start(&self) -> Duration {
+            self.1.get()
+        }
+    }
+    let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+    let clock = Rc::new(Cell::new(Duration::ZERO));
+    slint::platform::set_platform(Box::new(Drawing(window.clone(), clock.clone()))).unwrap();
+    let ui = GalleryWindow::new().unwrap();
+    let painted: Rc<RefCell<Vec<f32>>> = Rc::default();
+    ui.global::<Material>().set_bound(true);
+    ui.global::<Material>().on_ground({
+        let painted = painted.clone();
+        move |_, width, _, _, _| {
+            // The painter keeps what it painted, so only a new size costs anything.
+            if !painted.borrow().contains(&width) {
+                painted.borrow_mut().push(width);
+            }
+            slint::Image::from_rgba8(SharedPixelBuffer::new(4, 4))
+        }
+    });
+    ui.show().unwrap();
+    let frame = |width: u32, wait: u64| {
+        clock.set(clock.get() + Duration::from_millis(wait));
+        window.set_size(slint::PhysicalSize::new(width, 700));
+        slint::platform::update_timers_and_animations();
+        ui.window().take_snapshot().unwrap();
+        slint::platform::update_timers_and_animations();
+    };
+    for _ in 0..4 {
+        frame(1000, 200);
+    }
+    painted.borrow_mut().clear();
+    for step in 1..=20 {
+        frame(1000 + step * 10, 16);
+    }
+    let during = painted.borrow().clone();
+    assert!(during.len() <= 3, "painted at {during:?} during 20 steps");
+    for _ in 0..2 {
+        frame(1200, 200);
+    }
+    assert_eq!(painted.borrow().last(), Some(&1200.), "the ground is not sharp at rest");
+}

@@ -147,6 +147,7 @@ match cino_ui::windows::contrast_palette() {
     None => theme.set_high_contrast(false),
 }
 theme.set_text_scale(cino_ui::windows::text_scale_factor());
+ui.global::<Motion>().set_reduced(!cino_ui::windows::is_animation_enabled());
 ```
 
 ## Kit bảo đảm gì về độ tương phản

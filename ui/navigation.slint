@@ -22,7 +22,7 @@ export component Sidebar inherits Rectangle {
     // Navigation landmark; name it with `accessible-label` if the app has
     // more than one.
     accessible-role: navigation;
-    width: 220px;
+    width: Theme.side-pane;
     background: Material.pane;
     // No in-app backdrop-blur: the only thing behind the sidebar is the
     // window shell's flat fill (the desktop blur comes from DWM), and a blur
@@ -216,6 +216,11 @@ export component SidebarItem {
             }
         }
         HorizontalLayout {
+            // Placed by hand: its padding follows the row's width, so it must not size the row.
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
             padding-left: root.compact ? max(0px, (root.width - 26px) / 2) : 10px;
             padding-right: root.compact ? 0px : 12px;
             spacing: 10px;
@@ -592,7 +597,7 @@ component NavPaneContent {
 // entry is `items.length`). Bind AppLayout's `sidebar-width` to `pane-width`
 // so the pane colour runs up through the caption strip.
 //
-// Expanded (from 1008px): 220px pane with labels. Compact (641-1007px): a
+// Expanded (from 1008px): a pane of `Theme.side-pane` (220px) with labels. Compact (641-1007px): a
 // 48px rail of icons. Minimal (below 641px): a top row with the menu button
 // and `title`. The menu button folds the expanded pane to the rail
 // (`collapsed`), or opens the full pane over the content in the other modes
@@ -616,7 +621,7 @@ export component NavigationView {
         : root.width >= Breakpoints.medium ? NavPaneMode.compact
         : NavPaneMode.minimal;
     out property <NavPaneMode> mode: root.fit == NavPaneMode.expanded && root.collapsed ? NavPaneMode.compact : root.fit;
-    out property <length> pane-width: root.mode == NavPaneMode.expanded ? 220px
+    out property <length> pane-width: root.mode == NavPaneMode.expanded ? Theme.side-pane
         : root.mode == NavPaneMode.compact ? 48px : 0px;
     property <length> top-row: root.mode == NavPaneMode.minimal ? Theme.h-bar + Theme.line-grow : 0px;
     callback item-selected(int);
@@ -713,7 +718,7 @@ export component NavigationView {
         }
         ov := FocusScope {
             x: 0px;
-            width: min(220px, root.width);
+            width: min(Theme.side-pane, root.width);
             height: root.height;
             init => { self.focus(); }
             key-pressed(event) => {
@@ -831,7 +836,7 @@ export component Pane inherits Rectangle {
     callback back();
     accessible-role: groupbox;
     accessible-label: root.title;
-    background: root.raised ? Theme.group : transparent;
+    background: root.raised ? (Material.drawn ? Material.pane : Theme.group) : transparent;
     clip: true;
     VerticalLayout {
         if root.title != "" || root.show-back: HorizontalLayout {

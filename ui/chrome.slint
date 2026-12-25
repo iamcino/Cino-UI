@@ -246,7 +246,7 @@ export component TitleBar {
 // takes the colour of the pane for that width, so the sidebar colour runs to the
 // top edge with no notch under the strip. The band is not a sidebar: it holds
 // nothing, takes no clicks, and the whole strip still drags. Match it to the
-// Sidebar's width (220px). With a band, leave `title` empty or keep it short,
+// Sidebar's width (`Theme.side-pane`). With a band, leave `title` empty or keep it short,
 // since a centred title would sit across the colour edge.
 export component AppLayout {
     in property <WindowFrame> frame: FrameDefaults.state;

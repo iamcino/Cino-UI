@@ -379,6 +379,7 @@ macro_rules! bootstrap {
         };
         let apply_os = {
             let weak = ui.as_weak();
+            let less_motion = ::std::cell::Cell::new(false);
             move |os: $crate::accessibility::OsSettings| {
                 let Some(ui) = weak.upgrade() else { return };
                 let theme = ui.global::<Theme>();
@@ -391,6 +392,10 @@ macro_rules! bootstrap {
                     None => theme.set_high_contrast(false),
                 }
                 theme.set_text_scale(os.text_scale);
+                // Only when it changes: the app may offer a choice of its own.
+                if less_motion.replace(os.reduced_motion) != os.reduced_motion {
+                    ui.global::<AppearanceEvents>().set_reduced_motion(os.reduced_motion);
+                }
             }
         };
         let first = $crate::accessibility::os_settings();

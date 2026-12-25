@@ -354,6 +354,8 @@ export global Theme {
     // One-line controls add it to their fixed height (two-line ones twice),
     // so a 32px button is still 32px at 100% and grows with the text.
     out property <length> line-grow: (clamp(text-scale, 1.0, 2.25) - 1.0) * 14px * 1.3;
+    // A side pane with labels: 220px, and up to 300px as the text grows.
+    out property <length> side-pane: min(300px, 220px + (clamp(text-scale, 1.0, 2.25) - 1.0) * 142px);
     out property <float> lh-title: 1.25 + font-lh;
     out property <float> lh-body: 1.3 + font-lh;
     out property <float> lh-sub: 1.36 + font-lh;

@@ -10,6 +10,7 @@
 import { Material } from "material.slint";
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
+import { Motion } from "motion.slint";
 import { InputModality } from "focus.slint";
 import { Fluent } from "fluent.slint";
 import { Swatch, Slider, GroupBox, ToggleRow, Row, RowSeparator, Segmented, RadioRow } from "widgets.slint";
@@ -44,6 +45,8 @@ export global AppearanceEvents {
     // The material the app wears and how clear its glass is, for bootstrap! to keep.
     in-out property <int> material <=> Material.kind;
     in-out property <float> clarity <=> Material.clarity;
+    // Less motion, for bootstrap! to follow the system.
+    in-out property <bool> reduced-motion <=> Motion.reduced;
     // The system changed a value that is on Auto; Theme / Lang already have
     // the new one. For what lives outside Slint: tray art, window backdrop,
     // strings built in Rust.

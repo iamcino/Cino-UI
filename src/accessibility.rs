@@ -80,18 +80,20 @@ macro_rules! contrast_colors {
     }};
 }
 
-/// The OS settings the Theme follows on its own: less transparency, a
-/// contrast theme and the text size. [`os_settings`] reads them.
+/// The OS settings the kit follows on its own: less transparency, a contrast
+/// theme, the text size and less motion. [`os_settings`] reads them.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct OsSettings {
     pub reduced_transparency: bool,
     pub contrast: Option<ContrastPalette>,
     pub text_scale: f32,
+    /// "Animation effects" is off.
+    pub reduced_motion: bool,
 }
 
 impl Default for OsSettings {
     fn default() -> Self {
-        Self { reduced_transparency: false, contrast: None, text_scale: 1.0 }
+        Self { reduced_transparency: false, contrast: None, text_scale: 1.0, reduced_motion: false }
     }
 }
 
@@ -104,6 +106,7 @@ pub fn os_settings() -> OsSettings {
             reduced_transparency: crate::windows::should_reduce_transparency(),
             contrast: crate::windows::contrast_palette(),
             text_scale: crate::windows::text_scale_factor(),
+            reduced_motion: !crate::windows::is_animation_enabled(),
         }
     }
     #[cfg(not(all(windows, feature = "windows")))]

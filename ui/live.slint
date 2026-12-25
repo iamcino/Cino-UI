@@ -100,7 +100,7 @@ export component SplitBar {
         spacing: Theme.sp-2;
         bar := Rectangle {
             height: root.bar-height;
-            SmoothRect { width: 100%; height: 100%; radius: 3px; fill: Theme.control-off; }
+            SmoothRect { width: 100%; height: 100%; radius: 3px; fill: Material.groove; }
             HorizontalLayout {
                 alignment: start;
                 spacing: 2px;
@@ -160,7 +160,7 @@ export component TickMeter {
                 width: 2px;
                 height: self.peak ? 22px : 12px;
                 border-radius: 1px;
-                background: i <= root.last ? root.color : Theme.control-off;
+                background: i <= root.last ? root.color : Material.groove;
                 animate height { duration: Motion.base; easing: Curves.decelerate; }
             }
         }
@@ -208,7 +208,7 @@ export component StateCard inherits Rectangle {
         width: parent.width;
         height: parent.height;
         radius: Theme.r-group;
-        fill: Theme.group;
+        fill: Material.drawn ? Material.quiet : Theme.group;
         stroke: Theme.card-border;
         stroke-width: 1px;
     }

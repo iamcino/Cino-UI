@@ -109,6 +109,8 @@ fn text_size_grows_controls_instead_of_clipping() {
     i_slint_backend_testing::init_no_event_loop();
     let ui = GalleryWindow::new().unwrap();
     ui.global::<Lang>().set_english(true);
+    // Tall enough that nothing is scrolled out of reach once the text is large.
+    ui.window().set_size(slint::LogicalSize::new(1000., 3000.));
     ui.show().unwrap();
     // Let the page's entrance (a fade and an 8px rise) finish: the first
     // tick starts it, the second runs it to the end.
@@ -133,6 +135,8 @@ fn compact_density_shortens_controls_and_still_grows_with_text() {
     i_slint_backend_testing::init_no_event_loop();
     let ui = GalleryWindow::new().unwrap();
     ui.global::<Lang>().set_english(true);
+    // Tall enough that nothing is scrolled out of reach once the text is large.
+    ui.window().set_size(slint::LogicalSize::new(1000., 3000.));
     ui.show().unwrap();
     for _ in 0..2 {
         i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
@@ -213,4 +217,29 @@ fn glass_clarity_shows_only_where_the_desktop_shows_through() {
     assert!((material.get_ground_cover() - 1.0).abs() < 1e-3);
     ui.global::<crate::Theme>().set_reduced_transparency(true);
     assert!(!row(), "the OS asked for less transparency");
+}
+
+/// Windows text at 225% in a window of 880px: a wide control goes below its label instead of
+/// running out of the card, and side panes make room for longer words.
+#[test]
+fn the_largest_text_keeps_every_choice_in_the_window() {
+    i_slint_backend_testing::init_no_event_loop();
+    let ui = GalleryWindow::new().unwrap();
+    ui.global::<Lang>().set_english(true);
+    ui.window().set_size(slint::LogicalSize::new(880., 3000.));
+    ui.show().unwrap();
+    let place = |label: &str| {
+        let e = labelled(&ui, AccessibleRole::RadioButton, label).unwrap_or_else(|| panic!("{label} not found"));
+        (e.absolute_position(), e.size())
+    };
+    let field = || labelled(&ui, AccessibleRole::TextInput, "Type, then Enter").expect("text field").absolute_position().y;
+    let (before, _) = place("Auto");
+    let theme = ui.global::<crate::Theme>();
+    assert_eq!(theme.get_side_pane(), 220.);
+    theme.set_text_scale(2.25);
+    let (last, size) = place("Safe");
+    assert!(last.x + size.width <= 880. - 24., "the last choice ends at {}", last.x + size.width);
+    assert!(place("Auto").0.x < before.x, "the choices stay beside their label");
+    assert!(field() > last.y + size.height, "the next row lies over the choices");
+    assert_eq!(theme.get_side_pane(), 300.);
 }

@@ -105,7 +105,7 @@ export component SidePane inherits Rectangle {
         width: parent.width;
         height: parent.height;
         radius: root.floating ? Theme.r-group : 0px;
-        fill: Theme.group;
+        fill: !Material.drawn ? Theme.group : root.floating ? Material.sheet : Material.pane;
         stroke: Theme.card-border;
         stroke-width: 1px;
         shadow-blur: root.floating ? 24px : 0px;
@@ -209,7 +209,7 @@ export component WizardSteps {
                 x: i * (bar.seg + bar.gap);
                 width: bar.seg;
                 border-radius: 2px;
-                background: i <= root.current ? Material.fill : Theme.control-off;
+                background: i <= root.current ? Material.fill : Material.groove;
                 animate background { duration: Motion.base; easing: Curves.standard; }
             }
         }
@@ -223,7 +223,7 @@ export component WizardSteps {
 export component ActionBar inherits Rectangle {
     in property <string> hint;
     height: row.preferred-height;
-    background: Theme.group;
+    background: Material.drawn ? Material.pane : Theme.group;
     Rectangle { y: 0px; height: 1px; background: Theme.separator; }
     row := HorizontalLayout {
         padding-left: Theme.sp-4;
@@ -262,7 +262,7 @@ export component CompactShell inherits Rectangle {
         width: parent.width;
         height: parent.height;
         radius: Theme.r-window;
-        fill: Theme.window-bg;
+        fill: Material.drawn ? Material.sheet : Theme.window-bg;
         stroke: Theme.card-border;
         stroke-width: 1px;
     }

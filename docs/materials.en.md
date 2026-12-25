@@ -75,7 +75,7 @@ Every part is listed in [Components](components.en.md#materials).
 
 ## The controls follow too
 
-Once `bind_materials!` is called, the ordinary controls are made of the material as well: buttons, fields, `Slider`, `Checkbox`, `RadioRow`, `ComboBox`, menus, tooltips, dialogs, tables. Nothing has to be changed in the app. For drawing of your own use `Material.sheet` (a floating sheet), `Material.hover` and `Material.chosen` (a row under the pointer, a chosen row), and `MaterialIcon` for icons.
+Once `bind_materials!` is called, the ordinary controls are made of the material as well: buttons, fields, `Slider`, `Checkbox`, `RadioRow`, `ComboBox`, menus, tooltips, dialogs, tables. Nothing has to be changed in the app. For drawing of your own use `Material.sheet` (a floating sheet), `Material.hover` and `Material.chosen` (a row under the pointer, a chosen row), `Material.quiet` (a small quiet plate), `Material.mark` on `Material.groove` (a flat bar), and `MaterialIcon` for icons.
 
 ## The drop of glass
 
