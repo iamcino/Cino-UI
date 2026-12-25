@@ -6,6 +6,10 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- `Page.reveal(y, height)` cuộn vừa đủ để một phần của trang nằm trong tầm nhìn, và đi theo khi phần đó đang mở ra. Dừng ngay khi người dùng tự cuộn. / `Page.reveal(y, height)` scrolls just enough to bring a part of the page into view, and follows it while it unfolds. It stops as soon as the person scrolls.
+
 ## [0.20.0] - 2026-12-25
 
 ### Added

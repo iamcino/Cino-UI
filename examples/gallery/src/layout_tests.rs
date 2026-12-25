@@ -2,7 +2,7 @@
 //! overlay, Splitter limits, and a Sidebar that fills the window height
 //! without a filler of its own. Runs on Slint's headless testing backend.
 
-use crate::{NavPaneMode, NavProbe, SidebarFillerProbe, SidebarStretchProbe};
+use crate::{NavPaneMode, NavProbe, RevealProbe, SidebarFillerProbe, SidebarStretchProbe};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, LogicalSize, SharedString};
@@ -167,4 +167,33 @@ fn splitter_stays_in_limits() {
     settle();
     let w = ui.get_list_width();
     assert!((295.0..=305.0).contains(&w), "dragged to {w}");
+}
+
+#[test]
+fn a_page_follows_a_part_that_unfolds() {
+    i_slint_backend_testing::init_no_event_loop();
+    let ui = RevealProbe::new().unwrap();
+    ui.window().set_size(LogicalSize::new(600., 400.));
+    ui.show().unwrap();
+    settle();
+    let run = || {
+        for _ in 0..60 {
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(16));
+        }
+    };
+    ui.invoke_unfold();
+    run();
+    assert_eq!(ui.get_part_height(), 200.);
+    let end = ui.get_part_top() + ui.get_part_height();
+    assert!(end <= 400. && end > 360., "the part ends at {end}");
+    // Already in view: nothing moves.
+    let top = ui.get_part_top();
+    ui.invoke_unfold();
+    run();
+    assert_eq!(ui.get_part_top(), top);
+    // Above the view: the page comes back down to it.
+    assert!(ui.get_first_top() < 0.);
+    ui.invoke_back();
+    run();
+    assert!(ui.get_first_top() >= 0., "{}", ui.get_first_top());
 }

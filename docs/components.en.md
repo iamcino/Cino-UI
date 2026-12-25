@@ -38,7 +38,7 @@ This page says what each component is for. The full list of properties is at the
 | `SidebarBrand` | App name and mark at the top of the sidebar |
 | `SidebarSection` | Small group label between sidebar entries |
 | `SidebarItem` | Single sidebar entry; `dot` shows a status dot; `indicator` adds a short accent bar on the selected entry (for a Settings page rail); `compact` shows the icon only (the 48px rail), `selected-icon` is the Filled twin while selected; `badge` shows a count at the end of the row; `has-focus` tells whether it holds focus |
-| `Page` | Self-scrolling content page; `title` sets a page heading for windows without a unified title row, `description` sets a lead sentence, the column is capped at `content-max` and centered; `fade-edges` lets the content fade out where there is more to scroll |
+| `Page` | Self-scrolling content page; `title` sets a page heading for windows without a unified title row, `description` sets a lead sentence, the column is capped at `content-max` and centered; `fade-edges` lets the content fade out where there is more to scroll; `reveal(y, height)` scrolls to a part, also while that part unfolds |
 | `NavigationView` | Navigation frame that follows the window width: a 220px labelled pane from 1008px, a 48px icon rail from 641px, a menu button below that; `footer-items` pinned to the bottom; `pane-width` to paint the caption strip. See [layouts.en.md](layouts.en.md) |
 | `NavItem` | One entry: `text`, `icon`, `selected-icon` (the Filled twin while selected), `dot`, `section` |
 | `NavPaneMode` | Enum: `auto`, `expanded`, `compact`, `minimal` |

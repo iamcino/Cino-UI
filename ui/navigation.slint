@@ -337,6 +337,39 @@ export component Page {
         running: !root.entered;
         triggered => { root.entered = true; }
     }
+    // Bring a part of the page into view, moving no more than needed: pass its
+    // `absolute-position.y` and its height. A part that is about to unfold
+    // passes the height it will have; the page follows while it grows. A part
+    // taller than the page shows from its top.
+    public function reveal(y: length, height: length) {
+        root.reveal-top = y - content.absolute-position.y - content.content-y;
+        root.reveal-height = height;
+        root.reveal-from = content.content-y;
+        root.reveal-ticks = 30;
+    }
+    private property <length> reveal-top;
+    private property <length> reveal-height;
+    private property <length> reveal-from;
+    private property <int> reveal-ticks: 0;
+    // Runs only for the half second after `reveal`, and gives way as soon as
+    // the person scrolls.
+    Timer {
+        interval: 16ms;
+        running: root.reveal-ticks > 0;
+        triggered => {
+            if (abs((content.content-y - root.reveal-from) / 1px) > 0.5) {
+                root.reveal-ticks = 0;
+                return;
+            }
+            let at-top = Theme.sp-4 - root.reveal-top;
+            let at-end = content.height - Theme.sp-4 - root.reveal-top - root.reveal-height;
+            let to = clamp(max(min(content.content-y, at-end), at-top), min(0px, content.height - content.content-height), 0px);
+            let left = to - content.content-y;
+            content.content-y = Motion.reduced || abs(left / 1px) < 1 ? to : content.content-y + left * 0.24;
+            root.reveal-from = content.content-y;
+            root.reveal-ticks -= 1;
+        }
+    }
     // The page is the window's main landmark.
     accessible-role: main;
     accessible-label: root.title;

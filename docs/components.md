@@ -38,7 +38,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `SidebarBrand` | Tên và dấu ứng dụng trên đầu thanh bên |
 | `SidebarSection` | Nhãn nhóm nhỏ chia các mục thanh bên |
 | `SidebarItem` | Một mục điều hướng trên thanh bên; `dot` hiện chấm trạng thái; `indicator` thêm vạch nhấn ngắn ở mục đang chọn (dùng cho thanh trang Cài đặt); `compact` chỉ hiện icon (thanh icon 48px), `selected-icon` là bản Filled khi chọn; `badge` hiện số đếm ở cuối dòng; `has-focus` báo dòng đang giữ focus |
-| `Page` | Trang nội dung tự cuộn; `title` đặt tiêu đề trang khi cửa sổ không có hàng tiêu đề hợp nhất, `description` đặt câu mô tả đầu trang, cột rộng tối đa `content-max` và canh giữa; `fade-edges` cho nội dung mờ dần ở mép còn cuộn được |
+| `Page` | Trang nội dung tự cuộn; `title` đặt tiêu đề trang khi cửa sổ không có hàng tiêu đề hợp nhất, `description` đặt câu mô tả đầu trang, cột rộng tối đa `content-max` và canh giữa; `fade-edges` cho nội dung mờ dần ở mép còn cuộn được; `reveal(y, height)` cuộn tới một phần, kể cả khi phần đó đang mở ra |
 | `NavigationView` | Khung điều hướng tự đổi theo bề rộng cửa sổ: thanh 220px có nhãn từ 1008px, thanh icon 48px từ 641px, nút menu khi hẹp hơn; mục cuối (`footer-items`) ghim dưới cùng; `pane-width` để tô dải tiêu đề. Xem [layouts.md](layouts.md) |
 | `NavItem` | Struct một mục: `text`, `icon`, `selected-icon` (bản Filled khi chọn), `dot`, `section` |
 | `NavPaneMode` | Enum: `auto`, `expanded`, `compact`, `minimal` |
