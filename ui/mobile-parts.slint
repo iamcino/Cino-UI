@@ -72,6 +72,9 @@ export component BackScope {
     changed overlays => { if (root.overlays == 0) { fs.focus(); } }
     init => { fs.focus(); }
     fs := FocusScope {
+        // A place of its own, so that this one does not take its size from the page.
+        x: 0px;
+        y: 0px;
         width: 100%;
         height: 100%;
         focus-on-click: false;

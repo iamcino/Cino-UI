@@ -165,6 +165,7 @@
   cursor: pointer;
 }
 .cino-tile::before { content: ""; width: 44px; height: 44px; background: var(--cino-tile) center / 146%; }
+.cino-tile[data-cino-set-material=""]::before { box-sizing: border-box; border: 1px solid var(--cino-label2); border-radius: 8px; }
 .cino-tile[aria-pressed="true"] { color: var(--cino-accent-text); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
