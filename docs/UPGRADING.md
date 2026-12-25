@@ -16,6 +16,7 @@ App chỉ dùng component thì không phải sửa gì.
 
 - App có `match` liệt kê đủ các `scene::Look`, thường là trong `Mark.paint`, thêm một nhánh cho `Look::Cinder`. Chưa có hình riêng thì dùng hình của `Look::Porcelain`.
 - `SetupLayout` với `material: 6` nay hiện bếp than thay cho Sứ.
+- App tự gọi `slint::BackendSelector` thì hỏi `cino_ui::windows::safe_renderer()` và đưa tên nhận được vào `renderer_name`. Nếu không, cửa sổ có thể trống trên đồ hoạ AMD tích hợp. App gọi `windows::select_backend()` thì không phải sửa. Cả hai cần `renderer-software` của Slint.
 
 ## 0.18.0 lên 0.19.0
 

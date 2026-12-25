@@ -604,17 +604,69 @@ impl std::fmt::Display for ChromeError {
 /// hosts where DWM rounds windows at all. The window region applied by
 /// `apply_chrome` is what makes the corners round everywhere, including
 /// hosts where DWM rounds nothing (no hardware GPU). `SLINT_BACKEND` still
-/// picks the renderer. Must run before the first Slint component is created;
-/// on failure Slint falls back to its default.
+/// picks the renderer; without it a PC named by [`safe_renderer`] draws on
+/// the CPU. Must run before the first Slint component is created; on failure
+/// Slint falls back to its default.
 pub fn select_backend() {
     use slint::winit_030::winit::platform::windows::{
         CornerPreference, WindowAttributesExtWindows,
     };
-    let _ = slint::BackendSelector::new()
-        .with_winit_window_attributes_hook(|attrs| {
+    let backend = || {
+        slint::BackendSelector::new().with_winit_window_attributes_hook(|attrs| {
             attrs.with_corner_preference(CornerPreference::Round)
         })
-        .select();
+    };
+    if let Some(name) = safe_renderer() {
+        // Fails in an app built without the software renderer.
+        if backend().renderer_name(name.into()).select().is_ok() {
+            return;
+        }
+    }
+    let _ = backend().select();
+}
+
+/// The renderer to ask for on this PC, or `None` to leave the choice to Slint.
+///
+/// `Some("software")` where a screen runs on graphics that AMD builds into its
+/// processors. FemtoVG windows were seen to stay empty there (Radeon 780M,
+/// Ryzen 7 7840HS), and no error says so, so Slint cannot fall back by itself.
+/// The app needs Slint's `renderer-software`. Always `None` when
+/// `SLINT_BACKEND` is set: whoever names a renderer gets it.
+///
+/// [`select_backend`] asks this already. An app with a `BackendSelector` of its
+/// own passes the name to `renderer_name`.
+pub fn safe_renderer() -> Option<&'static str> {
+    use windows_sys::Win32::Graphics::Gdi::{
+        EnumDisplayDevicesW, DISPLAY_DEVICEW, DISPLAY_DEVICE_ATTACHED_TO_DESKTOP,
+    };
+    if std::env::var_os("SLINT_BACKEND").is_some() {
+        return None;
+    }
+    (0..)
+        .map_while(|index| {
+            let mut device = DISPLAY_DEVICEW {
+                cb: std::mem::size_of::<DISPLAY_DEVICEW>() as u32,
+                ..Default::default()
+            };
+            // SAFETY: the pointer is to a local whose size is set.
+            let found = unsafe { EnumDisplayDevicesW(std::ptr::null(), index, &mut device, 0) };
+            (found != 0).then_some(device)
+        })
+        .filter(|device| device.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP != 0)
+        .any(|device| {
+            is_built_in_amd(
+                &String::from_utf16_lossy(&device.DeviceID),
+                &String::from_utf16_lossy(&device.DeviceString),
+            )
+        })
+        .then_some("software")
+}
+
+/// Windows tells the maker but not whether it is a card. The names do: "AMD
+/// Radeon 780M Graphics", "AMD Radeon RX 7800 XT", "AMD Radeon Pro W7600".
+fn is_built_in_amd(id: &str, name: &str) -> bool {
+    id.contains("VEN_1002")
+        && (name.contains("Graphics") || !["RX", "Pro"].iter().any(|card| name.contains(card)))
 }
 
 /// Applies the window chrome as soon as the winit window exists. Slint
@@ -1932,6 +1984,23 @@ pub fn should_reduce_transparency() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn amd_built_into_the_processor_is_told_from_a_card() {
+        let amd = r"PCI\VEN_1002&DEV_15BF&SUBSYS_00000000&REV_C1";
+        for (name, built_in) in [
+            ("AMD Radeon 780M Graphics", true),
+            ("AMD Radeon(TM) Graphics", true),
+            ("AMD Radeon(TM) RX Vega 11 Graphics", true),
+            ("AMD Radeon(TM) 890M", true),
+            ("AMD Radeon RX 7800 XT", false),
+            ("AMD Radeon Pro W7600", false),
+        ] {
+            assert_eq!(is_built_in_amd(amd, name), built_in, "{name}");
+        }
+        assert!(!is_built_in_amd(r"PCI\VEN_8086&DEV_46A6", "Intel(R) Iris(R) Xe Graphics"));
+        assert!(!is_built_in_amd(r"PCI\VEN_10DE&DEV_2684", "NVIDIA GeForce RTX 4090"));
+    }
 
     #[test]
     fn a_window_that_comes_into_sight_is_drawn_again() {

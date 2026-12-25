@@ -6,10 +6,6 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
-### Added
-
-- `Page.reveal(y, height)` cuộn vừa đủ để một phần của trang nằm trong tầm nhìn, và đi theo khi phần đó đang mở ra. Dừng ngay khi người dùng tự cuộn. / `Page.reveal(y, height)` scrolls just enough to bring a part of the page into view, and follows it while it unfolds. It stops as soon as the person scrolls.
-
 ## [0.20.0] - 2026-12-25
 
 ### Added
@@ -23,6 +19,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 - `scene::mark::icon` vẽ icon khay và icon cửa sổ từ logo của app theo chất liệu, có bản bật và bản nghỉ, đủ tương phản trên thanh tác vụ sáng và tối. / `scene::mark::icon` draws tray and window icons from the app's mark in the material, lit or resting, with enough contrast on a light and a dark taskbar.
 - Email theo chất liệu: `web_email.py --material <id>` làm cả 19 mẫu bằng một trong bảy chất liệu, sáng và tối, cảnh của chất liệu nằm ở cuối thẻ. / Email in a material: `web_email.py --material <id>` makes all 19 templates in one of the seven materials, light and dark, with its scene at the foot of the card.
 - `web/materials/mobile.css`: thanh, nút nổi và bảng kéo của web điện thoại bằng chất liệu. / `web/materials/mobile.css`: bars, floating button and sheet of phone web apps in the material.
+- `Page.reveal(y, height)` cuộn vừa đủ để một phần của trang nằm trong tầm nhìn, và đi theo khi phần đó đang mở ra. Dừng ngay khi người dùng tự cuộn. / `Page.reveal(y, height)` scrolls just enough to bring a part of the page into view, and follows it while it unfolds. It stops as soon as the person scrolls.
 
 ### Changed
 
@@ -31,6 +28,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ### Fixed
 
+- Cửa sổ trống trên máy dùng đồ hoạ AMD tích hợp trong chip (Radeon 780M, Ryzen 7 7840HS): `windows::select_backend` nay chọn vẽ bằng CPU ở đó. App tự gọi `BackendSelector` thì hỏi `windows::safe_renderer()`. `SLINT_BACKEND` vẫn được ưu tiên. / A window that stayed empty on graphics AMD builds into its processors (Radeon 780M, Ryzen 7 7840HS): `windows::select_backend` now picks the CPU there. An app with its own `BackendSelector` asks `windows::safe_renderer()`. `SLINT_BACKEND` still wins.
 - Công tắc lúc tắt ở bản sáng của Sứ, Giấy và Noel nay nhìn ra ngay. / A switch that is off can be told at a glance in light porcelain, paper and Christmas.
 - `TrayPanel` ở Cinder có lại tấm nền. / `TrayPanel` has its sheet again in Cinder.
 - Cảnh sơn thuỷ của Mực vẽ nhanh gấp ba. / The landscape of Ink is painted three times faster.

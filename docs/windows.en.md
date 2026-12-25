@@ -19,6 +19,8 @@ The kit draws the whole frame, while Windows still knows where the title bar, bu
 cino_ui::windows::select_backend();
 ```
 
+It also picks the CPU on graphics built into AMD processors, because FemtoVG windows were seen to stay empty there. An app with its own `slint::BackendSelector` passes the name from `windows::safe_renderer()` to `renderer_name`. Both need Slint's `renderer-software`.
+
 **2. In `.slint`,** give the window a `frame` property and pass it to `WindowShell`, `AppLayout` (or `TitleBar`) and `ResizeFrame`:
 
 ```slint

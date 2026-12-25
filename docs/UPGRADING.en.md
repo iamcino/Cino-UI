@@ -16,6 +16,7 @@ An app that only uses components has nothing to change.
 
 - An app with a `match` that lists every `scene::Look`, usually in `Mark.paint`, adds an arm for `Look::Cinder`. With no picture of its own yet, use that of `Look::Porcelain`.
 - `SetupLayout` with `material: 6` now shows the hearth instead of porcelain.
+- An app that calls `slint::BackendSelector` itself asks `cino_ui::windows::safe_renderer()` and passes the name it gets to `renderer_name`. Otherwise its window can stay empty on graphics built into AMD processors. An app that calls `windows::select_backend()` has nothing to change. Both need Slint's `renderer-software`.
 
 ## 0.18.0 to 0.19.0
 
