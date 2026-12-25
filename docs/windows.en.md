@@ -19,7 +19,9 @@ The kit draws the whole frame, while Windows still knows where the title bar, bu
 cino_ui::windows::select_backend();
 ```
 
-It also picks the CPU on built-in Radeon 740M, 760M and 780M graphics, because FemtoVG windows were seen to stay empty there. An app with its own `slint::BackendSelector` passes the name from `windows::safe_renderer()` to `renderer_name`. Both need Slint's `renderer-software`.
+With `renderer-femtovg-wgpu` it starts the graphics card through Direct3D 12 before there is a window. Without a card, or with a driver that does not start, the CPU draws, so the app needs `renderer-software` too. An app with its own `slint::BackendSelector` passes the result of `windows::graphics()` to `require_wgpu_30`, and picks the renderer `software` on `None`.
+
+In an app still on OpenGL (`renderer-femtovg`) it picks the CPU on built-in Radeon 740M, 760M and 780M graphics, because OpenGL windows stay empty there; with a `BackendSelector` of your own ask `windows::safe_renderer()`.
 
 **2. In `.slint`,** give the window a `frame` property and pass it to `WindowShell`, `AppLayout` (or `TitleBar`) and `ResizeFrame`:
 

@@ -9,11 +9,11 @@ There is no "Next, Next, Finish".
 ## Connect it
 
 ```toml
-slint = { version = "1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2"] }
-cino-ui = { version = "0.20.0", features = ["windows", "gl", "renderer-software"] }
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg-wgpu", "renderer-software", "accessibility", "compat-1-2"] }
+cino-ui = { version = "0.20.0", features = ["windows", "gpu", "renderer-software"] }
 ```
 
-`gl` lets the graphics card draw the scene. On a computer without a suitable card the CPU draws the same scene.
+`gpu` lets the graphics card draw the scene. On a computer without a suitable card the CPU draws the same scene.
 
 ```slint
 import { SetupLayout, SetupState, Material, Lang } from "@cino-ui";

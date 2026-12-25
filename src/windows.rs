@@ -603,10 +603,13 @@ impl std::fmt::Display for ChromeError {
 /// at HWND creation, so DWM reads `DWMWCP_ROUND` from the first frame on
 /// hosts where DWM rounds windows at all. The window region applied by
 /// `apply_chrome` is what makes the corners round everywhere, including
-/// hosts where DWM rounds nothing (no hardware GPU). `SLINT_BACKEND` still
-/// picks the renderer; without it a PC named by [`safe_renderer`] draws on
-/// the CPU. Must run before the first Slint component is created; on failure
-/// Slint falls back to its default.
+/// hosts where DWM rounds nothing (no hardware GPU).
+///
+/// With `renderer-femtovg-wgpu` the window is drawn through Direct3D 12, or on the CPU
+/// where no graphics card takes it. `SLINT_BACKEND` and `WGPU_BACKEND` still win.
+/// Without it a PC named by [`safe_renderer`] draws on the CPU. Must run before
+/// the first Slint component is created; on failure Slint falls back to its
+/// default.
 pub fn select_backend() {
     use slint::winit_030::winit::platform::windows::{
         CornerPreference, WindowAttributesExtWindows,
@@ -616,6 +619,13 @@ pub fn select_backend() {
             attrs.with_corner_preference(CornerPreference::Round)
         })
     };
+    #[cfg(feature = "renderer-femtovg-wgpu")]
+    if std::env::var_os("SLINT_BACKEND").is_none() {
+        let on_card = graphics().is_some_and(|card| backend().require_wgpu_30(card).select().is_ok());
+        if on_card || backend().renderer_name("software".into()).select().is_ok() {
+            return;
+        }
+    }
     if let Some(name) = safe_renderer() {
         // Fails in an app built without the software renderer.
         if backend().renderer_name(name.into()).select().is_ok() {
@@ -625,14 +635,27 @@ pub fn select_backend() {
     let _ = backend().select();
 }
 
+/// The graphics card for an app with a `BackendSelector` of its own: pass it to
+/// `require_wgpu_30`, and on `None` ask for the renderer `software`. [`select_backend`]
+/// does both. The card is asked for through Direct3D 12 unless `WGPU_BACKEND` names
+/// something else, and it has started when this returns, so a driver that cannot is
+/// known before the window opens. All windows share it.
+#[cfg(feature = "renderer-femtovg-wgpu")]
+pub fn graphics() -> Option<slint::wgpu_30::WGPUConfiguration> {
+    use slint::wgpu_30::wgpu::Backends;
+    crate::gpu::open(Backends::from_env().unwrap_or(Backends::DX12), std::env::var_os("SLINT_WGPU_CPU").is_some())
+}
+
 /// The renderer to ask for on this PC, or `None` to leave the choice to Slint.
 ///
 /// `Some("software")` where a screen runs on the graphics of AMD's Phoenix and
-/// Hawk Point processors (Radeon 740M, 760M, 780M). FemtoVG windows were seen to
-/// stay empty there (780M, Ryzen 7 7840HS), and no error says so, so Slint cannot
-/// fall back by itself. Other AMD graphics keep the GPU: a Ryzen AI 9 HX 370 works.
-/// The app needs Slint's `renderer-software`. Always `None` when
-/// `SLINT_BACKEND` is set: whoever names a renderer gets it.
+/// Hawk Point processors (Radeon 740M, 760M, 780M) and the app draws with OpenGL
+/// (`renderer-femtovg`). Such windows were seen to stay empty there (780M, Ryzen 7
+/// 7840HS), and no error says so, so Slint cannot fall back by itself. Other AMD
+/// graphics keep the GPU: a Ryzen AI 9 HX 370 works. The app needs Slint's
+/// `renderer-software`. Always `None` with `renderer-femtovg-wgpu`, because Direct3D 12
+/// and Vulkan do work there, and when `SLINT_BACKEND` is set: whoever names a renderer
+/// gets it.
 ///
 /// [`select_backend`] asks this already. An app with a `BackendSelector` of its
 /// own passes the name to `renderer_name`.
@@ -640,7 +663,7 @@ pub fn safe_renderer() -> Option<&'static str> {
     use windows_sys::Win32::Graphics::Gdi::{
         EnumDisplayDevicesW, DISPLAY_DEVICEW, DISPLAY_DEVICE_ATTACHED_TO_DESKTOP,
     };
-    if std::env::var_os("SLINT_BACKEND").is_some() {
+    if cfg!(feature = "renderer-femtovg-wgpu") || std::env::var_os("SLINT_BACKEND").is_some() {
         return None;
     }
     (0..)

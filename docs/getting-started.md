@@ -14,8 +14,8 @@ Trang này đưa bạn từ thư mục trống tới một app chạy được, 
 
 ```toml
 [dependencies]
-slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg", "accessibility", "compat-1-2"] }
-cino-ui = { version = "0.20.0", features = ["windows", "renderer-femtovg"] }
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg-wgpu", "renderer-software", "accessibility", "compat-1-2"] }
+cino-ui = { version = "0.20.0", features = ["windows", "renderer-femtovg-wgpu"] }
 
 [build-dependencies]
 slint-build = "1.19.1"
@@ -31,11 +31,11 @@ Các feature của kit:
 | `runtime` | Luôn bật sẵn. Màu, `bootstrap!`, trợ năng, icon khay |
 | `winit` | Cần kéo, đổi cỡ, thu nhỏ cửa sổ không viền từ Rust |
 | `windows` | App chạy trên Windows. Khung cửa sổ, Mica, kính, đọc cài đặt hệ thống. Kéo theo `winit` |
-| `renderer-femtovg`, `renderer-skia`, `renderer-software` | Chọn cách vẽ, xem [Chọn renderer](#chọn-renderer) |
+| `renderer-femtovg-wgpu`, `renderer-femtovg`, `renderer-skia`, `renderer-software` | Chọn cách vẽ, xem [Chọn renderer](#chọn-renderer) |
 | `android` | Rung nhẹ khi chạm trên Android |
 | `render` | Vẽ màn hình ra file PNG, không cần màn hình thật |
 | `materials` | Dùng Sứ, Kính, Giấy, Mực hoặc âm thanh của chúng. Xem [Chất liệu và âm thanh](materials.md) |
-| `gl` | Cho card đồ hoạ vẽ cảnh của [bộ cài](setup.md) và [biểu đồ](charts.md). Kéo theo `materials` và `renderer-femtovg` |
+| `gpu` | Cho card đồ hoạ vẽ cảnh của [bộ cài](setup.md) và [biểu đồ](charts.md). Kéo theo `materials` và `renderer-femtovg-wgpu`. Tên cũ `gl` vẫn chạy |
 
 Feature `windows` không làm gì trên hệ khác, nên để chung một dòng cũng được.
 
@@ -142,11 +142,12 @@ Nếu dùng struct `prefs::Appearance`, lưu ý `..Default::default()` để c�
 
 | Renderer | Ưu điểm | Nhược điểm |
 |---|---|---|
-| `renderer-femtovg` | Nhẹ, dùng GPU. Yeager và UDM dùng cái này | Không làm mờ phần tử phía sau thẻ kính |
+| `renderer-femtovg-wgpu` | Dùng GPU qua Direct3D 12 trên Windows, Metal trên macOS, Vulkan trên Linux. Nên chọn cái này | Không làm mờ phần tử phía sau thẻ kính. File exe thêm khoảng 3,5 MB so với OpenGL |
+| `renderer-femtovg` | Nhẹ, dùng GPU qua OpenGL | Cửa sổ trống trên một số máy (Radeon 780M). Không có `gpu` |
 | `renderer-skia` | Đủ hiệu ứng kính trong app. Chạy với `SLINT_BACKEND=winit-skia` | File exe lớn hơn, build lâu, cần toolchain C++ |
 | `renderer-software` | Không cần GPU | Tốn CPU khi cuộn và chuyển động |
 
-Bật cùng một renderer ở cả `slint` và `cino-ui`. Chưa rõ chọn gì thì bật FemtoVG kèm `renderer-software`: Slint thử GPU trước, không được mới dùng CPU.
+Bật cùng một renderer ở cả `slint` và `cino-ui`. Chưa rõ chọn gì thì bật `renderer-femtovg-wgpu` kèm `renderer-software` và gọi `windows::select_backend()`: có card đồ hoạ chạy được thì dùng, không thì CPU vẽ.
 
 ## Slint edition
 

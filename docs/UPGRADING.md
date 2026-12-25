@@ -12,11 +12,14 @@ Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa
 
 ## 0.19.0 lên 0.20.0
 
-App chỉ dùng component thì không phải sửa gì.
+App dùng OpenGL phải đổi renderer. Còn lại thường không phải sửa.
 
+- Đổi `renderer-femtovg` thành `renderer-femtovg-wgpu` ở cả `slint` và `cino-ui`, giữ `renderer-software`. Feature `gl` nay tên là `gpu`; tên cũ vẫn chạy và kéo theo renderer mới. Đừng bật cả hai bản FemtoVG, file exe sẽ mang cả hai.
+- App Windows gọi `windows::select_backend()` trước cửa sổ đầu tiên. App tự gọi `slint::BackendSelector` thì đưa `windows::graphics()` vào `require_wgpu_30`, nhận `None` thì chọn renderer `software`. Xem [Windows](windows.md).
+- App có giọt kính (`bind_drops!`) mà cửa sổ không dùng `WindowShell` thì đặt `DropLayer { }` cuối cùng trong cửa sổ.
+- App tự vẽ bằng `scene::gpu::Gpu` hoặc `BorrowedOpenGLTexture` thì chuyển sang wgpu: `Gpu::new` nhận `GraphicsAPI`, `Gpu::draw` trả về `Image`.
 - App có `match` liệt kê đủ các `scene::Look`, thường là trong `Mark.paint`, thêm một nhánh cho `Look::Cinder`. Chưa có hình riêng thì dùng hình của `Look::Porcelain`.
 - `SetupLayout` với `material: 6` nay hiện bếp than thay cho Sứ.
-- App tự gọi `slint::BackendSelector` thì hỏi `cino_ui::windows::safe_renderer()` và đưa tên nhận được vào `renderer_name`. Nếu không, cửa sổ có thể trống trên Radeon 740M, 760M, 780M tích hợp. App gọi `windows::select_backend()` thì không phải sửa. Cả hai cần `renderer-software` của Slint.
 
 ## 0.18.0 lên 0.19.0
 

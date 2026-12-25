@@ -14,7 +14,7 @@ Glass is a [material](materials.en.md) of the kit: `Material.kind: 1`. The bent 
 - **The edge bends light.** The middle of a sheet is flat and bends nothing, so words stay straight. On the round shoulder red is bent least and blue most, which leaves a thin streak of colour on the side away from the lamp.
 - **The shadow has light in it.** What passes through the glass lands in its own shadow.
 - **Keys are thick, cards are thin.** A key is a piece of crystal, a card a thin sheet with a quieter edge. Do not lay a card in a card: for content with a card of its own, such as `DataTable`, use `GroupBox { framed: false; }`.
-- **It lights up from the touch.** With the feature `gl` the chosen place also rises as [a drop of glass](materials.en.md#the-drop-of-glass).
+- **It lights up from the touch.** With the feature `gpu` the chosen place also rises as [a drop of glass](materials.en.md#the-drop-of-glass).
 
 ## Let the desktop show through
 

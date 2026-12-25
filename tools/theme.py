@@ -41,7 +41,7 @@ PARTS = {
     "theory": "themes/<id>/theory.md",
     "painter": "its Kind in src/material.rs",
     "sound": "its voice in src/sound.rs",
-    "charts": "its pieces in src/live/live.frag",
+    "charts": "its pieces in src/live/live.wgsl",
     "setup": "its Look in src/scene/mod.rs",
     "web": "web/materials/<id>.css",
 }
@@ -131,7 +131,7 @@ def part_there(root: pathlib.Path, theme_id: str, theme: dict, part: str) -> boo
     if part == "sound":
         return bool(re.search(rf"\b{kind}\b", read(root / "src" / "sound.rs")))
     if part == "charts":
-        return bool(re.search(rf"\bM == {theme.get('kind')}\b", read(root / "src" / "live" / "live.frag")))
+        return bool(re.search(rf"\bM == {theme.get('kind')}\b", read(root / "src" / "live" / "live.wgsl")))
     if part == "setup":
         look = re.search(r"pub enum Look \{(.*?)\}", read(root / "src" / "scene" / "mod.rs"), re.S)
         return bool(look) and bool(re.search(rf"\b{kind}\b", look.group(1)))

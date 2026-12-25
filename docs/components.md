@@ -196,6 +196,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `MaterialButton` | Nút, `primary` cho nút chính; `progress` tô dần ngay trong nút và hiện phần trăm |
 | `MaterialSwitch` | Bật hoặc tắt ngay |
 | `DropArea` | Vùng hình có [giọt kính](materials.md#giọt-kính) chạy theo con trỏ, gợn sóng khi bấm; `size` là đường kính |
+| `DropLayer` | Chỗ hiện giọt kính, đặt cuối cùng trong cửa sổ không dùng `WindowShell` |
 | `DropSpot`, `Drops`, `DropPlace` | Chỗ giọt kính nổi lên trong control tự làm; global nối bằng `bind_drops!` |
 | `KeyPicker`, `KeyChoice` | Hai hoặc ba phím, một phím đang nhấn; phím mũi tên, Home/End; `legend-size` khoảng 14px khi trên phím là cả từ |
 | `KeyCaps` | Phím tắt vẽ thành các phím, chỉ để xem |

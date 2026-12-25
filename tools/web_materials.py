@@ -201,7 +201,7 @@ def draw(themes: dict) -> None:
         lines = order(themes)
         (folder / "order.txt").write_text("\n".join(lines), encoding="utf-8")
         subprocess.run(
-            ["cargo", "test", "--release", "--features", "gl", "--lib", "web_parts", "--", "--ignored"],
+            ["cargo", "test", "--release", "--features", "gpu", "--lib", "web_parts", "--", "--ignored"],
             cwd=ROOT, check=True, env={**os.environ, "WEB_PARTS": tmp},
         )
         drawn = sorted(folder.glob("*.rgba"))

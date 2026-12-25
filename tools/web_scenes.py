@@ -46,7 +46,7 @@ def keep(picture, name, quality=60):
 
 def setup(tmp):
     subprocess.run(
-        ["cargo", "test", "--release", "--features", "gl", "--lib", "web_scenes", "--", "--ignored"],
+        ["cargo", "test", "--release", "--features", "gpu", "--lib", "web_scenes", "--", "--ignored"],
         cwd=ROOT, check=True, env={**os.environ, "SCENE_WEB": str(tmp)},
     )
     raw = sorted(tmp.glob("*.rgba"))

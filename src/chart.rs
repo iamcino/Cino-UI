@@ -131,7 +131,7 @@ pub fn box_at(boxes: &[f32], [x, y]: [f32; 2]) -> i32 {
 ///
 /// `let _charts = cino_ui::bind_charts!(ui, Charts);`
 ///
-/// With the feature `gl` on the FemtoVG renderer the charts are made of the window's
+/// With the feature `gpu` on the FemtoVG renderer the charts are made of the window's
 /// material and answer to touch; this takes the window's rendering notifier.
 /// Otherwise they are flat.
 #[cfg(feature = "runtime")]

@@ -2,10 +2,12 @@
 //! changed before the next frame, and rests when nothing moves.
 
 use super::drop::{Droplet, Wave};
-use super::gpu::{Card, Target};
+use super::gpu::{Drew, Painter};
 use super::{Frame, Place, Seen, Shown, Tell, What, Window, MARGIN};
-use slint::{GraphicsAPI, Image, RenderingState, Timer};
-use std::cell::RefCell;
+use crate::gpu::{image, Card};
+use slint::wgpu_30::wgpu::Texture;
+use slint::{Image, RenderingState, Timer};
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::{Rc, Weak};
 use std::time::{Duration, Instant};
@@ -19,55 +21,65 @@ struct Inner {
     /// Who wants to know about the drop.
     hear: RefCell<Option<Box<dyn Fn(Seen)>>>,
     live: RefCell<Live>,
+    /// The window is drawn for the drop to look at, not for the screen.
+    looking: Cell<bool>,
 }
 
 #[derive(Default)]
 struct Live {
     charts: HashMap<i32, Chart>,
-    card: Option<Card>,
+    card: Option<Painter>,
     turn: i32,
     last: Option<Instant>,
     asked: bool,
     drop: Droplet,
+    /// The drop as it was drawn last: what to show and where.
+    lens: Option<(Image, [f32; 4])>,
+    /// When it last looked at the window, and what that took.
+    looked: Option<(Instant, Duration)>,
+    /// The next frame is one we asked for.
+    own: bool,
     /// What was last said about the drop.
     seen: Seen,
 }
 
 struct Chart {
     shown: Shown,
-    target: Option<Target>,
+    target: Option<Texture>,
     /// The turn it last asked for its picture.
     seen: i32,
 }
 
 /// The longest step, so that a pause does not end in a leap.
 const STEP: f32 = 0.05;
+/// How soon to ask again for a program that is not ready.
+const SOON: Duration = Duration::from_millis(15);
 
 impl Board {
     pub fn new(window: Window, tell: Box<dyn Fn(Tell)>) -> Self {
-        let inner = Rc::new(Inner { window, tell, hear: RefCell::default(), live: RefCell::default() });
+        let inner = Rc::new(Inner { window, tell, hear: RefCell::default(), live: RefCell::default(), looking: Cell::new(false) });
         let weak = Rc::downgrade(&inner);
         (inner.window)(&mut |w| {
             let weak = weak.clone();
             // The software renderer has no card to give: the charts stay flat.
             let _ = w.set_rendering_notifier(move |state, api| {
                 let Some(inner) = weak.upgrade() else { return };
-                match (state, api) {
-                    (RenderingState::RenderingSetup, GraphicsAPI::NativeOpenGL { get_proc_address }) => {
-                        // SAFETY: the renderer has made its context current.
-                        let gl = unsafe { glow::Context::from_loader_function_cstr(|n| get_proc_address(n)) };
-                        let card = Card::new(Rc::new(gl)).map_err(|e| eprintln!("cino-ui: {e}")).ok();
+                if inner.looking.get() {
+                    return;
+                }
+                match state {
+                    RenderingState::RenderingSetup => {
+                        let card = Card::of(api).map(Painter::new);
                         let lit = card.is_some();
                         inner.live.borrow_mut().card = card;
                         (inner.tell)(Tell::Lit(lit));
-                        inner.say();
+                        inner.say(false);
                     }
-                    (RenderingState::BeforeRendering, _) => inner.draw(&weak),
-                    (RenderingState::AfterRendering, _) => inner.glass(),
-                    (RenderingState::RenderingTeardown, _) => {
+                    RenderingState::BeforeRendering => inner.draw(&weak),
+                    RenderingState::RenderingTeardown => {
                         *inner.live.borrow_mut() = Live::default();
                         (inner.tell)(Tell::Lit(false));
-                        inner.say();
+                        inner.say(false);
                     }
                     _ => {}
                 }
@@ -99,15 +111,7 @@ impl Board {
             live.asked = true;
             ask(&Rc::downgrade(&self.0), Duration::ZERO);
         }
-        chart.target.as_ref().map_or_else(Image::default, |t| {
-            // SAFETY: the texture belongs to the renderer's own context and lives as
-            // long as the chart is asked for.
-            unsafe {
-                slint::BorrowedOpenGLTextureBuilder::new_gl_2d_rgba_texture(t.texture.0, (t.size[0] as u32, t.size[1] as u32).into())
-                    .origin(slint::BorrowedOpenGLTextureOrigin::BottomLeft)
-                    .build()
-            }
-        })
+        chart.target.as_ref().map(image).unwrap_or_default()
     }
 }
 
@@ -116,7 +120,7 @@ impl Board {
     pub fn hear(&self, f: Box<dyn Fn(Seen)>) {
         *self.0.hear.borrow_mut() = Some(f);
         self.0.live.borrow_mut().seen = Seen::default();
-        self.0.say();
+        self.0.say(false);
     }
 
     /// A control asks for the drop, or moves the one it has.
@@ -151,7 +155,12 @@ fn ask(inner: &Weak<Inner>, wait: Duration) {
     let inner = inner.clone();
     Timer::single_shot(wait, move || {
         if let Some(inner) = inner.upgrade() {
-            inner.live.borrow_mut().asked = false;
+            {
+                let mut live = inner.live.borrow_mut();
+                live.asked = false;
+                live.own = true;
+            }
+            inner.look();
             (inner.window)(&mut |w| w.request_redraw());
         }
     });
@@ -159,23 +168,18 @@ fn ask(inner: &Weak<Inner>, wait: Duration) {
 
 impl Inner {
     fn draw(&self, weak: &Weak<Self>) {
-        let mut turn = None;
+        let (mut turn, mut scale) = (None, 1.0);
+        (self.window)(&mut |w| scale = w.scale_factor());
         {
             let mut live = self.live.borrow_mut();
             let live = &mut *live;
             let Some(card) = &mut live.card else { return };
             let now = Instant::now();
             let gone = live.last.map_or(STEP, |last| now.duration_since(last).as_secs_f32());
-            let (mut drew, mut moves) = (false, false);
+            let (mut drew, mut moves, mut later) = (false, false, false);
             // A chart that is no longer asked for has left the window.
             let current = live.turn;
-            live.charts.retain(|_, c| {
-                let here = current - c.seen < 3;
-                if let (false, Some(t)) = (here, &c.target) {
-                    card.delete(t);
-                }
-                here
-            });
+            live.charts.retain(|_, c| current - c.seen < 3);
             for chart in live.charts.values_mut() {
                 let shown = &mut chart.shown;
                 if !shown.dirty {
@@ -183,11 +187,28 @@ impl Inner {
                 }
                 // After a rest the first step is one frame, not the whole rest.
                 shown.dirty = shown.step(if gone > STEP { 0.016 } else { gone });
+                match card.draw(shown, &mut chart.target) {
+                    Drew::Yes => drew = true,
+                    Drew::Later => (shown.dirty, later) = (true, true),
+                    Drew::No => {}
+                }
                 moves |= shown.dirty;
-                drew |= card.draw(shown, &mut chart.target);
             }
             if live.drop.moves() {
-                moves |= live.drop.step(if gone > STEP { 0.016 } else { gone });
+                // Until it has something to bend it waits.
+                if live.looked.is_some() {
+                    moves |= live.drop.step(if gone > STEP { 0.016 } else { gone });
+                }
+                // The window changed by itself under a drop that rests.
+                moves |= !std::mem::take(&mut live.own);
+            }
+            live.lens = if live.drop.moves() { card.lens(&live.drop, scale).map(|(t, at)| (image(t), at)) } else { None };
+            if !live.drop.moves() && live.looked.take().is_some() {
+                card.forget();
+            }
+            // Controls are told about the drop once its program is ready.
+            if card.waits() {
+                (moves, later) = (true, true);
             }
             live.last = Some(now);
             if drew {
@@ -197,34 +218,52 @@ impl Inner {
             if moves && !live.asked {
                 live.asked = true;
                 // A window that is not held to the screen's rate would spin.
-                ask(weak, Duration::from_millis(if gone < 0.004 { 12 } else { 0 }));
+                ask(weak, if later { SOON } else { Duration::from_millis(if gone < 0.004 { 12 } else { 0 }) });
             }
         }
         if let Some(turn) = turn {
             (self.tell)(Tell::Turn(turn));
         }
-        self.say();
+        self.say(false);
     }
 
-    /// Bends the finished picture of the window under the drop.
-    fn glass(&self) {
-        let mut size = ([0; 2], 1.0);
-        (self.window)(&mut |w| size = ([w.size().width as i32, w.size().height as i32], w.scale_factor()));
+    /// Takes a picture of the window without the drop, for the drop to bend. A renderer on
+    /// wgpu does not hand out the window it draws, so this draws it once more; at most a
+    /// sixth of the time goes there.
+    fn look(&self) {
+        {
+            let live = self.live.borrow();
+            let rested = live.looked.is_none_or(|(when, took)| when.elapsed() >= took * 5);
+            if !live.drop.moves() || !rested || !live.card.as_ref().is_some_and(Painter::bends) {
+                return;
+            }
+        }
+        let start = Instant::now();
+        self.looking.set(true);
+        self.say(true);
+        let mut picture = None;
+        (self.window)(&mut |w| picture = w.take_snapshot().ok());
+        self.say(false);
+        self.looking.set(false);
         let live = &mut *self.live.borrow_mut();
-        if let (true, Some(card)) = (live.drop.moves(), &mut live.card) {
-            card.glass(&live.drop, size.1, size.0);
+        if let (Some(picture), Some(card)) = (picture, &mut live.card) {
+            card.look(&picture);
+            live.looked = Some((Instant::now(), start.elapsed()));
         }
     }
 
-    /// Says how the drop is, when that has changed.
-    fn say(&self) {
+    /// Says how the drop is, when that has changed. With `bare` on, the window shows
+    /// neither the drop nor the key under it.
+    fn say(&self, bare: bool) {
         let seen = {
             let mut live = self.live.borrow_mut();
-            let seen = Seen { lit: live.card.is_some(), id: live.drop.place.id, lift: live.drop.lift };
+            let (picture, at) = live.lens.clone().unwrap_or_default();
+            let lit = live.card.as_ref().is_some_and(Painter::bends);
+            let seen = Seen { lit, id: live.drop.place.id, lift: live.drop.lift, bare, at, picture };
             if seen == live.seen {
                 return;
             }
-            live.seen = seen;
+            live.seen = seen.clone();
             seen
         };
         if let Some(hear) = &*self.hear.borrow() {

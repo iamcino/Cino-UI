@@ -3,7 +3,7 @@
 //! A scene is a function of a pose (a few numbers), so nothing is drawn while
 //! nothing changes and reduced motion can jump to the last pose.
 
-#[cfg(feature = "gl")]
+#[cfg(feature = "gpu")]
 pub mod gpu;
 mod art;
 mod christmas;

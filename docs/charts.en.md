@@ -7,7 +7,7 @@ Charts that are the interface, not a picture beside it: point at them, click the
 ## Switch it on
 
 ```toml
-cino-ui = { version = "0.20.0", features = ["windows", "gl", "renderer-software"] }
+cino-ui = { version = "0.20.0", features = ["windows", "gpu", "renderer-software"] }
 ```
 
 Export the global and the structs from the app's main `.slint`:
@@ -28,7 +28,7 @@ let _charts = cino_ui::bind_charts!(ui, Charts);
 
 ## What the graphics card does
 
-With the `gl` feature and FemtoVG the card draws the charts. How the colour arrives depends on the material:
+With the `gpu` feature the card draws the charts. How the colour arrives depends on the material:
 
 | Material | A tile is chosen, an hour is painted |
 |---|---|
@@ -41,7 +41,7 @@ With the `gl` feature and FemtoVG the card draws the charts. How the colour arri
 
 It starts where the finger is; from the keyboard, in the middle. With reduced motion the end is there at once. Nothing is drawn while nothing changes.
 
-Without `gl`, with the software renderer or in a Windows contrast theme the charts are flat, with the same words, keys and results.
+Without `gpu`, with the software renderer or in a Windows contrast theme the charts are flat, with the same words, keys and results.
 
 ## Bands and their list
 

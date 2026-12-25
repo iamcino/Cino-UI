@@ -107,9 +107,9 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `src/material.rs` | Per-pixel painter of the four materials, `bind_materials!` (feature `materials`) |
 | `src/cinder.rs` | Cinder: coal under ash that takes light in and gives heat back, five flames |
 | `src/wool.rs` | Knitted wool, the material of the Christmas theme: stitches, jumper pattern, keys |
-| `src/scene/` | The setup scenes. `story.rs` turns a pose into a list of things to draw, `cpu.rs` and `gpu.rs` (feature `gl`) draw the same list, `stage.rs` moves the pose and holds `bind_setup!` |
+| `src/scene/` | The setup scenes. `story.rs` turns a pose into a list of things to draw, `cpu.rs` and `gpu.rs` (feature `gpu`) draw the same list, `stage.rs` moves the pose and holds `bind_setup!` |
 | `src/chart.rs` | Shapes of the charts and `bind_charts!` |
-| `src/live/` | The charts made of the material: `mod.rs` moves them, `gpu.rs` and `live.frag` draw them (feature `gl`), `board.rs` asks for frames. The drop of liquid glass: `drop.rs` moves it and holds `bind_drops!`, `drop.frag` bends the finished window under it, `ui/drop.slint` is its global |
+| `src/live/` | The charts made of the material: `mod.rs` moves them, `gpu.rs` and `live.wgsl` draw them (feature `gpu`), `board.rs` asks for frames. The drop of liquid glass: `drop.rs` moves it and holds `bind_drops!`, `drop.wgsl` bends the finished window under it, `ui/drop.slint` is its global |
 | `src/sound.rs` | Their sounds, computed; plays on Windows (feature `materials`) |
 | `src/render.rs` | Headless screen renders to PNG + sidecar (feature `render`) |
 | `src/layout.rs` | Caption-strip height constant (44px) |

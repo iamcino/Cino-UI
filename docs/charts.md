@@ -7,7 +7,7 @@ Các biểu đồ chính là giao diện, không phải hình đặt bên cạnh
 ## Bật lên
 
 ```toml
-cino-ui = { version = "0.20.0", features = ["windows", "gl", "renderer-software"] }
+cino-ui = { version = "0.20.0", features = ["windows", "gpu", "renderer-software"] }
 ```
 
 Export global và các struct từ file `.slint` chính của app:
@@ -28,7 +28,7 @@ let _charts = cino_ui::bind_charts!(ui, Charts);
 
 ## Phần card đồ hoạ làm
 
-Có feature `gl` và FemtoVG thì card đồ hoạ vẽ biểu đồ. Màu đến ra sao là tùy material:
+Có feature `gpu` thì card đồ hoạ vẽ biểu đồ. Màu đến ra sao là tùy material:
 
 | Material | Khi chọn một ô, tô một giờ |
 |---|---|
@@ -41,7 +41,7 @@ Có feature `gl` và FemtoVG thì card đồ hoạ vẽ biểu đồ. Màu đế
 
 Màu bắt đầu ở chỗ ngón tay; dùng bàn phím thì từ giữa. Khi giảm chuyển động, trạng thái cuối hiện ngay. Không có gì thay đổi thì không vẽ gì.
 
-Không có `gl`, dùng software renderer hoặc trong contrast theme của Windows, biểu đồ là hình phẳng, vẫn đủ chữ, phím và kết quả như nhau.
+Không có `gpu`, dùng software renderer hoặc trong contrast theme của Windows, biểu đồ là hình phẳng, vẫn đủ chữ, phím và kết quả như nhau.
 
 ## Các dải và danh sách của chúng
 

@@ -1,9 +1,9 @@
-//! The drop of liquid glass: what moves. `drop.frag` bends the picture under it, words
-//! and icons included, after Slint has drawn the window.
+//! The drop of liquid glass: what moves. `drop.wgsl` bends the picture under it, words
+//! and icons included, and `DropLayer` lays the result over the window.
 //!
 //! There is one drop in a window, as there is one pointer. It rises out of a control
 //! that is touched, runs to where the choice goes and sinks back into the key there.
-#![cfg_attr(not(feature = "gl"), allow(dead_code))]
+#![cfg_attr(not(feature = "gpu"), allow(dead_code))]
 
 /// Where the drop is wanted. Lengths are logical pixels, places from the window's corner.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -24,11 +24,16 @@ pub struct Place {
 }
 
 /// The drop as the window's parts see it: which control has it, and how far it is up.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Seen {
     pub lit: bool,
     pub id: i32,
     pub lift: f32,
+    /// Neither the drop nor the key under it is to be seen now.
+    pub bare: bool,
+    /// Where its picture goes: x, y, width and height.
+    pub at: [f32; 4],
+    pub picture: slint::Image,
 }
 
 /// A ring on the surface, from where it was touched.
@@ -206,7 +211,10 @@ fn ease(t: f32) -> f32 {
 ///
 /// `let charts = cino_ui::bind_charts!(ui, Charts); cino_ui::bind_drops!(ui, Drops, charts);`
 ///
-/// It needs the feature `gl` on the FemtoVG renderer. Otherwise controls look and work as
+/// `WindowShell` shows the drop. A window without one puts `DropLayer {}` last, over
+/// everything else.
+///
+/// It needs the feature `gpu` and the renderer that comes with it. Otherwise controls look and work as
 /// they do without it.
 #[cfg(feature = "runtime")]
 #[macro_export]
@@ -257,6 +265,13 @@ macro_rules! bind_drops {
                 d.set_lit(seen.lit);
                 d.set_id(seen.id);
                 d.set_lift(seen.lift);
+                d.set_bare(seen.bare);
+                let [x, y, width, height] = seen.at;
+                d.set_at_x(x);
+                d.set_at_y(y);
+                d.set_at_width(width);
+                d.set_at_height(height);
+                d.set_picture(seen.picture);
             }
         }));
     }};

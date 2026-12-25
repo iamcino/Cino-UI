@@ -6,12 +6,6 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
-### Changed
-
-- Vẽ bằng CPU nhẹ hơn: trang thiết lập đầu tiên ở Sứ và Kính vẽ xong thẻ trong nửa thời gian cũ, hình không đổi. / Lighter drawing on the CPU: the cards of a first settings page take half the time in porcelain and glass, with the same picture.
-- Cảnh bộ cài chạy theo tần số màn hình, tới 165 Hz, và tự chậm lại khi CPU phải vẽ lâu. / The setup scene runs at the rate of the screen, up to 165 Hz, and slows down by itself where the CPU needs longer to draw.
-- Hướng dẫn nêu các crate nên build với `opt-level = 3` để cửa sổ vẽ bằng CPU chạy mượt. / The guide names the crates to build with `opt-level = 3`, so that windows drawn on the CPU run smoothly.
-
 ## [0.20.0] - 2026-12-25
 
 ### Added
@@ -29,12 +23,17 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ### Changed
 
+- Phá tương thích: card đồ hoạ vẽ qua wgpu thay cho OpenGL: Direct3D 12 trên Windows, Metal trên macOS, Vulkan trên Linux. Bật `renderer-femtovg-wgpu` thay cho `renderer-femtovg`; feature `gl` đổi tên thành `gpu` (tên cũ vẫn chạy). File exe thêm khoảng 3,5 MB. Xem `docs/UPGRADING.md`. / Breaking: the graphics card draws through wgpu instead of OpenGL: Direct3D 12 on Windows, Metal on macOS, Vulkan on Linux. Turn on `renderer-femtovg-wgpu` instead of `renderer-femtovg`; the feature `gl` is now `gpu` (the old name still works). The exe grows by about 3.5 MB. See `docs/UPGRADING.en.md`.
+- Phá tương thích: giọt kính nằm trong `DropLayer`. `WindowShell` có sẵn; cửa sổ không dùng nó thì đặt `DropLayer { }` cuối cùng. / Breaking: the drop of glass lies in `DropLayer`. `WindowShell` has one; a window without it puts `DropLayer { }` last.
+- Vẽ bằng CPU nhẹ hơn: trang thiết lập đầu tiên ở Sứ và Kính vẽ xong thẻ trong nửa thời gian cũ, hình không đổi. / Lighter drawing on the CPU: the cards of a first settings page take half the time in porcelain and glass, with the same picture.
+- Cảnh bộ cài chạy theo tần số màn hình, tới 165 Hz, và tự chậm lại khi CPU phải vẽ lâu. / The setup scene runs at the rate of the screen, up to 165 Hz, and slows down by itself where the CPU needs longer to draw.
+- Hướng dẫn nêu các crate nên build với `opt-level = 3` để cửa sổ vẽ bằng CPU chạy mượt. / The guide names the crates to build with `opt-level = 3`, so that windows drawn on the CPU run smoothly.
 - Phá tương thích: `scene::Look` có thêm `Look::Cinder` (số 6), app có `match` liệt kê đủ các `Look`, ví dụ trong `Mark.paint`, cần thêm một nhánh. `SetupLayout` với `material: 6` nay hiện bếp than thay cho Sứ. / Breaking: `scene::Look` gains `Look::Cinder` (number 6), an app with a `match` that lists every `Look`, as in `Mark.paint`, needs one more arm. `SetupLayout` with `material: 6` now shows the hearth instead of porcelain.
 - Các phần cho điện thoại và tablet của Slint (`NavBar`, `NavRail`, `TopAppBar`, `Fab`, `BottomSheet`, `Snackbar`, `FilterChips` và các trang mẫu) làm bằng chất liệu đang dùng và phản ứng khi chạm như nó. / The phone and tablet parts for Slint (`NavBar`, `NavRail`, `TopAppBar`, `Fab`, `BottomSheet`, `Snackbar`, `FilterChips` and the sample pages) are made of the material in use and answer a touch as it does.
 
 ### Fixed
 
-- Cửa sổ trống trên máy dùng Radeon 740M, 760M, 780M tích hợp (thấy trên Ryzen 7 7840HS): `windows::select_backend` nay chọn vẽ bằng CPU ở đó. App tự gọi `BackendSelector` thì hỏi `windows::safe_renderer()`. `SLINT_BACKEND` vẫn được ưu tiên. / A window that stayed empty on built-in Radeon 740M, 760M and 780M graphics (seen on a Ryzen 7 7840HS): `windows::select_backend` now picks the CPU there. An app with its own `BackendSelector` asks `windows::safe_renderer()`. `SLINT_BACKEND` still wins.
+- Cửa sổ trống trên máy dùng Radeon 740M, 760M, 780M tích hợp (thấy trên Ryzen 7 7840HS): OpenGL không vẽ ra gì ở đó, nay vẽ qua Direct3D 12. `windows::select_backend` mở card trước khi có cửa sổ, không được thì CPU vẽ; `windows::graphics()` cho app tự gọi `BackendSelector`. App còn dùng OpenGL thì được chuyển sang CPU trên các máy đó (`windows::safe_renderer()`). `SLINT_BACKEND` vẫn được ưu tiên. / A window that stayed empty on built-in Radeon 740M, 760M and 780M graphics (seen on a Ryzen 7 7840HS): OpenGL draws nothing there, Direct3D 12 now does. `windows::select_backend` starts the card before there is a window and takes the CPU when it does not start; `windows::graphics()` is for an app with its own `BackendSelector`. An app still on OpenGL is moved to the CPU on those computers (`windows::safe_renderer()`). `SLINT_BACKEND` still wins.
 - Công tắc lúc tắt ở bản sáng của Sứ, Giấy và Noel nay nhìn ra ngay. / A switch that is off can be told at a glance in light porcelain, paper and Christmas.
 - `TrayPanel` ở Cinder có lại tấm nền. / `TrayPanel` has its sheet again in Cinder.
 - Cảnh sơn thuỷ của Mực vẽ nhanh gấp ba. / The landscape of Ink is painted three times faster.

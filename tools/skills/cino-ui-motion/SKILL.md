@@ -63,7 +63,7 @@ A few layers, one number each, nothing drawn while nothing moves.
 
 - A scene is a pure function of a pose (how far the work, the end, the removal).
   Any moment can be drawn alone, so it can be tested and photographed.
-- `story.rs` lists what to draw; the graphics card (`gl`) and the CPU draw the same
+- `story.rs` lists what to draw; the graphics card (`gpu`) and the CPU draw the same
   list. The CPU is the fallback, so it must keep up: 10 to 35 ms a frame at
   760x500 on four cores.
 - Words follow the scene, not the program: "done" shows when the last piece lands,

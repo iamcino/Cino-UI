@@ -19,7 +19,9 @@ Kit vẽ toàn bộ khung, nhưng Windows vẫn hiểu đâu là thanh tiêu đ�
 cino_ui::windows::select_backend();
 ```
 
-Hàm này cũng chọn vẽ bằng CPU trên Radeon 740M, 760M, 780M tích hợp, vì cửa sổ FemtoVG từng bị trống ở đó. App tự dùng `slint::BackendSelector` thì đưa tên từ `windows::safe_renderer()` vào `renderer_name`. Cả hai cần `renderer-software` của Slint.
+Với `renderer-femtovg-wgpu`, hàm này mở card đồ hoạ qua Direct3D 12 trước khi có cửa sổ. Không có card hoặc driver không chạy được thì CPU vẽ, nên app cần cả `renderer-software`. App tự dùng `slint::BackendSelector` thì đưa kết quả của `windows::graphics()` vào `require_wgpu_30`, nhận `None` thì chọn renderer `software`.
+
+App còn dùng OpenGL (`renderer-femtovg`) thì hàm chọn CPU trên Radeon 740M, 760M, 780M tích hợp, vì cửa sổ OpenGL trống ở đó; `BackendSelector` riêng thì hỏi `windows::safe_renderer()`.
 
 **2. Trong `.slint`,** cho cửa sổ một thuộc tính `frame` và truyền nó cho cả `WindowShell`, `AppLayout` (hoặc `TitleBar`) và `ResizeFrame`:
 

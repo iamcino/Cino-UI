@@ -9,11 +9,11 @@ Không có "Tiếp, Tiếp, Xong".
 ## Nối vào
 
 ```toml
-slint = { version = "1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2"] }
-cino-ui = { version = "0.20.0", features = ["windows", "gl", "renderer-software"] }
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg-wgpu", "renderer-software", "accessibility", "compat-1-2"] }
+cino-ui = { version = "0.20.0", features = ["windows", "gpu", "renderer-software"] }
 ```
 
-`gl` cho card đồ hoạ vẽ cảnh. Máy không có card phù hợp thì CPU vẽ đúng cảnh đó.
+`gpu` cho card đồ hoạ vẽ cảnh. Máy không có card phù hợp thì CPU vẽ đúng cảnh đó.
 
 ```slint
 import { SetupLayout, SetupState, Material, Lang } from "@cino-ui";

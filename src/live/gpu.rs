@@ -1,252 +1,168 @@
-//! Draws a chart into a texture on the graphics card, inside Slint's FemtoVG renderer.
+//! Draws a chart and the drop of glass into textures on the graphics card, beside
+//! Slint's FemtoVG renderer.
 
 use super::drop::{ring, Droplet, WAVE};
 use super::{Shown, MARGIN, ROWS, WIDE};
-use crate::scene::gpu::{bytes, fill, program, texture};
-use glow::HasContext;
+use crate::gpu::{bytes, pass, view, Blend, Card, Soon, PICTURE};
+use slint::wgpu_30::wgpu::*;
+use slint::{Rgba8Pixel, SharedPixelBuffer};
 use std::collections::HashMap;
-use std::rc::Rc;
 
-pub(crate) struct Card {
-    gl: Rc<glow::Context>,
-    /// What goes before each shader, by the version of OpenGL.
-    head: &'static str,
-    programs: HashMap<(u8, u8), Option<glow::Program>>,
+pub(crate) struct Painter {
+    card: Card,
+    programs: HashMap<(u8, u8), Soon>,
     data: Vec<[f32; 4]>,
-    rows: glow::Texture,
-    layout: Option<glow::VertexArray>,
-    corners: glow::Buffer,
-    frame: glow::Framebuffer,
-    /// The drop of liquid glass, made when there first is one.
-    drop: Option<Option<Lens>>,
+    rows: Texture,
+    drop: Soon,
+    linear: Sampler,
+    /// The window without its drop.
+    under: Option<Texture>,
+    lens: Option<Texture>,
 }
 
-struct Lens {
-    program: glow::Program,
-    /// What the window shows under the drop.
-    under: Target,
+/// How a drawing went.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Drew {
+    Yes,
+    /// The program is not ready yet: ask again soon.
+    Later,
+    /// This card can not.
+    No,
 }
 
-/// The texture of one chart.
-pub(crate) struct Target {
-    pub texture: glow::Texture,
-    pub size: [i32; 2],
-}
-
-impl Card {
-    /// Call with the renderer's context current. Says no to OpenGL before 3, which has
-    /// no textures of numbers.
-    pub fn new(gl: Rc<glow::Context>) -> Result<Self, String> {
-        let version = gl.version();
-        let head = match (version.is_embedded, version.major, version.minor) {
-            (true, 3.., _) => "#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\n",
-            (false, 3, 0 | 1) => "#version 130\n",
-            (false, 3.., _) => "#version 150\n",
-            _ => return Err(format!("the charts need OpenGL 3, this is {}.{}", version.major, version.minor)),
-        };
-        // SAFETY: the caller keeps the context current; every object made here is used
-        // only with that same context.
-        unsafe {
-            let rows = texture(&gl, glow::CLAMP_TO_EDGE)?;
-            let corners = gl.create_buffer()?;
-            let layout = gl.create_vertex_array().ok();
-            gl.bind_buffer(glow::ARRAY_BUFFER, Some(corners));
-            gl.buffer_data_u8_slice(glow::ARRAY_BUFFER, bytes(&[-1.0, -1.0, 3.0, -1.0, -1.0, 3.0]), glow::STATIC_DRAW);
-            gl.bind_buffer(glow::ARRAY_BUFFER, None);
-            gl.bind_texture(glow::TEXTURE_2D, Some(rows));
-            for name in [glow::TEXTURE_MIN_FILTER, glow::TEXTURE_MAG_FILTER] {
-                gl.tex_parameter_i32(glow::TEXTURE_2D, name, glow::NEAREST as i32);
-            }
-            gl.bind_texture(glow::TEXTURE_2D, None);
-            let frame = gl.create_framebuffer()?;
-            Ok(Self { head, programs: HashMap::new(), data: vec![[0.0; 4]; WIDE * ROWS], rows, layout, corners, frame, drop: None, gl })
-        }
+impl Painter {
+    pub fn new(card: Card) -> Self {
+        let rows = card.texture([WIDE as u32, ROWS as u32], TextureFormat::Rgba32Float, TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST);
+        let drop = card.program("drop", include_str!("drop.wgsl").into(), &[], Blend::Over);
+        let linear = card.sampler(AddressMode::ClampToEdge);
+        Self { programs: HashMap::new(), data: vec![[0.0; 4]; WIDE * ROWS], rows, drop, linear, under: None, lens: None, card }
     }
 
-    fn program(&mut self, material: u8, page: u8) -> Option<glow::Program> {
-        let (gl, head) = (&self.gl, self.head);
-        *self.programs.entry((material, page)).or_insert_with(|| {
-            let vertex = format!("{head}{}", include_str!("live.vert"));
-            let fragment = format!("{head}#define M {material}\n#define P {page}\n{}", include_str!("live.frag"));
-            // SAFETY: as in `new`.
-            unsafe { program(gl, [&vertex, &fragment], &["a"]) }.map_err(|e| eprintln!("cino-ui: {e}")).ok()
-        })
+    fn program(&mut self, material: u8, page: u8) -> Soon {
+        let card = &self.card;
+        let make = || card.program("chart", format!("const M = {material};\nconst P = {page};\n{}", include_str!("live.wgsl")), &[], Blend::Over);
+        self.programs.entry((material, page)).or_insert_with(make).clone()
     }
 
-    /// Bends what the window shows under the drop. Call it when the window is drawn, with
-    /// its size in physical pixels.
-    pub fn glass(&mut self, drop: &Droplet, scale: f32, [wide, high]: [i32; 2]) {
-        let (gl, head) = (&self.gl, self.head);
-        let lens = self.drop.get_or_insert_with(|| {
-            let vertex = format!("{head}{}", include_str!("live.vert"));
-            let fragment = format!("{head}{}", include_str!("drop.frag"));
-            // SAFETY: as in `new`.
-            let made = unsafe {
-                program(gl, [&vertex, &fragment], &["a"])
-                    .and_then(|program| Ok(Lens { program, under: Target { texture: texture(gl, glow::CLAMP_TO_EDGE)?, size: [0; 2] } }))
-            };
-            made.map_err(|e| eprintln!("cino-ui: {e}")).ok()
-        });
-        let Some(Lens { program, under }) = lens else { return };
-        // The first row of OpenGL is the lowest one.
-        let [x0, y0, x1, y1] = drop.reach().map(|v| v * scale);
-        let (x, right) = (x0.floor().max(0.0) as i32, x1.ceil().min(wide as f32) as i32);
-        let (y, top) = ((high as f32 - y1).floor().max(0.0) as i32, (high as f32 - y0).ceil().min(high as f32) as i32);
-        let size = [right - x, top - y];
-        if size.iter().any(|s| *s < 1) {
-            return;
-        }
-        let flip = |[px, py]: [f32; 2]| [px * scale - x as f32, high as f32 - py * scale - y as f32];
-        // SAFETY: as in `new`; the state changed here is put back below.
-        unsafe {
-            let mut old_view = [0; 4];
-            gl.get_parameter_i32_slice(glow::VIEWPORT, &mut old_view);
-            gl.active_texture(glow::TEXTURE0);
-            gl.bind_texture(glow::TEXTURE_2D, Some(under.texture));
-            // It only grows, so a moving drop does not ask for memory in each frame.
-            if (0..2).any(|i| under.size[i] < size[i]) {
-                under.size = [0, 1].map(|i| under.size[i].max((size[i] + 63) / 64 * 64));
-                // OpenGL ES copies only into a texture that has nothing the window lacks.
-                let bare = gl.version().is_embedded && gl.get_parameter_i32(glow::ALPHA_BITS) == 0;
-                let kind = if bare { glow::RGB } else { glow::RGBA };
-                let [w, h] = under.size;
-                gl.tex_image_2d(glow::TEXTURE_2D, 0, kind as i32, w, h, 0, kind, glow::UNSIGNED_BYTE, glow::PixelUnpackData::Slice(None));
-            }
-            gl.copy_tex_sub_image_2d(glow::TEXTURE_2D, 0, 0, 0, x, y, size[0], size[1]);
-            gl.viewport(x, y, size[0], size[1]);
-            for off in [glow::SCISSOR_TEST, glow::STENCIL_TEST, glow::CULL_FACE, glow::BLEND] {
-                gl.disable(off);
-            }
-            gl.bind_vertex_array(self.layout);
-            gl.bind_buffer(glow::ARRAY_BUFFER, Some(self.corners));
-            gl.enable_vertex_attrib_array(0);
-            gl.vertex_attrib_pointer_f32(0, 2, glow::FLOAT, false, 0, 0);
-            gl.use_program(Some(*program));
-            let set = |name, v: [f32; 4]| gl.uniform_4_f32_slice(gl.get_uniform_location(*program, name).as_ref(), &v);
-            let [cx, cy, w, h] = drop.shape();
-            let ([mx, my], [tx, ty]) = (flip([cx, cy]), flip(drop.tail()));
-            gl.uniform_1_i32(gl.get_uniform_location(*program, "S").as_ref(), 0);
-            set("V", [x as f32, y as f32, size[0] as f32, size[1] as f32]);
-            set("Z", [under.size[0] as f32, under.size[1] as f32, 0.0, 0.0]);
-            set("A", [mx, my, w * scale, h * scale]);
-            set("T", [tx, ty, drop.radius() * scale, drop.lift]);
-            set("D", [scale, f32::from(drop.place.dark), f32::from(drop.place.id != 0), 0.0]);
-            let (mut wave, mut inside) = ([0.0; 4], [0.0; 4]);
-            if let Some(w) = drop.wave {
-                let ([wx, wy], b) = (flip(w.from), w.inside);
-                let ([left, up], [right, low]) = (flip([b[0], b[1]]), flip([b[0] + b[2], b[1] + b[3]]));
-                wave = [wx, wy, ring(w.t) * scale, (1.0 - w.t / WAVE).max(0.0).powf(1.5)];
-                inside = [left, low, right, up];
-            }
-            set("W", wave);
-            set("B", inside);
-            gl.draw_arrays(glow::TRIANGLES, 0, 3);
-            gl.bind_texture(glow::TEXTURE_2D, None);
-            gl.bind_vertex_array(None);
-            gl.bind_buffer(glow::ARRAY_BUFFER, None);
-            gl.use_program(None);
-            gl.viewport(old_view[0], old_view[1], old_view[2], old_view[3]);
-        }
-    }
-
-    /// Draws `shown` into `target`, made or resized as needed. False when this card can not.
-    pub fn draw(&mut self, shown: &Shown, target: &mut Option<Target>) -> bool {
+    /// Draws `shown` into `target`, made or resized as needed.
+    pub fn draw(&mut self, shown: &Shown, target: &mut Option<Texture>) -> Drew {
         let f = &shown.frame;
-        let size = f.size.map(|s| ((s + 2.0 * MARGIN) * f.scale).round() as i32);
-        // SAFETY: as in `new`.
-        let most = unsafe { self.gl.get_parameter_i32(glow::MAX_TEXTURE_SIZE) };
-        if size.iter().any(|&s| s < 1 || s > most) {
-            return false;
-        }
-        let Some(program) = self.program(f.kind as u8, shown.page()) else {
-            return false;
+        let program = self.program(f.kind as u8, shown.page());
+        let program = match program.get() {
+            Some(Some(program)) => program,
+            Some(None) => return Drew::No,
+            None => return Drew::Later,
         };
-        shown.pack(&mut self.data);
-        let gl = &self.gl;
-        // SAFETY: as in `new`; the state changed here is put back below.
-        unsafe {
-            if target.is_none() {
-                *target = texture(gl, glow::CLAMP_TO_EDGE).ok().map(|texture| Target { texture, size: [0; 2] });
-            }
-            let Some(target) = target else { return false };
-            let old_frame = gl.get_parameter_framebuffer(glow::FRAMEBUFFER_BINDING);
-            let mut old_view = [0; 4];
-            gl.get_parameter_i32_slice(glow::VIEWPORT, &mut old_view);
-            gl.active_texture(glow::TEXTURE0);
-            if target.size != size {
-                target.size = size;
-                gl.bind_texture(glow::TEXTURE_2D, Some(target.texture));
-                fill(gl, size, None);
-            }
-            gl.bind_framebuffer(glow::FRAMEBUFFER, Some(self.frame));
-            gl.framebuffer_texture_2d(glow::FRAMEBUFFER, glow::COLOR_ATTACHMENT0, glow::TEXTURE_2D, Some(target.texture), 0);
-            gl.viewport(0, 0, size[0], size[1]);
-            for off in [glow::SCISSOR_TEST, glow::STENCIL_TEST, glow::CULL_FACE, glow::BLEND] {
-                gl.disable(off);
-            }
-            gl.bind_vertex_array(self.layout);
-            gl.bind_buffer(glow::ARRAY_BUFFER, Some(self.corners));
-            gl.enable_vertex_attrib_array(0);
-            gl.vertex_attrib_pointer_f32(0, 2, glow::FLOAT, false, 0, 0);
-            gl.use_program(Some(program));
-            gl.bind_texture(glow::TEXTURE_2D, Some(self.rows));
-            gl.tex_image_2d(
-                glow::TEXTURE_2D,
-                0,
-                glow::RGBA32F as i32,
-                WIDE as i32,
-                ROWS as i32,
-                0,
-                glow::RGBA,
-                glow::FLOAT,
-                glow::PixelUnpackData::Slice(Some(bytes(self.data.as_flattened()))),
-            );
-            let at = |name| gl.get_uniform_location(program, name);
-            let [boxes, bands] = shown.counts();
-            let [gx, gy, gw, gh] = shown.area();
-            gl.uniform_1_i32(at("S").as_ref(), 0);
-            gl.uniform_2_f32(at("R").as_ref(), f.size[0], f.size[1]);
-            gl.uniform_4_f32(at("D").as_ref(), f.scale, shown.time, f32::from(f.dark), MARGIN);
-            gl.uniform_2_i32(at("N").as_ref(), boxes, bands);
-            gl.uniform_4_f32(at("U").as_ref(), f.pointer[0], f.pointer[1], shown.hover, shown.press);
-            gl.uniform_4_f32_slice(at("X").as_ref(), &shown.touched());
-            gl.uniform_4_f32(at("G").as_ref(), gx, gy, gw, gh);
-            gl.uniform_3_f32_slice(at("C").as_ref(), f.tones.as_flattened());
-            gl.draw_arrays(glow::TRIANGLES, 0, 3);
-            gl.bind_texture(glow::TEXTURE_2D, None);
-            gl.bind_vertex_array(None);
-            gl.bind_buffer(glow::ARRAY_BUFFER, None);
-            gl.use_program(None);
-            gl.bind_framebuffer(glow::FRAMEBUFFER, old_frame);
-            gl.viewport(old_view[0], old_view[1], old_view[2], old_view[3]);
+        let size = f.size.map(|s| ((s + 2.0 * MARGIN) * f.scale).round() as u32);
+        if target.as_ref().is_none_or(|t| [t.width(), t.height()] != size) {
+            *target = self.card.picture(size);
         }
-        true
+        let Some(target) = target else { return Drew::No };
+        shown.pack(&mut self.data);
+        self.card.fill(&self.rows, bytes(self.data.as_flattened()), [WIDE as u32, ROWS as u32]);
+        let [boxes, bands] = shown.counts();
+        let mut u = vec![f.size[0], f.size[1], 0.0, 0.0];
+        u.extend([f.scale, shown.time, f32::from(f.dark), MARGIN]);
+        u.extend([boxes as f32, bands as f32, 0.0, 0.0]);
+        u.extend([f.pointer[0], f.pointer[1], shown.hover, shown.press]);
+        u.extend(shown.touched());
+        u.extend(shown.area());
+        u.extend(f.tones.iter().flat_map(|[r, g, b]| [*r, *g, *b, 1.0]));
+        let u = self.card.numbers(&u, BufferUsages::UNIFORM);
+        let rows = view(&self.rows);
+        self.sheet(program, &[u.as_entire_binding(), BindingResource::TextureView(&rows)], target);
+        Drew::Yes
     }
 
-    pub fn delete(&self, target: &Target) {
-        // SAFETY: as in `new`; the caller no longer shows it.
-        unsafe { self.gl.delete_texture(target.texture) };
+    /// Fills the whole of `target` with what `program` makes of `parts`.
+    fn sheet(&self, program: &RenderPipeline, parts: &[BindingResource], target: &Texture) {
+        let group = self.card.group(program, parts);
+        let mut encoder = self.card.device.create_command_encoder(&CommandEncoderDescriptor::default());
+        let to = view(target);
+        let mut pass = pass(&mut encoder, &to, true);
+        pass.set_pipeline(program);
+        pass.set_bind_group(0, &group, &[]);
+        pass.draw(0..3, 0..1);
+        drop(pass);
+        self.card.queue.submit([encoder.finish()]);
+    }
+
+    /// The program for the drop is ready.
+    pub fn bends(&self) -> bool {
+        matches!(self.drop.get(), Some(Some(_)))
+    }
+
+    /// It is not known yet whether it will be.
+    pub fn waits(&self) -> bool {
+        self.drop.get().is_none()
+    }
+
+    /// Takes in what the drop lies over: the window without it.
+    pub fn look(&mut self, window: &SharedPixelBuffer<Rgba8Pixel>) {
+        let size = [window.width(), window.height()];
+        if self.under.as_ref().is_none_or(|t| [t.width(), t.height()] != size) {
+            self.under = self.card.picture(size);
+        }
+        if let Some(under) = &self.under {
+            self.card.fill(under, window.as_bytes(), size);
+        }
+    }
+
+    pub fn forget(&mut self) {
+        (self.under, self.lens) = (None, None);
+    }
+
+    /// The drop over what `look` took in, and where it goes: x, y, width and height in
+    /// logical pixels.
+    pub fn lens(&mut self, drop: &Droplet, scale: f32) -> Option<(&Texture, [f32; 4])> {
+        let program = self.drop.get()??;
+        let under = self.under.as_ref()?;
+        let whole = [under.width(), under.height()];
+        let [x0, y0, x1, y1] = drop.reach().map(|v| v * scale);
+        let from = [x0, y0].map(|v| v.floor().max(0.0));
+        let to = [x1.ceil().min(whole[0] as f32), y1.ceil().min(whole[1] as f32)];
+        if (0..2).any(|i| to[i] - from[i] < 1.0) {
+            return None;
+        }
+        // It only grows, so a moving drop does not ask for memory in each frame.
+        let had = self.lens.as_ref().map_or([0; 2], |t| [t.width(), t.height()]);
+        let need = [0, 1].map(|i| had[i].max(((to[i] - from[i]) as u32).div_ceil(64) * 64));
+        if need != had {
+            self.lens = Some(self.card.texture(need, PICTURE, TextureUsages::TEXTURE_BINDING | TextureUsages::RENDER_ATTACHMENT));
+        }
+        let at = |[x, y]: [f32; 2]| [x * scale - from[0], y * scale - from[1]];
+        let [cx, cy, w, h] = drop.shape();
+        let ([mx, my], [tx, ty]) = (at([cx, cy]), at(drop.tail()));
+        let mut u = vec![from[0], from[1], whole[0] as f32, whole[1] as f32];
+        u.extend([mx, my, w * scale, h * scale]);
+        u.extend([tx, ty, drop.radius() * scale, drop.lift]);
+        u.extend([scale, f32::from(drop.place.dark), f32::from(drop.place.id != 0), 0.0]);
+        u.extend(drop.wave.map_or([0.0; 8], |w| {
+            let ([wx, wy], b) = (at(w.from), w.inside);
+            let ([left, top], [right, low]) = (at([b[0], b[1]]), at([b[0] + b[2], b[1] + b[3]]));
+            [wx, wy, ring(w.t) * scale, (1.0 - w.t / WAVE).max(0.0).powf(1.5), left, top, right, low]
+        }));
+        let u = self.card.numbers(&u, BufferUsages::UNIFORM);
+        let under = view(under);
+        let lens = self.lens.as_ref()?;
+        self.sheet(program, &[u.as_entire_binding(), BindingResource::TextureView(&under), BindingResource::Sampler(&self.linear)], lens);
+        Some((lens, [from[0], from[1], need[0] as f32, need[1] as f32].map(|v| v / scale)))
     }
 }
 
-impl Drop for Card {
-    /// Drop it in `RenderingTeardown`, while the context is still current.
-    fn drop(&mut self) {
-        // SAFETY: the objects were made by this context and are not used again.
-        unsafe {
-            for p in self.programs.values().flatten() {
-                self.gl.delete_program(*p);
-            }
-            if let Some(Some(lens)) = &self.drop {
-                self.gl.delete_program(lens.program);
-                self.gl.delete_texture(lens.under.texture);
-            }
-            if let Some(layout) = self.layout {
-                self.gl.delete_vertex_array(layout);
-            }
-            self.gl.delete_buffer(self.corners);
-            self.gl.delete_texture(self.rows);
-            self.gl.delete_framebuffer(self.frame);
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_card_takes_every_program_of_the_charts_and_the_drop() {
+        let Some(card) = crate::gpu::tests::card() else { return };
+        let mut painter = Painter::new(card);
+        let mut programs: Vec<_> = (0..7).flat_map(|m| (0..3).map(move |p| (m, p))).map(|(m, p)| painter.program(m, p)).collect();
+        programs.push(painter.drop.clone());
+        for (i, program) in programs.iter().enumerate() {
+            program.wait();
+            assert!(program.get().unwrap().is_some(), "program {i}");
         }
     }
 }

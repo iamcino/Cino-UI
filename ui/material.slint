@@ -108,7 +108,7 @@ export global Material {
     out property <bool> porcelain: root.drawn && root.kind == 0;
     out property <bool> glass: root.drawn && root.kind == 1;
     // The drop of liquid glass is there (`bind_drops!`).
-    out property <bool> drops: root.glass && Drops.lit && !Motion.reduced && !Theme.reduced-transparency;
+    out property <bool> drops: root.glass && Drops.lit && Drops.layers > 0 && !Motion.reduced && !Theme.reduced-transparency;
     out property <bool> paper: root.drawn && root.kind == 2;
     out property <bool> ink-kind: root.drawn && root.kind == 3;
     // Knitted wool.

@@ -252,7 +252,7 @@ struct Live {
     cpu: Cpu,
     canvas: Option<Canvas>,
     before: Option<Canvas>,
-    #[cfg(feature = "gl")]
+    #[cfg(feature = "gpu")]
     gpu: Option<super::gpu::Gpu>,
     on_card: bool,
     dirty: bool,
@@ -291,14 +291,14 @@ impl Stage {
                 cpu: Cpu::default(),
                 canvas: None,
                 before: None,
-                #[cfg(feature = "gl")]
+                #[cfg(feature = "gpu")]
                 gpu: None,
                 on_card: false,
                 dirty: true,
                 drawing: Duration::ZERO,
             }),
         });
-        #[cfg(feature = "gl")]
+        #[cfg(feature = "gpu")]
         Inner::take_card(&inner);
         let stage = Self(inner);
         stage.waker()();
@@ -390,6 +390,12 @@ impl Inner {
             let mut live = self.live.borrow_mut();
             let live = &mut *live;
             live.collect(&wish, scale, &mut told);
+            // Until its programs are ready the CPU draws.
+            #[cfg(feature = "gpu")]
+            if !live.on_card && live.gpu.as_ref().is_some_and(|g| g.ready() == Some(true)) {
+                live.on_card = true;
+                live.dirty = true;
+            }
             // Nothing moves before there is something to see.
             let now = Instant::now();
             let dt = now.duration_since(live.last).as_secs_f32().min(0.05);
@@ -461,30 +467,21 @@ impl Inner {
         }
     }
 
-    #[cfg(feature = "gl")]
+    #[cfg(feature = "gpu")]
     fn take_card(inner: &Rc<Self>) {
-        use slint::{GraphicsAPI, RenderingState};
+        use slint::RenderingState;
         let weak = Rc::downgrade(inner);
         (inner.window)(&mut |w| {
             let weak = weak.clone();
             let taken = w.set_rendering_notifier(move |state, api| {
                 let Some(inner) = weak.upgrade() else { return };
-                match (state, api) {
-                    (RenderingState::RenderingSetup, GraphicsAPI::NativeOpenGL { get_proc_address }) => {
-                        // SAFETY: the renderer has made its context current.
-                        let gl = unsafe { glow::Context::from_loader_function_cstr(|n| get_proc_address(n)) };
-                        let gpu = super::gpu::Gpu::new(Rc::new(gl));
-                        {
-                            let mut live = inner.live.borrow_mut();
-                            // A card that cannot run the scenes leaves them to the CPU.
-                            live.gpu = gpu.map_err(|e| eprintln!("cino-ui: {e}")).ok();
-                            live.on_card = live.gpu.is_some();
-                            live.dirty = true;
-                        }
+                match state {
+                    RenderingState::RenderingSetup => {
+                        inner.live.borrow_mut().gpu = super::gpu::Gpu::new(api);
                         Self::wake(&weak);
                     }
-                    (RenderingState::BeforeRendering, _) => inner.on_card(),
-                    (RenderingState::RenderingTeardown, _) => {
+                    RenderingState::BeforeRendering => inner.on_card(),
+                    RenderingState::RenderingTeardown => {
                         let mut live = inner.live.borrow_mut();
                         live.gpu = None;
                         live.on_card = false;
@@ -497,7 +494,7 @@ impl Inner {
         });
     }
 
-    #[cfg(feature = "gl")]
+    #[cfg(feature = "gpu")]
     fn on_card(&self) {
         let Some(wish) = (self.ask)() else { return };
         let scale = self.scale();
@@ -508,23 +505,11 @@ impl Inner {
                 return;
             };
             live.dirty = false;
-            let size = [(WIDTH * scale).round() as i32, (HEIGHT * scale).round() as i32];
-            let reveal = live.change.map(|t| super::gpu::Reveal {
-                middle: wish.from,
-                radius: spread(t),
-            });
-            gpu.draw(size, &director.pose, &live.pictures, &live.mark, reveal);
-            // SAFETY: the texture belongs to the renderer's own context and lives
-            // until the teardown, after which nothing is drawn with it.
-            unsafe {
-                slint::BorrowedOpenGLTextureBuilder::new_gl_2d_rgba_texture(
-                    gpu.texture().0,
-                    (size[0] as u32, size[1] as u32).into(),
-                )
-                .origin(slint::BorrowedOpenGLTextureOrigin::BottomLeft)
-                .build()
-            }
+            let size = [WIDTH, HEIGHT].map(|v| (v * scale).round() as u32);
+            let reveal = live.change.map(|t| super::gpu::Reveal { middle: wish.from, radius: spread(t) });
+            gpu.draw(size, &director.pose, &live.pictures, &live.mark, reveal)
         };
+        let Some(image) = image else { return };
         (self.tell)(Show::Scene(image));
     }
 }
@@ -566,7 +551,7 @@ impl Live {
             if got && (same || enough) {
                 if !first && !same {
                     self.before = self.canvas.take();
-                    #[cfg(feature = "gl")]
+                    #[cfg(feature = "gpu")]
                     if let Some(gpu) = &mut self.gpu {
                         gpu.keep();
                     }
@@ -678,7 +663,7 @@ fn thumb(look: Look, dark: bool) -> SharedPixelBuffer<Rgba8Pixel> {
 ///
 /// `let _stage = cino_ui::bind_setup!(ui, SetupStage, my_mark());`
 ///
-/// It takes the window's rendering notifier. With the `gl` feature the graphics
+/// It takes the window's rendering notifier. With the `gpu` feature the graphics
 /// card draws; otherwise, or where there is none, the CPU does.
 #[macro_export]
 macro_rules! bind_setup {
