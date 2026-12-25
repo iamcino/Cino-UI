@@ -6,13 +6,14 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-25
+
 ### Added
 
 - Giọt kính lỏng cho chất liệu Kính, bản đầu vẽ cho UDM: chỗ đang chọn của `Segmented`, `SelectorBar`, `Switch`, `MaterialSwitch`, `Slider` và các nút nổi lên thành giọt khi chạm, chạy, kéo dài và bẻ cong thật hình bên dưới, có tán sắc. `DropArea` cho một vùng hình có giọt theo con trỏ và gợn sóng khi bấm, `DropSpot` cho control tự làm. Nối bằng `bind_drops!`, cần feature `gl`. Xem `docs/materials.md`. / A drop of liquid glass for the Glass material, first drawn for UDM: the chosen place of `Segmented`, `SelectorBar`, `Switch`, `MaterialSwitch`, `Slider` and the buttons rises as a drop when touched, runs, grows longer and really bends what lies under it, colours apart. `DropArea` is a picture with a drop at the pointer and a ring on each click, `DropSpot` is for controls of your own. Connect it with `bind_drops!`; it needs the feature `gl`. See `docs/materials.en.md`.
 - Độ trong của kính: khi desktop hiện qua cửa sổ, `Material.clarity` chỉnh từ kính đặc tới trong nhất, thẻ tự đặc hơn để chữ luôn đọc được. `AppearanceGroup` có thanh kéo, `bootstrap!` lưu lại. Nối bằng `Material.see-through`, xem `docs/glass.md`. / How clear glass is: while the desktop shows through the window, `Material.clarity` goes from solid to the clearest, and cards get denser by themselves so that text stays readable. `AppearanceGroup` has the slider, `bootstrap!` keeps it. Connect it with `Material.see-through`, see `docs/glass.en.md`.
 - `WindowShell.ground` lót cả cửa sổ bằng chất liệu; `Material.pane` và `Material.pane-edge` cho thanh bên; `GroupBox.framed: false` cho nội dung đã có thẻ riêng. / `WindowShell.ground` lays the material under the whole window; `Material.pane` and `Material.pane-edge` for a sidebar; `GroupBox.framed: false` for content with a card of its own.
 - Hệ thống tạo theme: từ một vật liệu thật tới theme hoàn chỉnh trong tám bước, có phiếu hỏi owner, năm hành với phản ứng dùng chung, file sự thật có nguồn, theory cho từng theme và cổng kiểm tra trong CI. `python tools/theme.py next` nói bước kế tiếp. Xem `docs/design-system.md`. / A system that makes themes: from a real material to a finished theme in eight steps, with a brief for the owner, five elements with shared reactions, facts with sources, a theory for each theme and a gate in CI. `python tools/theme.py next` names the next step. See `docs/design-system.en.md`.
-
 - `StatRows`: vài con số cạnh nhau và mỗi số gồm những gì, bằng miếng chất liệu thật có số nằm ngay trên. Một component, ba kiểu: rãnh, bàn tính, hai phía; bấm hàng để xem chi tiết. Không cần nối bên Rust. Xem `docs/charts.md`. / `StatRows`: a few numbers side by side and what each is made of, in real pieces of the material with the numbers on them. One component, three styles: grooves, an abacus, two sides; click a row for its details. Nothing to connect in Rust. See `docs/charts.en.md`.
 - `Material.mark` và `Material.groove` cho vạch hay vòng phẳng cần nhìn ra ngay, `Material.quiet` cho mảng nhỏ yên trên thẻ, `Theme.side-pane` là bề rộng thanh bên theo cỡ chữ. / `Material.mark` and `Material.groove` for a flat bar or ring that must be seen at a glance, `Material.quiet` for a small quiet plate on a card, `Theme.side-pane` for the width of a side pane at the current text size.
 - `bootstrap!` theo mục "Animation effects" của Windows: tắt ở đó thì `Motion.reduced` bật, nên biểu đồ, giọt kính và cảnh cài đặt cũng đứng yên. `OsSettings.reduced_motion` và `windows::is_animation_enabled()` cho app tự nối. / `bootstrap!` follows "Animation effects" in Windows: off there turns `Motion.reduced` on, so charts, the drop of glass and setup scenes keep still too. `OsSettings.reduced_motion` and `windows::is_animation_enabled()` are there for an app that connects it itself.
@@ -863,7 +864,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/iamcino/Cino-UI/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/iamcino/Cino-UI/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/iamcino/Cino-UI/compare/v0.16.1...v0.17.0
 [0.16.1]: https://github.com/iamcino/Cino-UI/compare/v0.16.0...v0.16.1
