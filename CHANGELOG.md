@@ -15,7 +15,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 ### Changed
 
 - Kính là theme kính duy nhất, và có luôn quang học lúc đứng yên: mép khúc xạ theo định luật Snell, tách màu, ánh sáng tụ trong bóng. Phím là khối pha lê, thẻ là tấm mỏng có mép nhẹ. / Glass is the one glass theme and has its optics at rest too: edges that refract by Snell's law, colours that part, light gathered in the shadow. A key is a piece of crystal, a card a thin sheet with a quiet edge.
-- Phím vẽ lại nhanh hơn khoảng ba lần ở mọi chất liệu khi nhấn, thẻ lớn bằng kính nhanh hơn. / Keys are redrawn about three times faster in every material while pressed, and large cards of glass faster too.
+- Phím vẽ lại nhanh hơn khi nhấn: khoảng ba lần ở Sứ, Giấy, Mực, Noel và Tết, hai lần ở Than, một chút ở Kính. Thẻ bằng Kính vẽ lâu hơn trước, vì có thêm quang học. / Keys are redrawn faster while pressed: about three times in porcelain, paper, ink, Christmas and Tết, twice in Ember, a little in glass. Cards of glass take longer than before, for their added optics.
 - Thanh bên đi theo chất liệu đang dùng. Các thanh trên điện thoại dính cạnh theo mặc định, đặt `floating: true` để có dạng viên nang. / The sidebar follows the material in use. The bars on phones are docked by default; set `floating: true` for the capsule.
 
 ### Removed
