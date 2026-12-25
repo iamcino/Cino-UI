@@ -674,7 +674,9 @@ pub fn graphics() -> Option<slint::wgpu_30::WGPUConfiguration> {
 }
 
 /// As [`graphics`], but the card starts with each window and is given back when the window
-/// goes, for an app that rests in the tray. Pass it to `require_wgpu_30`. A driver that
+/// goes, for an app that rests in the tray. Pass it to `require_wgpu_30`. Create the
+/// component when its window is first opened: Slint makes the window of a hidden one too,
+/// as soon as the event loop runs, and the card starts with it. A driver that
 /// does not start is found out only then: showing the window or running the event loop
 /// returns an error. See the chapter on the tray in `docs/windows.en.md`.
 #[cfg(feature = "renderer-femtovg-wgpu")]

@@ -37,7 +37,9 @@ slint::BackendSelector::new()
 cino_ui::material::forget();
 ```
 
-| Bộ nhớ riêng, Radeon RX 7600 XT / 780M | Ở khay lúc đầu | Mở cửa sổ | Đóng lại |
+Tạo component của cửa sổ (`MyWindow::new()`) khi nó được mở lần đầu, đừng tạo lúc app khởi động: event loop vừa chạy là Slint tạo cửa sổ thật cho mọi component đang có, kể cả cửa sổ ẩn, và việc đó mở card.
+
+| Bộ nhớ riêng, Radeon RX 7600 XT / 780M | Ở khay, chưa tạo cửa sổ nào | Mở cửa sổ | Đóng lại |
 |---|---|---|---|
 | Giữ card | 103 / 105 MB | 237 / 303 MB | 237 / 303 MB |
 | Trả card | 13 / 13 MB | 229 / 285 MB | 31 tới 160 / 215 tới 251 MB |

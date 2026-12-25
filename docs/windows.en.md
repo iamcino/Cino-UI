@@ -37,7 +37,9 @@ slint::BackendSelector::new()
 cino_ui::material::forget();
 ```
 
-| Private memory, Radeon RX 7600 XT / 780M | In the tray at first | Window open | Closed again |
+Create the window's component (`MyWindow::new()`) the first time it is opened, not when the app starts: Slint makes the native window of every component that exists as soon as the event loop runs, hidden ones too, and that starts the card.
+
+| Private memory, Radeon RX 7600 XT / 780M | In the tray, no window created yet | Window open | Closed again |
 |---|---|---|---|
 | Card kept | 103 / 105 MB | 237 / 303 MB | 237 / 303 MB |
 | Card given back | 13 / 13 MB | 229 / 285 MB | 31 to 160 / 215 to 251 MB |

@@ -13,6 +13,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ### Fixed
 
+- Hướng dẫn cho app nằm ở khay nói thêm: với `windows::graphics_when_shown()`, chỉ tạo component khi cửa sổ được mở lần đầu. Component tạo lúc khởi động mở card ngay, dù cửa sổ đang ẩn, nên không có mức 13 MB. / The guide for an app that rests in the tray now says so: with `windows::graphics_when_shown()`, create the component when its window is first opened. One created at start opens the card at once, hidden or not, and the 13 MB are not reached.
 - `PageHeader` không còn làm Slint báo binding loop; hình không đổi. / `PageHeader` no longer makes Slint report a binding loop; it looks the same.
 - Web: nút chính, công tắc bật và mục đang chọn làm bằng chất liệu có một lớp màu bên dưới, nên đọc được chữ khi hình chưa tải xong, và ở màn hình 125% hay 150% gần như không còn thấy vệt ghép. / Web: main buttons, switches that are on and chosen segments made of a material have a colour under the picture, so words can be read before it arrives, and the seams on screens at 125 or 150 percent are hardly seen any more.
 - Web: `material.js` không làm trang dài thêm một dòng khi Content-Security-Policy chặn inline style. / Web: `material.js` no longer makes the page a line longer where a Content-Security-Policy refuses inline styles.
