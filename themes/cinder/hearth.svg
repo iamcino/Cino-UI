@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 1000" width="1520" height="1000">
+<!-- The hearth of the Cinder theme: a kettle on a trivet over banked coal, and the fan that keeps a fire in.
+     tools/web_scenes.py draws it. Classes on the root: dark (night), lit (the coal is hot),
+     bare (only the hearth, no ash behind it), empty (only the ash). See theory.md. -->
+<style>
+svg {
+  --hill: #dedbd5; --hill-low: #ebe8e2; --ground: #f8f6f2; --iron: #2a2827; --iron-face: #3a3735; --iron-top: #4a4643; --coal: #2c2927; --coal-top: #413d3a; --fan: #c9ae86; --fan-weave: #b3966c; --fan-rim: #8e7550; --ash: #fffdf9; --shadow: #8d857b; --fire-edge: #6b2414; --fire-low: #a8351a; --fire: #e0602a; --fire-core: #ff9a55; --glow: #ff8a3c; --shade: 0.28; --glow-core: 0.34; --glow-mid: 0.13; }
+svg.dark {
+  --hill: #33302d; --hill-low: #2b2725; --ground: #1f1c1b; --iron: #0c0b0b; --iron-face: #161413; --iron-top: #3a3531; --coal: #100f0f; --coal-top: #1c1a19; --fan: #4b4138; --fan-weave: #3b332c; --fan-rim: #2c2622; --ash: #46413d; --shadow: #080707; --fire-edge: #4a130b; --fire-low: #8f2410; --fire: #d9501a; --fire-core: #ff8a3c; --glow: #ff5a1c; --shade: 0.58; --glow-core: 0.55; --glow-mid: 0.21; }
+.coal { fill: var(--coal); stroke: var(--coal); }
+.coal.top { fill: var(--coal-top); stroke: none; }
+.lit .coal { fill: url(#heat); stroke: url(#heat); }
+.lit .coal.top { stroke: none; }
+svg:not(.lit) .lit { display: none; }
+#glow { rx: 470px; ry: 215px; }
+.bare #glow { rx: 316px; ry: 126px; }
+.bare > g:has(#ground) { filter: none; }
+.bare :is(#ground, #loose), .empty #ground ~ *, .empty > :is(path, ellipse), .empty > g:not(:has(#ground)) { display: none; }
+</style>
+<defs>
+<filter id="g" x="0" y="0" width="1" height="1">
+<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/>
+<feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.1 -.42"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+<feBlend in2="SourceGraphic" mode="soft-light"/>
+</filter>
+<filter id="b">
+<feGaussianBlur stdDeviation="16"/>
+</filter>
+<filter id="b2" x="-1" y="-1" width="3" height="3">
+<feGaussianBlur stdDeviation="6"/>
+</filter>
+<radialGradient id="gl">
+<stop offset="0" style="stop-color:var(--glow);stop-opacity:var(--glow-core)"/>
+<stop offset=".45" style="stop-color:var(--glow);stop-opacity:var(--glow-mid)"/>
+<stop offset="1" stop-opacity="0" style="stop-color:var(--glow)"/>
+</radialGradient>
+<radialGradient id="heat" gradientUnits="userSpaceOnUse" cx="1090" cy="816" r="215" gradientTransform="translate(0 367.2) scale(1 .55)">
+<stop offset="0" style="stop-color:var(--fire-core)"/>
+<stop offset=".45" style="stop-color:var(--fire)"/>
+<stop offset="1" style="stop-color:var(--fire-low)"/>
+</radialGradient>
+<filter id="soft" x="-.1" y="-.3" width="1.2" height="1.6">
+<feGaussianBlur stdDeviation="5"/>
+</filter>
+<clipPath id="fc">
+<path d="M-128 26C-140-86-48-118 20-112S140-52 128 34C112 92-104 96-128 26Z"/>
+</clipPath>
+<linearGradient id="under" x1="0" y1="0" x2="0" y2="1">
+<stop offset=".45" stop-opacity="0" style="stop-color:var(--fire-low)"/>
+<stop offset="1" stop-opacity=".3" style="stop-color:var(--fire)"/>
+</linearGradient>
+<linearGradient id="h1" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--hill)"/>
+<stop offset="1" style="stop-color:var(--hill-low)"/>
+</linearGradient>
+<linearGradient id="h2" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--hill-low)"/>
+<stop offset="1" style="stop-color:var(--ground)"/>
+</linearGradient>
+</defs>
+<g filter="url(#g)">
+<g id="ground">
+<path d="M0 640C180 612 300 560 470 566S760 640 930 622 1240 520 1520 560V1000H0Z" fill="url(#h1)"/>
+<path d="M0 742C200 700 360 706 540 734S860 770 1050 742 1360 688 1520 716V1000H0Z" fill="url(#h2)"/>
+</g>
+<ellipse class="lit" id="glow" cx="1090" cy="822" fill="url(#gl)"/>
+<ellipse cx="1090" cy="846" rx="262" ry="62" filter="url(#b)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<path d="M830 878C880 804 960 798 1090 796S1304 806 1352 878C1280 924 900 924 830 878Z" filter="url(#soft)" style="fill:var(--ash)"/>
+<ellipse class="lit" cx="1090" cy="842" rx="236" ry="74" fill="url(#gl)"/>
+</g>
+
+<path d="M1084 742L1087 800h10L1100 742Z" style="fill:var(--iron)"/>
+<g filter="url(#g)">
+<ellipse cx="940" cy="842.8" rx="35" ry="8" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon class="coal" points="972.1,821.5 965.0,839.7 923.1,842.4 909.0,828.2 918.9,811.0 960.7,812.7" stroke-width="6" stroke-linejoin="round"/>
+<polygon class="lit" points="972.1,821.5 965.0,839.7 923.1,842.4 909.0,828.2 918.9,811.0 960.7,812.7" fill="none" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--fire-edge)"/>
+<polygon class="coal top" points="965.7,822.0 960.0,825.3 926.5,825.3 915.2,825.3 923.1,812.8 956.5,814.3" />
+<ellipse cx="994" cy="827.32" rx="39" ry="9.2" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon class="coal" points="1033.2,804.8 1011.7,826.1 977.3,825.6 956.3,811.6 968.8,790.6 1011.2,788.5" stroke-width="6" stroke-linejoin="round"/>
+<polygon class="lit" points="1033.2,804.8 1011.7,826.1 977.3,825.6 956.3,811.6 968.8,790.6 1011.2,788.5" fill="none" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--fire-edge)"/>
+<polygon class="coal top" points="1025.4,805.2 1008.2,807.2 980.7,807.2 963.8,807.2 973.8,792.7 1007.7,790.8" />
+<ellipse cx="1054" cy="819" rx="42" ry="10" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon class="coal" points="1091.5,804.0 1083.4,816.7 1028.0,814.1 1009.7,794.2 1042.3,775.3 1070.2,778.5" stroke-width="6" stroke-linejoin="round"/>
+<polygon class="lit" points="1091.5,804.0 1083.4,816.7 1028.0,814.1 1009.7,794.2 1042.3,775.3 1070.2,778.5" fill="none" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--fire-edge)"/>
+<polygon class="coal top" points="1084.0,797.1 1077.5,797.1 1033.2,797.1 1018.5,794.7 1044.6,778.0 1067.0,780.9" />
+<ellipse cx="1124" cy="819" rx="41" ry="10" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon class="coal" points="1165.5,803.2 1135.4,821.6 1096.9,816.4 1081.2,797.9 1110.5,775.6 1148.8,780.6" stroke-width="6" stroke-linejoin="round"/>
+<polygon class="lit" points="1165.5,803.2 1135.4,821.6 1096.9,816.4 1081.2,797.9 1110.5,775.6 1148.8,780.6" fill="none" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--fire-edge)"/>
+<polygon class="coal top" points="1157.2,797.1 1133.1,797.1 1102.3,797.1 1089.7,797.1 1113.2,778.3 1143.8,782.7" />
+<ellipse cx="1186" cy="828.32" rx="38" ry="9.2" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon class="coal" points="1217.6,803.6 1209.1,825.8 1169.9,826.8 1152.5,810.4 1166.7,791.6 1214.3,792.0" stroke-width="6" stroke-linejoin="round"/>
+<polygon class="lit" points="1217.6,803.6 1209.1,825.8 1169.9,826.8 1152.5,810.4 1166.7,791.6 1214.3,792.0" fill="none" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--fire-edge)"/>
+<polygon class="coal top" points="1211.3,804.3 1204.5,808.2 1173.1,808.2 1159.2,808.2 1170.6,793.6 1208.7,794.0" />
+<ellipse cx="1240" cy="842.96" rx="33" ry="7.6" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon class="coal" points="1270.6,827.6 1253.8,842.6 1224.7,844.5 1205.1,826.4 1217.4,812.3 1253.9,810.9" stroke-width="6" stroke-linejoin="round"/>
+<polygon class="lit" points="1270.6,827.6 1253.8,842.6 1224.7,844.5 1205.1,826.4 1217.4,812.3 1253.9,810.9" fill="none" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--fire-edge)"/>
+<polygon class="coal top" points="1264.5,826.3 1251.0,826.3 1227.8,826.3 1212.1,826.3 1221.9,814.1 1251.1,812.8" />
+<ellipse cx="974" cy="860.48" rx="41" ry="8.8" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon class="coal" points="1012.5,846.0 995.7,860.0 949.9,859.0 931.2,843.7 949.8,828.6 993.6,822.6" stroke-width="6" stroke-linejoin="round"/>
+<polygon class="lit" points="1012.5,846.0 995.7,860.0 949.9,859.0 931.2,843.7 949.8,828.6 993.6,822.6" fill="none" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--fire-edge)"/>
+<polygon class="coal top" points="1004.8,841.2 991.3,841.2 954.7,841.2 939.8,841.2 954.6,830.3 989.7,825.0" />
+<ellipse cx="1044" cy="859" rx="46" ry="10" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon class="coal" points="1089.5,835.5 1067.6,857.0 1019.1,856.5 1000.2,840.9 1022.3,817.5 1064.1,816.6" stroke-width="6" stroke-linejoin="round"/>
+<polygon class="lit" points="1089.5,835.5 1067.6,857.0 1019.1,856.5 1000.2,840.9 1022.3,817.5 1064.1,816.6" fill="none" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--fire-edge)"/>
+<polygon class="coal top" points="1080.4,835.8 1062.9,837.1 1024.1,837.1 1008.9,837.1 1026.6,820.0 1060.1,819.2" />
+<ellipse cx="1120" cy="861" rx="47" ry="10" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon class="coal" points="1164.5,843.8 1149.8,858.3 1105.3,862.1 1075.3,844.0 1097.5,818.2 1150.4,822.7" stroke-width="6" stroke-linejoin="round"/>
+<polygon class="lit" points="1164.5,843.8 1149.8,858.3 1105.3,862.1 1075.3,844.0 1097.5,818.2 1150.4,822.7" fill="none" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--fire-edge)"/>
+<polygon class="coal top" points="1155.6,839.1 1143.8,839.1 1108.2,839.1 1084.2,839.1 1102.0,820.8 1144.3,824.8" />
+<ellipse cx="1194" cy="860.48" rx="40" ry="8.8" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon class="coal" points="1229.7,839.8 1206.4,862.4 1176.0,860.4 1160.5,839.3 1181.4,821.0 1213.5,825.9" stroke-width="6" stroke-linejoin="round"/>
+<polygon class="lit" points="1229.7,839.8 1206.4,862.4 1176.0,860.4 1160.5,839.3 1181.4,821.0 1213.5,825.9" fill="none" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--fire-edge)"/>
+<polygon class="coal top" points="1222.5,840.1 1204.0,841.2 1179.6,841.2 1167.2,839.6 1183.9,823.5 1209.6,827.8" />
+<ellipse cx="1012" cy="881.12" rx="35" ry="7.2" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon class="coal" points="1049.0,869.3 1030.6,879.3 993.5,882.0 981.1,866.3 994.9,851.3 1022.3,847.7" stroke-width="6" stroke-linejoin="round"/>
+<polygon class="lit" points="1049.0,869.3 1030.6,879.3 993.5,882.0 981.1,866.3 994.9,851.3 1022.3,847.7" fill="none" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--fire-edge)"/>
+<polygon class="coal top" points="1041.6,865.4 1026.9,865.4 997.2,865.4 987.2,865.4 998.3,853.1 1020.3,849.9" />
+<ellipse cx="1090" cy="885.96" rx="42" ry="7.6" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon class="coal" points="1125.5,873.1 1107.6,886.7 1073.7,888.1 1053.4,868.5 1066.4,853.7 1101.6,850.9" stroke-width="6" stroke-linejoin="round"/>
+<polygon class="lit" points="1125.5,873.1 1107.6,886.7 1073.7,888.1 1053.4,868.5 1066.4,853.7 1101.6,850.9" fill="none" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--fire-edge)"/>
+<polygon class="coal top" points="1118.4,869.3 1104.1,869.3 1076.9,869.3 1060.8,868.7 1071.1,855.6 1099.3,853.2" />
+<ellipse cx="1164" cy="881.12" rx="36" ry="7.2" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon class="coal" points="1200.5,868.4 1186.7,880.5 1152.5,883.8 1130.8,867.1 1144.6,852.4 1188.0,852.3" stroke-width="6" stroke-linejoin="round"/>
+<polygon class="lit" points="1200.5,868.4 1186.7,880.5 1152.5,883.8 1130.8,867.1 1144.6,852.4 1188.0,852.3" fill="none" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--fire-edge)"/>
+<polygon class="coal top" points="1193.2,865.4 1182.2,865.4 1154.8,865.4 1137.5,865.4 1148.5,854.1 1183.2,854.0" />
+<g id="loose">
+<ellipse cx="790" cy="891.12" rx="32" ry="7.2" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon points="822.8,879.8 799.6,893.1 770.6,888.8 763.5,872.9 781.2,857.6 806.6,864.1" stroke-width="6" stroke-linejoin="round" style="fill:var(--coal);stroke:var(--coal)"/>
+<polygon points="816.2,875.4 797.7,875.4 774.5,875.4 768.8,873.3 782.9,859.8 803.3,865.5"  style="fill:var(--coal-top)"/>
+<ellipse cx="832" cy="900.92" rx="23" ry="5.2" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon points="851.3,890.0 842.1,901.1 824.0,902.3 812.8,892.6 818.8,879.9 842.5,879.4" stroke-width="6" stroke-linejoin="round" style="fill:var(--coal);stroke:var(--coal)"/>
+<polygon points="847.5,889.5 840.1,889.5 825.6,889.5 816.7,889.5 821.4,881.1 840.4,880.7"  style="fill:var(--coal-top)"/>
+<ellipse cx="748" cy="903.24" rx="20" ry="4.4" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<polygon points="766.8,893.9 753.7,903.2 737.7,903.4 730.9,895.9 734.4,885.7 753.3,884.2" stroke-width="6" stroke-linejoin="round" style="fill:var(--coal);stroke:var(--coal)"/>
+<polygon points="763.1,893.6 752.6,893.6 739.8,893.6 734.3,893.6 737.1,886.7 752.3,885.3"  style="fill:var(--coal-top)"/>
+</g>
+</g>
+
+<g filter="url(#g)">
+<path d="M918 742L884 872q0 8 9 8h8L940 742ZM1262 742L1296 872q0 8-9 8h-8L1240 742Z" style="fill:var(--iron-face)"/>
+<path d="M904 736a186 24 0 0 0 372 0v12a186 26 0 0 1-372 0Z" style="fill:var(--iron)"/>
+<ellipse cx="1090" cy="736" rx="186" ry="24" style="fill:var(--iron-face)"/>
+<path class="lit" d="M904 736a186 24 0 0 0 372 0v12a186 26 0 0 1-372 0Z" fill="url(#under)"/>
+
+<path d="M1198 640C1250 628 1266 588 1296 546L1322 556C1302 616 1274 676 1208 696Z" style="fill:var(--iron)"/>
+<path d="M986 552C978 416 1202 416 1194 552" fill="none" stroke-width="13" stroke-linecap="round" style="stroke:var(--iron)"/>
+<path d="M1028 446C1060 432 1120 432 1152 446" fill="none" stroke-width="19" stroke-linecap="round" style="stroke:var(--fan-weave)"/>
+<path d="M956 640C956 570 1020 540 1090 540S1224 570 1224 640C1224 700 1202 736 1182 742H998C978 736 956 700 956 640Z" style="fill:var(--iron-face)"/>
+<path d="M962 618C974 566 1028 543 1090 543S1202 566 1216 612C1160 588 1014 588 962 618Z" style="fill:var(--iron-top)"/>
+<path class="lit" d="M956 640C956 570 1020 540 1090 540S1224 570 1224 640C1224 700 1202 736 1182 742H998C978 736 956 700 956 640Z" fill="url(#under)"/>
+<ellipse cx="1090" cy="546" rx="62" ry="13" style="fill:var(--iron)"/>
+<path d="M1036 543C1046 524 1134 524 1144 543Z" style="fill:var(--iron-top)"/>
+<circle cx="1090" cy="522" r="11" style="fill:var(--iron)"/>
+</g>
+<!-- the fan that keeps a fire in: woven bamboo, lying on the ash -->
+<ellipse cx="604" cy="916" rx="150" ry="40" filter="url(#b2)" style="fill:var(--shadow);opacity:var(--shade)"/>
+<g transform="translate(590 900) scale(1.12 .5) rotate(-14)" filter="url(#g)">
+<g clip-path="url(#fc)">
+<rect x="-150" y="-130" width="300" height="230" style="fill:var(--fan)"/>
+<rect x="-146" y="-94" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-146" y="-38" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-146" y="18" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-146" y="74" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-113" y="-122" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-113" y="-66" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-113" y="-10" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-113" y="46" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-80" y="-94" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-80" y="-38" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-80" y="18" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-80" y="74" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-47" y="-122" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-47" y="-66" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-47" y="-10" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-47" y="46" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-14" y="-94" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-14" y="-38" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-14" y="18" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="-14" y="74" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="19" y="-122" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="19" y="-66" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="19" y="-10" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="19" y="46" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="52" y="-94" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="52" y="-38" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="52" y="18" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="52" y="74" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="85" y="-122" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="85" y="-66" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="85" y="-10" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="85" y="46" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="118" y="-94" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="118" y="-38" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="118" y="18" width="31" height="26" style="fill:var(--fan-weave)"/>
+<rect x="118" y="74" width="31" height="26" style="fill:var(--fan-weave)"/>
+</g>
+<path d="M-128 26C-140-86-48-118 20-112S140-52 128 34C112 92-104 96-128 26Z" fill="none" stroke-width="10" style="stroke:var(--fan-rim)"/>
+<path d="M-250 40L124 30" stroke-width="15" stroke-linecap="round" style="stroke:var(--fan-rim)"/>
+</g>
+</svg>

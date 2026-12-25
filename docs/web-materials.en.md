@@ -77,6 +77,10 @@ Each material answers in its own way, as told in `themes/<id>/theory.md`: glaze 
 
 Each material has its own things: a jar of rice, a jar of sweets, a bag of coffee, a bottle of ink, a box of biscuits, a lucky money envelope, a coal stove. A picture is never the number, so always write it beside. Good for budgets, storage and saving up; not for numbers that must be compared exactly, where a chart or a table is better.
 
+## On a landing page
+
+`landing.css` takes the same attribute: the grounds get the colour of the material, and `cino-piece-key` beside `cino-lp-cta` makes the download button a piece of it. `season.js` lays Christmas and Tết over any material while they last. See [`web/examples/landing-cinder.html`](../web/examples/landing-cinder.html) and [the web guide](../web/README.md).
+
 ## How far it is tried
 
 This version was looked at in Chromium, at desktop size and at 390 px. Safari, Firefox and real phones are untried. `mobile.css` takes the colours of a material, but its bars and sheets have no pieces of their own yet.

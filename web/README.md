@@ -19,8 +19,8 @@ Plain CSS, no build step, for web pages that should look like the Slint kit
 | `mobile.js` | 0.14.2, optional: the scroll-aware bars, the search button, swipe between tabs, the bottom sheet (scrim, grabber drag, Esc), folding the rail. Uses `app.js` for the tabs. |
 | `landing.css` | Landing pages for one app, 24 blocks `cino-lp-*` (see "Landing pages" below). Set the tone of the page with `--cino-tone-h` (hue) and `--cino-tone-c` (0 to 1); grounds, text, buttons and keys follow in light and dark. Load it after `components.css`. See `examples/landing.html`. |
 | `landing.js` | Optional: the tabs that choose the picture (`data-cino-tour`, arrow keys), words that explain themselves (`cino-lp-term`), the bench (`data-cino-bench`), and the mark that glides along `cino-lp-bar` to the section being read; the bar leaves while the reader goes down and comes back at the first move up. Without it the page still reads; hide nothing important behind it. |
-| `season.js` | Optional: the season of a landing page. Puts `data-cino-season="christmas"` on `<html>` from 1 December to 6 January, by the reader's calendar, and nothing on other days. Load it in `<head>`. Stores and sends nothing. |
-| `scenes/` | The scenes of the materials for landing pages, light and dark, AVIF of 33 to 92 KB with a clear sky. The kit draws them: `tools/web_scenes.py`. |
+| `season.js` | Optional: the season of a landing page. By the reader's calendar it puts `data-cino-season` on `<html>`: `christmas` from 1 December to 6 January, `tet` from two weeks before the first day of Tết to a week after, nothing on other days. Load it in `<head>`. Stores and sends nothing. |
+| `scenes/` | The scenes of the materials for landing pages, light and dark, AVIF of 3 to 92 KB. `tools/web_scenes.py` draws them. |
 | `materials/` | The seven materials on the classes of `app.css` and `components.css`, turned on with `<html data-cino-material="glass">`: `material.css`, one `<id>.css` for each, `material.js` (touch, optional) and `holders.js` (`<cino-holder>`, optional). Generated in part by `tools/web_materials.py`. See [Materials on the web](../docs/web-materials.en.md) and `examples/budget.html`, `examples/materials.html`. |
 | `sw.js` | 0.14.2, optional: service worker, so a web app opens offline. Copy it to the root of the app. |
 | `email/` | 0.15.1: nineteen email templates (marketing, offers, surveys) in Vietnamese and English, HTML and plain text. They stand alone: no file above is loaded. See [email/README.md](email/README.md). |
@@ -283,8 +283,8 @@ A bench row is in one state and shows what belongs to it:
 ```
 
 A page of an app with materials can end in the scene of one of them, the same
-one as in its setup window. `data-cino-material` on `<body>` (`porcelain`,
-`glass`, `paper`, `ink`) gives the grounds the colour of that material; leave
+one as in its setup window. `data-cino-material` on `<body>` or `<html>`
+(`porcelain`, `glass`, `paper`, `ink`, `cinder`) gives the grounds the colour of that material; leave
 it out to keep the tone of the app. The scene grows while the reader arrives.
 With reduced motion, or in a browser without `animation-timeline`, it stands
 finished.
@@ -313,7 +313,27 @@ finished.
 - The scene that names a season shows only while `season.js` says so, and then
   takes the place of the other one. Nothing has to be changed back in January.
   To look at it on another day, write `data-cino-season="christmas"` on `<html>`.
-- Keep `loading="lazy"`: a browser then fetches one picture of the four.
+- Tết is the second season: a scene with `data-cino-season="tet"` and the pictures
+  `tet-light.avif` and `tet-dark.avif`, 1700 x 1200. While it lasts, both ends of
+  the page are red lacquer, by day too, and the words on them turn to gold leaf.
+- Cinder has a second picture of the same hearth with hot coal, `cino-lp-lit`,
+  and the reader who comes near stokes it. In the hero use `cinder-ash-*` as the
+  scene and put the hearth in front of the window, last in `cino-lp-windows`:
+
+```html
+<div class="cino-lp-hearth cino-themed" aria-hidden="true">
+  <img class="cino-on-light" src="cino-ui/scenes/cinder-hearth-light.avif" alt="" width="640" height="540">
+  <img class="cino-on-dark" src="cino-ui/scenes/cinder-hearth-dark.avif" alt="" width="640" height="540">
+  <img class="cino-on-light cino-lp-lit" src="cino-ui/scenes/cinder-hearth-lit-light.avif" alt="" width="640" height="540">
+  <img class="cino-on-dark cino-lp-lit" src="cino-ui/scenes/cinder-hearth-lit-dark.avif" alt="" width="640" height="540">
+</div>
+```
+
+- `cino-piece-key` beside `cino-lp-cta` makes the button of the material. It needs
+  `materials/material.css` and the file of the material. For a season to change the
+  pieces as well, load `christmas.css` and `tet.css` and write `data-cino-materials`
+  on the script tag of `season.js`. `examples/landing-cinder.html` has all of it.
+- Keep `loading="lazy"`: a browser then fetches only the pictures it shows.
 - The same `cino-lp-scene` as the first child of `cino-lp-stage` lies behind the
   window in the hero; a phone does not show it there.
 - One large text is enough here: do not add `cino-lp-close__name` to a page with a

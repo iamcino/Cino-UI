@@ -11,6 +11,7 @@ A fire banked for the night. The window is cold ash and dark coal, and nothing i
 - The ground is fine ash. Cards are pieces of coal with a sawn edge. Trays are hollows in the ash.
 - A gauge is a bed of coal that heats from one end. A finished task is a layer of ash.
 - The setup is a hearth: laid, lit, burning evenly, banked.
+- The scene is that hearth (`hearth.svg`): a kettle on a trivet, banked coal under it, and a bamboo fan beside it, which people use to wake a fire. On a landing page the reader who comes near stokes it.
 - True scale: ash is a fine powder, almost no grain at arm's length. One piece of coal is as large as a card.
 
 ## What it does under a hand

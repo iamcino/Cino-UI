@@ -352,10 +352,11 @@
 /* 24. Scene: the landscape of a material at the end of the page, the same one as in the
    setup window (web/scenes/, drawn by tools/web_scenes.py). It comes up under the button.
    data-cino-material on the page gives the grounds the colour of that material. */
-.cino-lp[data-cino-material="porcelain"] { --cino-tone-h: 258; --cino-tone-c: 0.5; }
-.cino-lp[data-cino-material="glass"] { --cino-tone-h: 264; --cino-tone-c: 0.6; }
-.cino-lp[data-cino-material="paper"] { --cino-tone-h: 62; --cino-tone-c: 0.55; }
-.cino-lp[data-cino-material="ink"] { --cino-tone-h: 95; --cino-tone-c: 0.12; }
+:is(.cino-lp[data-cino-material="porcelain"], [data-cino-material="porcelain"] .cino-lp) { --cino-tone-h: 258; --cino-tone-c: 0.5; }
+:is(.cino-lp[data-cino-material="glass"], [data-cino-material="glass"] .cino-lp) { --cino-tone-h: 264; --cino-tone-c: 0.6; }
+:is(.cino-lp[data-cino-material="paper"], [data-cino-material="paper"] .cino-lp) { --cino-tone-h: 62; --cino-tone-c: 0.55; }
+:is(.cino-lp[data-cino-material="ink"], [data-cino-material="ink"] .cino-lp) { --cino-tone-h: 95; --cino-tone-c: 0.12; }
+:is(.cino-lp[data-cino-material="cinder"], [data-cino-material="cinder"] .cino-lp) { --cino-tone-h: 60; --cino-tone-c: 0.08; }
 /* The empty sky of the scene goes up behind the button, more of it where the scene is low */
 .cino-lp-close > .cino-lp-wrap:has(+ .cino-lp-scene) { position: relative; z-index: 1; }
 .cino-lp-close > .cino-lp-scene { margin-top: -3%; }
@@ -390,12 +391,71 @@
 .cino-lp-scene img { width: 100%; height: 100%; }
 .cino-lp-scene[data-cino-scene="glass"] img { -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); }
 
+/* 25. Cinder: a kettle over banked coal (themes/cinder/hearth.svg). The ground is ash without a tone,
+   only fire has a colour. A second picture, .cino-lp-lit, is the same hearth when hot: the reader
+   who comes near stokes it. In the hero the hearth is a part of its own, in front of the window. */
+:root:not([data-cino-season="christmas"], [data-cino-season="tet"]) .cino-lp :is(.cino-lp-stage, .cino-lp-close):has([data-cino-scene="cinder"]) { --ash: #e9e6e0; --ash-low: #f8f6f2; background: var(--ash); }
+:root:not([data-cino-season="christmas"], [data-cino-season="tet"])[data-theme="dark"] .cino-lp :is(.cino-lp-stage, .cino-lp-close):has([data-cino-scene="cinder"]) { --ash: #262221; --ash-low: #1c1a19; }
+@media (prefers-color-scheme: dark) { :root:not([data-cino-season="christmas"], [data-cino-season="tet"]):not([data-theme]) .cino-lp :is(.cino-lp-stage, .cino-lp-close):has([data-cino-scene="cinder"]) { --ash: #262221; --ash-low: #1c1a19; } }
+.cino-lp-close > .cino-lp-scene[data-cino-scene="cinder"] { position: relative; }
+.cino-lp .cino-lp-scene[data-cino-scene="cinder"] > img { -webkit-mask-image: none; mask-image: none; }
+.cino-lp-lit { position: absolute; inset: 0; }
+.cino-lp-close > .cino-lp-scene[data-cino-scene="cinder"]:not([data-cino-season]) { margin-top: -20%; }
+.cino-lp-close > .cino-lp-scene[data-cino-scene="cinder"] ~ nav { background: var(--ash-low); }
+.cino-lp-windows > .cino-lp-hearth { position: absolute; z-index: 2; right: -20px; bottom: 0; width: 26vw; aspect-ratio: 640 / 540; }
+.cino-lp .cino-lp-hearth > img { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+:root:not([data-cino-season="christmas"], [data-cino-season="tet"]) .cino-lp-windows:has(> .cino-lp-hearth) .cino-lp-main { justify-self: start; width: min(940px, 88%); }
+@media (min-width: 75.01rem) {
+  .cino-lp-close > .cino-lp-scene[data-cino-scene="cinder"]:not([data-cino-season]) { margin-top: -36%; }
+  .cino-lp-windows > .cino-lp-hearth { right: -92px; width: 470px; }
+  :root:not([data-cino-season="christmas"], [data-cino-season="tet"]) .cino-lp-windows:has(> .cino-lp-hearth) .cino-lp-main { width: min(940px, 100%); }
+}
+
+/* 26. Tết: both ends of the page are red lacquer, by day too, and words on them are gold leaf.
+   The painting brings its own sky (web/scenes/tet-*), which runs up behind the words. */
+.cino-lp-scene[data-cino-season="tet"] { aspect-ratio: 1700 / 1200; }
+.cino-lp .cino-lp-scene[data-cino-season="tet"] > img { object-fit: cover; object-position: 100% 100%; -webkit-mask-image: linear-gradient(transparent 4%, #000 34%); mask-image: linear-gradient(transparent 4%, #000 34%); }
+.cino-lp-close > .cino-lp-scene[data-cino-season="tet"] { margin-top: -20%; }
+@media (min-width: 75.01rem) { .cino-lp-close > .cino-lp-scene[data-cino-season="tet"] { margin-top: -37%; } }
+
+/* A phone shows the part of the scene where something happens */
+@media (max-width: 40rem) {
+  .cino-lp-close > .cino-lp-scene:is([data-cino-scene="cinder"], [data-cino-season="tet"]) { aspect-ratio: 1; margin-top: -30%; }
+  .cino-lp .cino-lp-scene[data-cino-season="tet"] > img { object-position: 72% 100%; }
+  .cino-lp-close > .cino-lp-scene[data-cino-scene="cinder"]:not([data-cino-season]) { margin-top: -38%; }
+  .cino-lp-scene[data-cino-scene="cinder"] > img { object-fit: cover; object-position: 78% 100%; }
+  .cino-lp-windows > .cino-lp-hearth { display: none; }
+  :root:not([data-cino-season="christmas"], [data-cino-season="tet"]) .cino-lp-windows:has(> .cino-lp-hearth) .cino-lp-main { width: 150%; }
+}
+
+/* A download button made of the material: add cino-piece-key and load materials/material.css */
+:root[data-cino-material] .cino-lp .cino-lp-cta.cino-piece-key { padding-inline: 28px; border-radius: 0; background: none; box-shadow: none; color: var(--cino-on-accent); white-space: nowrap; }
+:root[data-cino-material] .cino-lp-cta.cino-piece-key .cino-lp-cta__file { color: inherit; opacity: 0.85; }
+:root[data-cino-season="tet"][data-cino-material="tet"] .cino-lp :is(.cino-lp-stage, .cino-lp-close) .cino-lp-cta.cino-piece-key { border-image-source: url("materials/art/key-tet-dark.webp"); color: #2a0d06; }
+@media (max-width: 40rem) { :root[data-cino-material] .cino-lp .cino-lp-cta.cino-piece-key { padding-inline: 20px; gap: 8px; } }
+
 /* A season is a fifth look. season.js puts data-cino-season on <html> while it lasts;
    a scene that names the season takes the place of the others until then. */
 .cino-lp-scene[data-cino-season] { display: none; }
 :root[data-cino-season="christmas"] .cino-lp-scene { display: none; }
 :root[data-cino-season="christmas"] .cino-lp-scene[data-cino-season="christmas"] { display: block; }
 :root[data-cino-season="christmas"] .cino-lp { --cino-tone-h: 246; --cino-tone-c: 0.6; }
+:root[data-cino-season="tet"] .cino-lp-scene:not([data-cino-season]) { display: none; }
+:root[data-cino-season="tet"] .cino-lp-scene[data-cino-season="tet"] { display: block; }
+/* The hearth of Cinder steps aside for a season, with its place beside the window */
+:root:is([data-cino-season="christmas"], [data-cino-season="tet"]) .cino-lp-windows > .cino-lp-hearth { display: none; }
+:root[data-cino-season="tet"] .cino-lp { --cino-tone-h: 82; --cino-tone-c: 0.5; }
+:root[data-cino-season="tet"][data-theme="dark"] .cino-lp { --cino-tone-h: 48; }
+:root[data-cino-season="tet"] .cino-lp :is(.cino-lp-stage, .cino-lp-close, .cino-lp-night) {
+  --lac: #690e09; --lp-tone-ink: #ffeccb; --lp-tone-ink2: #f3cf97; --lp-tone-chip: #43100a; --lp-tone-line: rgb(255 223 158 / 0.24);
+  background: var(--lac); color: var(--lp-tone-ink);
+}
+:root[data-cino-season="tet"][data-theme="dark"] .cino-lp :is(.cino-lp-stage, .cino-lp-close, .cino-lp-night) { --lac: #0d0705; --lp-tone-chip: #1c0f0a; }
+@media (prefers-color-scheme: dark) {
+  :root[data-cino-season="tet"]:not([data-theme]) .cino-lp { --cino-tone-h: 48; }
+  :root[data-cino-season="tet"]:not([data-theme]) .cino-lp :is(.cino-lp-stage, .cino-lp-close, .cino-lp-night) { --lac: #0d0705; --lp-tone-chip: #1c0f0a; }
+}
+:root[data-cino-season="tet"] .cino-lp-bar { background: var(--cino-window-bg); }
 
 /* The scene grows while the reader arrives, each in the way of its material */
 @property --lp-grown { syntax: "<number>"; inherits: true; initial-value: 1; }
@@ -408,6 +468,12 @@
     .cino-lp-scene[data-cino-scene="paper"] { --to: 20deg; --soft: 8%; }
     .cino-lp-scene[data-cino-scene="ink"] { --to: 310deg; --soft: 60%; }
     .cino-lp-scene[data-cino-season] { --soft: 40%; }
+    /* Lacquer is polished out from the fire under the pot. A hearth does not grow, it is stoked */
+    .cino-lp-scene[data-cino-season="tet"] { --e: calc(var(--lp-grown) * 135%); -webkit-mask-image: radial-gradient(circle farthest-corner at 66% 90%, #000 calc(var(--e) - 30%), transparent var(--e)); mask-image: radial-gradient(circle farthest-corner at 66% 90%, #000 calc(var(--e) - 30%), transparent var(--e)); }
+    .cino-lp-scene[data-cino-scene="cinder"] { animation: none; -webkit-mask-image: none; mask-image: none; }
+    .cino-lp-scene > .cino-lp-lit { animation: cino-lp-stoke linear both; animation-timeline: view(); animation-range: entry 45% entry 100%; }
+    .cino-lp-hearth > .cino-lp-lit { animation: cino-lp-stoke 1600ms 500ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+    @keyframes cino-lp-stoke { from { opacity: 0; } to { opacity: 1; } }
     .cino-lp-stage > .cino-lp-scene { animation-timeline: auto; animation-duration: 1400ms; animation-timing-function: var(--lp-ease); }
     @keyframes cino-lp-grow { from { --lp-grown: 0; } to { --lp-grown: 1; } }
   }
@@ -415,6 +481,7 @@
 
 /* Windows contrast themes drop shadows and grounds: draw the edges with real borders */
 @media (forced-colors: active) {
+  .cino-lp-scene, .cino-lp-hearth { display: none !important; }
   .cino-lp-field, .cino-lp-sum, .cino-lp-bench__rows, .cino-lp-bento > li, .cino-lp-chip, .cino-lp-key, .cino-lp-inkey, .cino-lp-bar, .cino-lp-cta, .cino-lp-ghost, .cino-lp-bench__rows button, .cino-lp-chain svg { border: 1px solid; background: Canvas; color: CanvasText; }
   .cino-lp-chain [data-on] svg { border-width: 3px; }
   .cino-lp-field, .cino-lp-night, .cino-lp-inkey { background: Canvas !important; }

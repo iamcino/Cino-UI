@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -217,12 +218,22 @@ def files(themes: dict) -> dict:
     return {f"{i}.css": css(i, t, (ROOT / "themes" / i / "web.css").read_text(encoding="utf-8")) for i, t in themes.items()}
 
 
+def days(path: str, pair: str) -> list[tuple[str, str]]:
+    """The first days of Tết in a file, which stand on the line with TET or the one below it."""
+    text = system.read(ROOT / path).split("TET", 1)[1].split("=", 1)[1].split(";", 1)[0]
+    found = re.findall(pair, text)
+    assert found, path
+    return found
+
+
 def faults(themes: dict) -> list[str]:
     out = [f"web/materials/{n} is stale: run python tools/web_materials.py"
            for n, text in files(themes).items() if system.read(WEB / n) != text]
     wanted, there = set(pictures(themes)), {p.stem for p in ART.glob("*.webp")}
     out += [f"web/materials/art/{n}.webp is missing: run python tools/web_materials.py draw" for n in sorted(wanted - there)]
     out += [f"web/materials/art/{n}.webp is used by nothing" for n in sorted(there - wanted)]
+    if days("src/season.rs", r"\((\d+), (\d+)\)") != days("web/season.js", r"(\d+)-(\d+)"):
+        out.append("web/season.js and src/season.rs do not agree on the first days of Tết")
     for theme_id, theme in themes.items():
         for mode in MODES:
             sheet = theme["colours"][mode]["sheet"]

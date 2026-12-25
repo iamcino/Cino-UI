@@ -126,7 +126,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `tools/make_icons.py` | SVG to `.ico` and `tray.bin` |
 | `tools/web_icons.py` | Kit icons as `currentColor` SVG in `web/icons/` from `ui/fluent.slint`, the line glyphs and the app icon; CI checks them |
 | `tools/web_materials.py` | The materials for web pages: `web/materials/<id>.css` from `themes/<id>/theme.json` and `web.css`; `draw` has the kit draw the pictures (`src/scene/web_parts.rs`); CI checks them |
-| `tools/web_scenes.py` | Scenes of the materials for web pages, `web/scenes/*.avif`, drawn by `src/scene/web.rs`; run it when a scene changes |
+| `tools/web_scenes.py` | Scenes of the materials for web pages, `web/scenes/*.avif`: from `src/scene/web.rs`, `themes/cinder/hearth.svg` and the painting of the slides (Tết); run it when a scene changes |
 | `tools/deck.py` | Presentations from one JSON file: `deck_pptx.py` writes PowerPoint, `deck_web.py` the page (`web/slides/deck.css`, `deck.js`), `deck_test.py` is its selftest. Guide: [docs/slides.en.md](docs/slides.en.md) |
 | `tools/deck_art.py` | The painting and pieces of the slides, `web/slides/art/*.webp`, drawn by `src/scene/deck.rs`; run it when a scene or a material changes |
 | `tools/ci_scope.py` | Decides which CI jobs a change needs; a version bump, docs, web or tools alone build no Rust |
