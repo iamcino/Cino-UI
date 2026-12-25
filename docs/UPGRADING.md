@@ -10,6 +10,13 @@ python tools/upgrade_check.py <thư mục app>
 
 Công cụ đọc file `.slint` và `.rs` của app rồi in ERROR (phải sửa), WARN (nên sửa) và INFO (tùy chọn). Thoát với mã 1 khi còn ERROR.
 
+## 0.19.0 lên 0.20.0
+
+App chỉ dùng component thì không phải sửa gì.
+
+- App có `match` liệt kê đủ các `scene::Look`, thường là trong `Mark.paint`, thêm một nhánh cho `Look::Cinder`. Chưa có hình riêng thì dùng hình của `Look::Porcelain`.
+- `SetupLayout` với `material: 6` nay hiện bếp than thay cho Sứ.
+
 ## 0.18.0 lên 0.19.0
 
 Liquid Glass cũ được gộp vào chất liệu Kính, nên chỉ còn một theme kính. App chỉ dùng Cinder hoặc các chất liệu thì hầu như không phải sửa.

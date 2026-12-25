@@ -10,7 +10,7 @@ There is no "Next, Next, Finish".
 
 ```toml
 slint = { version = "1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2"] }
-cino-ui = { version = "0.19.0", features = ["windows", "gl", "renderer-software"] }
+cino-ui = { version = "0.20.0", features = ["windows", "gl", "renderer-software"] }
 ```
 
 `gl` lets the graphics card draw the scene. On a computer without a suitable card the CPU draws the same scene.

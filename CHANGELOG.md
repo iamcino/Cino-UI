@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-25
+
 ### Added
 
 - Bảy chất liệu cho web: thêm `data-cino-material` vào `<html>` là nút, thẻ, ô nhập, công tắc của `app.css` và `components.css` làm bằng sứ, kính, giấy, mực, len Noel, sơn mài Tết hoặc than, sáng và tối. Mỗi chất liệu phản ứng khi chạm theo cách của nó, giọt kính bẻ cong hình thật bên dưới (Chrome, Edge), Cinder có năm màu lửa. Trình duyệt chỉ tải hình của chất liệu đang dùng. Xem `docs/web-materials.md`. / Seven materials for the web: `data-cino-material` on `<html>` makes the buttons, cards, fields and switches of `app.css` and `components.css` of porcelain, glass, paper, ink, Christmas wool, Tết lacquer or coal, light and dark. Each answers a touch in its own way, the drop of glass really bends what lies under it (Chrome, Edge), Cinder has five flames. A browser downloads the pictures of the material in use only. See `docs/web-materials.en.md`.
@@ -20,6 +22,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ### Changed
 
+- Phá tương thích: `scene::Look` có thêm `Look::Cinder` (số 6), nên `match` liệt kê đủ các `Look`, ví dụ trong `Mark.paint`, cần thêm một nhánh. `SetupLayout` với `material: 6` nay hiện bếp than thay cho Sứ. / Breaking: `scene::Look` gains `Look::Cinder` (number 6), so a `match` that lists every `Look`, as in `Mark.paint`, needs one more arm. `SetupLayout` with `material: 6` now shows the hearth instead of porcelain.
 - Các phần cho điện thoại và tablet của Slint (`NavBar`, `NavRail`, `TopAppBar`, `Fab`, `BottomSheet`, `Snackbar`, `FilterChips` và các trang mẫu) làm bằng chất liệu đang dùng và phản ứng khi chạm như nó. / The phone and tablet parts for Slint (`NavBar`, `NavRail`, `TopAppBar`, `Fab`, `BottomSheet`, `Snackbar`, `FilterChips` and the sample pages) are made of the material in use and answer a touch as it does.
 
 ### Fixed
@@ -886,7 +889,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.19.0...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/iamcino/Cino-UI/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/iamcino/Cino-UI/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/iamcino/Cino-UI/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/iamcino/Cino-UI/compare/v0.16.1...v0.17.0

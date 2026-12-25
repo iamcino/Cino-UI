@@ -10,6 +10,13 @@ python tools/upgrade_check.py <app folder>
 
 It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (should fix) and INFO (optional). It exits 1 while an ERROR is left.
 
+## 0.19.0 to 0.20.0
+
+An app that only uses components has nothing to change.
+
+- An app with a `match` that lists every `scene::Look`, usually in `Mark.paint`, adds an arm for `Look::Cinder`. With no picture of its own yet, use that of `Look::Porcelain`.
+- `SetupLayout` with `material: 6` now shows the hearth instead of porcelain.
+
 ## 0.18.0 to 0.19.0
 
 The old Liquid Glass is now part of the Glass material, so there is one glass theme. Apps on Cinder or on the materials have next to nothing to change.

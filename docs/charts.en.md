@@ -7,7 +7,7 @@ Charts that are the interface, not a picture beside it: point at them, click the
 ## Switch it on
 
 ```toml
-cino-ui = { version = "0.19.0", features = ["windows", "gl", "renderer-software"] }
+cino-ui = { version = "0.20.0", features = ["windows", "gl", "renderer-software"] }
 ```
 
 Export the global and the structs from the app's main `.slint`:
