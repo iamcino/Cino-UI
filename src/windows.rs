@@ -652,7 +652,7 @@ pub fn graphics() -> Option<slint::wgpu_30::WGPUConfiguration> {
 /// Hawk Point processors (Radeon 740M, 760M, 780M) and the app draws with OpenGL
 /// (`renderer-femtovg`). Such windows were seen to stay empty there (780M, Ryzen 7
 /// 7840HS), and no error says so, so Slint cannot fall back by itself. Other AMD
-/// graphics keep the GPU: a Ryzen AI 9 HX 370 works. The app needs Slint's
+/// graphics keep the GPU: the same is not known of them. The app needs Slint's
 /// `renderer-software`. Always `None` with `renderer-femtovg-wgpu`, because Direct3D 12
 /// and Vulkan do work there, and when `SLINT_BACKEND` is set: whoever names a renderer
 /// gets it.
