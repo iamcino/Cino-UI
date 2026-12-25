@@ -20,6 +20,7 @@ App dùng OpenGL phải đổi renderer. Còn lại thường không phải sử
 - App tự vẽ bằng `scene::gpu::Gpu` hoặc `BorrowedOpenGLTexture` thì chuyển sang wgpu: `Gpu::new` nhận `GraphicsAPI`, `Gpu::draw` trả về `Image`.
 - App có `match` liệt kê đủ các `scene::Look`, thường là trong `Mark.paint`, thêm một nhánh cho `Look::Cinder`. Chưa có hình riêng thì dùng hình của `Look::Porcelain`.
 - `SetupLayout` với `material: 6` nay hiện bếp than thay cho Sứ.
+- `scene::mark::Mark` có thêm trường `adapt`. `Mark` đang liệt kê đủ mọi trường thì kết thúc bằng `..Mark::default()`.
 
 ## 0.18.0 lên 0.19.0
 

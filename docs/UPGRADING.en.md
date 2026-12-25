@@ -20,6 +20,7 @@ An app on OpenGL has to change its renderer. The rest usually stays as it is.
 - An app that draws with `scene::gpu::Gpu` or a `BorrowedOpenGLTexture` of its own moves to wgpu: `Gpu::new` takes the `GraphicsAPI`, `Gpu::draw` returns an `Image`.
 - An app with a `match` that lists every `scene::Look`, usually in `Mark.paint`, adds an arm for `Look::Cinder`. With no picture of its own yet, use that of `Look::Porcelain`.
 - `SetupLayout` with `material: 6` now shows the hearth instead of porcelain.
+- `scene::mark::Mark` has one more field, `adapt`. A `Mark` that lists every field ends with `..Mark::default()`.
 
 ## 0.18.0 to 0.19.0
 

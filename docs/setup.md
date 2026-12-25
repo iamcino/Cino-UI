@@ -94,6 +94,36 @@ let mark = Mark {
 
 Đã có hình vẽ riêng thì trả chúng qua `paint`: mỗi chất liệu ba hình, `Mold` (chưa có màu), `Body` và `Tip` (miếng cuối). `hat` và `snow` đặt chỗ cho mũ và tuyết của Giáng sinh; `None` là không có. Giấy gói quà tự in logo này.
 
+Muốn logo đứng chỗ khác trong từng cảnh thì dùng `adapt`: nó nhận `Look` và đổi thanh, đường màu, mũ, tuyết cho riêng cảnh đó. Hình vẽ riêng thì `paint` đã nhận `Look`, chỉ cần `adapt` đổi `flow`, `hat` và `snow` theo.
+
+```rust
+use cino_ui::scene::{mark::Mark, Look};
+use std::sync::Arc;
+
+let mark = Mark {
+    adapt: Some(Arc::new(|look, mark| {
+        if look == Look::Tet {
+            // Cao hơn mái nhà.
+            mark.bars.iter_mut().for_each(|b| (b.from[1], b.to[1]) = (b.from[1] - 36.0, b.to[1] - 36.0));
+            mark.flow.iter_mut().for_each(|p| p[1] -= 36.0);
+        }
+    })),
+    ..Mark::default()
+};
+```
+
+Logo nằm trong vùng dưới đây thì không che vật nào của cảnh khi đã làm xong. Số là x, y trong ô vuông 256.
+
+| `material` | Cảnh | Từ | Tới | Vật ở ngoài vùng này |
+|---|---|---|---|---|
+| 0 | Sứ | 20, 52 | 196, 220 | mây, thiên nga, tre |
+| 1 | Kính | 8, 8 | 248, 248 | không có |
+| 2 | Giấy | 48, 28 | 248, 248 | hạc giấy |
+| 3 | Mực | 20, 68 | 248, 228 | đàn chim, con thuyền |
+| 4 | Noel | 8, 8 | 248, 200 | xe trượt tuyết, nhà |
+| 5 | Tết | 8, 8 | 174, 176 | mái nhà, cây nêu, hoa đào |
+| 6 | Cinder | 8, 8 | 248, 176 | ấm nước |
+
 Icon khay cũng làm được từ `Mark` này, xem [Windows](windows.md#icon-khay).
 
 ## Sẵn có

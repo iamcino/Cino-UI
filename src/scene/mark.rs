@@ -8,6 +8,7 @@ use crate::cinder::dust;
 use crate::lacquer::{leaf, shell};
 use crate::material::{fbm, hash, m3, mix, noise, sm, Fibre, V};
 use crate::wool::{fuzz, knit, yarn};
+use std::borrow::Cow;
 use std::sync::Arc;
 
 /// One bar of the mark, in a square 256 wide.
@@ -35,6 +36,7 @@ pub enum MarkPart {
 }
 
 type Paint = dyn Fn(Look, bool, MarkPart, usize) -> Canvas + Send + Sync;
+type Adapt = dyn Fn(Look, &mut Mark) + Send + Sync;
 
 /// A mark. The last bar is the one that falls into place when the work is done.
 #[derive(Clone)]
@@ -48,6 +50,9 @@ pub struct Mark {
     /// 0, 0 and 1 for a mark whose bars start at (66, 88) and (190, 72).
     pub hat: Option<[f32; 3]>,
     pub snow: Option<[f32; 3]>,
+    /// Changes the mark for one scene: another place or size among its objects, with the
+    /// `flow`, `hat` and `snow` that go with it. Called often, so it only moves numbers.
+    pub adapt: Option<Arc<Adapt>>,
 }
 
 impl Default for Mark {
@@ -72,6 +77,7 @@ impl Default for Mark {
             paint: None,
             hat: Some([-10.0, 33.0, 1.0]),
             snow: Some([11.0, -7.0, 1.0]),
+            adapt: None,
         }
     }
 }
@@ -80,6 +86,14 @@ impl Default for Mark {
 const STITCH: f32 = 8.6;
 
 impl Mark {
+    /// The mark as it stands in the scene of a look.
+    pub fn on(&self, look: Look) -> Cow<'_, Mark> {
+        let Some(adapt) = &self.adapt else { return Cow::Borrowed(self) };
+        let mut mark = Mark { adapt: None, ..self.clone() };
+        adapt(look, &mut mark);
+        Cow::Owned(mark)
+    }
+
     /// The middle of the stitch at a point of the knitted mark, and how much later
     /// than its place it comes, as no row is even.
     pub(crate) fn stitch(&self, x: f32, y: f32) -> ([f32; 2], f32) {
@@ -416,6 +430,33 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    /// A mark that moves for one look is painted, coloured and dressed where it moved to.
+    #[test]
+    fn a_mark_can_stand_elsewhere_in_each_scene() {
+        let plain = Mark::default();
+        let moved = Mark {
+            adapt: Some(Arc::new(|look, mark| {
+                if look == Look::Tet {
+                    mark.bars.iter_mut().for_each(|b| (b.from[1], b.to[1]) = (b.from[1] + 40.0, b.to[1] + 40.0));
+                    mark.flow.iter_mut().for_each(|p| p[1] += 40.0);
+                    mark.hat = None;
+                }
+            })),
+            ..Mark::default()
+        };
+        assert_eq!(moved.on(Look::Paper).bars, plain.bars);
+        assert_eq!(moved.on(Look::Paper).flow, plain.flow);
+        let there = moved.on(Look::Tet);
+        assert_eq!(there.flow[0], [34.0, 136.0]);
+        assert!(there.hat.is_none() && there.adapt.is_none());
+        let body = |mark: &Mark, look| crate::scene::art::one(crate::scene::art::slot::BODY, look, false, 0.25, mark);
+        for (look, same) in [(Look::Paper, true), (Look::Tet, false)] {
+            let (a, b) = (body(&plain, look), body(&moved, look));
+            assert_eq!(a.image.pixels == b.image.pixels, same, "{look:?}: the picture");
+            assert_eq!(a.when.map(|w| w.values) == b.when.map(|w| w.values), same, "{look:?}: when the colour comes");
         }
     }
 
