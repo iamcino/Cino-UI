@@ -28,7 +28,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ### Fixed
 
-- Cửa sổ trống trên máy dùng đồ hoạ AMD tích hợp trong chip (Radeon 780M, Ryzen 7 7840HS): `windows::select_backend` nay chọn vẽ bằng CPU ở đó. App tự gọi `BackendSelector` thì hỏi `windows::safe_renderer()`. `SLINT_BACKEND` vẫn được ưu tiên. / A window that stayed empty on graphics AMD builds into its processors (Radeon 780M, Ryzen 7 7840HS): `windows::select_backend` now picks the CPU there. An app with its own `BackendSelector` asks `windows::safe_renderer()`. `SLINT_BACKEND` still wins.
+- Cửa sổ trống trên máy dùng Radeon 740M, 760M, 780M tích hợp (thấy trên Ryzen 7 7840HS): `windows::select_backend` nay chọn vẽ bằng CPU ở đó. App tự gọi `BackendSelector` thì hỏi `windows::safe_renderer()`. `SLINT_BACKEND` vẫn được ưu tiên. / A window that stayed empty on built-in Radeon 740M, 760M and 780M graphics (seen on a Ryzen 7 7840HS): `windows::select_backend` now picks the CPU there. An app with its own `BackendSelector` asks `windows::safe_renderer()`. `SLINT_BACKEND` still wins.
 - Công tắc lúc tắt ở bản sáng của Sứ, Giấy và Noel nay nhìn ra ngay. / A switch that is off can be told at a glance in light porcelain, paper and Christmas.
 - `TrayPanel` ở Cinder có lại tấm nền. / `TrayPanel` has its sheet again in Cinder.
 - Cảnh sơn thuỷ của Mực vẽ nhanh gấp ba. / The landscape of Ink is painted three times faster.

@@ -627,9 +627,10 @@ pub fn select_backend() {
 
 /// The renderer to ask for on this PC, or `None` to leave the choice to Slint.
 ///
-/// `Some("software")` where a screen runs on graphics that AMD builds into its
-/// processors. FemtoVG windows were seen to stay empty there (Radeon 780M,
-/// Ryzen 7 7840HS), and no error says so, so Slint cannot fall back by itself.
+/// `Some("software")` where a screen runs on the graphics of AMD's Phoenix and
+/// Hawk Point processors (Radeon 740M, 760M, 780M). FemtoVG windows were seen to
+/// stay empty there (780M, Ryzen 7 7840HS), and no error says so, so Slint cannot
+/// fall back by itself. Other AMD graphics keep the GPU: a Ryzen AI 9 HX 370 works.
 /// The app needs Slint's `renderer-software`. Always `None` when
 /// `SLINT_BACKEND` is set: whoever names a renderer gets it.
 ///
@@ -654,19 +655,19 @@ pub fn safe_renderer() -> Option<&'static str> {
         })
         .filter(|device| device.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP != 0)
         .any(|device| {
-            is_built_in_amd(
-                &String::from_utf16_lossy(&device.DeviceID),
-                &String::from_utf16_lossy(&device.DeviceString),
-            )
+            leaves_windows_empty(&String::from_utf16_lossy(&device.DeviceID))
         })
         .then_some("software")
 }
 
-/// Windows tells the maker but not whether it is a card. The names do: "AMD
-/// Radeon 780M Graphics", "AMD Radeon RX 7800 XT", "AMD Radeon Pro W7600".
-fn is_built_in_amd(id: &str, name: &str) -> bool {
+/// Phoenix 1 and 2, Hawk Point 1 and 2, by PCI id. The name would not do: some
+/// drivers say only "AMD Radeon(TM) Graphics".
+fn leaves_windows_empty(device_id: &str) -> bool {
+    let id = device_id.to_ascii_uppercase();
     id.contains("VEN_1002")
-        && (name.contains("Graphics") || !["RX", "Pro"].iter().any(|card| name.contains(card)))
+        && ["DEV_15BF", "DEV_15C8", "DEV_1900", "DEV_1901"]
+            .iter()
+            .any(|chip| id.contains(chip))
 }
 
 /// Applies the window chrome as soon as the winit window exists. Slint
@@ -1986,20 +1987,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn amd_built_into_the_processor_is_told_from_a_card() {
-        let amd = r"PCI\VEN_1002&DEV_15BF&SUBSYS_00000000&REV_C1";
-        for (name, built_in) in [
-            ("AMD Radeon 780M Graphics", true),
-            ("AMD Radeon(TM) Graphics", true),
-            ("AMD Radeon(TM) RX Vega 11 Graphics", true),
-            ("AMD Radeon(TM) 890M", true),
-            ("AMD Radeon RX 7800 XT", false),
-            ("AMD Radeon Pro W7600", false),
+    fn only_the_chips_that_leave_windows_empty_draw_on_the_cpu() {
+        for (id, empty) in [
+            (r"PCI\VEN_1002&DEV_15BF&SUBSYS_00000000&REV_C1", true), // Radeon 780M
+            (r"PCI\VEN_1002&DEV_1900&SUBSYS_00000000&REV_C1", true), // its successor
+            (r"PCI\VEN_1002&DEV_150E&SUBSYS_00000000&REV_C1", false), // Radeon 890M
+            (r"PCI\VEN_1002&DEV_747E&SUBSYS_00000000&REV_C8", false), // a card
+            (r"PCI\VEN_8086&DEV_1900&SUBSYS_00000000&REV_00", false), // not AMD
+            ("", false),
         ] {
-            assert_eq!(is_built_in_amd(amd, name), built_in, "{name}");
+            assert_eq!(leaves_windows_empty(id), empty, "{id}");
         }
-        assert!(!is_built_in_amd(r"PCI\VEN_8086&DEV_46A6", "Intel(R) Iris(R) Xe Graphics"));
-        assert!(!is_built_in_amd(r"PCI\VEN_10DE&DEV_2684", "NVIDIA GeForce RTX 4090"));
     }
 
     #[test]

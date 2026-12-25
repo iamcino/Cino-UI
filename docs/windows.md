@@ -19,7 +19,7 @@ Kit vẽ toàn bộ khung, nhưng Windows vẫn hiểu đâu là thanh tiêu đ�
 cino_ui::windows::select_backend();
 ```
 
-Hàm này cũng chọn vẽ bằng CPU trên đồ hoạ AMD tích hợp trong chip, vì cửa sổ FemtoVG từng bị trống ở đó. App tự dùng `slint::BackendSelector` thì đưa tên từ `windows::safe_renderer()` vào `renderer_name`. Cả hai cần `renderer-software` của Slint.
+Hàm này cũng chọn vẽ bằng CPU trên Radeon 740M, 760M, 780M tích hợp, vì cửa sổ FemtoVG từng bị trống ở đó. App tự dùng `slint::BackendSelector` thì đưa tên từ `windows::safe_renderer()` vào `renderer_name`. Cả hai cần `renderer-software` của Slint.
 
 **2. Trong `.slint`,** cho cửa sổ một thuộc tính `frame` và truyền nó cho cả `WindowShell`, `AppLayout` (hoặc `TitleBar`) và `ResizeFrame`:
 
