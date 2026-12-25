@@ -38,16 +38,12 @@ def job(talk, lang, k, dark, folder):
 
 def colours_match():
     """The slides wear the colours of the windows."""
-    source = (deck.ROOT / "ui" / "material.slint").read_text(encoding="utf-8")
-    for dark, name in enumerate(("light", "night")):
-        block = source.split(f"<[MaterialInk]> {name}: [")[1].split("];")[0]
-        rows = [" ".join(re.findall(r"#([0-9a-f]{6})", line)) for line in block.strip().splitlines()]
-        assert rows == [i[dark] for i in deck.INKS], f"INKS and {name} in ui/material.slint differ"
-    block = source.split("<color> sheet:")[1].split(";")[0]
-    sheets = {int(k): (light, dark) for k, dark, light in re.findall(r"kind == (\d) \? \(Theme\.dark \? #(\w+) : #(\w+)\)", block)}
-    dark, light = re.search(r"\n\s+: \(Theme\.dark \? #(\w+) : #(\w+)\)", block).groups()
-    sheets[4] = (light, dark)
-    assert [sheets[k] for k in range(7)] == deck.SHEET, "SHEET and Material.sheet differ"
+    themes = [json.loads(f.read_text(encoding="utf-8")) for f in deck.ROOT.glob("themes/*/theme.json")]
+    themes = sorted((t for t in themes if "kind" in t), key=lambda t: t["kind"])
+    rows = [[" ".join(t["colours"][look][c].lstrip("#") for c in deck.ROLES) for look in ("light", "dark")] for t in themes]
+    assert rows == deck.INKS, "INKS and themes/*/theme.json differ"
+    sheets = [tuple(t["colours"][look]["sheet"].lstrip("#") for look in ("light", "dark")) for t in themes]
+    assert sheets == deck.SHEET, "SHEET and themes/*/theme.json differ"
 
 
 def luminance(rgb):

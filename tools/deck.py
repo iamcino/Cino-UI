@@ -33,7 +33,7 @@ LANGS = ("vi", "en")
 MATERIALS = ["porcelain", "glass", "paper", "ink", "christmas", "tet", "ember"]
 NAMES = ["Porcelain", "Glass", "Paper", "Ink", "Christmas", "Tết", "Ember"]
 ROLES = ("fill", "on-fill", "ink", "ink2", "words")
-# Material in ui/material.slint, light then dark; the selftest compares them.
+# The colours of themes/*/theme.json, light then dark; the selftest compares them.
 INKS = [
     ["1650b8 ffffff 101a2b 4c5a70 1650b8", "2f62c4 ffffff eff3fa a9b4c6 86b2ff"],
     ["0a58d8 ffffff 0e1626 2b3547 0a50c4", "55adff 04101f f4f7fd dbe2ee 9fd0ff"],
