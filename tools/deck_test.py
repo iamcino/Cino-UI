@@ -17,6 +17,7 @@ from pptx.oxml.ns import qn
 import deck
 import deck_pptx
 import deck_web
+import theme
 
 SAMPLE = deck.HOME / "specs" / "sample.json"
 # What the sample does not show.
@@ -38,8 +39,7 @@ def job(talk, lang, k, dark, folder):
 
 def colours_match():
     """The slides wear the colours of the windows."""
-    themes = [json.loads(f.read_text(encoding="utf-8")) for f in deck.ROOT.glob("themes/*/theme.json")]
-    themes = sorted((t for t in themes if "kind" in t), key=lambda t: t["kind"])
+    themes = sorted((t for t in theme.load(deck.ROOT)[1].values() if "kind" in t), key=lambda t: t["kind"])
     rows = [[" ".join(t["colours"][look][c].lstrip("#") for c in deck.ROLES) for look in ("light", "dark")] for t in themes]
     assert rows == deck.INKS, "INKS and themes/*/theme.json differ"
     sheets = [tuple(t["colours"][look]["sheet"].lstrip("#") for look in ("light", "dark")) for t in themes]

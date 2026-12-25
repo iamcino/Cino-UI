@@ -20,6 +20,7 @@ Must change:
 - `Theme.glass-popup` is now `Theme.popup-bg`. `Theme.glass-track-bg` is now `Theme.control-off`.
 - `AppearanceGroup` lost `show-family`, `family-changed`, `glass-style-changed`, `glass-icon-style-changed` and `glass-opacity-changed`. The new clarity slider reports through `clarity-changed`.
 - `ThemeSwitch`, the property `glass-droplet`, `GlassSurface.blur` and `StatTile.blur` are gone.
+- `Material.ember` becomes `Material.cinder`, `Material.ember-name` becomes `Material.cinder-name`, `Kind::Ember` becomes `Kind::Cinder` (the old name in Rust still works, with a warning). The number is still 6, so a saved choice stays.
 - The feature `glass-optics` and the module `cino_ui::glass` are gone.
 - `prefs::Appearance`: `family`, `glass_style`, `glass_opacity` and `glass_icon_style` give way to `material` and `clarity`. People who had chosen Liquid Glass open the app in Glass. An app without materials opens in Cinder.
 

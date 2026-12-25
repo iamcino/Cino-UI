@@ -34,7 +34,7 @@ export component MaterialsPage inherits Page {
             spacing: Theme.sp-3;
             Segmented {
                 accessible-label: Lang.t("Chất liệu", "Material");
-                options: [Material.names[0], Material.names[1], Material.names[2], Material.names[3], Lang.t("Noel", "Christmas"), "Tết", Material.ember-name];
+                options: [Material.names[0], Material.names[1], Material.names[2], Material.names[3], Lang.t("Noel", "Christmas"), "Tết", Material.cinder-name];
                 current <=> Material.kind;
             }
             ToggleRow {

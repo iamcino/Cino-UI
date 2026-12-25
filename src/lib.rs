@@ -37,7 +37,7 @@ pub mod layout;
 #[doc(hidden)]
 pub mod live;
 #[cfg(feature = "materials")]
-mod ember;
+mod cinder;
 #[cfg(feature = "materials")]
 mod lacquer;
 #[cfg(feature = "materials")]

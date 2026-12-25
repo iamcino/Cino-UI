@@ -1,6 +1,6 @@
 # Cinder
 
-What it is made of: [coal](../materials/coal.md). Elements: earth, because it is heavy, matt and still; fire, because it heats fast, cools slowly and gives its own light. A draft: nothing of it is in the kit before the owner has approved a sample.
+What it is made of: [coal](../materials/coal.md). Elements: earth, because it is heavy, matt and still; fire, because it heats fast, cools slowly and gives its own light. The owner approved the sample on 25 December 2026.
 
 ## Story
 

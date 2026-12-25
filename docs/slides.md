@@ -30,7 +30,7 @@ python tools/deck.py talk.json --out out --material ink --dark --lang en
 
 Công cụ nằm trong repo, không nằm trong app của bạn: tải repo ở một tag rồi chạy. Bài mẫu đủ các ý chính: [`web/slides/specs/sample.json`](../web/slides/specs/sample.json).
 
-- `material`: `porcelain`, `glass`, `paper`, `ink`, `christmas`, `tet`, `ember`. `"dark": true` là bản tối. `--material` và `--dark` trên dòng lệnh thay cho tệp.
+- `material`: `porcelain`, `glass`, `paper`, `ink`, `christmas`, `tet`, `cinder`. `"dark": true` là bản tối. `--material` và `--dark` trên dòng lệnh thay cho tệp.
 - Chữ nào cũng viết được hai thứ tiếng: `{ "vi": "…", "en": "…" }`, chọn bằng `--lang`.
 - `--only pptx` hoặc `--only web` khi chỉ cần một bản.
 

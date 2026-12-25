@@ -18,7 +18,7 @@ Export the global from the app's main `.slint`:
 export { Theme, Lang, Material } from "@cino-ui";
 ```
 
-Connect it right after the window is made, and choose the material (0 porcelain, 1 glass, 2 paper, 3 ink, 4 Christmas, 5 Tết, 6 ember):
+Connect it right after the window is made, and choose the material (0 porcelain, 1 glass, 2 paper, 3 ink, 4 Christmas, 5 Tết, 6 Cinder):
 
 ```rust
 let ui = MainWindow::new()?;
@@ -69,9 +69,11 @@ MaterialGround {
 
 Every part is listed in [Components](components.en.md#materials).
 
-## Ember
+## Cinder
 
-`Material.kind: 6` is charcoal that still glows inside, first drawn for UDM. It belongs to no season; an app offers it beside the four when it fits. Its cracks light up under the pointer, before any touch, a pressed key flares, and what is on cools slowly. The sounds are a stove: a draught, wood that splits, water on the coals. `Material.ember-name` is the name to show. The [setup window](setup.en.md) has no scene of charcoal and shows porcelain instead.
+`Material.kind: 6` is coal banked under ash: black coal by night, white ash by day. It belongs to no season; an app offers it beside the four when it fits. Coal takes light in, so there are no lit rims, no gloss and no reflections; form comes only from darker and lighter faces and a soft shadow. All bright colour is heat: a card warms evenly around the pointer and cools slowly, a chosen key glows right through. The sounds are a stove: a draught, wood that splits, water on the coals.
+
+The accent is a true colour of fire: `Material.flame` from 0 to 4 is orange (coal), red (strontium), green (copper), blue (burning gas) and violet (potassium). `Material.flame-names` are the names to show, `Material.flame-fill(i)` the colour for a swatch. With `Material.theme-accent` on, the flame nearest to `Theme.accent` burns. The app saves the choice of `flame` itself. For a surface of your own that warms under the hand, set `warms: true` on `MaterialSurface` or `GlassSurface`; leave it off when something that takes clicks lies below. The [setup window](setup.en.md) has no scene of Cinder yet and shows porcelain instead.
 
 ## The controls follow too
 

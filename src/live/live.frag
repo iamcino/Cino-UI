@@ -98,26 +98,11 @@ vec3 leaf(vec2 p, float seed, vec3 under) {
 #endif
 
 #if M == 6
-// Charcoal split in blocks wider than they are tall: how far to the nearest crack, how
-// the lump faces the light, and how well it burns.
-vec3 coal(vec2 p) {
-    vec2 q = (p + 13.0 * (vec2(vn(p / 16.0 + 5.0), vn(p / 16.0 + 31.0)) - 0.5)) / vec2(23.0, 15.0), i = floor(q), f = fract(q), id = i, m = vec2(0.0);
-    float a = 9.0, b = 9.0;
-    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-        vec2 g = vec2(x, y), r = g + vec2(h2(i + g), h2(i + g + 57.3)) * 0.92 + 0.04 - f;
-        float d = dot2(r);
-        if (d < a) { b = a; a = d; id = i + g; m = r; } else if (d < b) b = d;
-    }
-    float face = 0.5 + 0.42 * (m.y * 0.9 + m.x * 0.5) + 0.36 * (h2(id + 9.0) - 0.5) + 0.22 * (vn(p / 2.0) - 0.5);
-    float fire = clamp((fbm(p * 0.022 + 3.0) - 0.36) / 0.30 + 0.5 * (h2(id + 71.0) - 0.5), 0.0, 1.0);
-    return vec3((sqrt(b) - sqrt(a)) * 9.0, clamp(face, 0.0, 1.0), fire);
-}
-// The light of the fire by its heat: from a dull glow to nearly white.
-vec3 flame(vec3 own, float heat) {
-    float most = max(own.r, max(own.g, own.b)), least = min(own.r, min(own.g, own.b)) * 0.85;
-    vec3 pure = clamp((own - least) / max(most - least, 0.01), 0.0, 1.0);
-    vec3 lit = min(pure * (0.42 + 1.25 * heat), 1.0);
-    return lit + (1.0 - lit) * max(heat - 0.62, 0.0) * 0.75;
+// The light of coal by its heat, in the steps of its own flame. By day it is a tint.
+vec3 fire(float t) {
+    t = clamp(t, 0.0, 1.0);
+    if (t < 0.34) return C[2] * t / 0.34;
+    return t < 0.56 ? mix(C[2], C[1], (t - 0.34) / 0.22) : t < 0.8 ? mix(C[1], C[0], (t - 0.56) / 0.24) : mix(C[0], vec3(1.0), (t - 0.8) * 2.0);
 }
 #endif
 
@@ -139,8 +124,7 @@ float run(vec2 p, vec2 from, float k, float size) {
     soft = 26.0;
     ragged = (fbm(p * 0.03) - 0.5) * 90.0;
 #elif M == 6
-    soft = 12.0;
-    ragged = (vn(p * 0.09) - 0.5) * 34.0;
+    soft = 60.0;  // heat has no front
 #endif
     return smoothstep(soft, -soft, length(p - from) - r + ragged);
 #endif
@@ -266,27 +250,24 @@ void lay(inout vec4 c, vec2 p, Piece s) {
     for (int i = 0; i < 5; i++) v += X[i].w * exp(-dot2(p - X[i].xy) / 2200.0) * exp(-X[i].z * 3.0) * vec3(0.20, 0.13, 0.05);
     over(c, clamp(v, 0.0, 1.0), cov);
 #elif M == 6
-    vec3 k = coal(p + s.seed * 53.0);
-    float e = d + 0.8 * (k.y - 0.5), cov = smoothstep(-px, px, e);
-    float up = 2.0 + s.lift * 5.0, shade = smoothstep(-up * 3.0, up, d + dot(s.n, vec2(0.35, 0.95)) * up * 1.2) * (1.0 - cov);
-    over(c, mix(vec3(0.17, 0.10, 0.06), vec3(0.0), dark), shade * mix(0.26, 0.60, dark));
+    // Coal takes light in: no rim, no gloss. What it means is how hot it is.
+    float cov = smoothstep(-px, px, d), up = 2.0 + s.lift * 5.0;
+    float shade = smoothstep(-up * 3.0, up, d + dot(s.n, vec2(0.35, 0.95)) * up * 1.2) * (1.0 - cov);
+    over(c, mix(vec3(0.17, 0.10, 0.06), vec3(0.0), dark), shade * mix(0.22, 0.60, dark));
+    // What burns warms the ash around it.
+    over(c, mix(C[1], C[2], dark), exp(-max(-d, 0.0) / (6.0 + 8.0 * s.lift)) * (1.0 - cov) * (1.0 - t) * pigment * mix(0.10, 0.45, dark));
     if (cov <= 0.0) return;
-    vec3 own = tone(t), low = mix(vec3(0.42, 0.39, 0.36), vec3(0.05, 0.045, 0.045), dark);
-    vec3 ash = mix(mix(vec3(0.90, 0.87, 0.83), vec3(0.995, 0.985, 0.97), k.y), mix(vec3(0.13, 0.115, 0.105), vec3(0.22, 0.20, 0.185), k.y), dark);
-    // What is there burns in its own tone, a little uneven; words lie on it.
-    vec3 v = mix(ash, own * (0.93 + 0.12 * k.y), pigment);
-    float seam = exp(-max(k.x - 0.25, 0.0) / 0.6);
-    v = mix(v, mix(low, own * 0.55, pigment), seam * mix(0.16, 0.38, dark));
-    // Fire at the edge, in the cracks near the hand, and where it was touched.
-    float wake = U.z * exp(-dot2(eye) / 5200.0) * (0.75 + 0.6 * U.w);
-    for (int i = 0; i < 5; i++) wake += X[i].w * exp(-dot2(p - X[i].xy) / (900.0 + 5200.0 * min(X[i].z, 1.0))) * exp(-X[i].z * 1.7);
-    float heat = (0.35 + 0.5 * k.z + wake) * max(pigment, 0.55 * wake);
-    float glow = exp(-max(k.x - 0.25, 0.0) / (0.35 + 1.1 * heat)) * min(wake * 1.4 + 0.28 * k.z * pigment * smoothstep(8.0, 20.0, s.deep), 1.0);
-    vec3 fire = flame(mix(C[0], C[1], 0.35), 0.35 + 0.6 * heat);
-    v = mix(v, fire, glow);
-    float edge = exp(-max(d - 0.4, 0.0) / 1.2) * (0.35 + 0.65 * max(-s.n.y, 0.0));
-    v = mix(v, flame(mix(C[0], C[1], 0.35), 0.62 + 0.3 * wake), edge * (0.25 + 0.65 * pigment));
-    v = mix(v, fire, s.on * (1.0 - s.on) * 2.4);
+    float grain = vn(p * 1.7) * 0.6 + vn(p * 0.6) * 0.4 - 0.5;
+    vec3 ash = mix(vec3(0.985, 0.976, 0.965), vec3(0.075, 0.067, 0.064), dark) + grain * 0.012;
+    ash += dark * smoothstep(2.4, 0.6, d) * max(-s.n.y, 0.0) * 0.05;
+    // Even right through, a shade cooler at the edge, where air takes the heat.
+    vec3 own = tone(t) * (1.0 - 0.13 * smoothstep(5.0, 0.0, d)), v = mix(ash, own, pigment);
+    // A hand and a touch leave one smooth field of warmth.
+    float wake = U.z * exp(-dot2(eye) / 3600.0) * (0.55 + 0.45 * U.w);
+    for (int i = 0; i < 5; i++) wake += X[i].w * exp(-dot2(p - X[i].xy) / (1200.0 + 5200.0 * min(X[i].z, 1.0))) * exp(-X[i].z * 1.7) * 0.7;
+    wake = min(wake, 1.0);
+    vec3 warm = mix(v * mix(vec3(1.0), C[1] * 0.55 + 0.52, 0.62 * wake), v + fire(wake * 0.50) * (1.0 - 0.75 * pigment * (1.0 - t)), dark);
+    v = mix(warm, warm * mix(0.93, 1.10, dark), wake * pigment);
     over(c, clamp(v, 0.0, 1.0), cov);
 #else
     over(c, mix(mix(vec3(0.930, 0.950, 0.935), vec3(0.080, 0.165, 0.140), dark), tone(t), pigment), step(0.5, d));
@@ -397,7 +378,7 @@ void flow(inout vec4 c, vec2 p) {
 #elif M == 5
         vec3 gleam = vec3(0.16, 0.11, 0.04);
 #elif M == 6
-        vec3 gleam = vec3(0.30, 0.13, 0.03);
+        vec3 gleam = mix(vec3(0.10), C[1] * 0.42, K());
 #else
         vec3 gleam = vec3(0.10);
 #endif

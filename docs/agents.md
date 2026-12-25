@@ -50,7 +50,7 @@ Theme không phải là một bộ màu. Mỗi chất liệu có bề mặt, c�
 | Kính | trong, sáng ở cạnh | sáng lên từ ngón tay | cửa sổ nằm trên việc khác |
 | Giấy | nhám, gấp nếp, in màu son | bóng khép lại, màu hiện ngay | đọc và viết |
 | Mực | ướt, vẽ bằng bút lông | loang từ ngón tay | yên tĩnh, ít thành phần |
-| Than | than còn hồng bên trong | vết nứt rực lên rồi nguội dần | tốc độ, sức mạnh, việc chạy lâu |
+| Cinder | than ủ dưới tro | ấm đều theo tay rồi nguội dần | tốc độ, sức mạnh, việc chạy lâu |
 | Noel, Tết | len; sơn mài | từ mũi len này sang mũi khác; mài lộ từng lớp | chỉ đúng mùa |
 
 Người dùng app có quyền quyết định cuối cùng: đưa ra các chất liệu, đừng khoá vào một cái.

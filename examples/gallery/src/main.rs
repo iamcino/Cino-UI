@@ -1066,7 +1066,8 @@ fn render_pages(args: &[String], dir: &Path) -> Result<(), slint::PlatformError>
         commit: env!("CINO_UI_CAPTURE_COMMIT").into(),
         ..Default::default()
     };
-    // --material 0..6 dresses every page, --text 1.0..2.25 is the text size.
+    // --material 0..6 dresses every page, --text 1.0..2.25 is the text
+    // size, --flame 0..4 what burns in Cinder.
     let dressed: Option<i32> = arg_value(args, "--material").and_then(|v| v.parse().ok());
     for page in pages.split(',') {
         for v in cino_ui::render::VARIANTS {
@@ -1087,6 +1088,9 @@ fn render_pages(args: &[String], dir: &Path) -> Result<(), slint::PlatformError>
             let (index, dialog, sheet) = gallery_capture_state(page);
             ui.set_page(index);
             ui.global::<Material>().set_bound(index >= 8 || dressed.is_some());
+            if let Some(v) = arg_value(args, "--flame").and_then(|v| v.parse().ok()) {
+                ui.global::<Material>().set_flame(v);
+            }
             if let Some(v) = arg_value(args, "--text").and_then(|v| v.parse::<f32>().ok()) {
                 ui.global::<Theme>().set_text_scale(v);
             }

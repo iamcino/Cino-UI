@@ -35,7 +35,7 @@ export global ThemeData {
         { fill: #15161a, on-fill: #ffffff, ink: #121317, ink2: #53545a, words: #121317, sheet: #f8f8f6, strong: #121214, middle: #66666a, pale: #c3c2bf, on-strong: #ffffff }, // Ink
         { fill: #b3221a, on-fill: #ffffff, ink: #14302a, ink2: #45605a, words: #a3201a, sheet: #fcfaf5, strong: #b21c21, middle: #6eab8a, pale: #ccd7c4, on-strong: #ffffff }, // Christmas
         { fill: #a5190f, on-fill: #fff1d8, ink: #2b0f08, ink2: #6a4130, words: #9a1a0e, sheet: #fbf1df, strong: #a3180f, middle: #e2a745, pale: #f1d095, on-strong: #fff1d8 }, // Tết
-        { fill: #ae4c00, on-fill: #ffffff, ink: #221a16, ink2: #62564e, words: #a04500, sheet: #fffdfa, strong: #ae4c00, middle: #e0925a, pale: #f0cfb4, on-strong: #ffffff }, // Ember
+        { fill: #b8380a, on-fill: #ffffff, ink: #231c18, ink2: #61564e, words: #b8380a, sheet: #fcfaf7, strong: #b8380a, middle: #f0802a, pale: #f9b571, on-strong: #ffffff }, // Cinder
     ];
     out property <[ThemeInk]> dark: [
         { fill: #2f62c4, on-fill: #ffffff, ink: #eff3fa, ink2: #a9b4c6, words: #86b2ff, sheet: #19213b, strong: #548afa, middle: #3357b2, pale: #1f3066, on-strong: #071129 }, // Porcelain
@@ -44,7 +44,24 @@ export global ThemeData {
         { fill: #eeeff2, on-fill: #0c0d10, ink: #f0f0f2, ink2: #a9a9b0, words: #f0f0f2, sheet: #1b1b23, strong: #e6e7ed, middle: #787985, pale: #3c3c46, on-strong: #0d0d10 }, // Ink
         { fill: #b8281f, on-fill: #ffffff, ink: #f6f3ea, ink2: #b7ccc3, words: #ffa294, sheet: #19312b, strong: #f75e54, middle: #45785e, pale: #264537, on-strong: #250606 }, // Christmas
         { fill: #e2a745, on-fill: #2c0d04, ink: #ffeccb, ink2: #d9b78d, words: #f2bd62, sheet: #3a130c, strong: #e2a745, middle: #8f180d, pale: #451b0d, on-strong: #2c0d04 }, // Tết
-        { fill: #ae4c00, on-fill: #ffffff, ink: #f6eee7, ink2: #c2b4a9, words: #ffab6b, sheet: #2d2723, strong: #ee8130, middle: #9c4313, pale: #4a2814, on-strong: #220c02 }, // Ember
+        { fill: #f0802a, on-fill: #170802, ink: #f1ebe5, ink2: #bfb4ab, words: #f49648, sheet: #1e1a19, strong: #f0802a, middle: #cc5115, pale: #972d09, on-strong: #170802 }, // Cinder
+    ];
+    // The flames of Cinder, in the order of `Material.flame`.
+    out property <[string]> flames-vi: ["Cam, than", "Đỏ, stronti", "Lục, đồng", "Lam, khí gas", "Tím, kali"];
+    out property <[string]> flames-en: ["Orange, coal", "Red, strontium", "Green, copper", "Blue, burning gas", "Violet, potassium"];
+    out property <[ThemeInk]> flames-light: [
+        { fill: #b8380a, on-fill: #ffffff, ink: #231c18, ink2: #61564e, words: #b8380a, sheet: #fcfaf7, strong: #b8380a, middle: #f0802a, pale: #f9b571, on-strong: #ffffff }, // orange
+        { fill: #a8141a, on-fill: #ffffff, ink: #231c18, ink2: #61564e, words: #a8141a, sheet: #fcfaf7, strong: #a8141a, middle: #ef6052, pale: #f9a091, on-strong: #ffffff }, // red
+        { fill: #0d7048, on-fill: #ffffff, ink: #231c18, ink2: #61564e, words: #0d7048, sheet: #fcfaf7, strong: #0d7048, middle: #35b880, pale: #8dddb6, on-strong: #ffffff }, // green
+        { fill: #1c48b8, on-fill: #ffffff, ink: #231c18, ink2: #61564e, words: #1c48b8, sheet: #fcfaf7, strong: #1c48b8, middle: #649df6, pale: #a8c9fb, on-strong: #ffffff }, // blue
+        { fill: #6a35a8, on-fill: #ffffff, ink: #231c18, ink2: #61564e, words: #6a35a8, sheet: #fcfaf7, strong: #6a35a8, middle: #b590ec, pale: #d7bff7, on-strong: #ffffff }, // violet
+    ];
+    out property <[ThemeInk]> flames-dark: [
+        { fill: #f0802a, on-fill: #170802, ink: #f1ebe5, ink2: #bfb4ab, words: #f49648, sheet: #1e1a19, strong: #f0802a, middle: #cc5115, pale: #972d09, on-strong: #170802 }, // orange
+        { fill: #ef6052, on-fill: #170802, ink: #f1ebe5, ink2: #bfb4ab, words: #f37b6c, sheet: #1e1a19, strong: #ef6052, middle: #c12f2e, pale: #8a1116, on-strong: #170802 }, // red
+        { fill: #35b880, on-fill: #170802, ink: #f1ebe5, ink2: #bfb4ab, words: #5ac796, sheet: #1e1a19, strong: #35b880, middle: #1b895c, pale: #0b5d3c, on-strong: #170802 }, // green
+        { fill: #649df6, on-fill: #170802, ink: #f1ebe5, ink2: #bfb4ab, words: #80b0f8, sheet: #1e1a19, strong: #649df6, middle: #3566ce, pale: #173b98, on-strong: #170802 }, // blue
+        { fill: #b590ec, on-fill: #170802, ink: #f1ebe5, ink2: #bfb4ab, words: #c3a4f1, sheet: #1e1a19, strong: #b590ec, middle: #8455c0, pale: #572a8b, on-strong: #170802 }, // violet
     ];
     out property <[ThemeShape]> shape: [
         { card: 18px, well: 13px, key: 14px, small: 9.5px, press: 60ms, on: 190ms, off: 170ms, linger: 420ms }, // Porcelain
@@ -53,7 +70,7 @@ export global ThemeData {
         { card: 0px, well: 0px, key: 13px, small: 8px, press: 60ms, on: 430ms, off: 400ms, linger: 1300ms }, // Ink
         { card: 14px, well: 12px, key: 11px, small: 9.5px, press: 110ms, on: 280ms, off: 240ms, linger: 420ms }, // Christmas
         { card: 8px, well: 7px, key: 7px, small: 5.5px, press: 60ms, on: 420ms, off: 240ms, linger: 420ms }, // Tết
-        { card: 12px, well: 9px, key: 9px, small: 7px, press: 60ms, on: 260ms, off: 520ms, linger: 900ms }, // Ember
+        { card: 12px, well: 10px, key: 8px, small: 7px, press: 60ms, on: 260ms, off: 520ms, linger: 900ms }, // Cinder
     ];
 }
 

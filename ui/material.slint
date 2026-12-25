@@ -36,8 +36,8 @@ export enum MaterialPart {
 export global Material {
     // 0 porcelain, 1 glass, 2 paper, 3 ink, and the seasons: 4 Christmas,
     // 5 Tết. An app offers a season only while it lasts (`cino_ui::season::on`) and
-    // then goes back to what it had. 6 ember: charcoal with a fire in it, which burns
-    // in the accent; made for UDM, and free for any app.
+    // then goes back to what it had. 6 Cinder: coal under ash, dark and still until a hand
+    // or a task warms it. It belongs to no season.
     in-out property <int> kind <=> ThemeData.kind;
     out property <[string]> names: [Lang.t("Sứ", "Porcelain"), Lang.t("Kính", "Glass"), Lang.t("Giấy", "Paper"), Lang.t("Mực", "Ink")];
     // The season to offer as a fifth choice, 4 or 5, and its name.
@@ -46,6 +46,21 @@ export global Material {
     // On: keys and primary buttons take the app's accent (`Theme.accent-fill`)
     // instead of the material's own colour.
     in-out property <bool> theme-accent: false;
+    // Cinder only: what burns. 0 orange (coal), 1 red (strontium), 2 green (copper), 3 blue
+    // (gas), 4 violet (potassium). A fire has no other colours, so with `theme-accent` the
+    // flame nearest to `Theme.accent` burns.
+    in-out property <int> flame: 0;
+    out property <[string]> flame-names: Lang.english ? ThemeData.flames-en : ThemeData.flames-vi;
+    out property <int> burning: root.theme-accent ? root.nearest(Theme.accent) : clamp(root.flame, 0, 4);
+    pure public function flame-fill(which: int) -> color {
+        return Theme.dark ? ThemeData.flames-dark[which].fill : ThemeData.flames-light[which].fill;
+    }
+    pure function nearest(accent: color) -> int {
+        // Grey has no hue: coal.
+        if (accent.to-hsv().saturation < 0.15) { return 0; }
+        let hue = accent.to-hsv().hue;
+        return hue < 12 ? 1 : hue < 70 ? 0 : hue < 172 ? 2 : hue < 235 ? 3 : hue < 300 ? 4 : 1;
+    }
     // Set by `bind_materials!`.
     in-out property <bool> bound: false;
     // The painter is used. Off in a contrast theme, where parts are flat.
@@ -100,15 +115,16 @@ export global Material {
     out property <bool> christmas: root.drawn && root.kind == 4;
     // Lacquer.
     out property <bool> tet: root.drawn && root.kind == 5;
-    // Charcoal. It glows at once under the pointer and cools slowly.
-    out property <bool> ember: root.drawn && root.kind == 6;
-    out property <string> ember-name: Lang.t("Than", "Ember");
+    // Coal under ash. It warms at once under the pointer and cools slowly.
+    out property <bool> cinder: root.drawn && root.kind == 6;
+    out property <string> cinder-name: "Cinder";
 
     // Every number of a theme comes from its themes/<id>/theme.json, by way of ThemeData.
     private property <int> at: clamp(root.kind, 0, ThemeData.shape.length - 1);
-    private property <ThemeInk> set: Theme.dark ? ThemeData.dark[root.at] : ThemeData.light[root.at];
+    private property <ThemeInk> set: root.kind == 6 ? (Theme.dark ? ThemeData.flames-dark[root.burning] : ThemeData.flames-light[root.burning])
+        : Theme.dark ? ThemeData.dark[root.at] : ThemeData.light[root.at];
     private property <ThemeShape> shape: ThemeData.shape[root.at];
-    private property <bool> own: root.drawn && !root.theme-accent;
+    private property <bool> own: root.drawn && (!root.theme-accent || root.kind == 6);
     // Colour of a key that is on, and the text on it.
     out property <color> fill: root.own ? root.set.fill : Theme.accent-fill;
     out property <color> on-fill: root.own ? root.set.on-fill : Theme.on-accent;
@@ -152,7 +168,7 @@ export global Material {
     // Glass lights up from the touch. Paper is printed at once. Ink runs into
     // the fibres and slows as the root of time. Wool gives way softly, and its
     // colour runs from stitch to stitch. Lacquer does not move: a touch polishes
-    // it, and the coats below come out in rings.
+    // it, and the coats below come out in rings. Coal heats fast and cools slowly.
     out property <duration> press-time: Motion.reduced ? 0ms : root.shape.press;
     out property <duration> on-time: Motion.reduced ? 0ms : root.shape.on;
     out property <duration> off-time: Motion.reduced ? 0ms : root.shape.off;
@@ -196,6 +212,30 @@ component SteadyImage inherits Image {
     }
 }
 
+// Coal keeps the warmth of a hand: one smooth field that follows slowly and cools.
+component Warmth inherits Rectangle {
+    in property <length> radius;
+    property <color> hot: Theme.dark ? Material.middle : Material.fill;
+    clip: true;
+    border-radius: root.radius;
+    ta := TouchArea {
+        // What lies here may still be scrolled and clicked.
+        mouse-cursor: MouseCursor.default;
+    }
+    spot := Rectangle {
+        property <length> px: ta.mouse-x;
+        property <length> py: ta.mouse-y;
+        x: self.px - self.width / 2;
+        y: self.py - self.height / 2;
+        width: 260px;
+        height: 260px;
+        opacity: ta.has-hover ? (ta.pressed ? 1 : 0.62) : 0;
+        background: @radial-gradient(circle, root.hot.with-alpha(Theme.dark ? 0.46 : 0.17) 0%, root.hot.with-alpha(Theme.dark ? 0.34 : 0.125) 22%, root.hot.with-alpha(Theme.dark ? 0.15 : 0.055) 45%, root.hot.with-alpha(Theme.dark ? 0.035 : 0.014) 70%, root.hot.with-alpha(0) 100%);
+        animate px, py { duration: Motion.reduced ? 0ms : 180ms; easing: ease-out; }
+        animate opacity { duration: Motion.reduced ? 0ms : ta.has-hover ? 260ms : Material.wet-time; easing: ease-out; }
+    }
+}
+
 // One surface of the material. It takes the size it is given.
 export component MaterialSurface inherits Rectangle {
     in property <MaterialPart> part: MaterialPart.card;
@@ -208,6 +248,9 @@ export component MaterialSurface inherits Rectangle {
     in property <float> glow: 0;
     in property <length> touch-x: root.width / 2;
     in property <length> touch-y: root.height / 2;
+    // A card of coal takes the warmth of the pointer. Turn it on where nothing below the
+    // card waits for the pointer: it has to feel it itself.
+    in property <bool> warms: false;
 
     if root.part == MaterialPart.card && Material.clear && Material.card-cover > 0: SmoothRect {
         width: root.width;
@@ -235,6 +278,7 @@ export component MaterialSurface inherits Rectangle {
         source: Material.surface(Material.kind, root.part == MaterialPart.card ? 1 : root.part == MaterialPart.well ? 2 : root.part == MaterialPart.scene ? 3 : 4,
             self.paint-width, self.paint-height, root.radius, Theme.dark, Material.fill, root.on, root.press, root.glow, root.touch-x, root.touch-y, root.seed, 1px / 1phx);
     }
+    if root.warms && Material.cinder: Warmth { width: root.width; height: root.height; radius: root.radius; }
     if !Material.drawn && root.part != MaterialPart.scene && root.part != MaterialPart.frame: SmoothRect {
         width: root.width;
         height: root.height;
@@ -390,7 +434,7 @@ export component KeyFace inherits Rectangle {
     property <float> fade: root.on ? 1 : 0;
     // A glazed or paper key that is on stays pushed in.
     property <float> push: root.down || (root.on && root.latches && (Material.porcelain || Material.paper || Material.christmas || Material.tet)) ? 1 : 0;
-    property <float> light: (Material.glass || Material.ember) && root.down ? (Material.drops && !root.bare ? 0.35 : 1) : Material.ember && root.hover ? 0.6 : 0;
+    property <float> light: (Material.glass || Material.cinder) && root.down ? (Material.drops && !root.bare ? 0.35 : 1) : Material.cinder && root.hover ? 0.6 : 0;
     property <float> wet: root.on ? 0 : 1;
     animate spread { duration: root.on ? Material.on-time : 0ms; easing: ElementCurves.on; }
     animate fade { duration: root.on ? 0ms : Material.off-time; easing: ElementCurves.off; }
@@ -408,7 +452,7 @@ export component KeyFace inherits Rectangle {
         glow: root.light;
         touch-x: root.touch-x;
         touch-y: root.touch-y;
-        opacity: min(1, 2 * (1 - root.fade));
+        opacity: Material.cinder ? 1 : min(1, 2 * (1 - root.fade));
     }
     if root.on || root.fade > 0: MaterialSurface {
         width: root.width;
@@ -416,12 +460,13 @@ export component KeyFace inherits Rectangle {
         part: MaterialPart.key;
         radius: root.radius;
         seed: root.seed;
-        on: root.on ? root.spread : 1;
+        // Coal cools through orange, red and dark red. The others give way to the key below.
+        on: root.on ? root.spread : Material.cinder && !root.bare ? root.fade : 1;
         press: root.push;
         glow: Material.ink-kind ? (root.on ? root.wet : 0) : root.light;
         touch-x: root.touch-x;
         touch-y: root.touch-y;
-        opacity: root.fade;
+        opacity: Material.cinder && !root.bare ? min(1, 4 * root.fade) : root.fade;
     }
 }
 

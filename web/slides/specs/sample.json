@@ -20,7 +20,7 @@
         [{"vi": "Mực", "en": "Ink"}, {"vi": "Loang theo thớ giấy", "en": "Spreads along the fibres"}, {"vi": "Tranh thủy mặc", "en": "Ink landscapes"}],
         [{"vi": "Noel", "en": "Christmas"}, {"vi": "Len chạy từng mũi", "en": "Wool runs stitch by stitch"}, {"vi": "Áo len đan", "en": "A knitted jumper"}],
         [{"vi": "Tết", "en": "Tết"}, {"vi": "Mài ra vàng lá", "en": "Is polished down to gold leaf"}, {"vi": "Sơn mài", "en": "Lacquer painting"}],
-        [{"vi": "Than", "en": "Ember"}, {"vi": "Vết nứt rực lên rồi nguội", "en": "The cracks glow, then cool"}, {"vi": "Bếp than", "en": "A charcoal stove"}]
+        [{"vi": "Cinder", "en": "Cinder"}, {"vi": "Ấm lên đều rồi nguội", "en": "Warms evenly, then cools"}, {"vi": "Bếp than", "en": "A charcoal stove"}]
       ]},
     {"kind": "cards", "title": {"vi": "Đưa chất liệu vào app trong ba bước", "en": "Three steps to a material in an app"}, "sub": {"vi": "Các control của kit tự đi theo.", "en": "The controls of the kit follow by themselves."},
       "cards": [
@@ -28,7 +28,7 @@
         {"title": {"vi": "Nối bộ vẽ", "en": "Connect the painter"}, "text": "bind_materials!"},
         {"title": {"vi": "Chọn chất liệu", "en": "Pick a material"}, "text": "Material.kind: 4"}
       ]},
-    {"kind": "number", "value": "7", "title": {"vi": "Bảy chất liệu, sáng và tối", "en": "Seven materials, light and dark"}, "text": {"vi": "Bốn chất liệu quanh năm, Than, và hai mùa: Noel, Tết.", "en": "Four for the whole year, Ember, and two seasons: Christmas and Tết."}},
+    {"kind": "number", "value": "7", "title": {"vi": "Bảy chất liệu, sáng và tối", "en": "Seven materials, light and dark"}, "text": {"vi": "Bốn chất liệu quanh năm, Cinder, và hai mùa: Noel, Tết.", "en": "Four for the whole year, Cinder, and two seasons: Christmas and Tết."}},
     {"kind": "end", "title": {"vi": "Chọn một chất liệu, kể chuyện của bạn", "en": "Choose a material, tell your own story"}, "sub": "github.com/iamcino/Cino-UI"}
   ]
 }

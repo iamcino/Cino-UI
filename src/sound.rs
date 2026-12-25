@@ -203,7 +203,7 @@ impl Synth {
                 self.crackle(t, 0.02, 5, 2200., 6000., v * 0.16, 2.);
             }
             Christmas => self.tongue(t, 1046.5 * p, v, 0.4),
-            Tet | Ember => self.zither(t, 587.3 * p, v, 0.5),
+            Tet | Cinder => self.zither(t, 587.3 * p, v, 0.5),
             Ink => {
                 let d = 1.;
                 self.hiss(t, 0.016, 1500., 900., 0.7, v * 0.28, |u| (1. - u).powi(3));
@@ -220,7 +220,7 @@ impl Synth {
             Paper => (310., 0.12, 0.0016),
             Ink => (300., 0.15, 0.002),
             Christmas => (310., 0.12, 0.0016),
-            Tet | Ember => (240., 0.09, 0.0010),
+            Tet | Cinder => (240., 0.09, 0.0010),
         };
         self.modes(t, f, v, &[(1., 1.), (1.9, 0.5), (3.1, 0.22)], tan, c, 0.09);
     }
@@ -259,7 +259,7 @@ impl Synth {
                     });
                 }
             }
-            Paper | Christmas | Tet | Ember => {
+            Paper | Christmas | Tet | Cinder => {
                 self.hiss(t, dur, 2300. * a, 3300. * b, 0.9, v * 0.62, |u| {
                     hump(u) * (0.75 + 0.25 * (u * 61.).sin())
                 });
@@ -575,7 +575,7 @@ impl Synth {
         match m {
             Christmas => return self.bells(c),
             Tet => return self.festival(c),
-            Ember => return self.fire(c),
+            Cinder => return self.fire(c),
             _ => {}
         }
         match c {

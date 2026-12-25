@@ -9,12 +9,15 @@ export component GlassSurface inherits Rectangle {
     in property <color> fill: Theme.group;
     in property <length> radius: Theme.r-group;
     in property <bool> elevated: false;
+    // In Cinder the pointer warms it. It then feels the pointer itself, so leave it off when
+    // something that takes clicks lies below.
+    in property <bool> warms: false;
 
     border-radius: root.radius;
 
     // A window that wears a material: a card of it, or a sheet when it floats.
     if Material.drawn && root.elevated: MaterialSheet { width: 100%; height: 100%; }
-    if Material.drawn && !root.elevated: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.card; radius: Material.r-card; }
+    if Material.drawn && !root.elevated: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.card; radius: Material.r-card; warms: root.warms; }
     if !Material.drawn: SmoothRect {
         width: parent.width;
         height: parent.height;

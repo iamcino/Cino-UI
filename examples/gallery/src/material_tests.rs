@@ -78,7 +78,7 @@ fn text_reads_on_every_surface() {
     let m = ui.global::<Material>();
     m.set_bound(true);
     let mut bad = Vec::new();
-    for (index, kind) in [Kind::Porcelain, Kind::Glass, Kind::Paper, Kind::Ink, Kind::Christmas, Kind::Tet, Kind::Ember].into_iter().enumerate() {
+    for (index, kind) in [Kind::Porcelain, Kind::Glass, Kind::Paper, Kind::Ink, Kind::Christmas, Kind::Tet, Kind::Cinder].into_iter().enumerate() {
         for dark in [false, true] {
             ui.global::<Theme>().set_dark(dark);
             m.set_kind(index as i32);
@@ -315,7 +315,7 @@ fn a_bar_is_told_from_its_groove() {
     let m = ui.global::<Material>();
     m.set_bound(true);
     let mut bad = Vec::new();
-    let kinds = [Kind::Porcelain, Kind::Glass, Kind::Paper, Kind::Ink, Kind::Christmas, Kind::Tet, Kind::Ember];
+    let kinds = [Kind::Porcelain, Kind::Glass, Kind::Paper, Kind::Ink, Kind::Christmas, Kind::Tet, Kind::Cinder];
     for (index, kind) in kinds.into_iter().enumerate() {
         for dark in [false, true] {
             ui.global::<Theme>().set_dark(dark);

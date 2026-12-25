@@ -18,7 +18,7 @@ Export global từ file `.slint` chính của app:
 export { Theme, Lang, Material } from "@cino-ui";
 ```
 
-Nối ngay sau khi tạo cửa sổ, rồi chọn material (0 Sứ, 1 Kính, 2 Giấy, 3 Mực, 4 Noel, 5 Tết, 6 Than):
+Nối ngay sau khi tạo cửa sổ, rồi chọn material (0 Sứ, 1 Kính, 2 Giấy, 3 Mực, 4 Noel, 5 Tết, 6 Cinder):
 
 ```rust
 let ui = MainWindow::new()?;
@@ -69,9 +69,11 @@ MaterialGround {
 
 Danh sách đủ các thành phần nằm ở [Component](components.md#chất-liệu).
 
-## Than
+## Cinder
 
-`Material.kind: 6` là than còn hồng bên trong, vẽ lần đầu cho UDM. Nó không thuộc mùa nào; app đưa ra cạnh bốn chất liệu khi thấy hợp. Vết nứt rực lên ngay dưới con trỏ, chưa cần chạm, phím được nhấn thì bùng sáng, và thứ đang bật nguội đi từ từ. Tiếng là tiếng bếp lò: gió lùa, củi nứt, nước rơi vào than. `Material.ember-name` là tên để hiện. [Bộ cài](setup.md) không có cảnh bằng than nên hiện Sứ thay vào.
+`Material.kind: 6` là than ủ dưới tro: bản tối là than đen, bản sáng là tro trắng. Nó không thuộc mùa nào; app đưa ra cạnh bốn chất liệu khi thấy hợp. Than hút ánh sáng nên không có viền sáng, không bóng, không phản chiếu; hình khối chỉ đến từ mặt đậm nhạt và bóng mềm. Mọi màu rực đều là nhiệt: thẻ ấm lên đều quanh con trỏ rồi nguội dần, phím đang chọn hồng đều cả khối. Tiếng là bếp than: gió lùa, củi nứt, nước rơi lên than.
+
+Màu nhấn là màu lửa thật: `Material.flame` từ 0 tới 4 là cam (than), đỏ (stronti), lục (đồng), lam (khí gas), tím (kali). `Material.flame-names` là tên để hiện, `Material.flame-fill(i)` là màu cho ô chọn. Khi `Material.theme-accent` bật, ngọn lửa gần `Theme.accent` nhất được dùng. App tự lưu lựa chọn `flame`. Muốn mặt tự làm cũng ấm theo tay thì đặt `warms: true` cho `MaterialSurface` hay `GlassSurface`; bỏ qua nó khi bên dưới còn thứ nhận bấm. [Cửa sổ cài đặt](setup.md) chưa có cảnh Cinder nên hiện Sứ thay thế.
 
 ## Các control cũng theo
 

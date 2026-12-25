@@ -35,23 +35,23 @@ export component MaterialIcon {
     in property <float> heat;
     in property <float> press;
     property <length> u: root.size / 20;
-    property <bool> two: Material.glass || Material.paper || Material.christmas || Material.tet || Material.ember;
+    property <bool> two: Material.glass || Material.paper || Material.christmas || Material.tet || Material.cinder;
     property <length> drop: Material.porcelain || Material.christmas ? root.press * 1.2px : Material.paper ? (root.press - root.heat) * 1px : 0px;
     property <float> thin: Material.paper ? 1.9 : Material.christmas ? 2.1 : Material.glass ? 1.9 : 1.6;
-    property <float> thick: !Material.drawn ? 1.7 : Material.porcelain ? 2.7 : Material.ink-kind ? 2.8 + 0.7 * root.heat : Material.ember ? 2.2 + 0.5 * root.heat : 2.8;
+    property <float> thick: !Material.drawn ? 1.7 : Material.porcelain ? 2.7 : Material.ink-kind ? 2.8 + 0.7 * root.heat : Material.cinder ? 2.2 + 0.5 * root.heat : 2.8;
     width: root.size;
     height: root.size;
     horizontal-stretch: 0;
     vertical-stretch: 0;
-    // Under it: the shadow of a strip, the glow of an ember.
-    if Material.paper || Material.ember: Pen {
+    // Under it: the shadow of a strip, the warmth of a coal.
+    if Material.paper || Material.cinder: Pen {
         x: Material.paper ? 0.35 * root.u : 0px;
         y: Material.paper ? 0.55 * root.u + root.heat * 1px : 0px;
         width: root.size;
         height: root.size;
         commands: root.icon.piece;
         stroke: Material.paper ? #5a2414.with-alpha(0.35) : root.accent.with-alpha(0.26 + 0.24 * root.heat);
-        stroke-width: (root.thick + (Material.ember ? 1.4 : 0.2)) * root.u;
+        stroke-width: (root.thick + (Material.cinder ? 1.4 : 0.2)) * root.u;
     }
     Pen {
         y: root.drop;
@@ -92,13 +92,13 @@ export component MaterialIcon {
     }
     // The light a hard or a cut thing gives back, the stitch, the gold line, the core.
     if Material.porcelain || root.two: Pen {
-        x: Material.ember || Material.christmas || Material.tet ? 0px : -0.55 * root.u;
-        y: root.drop + (Material.ember || Material.christmas || Material.tet ? 0px : -0.6 * root.u);
+        x: Material.cinder || Material.christmas || Material.tet ? 0px : -0.55 * root.u;
+        y: root.drop + (Material.cinder || Material.christmas || Material.tet ? 0px : -0.6 * root.u);
         width: root.size;
         height: root.size;
         commands: root.icon.piece;
-        stroke: Material.ember ? root.accent.mix(#fff0c8, 0.45) : Material.tet ? (Theme.dark ? #7a1a0c : #e9b65a) : Material.paper ? #ffffff.with-alpha(0.35) : #ffffff.with-alpha(0.78);
-        stroke-width: (Material.ember ? 0.9 : 0.6) * root.u;
+        stroke: Material.cinder ? root.accent.mix(#fff0c8, 0.45) : Material.tet ? (Theme.dark ? #7a1a0c : #e9b65a) : Material.paper ? #ffffff.with-alpha(0.35) : #ffffff.with-alpha(0.78);
+        stroke-width: (Material.cinder ? 0.9 : 0.6) * root.u;
     }
 }
 
@@ -477,7 +477,7 @@ export component Countdown {
     accessible-value: root.left;
     accessible-value-minimum: 0;
     accessible-value-maximum: root.period;
-    if !Material.drawn || Material.glass || Material.ember || Material.tet: Rectangle {
+    if !Material.drawn || Material.glass || Material.cinder || Material.tet: Rectangle {
         property <length> tip: root.width * root.at;
         SmoothRect { y: 4px; width: 100%; height: 6px; radius: 3px; fill: root.live.with-alpha(0.16); }
         SmoothRect { x: 0px; y: 4px; width: parent.tip; height: 6px; radius: Material.tet ? 1px : 3px; fill: Material.glass ? root.live.with-alpha(0.62) : root.live; }

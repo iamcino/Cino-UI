@@ -30,8 +30,8 @@ W, H = 960, 540
 SKY = 280  # open sky over the scene, as in src/scene/deck.rs
 LANGS = ("vi", "en")
 
-MATERIALS = ["porcelain", "glass", "paper", "ink", "christmas", "tet", "ember"]
-NAMES = ["Porcelain", "Glass", "Paper", "Ink", "Christmas", "Tết", "Ember"]
+MATERIALS = ["porcelain", "glass", "paper", "ink", "christmas", "tet", "cinder"]
+NAMES = ["Porcelain", "Glass", "Paper", "Ink", "Christmas", "Tết", "Cinder"]
 ROLES = ("fill", "on-fill", "ink", "ink2", "words")
 # The colours of themes/*/theme.json, light then dark; the selftest compares them.
 INKS = [
@@ -41,10 +41,10 @@ INKS = [
     ["15161a ffffff 121317 53545a 121317", "eeeff2 0c0d10 f0f0f2 a9a9b0 f0f0f2"],
     ["b3221a ffffff 14302a 45605a a3201a", "b8281f ffffff f6f3ea b7ccc3 ffa294"],
     ["a5190f fff1d8 2b0f08 6a4130 9a1a0e", "e2a745 2c0d04 ffeccb d9b78d f2bd62"],
-    ["ae4c00 ffffff 221a16 62564e a04500", "ae4c00 ffffff f6eee7 c2b4a9 ffab6b"],
+    ["b8380a ffffff 231c18 61564e b8380a", "f0802a 170802 f1ebe5 bfb4ab f49648"],
 ]
 SHEET = [("fbfcfe", "19213b"), ("fafbff", "181d3c"), ("fbf4e8", "371e10"), ("f8f8f6", "1b1b23"),
-         ("fcfaf5", "19312b"), ("fbf1df", "3a130c"), ("fffdfa", "2d2723")]
+         ("fcfaf5", "19312b"), ("fbf1df", "3a130c"), ("fcfaf7", "1e1a19")]
 # In units of the scene, 760 wide: where the land begins, and the closing look at
 # the one who lives there (left, top, zoom).
 LAND = [195, 300, 190, 205, 245, 312, 290]
@@ -382,6 +382,7 @@ def main(argv):
         talk = json.loads(a.talk.read_text(encoding="utf-8"))
         slides = read(talk, a.lang, a.talk.resolve().parent)
         material = a.material or talk.get("material", "porcelain")
+        material = {"ember": "cinder"}.get(material, material)  # its name up to 0.18
         if material not in MATERIALS:
             raise Wrong(f"material must be one of {', '.join(MATERIALS)}")
         k, dark = MATERIALS.index(material), int(bool(talk.get("dark") if a.dark is None else a.dark))

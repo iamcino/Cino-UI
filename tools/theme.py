@@ -51,6 +51,21 @@ def rust_name(theme_id: str) -> str:
     return "".join(w.capitalize() for w in theme_id.split("-"))
 
 
+def blend(a: str, b: str, t: float) -> str:
+    return "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02x}" for i in (1, 3, 5))
+
+
+def flame_colours(heat: list[str], mode: str) -> dict:
+    """The colours a flame gives a theme, from its four steps of heat, dark red to nearly white.
+    By night it shines, by day a solid ember lies in the ash."""
+    low, red, work, white = heat
+    if mode == "dark":
+        return {"fill": work, "on-fill": "#170802", "words": blend(work, white, 0.25), "strong": work,
+                "middle": blend(red, work, 0.35), "pale": blend(low, red, 0.7), "on-strong": "#170802"}
+    return {"fill": red, "on-fill": "#ffffff", "words": red, "strong": red,
+            "middle": work, "pale": blend(white, work, 0.4), "on-strong": "#ffffff"}
+
+
 def luminance(colour: str) -> float:
     parts = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     r, g, b = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in parts]
@@ -67,6 +82,10 @@ def load(root: pathlib.Path):
     elements.pop("about", None)
     themes = {p.parent.name: json.loads(p.read_text(encoding="utf-8"))
               for p in sorted((root / "themes").glob("*/theme.json"))}
+    # A theme with flames shows the first one until the person picks another.
+    for theme in themes.values():
+        for mode, colours in theme.get("colours", {}).items() if theme.get("flames") else ():
+            colours.update(flame_colours(next(iter(theme["flames"].values()))["heat"], mode))
     return elements, themes
 
 
@@ -152,10 +171,12 @@ def number_faults(elements: dict, theme: dict) -> list[str]:
         if bad:
             faults.append(f"colours.{mode} needs {', '.join(bad)} as #rrggbb")
             continue
-        for ink, ground in PAIRS:
-            ratio = contrast(colours[ink], colours[ground])
-            if ratio < CONTRAST:
-                faults.append(f"{mode}: {ink} on {ground} is {ratio:.2f}:1, text needs {CONTRAST}:1")
+        looks = {"": colours} | {f" {n}": colours | flame_colours(f["heat"], mode) for n, f in theme.get("flames", {}).items()}
+        for look, shown in looks.items():
+            for ink, ground in PAIRS:
+                ratio = contrast(shown[ink], shown[ground])
+                if ratio < CONTRAST:
+                    faults.append(f"{mode}{look}: {ink} on {ground} is {ratio:.2f}:1, text needs {CONTRAST}:1")
     return faults
 
 
@@ -198,6 +219,11 @@ def check(root: pathlib.Path) -> list[str]:
         if theme.get("state") != "done":
             continue
         faults += [f"{theme_id}: {f}" for f in number_faults(elements, theme)]
+        painter = read(root / "src" / f"{theme_id}.rs")
+        for name, flame in theme.get("flames", {}).items():
+            row = ", ".join(f"hex(0x{c[1:]})" for c in flame["heat"])
+            if row not in painter:
+                faults.append(f"{theme_id}: src/{theme_id}.rs burns {name} in other colours than theme.json")
         if not say:
             faults.append(f'{theme_id}: "own" must name one reaction that no other theme has')
         if theme.get("kind") in kinds:
@@ -258,6 +284,19 @@ def slint(elements: dict, themes: dict) -> str:
             row = ", ".join(f"{c}: {t['colours'][mode][c]}" for c in COLOURS)
             out.append(f"        {{ {row} }}, // {t['name']['en']}")
         out.append("    ];")
+    # Slint has no lists in lists: one theme may have flames.
+    burning = [t for t in ready if t.get("flames")]
+    assert len(burning) <= 1, "the data file has room for the flames of one theme"
+    for t in burning:
+        out.append(f"    // The flames of {t['name']['en']}, in the order of `Material.flame`.")
+        for lang in ("vi", "en"):
+            out.append(f"    out property <[string]> flames-{lang}: [" + ", ".join(f'"{f[lang]}"' for f in t["flames"].values()) + "];")
+        for mode in ("light", "dark"):
+            out.append(f"    out property <[ThemeInk]> flames-{mode}: [")
+            for name, f in t["flames"].items():
+                shown = t["colours"][mode] | flame_colours(f["heat"], mode)
+                out.append(f"        {{ {', '.join(f'{c}: {shown[c]}' for c in COLOURS)} }}, // {name}")
+            out.append("    ];")
     out.append("    out property <[ThemeShape]> shape: [")
     for t in ready:
         row = [f"{c}: {t['corners'][c]}px" for c in CORNERS] + [f"{m}: {ms(t, m)}ms" for m in MOMENTS]
@@ -343,6 +382,10 @@ def selftest() -> int:
     draft["brief"] = {q: "x" for q in QUESTIONS}
     assert next_step(ROOT, elements, "none", draft)[0] == 2
     assert doc_faults("## Story\n\n", ("Story",), "t") == ['t: "Story" is empty']
+    cinder = json.loads(json.dumps(themes["cinder"]))
+    assert not number_faults(elements, cinder)
+    cinder["flames"]["blue"]["heat"][1] = "#9ab4f0"
+    assert any("light blue" in f for f in number_faults(elements, cinder))
     assert round(contrast("#000000", "#ffffff"), 1) == 21.0
     print("selftest passed")
     return 0

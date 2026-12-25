@@ -1,9 +1,11 @@
 {
+  "kind": 6,
   "name": {
     "vi": "Cinder",
     "en": "Cinder"
   },
-  "state": "draft",
+  "state": "done",
+  "use": "always",
   "brief": {
     "material": "Wood charcoal under its own ash",
     "why": "Black coal takes light in and gives heat back. No other theme does that",
@@ -14,6 +16,7 @@
       "people"
     ]
   },
+  "approved": "The owner, 25 December 2026, about the sample in light, dark and five flames: \"Chốt\" (settled)",
   "material": "coal",
   "elements": [
     "earth",
@@ -35,11 +38,58 @@
       "from": "fire"
     }
   },
+  "corners": {
+    "card": 12,
+    "well": 10,
+    "key": 8,
+    "small": 7
+  },
+  "colours": {
+    "light": {
+      "ink": "#231c18",
+      "ink2": "#61564e",
+      "sheet": "#fcfaf7"
+    },
+    "dark": {
+      "ink": "#f1ebe5",
+      "ink2": "#bfb4ab",
+      "sheet": "#1e1a19"
+    }
+  },
   "flames": {
-    "orange": "coal",
-    "red": "strontium",
-    "green": "copper",
-    "blue": "burning gas",
-    "violet": "potassium"
+    "orange": {
+      "from": "coal",
+      "vi": "Cam, than",
+      "en": "Orange, coal",
+      "heat": ["#4a1206", "#b8380a", "#f0802a", "#ffd8a0"]
+    },
+    "red": {
+      "from": "strontium",
+      "vi": "Đỏ, stronti",
+      "en": "Red, strontium",
+      "heat": ["#450a0c", "#a8141a", "#ef6052", "#ffcbbb"]
+    },
+    "green": {
+      "from": "copper",
+      "vi": "Lục, đồng",
+      "en": "Green, copper",
+      "heat": ["#06301f", "#0d7048", "#35b880", "#c8f5da"]
+    },
+    "blue": {
+      "from": "burning gas",
+      "vi": "Lam, khí gas",
+      "en": "Blue, burning gas",
+      "heat": ["#0a1c4c", "#1c48b8", "#649df6", "#d6e7ff"]
+    },
+    "violet": {
+      "from": "potassium",
+      "vi": "Tím, kali",
+      "en": "Violet, potassium",
+      "heat": ["#2a1048", "#6a35a8", "#b590ec", "#eedfff"]
+    }
+  },
+  "gaps": {
+    "setup": "a hearth that is laid, lit and banked; to be drawn",
+    "web": "the web sample waits for approval"
   }
 }

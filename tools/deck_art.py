@@ -17,7 +17,7 @@ from PIL import Image, ImageChops, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "web" / "slides" / "art"
-NAMES = ["porcelain", "glass", "paper", "ink", "christmas", "tet", "ember"]
+NAMES = ["porcelain", "glass", "paper", "ink", "christmas", "tet", "cinder"]
 SHEET = {(1, 0): "#fafbffe0", (1, 1): "#181d3ce0", (3, 0): "#f8f8f6c8", (3, 1): "#1b1b23c8"}
 WIDTH = 2660
 # Clouds and birds that would sit behind the words, in pixels of the scene.

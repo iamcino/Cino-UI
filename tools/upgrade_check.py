@@ -42,6 +42,13 @@ LINE_RULES = (
     ),
     (
         "ERROR",
+        "ember-renamed",
+        re.compile(r"\bMaterial\.ember(-name)?(?![\w-])"),
+        ".slint",
+        "Ember became Cinder in 0.19: write Material.cinder and Material.cinder-name, the kind is still 6.",
+    ),
+    (
+        "ERROR",
         "icons-renamed",
         re.compile(r"(?<![\w-])Icons\.(?=[a-z])"),
         ".slint",
@@ -179,7 +186,7 @@ SAMPLES = {
         "component A { GlassSurface { fill: @linear-gradient(90deg, red 0%, blue 100%); } }\n"
         "component B { Rectangle { background: Theme.accent; } Text { color: Theme.label3; } }\n"
         "component C { ContextMenu { entries: []; } }\n"
-        "component E { ProgressBar { glass-droplet: false; } Rectangle { background: Theme.glass-popup; } }\n"
+        "component E { ProgressBar { glass-droplet: false; } Rectangle { background: Theme.glass-popup; visible: Material.ember; } }\n"
     ),
     "ui/clash.slint": (
         'import { ComboBox } from "@cino-ui";\n'
@@ -215,7 +222,7 @@ def selftest() -> int:
         _write(good, CLEAN)
         found = {line.split()[1] for line in check(bad)}
         want = {"glass-fill-gradient", "raw-accent-paint", "label3-text", "context-menu-esc",
-                "bootstrap-export:", "icons-renamed", "icons-import", "name-clash", "liquid-glass", "liquid-glass-rust"}
+                "bootstrap-export:", "icons-renamed", "icons-import", "name-clash", "liquid-glass", "liquid-glass-rust", "ember-renamed"}
         missing = want - found
         if missing:
             print(f"selftest failed: missing {sorted(missing)} in {sorted(found)}")

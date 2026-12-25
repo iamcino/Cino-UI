@@ -12,7 +12,7 @@
 //! The painter runs in the app's own profile. With `opt-level = "z"` add
 //! `[profile.release.package.cino-ui] opt-level = 3` to the workspace root.
 
-use crate::ember;
+use crate::cinder;
 use crate::lacquer;
 use crate::scene::foot;
 use crate::wool;
@@ -33,11 +33,14 @@ pub enum Kind {
     Christmas,
     /// A season: lacquer that is polished down to gold leaf and eggshell, drum and zither.
     Tet,
-    /// Charcoal with a fire in it, in the colour of the accent. Made for UDM.
-    Ember,
+    /// Coal banked under ash: dark and still until a hand or a task warms it.
+    Cinder,
 }
 impl Kind {
-    /// `0` porcelain, `1` glass, `2` paper, `3` ink, `4` Christmas, `5` Tết, `6` ember; anything else is porcelain.
+    #[deprecated(note = "it is `Cinder` now")]
+    #[allow(non_upper_case_globals)]
+    pub const Ember: Self = Self::Cinder;
+    /// `0` porcelain, `1` glass, `2` paper, `3` ink, `4` Christmas, `5` Tết, `6` Cinder; anything else is porcelain.
     pub fn from_index(i: i32) -> Self {
         match i {
             1 => Self::Glass,
@@ -45,7 +48,7 @@ impl Kind {
             3 => Self::Ink,
             4 => Self::Christmas,
             5 => Self::Tet,
-            6 => Self::Ember,
+            6 => Self::Cinder,
             _ => Self::Porcelain,
         }
     }
@@ -543,7 +546,7 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
             );
         }
         // ---- paper: every fibre scatters, so there is no mirror image at all ------------
-        (Kind::Paper | Kind::Christmas | Kind::Tet | Kind::Ember, _) => {
+        (Kind::Paper | Kind::Christmas | Kind::Tet | Kind::Cinder, _) => {
             let key = q.part == Part::Key;
             let d0 = d;
             // The torn edge, the shadow and the cut show near the edge only.
@@ -817,7 +820,7 @@ fn ground_at(m: Kind, dark: bool, fib: &Fibre, x: f32, y: f32, u: f32, v: f32) -
             };
             b.map(|c| c + g * 0.008)
         }
-        Kind::Paper | Kind::Christmas | Kind::Tet | Kind::Ember => {
+        Kind::Paper | Kind::Christmas | Kind::Tet | Kind::Cinder => {
             let b: V = if dark {
                 m3([0.088, 0.046, 0.028], [0.170, 0.074, 0.034], v)
             } else {
@@ -868,8 +871,8 @@ fn rule_at(m: Kind, dark: bool, seed: u32, x: f32, y: f32, u: f32) -> Px {
     if m == Kind::Tet {
         return lacquer::rule_at(dark, seed, x, y, u);
     }
-    if m == Kind::Ember {
-        return ember::rule_at(dark, seed, x, y, u);
+    if m == Kind::Cinder {
+        return cinder::rule_at(dark, seed, x, y, u);
     }
     let (x, y) = (x * GRAIN, (y * GRAIN).floor() - 3.);
     let mut p = Px::clear();
@@ -893,7 +896,7 @@ fn rule_at(m: Kind, dark: bool, seed: u32, x: f32, y: f32, u: f32) -> Px {
                 );
             }
         }
-        Kind::Paper | Kind::Christmas | Kind::Tet | Kind::Ember => {
+        Kind::Paper | Kind::Christmas | Kind::Tet | Kind::Cinder => {
             if (0. ..1.).contains(&y) {
                 p.over(
                     if dark { [0.; 3] } else { [0.42, 0.29, 0.17] },
@@ -983,8 +986,8 @@ pub fn surface(q: &Surface, scale: f32) -> SharedPixelBuffer<Rgba8Pixel> {
     let s = scale.clamp(0.5, 4.);
     let fib = fibres();
     let px = |l: f32| ((l + 2. * PAD) * s).round() as u32;
-    if q.kind == Kind::Ember {
-        let coal = ember::painter(q, s);
+    if q.kind == Kind::Cinder {
+        let coal = cinder::painter(q, s);
         return fill(px(q.width), px(q.height), |i, j| coal((i as f32 + 0.5) / s, (j as f32 + 0.5) / s));
     }
     if q.part == Part::Scene && q.kind != Kind::Christmas {
@@ -1012,9 +1015,8 @@ pub fn ground(
     let s = scale.clamp(0.5, 4.);
     let fib = fibres();
     let (w, h) = ((width * s).round() as u32, (height * s).round() as u32);
-    if kind == Kind::Ember {
-        let ash = ember::ground(dark, s);
-        return fill(w, h, |i, j| ash(i, j, j as f32 / h as f32));
+    if kind == Kind::Cinder {
+        return fill(w, h, |i, j| cinder::ground_at(dark, i as f32 / s, j as f32 / s, j as f32 / h as f32));
     }
     fill(w, h, |i, j| {
         fine(kind, |a, b| {

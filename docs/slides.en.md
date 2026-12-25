@@ -30,7 +30,7 @@ python tools/deck.py talk.json --out out --material ink --dark --lang en
 
 The tool lives in the repository, not in your app: get the repository at a tag and run it. A sample with the main ideas: [`web/slides/specs/sample.json`](../web/slides/specs/sample.json).
 
-- `material`: `porcelain`, `glass`, `paper`, `ink`, `christmas`, `tet`, `ember`. `"dark": true` is the dark one. `--material` and `--dark` on the command line win over the file.
+- `material`: `porcelain`, `glass`, `paper`, `ink`, `christmas`, `tet`, `cinder`. `"dark": true` is the dark one. `--material` and `--dark` on the command line win over the file.
 - Any text can be in two languages: `{ "vi": "…", "en": "…" }`, chosen with `--lang`.
 - `--only pptx` or `--only web` when you need one of them.
 

@@ -50,7 +50,7 @@ A theme is not a set of colours. Each material has a surface, an edge, a shadow,
 | Glass | clear, bright at the edge | lights up from the finger | a window over other work |
 | Paper | rough, folded, printed in vermilion | the shadow closes, the colour is there at once | reading and writing |
 | Ink | wet, drawn with a brush | spreads from the finger | quiet, few elements |
-| Ember | charcoal that glows inside | the cracks light up and cool slowly | speed, power, long work |
+| Cinder | coal under ash | warms evenly under the hand and cools slowly | speed, power, long work |
 | Christmas, Tết | wool; lacquer | from stitch to stitch; polished layer by layer | their season only |
 
 The person who uses the app has the last word: offer the materials, do not lock one.
