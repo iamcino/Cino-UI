@@ -8,7 +8,7 @@
 
 Colours, corners and flames come from themes/<id>/theme.json, the same source as the
 Slint kit. What a material does under a hand is written once, in themes/<id>/web.css, and
-copied to the end of its file. The kit itself draws the pieces (src/scene/web_parts.rs), so
+copied to the end of its file. The kit itself draws the pieces (src/draw/scene/web_parts.rs), so
 run `draw` when a surface changes; the pictures are committed.
 """
 from __future__ import annotations
@@ -153,7 +153,7 @@ def pictures(themes: dict) -> list[str]:
 
 
 def order(themes: dict) -> list[str]:
-    """What src/scene/web_parts.rs has to draw, one line for each picture."""
+    """What src/draw/scene/web_parts.rs has to draw, one line for each picture."""
     lines = []
     for theme_id, theme in themes.items():
         for mode in MODES:
@@ -232,8 +232,8 @@ def faults(themes: dict) -> list[str]:
     wanted, there = set(pictures(themes)), {p.stem for p in ART.glob("*.webp")}
     out += [f"web/materials/art/{n}.webp is missing: run python tools/web_materials.py draw" for n in sorted(wanted - there)]
     out += [f"web/materials/art/{n}.webp is used by nothing" for n in sorted(there - wanted)]
-    if days("src/season.rs", r"\((\d+), (\d+)\)") != days("web/season.js", r"(\d+)-(\d+)"):
-        out.append("web/season.js and src/season.rs do not agree on the first days of Tết")
+    if days("src/draw/season.rs", r"\((\d+), (\d+)\)") != days("web/season.js", r"(\d+)-(\d+)"):
+        out.append("web/season.js and src/draw/season.rs do not agree on the first days of Tết")
     for theme_id, theme in themes.items():
         for mode in MODES:
             sheet = theme["colours"][mode]["sheet"]

@@ -4,7 +4,8 @@ use super::cpu::{Cpu, Pictures};
 use super::mark::Mark;
 use super::story::Pose;
 use super::{Canvas, Look, HEIGHT, WIDTH};
-use crate::material::{ground, surface, Kind, Part, Surface};
+use crate::draw::Pixels;
+use crate::draw::material::{ground, surface, Kind, Part, Surface};
 
 /// Open sky over the scene, for words, in logical pixels. `tools/deck.py` knows it too.
 const SKY: f32 = 280.;
@@ -39,17 +40,17 @@ fn draw(k: i32, dark: bool) {
         kind, part: Part::Scene, width: WIDTH, height: 270., radius: 0., dark, accent,
         on: 0., press: 0., glow: 0., touch: (0., 0.), seed: 5,
     };
-    let g = ground(kind, WIDTH, HEIGHT + SKY, dark, 4.);
-    save(&format!("ground-{k}{d}"), g.width(), g.height(), g.as_bytes());
+    let g = ground::<Pixels>(kind, WIDTH, HEIGHT + SKY, dark, 4.);
+    save(&format!("ground-{k}{d}"), g.width, g.height, g.data.as_flattened());
     if k == 6 {
-        let f = surface(&base, 4.);
-        save(&format!("scene-{k}{d}"), f.width(), f.height(), f.as_bytes());
+        let f = surface::<Pixels>(&base, 4.);
+        save(&format!("scene-{k}{d}"), f.width, f.height, f.data.as_flattened());
     }
     let pieces = [("key", 104., 104., 1., Part::Key), ("card", 860., 320., 0., Part::Card), ("bar", 90., 300., 1., Part::Key), ("off", 90., 300., 0., Part::Key)];
     for (name, width, height, on, part) in pieces {
         let radius = if width == 90. { 8. } else { 18. };
-        let p = surface(&Surface { part, width, height, radius, on, touch: (width / 2., height / 2.), ..base }, 2.);
-        save(&format!("{name}-{k}{d}"), p.width(), p.height(), p.as_bytes());
+        let p = surface::<Pixels>(&Surface { part, width, height, radius, on, touch: (width / 2., height / 2.), ..base }, 2.);
+        save(&format!("{name}-{k}{d}"), p.width, p.height, p.data.as_flattened());
     }
     if k < 6 {
         let look = Look::ALL[k as usize];

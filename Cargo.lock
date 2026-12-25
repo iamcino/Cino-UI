@@ -700,6 +700,7 @@ dependencies = [
  "png",
  "raw-window-handle",
  "slint",
+ "wgpu",
  "windows-sys 0.101.0",
 ]
 

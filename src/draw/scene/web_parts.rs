@@ -1,7 +1,8 @@
 //! Writes the pieces of the materials for web pages. Not part of the library:
 //! `tools/web_materials.py draw` runs it.
 
-use crate::material::{surface, Kind, Part, Surface};
+use crate::draw::Pixels;
+use crate::draw::material::{surface, Kind, Part, Surface};
 
 /// Pixels of the picture for one CSS pixel.
 const SCALE: f32 = 2.;
@@ -13,7 +14,7 @@ fn piece(folder: &str, line: &str) {
     let number = |i: usize| f[i].parse::<f32>().unwrap();
     let accent = u32::from_str_radix(f[8], 16).unwrap();
     let (width, height) = (number(4), number(5));
-    let picture = surface(
+    let picture = surface::<Pixels>(
         &Surface {
             kind: Kind::from_index(number(1) as i32),
             part: match f[3] {
@@ -34,8 +35,8 @@ fn piece(folder: &str, line: &str) {
         },
         SCALE,
     );
-    let out = format!("{folder}/{}.{}x{}.rgba", f[0], picture.width(), picture.height());
-    std::fs::write(out, picture.as_bytes()).unwrap();
+    let out = format!("{folder}/{}.{}x{}.rgba", f[0], picture.width, picture.height);
+    std::fs::write(out, picture.data.as_flattened()).unwrap();
 }
 
 #[test]

@@ -6,6 +6,10 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- Phần vẽ của kit (chất liệu, cảnh, biểu đồ, giọt kính, âm thanh) dùng được mà không cần Slint: `cino_ui::draw` với feature `draw`, thêm `draw-gpu` để vẽ trên card đồ hoạ. App dùng Slint không phải sửa gì, hình giống hệt. Xem `docs/core.md`. / What the kit draws (materials, scenes, charts, the drop of glass, sounds) can be used without Slint: `cino_ui::draw` with the feature `draw`, and `draw-gpu` for the graphics card. An app with Slint changes nothing and looks exactly the same. See `docs/core.en.md`.
+
 ## [0.20.0] - 2026-12-25
 
 ### Added

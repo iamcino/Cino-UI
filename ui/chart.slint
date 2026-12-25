@@ -203,7 +203,7 @@ component TileCell {
         stroke-width: Theme.high-contrast ? 1px : 0px;
     }
     property <color> ink: root.tile.chosen ? Charts.on-strong : Material.ink;
-    // The words turn when the colour has reached them (the times of src/live/mod.rs).
+    // The words turn when the colour has reached them (the times of src/draw/live/mod.rs).
     property <duration> run: Motion.reduced || !root.bare || Material.paper ? 0ms : Material.porcelain ? 300ms : Material.glass ? 460ms : Material.ink-kind ? 1050ms : Material.tet ? 850ms : 400ms;
     animate ink { delay: root.run * 0.18; duration: root.bare ? max(60ms, root.run * 0.2) : Motion.base; easing: Curves.standard; }
     Text {

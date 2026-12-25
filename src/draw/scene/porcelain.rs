@@ -3,7 +3,7 @@
 //! into it afterwards and stops short of the line, so a thin white margin stays.
 
 use super::art::{clear, solid, H};
-use crate::material::{fbm, m3, noise, sm, Px, V};
+use crate::draw::material::{fbm, m3, noise, sm, Px, V};
 type P = (f32, f32);
 
 const LEFT: f32 = std::f32::consts::PI;

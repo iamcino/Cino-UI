@@ -4,7 +4,7 @@
 use super::raster::{triangle, Band};
 use super::ribbon::path;
 use super::{over, smooth};
-use crate::material::{sm, V};
+use crate::draw::material::{sm, V};
 use std::f32::consts::TAU;
 use std::sync::OnceLock;
 

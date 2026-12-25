@@ -59,7 +59,7 @@ says when every point is reached. One number from 0 to 1 then reveals the layer.
 
 A few layers, one number each, nothing drawn while nothing moves.
 
-### In the kit (`src/scene/`)
+### In the kit (`src/draw/scene/`)
 
 - A scene is a pure function of a pose (how far the work, the end, the removal).
   Any moment can be drawn alone, so it can be tested and photographed.

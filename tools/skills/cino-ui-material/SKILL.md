@@ -1,13 +1,13 @@
 ---
 name: cino-ui-material
-description: How porcelain, glass, paper and ink are drawn, touched and used. Read before using the Material parts, changing src/material.rs or adding a material.
+description: How porcelain, glass, paper and ink are drawn, touched and used. Read before using the Material parts, changing src/draw/material.rs or adding a material.
 version: 4
 ---
 
 # Materials
 
 A theme is a material, not a colour. Each one is worked out from how the real
-thing treats light and a finger. Code: `src/material.rs` (painter),
+thing treats light and a finger. Code: `src/draw/material.rs` (painter),
 `ui/material.slint` (surfaces, keys), `ui/material-parts.slint` (whole parts).
 How to switch it on: `docs/materials.en.md`.
 
@@ -46,11 +46,11 @@ One lamp for everything, at the upper left.
 - **Ink** has no boxes. A key that is off is a dry brush ring, one that is on is
   a blot with white letters. It spreads from the touch as the root of time, about
   430 ms. In the dark it is the face of an ink stick.
-- **Wool** (the Christmas theme, `src/wool.rs`) is counted in stitches: every edge,
+- **Wool** (the Christmas theme, `src/draw/wool.rs`) is counted in stitches: every edge,
   pattern and spread of colour goes by whole stitches, never through one. A key is
   a patch sewn on with white thread, a line is a running stitch. A season is a
   material of its own, never one of the four in other colours.
-- **Lacquer** (the Tết theme, `src/lacquer.rs`) is coats over coats, ground flat. A
+- **Lacquer** (the Tết theme, `src/draw/lacquer.rs`) is coats over coats, ground flat. A
   touch does not press it, it polishes it: brown, black, cinnabar and gold come out
   in rings with a rough edge. The cut edge shows the coats as hairlines. Gold leaf
   lies in squares and may be torn, but not under a word. Light is an eggshell
@@ -114,7 +114,7 @@ and 200%, light and dark.
 
 ## Data made of the material
 
-Charts (`src/live/`, `ui/chart.slint`) are drawn on the graphics card: one small
+Charts (`src/draw/live/`, `ui/chart.slint`) are drawn on the graphics card: one small
 program per material and chart, so a window compiles only what it shows.
 
 - Three tones carry a chart: strong for what is chosen or marked, middle, pale.

@@ -2,7 +2,7 @@
 //! dark, water pulls the ink towards the foot, mist takes the rest.
 
 use super::art::{clear, solid, H, W};
-use crate::material::{fbm, hash, m3, mix, noise, sm, Fibre, Px, V};
+use crate::draw::material::{fbm, hash, m3, mix, noise, sm, Fibre, Px, V};
 const PEAK: [&[(f32, f32, f32)]; 4] = [
     &[
         (620., 236., 118.),

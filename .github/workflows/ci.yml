@@ -147,6 +147,10 @@ jobs:
         run: cargo build --workspace
       - name: cargo test
         run: cargo test --workspace
+      # Fails as soon as the drawing core needs Slint again.
+      - name: The drawing core builds without Slint
+        if: runner.os == 'Linux'
+        run: cargo check --lib --no-default-features --features draw-gpu
 
   author-guard:
     name: Author guard (main pushes)

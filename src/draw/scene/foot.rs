@@ -3,8 +3,8 @@
 
 use super::art::{clear, washi};
 use super::{fold, ink, porcelain, ribbon, tet, Canvas, HEIGHT, WIDTH};
-use crate::lacquer::leaf;
-use crate::material::{fbm, fibres, noise, sd, sm, Kind, Px, Surface, PAD, V};
+use crate::draw::lacquer::leaf;
+use crate::draw::material::{fbm, fibres, noise, sd, sm, Kind, Px, Surface, PAD, V};
 
 type Paint = Box<dyn Fn(f32, f32) -> Px + Send + Sync>;
 

@@ -6,7 +6,7 @@ version: 2
 
 # Sound
 
-Code: `src/sound.rs`. Nineteen cues in four materials, computed when first
+Code: `src/draw/sound.rs`. Nineteen cues in four materials, computed when first
 played. No audio files.
 
 ## Meaning is shared, the voice is the material's

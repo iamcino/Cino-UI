@@ -104,13 +104,18 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `src/tray.rs` | Accent tray icon from `tray.bin`, light or dark taskbar (`Taskbar`, `render_on`) |
 | `src/window.rs` | Feature `winit` |
 | `src/windows.rs` | Feature `windows` |
-| `src/material.rs` | Per-pixel painter of the four materials, `bind_materials!` (feature `materials`) |
-| `src/cinder.rs` | Cinder: coal under ash that takes light in and gives heat back, five flames |
-| `src/wool.rs` | Knitted wool, the material of the Christmas theme: stitches, jumper pattern, keys |
-| `src/scene/` | The setup scenes. `story.rs` turns a pose into a list of things to draw, `cpu.rs` and `gpu.rs` (feature `gpu`) draw the same list, `stage.rs` moves the pose and holds `bind_setup!` |
-| `src/chart.rs` | Shapes of the charts and `bind_charts!` |
-| `src/live/` | The charts made of the material: `mod.rs` moves them, `gpu.rs` and `live.wgsl` draw them (feature `gpu`), `board.rs` asks for frames. The drop of liquid glass: `drop.rs` moves it and holds `bind_drops!`, `drop.wgsl` bends the finished window under it, `ui/drop.slint` is its global |
-| `src/sound.rs` | Their sounds, computed; plays on Windows (feature `materials`) |
+| `src/draw/` | The drawing core: gives pixels or textures and knows no Slint. CI builds it alone (feature `draw-gpu`), so nothing in it may name Slint; what does goes into the files beside it. See `docs/core.en.md` |
+| `src/draw/material.rs` | Per-pixel painter of the four materials |
+| `src/draw/cinder.rs` | Cinder: coal under ash that takes light in and gives heat back, five flames |
+| `src/draw/wool.rs` | Knitted wool, the material of the Christmas theme: stitches, jumper pattern, keys |
+| `src/draw/scene/` | The setup scenes. `story.rs` turns a pose into a list of things to draw, `cpu.rs` and `gpu.rs` draw the same list, `director.rs` moves the pose |
+| `src/draw/chart.rs` | Shapes of the charts |
+| `src/draw/live/` | The charts made of the material: `mod.rs` moves them, `gpu.rs` and `live.wgsl` draw them. The drop of liquid glass: `drop.rs` moves it, `drop.wgsl` bends the finished window under it |
+| `src/draw/sound.rs` | Their sounds, computed; plays on Windows |
+| `src/material.rs`, `src/sound.rs` | Feature `materials`: hands both to a window, keeps pictures of surfaces at rest, `bind_materials!` |
+| `src/gpu.rs` | Opens the card for Slint and shows the core's textures as images |
+| `src/chart.rs`, `src/live/` | `bind_charts!`, `bind_drops!`; `board.rs` asks for frames. `ui/drop.slint` is the global of the drop |
+| `src/scene/stage.rs` | Runs a setup scene in a window, `bind_setup!` |
 | `src/render.rs` | Headless screen renders to PNG + sidecar (feature `render`) |
 | `src/layout.rs` | Caption-strip height constant (44px) |
 | `examples/gallery/` | Crate `cino-ui-gallery` |

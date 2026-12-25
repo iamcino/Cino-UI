@@ -3,7 +3,7 @@
 
     python tools/deck_art.py
 
-The kit draws them (src/scene/deck.rs): one painting for each material, with open
+The kit draws them (src/draw/scene/deck.rs): one painting for each material, with open
 sky over the land for words, and a key, a card and two bars. Needs Pillow. Run it
 when a scene or a surface changes; the pictures are committed.
 """

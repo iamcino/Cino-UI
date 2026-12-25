@@ -6,8 +6,8 @@ use super::art::{clear, paint, solid};
 use super::shape::{hex, Place, Shapes};
 use super::tet::path;
 use super::{Canvas, HEIGHT, WIDTH};
-use crate::cinder::dust;
-use crate::material::{fbm, m3, noise, sm, Px, V};
+use crate::draw::cinder::dust;
+use crate::draw::material::{fbm, m3, noise, sm, Px, V};
 use std::f32::consts::PI;
 
 type P = [f32; 2];

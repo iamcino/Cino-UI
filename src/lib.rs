@@ -5,6 +5,7 @@
 //! * `ui/` holds the Slint components. A build script registers them as the
 //!   `@cino-ui` library with [`library_paths`], and `.slint` files then
 //!   `import { Theme, Switch } from "@cino-ui";`.
+//! * [`draw`] holds what the kit draws and knows no Slint.
 //! * The Rust modules hold what the components need on the Rust side:
 //!   [`color`] (accent `#rrggbb` <-> colour), [`tray`] (tray icon recoloured in
 //!   the accent), [`layout`] (caption-strip contract), with features `winit` /
@@ -31,6 +32,7 @@ pub mod chart;
 pub mod color;
 #[cfg(feature = "render")]
 pub mod render;
+pub mod draw;
 #[cfg(feature = "renderer-femtovg-wgpu")]
 mod gpu;
 pub mod haptics;
@@ -39,19 +41,13 @@ pub mod layout;
 #[doc(hidden)]
 pub mod live;
 #[cfg(feature = "materials")]
-mod cinder;
-#[cfg(feature = "materials")]
-mod lacquer;
-#[cfg(feature = "materials")]
 pub mod material;
 #[cfg(feature = "materials")]
 pub mod scene;
 #[cfg(feature = "materials")]
-pub mod season;
+pub use draw::season;
 #[cfg(feature = "materials")]
 pub mod sound;
-#[cfg(feature = "materials")]
-mod wool;
 pub mod tray;
 
 #[cfg(feature = "winit")]

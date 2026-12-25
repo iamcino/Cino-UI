@@ -4,7 +4,7 @@
     python tools/web_scenes.py                 # all of them
     python tools/web_scenes.py hearth lacquer  # only some: setup, hearth, lacquer
 
-setup    the kit draws them (src/scene/web.rs), the same scenes as in the setup window,
+setup    the kit draws them (src/draw/scene/web.rs), the same scenes as in the setup window,
          at rest and with a clear sky
 hearth   the fire of Cinder, from themes/cinder/hearth.svg. A Chromium draws it: the one
          named by CHROME, or the first on the path

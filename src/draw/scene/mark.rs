@@ -4,10 +4,10 @@
 use super::art::{clear, paint};
 use super::lens::Piece;
 use super::{Canvas, Look};
-use crate::cinder::dust;
-use crate::lacquer::{leaf, shell};
-use crate::material::{fbm, hash, m3, mix, noise, sm, Fibre, V};
-use crate::wool::{fuzz, knit, yarn};
+use crate::draw::cinder::dust;
+use crate::draw::lacquer::{leaf, shell};
+use crate::draw::material::{fbm, hash, m3, mix, noise, sm, Fibre, V};
+use crate::draw::wool::{fuzz, knit, yarn};
 use std::borrow::Cow;
 use std::sync::Arc;
 
@@ -331,7 +331,7 @@ pub fn icon(mark: &Mark, look: Look, dark: bool, lit: bool, side: usize) -> Vec<
         let fine = side * 2;
         let part = |part| match &mark.paint {
             Some(own) => own(look, dark, part, fine),
-            None => picture(mark, look, dark, part, fine, crate::material::fibres()),
+            None => picture(mark, look, dark, part, fine, crate::draw::material::fibres()),
         };
         let mut whole = part(if lit { MarkPart::Body } else { MarkPart::Mold });
         if lit {
@@ -452,7 +452,7 @@ mod tests {
         let there = moved.on(Look::Tet);
         assert_eq!(there.flow[0], [34.0, 136.0]);
         assert!(there.hat.is_none() && there.adapt.is_none());
-        let body = |mark: &Mark, look| crate::scene::art::one(crate::scene::art::slot::BODY, look, false, 0.25, mark);
+        let body = |mark: &Mark, look| crate::draw::scene::art::one(crate::draw::scene::art::slot::BODY, look, false, 0.25, mark);
         for (look, same) in [(Look::Paper, true), (Look::Tet, false)] {
             let (a, b) = (body(&plain, look), body(&moved, look));
             assert_eq!(a.image.pixels == b.image.pixels, same, "{look:?}: the picture");

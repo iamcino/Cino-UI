@@ -3,12 +3,11 @@
 
 use super::drop::{ring, Droplet, WAVE};
 use super::{Shown, MARGIN, ROWS, WIDE};
-use crate::gpu::{bytes, pass, view, Blend, Card, Soon, PICTURE};
-use slint::wgpu_30::wgpu::*;
-use slint::{Rgba8Pixel, SharedPixelBuffer};
+use crate::draw::gpu::{bytes, pass, view, Blend, Card, Soon, PICTURE};
+use wgpu::*;
 use std::collections::HashMap;
 
-pub(crate) struct Painter {
+pub struct Painter {
     card: Card,
     programs: HashMap<(u8, u8), Soon>,
     data: Vec<[f32; 4]>,
@@ -22,7 +21,7 @@ pub(crate) struct Painter {
 
 /// How a drawing went.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) enum Drew {
+pub enum Drew {
     Yes,
     /// The program is not ready yet: ask again soon.
     Later,
@@ -98,13 +97,12 @@ impl Painter {
     }
 
     /// Takes in what the drop lies over: the window without it.
-    pub fn look(&mut self, window: &SharedPixelBuffer<Rgba8Pixel>) {
-        let size = [window.width(), window.height()];
+    pub fn look(&mut self, size: [u32; 2], window: &[u8]) {
         if self.under.as_ref().is_none_or(|t| [t.width(), t.height()] != size) {
             self.under = self.card.picture(size);
         }
         if let Some(under) = &self.under {
-            self.card.fill(under, window.as_bytes(), size);
+            self.card.fill(under, window, size);
         }
     }
 
@@ -156,7 +154,7 @@ mod tests {
 
     #[test]
     fn the_card_takes_every_program_of_the_charts_and_the_drop() {
-        let Some(card) = crate::gpu::tests::card() else { return };
+        let Some(card) = crate::draw::gpu::tests::card() else { return };
         let mut painter = Painter::new(card);
         let mut programs: Vec<_> = (0..7).flat_map(|m| (0..3).map(move |p| (m, p))).map(|(m, p)| painter.program(m, p)).collect();
         programs.push(painter.drop.clone());

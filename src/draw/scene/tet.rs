@@ -4,8 +4,8 @@
 use super::art::{clear, paint, solid};
 use super::shape::{hex, Place, Shapes};
 use super::{smooth, Canvas, HEIGHT, WIDTH};
-use crate::lacquer::{dust, leaf, shell};
-use crate::material::{fbm, hash, m3, noise, sm, Px, V};
+use crate::draw::lacquer::{dust, leaf, shell};
+use crate::draw::material::{fbm, hash, m3, noise, sm, Px, V};
 use std::f32::consts::TAU;
 
 type P = [f32; 2];

@@ -15,6 +15,7 @@
 | Làm bài thuyết trình, PowerPoint và web / Make a talk, PowerPoint and web | [Thuyết trình](slides.md) | [Presentations](slides.en.md) |
 | Để Agent thiết kế bằng kit / Let an agent design with the kit | [Hướng dẫn cho Agent](agents.md) | [Guide for agents](agents.en.md) |
 | Làm bộ cài / Make a setup | [Bộ cài](setup.md) | [Setup window](setup.en.md) |
+| Dùng phần vẽ mà không cần Slint / Use the drawing without Slint | [Lõi vẽ](core.md) | [The drawing core](core.en.md) |
 | Lên bản mới / Move to a new version | [Nâng phiên bản](UPGRADING.md) | [Upgrading](UPGRADING.en.md) |
 | Hiểu vì sao kit làm vậy / See why the kit is this way | [Thiết kế](DESIGN.md) | [Design](DESIGN.en.md) |
 | Build và sửa kit / Build and change the kit | [Build](BUILD.md) | [Build](BUILD.en.md) |

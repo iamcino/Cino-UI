@@ -6,7 +6,7 @@
 //! the coal is covered in white ash. Nothing here moves by itself: every picture depends
 //! only on what it is asked for.
 
-use crate::material::{m3, noise, sd, sm, Part, Px, Surface, PAD, V};
+use crate::draw::material::{m3, noise, sd, sm, Part, Px, Surface, PAD, V};
 
 const fn hex(v: u32) -> V {
     [(v >> 16 & 255) as f32 / 255.0, (v >> 8 & 255) as f32 / 255.0, (v & 255) as f32 / 255.0]
@@ -239,19 +239,20 @@ pub(crate) fn rule_at(dark: bool, seed: u32, x: f32, y: f32, u: f32) -> Px {
 
 #[cfg(test)]
 mod tests {
-    use crate::material::{surface, Kind, Part, Surface, PAD};
+    use crate::draw::material::{surface, Kind, Part, Surface, PAD};
+    use crate::draw::Pixels;
 
     fn key(on: f32, press: f32, glow: f32, accent: [u8; 3]) -> impl Fn(f32) -> [f32; 3] {
         let q = Surface { kind: Kind::Cinder, part: Part::Key, width: 200., height: 40., radius: 8., dark: true, accent, on, press, glow, touch: (40., 20.), seed: 3 };
-        let picture = surface(&q, 1.);
+        let picture = surface::<Pixels>(&q, 1.);
         // The mean colour of a stripe of 40 px, by its middle.
         move |x| {
-            let (w, pad) = (picture.width() as usize, PAD as usize);
+            let (w, pad) = (picture.width as usize, PAD as usize);
             let mut sum = [0.; 3];
             for j in pad + 6..pad + 34 {
                 for i in 0..40 {
-                    let p = picture.as_slice()[j * w + pad + x as usize - 20 + i];
-                    for (to, from) in sum.iter_mut().zip([p.r, p.g, p.b]) {
+                    let p = picture.data[j * w + pad + x as usize - 20 + i];
+                    for (to, from) in sum.iter_mut().zip([p[0], p[1], p[2]]) {
                         *to += f32::from(from) / (28. * 40.);
                     }
                 }

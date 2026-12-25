@@ -1,7 +1,7 @@
 //! Tết, in lacquer: the season's own material. Coat lies over coat (brown, black,
 //! cinnabar, gold leaf, crushed eggshell) and a touch polishes the upper ones away.
 
-use crate::material::{fbm, hash, m3, mix, noise, sd, sm, Part, Px, Surface, PAD, V};
+use crate::draw::material::{fbm, hash, m3, mix, noise, sd, sm, Part, Px, Surface, PAD, V};
 
 /// Crushed eggshell set in lacquer and ground flat: cells of about `z`, with cracks.
 pub(crate) fn shell(x: f32, y: f32, z: f32, egg: V, crack: V, k: f32) -> V {

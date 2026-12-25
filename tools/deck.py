@@ -27,7 +27,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 HOME = ROOT / "web" / "slides"
 FONTS = ROOT / "ui" / "fonts" / "be-vietnam-pro"
 W, H = 960, 540
-SKY = 280  # open sky over the scene, as in src/scene/deck.rs
+SKY = 280  # open sky over the scene, as in src/draw/scene/deck.rs
 LANGS = ("vi", "en")
 
 MATERIALS = ["porcelain", "glass", "paper", "ink", "christmas", "tet", "cinder"]

@@ -39,10 +39,10 @@ LIMITS = {"key": 8.3, "large card": 100.0}
 PARTS = {
     "facts": "themes/materials/<material>.md with sources",
     "theory": "themes/<id>/theory.md",
-    "painter": "its Kind in src/material.rs",
-    "sound": "its voice in src/sound.rs",
-    "charts": "its pieces in src/live/live.wgsl",
-    "setup": "its Look in src/scene/mod.rs",
+    "painter": "its Kind in src/draw/material.rs",
+    "sound": "its voice in src/draw/sound.rs",
+    "charts": "its pieces in src/draw/live/live.wgsl",
+    "setup": "its Look in src/draw/scene/mod.rs",
     "web": "web/materials/<id>.css",
 }
 
@@ -127,13 +127,13 @@ def part_there(root: pathlib.Path, theme_id: str, theme: dict, part: str) -> boo
     if part == "theory":
         return not doc_faults(read(root / "themes" / theme_id / "theory.md"), THEORY, "theory.md")
     if part == "painter":
-        return bool(re.search(rf"\bKind::{kind}\b", read(root / "src" / "material.rs")))
+        return bool(re.search(rf"\bKind::{kind}\b", read(root / "src" / "draw" / "material.rs")))
     if part == "sound":
-        return bool(re.search(rf"\b{kind}\b", read(root / "src" / "sound.rs")))
+        return bool(re.search(rf"\b{kind}\b", read(root / "src" / "draw" / "sound.rs")))
     if part == "charts":
-        return bool(re.search(rf"\bM == {theme.get('kind')}\b", read(root / "src" / "live" / "live.wgsl")))
+        return bool(re.search(rf"\bM == {theme.get('kind')}\b", read(root / "src" / "draw" / "live" / "live.wgsl")))
     if part == "setup":
-        look = re.search(r"pub enum Look \{(.*?)\}", read(root / "src" / "scene" / "mod.rs"), re.S)
+        look = re.search(r"pub enum Look \{(.*?)\}", read(root / "src" / "draw" / "scene" / "mod.rs"), re.S)
         return bool(look) and bool(re.search(rf"\b{kind}\b", look.group(1)))
     if part == "web":
         return (root / "web" / "materials" / f"{theme_id}.css").is_file()
@@ -219,11 +219,11 @@ def check(root: pathlib.Path) -> list[str]:
         if theme.get("state") != "done":
             continue
         faults += [f"{theme_id}: {f}" for f in number_faults(elements, theme)]
-        painter = read(root / "src" / f"{theme_id}.rs")
+        painter = read(root / "src" / "draw" / f"{theme_id}.rs")
         for name, flame in theme.get("flames", {}).items():
             row = ", ".join(f"hex(0x{c[1:]})" for c in flame["heat"])
             if row not in painter:
-                faults.append(f"{theme_id}: src/{theme_id}.rs burns {name} in other colours than theme.json")
+                faults.append(f"{theme_id}: src/draw/{theme_id}.rs burns {name} in other colours than theme.json")
         if not say:
             faults.append(f'{theme_id}: "own" must name one reaction that no other theme has')
         if theme.get("kind") in kinds:

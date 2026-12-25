@@ -85,4 +85,4 @@ Một tệp `.html` duy nhất, mở được khi không có mạng, không gử
 
 ## Vẽ lại tranh
 
-Tranh, thẻ, phím và cột do kit vẽ ([`src/scene/deck.rs`](../src/scene/deck.rs)) và nằm sẵn trong `web/slides/art`. Khi một cảnh hoặc chất liệu đổi, chạy `python tools/deck_art.py`, rồi `python tools/deck.py --selftest`: nó so màu với `ui/material.slint` và đo độ tương phản của chữ trên tranh.
+Tranh, thẻ, phím và cột do kit vẽ ([`src/draw/scene/deck.rs`](../src/draw/scene/deck.rs)) và nằm sẵn trong `web/slides/art`. Khi một cảnh hoặc chất liệu đổi, chạy `python tools/deck_art.py`, rồi `python tools/deck.py --selftest`: nó so màu với `ui/material.slint` và đo độ tương phản của chữ trên tranh.

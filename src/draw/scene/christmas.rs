@@ -2,8 +2,8 @@
 
 use super::art::clear;
 use super::mark::Mark;
-use crate::material::{fbm, hash, m3, sd, sm, Px, V};
-use crate::wool::{fir, fuzz, knit, yarn};
+use crate::draw::material::{fbm, hash, m3, sd, sm, Px, V};
+use crate::draw::wool::{fir, fuzz, knit, yarn};
 use std::f32::consts::PI;
 /// Knitted cloth over the shape `d`, its colour given for each stitch.
 fn cloth(p: &mut Px, cover: f32, col: V, light: f32, deep: f32, x: f32, y: f32) {

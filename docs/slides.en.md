@@ -85,4 +85,4 @@ A single `.html` file that opens without a network and sends nothing anywhere.
 
 ## Draw the pictures again
 
-The painting, card, key and bars are drawn by the kit ([`src/scene/deck.rs`](../src/scene/deck.rs)) and kept in `web/slides/art`. When a scene or a material changes, run `python tools/deck_art.py`, then `python tools/deck.py --selftest`: it compares the colours with `ui/material.slint` and measures the contrast of the words on the painting.
+The painting, card, key and bars are drawn by the kit ([`src/draw/scene/deck.rs`](../src/draw/scene/deck.rs)) and kept in `web/slides/art`. When a scene or a material changes, run `python tools/deck_art.py`, then `python tools/deck.py --selftest`: it compares the colours with `ui/material.slint` and measures the contrast of the words on the painting.

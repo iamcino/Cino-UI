@@ -1,10 +1,11 @@
 //! Keeps the charts of a window moving: takes what each one shows, draws those that
 //! changed before the next frame, and rests when nothing moves.
 
-use super::drop::{Droplet, Wave};
-use super::gpu::{Drew, Painter};
-use super::{Frame, Place, Seen, Shown, Tell, What, Window, MARGIN};
-use crate::gpu::{image, Card};
+use super::{Seen, Tell, Window};
+use crate::draw::live::drop::{Droplet, Wave};
+use crate::draw::live::gpu::{Drew, Painter};
+use crate::draw::live::{Frame, Place, Shown, What, MARGIN};
+use crate::gpu::{card, image};
 use slint::wgpu_30::wgpu::Texture;
 use slint::{Image, RenderingState, Timer};
 use std::cell::{Cell, RefCell};
@@ -69,7 +70,7 @@ impl Board {
                 }
                 match state {
                     RenderingState::RenderingSetup => {
-                        let card = Card::of(api).map(Painter::new);
+                        let card = card(api).map(Painter::new);
                         let lit = card.is_some();
                         inner.live.borrow_mut().card = card;
                         (inner.tell)(Tell::Lit(lit));
@@ -247,7 +248,7 @@ impl Inner {
         self.looking.set(false);
         let live = &mut *self.live.borrow_mut();
         if let (Some(picture), Some(card)) = (picture, &mut live.card) {
-            card.look(&picture);
+            card.look([picture.width(), picture.height()], picture.as_bytes());
             live.looked = Some((Instant::now(), start.elapsed()));
         }
     }

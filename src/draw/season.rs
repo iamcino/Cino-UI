@@ -1,6 +1,6 @@
 //! Which season it is, worked out from the date alone: nothing is asked, stored or sent.
 
-use crate::material::Kind;
+use crate::draw::material::Kind;
 
 /// The first day of Tết as month and day, from 2027 on. After the last year the kit
 /// knows, there is no Tết until it learns more dates.

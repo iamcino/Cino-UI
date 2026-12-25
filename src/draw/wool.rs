@@ -1,7 +1,7 @@
 //! Christmas, knitted: the season's own material. A surface is counted in
 //! stitches, so colour, pattern and light change stitch by stitch.
 
-use crate::material::{fbm, floor, hash, m3, mix, noise, sd, sm, Part, Px, Surface, PAD, V};
+use crate::draw::material::{fbm, floor, hash, m3, mix, noise, sd, sm, Part, Px, Surface, PAD, V};
 
 /// One point of a knitted cloth: which stitch, where its middle is, how light.
 #[derive(Clone, Copy)]

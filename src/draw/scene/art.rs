@@ -4,7 +4,7 @@
 use super::shape::hex;
 use super::mark::{picture, reached, Mark, MarkPart};
 use super::{christmas, hearth, ink, porcelain, tet, Canvas, Look};
-use crate::material::{fibres, hash, Fibre, Px, V};
+use crate::draw::material::{fibres, hash, Fibre, Px, V};
 
 pub(crate) const W: f32 = super::WIDTH;
 pub(crate) const H: f32 = super::HEIGHT;
@@ -167,7 +167,7 @@ pub(crate) fn one(slot: usize, look: Look, dark: bool, scale: f32, mark: &Mark) 
                 MarkPart::Body => times([256.0; 2], 0.75, |x, y| reached(&here.flow, x, y)),
                 MarkPart::Tip if look == Look::Ink => times([256.0; 2], 0.75, |x, y| {
                     // Not a true circle: the paper drinks unevenly.
-                    let n = crate::material::fbm(x * 0.05, y * 0.05, 31) - 0.5;
+                    let n = crate::draw::material::fbm(x * 0.05, y * 0.05, 31) - 0.5;
                     (((x - 189.0) / 1.1).hypot(y - 66.0) + n * 34.0) / 118.0
                 }),
                 _ => None,
