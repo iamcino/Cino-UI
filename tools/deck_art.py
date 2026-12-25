@@ -7,13 +7,15 @@ The kit draws them (src/scene/deck.rs): one painting for each material, with ope
 sky over the land for words, and a key, a card and two bars. Needs Pillow. Run it
 when a scene or a surface changes; the pictures are committed.
 """
+import io
+import itertools
 import os
 import pathlib
 import subprocess
 import sys
 import tempfile
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageStat
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "web" / "slides" / "art"
@@ -24,10 +26,35 @@ WIDTH = 2660
 CLEAR = {0: (320, 0, 500, 88), 2: (425, 0, 615, 80), 3: (360, 36, 460, 118)}
 
 
+def one_hue(picture):
+    """The same light and dark in a single hue that WebP can hold. Coal and ash are nearly
+    grey, and the steps of its colour would turn them into green and brown patches."""
+    light = picture.convert("L")
+    low, high = light.getextrema()
+    mean = [m - ImageStat.Stat(light).mean[0] for m in ImageStat.Stat(picture.convert("RGB")).mean]
+    ramp = Image.linear_gradient("L").resize((64, 64)).point(lambda v: low + v * (high - low) // 255)
+
+    def tinted(grey, tint):
+        return Image.merge("RGB", [grey.point(lambda v, t=t: v + t) for t in tint])
+
+    def holds(tint):  # from the darkest to the lightest it comes back in one hue
+        file = io.BytesIO()
+        tinted(ramp, tint).save(file, "WEBP", quality=80)
+        r, g, b = Image.open(file).convert("RGB").split()
+        spans = [ImageChops.subtract(x, g, 1, 128).getextrema() for x in (r, b)]
+        return all(most - least <= 1 for least, most in spans)
+
+    near = itertools.product(*[range(round(m) - 3, round(m) + 4) for m in mean])
+    by_miss = sorted(near, key=lambda t: sum((a - b) ** 2 for a, b in zip(t, mean)))
+    return tinted(light, next(t for t in by_miss if holds(t))).convert("RGBA")
+
+
 def painting(k, raw):
     """The scene at the foot of its ground, and more sky above it."""
     back, scene = raw["ground"].convert("RGBA"), raw["scene"]
-    if k == 6:  # the hills of charcoal are a surface, with room for a shadow around it
+    if k == 6:
+        back = one_hue(back)
+        # The hills of charcoal are a surface, with room for a shadow around it
         scene = scene.crop((96, 96, scene.width - 96, scene.height - 96))
     if k in CLEAR:
         scene.paste((0, 0, 0, 0), tuple(v * 4 for v in CLEAR[k]))
