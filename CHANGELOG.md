@@ -6,6 +6,12 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Changed
+
+- Vẽ bằng CPU nhẹ hơn: trang thiết lập đầu tiên ở Sứ và Kính vẽ xong thẻ trong nửa thời gian cũ, hình không đổi. / Lighter drawing on the CPU: the cards of a first settings page take half the time in porcelain and glass, with the same picture.
+- Cảnh bộ cài chạy theo tần số màn hình, tới 165 Hz, và tự chậm lại khi CPU phải vẽ lâu. / The setup scene runs at the rate of the screen, up to 165 Hz, and slows down by itself where the CPU needs longer to draw.
+- Hướng dẫn nêu các crate nên build với `opt-level = 3` để cửa sổ vẽ bằng CPU chạy mượt. / The guide names the crates to build with `opt-level = 3`, so that windows drawn on the CPU run smoothly.
+
 ## [0.20.0] - 2026-12-25
 
 ### Added

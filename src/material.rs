@@ -111,6 +111,22 @@ impl Surface {
             1 + usize::from(self.on <= 0.5)
         }
     }
+    /// The middle of a surface at rest, where neither its edge nor a shadow reaches and the
+    /// material has no grain: glaze and glass are one even colour there.
+    fn even(&self, s: f32, w: u32, h: u32) -> Option<Even> {
+        if self.on > 0. || self.glow > 0. {
+            return None;
+        }
+        let thin = self.width.min(self.height);
+        let edge = match (self.kind, self.part) {
+            (Kind::Porcelain, Part::Key) => (thin * 0.36).max(6.) + 2.,
+            (Kind::Porcelain | Kind::Glass, _) => 10.5,
+            (_, Part::Frame) if !matches!(self.kind, Kind::Christmas | Kind::Tet) => 2.,
+            _ => return None,
+        };
+        let m = ((edge.max(self.radius) + PAD + 1.) * s).ceil() as u32;
+        Some((m, m, w.checked_sub(m)?, h.checked_sub(m)?))
+    }
     fn fill(&self) -> V {
         self.accent.map(|v| v as f32 / 255.)
     }
@@ -317,15 +333,22 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
             } else {
                 (9., 14., 0.12)
             };
-            p.over(
-                sc,
-                shade(f(x - o1 * 0.35, y - o1) + 1., b1) * if dark { a1 * 2.2 } else { a1 },
-            );
-            p.over(
-                sc,
-                shade(f(x, y - 1.2), 1.6) * if dark { 0.7 } else { 0.28 },
-            );
-            let (y, d) = (y - dn, f(x, y - dn));
+            // The glaze hides the shadow, and past the edge there is only the shadow.
+            let (under, d) = (d, f(x, y - dn));
+            if d > -1. {
+                p.over(
+                    sc,
+                    shade(f(x - o1 * 0.35, y - o1) + 1., b1) * if dark { a1 * 2.2 } else { a1 },
+                );
+                p.over(
+                    sc,
+                    shade(f(x, y - 1.2), 1.6) * if dark { 0.7 } else { 0.28 },
+                );
+            }
+            if d > 1. && under > 1. {
+                return p;
+            }
+            let y = y - dn;
             let g = [
                 (f(x + e, y) - f(x - e, y)) / (2. * e),
                 (f(x, y + e) - f(x, y - e)) / (2. * e),
@@ -475,6 +498,9 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
                 let ring = [3.4, 4.9, 6.6].map(|at| (-((d / reach - at) / 1.5).powi(2)).exp());
                 spectrum(&mut p, ring, out * away.powi(3) * if card { 0.12 } else if small { 0.17 } else { 0.27 } * (1. - 0.3 * on));
             }
+            if d > 1. {
+                return p;
+            }
             // The body: almost nothing, or coloured glass that is deeper where the way
             // through it is longer.
             p.over(
@@ -560,7 +586,7 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
             let d0 = d;
             // The torn edge, the shadow and the cut show near the edge only.
             let flat = d0 < -7.;
-            let rough = if flat {
+            let rough = if flat || d0 > 3. {
                 0.
             } else {
                 (fbm(gx * 0.21, gy * 0.21, q.seed + 1) - 0.5) * if key { 1.1 } else { 1.3 }
@@ -744,6 +770,13 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
         }
         // ---- ink: takes in almost all light, and moves along the fibres while wet -------
         (Kind::Ink, Part::Key) => {
+            // At rest there is only the ring, so nothing to work out away from it.
+            if on == 0. && !(-6. ..=3.).contains(&d) {
+                if d < 0. && q.press > 0. {
+                    p.over(if dark { [0.93, 0.935, 0.945] } else { [0.075, 0.08, 0.095] }, cov(d + 3.) * 0.05 * q.press);
+                }
+                return p;
+            }
             let n1 = fbm(gx * 0.045, gy * 0.045, q.seed + 60) - 0.5;
             let n2 = fbm(gx * 0.19, gy * 0.19, q.seed + 61) - 0.5;
             let n3 = fib.at(gx * 1.3, gy * 1.3);
@@ -951,22 +984,39 @@ fn fine(kind: Kind, at: impl Fn(f32, f32) -> Px) -> Px {
 /// Fills a picture, on several threads from the size of a key: a key is drawn anew for each
 /// step of a press, so its time decides whether the press runs smoothly.
 fn fill(w: u32, h: u32, at: impl Fn(u32, u32) -> Px + Sync) -> SharedPixelBuffer<Rgba8Pixel> {
+    fill_around(w, h, None, at)
+}
+/// A box of pixels, from the first two up to the last two, that all have the colour of the
+/// pixel in its corner.
+type Even = (u32, u32, u32, u32);
+fn byte(p: &Px) -> Rgba8Pixel {
+    let c = |v: f32| (v.clamp(0., 1.) * 255. + 0.5) as u8;
+    Rgba8Pixel { r: c(p.c[0]), g: c(p.c[1]), b: c(p.c[2]), a: c(p.a) }
+}
+/// [`fill`] that works out only one pixel of the part that is `even`.
+fn fill_around(w: u32, h: u32, even: Option<Even>, at: impl Fn(u32, u32) -> Px + Sync) -> SharedPixelBuffer<Rgba8Pixel> {
     let mut buf = SharedPixelBuffer::<Rgba8Pixel>::new(w.max(1), h.max(1));
     let (w, h) = (buf.width(), buf.height());
+    let even = even.filter(|e| e.0 < e.2 && e.1 < e.3 && e.2 <= w && e.3 <= h);
+    let flat = even.map(|e| byte(&at(e.0, e.1)));
     let row = |j: u32, line: &mut [Rgba8Pixel]| {
-        for (i, o) in line.iter_mut().enumerate() {
-            let p = at(i as u32, j);
-            let c = |v: f32| (v.clamp(0., 1.) * 255. + 0.5) as u8;
-            *o = Rgba8Pixel {
-                r: c(p.c[0]),
-                g: c(p.c[1]),
-                b: c(p.c[2]),
-                a: c(p.a),
-            };
+        let mut run = |from: u32, to: u32| {
+            for i in from..to {
+                line[i as usize] = byte(&at(i, j));
+            }
+        };
+        match (even, flat) {
+            (Some(e), Some(flat)) if (e.1..e.3).contains(&j) => {
+                run(0, e.0);
+                run(e.2, w);
+                line[e.0 as usize..e.2 as usize].fill(flat);
+            }
+            _ => run(0, w),
         }
     };
     let px = buf.make_mut_slice();
-    let n = if w * h < 16_000 {
+    let work = w * h - even.map_or(0, |e| (e.2 - e.0) * (e.3 - e.1));
+    let n = if work < 16_000 {
         1
     } else {
         std::thread::available_parallelism().map_or(1, |n| n.get().min(8))
@@ -1003,7 +1053,8 @@ pub fn surface(q: &Surface, scale: f32) -> SharedPixelBuffer<Rgba8Pixel> {
         let scene = foot::painter(q, s);
         return fill(px(q.width), px(q.height), |i, j| foot::at(&scene, (i as f32 + 0.5) / s, (j as f32 + 0.5) / s));
     }
-    fill(px(q.width), px(q.height), |i, j| {
+    let (w, h) = (px(q.width), px(q.height));
+    fill_around(w, h, q.even(s, w, h), |i, j| {
         if q.kind == Kind::Christmas {
             if let Some(p) = wool::easy(q, s, (i as f32 + 0.5) / s, (j as f32 + 0.5) / s) {
                 return p;
@@ -1382,7 +1433,7 @@ mod tests {
     fn paint_time() {
         let c = slint::Color::from_rgb_u8(0, 90, 200);
         for kind in 0..7 {
-            let ms = [(0, 120., 36.), (1, 360., 100.), (1, 1000., 340.)].map(|(part, w, h)| {
+            let ms = [(0, 120., 36.), (1, 360., 100.), (1, 1000., 340.), (2, 400., 60.), (3, 400., 500.)].map(|(part, w, h)| {
                 let mut best = f32::MAX;
                 for _ in 0..5 {
                     forget();
@@ -1392,8 +1443,64 @@ mod tests {
                 }
                 best
             });
-            println!("material {kind}: key {:.2} ms, tile {:.2} ms, large card {:.2} ms", ms[0], ms[1], ms[2]);
+            println!("material {kind}: key {:.2} ms, tile {:.2} ms, large card {:.2} ms, well {:.2} ms, frame {:.2} ms", ms[0], ms[1], ms[2], ms[3], ms[4]);
         }
+        // The first frame of a settings page at 150 percent.
+        for kind in 0..7 {
+            let mut best = [f32::MAX; 3];
+            for _ in 0..5 {
+                forget();
+                let ms = |work: &dyn Fn(i32), n: i32| {
+                    let start = std::time::Instant::now();
+                    (0..n).for_each(work);
+                    start.elapsed().as_secs_f32() * 1000.
+                };
+                let now = [
+                    ms(&|i| drop(slint_surface(kind, 1, 400., 150. + 10. * i as f32, 14., false, c, 0., 0., 0., 0., 0., i, 1.5)), 4),
+                    ms(&|i| drop(slint_rule(kind, 370., false, i, 1.5)), 12),
+                    ms(&|i| drop(slint_surface(kind, i % 2 * 2, 44. + i as f32, 24., 12., false, c, 0., 0., 0., 0., 0., i, 1.5)), 12),
+                ];
+                best = std::array::from_fn(|i| best[i].min(now[i]));
+            }
+            println!("page {kind}: 4 cards {:.1} ms, 12 rules {:.1} ms, 12 small parts {:.1} ms", best[0], best[1], best[2]);
+        }
+    }
+    #[test]
+    fn the_even_middle_is_the_same_as_working_out_every_pixel() {
+        let mut checked = 0;
+        for kind in 0..7 {
+            for (part, w, h, radius) in [(0, 180., 90., 14.), (0, 120., 36., 9.), (1, 300., 220., 18.), (2, 200., 60., 10.), (3, 260., 200., 40.)] {
+                for (dark, press, scale) in [(true, 0., 1.5), (false, 0., 1.), (false, 0.6, 2.), (true, 1., 1.25)] {
+                    let q = Surface {
+                        kind: Kind::from_index(kind),
+                        part: Part::from_index(part),
+                        width: w,
+                        height: h,
+                        radius,
+                        dark,
+                        accent: [0, 90, 200],
+                        on: 0.,
+                        press,
+                        glow: 0.,
+                        touch: (w / 2., h / 2.),
+                        seed: 3,
+                    };
+                    let px = |l: f32| ((l + 2. * PAD) * scale).round() as u32;
+                    let Some(e) = q.even(scale, px(w), px(h)) else { continue };
+                    let fib = fibres();
+                    let at = |i: u32, j: u32| {
+                        byte(&fine(q.kind, |a, b| surface_at(&q, fib, scale, (i as f32 + a) / scale, (j as f32 + b) / scale)))
+                    };
+                    for j in e.1..e.3 {
+                        for i in e.0..e.2 {
+                            assert_eq!(at(i, j), at(e.0, e.1), "{kind} {part} {dark} {press} at {i}, {j}");
+                            checked += 1;
+                        }
+                    }
+                }
+            }
+        }
+        assert!(checked > 100_000);
     }
     #[test]
     fn a_still_surface_is_kept_and_the_store_is_bounded() {

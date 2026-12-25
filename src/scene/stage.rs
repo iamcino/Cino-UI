@@ -256,6 +256,8 @@ struct Live {
     gpu: Option<super::gpu::Gpu>,
     on_card: bool,
     dirty: bool,
+    /// What a frame costs on the CPU.
+    drawing: Duration,
 }
 
 /// Seconds a change of look takes.
@@ -293,6 +295,7 @@ impl Stage {
                 gpu: None,
                 on_card: false,
                 dirty: true,
+                drawing: Duration::ZERO,
             }),
         });
         #[cfg(feature = "gl")]
@@ -346,6 +349,13 @@ impl Stage {
     }
 }
 
+/// The time between two frames: that of the screen, at least 60 a second and at most
+/// 165, but never so short that `drawing` one leaves the window no time for anything else.
+fn pace(hertz: Option<f32>, drawing: Duration) -> Duration {
+    let screen = 1000.0 / hertz.unwrap_or(60.0).clamp(60.0, 165.0);
+    Duration::from_millis((drawing.as_secs_f32() * 1500.0).max(screen).min(16.0) as u64)
+}
+
 impl Inner {
     fn wake(weak: &Weak<Self>) {
         let Some(inner) = weak.upgrade() else { return };
@@ -356,7 +366,7 @@ impl Inner {
             live.last = Instant::now();
         }
         let weak = weak.clone();
-        inner.timer.start(TimerMode::Repeated, Duration::from_millis(16), move || {
+        inner.timer.start(TimerMode::Repeated, pace(None, Duration::ZERO), move || {
             if let Some(inner) = weak.upgrade() {
                 inner.tick();
             }
@@ -417,6 +427,8 @@ impl Inner {
                 if live.dirty && !live.on_card {
                     live.dirty = false;
                     told.push(Show::Scene(live.draw(&wish, scale)));
+                    // The slowest of the last frames counts, and is forgotten little by little.
+                    live.drawing = now.elapsed().max(live.drawing * 9 / 10);
                 }
             }
             moving || live.dirty
@@ -424,12 +436,28 @@ impl Inner {
         for show in told {
             (self.tell)(show);
         }
-        let on_card = self.live.borrow().on_card;
-        if on_card {
-            (self.window)(&mut |w| w.request_redraw());
-        }
+        let (on_card, drawing) = {
+            let live = self.live.borrow();
+            (live.on_card, live.drawing)
+        };
+        #[allow(unused_mut)]
+        let mut hertz = None;
+        (self.window)(&mut |w| {
+            if on_card {
+                w.request_redraw();
+            }
+            #[cfg(feature = "winit")]
+            {
+                hertz = crate::window::refresh_rate(w);
+            }
+        });
         if !goes_on {
             self.timer.stop();
+            return;
+        }
+        let pace = pace(hertz, if on_card { Duration::ZERO } else { drawing });
+        if self.timer.interval() != pace {
+            self.timer.set_interval(pace);
         }
     }
 
@@ -705,6 +733,14 @@ macro_rules! bind_setup {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn frames_follow_the_screen_but_leave_time_for_the_window() {
+        let ms = |hertz, drawing| pace(hertz, Duration::from_millis(drawing)).as_millis();
+        assert_eq!([ms(None, 0), ms(Some(60.0), 0), ms(Some(30.0), 0)], [16; 3]);
+        assert_eq!([ms(Some(120.0), 1), ms(Some(165.0), 1), ms(Some(500.0), 1)], [8, 6, 6]);
+        assert_eq!([ms(Some(165.0), 6), ms(Some(165.0), 30)], [9, 16]);
+    }
 
     fn wish(look: Look, state: State) -> Wish {
         Wish { look, dark: false, state, progress: -1.0, reduced: false, sounds: true, from: [0.0; 2] }

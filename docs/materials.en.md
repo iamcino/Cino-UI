@@ -28,10 +28,19 @@ ui.global::<Material>().set_kind(0);
 
 Without the call, and in a Windows contrast theme, the same parts draw flat shapes from `Theme`.
 
-If your release profile uses `opt-level = "z"`, give the painter speed in the workspace root:
+If your release profile uses `opt-level = "z"`, give the painter speed in the workspace root. The three `i-slint` crates draw the window where no GPU does: in EasyKey a frame of a page change went from 9 to 11 ms down to 3 to 4 ms.
 
 ```toml
 [profile.release.package.cino-ui]
+opt-level = 3
+
+[profile.release.package.i-slint-core]
+opt-level = 3
+
+[profile.release.package.i-slint-renderer-software]
+opt-level = 3
+
+[profile.release.package.i-slint-backend-winit]
 opt-level = 3
 ```
 

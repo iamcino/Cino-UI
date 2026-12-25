@@ -59,3 +59,10 @@ pub fn win32_handle(window: &slint::Window) -> Option<isize> {
         })
         .flatten()
 }
+
+/// How many times a second the screen that shows the window draws anew, once the window
+/// exists and if its driver says so.
+pub fn refresh_rate(window: &slint::Window) -> Option<f32> {
+    let milli = window.with_winit_window(|w| w.current_monitor()?.refresh_rate_millihertz())??;
+    Some(milli as f32 / 1000.0)
+}
