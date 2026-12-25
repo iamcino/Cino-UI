@@ -28,7 +28,7 @@ ui.global::<Material>().set_kind(0);
 
 Khi chưa gọi dòng này, hoặc khi Windows ở chế độ tương phản cao, các thành phần vẽ hình phẳng theo `Theme`.
 
-Nếu bản release dùng `opt-level = "z"`, cho phần vẽ chạy nhanh bằng đoạn này ở gốc workspace. Ba crate `i-slint` vẽ cửa sổ khi máy không dùng GPU: ở EasyKey, một khung hình lúc chuyển trang giảm từ 9 đến 11 ms xuống 3 đến 4 ms.
+Nếu bản release dùng `opt-level = "z"`, cho phần vẽ chạy nhanh bằng đoạn này ở gốc workspace. Ba crate `i-slint` vẽ cửa sổ khi máy không dùng GPU: ở EasyKey, một khung hình lúc chuyển trang giảm từ 9 đến 11 ms xuống 3 đến 4 ms, còn file exe tăng 1,2 MB (8%).
 
 ```toml
 [profile.release.package.cino-ui]
