@@ -14,7 +14,7 @@ Kính là một [chất liệu](materials.md) của kit: `Material.kind: 1`. Kh�
 - **Mép bẻ cong ánh sáng.** Giữa tấm kính phẳng nên không bẻ gì, chữ luôn thẳng. Ở vai cong, đỏ lệch ít nhất, xanh lệch nhiều nhất, nên cạnh xa đèn có một vệt màu mỏng.
 - **Bóng có ánh sáng.** Ánh sáng đi xuyên qua rồi rơi vào chính cái bóng.
 - **Phím dày, thẻ mỏng.** Phím là khối pha lê, thẻ là tấm kính mỏng nên mép nhẹ hơn. Đừng đặt thẻ trong thẻ: với nội dung đã có thẻ riêng như `DataTable`, dùng `GroupBox { framed: false; }`.
-- **Chạm vào thì sáng lên từ chỗ chạm.** Có feature `gl` thì chỗ đang chọn còn nổi lên thành [giọt kính](materials.md#giọt-kính).
+- **Chạm vào thì sáng lên từ chỗ chạm.** Có feature `gpu` thì chỗ đang chọn còn nổi lên thành [giọt kính](materials.md#giọt-kính).
 
 ## Cho desktop hiện qua
 

@@ -150,20 +150,21 @@ pub(crate) fn one(slot: usize, look: Look, dark: bool, scale: f32, mark: &Mark) 
     let d = dark as usize;
     let plain = |image: Canvas| Picture { image, when: None };
     let side = (MARK[2] * scale).round();
+    let here = &*mark.on(look);
     match (slot, look) {
         (slot::MOLD | slot::BODY | slot::TIP, _) => {
             let part = [MarkPart::Mold, MarkPart::Body, MarkPart::Tip][slot - slot::MOLD];
             let image = match &mark.paint {
                 Some(paint) => paint(look, dark, part, side as usize),
-                None => picture(mark, look, dark, part, side as usize, fib),
+                None => picture(here, look, dark, part, side as usize, fib),
             };
             let when = match part {
                 // Knitting grows by whole stitches.
                 MarkPart::Body if look == Look::Christmas => times([256.0; 2], 0.75, |x, y| {
-                    let ([a, b], late) = mark.stitch(x, y);
-                    reached(&mark.flow, a, b) + late
+                    let ([a, b], late) = here.stitch(x, y);
+                    reached(&here.flow, a, b) + late
                 }),
-                MarkPart::Body => times([256.0; 2], 0.75, |x, y| reached(&mark.flow, x, y)),
+                MarkPart::Body => times([256.0; 2], 0.75, |x, y| reached(&here.flow, x, y)),
                 MarkPart::Tip if look == Look::Ink => times([256.0; 2], 0.75, |x, y| {
                     // Not a true circle: the paper drinks unevenly.
                     let n = crate::material::fbm(x * 0.05, y * 0.05, 31) - 0.5;

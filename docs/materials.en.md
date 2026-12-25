@@ -9,7 +9,7 @@ They stand beside Cinder and do not change it. An app that does not turn on the 
 ## Switch it on
 
 ```toml
-cino-ui = { version = "0.20.0", features = ["windows", "renderer-femtovg", "materials"] }
+cino-ui = { version = "0.20.0", features = ["windows", "renderer-femtovg-wgpu", "materials"] }
 ```
 
 Export the global from the app's main `.slint`:
@@ -28,10 +28,19 @@ ui.global::<Material>().set_kind(0);
 
 Without the call, and in a Windows contrast theme, the same parts draw flat shapes from `Theme`.
 
-If your release profile uses `opt-level = "z"`, give the painter speed in the workspace root:
+If your release profile uses `opt-level = "z"`, give the painter speed in the workspace root. The three `i-slint` crates draw the window where no GPU does: in EasyKey a frame of a page change went from 9 to 11 ms down to 3 to 4 ms, and the exe grew by 1.2 MB (8%).
 
 ```toml
 [profile.release.package.cino-ui]
+opt-level = 3
+
+[profile.release.package.i-slint-core]
+opt-level = 3
+
+[profile.release.package.i-slint-renderer-software]
+opt-level = 3
+
+[profile.release.package.i-slint-backend-winit]
 opt-level = 3
 ```
 
@@ -83,7 +92,7 @@ Once `bind_materials!` is called, the ordinary controls are made of the material
 
 In the Glass material the chosen place rises as a drop of liquid glass when it is touched: it swells out of its tray, runs to the new place, grows longer with its speed and sinks back into the key. What lies under it, words and icons included, is really bent at the shoulder of the drop by Snell's law, blue more than red; the middle stays as it is, so it can be read. `Segmented`, `SelectorBar`, `Switch`, `MaterialSwitch`, `Slider` and the buttons use it by themselves. Drag the drop along a `Segmented` and the place where you let go is chosen.
 
-Export one more global, turn on the feature `gl` with FemtoVG, and connect it once:
+Export one more global, turn on the feature `gpu`, and connect it once:
 
 ```slint
 export { Material, Drops } from "@cino-ui";
@@ -112,7 +121,7 @@ DropArea {
 
 For a control of your own put a `DropSpot` where the key is, call `rise()` on press and `leave()` on release, and multiply the `opacity` of the key by `rest` so that it makes room for the drop.
 
-The drop is drawn last, over everything in the window, and is there only while something is touched. Do not use `DropSpot` inside a `PopupWindow`: places there count from the popup. Without a graphics card, with reduced motion or with reduced transparency, the controls stay as they were.
+`WindowShell` has the place where the drop shows. A window without it puts `DropLayer { }` last, over everything; without that place the controls stay as they were. The drop bends a picture of the window that is renewed while it runs, and is there only while something is touched. Do not use `DropSpot` inside a `PopupWindow`: places there count from the popup. Without a graphics card, with reduced motion or with reduced transparency, the controls stay as they were.
 
 ## The season
 

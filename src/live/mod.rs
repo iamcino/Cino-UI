@@ -1,17 +1,17 @@
 //! Charts that react like the material they are made of: porcelain floods with
 //! cobalt from the touch, glass ripples, paper is stamped, ink spreads along the
-//! fibres. This file is what moves; `gpu.rs` and `live.frag` draw it.
+//! fibres. This file is what moves; `gpu.rs` and `live.wgsl` draw it.
 //!
-//! Only the graphics card draws them (feature `gl`). Without one the parts in `ui/chart.slint`
+//! Only the graphics card draws them (feature `gpu`). Without one the parts in `ui/chart.slint`
 //! keep their flat shapes, with the same words, keys and results.
-#![cfg_attr(not(feature = "gl"), allow(dead_code))]
+#![cfg_attr(not(feature = "gpu"), allow(dead_code))]
 
-#[cfg(feature = "gl")]
+#[cfg(feature = "gpu")]
 mod board;
 mod drop;
-#[cfg(feature = "gl")]
+#[cfg(feature = "gpu")]
 mod gpu;
-#[cfg(feature = "gl")]
+#[cfg(feature = "gpu")]
 pub use board::Board;
 pub use drop::{Place, Seen};
 
@@ -24,10 +24,10 @@ pub enum Tell {
 }
 pub type Window = Box<dyn Fn(&mut dyn FnMut(&slint::Window))>;
 
-/// Without the feature `gl` every chart stays flat.
-#[cfg(not(feature = "gl"))]
+/// Without the feature `gpu` every chart stays flat.
+#[cfg(not(feature = "gpu"))]
 pub struct Board;
-#[cfg(not(feature = "gl"))]
+#[cfg(not(feature = "gpu"))]
 impl Board {
     pub fn new(_: Window, _: Box<dyn Fn(Tell)>) -> Self {
         Self

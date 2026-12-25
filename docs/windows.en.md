@@ -19,6 +19,32 @@ The kit draws the whole frame, while Windows still knows where the title bar, bu
 cino_ui::windows::select_backend();
 ```
 
+With `renderer-femtovg-wgpu` it starts the graphics card through Direct3D 12 before there is a window. Without a card, or with a driver that does not start, the CPU draws, so the app needs `renderer-software` too. An app with its own `slint::BackendSelector` passes the result of `windows::graphics()` to `require_wgpu_30`, and picks the renderer `software` on `None`.
+
+In an app still on OpenGL (`renderer-femtovg`) it picks the CPU on built-in Radeon 740M, 760M and 780M graphics, because OpenGL windows stay empty there; with a `BackendSelector` of your own ask `windows::safe_renderer()`.
+
+**An app that rests in the tray** can give the card back while no window is open. `select_backend()` keeps it, so the next window opens at once, but the driver takes about 90 MB of memory all the time. `windows::graphics_when_shown()` starts it with the window instead:
+
+```rust
+// Before any window, and before other threads start.
+unsafe { std::env::set_var("SLINT_DESTROY_WINDOW_ON_HIDE", "1") };
+slint::BackendSelector::new()
+    .backend_name("winit".into())
+    .require_wgpu_30(cino_ui::windows::graphics_when_shown())
+    .select()?;
+
+// After the window is hidden:
+cino_ui::material::forget();
+```
+
+| Private memory, Radeon RX 7600 XT / 780M | In the tray at first | Window open | Closed again |
+|---|---|---|---|
+| Card kept | 103 / 105 MB | 237 / 303 MB | 237 / 303 MB |
+| Card given back | 13 / 13 MB | 229 / 285 MB | 31 to 160 / 215 to 251 MB |
+| CPU | 13 / 13 MB | 45 / 49 MB | 26 / 27 MB |
+
+So the gain is certain until the first window opens; how much comes back after it is up to the driver (measured 2.5 seconds after closing). An app that must stay small all day draws on the CPU. Opening a window again takes 0.5 to 0.9 seconds instead of 30 ms. The CPU does not take over by itself here: if showing the window or running the event loop returns an error, start the app again with `SLINT_BACKEND=winit-software`. An app with a frame needs `bind_frame` from 0.20.0, which puts the frame on each new window.
+
 **2. In `.slint`,** give the window a `frame` property and pass it to `WindowShell`, `AppLayout` (or `TitleBar`) and `ResizeFrame`:
 
 ```slint

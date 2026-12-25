@@ -203,8 +203,11 @@ pub(crate) fn surface_at(q: &Surface, s: f32, sx: f32, sy: f32) -> Px {
         }
         Part::Card => {
             let w = 5.;
-            p.over(night, soft(2., 7., 12.) * if dark { 0.5 } else { 0.15 });
-            p.over(night, soft(0.6, 2., 3.) * if dark { 0.5 } else { 0.20 });
+            // The cloth hides its own shadow.
+            if d > -4. {
+                p.over(night, soft(2., 7., 12.) * if dark { 0.5 } else { 0.15 });
+                p.over(night, soft(0.6, 2., 3.) * if dark { 0.5 } else { 0.20 });
+            }
             if d > OUT {
                 return p;
             }
@@ -232,8 +235,10 @@ fn key(p: &mut Px, q: &Surface, [x, y]: [f32; 2], [sx, sy]: [f32; 2], d: f32, s:
     let down = q.on.max(q.press);
     let lift = if small { 2. } else { 3.4 } * (1. - down * 0.7);
     let night: V = if dark { [0.; 3] } else { [0.13, 0.15, 0.13] };
-    let shadow = 1. - sm(-lift * 1.8 - 1., lift * 1.8 + 1., box_at(x - lift * 0.4, y - lift));
-    p.over(night, shadow * if dark { 0.60 } else { 0.30 });
+    if d > -4. {
+        let shadow = 1. - sm(-lift * 1.8 - 1., lift * 1.8 + 1., box_at(x - lift * 0.4, y - lift));
+        p.over(night, shadow * if dark { 0.60 } else { 0.30 });
+    }
     if d > OUT {
         return;
     }

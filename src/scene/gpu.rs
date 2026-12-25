@@ -1,5 +1,5 @@
-//! The same scenes on the graphics card, inside the OpenGL context of Slint's
-//! FemtoVG renderer. The CPU versions beside it are the fallback.
+//! The same scenes on the graphics card, beside Slint's FemtoVG renderer. The CPU
+//! versions beside it are the fallback.
 
 use super::art::{slot, washi, Picture};
 use super::cpu::Pictures;
@@ -7,36 +7,34 @@ use super::lens::Piece;
 use super::mark::Mark;
 use super::story::{frame, Layer, Mode, Op, Pose, RING};
 use super::{crystal, fold, ribbon, HEIGHT, WIDTH};
-use glow::HasContext;
-use std::rc::Rc;
+use crate::gpu::{image, pass, view, Blend, Card, Soon};
+use slint::wgpu_30::wgpu::*;
 use std::sync::Arc;
 
 /// Draws into a texture of its own, which Slint shows as an image.
 pub struct Gpu {
-    gl: Rc<glow::Context>,
-    layer: glow::Program,
-    flat: glow::Program,
-    fold: glow::Program,
-    ribbon: glow::Program,
-    crystal: glow::Program,
-    lens: glow::Program,
-    before: glow::Program,
-    layout: Option<glow::VertexArray>,
-    buffer: glow::Buffer,
-    target: glow::Texture,
-    behind: glow::Texture,
-    kept: Option<glow::Texture>,
-    washi: Option<glow::Texture>,
-    frame: glow::Framebuffer,
-    size: [i32; 2],
+    card: Card,
+    layer: Soon,
+    flat: Soon,
+    fold: Soon,
+    ribbon: Soon,
+    crystal: Soon,
+    lens: Soon,
+    before: Soon,
+    linear: Sampler,
+    tiled: Sampler,
+    /// The scene, and a copy of it for glass to look at.
+    target: Option<[Texture; 2]>,
+    kept: Option<Texture>,
+    washi: Option<TextureView>,
     pictures: [Option<Uploaded>; slot::COUNT],
 }
 
 /// A picture on the card, and the one it was made from.
 struct Uploaded {
     of: Arc<Picture>,
-    image: glow::Texture,
-    when: Option<glow::Texture>,
+    image: TextureView,
+    when: Option<TextureView>,
 }
 
 /// A part of the window that still shows what was there before a change of theme.
@@ -47,230 +45,157 @@ pub struct Reveal {
     pub radius: f32,
 }
 
-const SHEET: &str = include_str!("shaders/sheet.vert");
+/// One thing after the other, as the card is told.
+enum Step {
+    Draw { program: Soon, group: BindGroup, corners: Option<Buffer>, count: u32 },
+    /// Glass reads what was there before it.
+    Copy,
+}
+
+const WINDOW: [f32; 4] = [0.0, 0.0, WIDTH, HEIGHT];
 const RIBBON_FLOATS: usize = 9;
 
 impl Gpu {
-    /// Call with the renderer's context current (`RenderingSetup`).
-    pub fn new(gl: Rc<glow::Context>) -> Result<Self, String> {
-        // SAFETY: the caller keeps the context current; every object made here
-        // is used only with that same context.
-        unsafe {
-            Ok(Self {
-                layer: program(&gl, [SHEET, include_str!("shaders/layer.frag")], &["a"])?,
-                flat: program(
-                    &gl,
-                    [include_str!("shaders/flat.vert"), include_str!("shaders/flat.frag")],
-                    &["a", "c"],
-                )?,
-                fold: program(
-                    &gl,
-                    [include_str!("shaders/fold.vert"), include_str!("shaders/fold.frag")],
-                    &["a", "h", "q", "c", "e"],
-                )?,
-                ribbon: program(
-                    &gl,
-                    [include_str!("shaders/ribbon.vert"), include_str!("shaders/ribbon.frag")],
-                    &["a", "n", "q"],
-                )?,
-                crystal: program(
-                    &gl,
-                    [include_str!("shaders/crystal.vert"), include_str!("shaders/crystal.frag")],
-                    &["a", "h", "e", "n", "q", "o"],
-                )?,
-                lens: program(
-                    &gl,
-                    [include_str!("shaders/lens.vert"), include_str!("shaders/lens.frag")],
-                    &["a"],
-                )?,
-                before: program(&gl, [SHEET, include_str!("shaders/before.frag")], &["a"])?,
-                layout: gl.create_vertex_array().ok(),
-                buffer: gl.create_buffer()?,
-                target: texture(&gl, glow::CLAMP_TO_EDGE)?,
-                behind: texture(&gl, glow::CLAMP_TO_EDGE)?,
-                kept: None,
-                washi: None,
-                frame: gl.create_framebuffer()?,
-                size: [0; 2],
-                pictures: [const { None }; slot::COUNT],
-                gl,
-            })
+    /// Call it with what a rendering notifier is given. `None` when the renderer has no
+    /// card we can draw with. It can draw once [`Gpu::ready`] says so.
+    pub fn new(api: &slint::GraphicsAPI) -> Option<Self> {
+        Card::of(api).map(Self::on)
+    }
+
+    fn on(card: Card) -> Self {
+        let program = |name, source: &str, corners| card.program(name, source.into(), corners, Blend::Layer);
+        Self {
+            layer: program("layer", include_str!("shaders/layer.wgsl"), &[]),
+            flat: program("flat", include_str!("shaders/flat.wgsl"), &[2, 4]),
+            fold: program("fold", include_str!("shaders/fold.wgsl"), &[2, 3, 2, 4, 3]),
+            ribbon: program("ribbon", include_str!("shaders/ribbon.wgsl"), &[2, 3, 4]),
+            crystal: program("crystal", include_str!("shaders/crystal.wgsl"), &[2, 3, 3, 3, 3, 2]),
+            lens: program("lens", include_str!("shaders/lens.wgsl"), &[]),
+            before: program("before", include_str!("shaders/before.wgsl"), &[]),
+            linear: card.sampler(AddressMode::ClampToEdge),
+            tiled: card.sampler(AddressMode::Repeat),
+            target: None,
+            kept: None,
+            washi: None,
+            pictures: [const { None }; slot::COUNT],
+            card,
         }
     }
 
-    /// The texture the scene is in. Its first row is the bottom one.
-    pub fn texture(&self) -> glow::Texture {
-        self.target
+    /// Whether it can draw: `None` until that is known.
+    pub fn ready(&self) -> Option<bool> {
+        let all = [&self.layer, &self.flat, &self.fold, &self.ribbon, &self.crystal, &self.lens, &self.before];
+        all.iter().try_fold(true, |well, p| p.get().map(|p| well && p.is_some()))
     }
 
     /// Keeps what is shown now, for the next change of theme.
     pub fn keep(&mut self) {
-        if self.size[0] > 0 {
-            // SAFETY: called between two draws, with the context current.
-            unsafe {
-                let kept = texture(&self.gl, glow::CLAMP_TO_EDGE).ok();
-                if let Some(old) = self.kept.replace(self.target) {
-                    self.gl.delete_texture(old);
-                }
-                match kept {
-                    Some(new) => {
-                        self.target = new;
-                        // Makes `draw` give the new one its size.
-                        self.size = [0; 2];
-                    }
-                    None => self.kept = None,
-                }
-            }
+        if let Some([shown, _]) = self.target.take() {
+            self.kept = Some(shown);
         }
     }
 
-    /// Draws one picture of `size` physical pixels and puts the state back.
-    pub fn draw(
-        &mut self,
-        size: [i32; 2],
-        pose: &Pose,
-        pictures: &Pictures,
-        mark: &Mark,
-        reveal: Option<Reveal>,
-    ) {
-        let gl = self.gl.clone();
-        // SAFETY: as in `new`; the state changed here is restored below.
-        unsafe {
-            let old_frame = gl.get_parameter_framebuffer(glow::FRAMEBUFFER_BINDING);
-            let mut old_view = [0; 4];
-            gl.get_parameter_i32_slice(glow::VIEWPORT, &mut old_view);
-            // Pictures come as whole rows, whatever the renderer set before.
-            gl.pixel_store_i32(glow::UNPACK_ALIGNMENT, 1);
-            gl.bind_framebuffer(glow::FRAMEBUFFER, Some(self.frame));
-            if self.size != size {
-                self.size = size;
-                for t in [self.target, self.behind] {
-                    gl.bind_texture(glow::TEXTURE_2D, Some(t));
-                    fill(&gl, size, None);
-                }
-                gl.framebuffer_texture_2d(
-                    glow::FRAMEBUFFER,
-                    glow::COLOR_ATTACHMENT0,
-                    glow::TEXTURE_2D,
-                    Some(self.target),
-                    0,
-                );
-            }
-            gl.viewport(0, 0, size[0], size[1]);
-            gl.disable(glow::SCISSOR_TEST);
-            gl.disable(glow::STENCIL_TEST);
-            gl.disable(glow::CULL_FACE);
-            gl.enable(glow::BLEND);
-            gl.blend_func(glow::ONE, glow::ONE_MINUS_SRC_ALPHA);
-            gl.clear_color(0.0, 0.0, 0.0, 0.0);
-            gl.clear(glow::COLOR_BUFFER_BIT);
-            gl.bind_vertex_array(self.layout);
-            gl.bind_buffer(glow::ARRAY_BUFFER, Some(self.buffer));
-            let scene = frame(pose, mark);
-            for op in &scene.ops {
-                match op {
-                    Op::Layer(l) => self.layer(&gl, l, pictures, scene.ring),
-                    Op::Shapes(s) => self.flat(&gl, s.corners.as_flattened()),
-                    Op::Fold(corners, alpha) => {
-                        self.fold(&gl, corners.as_flattened(), pose.dark, *alpha)
-                    }
-                    Op::Stream(stream) => {
-                        self.ribbon(&gl, stream);
-                        self.crystals(&gl, stream);
-                    }
-                    Op::Lens(pieces) => {
-                        for piece in pieces.iter().filter(|p| p.alpha > 0.002) {
-                            self.piece(&gl, piece, pose.dark);
-                        }
-                    }
-                }
-            }
-            match (reveal, self.kept) {
-                (Some(reveal), Some(kept)) => {
-                    self.sheet(&gl, self.before);
-                    gl.active_texture(glow::TEXTURE0);
-                    gl.bind_texture(glow::TEXTURE_2D, Some(kept));
-                    let at = |name| gl.get_uniform_location(self.before, name);
-                    gl.uniform_1_i32(at("T").as_ref(), 0);
-                    let [x, y] = reveal.middle;
-                    gl.uniform_4_f32(at("C").as_ref(), x, y, reveal.radius, 26.0);
-                    gl.draw_arrays(glow::TRIANGLES, 0, 3);
-                }
-                (None, Some(kept)) => {
-                    gl.delete_texture(kept);
-                    self.kept = None;
-                }
-                _ => {}
-            }
-            gl.active_texture(glow::TEXTURE1);
-            gl.bind_texture(glow::TEXTURE_2D, None);
-            gl.active_texture(glow::TEXTURE0);
-            gl.bind_texture(glow::TEXTURE_2D, None);
-            gl.pixel_store_i32(glow::UNPACK_ALIGNMENT, 4);
-            gl.bind_vertex_array(None);
-            gl.bind_buffer(glow::ARRAY_BUFFER, None);
-            gl.use_program(None);
-            gl.bind_framebuffer(glow::FRAMEBUFFER, old_frame);
-            gl.viewport(old_view[0], old_view[1], old_view[2], old_view[3]);
+    /// Draws one picture of `size` physical pixels.
+    pub fn draw(&mut self, size: [u32; 2], pose: &Pose, pictures: &Pictures, mark: &Mark, reveal: Option<Reveal>) -> Option<slint::Image> {
+        if self.target.as_ref().is_none_or(|[t, _]| [t.width(), t.height()] != size) {
+            self.target = Some([self.card.picture(size)?, self.card.picture(size)?]);
         }
-    }
-
-    /// One triangle over the whole window for `program`.
-    unsafe fn sheet(&self, gl: &glow::Context, program: glow::Program) {
-        gl.use_program(Some(program));
-        self.corners(gl, &[-1.0, -1.0, 3.0, -1.0, -1.0, 3.0], &[2]);
-        self.window(gl, program);
-    }
-
-    unsafe fn window(&self, gl: &glow::Context, program: glow::Program) {
-        let at = gl.get_uniform_location(program, "V");
-        gl.uniform_4_f32(at.as_ref(), 0.0, 0.0, WIDTH, HEIGHT);
-    }
-
-    /// Sends corners made of attributes with so many numbers each.
-    unsafe fn corners(&self, gl: &glow::Context, data: &[f32], parts: &[i32]) {
-        gl.buffer_data_u8_slice(glow::ARRAY_BUFFER, bytes(data), glow::STREAM_DRAW);
-        let stride = parts.iter().sum::<i32>() * 4;
-        let mut from = 0;
-        for i in 0..6 {
-            match parts.get(i as usize) {
-                Some(&n) => {
-                    gl.enable_vertex_attrib_array(i);
-                    gl.vertex_attrib_pointer_f32(i, n, glow::FLOAT, false, stride, from);
-                    from += n * 4;
+        let [target, behind] = self.target.clone()?;
+        let mut steps = Vec::new();
+        let scene = frame(pose, mark);
+        for op in &scene.ops {
+            match op {
+                Op::Layer(l) => steps.extend(self.layer(l, pictures, scene.ring)),
+                Op::Shapes(s) => steps.extend(self.corners(&self.flat, &[], s.corners.as_flattened(), 6, &[])),
+                Op::Fold(corners, alpha) => {
+                    let card = &self.card;
+                    let paper = self.washi.get_or_insert_with(|| grey(card, [fold::TILE as u32; 2], washi())).clone();
+                    let how = [pose.dark as u8 as f32, *alpha, 0.0, 0.0];
+                    let parts = [BindingResource::TextureView(&paper), BindingResource::Sampler(&self.tiled)];
+                    steps.extend(self.corners(&self.fold, &how, corners.as_flattened(), 14, &parts));
                 }
-                None => gl.disable_vertex_attrib_array(i),
+                Op::Stream(stream) => {
+                    steps.extend(self.ribbon(stream));
+                    let how = [stream.lamp, stream.dark as u8 as f32, 0.0, 0.0];
+                    steps.extend(self.corners(&self.crystal, &how, crystal::mesh(stream).as_flattened(), 16, &[]));
+                }
+                Op::Lens(pieces) => {
+                    let behind = view(&behind);
+                    for piece in pieces.iter().filter(|p| p.alpha > 0.002) {
+                        steps.push(Step::Copy);
+                        steps.extend(self.piece(piece, pose.dark, &behind));
+                    }
+                }
             }
         }
+        match (reveal, &self.kept) {
+            (Some(reveal), Some(kept)) => {
+                let [x, y] = reveal.middle;
+                let parts = [BindingResource::TextureView(&view(kept)), BindingResource::Sampler(&self.linear)];
+                steps.extend(self.sheet(&self.before, &[x, y, reveal.radius, 26.0], &parts));
+            }
+            _ => self.kept = None,
+        }
+        self.play(&steps, &target, &behind);
+        Some(image(&target))
     }
 
-    unsafe fn layer(&mut self, gl: &glow::Context, l: &Layer, pictures: &Pictures, ring: f32) {
-        let Some(picture) = &pictures.0[l.slot] else {
-            return;
-        };
+    fn play(&self, steps: &[Step], target: &Texture, behind: &Texture) {
+        let mut encoder = self.card.device.create_command_encoder(&CommandEncoderDescriptor::default());
+        let to = view(target);
+        for (i, steps) in steps.split(|s| matches!(s, Step::Copy)).enumerate() {
+            if i > 0 {
+                encoder.copy_texture_to_texture(target.as_image_copy(), behind.as_image_copy(), target.size());
+            }
+            let mut pass = pass(&mut encoder, &to, i == 0);
+            for step in steps {
+                let Step::Draw { program, group, corners, count } = step else { continue };
+                let Some(Some(program)) = program.get() else { continue };
+                pass.set_pipeline(program);
+                pass.set_bind_group(0, group, &[]);
+                if let Some(corners) = corners {
+                    pass.set_vertex_buffer(0, corners.slice(..));
+                }
+                pass.draw(0..*count, 0..1);
+            }
+        }
+        self.card.queue.submit([encoder.finish()]);
+    }
+
+    fn group(&self, program: &Soon, how: &[f32], parts: &[BindingResource]) -> Option<BindGroup> {
+        let numbers = self.card.numbers(&[&WINDOW, how].concat(), BufferUsages::UNIFORM);
+        let mut all = vec![numbers.as_entire_binding()];
+        all.extend_from_slice(parts);
+        Some(self.card.group(program.get()??, &all))
+    }
+
+    /// `program` over the whole window.
+    fn sheet(&self, program: &Soon, how: &[f32], parts: &[BindingResource]) -> Option<Step> {
+        Some(Step::Draw { program: program.clone(), group: self.group(program, how, parts)?, corners: None, count: 3 })
+    }
+
+    /// `program` over triangles, whose corners have `floats` numbers each.
+    fn corners(&self, program: &Soon, how: &[f32], data: &[f32], floats: usize, parts: &[BindingResource]) -> Option<Step> {
+        if data.is_empty() {
+            return None;
+        }
+        let group = self.group(program, how, parts)?;
+        let corners = Some(self.card.numbers(data, BufferUsages::VERTEX));
+        Some(Step::Draw { program: program.clone(), group, corners, count: (data.len() / floats) as u32 })
+    }
+
+    fn layer(&mut self, l: &Layer, pictures: &Pictures, ring: f32) -> Option<Step> {
+        let picture = pictures.0[l.slot].as_ref()?;
         if l.alpha <= 0.002 || l.reach <= 0.0 || l.size <= 0.0 {
-            return;
+            return None;
         }
         let here = &mut self.pictures[l.slot];
         if here.as_ref().is_none_or(|u| !Arc::ptr_eq(&u.of, picture)) {
-            if let Some(old) = here.take() {
-                old.delete(gl);
-            }
-            *here = Uploaded::new(gl, picture).ok();
+            *here = Some(Uploaded::new(&self.card, picture));
         }
-        let Some(up) = here else { return };
-        let (image, when) = (up.image, up.when);
-        self.sheet(gl, self.layer);
-        gl.active_texture(glow::TEXTURE1);
-        gl.bind_texture(glow::TEXTURE_2D, when);
-        gl.active_texture(glow::TEXTURE0);
-        gl.bind_texture(glow::TEXTURE_2D, Some(image));
-        let at = |name| gl.get_uniform_location(self.layer, name);
-        let four = |name, [a, b, c, d]: [f32; 4]| gl.uniform_4_f32(at(name).as_ref(), a, b, c, d);
-        gl.uniform_1_i32(at("T").as_ref(), 0);
-        gl.uniform_1_i32(at("M").as_ref(), 1);
+        let up = self.pictures[l.slot].as_ref()?;
         let (how, wide) = match l.mode {
-            _ if when.is_none() => (0.0, 1.0),
+            _ if up.when.is_none() => (0.0, 1.0),
             Mode::Plain => (0.0, 1.0),
             Mode::Glaze => (1.0, 0.07),
             Mode::Ink => (2.0, 0.16),
@@ -278,44 +203,20 @@ impl Gpu {
             Mode::Polish => (4.0, 0.13),
             Mode::Glow => (3.0, 0.40),
         };
-        four("B", l.area);
-        four("X", [l.by[0], l.by[1], l.pivot[0], l.pivot[1]]);
-        four("W", [l.turn, l.size, l.alpha, l.reach]);
-        four("H", [l.fold, l.sky as u8 as f32, how, wide]);
-        four("R", [RING[0], RING[1], ring, l.ring]);
-        four("L", [l.sweep[0], l.sweep[1], l.bob[0], l.bob[1]]);
-        gl.draw_arrays(glow::TRIANGLES, 0, 3);
+        let numbers = [
+            l.area,
+            [l.by[0], l.by[1], l.pivot[0], l.pivot[1]],
+            [l.turn, l.size, l.alpha, l.reach],
+            [l.fold, l.sky as u8 as f32, how, wide],
+            [RING[0], RING[1], ring, l.ring],
+            [l.sweep[0], l.sweep[1], l.bob[0], l.bob[1]],
+        ];
+        let when = up.when.as_ref().unwrap_or(&up.image);
+        let parts = [BindingResource::TextureView(&up.image), BindingResource::Sampler(&self.linear), BindingResource::TextureView(when)];
+        self.sheet(&self.layer, numbers.as_flattened(), &parts)
     }
 
-    unsafe fn flat(&self, gl: &glow::Context, data: &[f32]) {
-        if data.is_empty() {
-            return;
-        }
-        gl.use_program(Some(self.flat));
-        self.corners(gl, data, &[2, 4]);
-        self.window(gl, self.flat);
-        gl.draw_arrays(glow::TRIANGLES, 0, (data.len() / 6) as i32);
-    }
-
-    unsafe fn fold(&mut self, gl: &glow::Context, data: &[f32], dark: bool, alpha: f32) {
-        gl.active_texture(glow::TEXTURE0);
-        if self.washi.is_none() {
-            self.washi = texture(gl, glow::REPEAT).ok();
-            gl.bind_texture(glow::TEXTURE_2D, self.washi);
-            fill(gl, [fold::TILE as i32; 2], Some(&grey(washi())));
-        }
-        gl.bind_texture(glow::TEXTURE_2D, self.washi);
-        gl.use_program(Some(self.fold));
-        self.corners(gl, data, &[2, 3, 2, 4, 3]);
-        self.window(gl, self.fold);
-        let at = |name| gl.get_uniform_location(self.fold, name);
-        gl.uniform_1_i32(at("T").as_ref(), 0);
-        gl.uniform_1_f32(at("dark").as_ref(), dark as u8 as f32);
-        gl.uniform_1_f32(at("A").as_ref(), alpha);
-        gl.draw_arrays(glow::TRIANGLES, 0, (data.len() / 14) as i32);
-    }
-
-    unsafe fn ribbon(&self, gl: &glow::Context, pose: &ribbon::Pose) {
+    fn ribbon(&self, pose: &ribbon::Pose) -> Option<Step> {
         let mut data: Vec<f32> = Vec::with_capacity(8000 * 6 * RIBBON_FLOATS);
         let mut put = |quad: &[ribbon::Vertex; 4], kind: f32| {
             for i in [0, 1, 2, 1, 3, 2] {
@@ -329,190 +230,57 @@ impl Gpu {
         for quad in ribbon::mesh(pose) {
             put(&quad.corners, 1.0);
         }
-        if data.is_empty() {
-            return;
-        }
-        gl.use_program(Some(self.ribbon));
-        self.corners(gl, &data, &[2, 3, 4]);
-        self.window(gl, self.ribbon);
-        let at = |name| gl.get_uniform_location(self.ribbon, name);
-        gl.uniform_1_f32(at("lamp").as_ref(), pose.lamp);
-        gl.uniform_1_f32(at("dark").as_ref(), pose.dark as u8 as f32);
-        gl.uniform_1_f32(at("A").as_ref(), 1.0);
-        let ring = if pose.ring > 0.0 {
-            0.25 + pose.ring * 0.8
-        } else {
-            -9.0
-        };
-        gl.uniform_1_f32(at("ring").as_ref(), ring);
-        gl.draw_arrays(glow::TRIANGLES, 0, (data.len() / RIBBON_FLOATS) as i32);
+        let ring = if pose.ring > 0.0 { 0.25 + pose.ring * 0.8 } else { -9.0 };
+        self.corners(&self.ribbon, &[pose.lamp, pose.dark as u8 as f32, ring, 0.0], &data, RIBBON_FLOATS, &[])
     }
 
-    unsafe fn crystals(&self, gl: &glow::Context, pose: &ribbon::Pose) {
-        let corners = crystal::mesh(pose);
-        if corners.is_empty() {
-            return;
-        }
-        gl.use_program(Some(self.crystal));
-        self.corners(gl, corners.as_flattened(), &[2, 3, 3, 3, 3, 2]);
-        self.window(gl, self.crystal);
-        let at = |name| gl.get_uniform_location(self.crystal, name);
-        gl.uniform_1_f32(at("lamp").as_ref(), pose.lamp);
-        gl.uniform_1_f32(at("dark").as_ref(), pose.dark as u8 as f32);
-        gl.draw_arrays(glow::TRIANGLES, 0, corners.len() as i32);
-    }
-
-    unsafe fn piece(&self, gl: &glow::Context, piece: &Piece, dark: bool) {
-        // The glass reads what was there before it.
-        gl.active_texture(glow::TEXTURE0);
-        gl.bind_texture(glow::TEXTURE_2D, Some(self.behind));
-        gl.copy_tex_sub_image_2d(glow::TEXTURE_2D, 0, 0, 0, 0, 0, self.size[0], self.size[1]);
-        self.sheet(gl, self.lens);
-        let at = |name| gl.get_uniform_location(self.lens, name);
+    fn piece(&self, piece: &Piece, dark: bool, behind: &TextureView) -> Option<Step> {
         let ([ax, ay], [bx, by], [r, g, b]) = (piece.from, piece.to, piece.tint);
-        gl.uniform_1_i32(at("S").as_ref(), 0);
-        gl.uniform_4_f32(at("P").as_ref(), ax, ay, bx, by);
-        gl.uniform_3_f32(at("C").as_ref(), piece.radius, piece.above, piece.below);
-        gl.uniform_3_f32(at("T").as_ref(), r, g, b);
-        gl.uniform_1_f32(at("dark").as_ref(), dark as u8 as f32);
-        gl.uniform_1_f32(at("A").as_ref(), piece.alpha);
-        gl.uniform_1_f32(at("fill").as_ref(), piece.fill);
-        gl.uniform_1_f32(at("flash").as_ref(), piece.flash);
-        gl.draw_arrays(glow::TRIANGLES, 0, 3);
+        let numbers = [
+            [ax, ay, bx, by],
+            [piece.radius, piece.above, piece.below, 0.0],
+            [r, g, b, 1.0],
+            [dark as u8 as f32, piece.alpha, piece.fill, piece.flash],
+        ];
+        let parts = [BindingResource::TextureView(behind), BindingResource::Sampler(&self.linear)];
+        self.sheet(&self.lens, numbers.as_flattened(), &parts)
     }
 
     /// Frees the pictures; the next draw sends what it needs again.
     pub fn forget(&mut self) {
-        for up in self.pictures.iter_mut().filter_map(Option::take) {
-            // SAFETY: called with the context current, as `draw`.
-            unsafe { up.delete(&self.gl) };
-        }
+        self.pictures = [const { None }; slot::COUNT];
     }
 }
 
 impl Uploaded {
-    unsafe fn new(gl: &glow::Context, picture: &Arc<Picture>) -> Result<Self, String> {
-        let image = texture(gl, glow::CLAMP_TO_EDGE)?;
+    fn new(card: &Card, picture: &Arc<Picture>) -> Self {
         let c = &picture.image;
-        gl.bind_texture(glow::TEXTURE_2D, Some(image));
-        fill(gl, [c.width as i32, c.height as i32], Some(c.pixels.as_flattened()));
-        let when = match &picture.when {
-            Some(w) => {
-                let t = texture(gl, glow::CLAMP_TO_EDGE)?;
-                gl.bind_texture(glow::TEXTURE_2D, Some(t));
-                fill(gl, [w.width as i32, w.height as i32], Some(&grey(&w.values)));
-                Some(t)
-            }
-            None => None,
-        };
-        Ok(Self {
-            of: picture.clone(),
-            image,
-            when,
-        })
+        let size = [c.width as u32, c.height as u32];
+        let image = card.texture(size, TextureFormat::Rgba8Unorm, TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST);
+        card.fill(&image, c.pixels.as_flattened(), size);
+        let when = picture.when.as_ref().map(|w| grey(card, [w.width as u32, w.height as u32], &w.values));
+        Self { of: picture.clone(), image: view(&image), when }
     }
-    unsafe fn delete(self, gl: &glow::Context) {
-        gl.delete_texture(self.image);
-        if let Some(when) = self.when {
-            gl.delete_texture(when);
+}
+
+/// A map of one channel.
+fn grey(card: &Card, size: [u32; 2], values: &[u8]) -> TextureView {
+    let map = card.texture(size, TextureFormat::R8Unorm, TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST);
+    card.fill(&map, values, size);
+    view(&map)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_card_takes_every_program_of_the_scenes() {
+        let Some(card) = crate::gpu::tests::card() else { return };
+        let gpu = Gpu::on(card);
+        for program in [&gpu.layer, &gpu.flat, &gpu.fold, &gpu.ribbon, &gpu.crystal, &gpu.lens, &gpu.before] {
+            program.wait();
         }
-    }
-}
-
-impl Drop for Gpu {
-    /// Drop it in `RenderingTeardown`, while the context is still current.
-    fn drop(&mut self) {
-        self.forget();
-        // SAFETY: the objects were made by this context and are not used again.
-        unsafe {
-            for p in [
-                self.layer,
-                self.flat,
-                self.fold,
-                self.ribbon,
-                self.crystal,
-                self.lens,
-                self.before,
-            ] {
-                self.gl.delete_program(p);
-            }
-            if let Some(layout) = self.layout {
-                self.gl.delete_vertex_array(layout);
-            }
-            self.gl.delete_buffer(self.buffer);
-            for t in [Some(self.target), Some(self.behind), self.kept, self.washi].into_iter().flatten() {
-                self.gl.delete_texture(t);
-            }
-            self.gl.delete_framebuffer(self.frame);
-        }
-    }
-}
-
-/// One channel as four: single-channel formats differ between OpenGL versions.
-fn grey(values: &[u8]) -> Vec<u8> {
-    values.iter().flat_map(|v| [*v; 4]).collect()
-}
-
-pub(crate) unsafe fn fill(gl: &glow::Context, size: [i32; 2], data: Option<&[u8]>) {
-    gl.tex_image_2d(
-        glow::TEXTURE_2D,
-        0,
-        glow::RGBA as i32,
-        size[0],
-        size[1],
-        0,
-        glow::RGBA,
-        glow::UNSIGNED_BYTE,
-        glow::PixelUnpackData::Slice(data),
-    );
-}
-
-pub(crate) fn bytes(data: &[f32]) -> &[u8] {
-    // SAFETY: any four bytes of an f32 are four valid u8.
-    unsafe { std::slice::from_raw_parts(data.as_ptr().cast(), std::mem::size_of_val(data)) }
-}
-
-pub(crate) unsafe fn texture(gl: &glow::Context, wrap: u32) -> Result<glow::Texture, String> {
-    let texture = gl.create_texture()?;
-    gl.bind_texture(glow::TEXTURE_2D, Some(texture));
-    for (name, value) in [
-        (glow::TEXTURE_MIN_FILTER, glow::LINEAR),
-        (glow::TEXTURE_MAG_FILTER, glow::LINEAR),
-        (glow::TEXTURE_WRAP_S, wrap),
-        (glow::TEXTURE_WRAP_T, wrap),
-    ] {
-        gl.tex_parameter_i32(glow::TEXTURE_2D, name, value as i32);
-    }
-    gl.bind_texture(glow::TEXTURE_2D, None);
-    Ok(texture)
-}
-
-pub(crate) unsafe fn program(
-    gl: &glow::Context,
-    [vertex, fragment]: [&str; 2],
-    attributes: &[&str],
-) -> Result<glow::Program, String> {
-    let program = gl.create_program()?;
-    for (kind, source) in [
-        (glow::VERTEX_SHADER, vertex),
-        (glow::FRAGMENT_SHADER, fragment),
-    ] {
-        let shader = gl.create_shader(kind)?;
-        gl.shader_source(shader, source);
-        gl.compile_shader(shader);
-        if !gl.get_shader_compile_status(shader) {
-            return Err(gl.get_shader_info_log(shader));
-        }
-        gl.attach_shader(program, shader);
-        gl.delete_shader(shader);
-    }
-    for (i, name) in attributes.iter().enumerate() {
-        gl.bind_attrib_location(program, i as u32, name);
-    }
-    gl.link_program(program);
-    if gl.get_program_link_status(program) {
-        Ok(program)
-    } else {
-        Err(gl.get_program_info_log(program))
+        assert_eq!(gpu.ready(), Some(true));
     }
 }

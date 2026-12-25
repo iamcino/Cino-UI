@@ -12,10 +12,15 @@ It reads the app's `.slint` and `.rs` files and prints ERROR (must fix), WARN (s
 
 ## 0.19.0 to 0.20.0
 
-An app that only uses components has nothing to change.
+An app on OpenGL has to change its renderer. The rest usually stays as it is.
 
+- Change `renderer-femtovg` to `renderer-femtovg-wgpu` in both `slint` and `cino-ui`, and keep `renderer-software`. The feature `gl` is now called `gpu`; the old name still works and brings the new renderer. Do not turn on both kinds of FemtoVG, the exe would carry the two.
+- A Windows app calls `windows::select_backend()` before its first window. An app that calls `slint::BackendSelector` itself passes `windows::graphics()` to `require_wgpu_30`, and picks the renderer `software` on `None`. See [Windows](windows.en.md).
+- An app with the drop of glass (`bind_drops!`) whose window does not use `WindowShell` puts `DropLayer { }` last in the window.
+- An app that draws with `scene::gpu::Gpu` or a `BorrowedOpenGLTexture` of its own moves to wgpu: `Gpu::new` takes the `GraphicsAPI`, `Gpu::draw` returns an `Image`.
 - An app with a `match` that lists every `scene::Look`, usually in `Mark.paint`, adds an arm for `Look::Cinder`. With no picture of its own yet, use that of `Look::Porcelain`.
 - `SetupLayout` with `material: 6` now shows the hearth instead of porcelain.
+- `scene::mark::Mark` has one more field, `adapt`. A `Mark` that lists every field ends with `..Mark::default()`.
 
 ## 0.18.0 to 0.19.0
 

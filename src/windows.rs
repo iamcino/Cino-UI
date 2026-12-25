@@ -331,6 +331,7 @@ fn frame_is_smooth(hwnd: HWND) -> bool {
 /// Keep the returned timer alive until the window closes. The callback maps
 /// config + state to the generated Slint `WindowFrame` property. Configuration
 /// is fixed for this binding; drop/rebind to change caption geometry or flags.
+/// The frame goes on again when Slint gives the component a new window.
 /// A lazy HWND is retried; native failures are logged and leave Slint callbacks
 /// usable (`native == false`). DWM hint failures never disable required clipping.
 #[must_use = "keep the binding timer alive for the lifetime of the window"]
@@ -349,8 +350,7 @@ pub fn bind_frame<C: slint::ComponentHandle + 'static>(
     };
     let weak = ui.as_weak();
     let timer = slint::Timer::default();
-    let mut installed = false;
-    let mut failed = false;
+    let mut fitted = Fitted::default();
     let mut previous = None;
     let mut repaint = Repaint::default();
     changed(
@@ -367,18 +367,19 @@ pub fn bind_frame<C: slint::ComponentHandle + 'static>(
         move || {
             let Some(ui) = weak.upgrade() else { return };
             let Some(raw) = crate::window::win32_handle(ui.window()) else {
+                fitted = Fitted::default();
                 return;
             };
             let hwnd = raw as HWND;
+            if fitted.due(raw, || has_frame(hwnd)) {
+                fitted.ok = apply_window_frame(raw, config.clone()).is_ok();
+                repaint = Repaint::default();
+            }
             let seen = unsafe { IsWindowVisible(hwnd) != 0 && IsIconic(hwnd) == 0 };
             if repaint.due(seen) {
                 ui.window().request_redraw();
             }
-            if !installed && !failed {
-                installed = apply_window_frame(raw, config.clone()).is_ok();
-                failed = !installed;
-            }
-            if !installed {
+            if !fitted.ok {
                 return;
             }
             // Skip cursor/hit-test polling while the window is hidden (tray)
@@ -410,6 +411,31 @@ pub fn bind_frame<C: slint::ComponentHandle + 'static>(
         },
     );
     timer
+}
+
+/// Whether a window of Windows carries the frame of the kit.
+fn has_frame(hwnd: HWND) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::GetPropW;
+    // SAFETY: reads a property; a window that is gone has none.
+    !unsafe { GetPropW(hwnd, FRAME_STATE_PROPERTY.as_ptr()) }.is_null()
+}
+
+/// The window the frame was put on last. An app may give its window back to Windows
+/// while it rests in the tray; Slint then opens a new one, which needs the frame again.
+#[derive(Default)]
+struct Fitted {
+    on: Option<isize>,
+    ok: bool,
+}
+
+impl Fitted {
+    /// Whether to put the frame on. A window that refused it is not asked twice. Windows
+    /// may give a new window the number of an old one, so the frame itself is looked for.
+    fn due(&mut self, window: isize, framed: impl FnOnce() -> bool) -> bool {
+        let due = self.on != Some(window) || (self.ok && !framed());
+        self.on = Some(window);
+        due
+    }
 }
 
 /// Slint draws the first frame while the window is still hidden, and Windows
@@ -603,18 +629,107 @@ impl std::fmt::Display for ChromeError {
 /// at HWND creation, so DWM reads `DWMWCP_ROUND` from the first frame on
 /// hosts where DWM rounds windows at all. The window region applied by
 /// `apply_chrome` is what makes the corners round everywhere, including
-/// hosts where DWM rounds nothing (no hardware GPU). `SLINT_BACKEND` still
-/// picks the renderer. Must run before the first Slint component is created;
-/// on failure Slint falls back to its default.
+/// hosts where DWM rounds nothing (no hardware GPU).
+///
+/// With `renderer-femtovg-wgpu` the window is drawn through Direct3D 12, or on the CPU
+/// where no graphics card takes it. `SLINT_BACKEND` and `WGPU_BACKEND` still win.
+/// Without it a PC named by [`safe_renderer`] draws on the CPU. Must run before
+/// the first Slint component is created; on failure Slint falls back to its
+/// default.
 pub fn select_backend() {
     use slint::winit_030::winit::platform::windows::{
         CornerPreference, WindowAttributesExtWindows,
     };
-    let _ = slint::BackendSelector::new()
-        .with_winit_window_attributes_hook(|attrs| {
+    let backend = || {
+        slint::BackendSelector::new().with_winit_window_attributes_hook(|attrs| {
             attrs.with_corner_preference(CornerPreference::Round)
         })
-        .select();
+    };
+    #[cfg(feature = "renderer-femtovg-wgpu")]
+    if std::env::var_os("SLINT_BACKEND").is_none() {
+        let on_card = graphics().is_some_and(|card| backend().require_wgpu_30(card).select().is_ok());
+        if on_card || backend().renderer_name("software".into()).select().is_ok() {
+            return;
+        }
+    }
+    if let Some(name) = safe_renderer() {
+        // Fails in an app built without the software renderer.
+        if backend().renderer_name(name.into()).select().is_ok() {
+            return;
+        }
+    }
+    let _ = backend().select();
+}
+
+/// The graphics card for an app with a `BackendSelector` of its own: pass it to
+/// `require_wgpu_30`, and on `None` ask for the renderer `software`. [`select_backend`]
+/// does both. The card is asked for through Direct3D 12 unless `WGPU_BACKEND` names
+/// something else, and it has started when this returns, so a driver that cannot is
+/// known before the window opens. All windows share it, and it stays until the program
+/// ends. An app that rests in the tray takes [`graphics_when_shown`] instead.
+#[cfg(feature = "renderer-femtovg-wgpu")]
+pub fn graphics() -> Option<slint::wgpu_30::WGPUConfiguration> {
+    use slint::wgpu_30::wgpu::Backends;
+    crate::gpu::open(Backends::from_env().unwrap_or(Backends::DX12), std::env::var_os("SLINT_WGPU_CPU").is_some())
+}
+
+/// As [`graphics`], but the card starts with each window and is given back when the window
+/// goes, for an app that rests in the tray. Pass it to `require_wgpu_30`. A driver that
+/// does not start is found out only then: showing the window or running the event loop
+/// returns an error. See the chapter on the tray in `docs/windows.en.md`.
+#[cfg(feature = "renderer-femtovg-wgpu")]
+pub fn graphics_when_shown() -> slint::wgpu_30::WGPUConfiguration {
+    use slint::wgpu_30::{wgpu::Backends, WGPUConfiguration, WGPUSettings};
+    let mut settings = WGPUSettings::default();
+    settings.backends = Backends::from_env().unwrap_or(Backends::DX12);
+    WGPUConfiguration::Automatic(settings)
+}
+
+/// The renderer to ask for on this PC, or `None` to leave the choice to Slint.
+///
+/// `Some("software")` where a screen runs on the graphics of AMD's Phoenix and
+/// Hawk Point processors (Radeon 740M, 760M, 780M) and the app draws with OpenGL
+/// (`renderer-femtovg`). Such windows were seen to stay empty there (780M, Ryzen 7
+/// 7840HS), and no error says so, so Slint cannot fall back by itself. Other AMD
+/// graphics keep the GPU: the same is not known of them. The app needs Slint's
+/// `renderer-software`. Always `None` with `renderer-femtovg-wgpu`, because Direct3D 12
+/// and Vulkan do work there, and when `SLINT_BACKEND` is set: whoever names a renderer
+/// gets it.
+///
+/// [`select_backend`] asks this already. An app with a `BackendSelector` of its
+/// own passes the name to `renderer_name`.
+pub fn safe_renderer() -> Option<&'static str> {
+    use windows_sys::Win32::Graphics::Gdi::{
+        EnumDisplayDevicesW, DISPLAY_DEVICEW, DISPLAY_DEVICE_ATTACHED_TO_DESKTOP,
+    };
+    if cfg!(feature = "renderer-femtovg-wgpu") || std::env::var_os("SLINT_BACKEND").is_some() {
+        return None;
+    }
+    (0..)
+        .map_while(|index| {
+            let mut device = DISPLAY_DEVICEW {
+                cb: std::mem::size_of::<DISPLAY_DEVICEW>() as u32,
+                ..Default::default()
+            };
+            // SAFETY: the pointer is to a local whose size is set.
+            let found = unsafe { EnumDisplayDevicesW(std::ptr::null(), index, &mut device, 0) };
+            (found != 0).then_some(device)
+        })
+        .filter(|device| device.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP != 0)
+        .any(|device| {
+            leaves_windows_empty(&String::from_utf16_lossy(&device.DeviceID))
+        })
+        .then_some("software")
+}
+
+/// Phoenix 1 and 2, Hawk Point 1 and 2, by PCI id. The name would not do: some
+/// drivers say only "AMD Radeon(TM) Graphics".
+fn leaves_windows_empty(device_id: &str) -> bool {
+    let id = device_id.to_ascii_uppercase();
+    id.contains("VEN_1002")
+        && ["DEV_15BF", "DEV_15C8", "DEV_1900", "DEV_1901"]
+            .iter()
+            .any(|chip| id.contains(chip))
 }
 
 /// Applies the window chrome as soon as the winit window exists. Slint
@@ -1932,6 +2047,34 @@ pub fn should_reduce_transparency() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_the_chips_that_leave_windows_empty_draw_on_the_cpu() {
+        for (id, empty) in [
+            (r"PCI\VEN_1002&DEV_15BF&SUBSYS_00000000&REV_C1", true), // Radeon 780M
+            (r"PCI\VEN_1002&DEV_1900&SUBSYS_00000000&REV_C1", true), // its successor
+            (r"PCI\VEN_1002&DEV_150E&SUBSYS_00000000&REV_C1", false), // Radeon 890M
+            (r"PCI\VEN_1002&DEV_747E&SUBSYS_00000000&REV_C8", false), // a card
+            (r"PCI\VEN_8086&DEV_1900&SUBSYS_00000000&REV_00", false), // not AMD
+            ("", false),
+        ] {
+            assert_eq!(leaves_windows_empty(id), empty, "{id}");
+        }
+    }
+
+    #[test]
+    fn a_window_made_again_gets_its_frame_again() {
+        let mut fitted = Fitted::default();
+        assert!(fitted.due(7, || false), "the first window");
+        fitted.ok = true;
+        assert!(!fitted.due(7, || true), "it keeps its frame");
+        assert!(fitted.due(9, || false), "another window");
+        fitted.ok = true;
+        assert!(fitted.due(9, || false), "a new window with the old number");
+        fitted.ok = false;
+        assert!(!fitted.due(9, || false), "a window that refused is left alone");
+        assert!(fitted.due(11, || false), "the one after it is asked again");
+    }
 
     #[test]
     fn a_window_that_comes_into_sight_is_drawn_again() {

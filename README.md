@@ -87,8 +87,8 @@ Chép thư mục [`examples/starter`](examples/starter) rồi sửa. Hoặc thê
 
 ```toml
 [dependencies]
-slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg", "accessibility", "compat-1-2"] }
-cino-ui = { version = "0.20.0", features = ["windows", "renderer-femtovg"] }
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg-wgpu", "renderer-software", "accessibility", "compat-1-2"] }
+cino-ui = { version = "0.20.0", features = ["windows", "renderer-femtovg-wgpu"] }
 
 [build-dependencies]
 slint-build = "1.19.1"

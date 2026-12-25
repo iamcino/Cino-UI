@@ -83,3 +83,27 @@ export component LogoProbe inherits Window {
         commands: "M 398 150 A 170 170 0 1 0 398 362 L 340 318 A 98 98 0 1 1 340 194 Z";
     }
 }
+
+// A page with a part near its end that unfolds: the page must follow it.
+export component RevealProbe inherits Window {
+    preferred-width: 600px;
+    preferred-height: 400px;
+    in-out property <bool> open: false;
+    out property <length> part-top: part.absolute-position.y;
+    out property <length> part-height: part.height;
+    out property <length> first-top: head.absolute-position.y;
+    public function unfold() {
+        root.open = true;
+        page.reveal(part.absolute-position.y, 200px);
+    }
+    public function back() { page.reveal(head.absolute-position.y, head.height); }
+    page := Page {
+        entrance: false;
+        head := Rectangle { height: 40px; }
+        Rectangle { height: 290px; }
+        part := Rectangle {
+            height: root.open ? 200px : 40px;
+            animate height { duration: 160ms; }
+        }
+    }
+}

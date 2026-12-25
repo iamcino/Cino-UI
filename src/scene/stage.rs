@@ -252,10 +252,12 @@ struct Live {
     cpu: Cpu,
     canvas: Option<Canvas>,
     before: Option<Canvas>,
-    #[cfg(feature = "gl")]
+    #[cfg(feature = "gpu")]
     gpu: Option<super::gpu::Gpu>,
     on_card: bool,
     dirty: bool,
+    /// What a frame costs on the CPU.
+    drawing: Duration,
 }
 
 /// Seconds a change of look takes.
@@ -289,13 +291,14 @@ impl Stage {
                 cpu: Cpu::default(),
                 canvas: None,
                 before: None,
-                #[cfg(feature = "gl")]
+                #[cfg(feature = "gpu")]
                 gpu: None,
                 on_card: false,
                 dirty: true,
+                drawing: Duration::ZERO,
             }),
         });
-        #[cfg(feature = "gl")]
+        #[cfg(feature = "gpu")]
         Inner::take_card(&inner);
         let stage = Self(inner);
         stage.waker()();
@@ -346,6 +349,13 @@ impl Stage {
     }
 }
 
+/// The time between two frames: that of the screen, at least 60 a second and at most
+/// 165, but never so short that `drawing` one leaves the window no time for anything else.
+fn pace(hertz: Option<f32>, drawing: Duration) -> Duration {
+    let screen = 1000.0 / hertz.unwrap_or(60.0).clamp(60.0, 165.0);
+    Duration::from_millis((drawing.as_secs_f32() * 1500.0).max(screen).min(16.0) as u64)
+}
+
 impl Inner {
     fn wake(weak: &Weak<Self>) {
         let Some(inner) = weak.upgrade() else { return };
@@ -356,7 +366,7 @@ impl Inner {
             live.last = Instant::now();
         }
         let weak = weak.clone();
-        inner.timer.start(TimerMode::Repeated, Duration::from_millis(16), move || {
+        inner.timer.start(TimerMode::Repeated, pace(None, Duration::ZERO), move || {
             if let Some(inner) = weak.upgrade() {
                 inner.tick();
             }
@@ -380,6 +390,12 @@ impl Inner {
             let mut live = self.live.borrow_mut();
             let live = &mut *live;
             live.collect(&wish, scale, &mut told);
+            // Until its programs are ready the CPU draws.
+            #[cfg(feature = "gpu")]
+            if !live.on_card && live.gpu.as_ref().is_some_and(|g| g.ready() == Some(true)) {
+                live.on_card = true;
+                live.dirty = true;
+            }
             // Nothing moves before there is something to see.
             let now = Instant::now();
             let dt = now.duration_since(live.last).as_secs_f32().min(0.05);
@@ -417,6 +433,8 @@ impl Inner {
                 if live.dirty && !live.on_card {
                     live.dirty = false;
                     told.push(Show::Scene(live.draw(&wish, scale)));
+                    // The slowest of the last frames counts, and is forgotten little by little.
+                    live.drawing = now.elapsed().max(live.drawing * 9 / 10);
                 }
             }
             moving || live.dirty
@@ -424,39 +442,46 @@ impl Inner {
         for show in told {
             (self.tell)(show);
         }
-        let on_card = self.live.borrow().on_card;
-        if on_card {
-            (self.window)(&mut |w| w.request_redraw());
-        }
+        let (on_card, drawing) = {
+            let live = self.live.borrow();
+            (live.on_card, live.drawing)
+        };
+        #[allow(unused_mut)]
+        let mut hertz = None;
+        (self.window)(&mut |w| {
+            if on_card {
+                w.request_redraw();
+            }
+            #[cfg(feature = "winit")]
+            {
+                hertz = crate::window::refresh_rate(w);
+            }
+        });
         if !goes_on {
             self.timer.stop();
+            return;
+        }
+        let pace = pace(hertz, if on_card { Duration::ZERO } else { drawing });
+        if self.timer.interval() != pace {
+            self.timer.set_interval(pace);
         }
     }
 
-    #[cfg(feature = "gl")]
+    #[cfg(feature = "gpu")]
     fn take_card(inner: &Rc<Self>) {
-        use slint::{GraphicsAPI, RenderingState};
+        use slint::RenderingState;
         let weak = Rc::downgrade(inner);
         (inner.window)(&mut |w| {
             let weak = weak.clone();
             let taken = w.set_rendering_notifier(move |state, api| {
                 let Some(inner) = weak.upgrade() else { return };
-                match (state, api) {
-                    (RenderingState::RenderingSetup, GraphicsAPI::NativeOpenGL { get_proc_address }) => {
-                        // SAFETY: the renderer has made its context current.
-                        let gl = unsafe { glow::Context::from_loader_function_cstr(|n| get_proc_address(n)) };
-                        let gpu = super::gpu::Gpu::new(Rc::new(gl));
-                        {
-                            let mut live = inner.live.borrow_mut();
-                            // A card that cannot run the scenes leaves them to the CPU.
-                            live.gpu = gpu.map_err(|e| eprintln!("cino-ui: {e}")).ok();
-                            live.on_card = live.gpu.is_some();
-                            live.dirty = true;
-                        }
+                match state {
+                    RenderingState::RenderingSetup => {
+                        inner.live.borrow_mut().gpu = super::gpu::Gpu::new(api);
                         Self::wake(&weak);
                     }
-                    (RenderingState::BeforeRendering, _) => inner.on_card(),
-                    (RenderingState::RenderingTeardown, _) => {
+                    RenderingState::BeforeRendering => inner.on_card(),
+                    RenderingState::RenderingTeardown => {
                         let mut live = inner.live.borrow_mut();
                         live.gpu = None;
                         live.on_card = false;
@@ -469,7 +494,7 @@ impl Inner {
         });
     }
 
-    #[cfg(feature = "gl")]
+    #[cfg(feature = "gpu")]
     fn on_card(&self) {
         let Some(wish) = (self.ask)() else { return };
         let scale = self.scale();
@@ -480,23 +505,11 @@ impl Inner {
                 return;
             };
             live.dirty = false;
-            let size = [(WIDTH * scale).round() as i32, (HEIGHT * scale).round() as i32];
-            let reveal = live.change.map(|t| super::gpu::Reveal {
-                middle: wish.from,
-                radius: spread(t),
-            });
-            gpu.draw(size, &director.pose, &live.pictures, &live.mark, reveal);
-            // SAFETY: the texture belongs to the renderer's own context and lives
-            // until the teardown, after which nothing is drawn with it.
-            unsafe {
-                slint::BorrowedOpenGLTextureBuilder::new_gl_2d_rgba_texture(
-                    gpu.texture().0,
-                    (size[0] as u32, size[1] as u32).into(),
-                )
-                .origin(slint::BorrowedOpenGLTextureOrigin::BottomLeft)
-                .build()
-            }
+            let size = [WIDTH, HEIGHT].map(|v| (v * scale).round() as u32);
+            let reveal = live.change.map(|t| super::gpu::Reveal { middle: wish.from, radius: spread(t) });
+            gpu.draw(size, &director.pose, &live.pictures, &live.mark, reveal)
         };
+        let Some(image) = image else { return };
         (self.tell)(Show::Scene(image));
     }
 }
@@ -538,7 +551,7 @@ impl Live {
             if got && (same || enough) {
                 if !first && !same {
                     self.before = self.canvas.take();
-                    #[cfg(feature = "gl")]
+                    #[cfg(feature = "gpu")]
                     if let Some(gpu) = &mut self.gpu {
                         gpu.keep();
                     }
@@ -650,7 +663,7 @@ fn thumb(look: Look, dark: bool) -> SharedPixelBuffer<Rgba8Pixel> {
 ///
 /// `let _stage = cino_ui::bind_setup!(ui, SetupStage, my_mark());`
 ///
-/// It takes the window's rendering notifier. With the `gl` feature the graphics
+/// It takes the window's rendering notifier. With the `gpu` feature the graphics
 /// card draws; otherwise, or where there is none, the CPU does.
 #[macro_export]
 macro_rules! bind_setup {
@@ -705,6 +718,14 @@ macro_rules! bind_setup {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn frames_follow_the_screen_but_leave_time_for_the_window() {
+        let ms = |hertz, drawing| pace(hertz, Duration::from_millis(drawing)).as_millis();
+        assert_eq!([ms(None, 0), ms(Some(60.0), 0), ms(Some(30.0), 0)], [16; 3]);
+        assert_eq!([ms(Some(120.0), 1), ms(Some(165.0), 1), ms(Some(500.0), 1)], [8, 6, 6]);
+        assert_eq!([ms(Some(165.0), 6), ms(Some(165.0), 30)], [9, 16]);
+    }
 
     fn wish(look: Look, state: State) -> Wish {
         Wish { look, dark: false, state, progress: -1.0, reduced: false, sounds: true, from: [0.0; 2] }

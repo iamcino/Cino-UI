@@ -14,8 +14,8 @@ This page takes you from an empty folder to a running app, then explains the cho
 
 ```toml
 [dependencies]
-slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg", "accessibility", "compat-1-2"] }
-cino-ui = { version = "0.20.0", features = ["windows", "renderer-femtovg"] }
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg-wgpu", "renderer-software", "accessibility", "compat-1-2"] }
+cino-ui = { version = "0.20.0", features = ["windows", "renderer-femtovg-wgpu"] }
 
 [build-dependencies]
 slint-build = "1.19.1"
@@ -31,11 +31,11 @@ The kit's features:
 | `runtime` | Always on by default. Colours, `bootstrap!`, accessibility, the tray icon |
 | `winit` | You drag, resize or minimise a frameless window from Rust |
 | `windows` | The app runs on Windows. Window frame, Mica, glass, reading system settings. Brings `winit` |
-| `renderer-femtovg`, `renderer-skia`, `renderer-software` | Picks how it draws, see [Pick a renderer](#pick-a-renderer) |
+| `renderer-femtovg-wgpu`, `renderer-femtovg`, `renderer-skia`, `renderer-software` | Picks how it draws, see [Pick a renderer](#pick-a-renderer) |
 | `android` | You want light touch feedback on Android |
 | `render` | You draw screens to PNG files without a display |
 | `materials` | You use porcelain, glass, paper and ink, or their sounds. See [Materials and sounds](materials.en.md) |
-| `gl` | The graphics card draws the scenes of the [setup window](setup.en.md) and the [charts](charts.en.md). Brings `materials` and `renderer-femtovg` |
+| `gpu` | The graphics card draws the scenes of the [setup window](setup.en.md) and the [charts](charts.en.md). Brings `materials` and `renderer-femtovg-wgpu`. The old name `gl` still works |
 
 The `windows` feature does nothing on other systems, so one line is enough.
 
@@ -142,11 +142,12 @@ If you use the `prefs::Appearance` struct, note that `..Default::default()` leav
 
 | Renderer | Good | Less good |
 |---|---|---|
-| `renderer-femtovg` | Small, uses the GPU. Yeager and UDM use it | Does not blur what is behind a glass card |
+| `renderer-femtovg-wgpu` | Uses the GPU through Direct3D 12 on Windows, Metal on macOS, Vulkan on Linux. The one to take | Does not blur what is behind a glass card. About 3.5 MB more in the exe than OpenGL |
+| `renderer-femtovg` | Small, uses the GPU through OpenGL | Windows stay empty on some computers (Radeon 780M). No `gpu` |
 | `renderer-skia` | Every glass effect inside the app. Run with `SLINT_BACKEND=winit-skia` | Larger exe, slow build, needs a C++ toolchain |
 | `renderer-software` | Needs no GPU | Uses the CPU when scrolling and animating |
 
-Turn on the same renderer in both `slint` and `cino-ui`. If in doubt, turn on FemtoVG together with `renderer-software`: Slint tries the graphics card first and uses the CPU when that fails.
+Turn on the same renderer in both `slint` and `cino-ui`. If in doubt, turn on `renderer-femtovg-wgpu` together with `renderer-software` and call `windows::select_backend()`: a graphics card that starts is used, otherwise the CPU draws.
 
 ## Slint edition
 

@@ -19,6 +19,32 @@ Kit vẽ toàn bộ khung, nhưng Windows vẫn hiểu đâu là thanh tiêu đ�
 cino_ui::windows::select_backend();
 ```
 
+Với `renderer-femtovg-wgpu`, hàm này mở card đồ hoạ qua Direct3D 12 trước khi có cửa sổ. Không có card hoặc driver không chạy được thì CPU vẽ, nên app cần cả `renderer-software`. App tự dùng `slint::BackendSelector` thì đưa kết quả của `windows::graphics()` vào `require_wgpu_30`, nhận `None` thì chọn renderer `software`.
+
+App còn dùng OpenGL (`renderer-femtovg`) thì hàm chọn CPU trên Radeon 740M, 760M, 780M tích hợp, vì cửa sổ OpenGL trống ở đó; `BackendSelector` riêng thì hỏi `windows::safe_renderer()`.
+
+**App nằm ở khay** có thể trả card lại khi không mở cửa sổ nào. `select_backend()` giữ card, nên cửa sổ sau mở ra ngay, nhưng driver luôn chiếm khoảng 90 MB bộ nhớ. `windows::graphics_when_shown()` thì chỉ mở card cùng cửa sổ:
+
+```rust
+// Trước mọi cửa sổ, và trước khi có thread khác.
+unsafe { std::env::set_var("SLINT_DESTROY_WINDOW_ON_HIDE", "1") };
+slint::BackendSelector::new()
+    .backend_name("winit".into())
+    .require_wgpu_30(cino_ui::windows::graphics_when_shown())
+    .select()?;
+
+// Sau khi ẩn cửa sổ:
+cino_ui::material::forget();
+```
+
+| Bộ nhớ riêng, Radeon RX 7600 XT / 780M | Ở khay lúc đầu | Mở cửa sổ | Đóng lại |
+|---|---|---|---|
+| Giữ card | 103 / 105 MB | 237 / 303 MB | 237 / 303 MB |
+| Trả card | 13 / 13 MB | 229 / 285 MB | 31 tới 160 / 215 tới 251 MB |
+| CPU | 13 / 13 MB | 45 / 49 MB | 26 / 27 MB |
+
+Vậy phần lợi chắc chắn là tới khi mở cửa sổ đầu tiên; sau đó trả lại bao nhiêu là tuỳ driver (đo 2,5 giây sau khi đóng). App cần nhẹ cả ngày thì vẽ bằng CPU. Mỗi lần mở lại cửa sổ mất 0,5 tới 0,9 giây thay vì 30 ms. Ở cách này CPU không tự vẽ thay: nếu lúc hiện cửa sổ hoặc chạy event loop báo lỗi, hãy mở lại app với `SLINT_BACKEND=winit-software`. App có khung riêng cần `bind_frame` từ 0.20.0, bản này gắn khung cho mỗi cửa sổ mới.
+
 **2. Trong `.slint`,** cho cửa sổ một thuộc tính `frame` và truyền nó cho cả `WindowShell`, `AppLayout` (hoặc `TitleBar`) và `ResizeFrame`:
 
 ```slint

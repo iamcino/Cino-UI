@@ -1,6 +1,8 @@
 // The drop of liquid glass, one in a window. Rust moves it and bends the picture under
 // it (`bind_drops!`, src/live/drop.rs). Ordinary controls use it by themselves in the
 // Glass material; `Material.drops` says whether it is there.
+//
+// The drop is a picture that lies over the window, in `DropLayer`. `WindowShell` has one.
 
 export struct DropPlace {
     // From `Drops.join()`.
@@ -30,6 +32,16 @@ export global Drops {
     in property <bool> lit: false;
     in property <int> id: 0;
     in property <float> lift: 0;
+    // Neither the drop nor the key under it is to be seen: Rust looks at the window.
+    in property <bool> bare: false;
+    // The drop itself, and where it goes from the window's corner in logical pixels.
+    in property <image> picture;
+    in property <float> at-x;
+    in property <float> at-y;
+    in property <float> at-width;
+    in property <float> at-height;
+    // How many `DropLayer`s there are. Without one there is nowhere to show the drop.
+    in-out property <int> layers: 0;
     // A new number for each part that uses it.
     pure callback join() -> int;
     callback place(DropPlace);
@@ -38,6 +50,25 @@ export global Drops {
     callback ring(float, float, float, float, float, float);
     // How much of the resting key shows: it hides while the drop is up.
     public pure function rest(id: int) -> float {
-        return id > 0 && root.id == id ? 1 - root.lift : 1;
+        return id > 0 && root.id == id ? (root.bare ? 0 : 1 - root.lift) : 1;
+    }
+}
+
+// Where a window shows its drop. A window without `WindowShell` puts one last, over
+// everything else; of several only one shows it.
+export component DropLayer inherits Rectangle {
+    property <int> number;
+    init => {
+        Drops.layers += 1;
+        root.number = Drops.layers;
+    }
+    if Drops.lit && !Drops.bare && Drops.at-width > 0 && root.number == Drops.layers: Image {
+        x: Drops.at-x * 1px - root.absolute-position.x;
+        y: Drops.at-y * 1px - root.absolute-position.y;
+        width: Drops.at-width * 1px;
+        height: Drops.at-height * 1px;
+        source: Drops.picture;
+        image-fit: ImageFit.fill;
+        accessible-role: none;
     }
 }

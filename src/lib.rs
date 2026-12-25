@@ -31,6 +31,8 @@ pub mod chart;
 pub mod color;
 #[cfg(feature = "render")]
 pub mod render;
+#[cfg(feature = "renderer-femtovg-wgpu")]
+mod gpu;
 pub mod haptics;
 pub mod layout;
 #[cfg(feature = "runtime")]

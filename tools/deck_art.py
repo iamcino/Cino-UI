@@ -87,7 +87,7 @@ def main():
     raw = {}
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(
-            ["cargo", "test", "--release", "--features", "gl", "--lib", "deck_art", "--", "--ignored"],
+            ["cargo", "test", "--release", "--features", "gpu", "--lib", "deck_art", "--", "--ignored"],
             cwd=ROOT, check=True, env={**os.environ, "DECK_ART": tmp},
         )
         for path in pathlib.Path(tmp).glob("*.rgba"):

@@ -274,7 +274,7 @@ pub(crate) fn frame(pose: &Pose, mark: &Mark) -> Frame {
                 ops.push(Op::Shapes(s));
             }
         }
-        the_mark(&mut ops, pose, mark, since, gone, ring);
+        the_mark(&mut ops, pose, &mark.on(pose.look), since, gone, ring);
         if pose.look == Look::Paper {
             ops.push(Op::Shapes(cranes(t, away, pose.dark)));
         }

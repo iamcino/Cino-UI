@@ -9,6 +9,7 @@
 // backdrop-blur is Skia only; under femtovg glass surfaces keep tint and rim
 // without blur.
 
+import { DropLayer } from "drop.slint";
 import { Material, MaterialGround } from "material.slint";
 import { Theme } from "theme.slint";
 import { Lang } from "lang.slint";
@@ -335,6 +336,7 @@ export component WindowShell inherits Rectangle {
     clip: true;
     if root.ground && Material.drawn: MaterialGround { x: 0px; y: 0px; width: root.width; height: root.height; }
     @children
+    DropLayer { x: 0px; y: 0px; width: 0px; height: 0px; }
 }
 
 // A strip along an edge of the frameless window that starts a resize.

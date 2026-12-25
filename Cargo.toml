@@ -22,9 +22,11 @@ default = ["runtime"]
 runtime = ["dep:slint"]
 # Frameless window helpers (drag / resize / minimize, native handle).
 # Renderer choice belongs to the consumer: `winit` pulls no renderer.
-# Pick one via `renderer-femtovg`, `renderer-skia`, or `renderer-software`.
+# Pick one via `renderer-femtovg-wgpu`, `renderer-skia`, or `renderer-software`.
+# `renderer-femtovg` is the same on OpenGL, for systems older than Windows 11.
 winit = ["runtime", "slint/unstable-winit-030", "slint/raw-window-handle-06", "dep:raw-window-handle"]
 renderer-femtovg = ["slint/renderer-femtovg"]
+renderer-femtovg-wgpu = ["slint/renderer-femtovg-wgpu", "slint/unstable-wgpu-30"]
 renderer-skia = ["slint/renderer-skia"]
 renderer-software = ["slint/renderer-software"]
 # Headless renders of an app's screens to PNG + sidecar JSON (`cino_ui::render`),
@@ -38,15 +40,16 @@ android = ["dep:jni", "dep:ndk-context"]
 # The four materials (`cino_ui::material`) and their sounds (`cino_ui::sound`),
 # both computed: no pictures and no audio files.
 materials = ["runtime"]
-# The scenes on the graphics card, inside Slint's FemtoVG renderer; without
-# it, or on the software renderer, the same scenes are drawn by the CPU.
-gl = ["materials", "renderer-femtovg", "dep:glow"]
+# Scenes, charts and the drop of glass on the graphics card, beside Slint's FemtoVG
+# renderer on wgpu: Direct3D 12 on Windows, Metal on macOS, Vulkan on Linux. Without
+# it, or on the software renderer, the CPU draws the same scenes.
+gpu = ["materials", "renderer-femtovg-wgpu"]
+# The name before 0.20, when this was OpenGL.
+gl = ["gpu"]
 
 [dependencies]
 slint = { version = "1.19.1", optional = true, default-features = false, features = ["std", "compat-1-2"] }
 raw-window-handle = { version = "0.6.2", optional = true }
-# OpenGL calls for `gl`, the version FemtoVG already brings.
-glow = { version = "0.18.0", optional = true }
 # PNG encoder for `render` (already in Slint's own dependency tree).
 png = { version = "0.18.1", optional = true }
 

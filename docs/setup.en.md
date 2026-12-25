@@ -9,11 +9,11 @@ There is no "Next, Next, Finish".
 ## Connect it
 
 ```toml
-slint = { version = "1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2"] }
-cino-ui = { version = "0.20.0", features = ["windows", "gl", "renderer-software"] }
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg-wgpu", "renderer-software", "accessibility", "compat-1-2"] }
+cino-ui = { version = "0.20.0", features = ["windows", "gpu", "renderer-software"] }
 ```
 
-`gl` lets the graphics card draw the scene. On a computer without a suitable card the CPU draws the same scene.
+`gpu` lets the graphics card draw the scene. On a computer without a suitable card the CPU draws the same scene.
 
 ```slint
 import { SetupLayout, SetupState, Material, Lang } from "@cino-ui";
@@ -93,6 +93,36 @@ let mark = Mark {
 ```
 
 If you have your own drawings, return them from `paint`: three for each material, `Mold` (no colour yet), `Body` and `Tip` (the last piece). `hat` and `snow` place the Christmas hat and snow; `None` leaves them out. The wrapping paper prints this mark by itself.
+
+To let the mark stand elsewhere in each scene, use `adapt`: it gets the `Look` and changes the bars, the line of colour, hat and snow for that scene. With drawings of your own, `paint` gets the `Look` already, so `adapt` only has to change `flow`, `hat` and `snow` to match.
+
+```rust
+use cino_ui::scene::{mark::Mark, Look};
+use std::sync::Arc;
+
+let mark = Mark {
+    adapt: Some(Arc::new(|look, mark| {
+        if look == Look::Tet {
+            // Above the roof.
+            mark.bars.iter_mut().for_each(|b| (b.from[1], b.to[1]) = (b.from[1] - 36.0, b.to[1] - 36.0));
+            mark.flow.iter_mut().for_each(|p| p[1] -= 36.0);
+        }
+    })),
+    ..Mark::default()
+};
+```
+
+A mark inside these areas covers none of the objects of the scene once the work is done. The numbers are x, y in the square of 256.
+
+| `material` | Scene | From | To | Objects outside it |
+|---|---|---|---|---|
+| 0 | Porcelain | 20, 52 | 196, 220 | cloud, swan, bamboo |
+| 1 | Glass | 8, 8 | 248, 248 | none |
+| 2 | Paper | 48, 28 | 248, 248 | paper cranes |
+| 3 | Ink | 20, 68 | 248, 228 | birds, boat |
+| 4 | Christmas | 8, 8 | 248, 200 | sleigh, house |
+| 5 | Tết | 8, 8 | 174, 176 | roof, pole, blossom |
+| 6 | Cinder | 8, 8 | 248, 176 | kettle |
 
 Tray icons can be made from the same `Mark`, see [Windows](windows.en.md#tray-icon).
 
