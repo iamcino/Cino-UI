@@ -90,7 +90,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for tool in drift_check sync_vendor kit_version gate_check contrast a11y_check upgrade_check fluent_icons font_pack feature_check shadow_check lock_check deps_update github_release web_tokens web_fonts line_svg web_icons web_email docs_check theme ci_scope; do
+          for tool in drift_check sync_vendor kit_version gate_check contrast a11y_check upgrade_check fluent_icons font_pack feature_check shadow_check lock_check deps_update github_release web_tokens web_materials web_fonts line_svg web_icons web_email docs_check theme ci_scope; do
             python "tools/$tool.py" --selftest
           done
       - name: Presentations (needs Pillow and python-pptx)
@@ -105,6 +105,8 @@ jobs:
         run: python tools/a11y_check.py
       - name: Web tokens match the theme
         run: python tools/web_tokens.py --check
+      - name: Web materials match the themes
+        run: python tools/web_materials.py --check
       - name: Line glyph SVGs match the icon parts
         run: python tools/line_svg.py --check
       - name: Web icons match the kit's icons

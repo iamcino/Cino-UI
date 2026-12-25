@@ -44,7 +44,7 @@ python tools/theme.py next cinder
 3. **Write the theory.** `themes/<id>/theory.md`: story, objects, reactions, colour, what is forbidden.
 4. **Make a sample and get a yes.** Draw it light, dark and under a hand. Until the owner agrees, nothing goes into the kit. Then write their yes in `approved`.
 5. **Fill in the numbers.** Colours, corners and times in `theme.json`. It is the only source; `theme.py sync` writes `ui/theme-data.slint` from it.
-6. **Build the whole set.** Painter, sound, charts, setup, web.
+6. **Build the whole set.** Painter, sound, charts, setup, web. For the web, write the reaction in `themes/<id>/web.css`, then run `tools/web_materials.py draw`.
 7. **Pass the gate, look at a real machine.** Then set `state` to `done`.
 8. **Keep the lesson.** Each complaint of the owner becomes a line under "Lessons" or "Never". A lesson that holds for every theme goes to `tools/skills`.
 

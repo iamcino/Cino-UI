@@ -1,0 +1,127 @@
+/* cino-ui web, the material Porcelain. Written by tools/web_materials.py from
+   themes/porcelain/theme.json and web.css: do not edit it here. Load it after material.css,
+   and turn it on with <html data-cino-material="porcelain">. */
+
+@media not (forced-colors: active) {
+:root[data-cino-material="porcelain"][data-cino-material] {
+  --cino-r-control: 14px;
+  --cino-r-group: 18px;
+  --cino-r-hero: 18px;
+  --cino-r-popup: 13px;
+}
+:root[data-cino-material="porcelain"][data-cino-material] {
+  --cino-window-bg: #19213b;
+  --cino-sidebar-bg: #19213b;
+  --cino-group: #19213b;
+  --cino-group-alt: color-mix(in srgb, #eff3fa 5%, #19213b);
+  --cino-label: #eff3fa;
+  --cino-label2: #a9b4c6;
+  --cino-label3: #a9b4c6;
+  --cino-separator: color-mix(in srgb, #a9b4c6 26%, transparent);
+  --cino-control-off-ring: #a9b4c6;
+  --cino-sidebar-sel: color-mix(in srgb, #2f62c4 14%, transparent);
+  --cino-sidebar-hover: color-mix(in srgb, #eff3fa 7%, transparent);
+  --cino-accent: #2f62c4;
+  --cino-accent-fill: #2f62c4;
+  --cino-accent-text: #86b2ff;
+  --cino-on-accent: #ffffff;
+  --cino-pill-primary-bg: #2f62c4;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #86b2ff;
+  --cino-pill-bg: #19213b;
+  --cino-pill-edge: color-mix(in srgb, #a9b4c6 26%, transparent);
+  --cino-sky: #eff3fa;
+  --cino-sky2: #a9b4c6;
+  --cino-piece-card: url("art/card-porcelain-dark.webp");
+  --cino-piece-off: url("art/off-porcelain-dark.webp");
+  --cino-piece-key: url("art/key-porcelain-dark.webp");
+  --cino-piece-well: url("art/well-porcelain-dark.webp");
+  --cino-painting: url("art/painting-porcelain-dark.webp");
+  color-scheme: dark;
+}
+:root[data-cino-material="porcelain"][data-cino-material][data-theme="light"] {
+  --cino-window-bg: #fbfcfe;
+  --cino-sidebar-bg: #fbfcfe;
+  --cino-group: #fbfcfe;
+  --cino-group-alt: color-mix(in srgb, #101a2b 5%, #fbfcfe);
+  --cino-label: #101a2b;
+  --cino-label2: #4c5a70;
+  --cino-label3: #4c5a70;
+  --cino-separator: color-mix(in srgb, #4c5a70 26%, transparent);
+  --cino-control-off-ring: #4c5a70;
+  --cino-sidebar-sel: color-mix(in srgb, #1650b8 14%, transparent);
+  --cino-sidebar-hover: color-mix(in srgb, #101a2b 7%, transparent);
+  --cino-accent: #1650b8;
+  --cino-accent-fill: #1650b8;
+  --cino-accent-text: #1650b8;
+  --cino-on-accent: #ffffff;
+  --cino-pill-primary-bg: #1650b8;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #1650b8;
+  --cino-pill-bg: #fbfcfe;
+  --cino-pill-edge: color-mix(in srgb, #4c5a70 26%, transparent);
+  --cino-sky: #101a2b;
+  --cino-sky2: #4c5a70;
+  --cino-piece-card: url("art/card-porcelain-light.webp");
+  --cino-piece-off: url("art/off-porcelain-light.webp");
+  --cino-piece-key: url("art/key-porcelain-light.webp");
+  --cino-piece-well: url("art/well-porcelain-light.webp");
+  --cino-painting: url("art/painting-porcelain-light.webp");
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-cino-material="porcelain"][data-cino-material]:not([data-theme]) {
+    --cino-window-bg: #fbfcfe;
+    --cino-sidebar-bg: #fbfcfe;
+    --cino-group: #fbfcfe;
+    --cino-group-alt: color-mix(in srgb, #101a2b 5%, #fbfcfe);
+    --cino-label: #101a2b;
+    --cino-label2: #4c5a70;
+    --cino-label3: #4c5a70;
+    --cino-separator: color-mix(in srgb, #4c5a70 26%, transparent);
+    --cino-control-off-ring: #4c5a70;
+    --cino-sidebar-sel: color-mix(in srgb, #1650b8 14%, transparent);
+    --cino-sidebar-hover: color-mix(in srgb, #101a2b 7%, transparent);
+    --cino-accent: #1650b8;
+    --cino-accent-fill: #1650b8;
+    --cino-accent-text: #1650b8;
+    --cino-on-accent: #ffffff;
+    --cino-pill-primary-bg: #1650b8;
+    --cino-sel-outline: transparent;
+    --cino-focus-ring: #1650b8;
+    --cino-pill-bg: #fbfcfe;
+    --cino-pill-edge: color-mix(in srgb, #4c5a70 26%, transparent);
+    --cino-sky: #101a2b;
+    --cino-sky2: #4c5a70;
+    --cino-piece-card: url("art/card-porcelain-light.webp");
+    --cino-piece-off: url("art/off-porcelain-light.webp");
+    --cino-piece-key: url("art/key-porcelain-light.webp");
+    --cino-piece-well: url("art/well-porcelain-light.webp");
+    --cino-painting: url("art/painting-porcelain-light.webp");
+    color-scheme: light;
+  }
+}
+/* A small sample of it, whatever the page is made of. */
+.cino-tile[data-cino-set-material="porcelain"] {
+  --cino-tile: url("art/tile-porcelain-dark.webp");
+}
+:root[data-theme="light"] .cino-tile[data-cino-set-material="porcelain"] {
+  --cino-tile: url("art/tile-porcelain-light.webp");
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .cino-tile[data-cino-set-material="porcelain"] {
+    --cino-tile: url("art/tile-porcelain-light.webp");
+  }
+}
+/* Cobalt floods under the glaze from the finger and stops short of the edge, as glaze does. */
+:root[data-cino-material="porcelain"] .cino-touch { inset: 4px; border-radius: 9px; }
+:root[data-cino-material="porcelain"] .cino-touch > i {
+  background: radial-gradient(closest-side, var(--cino-accent-fill) 25%, transparent);
+  animation: cino-flood 0.7s cubic-bezier(0.1, 0.6, 0.3, 1);
+}
+@keyframes cino-flood {
+  0% { transform: scale(0); opacity: 0.55; }
+  60% { opacity: 0.35; }
+  to { transform: none; opacity: 0; }
+}
+}

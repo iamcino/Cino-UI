@@ -6,6 +6,11 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- Bảy chất liệu cho web: thêm `data-cino-material` vào `<html>` là nút, thẻ, ô nhập, công tắc của `app.css` và `components.css` làm bằng sứ, kính, giấy, mực, len Noel, sơn mài Tết hoặc than, sáng và tối. Mỗi chất liệu phản ứng khi chạm theo cách của nó, giọt kính bẻ cong hình thật bên dưới (Chrome, Edge), Cinder có năm màu lửa. Trình duyệt chỉ tải hình của chất liệu đang dùng. Xem `docs/web-materials.md`. / Seven materials for the web: `data-cino-material` on `<html>` makes the buttons, cards, fields and switches of `app.css` and `components.css` of porcelain, glass, paper, ink, Christmas wool, Tết lacquer or coal, light and dark. Each answers a touch in its own way, the drop of glass really bends what lies under it (Chrome, Edge), Cinder has five flames. A browser downloads the pictures of the material in use only. See `docs/web-materials.en.md`.
+- `<cino-holder>` cho web: một số lượng là đồ vật trong bình gạo, hũ kẹo, túi cà phê, lọ mực, hộp bánh, bao lì xì hoặc bếp than, rơi vào và nhảy ra khi số đổi. App mẫu: `web/examples/budget.html`. / `<cino-holder>` for the web: an amount as things in a jar of rice, a jar of sweets, a bag of coffee, a bottle of ink, a box of biscuits, a lucky money envelope or a coal stove, falling in and jumping out as the number changes. Sample app: `web/examples/budget.html`.
+
 ## [0.19.0] - 2026-12-25
 
 ### Added

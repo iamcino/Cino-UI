@@ -44,7 +44,7 @@ Lệnh `next` xem các file rồi nói bước đang dở. Bước 1 và 4 là c
 3. **Viết theory.** `themes/<tên>/theory.md`: câu chuyện, đồ vật, phản ứng, màu, điều cấm.
 4. **Làm mẫu và duyệt.** Vẽ bản sáng, bản tối và lúc chạm. Owner chưa đồng ý thì chưa đụng tới kit. Khi đồng ý, ghi lại vào `approved`.
 5. **Điền số.** Màu, bo góc, thời gian vào `theme.json`. Đây là nguồn duy nhất, `theme.py sync` viết ra `ui/theme-data.slint`.
-6. **Dựng đủ bộ.** Phần vẽ, âm thanh, biểu đồ, bộ cài, web.
+6. **Dựng đủ bộ.** Phần vẽ, âm thanh, biểu đồ, bộ cài, web. Phần web: viết phản ứng vào `themes/<tên>/web.css` rồi chạy `tools/web_materials.py draw`.
 7. **Qua cổng, xem trên máy thật.** Rồi đổi `state` thành `done`.
 8. **Giữ bài học.** Mỗi lời chê của owner thành một dòng trong "Lessons" hoặc "Never". Bài học đúng cho mọi theme thì đưa vào `tools/skills`.
 

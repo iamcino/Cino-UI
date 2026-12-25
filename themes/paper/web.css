@@ -1,0 +1,19 @@
+/* The corner is lifted and laid down again. */
+:root[data-cino-material="paper"] .cino-touch > i {
+  left: auto;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border-radius: 0;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cino-group) 60%, var(--cino-label)) 0, color-mix(in srgb, var(--cino-group) 92%, var(--cino-accent-fill)) 14% 50%, transparent 50.5%);
+  transform-origin: 100% 100%;
+  animation: cino-fold 0.55s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+@keyframes cino-fold {
+  0% { transform: scale(0); }
+  35%, 60% { transform: none; }
+  to { transform: scale(0); }
+}

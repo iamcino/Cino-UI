@@ -1,0 +1,151 @@
+/* cino-ui web, the material Glass. Written by tools/web_materials.py from
+   themes/glass/theme.json and web.css: do not edit it here. Load it after material.css,
+   and turn it on with <html data-cino-material="glass">. */
+
+@media not (forced-colors: active) {
+:root[data-cino-material="glass"][data-cino-material] {
+  --cino-r-control: 14px;
+  --cino-r-group: 18px;
+  --cino-r-hero: 18px;
+  --cino-r-popup: 13px;
+}
+:root[data-cino-material="glass"][data-cino-material] {
+  --cino-window-bg: #181d3c;
+  --cino-sidebar-bg: #181d3c;
+  --cino-group: #181d3c;
+  --cino-group-alt: color-mix(in srgb, #f4f7fd 5%, #181d3c);
+  --cino-label: #f4f7fd;
+  --cino-label2: #dbe2ee;
+  --cino-label3: #dbe2ee;
+  --cino-separator: color-mix(in srgb, #dbe2ee 26%, transparent);
+  --cino-control-off-ring: #dbe2ee;
+  --cino-sidebar-sel: color-mix(in srgb, #55adff 14%, transparent);
+  --cino-sidebar-hover: color-mix(in srgb, #f4f7fd 7%, transparent);
+  --cino-accent: #55adff;
+  --cino-accent-fill: #55adff;
+  --cino-accent-text: #9fd0ff;
+  --cino-on-accent: #04101f;
+  --cino-pill-primary-bg: #55adff;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #9fd0ff;
+  --cino-pill-bg: #181d3c;
+  --cino-pill-edge: color-mix(in srgb, #dbe2ee 26%, transparent);
+  --cino-sky: #f4f7fd;
+  --cino-sky2: #dbe2ee;
+  --cino-piece-card: url("art/card-glass-dark.webp");
+  --cino-piece-off: url("art/off-glass-dark.webp");
+  --cino-piece-key: url("art/key-glass-dark.webp");
+  --cino-piece-well: url("art/well-glass-dark.webp");
+  --cino-painting: url("art/painting-glass-dark.webp");
+  color-scheme: dark;
+}
+:root[data-cino-material="glass"][data-cino-material][data-theme="light"] {
+  --cino-window-bg: #fafbff;
+  --cino-sidebar-bg: #fafbff;
+  --cino-group: #fafbff;
+  --cino-group-alt: color-mix(in srgb, #0e1626 5%, #fafbff);
+  --cino-label: #0e1626;
+  --cino-label2: #2b3547;
+  --cino-label3: #2b3547;
+  --cino-separator: color-mix(in srgb, #2b3547 26%, transparent);
+  --cino-control-off-ring: #2b3547;
+  --cino-sidebar-sel: color-mix(in srgb, #0a58d8 14%, transparent);
+  --cino-sidebar-hover: color-mix(in srgb, #0e1626 7%, transparent);
+  --cino-accent: #0a58d8;
+  --cino-accent-fill: #0a58d8;
+  --cino-accent-text: #0a50c4;
+  --cino-on-accent: #ffffff;
+  --cino-pill-primary-bg: #0a58d8;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #0a50c4;
+  --cino-pill-bg: #fafbff;
+  --cino-pill-edge: color-mix(in srgb, #2b3547 26%, transparent);
+  --cino-sky: #0e1626;
+  --cino-sky2: #2b3547;
+  --cino-off-ring: rgb(43 53 71 / 0.26);
+  --cino-piece-card: url("art/card-glass-light.webp");
+  --cino-piece-off: url("art/off-glass-light.webp");
+  --cino-piece-key: url("art/key-glass-light.webp");
+  --cino-piece-well: url("art/well-glass-light.webp");
+  --cino-painting: url("art/painting-glass-light.webp");
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-cino-material="glass"][data-cino-material]:not([data-theme]) {
+    --cino-window-bg: #fafbff;
+    --cino-sidebar-bg: #fafbff;
+    --cino-group: #fafbff;
+    --cino-group-alt: color-mix(in srgb, #0e1626 5%, #fafbff);
+    --cino-label: #0e1626;
+    --cino-label2: #2b3547;
+    --cino-label3: #2b3547;
+    --cino-separator: color-mix(in srgb, #2b3547 26%, transparent);
+    --cino-control-off-ring: #2b3547;
+    --cino-sidebar-sel: color-mix(in srgb, #0a58d8 14%, transparent);
+    --cino-sidebar-hover: color-mix(in srgb, #0e1626 7%, transparent);
+    --cino-accent: #0a58d8;
+    --cino-accent-fill: #0a58d8;
+    --cino-accent-text: #0a50c4;
+    --cino-on-accent: #ffffff;
+    --cino-pill-primary-bg: #0a58d8;
+    --cino-sel-outline: transparent;
+    --cino-focus-ring: #0a50c4;
+    --cino-pill-bg: #fafbff;
+    --cino-pill-edge: color-mix(in srgb, #2b3547 26%, transparent);
+    --cino-sky: #0e1626;
+    --cino-sky2: #2b3547;
+    --cino-off-ring: rgb(43 53 71 / 0.26);
+    --cino-piece-card: url("art/card-glass-light.webp");
+    --cino-piece-off: url("art/off-glass-light.webp");
+    --cino-piece-key: url("art/key-glass-light.webp");
+    --cino-piece-well: url("art/well-glass-light.webp");
+    --cino-painting: url("art/painting-glass-light.webp");
+    color-scheme: light;
+  }
+}
+/* A small sample of it, whatever the page is made of. */
+.cino-tile[data-cino-set-material="glass"] {
+  --cino-tile: url("art/tile-glass-dark.webp");
+}
+:root[data-theme="light"] .cino-tile[data-cino-set-material="glass"] {
+  --cino-tile: url("art/tile-glass-light.webp");
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .cino-tile[data-cino-set-material="glass"] {
+    --cino-tile: url("art/tile-glass-light.webp");
+  }
+}
+/* A ring of light runs out from the finger. material.js adds the drop that bends what lies under it. */
+:root[data-cino-material="glass"] .cino-touch > i {
+  background:
+    radial-gradient(closest-side, transparent 60%, rgb(255 255 255 / 0.6) 80%, color-mix(in srgb, var(--cino-accent-text) 30%, transparent) 90%, transparent),
+    radial-gradient(closest-side, color-mix(in srgb, var(--cino-accent-fill) 22%, transparent), transparent 70%);
+  animation: cino-ripple 0.52s cubic-bezier(0.12, 0.62, 0.32, 1);
+}
+@keyframes cino-ripple {
+  0% { transform: scale(0); opacity: 1; }
+  to { transform: none; opacity: 0; }
+}
+/* Words need more than clear glass behind them: a sheet, thin over a painting on a large window. */
+:root[data-cino-material="glass"] :is(.cino-piece-card, .cino-card, .cino-group, .cino-download, .cino-notice) {
+  border-radius: var(--cino-r-group);
+  background: color-mix(in srgb, var(--cino-group) 92%, transparent);
+}
+@media (min-width: 861px) and (prefers-reduced-transparency: no-preference) {
+  :root[data-cino-material="glass"] .cino-painting ~ * :is(.cino-piece-card, .cino-card, .cino-group, .cino-download, .cino-notice) {
+    background: color-mix(in srgb, var(--cino-group) 66%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-cino-material="glass"] :is(.cino-piece-card, .cino-card, .cino-group, .cino-download, .cino-notice) { background: var(--cino-group); }
+}
+/* A clear key on a white page would have no edge. */
+:root[data-cino-material="glass"] :is(.cino-piece-off, .cino-button, .cino-btn) { border-radius: var(--cino-r-control); box-shadow: inset 0 0 0 1px var(--cino-off-ring, transparent); }
+:root[data-cino-material="glass"] :is(.cino-piece-key, .cino-button--primary, .cino-btn--primary, .cino-button--subtle, .cino-btn--subtle) { box-shadow: none; }
+/* What lies over other words lets none of them through. */
+:root[data-cino-material="glass"] .cino-floating.cino-floating { background: var(--cino-group); }
+:root[data-cino-material="glass"] .cino-floating:not(.cino-piece-card) { border-radius: var(--cino-r-control); }
+:root[data-cino-material="glass"] .cino-floating:is(.cino-piece-key, .cino-button--primary, .cino-btn--primary) { background: var(--cino-accent-fill); }
+}

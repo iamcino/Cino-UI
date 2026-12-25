@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi" data-font="be-vietnam-pro" data-cino-material="glass">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảy chất liệu - Cino UI web</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="../materials/material.css">
+<link rel="stylesheet" href="../materials/porcelain.css">
+<link rel="stylesheet" href="../materials/glass.css">
+<link rel="stylesheet" href="../materials/paper.css">
+<link rel="stylesheet" href="../materials/ink.css">
+<link rel="stylesheet" href="../materials/christmas.css">
+<link rel="stylesheet" href="../materials/tet.css">
+<link rel="stylesheet" href="../materials/cinder.css">
+<script>try { const m = localStorage.getItem("cino-material"); if (m != null) document.documentElement.dataset.cinoMaterial = m; } catch {}</script>
+<script src="../theme.js"></script>
+<script src="../materials/material.js" defer></script>
+<script src="../app.js" defer></script>
+<style>
+  body { margin: 0; min-height: 100vh; --cino-app-h: 40px; }
+  .page { max-width: 760px; margin: auto; padding: var(--cino-sp-6) var(--cino-sp-4); display: grid; gap: var(--cino-sp-6); }
+  .cino-group { padding: var(--cino-sp-6); }
+  .kinds { display: flex; flex-wrap: wrap; gap: var(--cino-sp-4) var(--cino-sp-6); font-size: var(--cino-fs-sub); }
+</style>
+</head>
+<body class="cino-app">
+<div class="cino-painting"></div>
+<main class="page">
+  <header class="cino-on-painting"><h1>Bảy chất liệu</h1><p>Cùng một trang. Chỉ đổi thuộc tính data-cino-material.</p></header>
+  <section class="cino-group" aria-label="Chất liệu">
+    <div class="kinds">
+      <button class="cino-tile" type="button" data-cino-set-material="porcelain"><span data-vi="Sứ" data-en="Porcelain">Sứ</span></button>
+      <button class="cino-tile" type="button" data-cino-set-material="glass"><span data-vi="Kính" data-en="Glass">Kính</span></button>
+      <button class="cino-tile" type="button" data-cino-set-material="paper"><span data-vi="Giấy" data-en="Paper">Giấy</span></button>
+      <button class="cino-tile" type="button" data-cino-set-material="ink"><span data-vi="Mực" data-en="Ink">Mực</span></button>
+      <button class="cino-tile" type="button" data-cino-set-material="christmas"><span data-vi="Noel" data-en="Christmas">Noel</span></button>
+      <button class="cino-tile" type="button" data-cino-set-material="tet"><span data-vi="Tết" data-en="Tết">Tết</span></button>
+      <button class="cino-tile" type="button" data-cino-set-material="cinder"><span data-vi="Cinder" data-en="Cinder">Cinder</span></button>
+    </div>
+      <div class="cino-segmented" role="group" aria-label="Sáng tối"><button type="button" data-mode="auto">Tự động</button><button type="button" data-mode="light">Sáng</button><button type="button" data-mode="dark">Tối</button></div>
+  </section>
+  <section class="cino-group" aria-label="Sao lưu">
+    <h2 class="cino-group__title">Sao lưu</h2>
+    <label class="cino-field"><span class="cino-field__label">Tên bản sao lưu</span><input class="cino-input" value="Ảnh gia đình"></label>
+    <div class="cino-row">
+      <label class="cino-field"><span class="cino-field__label">Lưu vào</span><span class="cino-select"><select><option>Ổ D</option><option>Ổ E</option></select></span></label>
+      <label class="cino-field"><span class="cino-field__label">Giữ lại</span><span class="cino-number"><input type="number" value="30" min="1" max="365"><span>ngày</span></span></label>
+    </div>
+    <hr class="cino-separator">
+    <label class="cino-toggle"><span>Tự chạy mỗi tối</span><input type="checkbox" role="switch" class="cino-switch" checked></label>
+    <label class="cino-toggle"><span>Tắt máy khi xong</span><input type="checkbox" role="switch" class="cino-switch"></label>
+    <div class="cino-action-bar"><button class="cino-btn cino-btn--subtle" type="button">Bỏ qua</button><button class="cino-btn" type="button">Xem trước</button><button class="cino-btn cino-btn--primary" type="button">Sao lưu</button></div>
+  </section>
+  <section class="cino-group" aria-label="Trạng thái">
+    <div class="cino-notice cino-notice--success" role="status"><strong>Đã sao lưu lúc 21:04</strong>1.204 ảnh, 3,2 GB.</div>
+    <div class="cino-action-bar"><button class="cino-btn cino-btn--primary" type="button" disabled>Đang chạy</button><button class="cino-btn" type="button" disabled>Dừng</button></div>
+  </section>
+</main>
+<script type="module">
+  const show = () => document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === CinoTheme.get()));
+  document.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => CinoTheme.set(b.dataset.mode)));
+  CinoTheme.onChange(show);
+  show();
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+/* cino-ui web, the material Tết. Written by tools/web_materials.py from
+   themes/tet/theme.json and web.css: do not edit it here. Load it after material.css,
+   and turn it on with <html data-cino-material="tet">. */
+
+@media not (forced-colors: active) {
+:root[data-cino-material="tet"][data-cino-material] {
+  --cino-r-control: 7px;
+  --cino-r-group: 8px;
+  --cino-r-hero: 8px;
+  --cino-r-popup: 7px;
+}
+:root[data-cino-material="tet"][data-cino-material] {
+  --cino-window-bg: #3a130c;
+  --cino-sidebar-bg: #3a130c;
+  --cino-group: #3a130c;
+  --cino-group-alt: color-mix(in srgb, #ffeccb 5%, #3a130c);
+  --cino-label: #ffeccb;
+  --cino-label2: #d9b78d;
+  --cino-label3: #d9b78d;
+  --cino-separator: color-mix(in srgb, #d9b78d 26%, transparent);
+  --cino-control-off-ring: #d9b78d;
+  --cino-sidebar-sel: color-mix(in srgb, #e2a745 14%, transparent);
+  --cino-sidebar-hover: color-mix(in srgb, #ffeccb 7%, transparent);
+  --cino-accent: #e2a745;
+  --cino-accent-fill: #e2a745;
+  --cino-accent-text: #f2bd62;
+  --cino-on-accent: #2c0d04;
+  --cino-pill-primary-bg: #e2a745;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #f2bd62;
+  --cino-pill-bg: #3a130c;
+  --cino-pill-edge: color-mix(in srgb, #d9b78d 26%, transparent);
+  --cino-sky: #ffeccb;
+  --cino-sky2: #d9b78d;
+  --cino-piece-card: url("art/card-tet-dark.webp");
+  --cino-piece-off: url("art/off-tet-dark.webp");
+  --cino-piece-key: url("art/key-tet-dark.webp");
+  --cino-piece-well: url("art/well-tet-dark.webp");
+  --cino-painting: url("art/painting-tet-dark.webp");
+  color-scheme: dark;
+}
+:root[data-cino-material="tet"][data-cino-material][data-theme="light"] {
+  --cino-window-bg: #fbf1df;
+  --cino-sidebar-bg: #fbf1df;
+  --cino-group: #fbf1df;
+  --cino-group-alt: color-mix(in srgb, #2b0f08 5%, #fbf1df);
+  --cino-label: #2b0f08;
+  --cino-label2: #6a4130;
+  --cino-label3: #6a4130;
+  --cino-separator: color-mix(in srgb, #6a4130 26%, transparent);
+  --cino-control-off-ring: #6a4130;
+  --cino-sidebar-sel: color-mix(in srgb, #a5190f 14%, transparent);
+  --cino-sidebar-hover: color-mix(in srgb, #2b0f08 7%, transparent);
+  --cino-accent: #a5190f;
+  --cino-accent-fill: #a5190f;
+  --cino-accent-text: #9a1a0e;
+  --cino-on-accent: #fff1d8;
+  --cino-pill-primary-bg: #a5190f;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #9a1a0e;
+  --cino-pill-bg: #fbf1df;
+  --cino-pill-edge: color-mix(in srgb, #6a4130 26%, transparent);
+  --cino-sky: #ffeccb;
+  --cino-sky2: #f7e2bc;
+  --cino-piece-card: url("art/card-tet-light.webp");
+  --cino-piece-off: url("art/off-tet-light.webp");
+  --cino-piece-key: url("art/key-tet-light.webp");
+  --cino-piece-well: url("art/well-tet-light.webp");
+  --cino-painting: url("art/painting-tet-light.webp");
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-cino-material="tet"][data-cino-material]:not([data-theme]) {
+    --cino-window-bg: #fbf1df;
+    --cino-sidebar-bg: #fbf1df;
+    --cino-group: #fbf1df;
+    --cino-group-alt: color-mix(in srgb, #2b0f08 5%, #fbf1df);
+    --cino-label: #2b0f08;
+    --cino-label2: #6a4130;
+    --cino-label3: #6a4130;
+    --cino-separator: color-mix(in srgb, #6a4130 26%, transparent);
+    --cino-control-off-ring: #6a4130;
+    --cino-sidebar-sel: color-mix(in srgb, #a5190f 14%, transparent);
+    --cino-sidebar-hover: color-mix(in srgb, #2b0f08 7%, transparent);
+    --cino-accent: #a5190f;
+    --cino-accent-fill: #a5190f;
+    --cino-accent-text: #9a1a0e;
+    --cino-on-accent: #fff1d8;
+    --cino-pill-primary-bg: #a5190f;
+    --cino-sel-outline: transparent;
+    --cino-focus-ring: #9a1a0e;
+    --cino-pill-bg: #fbf1df;
+    --cino-pill-edge: color-mix(in srgb, #6a4130 26%, transparent);
+    --cino-sky: #ffeccb;
+    --cino-sky2: #f7e2bc;
+    --cino-piece-card: url("art/card-tet-light.webp");
+    --cino-piece-off: url("art/off-tet-light.webp");
+    --cino-piece-key: url("art/key-tet-light.webp");
+    --cino-piece-well: url("art/well-tet-light.webp");
+    --cino-painting: url("art/painting-tet-light.webp");
+    color-scheme: light;
+  }
+}
+/* A small sample of it, whatever the page is made of. */
+.cino-tile[data-cino-set-material="tet"] {
+  --cino-tile: url("art/tile-tet-dark.webp");
+}
+:root[data-theme="light"] .cino-tile[data-cino-set-material="tet"] {
+  --cino-tile: url("art/tile-tet-light.webp");
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .cino-tile[data-cino-set-material="tet"] {
+    --cino-tile: url("art/tile-tet-light.webp");
+  }
+}
+/* Lacquer is not pressed but polished: brown, black, cinnabar and gold come out in rings with a rough edge. */
+:root[data-cino-material="tet"] .cino-touch > i {
+  background: radial-gradient(closest-side, #e2a745 24%, #a5190f 26% 47%, #1c0a06 49% 68%, #6b3a1f 70% 84%, transparent 88%);
+  filter: url(#cino-rub);
+  animation: cino-polish 0.9s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+@keyframes cino-polish {
+  0% { transform: scale(0.05); opacity: 0; }
+  25% { opacity: 0.6; }
+  55% { opacity: 0.5; }
+  to { transform: none; opacity: 0; }
+}
+}

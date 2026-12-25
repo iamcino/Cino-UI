@@ -1,0 +1,131 @@
+/* cino-ui web, the material Christmas. Written by tools/web_materials.py from
+   themes/christmas/theme.json and web.css: do not edit it here. Load it after material.css,
+   and turn it on with <html data-cino-material="christmas">. */
+
+@media not (forced-colors: active) {
+:root[data-cino-material="christmas"][data-cino-material] {
+  --cino-r-control: 11px;
+  --cino-r-group: 14px;
+  --cino-r-hero: 14px;
+  --cino-r-popup: 12px;
+}
+:root[data-cino-material="christmas"][data-cino-material] {
+  --cino-window-bg: #19312b;
+  --cino-sidebar-bg: #19312b;
+  --cino-group: #19312b;
+  --cino-group-alt: color-mix(in srgb, #f6f3ea 5%, #19312b);
+  --cino-label: #f6f3ea;
+  --cino-label2: #b7ccc3;
+  --cino-label3: #b7ccc3;
+  --cino-separator: color-mix(in srgb, #b7ccc3 26%, transparent);
+  --cino-control-off-ring: #b7ccc3;
+  --cino-sidebar-sel: color-mix(in srgb, #b8281f 14%, transparent);
+  --cino-sidebar-hover: color-mix(in srgb, #f6f3ea 7%, transparent);
+  --cino-accent: #b8281f;
+  --cino-accent-fill: #b8281f;
+  --cino-accent-text: #ffa294;
+  --cino-on-accent: #ffffff;
+  --cino-pill-primary-bg: #b8281f;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #ffa294;
+  --cino-pill-bg: #19312b;
+  --cino-pill-edge: color-mix(in srgb, #b7ccc3 26%, transparent);
+  --cino-sky: #f6f3ea;
+  --cino-sky2: #b7ccc3;
+  --cino-piece-card: url("art/card-christmas-dark.webp");
+  --cino-piece-off: url("art/off-christmas-dark.webp");
+  --cino-piece-key: url("art/key-christmas-dark.webp");
+  --cino-piece-well: url("art/well-christmas-dark.webp");
+  --cino-painting: url("art/painting-christmas-dark.webp");
+  color-scheme: dark;
+}
+:root[data-cino-material="christmas"][data-cino-material][data-theme="light"] {
+  --cino-window-bg: #fcfaf5;
+  --cino-sidebar-bg: #fcfaf5;
+  --cino-group: #fcfaf5;
+  --cino-group-alt: color-mix(in srgb, #14302a 5%, #fcfaf5);
+  --cino-label: #14302a;
+  --cino-label2: #45605a;
+  --cino-label3: #45605a;
+  --cino-separator: color-mix(in srgb, #45605a 26%, transparent);
+  --cino-control-off-ring: #45605a;
+  --cino-sidebar-sel: color-mix(in srgb, #b3221a 14%, transparent);
+  --cino-sidebar-hover: color-mix(in srgb, #14302a 7%, transparent);
+  --cino-accent: #b3221a;
+  --cino-accent-fill: #b3221a;
+  --cino-accent-text: #a3201a;
+  --cino-on-accent: #ffffff;
+  --cino-pill-primary-bg: #b3221a;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #a3201a;
+  --cino-pill-bg: #fcfaf5;
+  --cino-pill-edge: color-mix(in srgb, #45605a 26%, transparent);
+  --cino-sky: #14302a;
+  --cino-sky2: #45605a;
+  --cino-piece-card: url("art/card-christmas-light.webp");
+  --cino-piece-off: url("art/off-christmas-light.webp");
+  --cino-piece-key: url("art/key-christmas-light.webp");
+  --cino-piece-well: url("art/well-christmas-light.webp");
+  --cino-painting: url("art/painting-christmas-light.webp");
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-cino-material="christmas"][data-cino-material]:not([data-theme]) {
+    --cino-window-bg: #fcfaf5;
+    --cino-sidebar-bg: #fcfaf5;
+    --cino-group: #fcfaf5;
+    --cino-group-alt: color-mix(in srgb, #14302a 5%, #fcfaf5);
+    --cino-label: #14302a;
+    --cino-label2: #45605a;
+    --cino-label3: #45605a;
+    --cino-separator: color-mix(in srgb, #45605a 26%, transparent);
+    --cino-control-off-ring: #45605a;
+    --cino-sidebar-sel: color-mix(in srgb, #b3221a 14%, transparent);
+    --cino-sidebar-hover: color-mix(in srgb, #14302a 7%, transparent);
+    --cino-accent: #b3221a;
+    --cino-accent-fill: #b3221a;
+    --cino-accent-text: #a3201a;
+    --cino-on-accent: #ffffff;
+    --cino-pill-primary-bg: #b3221a;
+    --cino-sel-outline: transparent;
+    --cino-focus-ring: #a3201a;
+    --cino-pill-bg: #fcfaf5;
+    --cino-pill-edge: color-mix(in srgb, #45605a 26%, transparent);
+    --cino-sky: #14302a;
+    --cino-sky2: #45605a;
+    --cino-piece-card: url("art/card-christmas-light.webp");
+    --cino-piece-off: url("art/off-christmas-light.webp");
+    --cino-piece-key: url("art/key-christmas-light.webp");
+    --cino-piece-well: url("art/well-christmas-light.webp");
+    --cino-painting: url("art/painting-christmas-light.webp");
+    color-scheme: light;
+  }
+}
+/* A small sample of it, whatever the page is made of. */
+.cino-tile[data-cino-set-material="christmas"] {
+  --cino-tile: url("art/tile-christmas-dark.webp");
+}
+:root[data-theme="light"] .cino-tile[data-cino-set-material="christmas"] {
+  --cino-tile: url("art/tile-christmas-light.webp");
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .cino-tile[data-cino-set-material="christmas"] {
+    --cino-tile: url("art/tile-christmas-light.webp");
+  }
+}
+/* Wool answers stitch by stitch: the stitches around the finger take the colour, in steps. */
+:root[data-cino-material="christmas"] .cino-touch {
+  --stitch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 8'%3E%3Cpath d='M0 0l4.2 3.6v4L0 4zM9 0L4.8 3.6v4L9 4z'/%3E%3C/svg%3E") 0 0 / 9px 8px;
+  -webkit-mask: var(--stitch);
+  mask: var(--stitch);
+}
+:root[data-cino-material="christmas"] .cino-touch > i {
+  background: radial-gradient(closest-side, var(--cino-accent-fill) 82%, transparent);
+  animation: cino-knit 0.7s steps(10);
+}
+@keyframes cino-knit {
+  0% { transform: scale(0); opacity: 1; }
+  70% { opacity: 0.85; }
+  to { transform: none; opacity: 0; }
+}
+}

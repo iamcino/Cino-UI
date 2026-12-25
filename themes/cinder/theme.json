@@ -88,8 +88,11 @@
       "heat": ["#2a1048", "#6a35a8", "#b590ec", "#eedfff"]
     }
   },
+  "web": {
+    "light": { "warm-blend": "multiply" },
+    "dark": { "warm-blend": "screen" }
+  },
   "gaps": {
-    "setup": "a hearth that is laid, lit and banked; to be drawn",
-    "web": "the web sample waits for approval"
+    "setup": "a hearth that is laid, lit and banked; to be drawn"
   }
 }

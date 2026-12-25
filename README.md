@@ -165,7 +165,7 @@ cargo run -p cino-ui-gallery
 | Dùng kính nhìn xuyên ra desktop | [Kính](docs/glass.md) |
 | Làm app Android | [App mẫu](examples/mobile/README.md) |
 | Làm bài thuyết trình, PowerPoint và web | [Thuyết trình](docs/slides.md) |
-| Làm web, landing, email | [Web](web/README.md), [Email](web/email/README.md) |
+| Làm web, landing, email | [Web](web/README.md), [Chất liệu trên web](docs/web-materials.md), [Email](web/email/README.md) |
 | Lên bản mới | [Nâng phiên bản](docs/UPGRADING.md) |
 | Hiểu vì sao kit làm vậy | [Thiết kế](docs/DESIGN.md), [Skill thiết kế](tools/skills/README.md) |
 | Build, sửa, đóng góp | [Build](docs/BUILD.md), [Đóng góp](CONTRIBUTING.md) |

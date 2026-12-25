@@ -1,0 +1,11 @@
+/* Cobalt floods under the glaze from the finger and stops short of the edge, as glaze does. */
+:root[data-cino-material="porcelain"] .cino-touch { inset: 4px; border-radius: 9px; }
+:root[data-cino-material="porcelain"] .cino-touch > i {
+  background: radial-gradient(closest-side, var(--cino-accent-fill) 25%, transparent);
+  animation: cino-flood 0.7s cubic-bezier(0.1, 0.6, 0.3, 1);
+}
+@keyframes cino-flood {
+  0% { transform: scale(0); opacity: 0.55; }
+  60% { opacity: 0.35; }
+  to { transform: none; opacity: 0; }
+}

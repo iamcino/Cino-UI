@@ -170,7 +170,7 @@ Dùng `SetupLayout`, xem [Bộ cài](setup.md). Một màn hình, lựa chọn t
 
 1. Đọc [hướng dẫn web](../web/README.md). Lấy `tokens.css`, `base.css` và lớp hợp việc: `components.css` cho trang, `app.css` cho màn hình app, `mobile.css` cho điện thoại.
 2. Bắt đầu từ file gần nhất trong `web/examples/` rồi đổi chữ.
-3. Trên web, chất liệu là điểm nhấn nhẹ chứ không vẽ đủ như app, và không có âm thanh. Trang phải dùng được trước khi script tải xong.
+3. Web app chọn được đủ bảy chất liệu, xem [Chất liệu trên web](web-materials.md). Web không có âm thanh. Trang phải dùng được trước khi script tải xong.
 
 ### Landing page
 

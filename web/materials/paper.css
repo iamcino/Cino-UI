@@ -1,0 +1,135 @@
+/* cino-ui web, the material Paper. Written by tools/web_materials.py from
+   themes/paper/theme.json and web.css: do not edit it here. Load it after material.css,
+   and turn it on with <html data-cino-material="paper">. */
+
+@media not (forced-colors: active) {
+:root[data-cino-material="paper"][data-cino-material] {
+  --cino-r-control: 5px;
+  --cino-r-group: 5px;
+  --cino-r-hero: 5px;
+  --cino-r-popup: 4px;
+}
+:root[data-cino-material="paper"][data-cino-material] {
+  --cino-window-bg: #371e10;
+  --cino-sidebar-bg: #371e10;
+  --cino-group: #371e10;
+  --cino-group-alt: color-mix(in srgb, #f6ead6 5%, #371e10);
+  --cino-label: #f6ead6;
+  --cino-label2: #c4b097;
+  --cino-label3: #c4b097;
+  --cino-separator: color-mix(in srgb, #c4b097 26%, transparent);
+  --cino-control-off-ring: #c4b097;
+  --cino-sidebar-sel: color-mix(in srgb, #f09a55 14%, transparent);
+  --cino-sidebar-hover: color-mix(in srgb, #f6ead6 7%, transparent);
+  --cino-accent: #f09a55;
+  --cino-accent-fill: #f09a55;
+  --cino-accent-text: #ffb878;
+  --cino-on-accent: #2a1003;
+  --cino-pill-primary-bg: #f09a55;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #ffb878;
+  --cino-pill-bg: #371e10;
+  --cino-pill-edge: color-mix(in srgb, #c4b097 26%, transparent);
+  --cino-sky: #f6ead6;
+  --cino-sky2: #c4b097;
+  --cino-piece-card: url("art/card-paper-dark.webp");
+  --cino-piece-off: url("art/off-paper-dark.webp");
+  --cino-piece-key: url("art/key-paper-dark.webp");
+  --cino-piece-well: url("art/well-paper-dark.webp");
+  --cino-painting: url("art/painting-paper-dark.webp");
+  color-scheme: dark;
+}
+:root[data-cino-material="paper"][data-cino-material][data-theme="light"] {
+  --cino-window-bg: #fbf4e8;
+  --cino-sidebar-bg: #fbf4e8;
+  --cino-group: #fbf4e8;
+  --cino-group-alt: color-mix(in srgb, #2a1c10 5%, #fbf4e8);
+  --cino-label: #2a1c10;
+  --cino-label2: #665039;
+  --cino-label3: #665039;
+  --cino-separator: color-mix(in srgb, #665039 26%, transparent);
+  --cino-control-off-ring: #665039;
+  --cino-sidebar-sel: color-mix(in srgb, #b23a22 14%, transparent);
+  --cino-sidebar-hover: color-mix(in srgb, #2a1c10 7%, transparent);
+  --cino-accent: #b23a22;
+  --cino-accent-fill: #b23a22;
+  --cino-accent-text: #a5341d;
+  --cino-on-accent: #fffaf0;
+  --cino-pill-primary-bg: #b23a22;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #a5341d;
+  --cino-pill-bg: #fbf4e8;
+  --cino-pill-edge: color-mix(in srgb, #665039 26%, transparent);
+  --cino-sky: #2a1c10;
+  --cino-sky2: #665039;
+  --cino-piece-card: url("art/card-paper-light.webp");
+  --cino-piece-off: url("art/off-paper-light.webp");
+  --cino-piece-key: url("art/key-paper-light.webp");
+  --cino-piece-well: url("art/well-paper-light.webp");
+  --cino-painting: url("art/painting-paper-light.webp");
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-cino-material="paper"][data-cino-material]:not([data-theme]) {
+    --cino-window-bg: #fbf4e8;
+    --cino-sidebar-bg: #fbf4e8;
+    --cino-group: #fbf4e8;
+    --cino-group-alt: color-mix(in srgb, #2a1c10 5%, #fbf4e8);
+    --cino-label: #2a1c10;
+    --cino-label2: #665039;
+    --cino-label3: #665039;
+    --cino-separator: color-mix(in srgb, #665039 26%, transparent);
+    --cino-control-off-ring: #665039;
+    --cino-sidebar-sel: color-mix(in srgb, #b23a22 14%, transparent);
+    --cino-sidebar-hover: color-mix(in srgb, #2a1c10 7%, transparent);
+    --cino-accent: #b23a22;
+    --cino-accent-fill: #b23a22;
+    --cino-accent-text: #a5341d;
+    --cino-on-accent: #fffaf0;
+    --cino-pill-primary-bg: #b23a22;
+    --cino-sel-outline: transparent;
+    --cino-focus-ring: #a5341d;
+    --cino-pill-bg: #fbf4e8;
+    --cino-pill-edge: color-mix(in srgb, #665039 26%, transparent);
+    --cino-sky: #2a1c10;
+    --cino-sky2: #665039;
+    --cino-piece-card: url("art/card-paper-light.webp");
+    --cino-piece-off: url("art/off-paper-light.webp");
+    --cino-piece-key: url("art/key-paper-light.webp");
+    --cino-piece-well: url("art/well-paper-light.webp");
+    --cino-painting: url("art/painting-paper-light.webp");
+    color-scheme: light;
+  }
+}
+/* A small sample of it, whatever the page is made of. */
+.cino-tile[data-cino-set-material="paper"] {
+  --cino-tile: url("art/tile-paper-dark.webp");
+}
+:root[data-theme="light"] .cino-tile[data-cino-set-material="paper"] {
+  --cino-tile: url("art/tile-paper-light.webp");
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .cino-tile[data-cino-set-material="paper"] {
+    --cino-tile: url("art/tile-paper-light.webp");
+  }
+}
+/* The corner is lifted and laid down again. */
+:root[data-cino-material="paper"] .cino-touch > i {
+  left: auto;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border-radius: 0;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cino-group) 60%, var(--cino-label)) 0, color-mix(in srgb, var(--cino-group) 92%, var(--cino-accent-fill)) 14% 50%, transparent 50.5%);
+  transform-origin: 100% 100%;
+  animation: cino-fold 0.55s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+@keyframes cino-fold {
+  0% { transform: scale(0); }
+  35%, 60% { transform: none; }
+  to { transform: scale(0); }
+}
+}

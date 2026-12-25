@@ -1,0 +1,33 @@
+/* A ring of light runs out from the finger. material.js adds the drop that bends what lies under it. */
+:root[data-cino-material="glass"] .cino-touch > i {
+  background:
+    radial-gradient(closest-side, transparent 60%, rgb(255 255 255 / 0.6) 80%, color-mix(in srgb, var(--cino-accent-text) 30%, transparent) 90%, transparent),
+    radial-gradient(closest-side, color-mix(in srgb, var(--cino-accent-fill) 22%, transparent), transparent 70%);
+  animation: cino-ripple 0.52s cubic-bezier(0.12, 0.62, 0.32, 1);
+}
+@keyframes cino-ripple {
+  0% { transform: scale(0); opacity: 1; }
+  to { transform: none; opacity: 0; }
+}
+/* Words need more than clear glass behind them: a sheet, thin over a painting on a large window. */
+:root[data-cino-material="glass"] :is(.cino-piece-card, .cino-card, .cino-group, .cino-download, .cino-notice) {
+  border-radius: var(--cino-r-group);
+  background: color-mix(in srgb, var(--cino-group) 92%, transparent);
+}
+@media (min-width: 861px) and (prefers-reduced-transparency: no-preference) {
+  :root[data-cino-material="glass"] .cino-painting ~ * :is(.cino-piece-card, .cino-card, .cino-group, .cino-download, .cino-notice) {
+    background: color-mix(in srgb, var(--cino-group) 66%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-cino-material="glass"] :is(.cino-piece-card, .cino-card, .cino-group, .cino-download, .cino-notice) { background: var(--cino-group); }
+}
+/* A clear key on a white page would have no edge. */
+:root[data-cino-material="glass"] :is(.cino-piece-off, .cino-button, .cino-btn) { border-radius: var(--cino-r-control); box-shadow: inset 0 0 0 1px var(--cino-off-ring, transparent); }
+:root[data-cino-material="glass"] :is(.cino-piece-key, .cino-button--primary, .cino-btn--primary, .cino-button--subtle, .cino-btn--subtle) { box-shadow: none; }
+/* What lies over other words lets none of them through. */
+:root[data-cino-material="glass"] .cino-floating.cino-floating { background: var(--cino-group); }
+:root[data-cino-material="glass"] .cino-floating:not(.cino-piece-card) { border-radius: var(--cino-r-control); }
+:root[data-cino-material="glass"] .cino-floating:is(.cino-piece-key, .cino-button--primary, .cino-btn--primary) { background: var(--cino-accent-fill); }

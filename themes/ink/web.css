@@ -1,0 +1,16 @@
+/* A stain with a ragged edge soaks away from the finger. material.js brings the filter. */
+:root[data-cino-material="ink"] .cino-touch > i {
+  background: var(--cino-accent-fill);
+  filter: url(#cino-ink);
+  animation: cino-stain 1s cubic-bezier(0.05, 0.6, 0.3, 1);
+}
+@keyframes cino-stain {
+  0% { transform: scale(0); opacity: 0.75; }
+  50% { opacity: 0.5; }
+  to { transform: scale(0.9); opacity: 0; }
+}
+/* Ink has no plates. Words lie on a sheet of its paper, and a field is one stroke of the brush. */
+:root[data-cino-material="ink"] :is(.cino-piece-card, .cino-card, .cino-group, .cino-download, .cino-notice) { background: color-mix(in srgb, var(--cino-group) 95%, transparent); }
+:root[data-cino-material="ink"] :is(.cino-piece-well, .cino-input, .cino-select > select, .cino-number > input) {
+  background: linear-gradient(90deg, var(--cino-label) 60%, var(--cino-label2)) 50% calc(100% - 2px) / calc(100% - 4px) 2px no-repeat;
+}

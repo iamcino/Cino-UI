@@ -61,7 +61,7 @@
       "on-strong": "#2c0d04"
     }
   },
-  "gaps": {
-    "web": "the web sample waits for approval"
+  "web": {
+    "light": { "sky": "#ffeccb", "sky2": "#f7e2bc" }
   }
 }

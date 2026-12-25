@@ -27,6 +27,8 @@ mod tet;
 mod deck;
 #[cfg(test)]
 mod web;
+#[cfg(test)]
+mod web_parts;
 
 /// The window a scene is made for, in logical pixels.
 pub const WIDTH: f32 = 760.0;

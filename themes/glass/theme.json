@@ -67,7 +67,7 @@
       "on-strong": "#04102e"
     }
   },
-  "gaps": {
-    "web": "the web sample waits for approval"
+  "web": {
+    "light": { "off-ring": "rgb(43 53 71 / 0.26)" }
   }
 }

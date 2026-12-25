@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="vi" data-font="be-vietnam-pro" data-cino-material="porcelain">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sổ chi tiêu - Cino UI web</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="../materials/material.css">
+<link rel="stylesheet" href="../materials/porcelain.css">
+<link rel="stylesheet" href="../materials/glass.css">
+<link rel="stylesheet" href="../materials/paper.css">
+<link rel="stylesheet" href="../materials/ink.css">
+<link rel="stylesheet" href="../materials/christmas.css">
+<link rel="stylesheet" href="../materials/tet.css">
+<link rel="stylesheet" href="../materials/cinder.css">
+<script>try { const m = localStorage.getItem("cino-material"); if (m != null) document.documentElement.dataset.cinoMaterial = m; } catch {}</script>
+<script src="../theme.js"></script>
+<script src="../materials/material.js" defer></script>
+<script src="../materials/holders.js" defer></script>
+<style>
+  * { box-sizing: border-box; min-width: 0; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; overflow-x: clip; background: var(--cino-window-bg); color: var(--cino-label); font: 400 16px/1.45 var(--cino-font); }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  h1, h2, p { margin: 0; }
+  b, h1, h2 { font-weight: 600; }
+  .rule { border: 0; height: 1px; background: var(--cino-separator); }
+
+  header { position: relative; z-index: 3; max-width: 1180px; margin: auto; padding: 18px 24px 0; display: flex; align-items: flex-start; gap: 16px; }
+  header > .cino-on-painting { flex: 1; }
+  h1 { font-size: clamp(25px, 3.2vw, 38px); line-height: 1.15; text-wrap: balance; }
+  header p { margin-top: 6px; }
+  #look { min-height: 44px; padding: 0 18px; font-weight: 600; color: var(--cino-label); }
+  #menu { position: absolute; right: 24px; top: 74px; z-index: 9; width: 330px; padding: 20px; }
+  .kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; margin-bottom: 18px; font-size: 14px; }
+  #menu .cino-segmented { display: flex; margin-top: 12px; --cino-app-h: 48px; }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 0 24px 40px; }
+  #holders { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 26px; padding: 0 18px; }
+  .holder { position: relative; display: grid; justify-items: center; padding: 0 4px 14px; text-align: center; }
+  .holder cino-holder { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .holder[aria-selected="true"] cino-holder { transform: translateY(-7px); }
+  .words { display: grid; margin-top: 24px; }
+  .holder b { font-size: 17px; line-height: 1.25; }
+  .left { white-space: nowrap; color: var(--cino-label2); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .low .left { color: var(--cino-accent-text); font-weight: 600; }
+  .holder::after { content: ""; width: 44px; height: 4px; margin-top: 10px; border-radius: 2px; background: var(--cino-accent-fill); transform: scaleX(0); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .holder[aria-selected="true"]::after { transform: none; }
+
+  /* The holders stand on the sheet, half above its edge. */
+  #board { margin-top: -104px; padding: 112px 34px 34px; }
+  #board > .rule { margin: 0 0 26px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 52px; }
+  h2 { font-size: 26px; line-height: 1.2; text-wrap: balance; }
+  .hint { margin-top: 5px; color: var(--cino-label2); }
+  #pour { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  #pour button { min-height: 44px; padding: 0 16px; }
+  ul { list-style: none; margin: 20px 0 0; padding: 0; }
+  li { display: grid; grid-template-columns: 64px 1fr auto auto; gap: 12px; align-items: center; min-height: 48px; border-top: 1px solid var(--cino-separator); }
+  li span:first-child { white-space: nowrap; color: var(--cino-label2); font-size: 15px; }
+  li .sum { font-variant-numeric: tabular-nums; }
+  li button { min-width: 44px; min-height: 44px; color: var(--cino-accent-text); font-size: 15px; }
+  li.new { animation: new 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes new { from { opacity: 0; transform: translateY(-10px); } }
+
+  #sum { display: block; min-height: 42px; font-size: 38px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; text-align: right; }
+  #pad label { display: block; margin: 12px 0 18px; }
+  #what { width: 100%; height: 46px; padding: 0 14px; }
+  #what::placeholder { color: var(--cino-label2); opacity: 1; }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+  .keys button { height: 54px; font-size: 21px; font-weight: 600; }
+  #save { width: 100%; min-height: 58px; margin-top: 18px; padding: 8px 18px; font-weight: 600; line-height: 1.25; }
+  #save:disabled { cursor: default; opacity: 0.5; }
+  :root[data-cino-material="cinder"] #save:disabled { opacity: 1; }
+  #say { position: fixed; z-index: 12; bottom: 22px; display: flex; gap: 10px; align-items: center; max-width: calc(100vw - 32px); padding: 10px 12px 10px 20px; }
+  #say button { min-height: 44px; padding: 0 12px; color: var(--cino-accent-text); font-weight: 600; white-space: nowrap; }
+  #write, #shut { display: none; }
+
+  @media (min-width: 861px) {
+    #say { left: max(58px, calc(50% - 532px)); max-width: 640px; }
+  }
+  @media (min-width: 861px) and (max-height: 900px) {
+    #holders { margin-top: 14px; --cino-holder-scale: 0.82; }
+    .words { margin-top: 18px; }
+    #board { margin-top: -98px; padding-top: 100px; }
+    #board > .rule { margin-bottom: 20px; }
+    #sum { min-height: 0; font-size: 34px; }
+    #pad label { margin: 8px 0 14px; }
+    .keys { gap: 9px; }
+    .keys button { height: 47px; }
+    #save { min-height: 52px; margin-top: 14px; }
+  }
+  @media (max-width: 860px) {
+    header { padding: 14px 16px 0; }
+    main { padding: 0 0 96px; }
+    #holders { display: flex; margin-top: 0; padding: 24px 10px 0; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 16px; scrollbar-width: none; --cino-holder-scale: 0.8; }
+    .holder { flex: 0 0 29.5%; scroll-snap-align: start; }
+    .holder b { font-size: 16px; }
+    #board { margin-inline: 8px; padding: 112px 20px 28px; }
+    .two { display: block; }
+    #menu { left: 12px; right: 12px; top: 70px; width: auto; }
+    #write { display: block; position: fixed; z-index: 8; left: 16px; right: 16px; bottom: 16px; min-height: 56px; font-weight: 600; }
+    #pad { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 18px 20px 22px; border-radius: 20px 20px 0 0; background: var(--cino-group); box-shadow: 0 -12px 50px rgb(0 0 0 / 0.33); visibility: hidden; transform: translateY(105%); transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.34s; }
+    #pad.open { visibility: visible; transform: none; transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .writing #write { display: none; }
+    .writing main { position: relative; z-index: 10; }
+    .writing #board { z-index: 2; }
+    #shut { display: block; min-width: 44px; min-height: 44px; color: var(--cino-accent-text); font-weight: 600; }
+    #say { left: 50%; bottom: 84px; width: max-content; transform: translateX(-50%); }
+    li { grid-template-columns: 52px 1fr auto auto; gap: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="cino-painting"></div>
+<header>
+  <div class="cino-on-painting"><h1 id="total"></h1><p id="days"></p></div>
+  <button id="look" type="button" class="cino-piece-off" aria-expanded="false" aria-controls="menu"></button>
+  <div id="menu" class="cino-piece-card cino-floating" hidden>
+    <div class="kinds">
+      <button class="cino-tile" type="button" data-cino-set-material="porcelain"><span data-vi="Sứ" data-en="Porcelain">Sứ</span></button>
+      <button class="cino-tile" type="button" data-cino-set-material="glass"><span data-vi="Kính" data-en="Glass">Kính</span></button>
+      <button class="cino-tile" type="button" data-cino-set-material="paper"><span data-vi="Giấy" data-en="Paper">Giấy</span></button>
+      <button class="cino-tile" type="button" data-cino-set-material="ink"><span data-vi="Mực" data-en="Ink">Mực</span></button>
+      <button class="cino-tile" type="button" data-cino-set-material="christmas"><span data-vi="Noel" data-en="Christmas">Noel</span></button>
+      <button class="cino-tile" type="button" data-cino-set-material="tet"><span data-vi="Tết" data-en="Tết">Tết</span></button>
+      <button class="cino-tile" type="button" data-cino-set-material="cinder"><span data-vi="Cinder" data-en="Cinder">Cinder</span></button>
+    </div>
+      <div class="cino-segmented" role="group" aria-label="Sáng tối"><button type="button" data-mode="auto">Tự động</button><button type="button" data-mode="light">Sáng</button><button type="button" data-mode="dark">Tối</button></div>
+      <div class="cino-segmented" role="group" aria-label="Ngôn ngữ"><button type="button" data-lang="vi" lang="vi">Tiếng Việt</button><button type="button" data-lang="en" lang="en">English</button></div>
+  </div>
+</header>
+<main>
+  <div id="holders" role="tablist" aria-label="Các khoản"></div>
+  <div id="board" class="cino-piece-card">
+    <hr class="rule">
+    <div class="two">
+      <section id="page" role="tabpanel"><h2 id="title"></h2><p id="hint" class="hint"></p><div id="pour"></div><ul id="list"></ul></section>
+      <form id="pad">
+        <button id="shut" type="button"></button>
+        <output id="sum"></output>
+        <label class="cino-piece-well"><input id="what" autocomplete="off" maxlength="60"></label>
+        <div id="keys" class="keys" data-cino-drop></div>
+        <button id="save" type="submit" class="cino-piece-key"></button>
+      </form>
+    </div>
+  </div>
+</main>
+<button id="write" type="button" class="cino-piece-key cino-floating"></button>
+<div id="say" class="cino-piece-off cino-floating" role="status" hidden><span id="told"></span><button id="undo" type="button"></button></div>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+let english = false;
+const T = (vi, en) => (english ? en : vi);
+const make = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  if (tag === "button") e.type = "button";
+  return e;
+};
+
+// Sample data: what went in on the first of the month, and what came out.
+const DAYS_LEFT = 7;
+const budgets = [
+  { name: ["Ăn uống", "Food"], put: 4500000, out: [[24, "Đồ nấu tiệc tối", "Dinner for tonight", 420000], [22, "Đi chợ", "Market", 315000], [20, "Cà phê với Linh", "Coffee with Linh", 90000], [15, "Đi chợ hai tuần", "Market, two weeks", 1280000], [4, "Gạo và dầu ăn", "Rice and oil", 560000]] },
+  { name: ["Nhà cửa", "Home"], put: 3800000, out: [[18, "Tiền điện", "Electricity", 742000], [12, "Internet", "Internet", 220000], [5, "Tiền nước", "Water", 148000], [3, "Sửa vòi bếp", "Kitchen tap", 350000]] },
+  { name: ["Đi lại", "Travel"], put: 1200000, out: [[23, "Đổ xăng", "Petrol", 120000], [17, "Thay nhớt", "Oil change", 180000], [9, "Vé tàu về quê", "Train home", 780000]] },
+  { name: ["Học", "Learning"], put: 1500000, out: [[10, "Sách vẽ", "Drawing book", 265000]] },
+  { name: ["Vui chơi", "Fun"], put: 1000000, out: [[21, "Xem phim", "Cinema", 240000], [14, "Quà Giáng sinh", "Christmas presents", 880000]] },
+  { name: ["Để dành Tết", "Saved for Tết"], put: 3000000, out: [] },
+];
+const VESSEL = { porcelain: "bình", glass: "hũ", paper: "túi", ink: "lọ", christmas: "hộp", tet: "bao", cinder: "bếp" };
+const vessel = () => VESSEL[CinoMaterial.get()] || "hũ";
+let at = 0, typed = "", undo = null, fresh = null, going = 0;
+const left = (b) => b.put - b.out.reduce((sum, e) => sum + e[3], 0);
+const money = (n) => (n < 0 ? "-" : "") + Math.abs(n).toLocaleString(english ? "en-US" : "vi-VN") + " đ";
+const name = (b) => T(...b.name);
+
+budgets.forEach((b, i) => {
+  b.tab = make("button", "holder");
+  b.tab.id = `holder${i}`;
+  b.tab.setAttribute("role", "tab");
+  b.tab.setAttribute("aria-controls", "page");
+  b.vessel = make("cino-holder");
+  b.word = make("b");
+  b.rest = make("span", "left");
+  const words = make("span", "words");
+  words.dataset.cinoGlideTo = "";
+  words.append(b.word, b.rest);
+  b.tab.append(b.vessel, words);
+  b.tab.onclick = () => choose(i);
+  $("holders").append(b.tab);
+});
+function choose(i) {
+  at = i;
+  draw();
+}
+$("holders").onkeydown = (e) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (!step) return;
+  const from = budgets[at].tab;
+  choose((at + step + budgets.length) % budgets.length);
+  budgets[at].tab.focus();
+  CinoMaterial.glide(from, budgets[at].tab);
+  e.preventDefault();
+};
+
+function draw() {
+  const b = budgets[at], n = left(b), all = budgets.reduce((sum, x) => sum + left(x), 0);
+  $("total").textContent = all < 0 ? T("Tháng này đã tiêu quá ", "This month is over by ") + money(-all) : T("Tháng này còn ", "This month has ") + money(all) + T("", " left");
+  $("days").textContent = T(`Còn ${DAYS_LEFT} ngày nữa hết tháng 12. Số liệu mẫu.`, `${DAYS_LEFT} days of December to go. Sample figures.`);
+  $("look").textContent = T("Giao diện", "Look");
+  root.style.setProperty("--cino-look", (2.5 - at) * 1.8);
+  budgets.forEach((x, i) => {
+    const m = left(x);
+    x.word.textContent = name(x);
+    x.rest.textContent = m < 0 ? T("Quá ", "Over by ") + money(-m) : money(m);
+    x.vessel.value = Math.max(0, Math.min(1, m / x.put));
+    x.vessel.selected = i === at;
+    x.tab.setAttribute("aria-selected", i === at);
+    x.tab.tabIndex = i === at ? 0 : -1;
+    x.tab.classList.toggle("low", m < x.put * 0.1);
+  });
+  $("page").setAttribute("aria-labelledby", `holder${at}`);
+  $("title").textContent = n < 0 ? T(`${name(b)} đã tiêu quá ${money(-n)}`, `${name(b)} is over by ${money(-n)}`) : T(`${name(b)} còn ${money(n)}`, `${name(b)} has ${money(n)} left`);
+  const daily = money(Math.floor(n / DAYS_LEFT / 1000) * 1000);
+  const rich = budgets.filter((x) => left(x) >= -n).sort((x, y) => left(y) - left(x)).slice(0, 3);
+  $("hint").textContent =
+    n < 0 ? (rich.length ? T(`Bù từ một ${vessel()} còn nhiều:`, "Top it up from one that has enough:") : T(`Không ${vessel()} nào đủ để bù một mình.`, "No single one can cover that."))
+    : n === 0 ? T("Tháng này đã dùng hết.", "All used for this month.")
+    : b.out.length ? T(`Tiêu đều thì mỗi ngày được ${daily}.`, `Spread evenly, that is ${daily} a day.`)
+    : T("Chưa lấy ra lần nào.", "Nothing taken out yet.");
+  $("pour").hidden = n >= 0;
+  $("pour").replaceChildren(...(n < 0 ? rich : []).map((x) => {
+    const pick = make("button", "cino-piece-off", name(x));
+    pick.onclick = () => pour(x, b, -n);
+    return pick;
+  }));
+  $("list").hidden = !b.out.length;
+  $("list").replaceChildren(...b.out.map((e) => {
+    const row = make("li", e === fresh ? "new" : ""), gone = make("button", "", T("Bỏ", "Remove"));
+    gone.setAttribute("aria-label", T("Bỏ ", "Remove ") + T(e[1], e[2]));
+    gone.onclick = () => {
+      const i = b.out.indexOf(e);
+      b.out.splice(i, 1);
+      tell(T("Đã bỏ ", "Removed ") + T(e[1], e[2]), () => b.out.splice(i, 0, e));
+      draw();
+    };
+    row.append(make("span", "", e[0] + T("/12", " Dec")), make("span", "", T(e[1], e[2])), make("span", "sum", money(e[3])), gone);
+    return row;
+  }));
+  $("write").textContent = T("Ghi một khoản", "Write down a cost");
+  $("shut").textContent = T("Đóng", "Close");
+  amount();
+}
+
+function amount() {
+  const n = +typed || 0;
+  $("sum").textContent = money(n);
+  $("save").disabled = !n;
+  $("save").textContent = n ? T(`Lấy ra từ ${vessel()} ${name(budgets[at])}`, `Take out of ${name(budgets[at])}`) : T("Bấm số tiền trước", "Enter the amount first");
+  $("what").placeholder = T("Mua gì?", "What for?");
+  $("what").setAttribute("aria-label", T("Mua gì", "What for"));
+  $("back").setAttribute("aria-label", T("Xoá một số", "Delete a digit"));
+}
+
+function pour(from, to, n) {
+  from.put -= n;
+  to.put += n;
+  tell(T(`Đã chuyển ${money(n)} từ ${name(from)}`, `Moved ${money(n)} from ${name(from)}`), () => { from.put += n; to.put -= n; });
+  draw();
+}
+function tell(text, back) {
+  undo = back;
+  $("told").textContent = text;
+  $("undo").textContent = T("Hoàn tác", "Undo");
+  $("say").hidden = false;
+  clearTimeout(going);
+  going = setTimeout(() => ($("say").hidden = true), 6000);
+}
+$("undo").onclick = () => {
+  undo?.();
+  undo = null;
+  $("say").hidden = true;
+  draw();
+};
+
+const press = (key) => {
+  typed = key === "back" ? typed.slice(0, -1) : (typed + key).replace(/^0+/, "").slice(0, 8);
+  amount();
+};
+for (const key of ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "back"]) {
+  const b = make("button", "cino-piece-off", key === "back" ? "⌫" : key);
+  if (key === "back") b.id = "back";
+  b.onclick = () => press(key);
+  $("keys").append(b);
+}
+$("pad").onsubmit = (e) => {
+  e.preventDefault();
+  const n = +typed, b = budgets[at], what = $("what").value.trim();
+  if (!n) return;
+  const row = (fresh = [24, what || "Khoản lặt vặt", what || "Small things", n]);
+  b.out.unshift(row);
+  typed = "";
+  $("what").value = "";
+  open(false);
+  tell(T(`Đã lấy ra ${money(n)}`, `Took out ${money(n)}`), () => b.out.splice(b.out.indexOf(row), 1));
+  draw();
+  b.tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+};
+function open(on) {
+  document.body.classList.toggle("writing", on);
+  $("pad").classList.toggle("open", on);
+  if (on) $("keys").firstElementChild.focus({ preventScroll: true });
+  else if (document.activeElement?.closest("#pad")) $("write").focus({ preventScroll: true });
+}
+$("write").onclick = () => open(true);
+$("shut").onclick = () => open(false);
+const menu = (on) => {
+  $("menu").hidden = !on;
+  $("look").setAttribute("aria-expanded", on);
+};
+$("look").onclick = () => menu($("menu").hidden);
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (!$("menu").hidden) {
+      menu(false);
+      $("look").focus();
+    }
+    open(false);
+  } else if (!e.target.closest("input") && !e.ctrlKey && !e.metaKey && !e.altKey && (/^\d$/.test(e.key) || e.key === "Backspace")) press(e.key === "Backspace" ? "back" : e.key);
+});
+addEventListener("pointerdown", (e) => {
+  if (!$("menu").hidden && !e.target.closest("#menu, #look")) menu(false);
+  if (document.body.classList.contains("writing") && !e.target.closest("#pad")) open(false);
+});
+
+// One button for the whole look: material, light or dark, language.
+function look() {
+  document.querySelectorAll("[data-mode]").forEach((b) => {
+    b.textContent = T(...{ auto: ["Tự động", "Auto"], light: ["Sáng", "Light"], dark: ["Tối", "Dark"] }[b.dataset.mode]);
+    b.setAttribute("aria-pressed", b.dataset.mode === CinoTheme.get());
+  });
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.lang === "en") === english));
+  document.querySelectorAll("[data-vi]").forEach((e) => (e.textContent = T(e.dataset.vi, e.dataset.en)));
+  root.lang = english ? "en" : "vi";
+  $("say").hidden = true;
+  draw();
+}
+document.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => CinoTheme.set(b.dataset.mode)));
+document.querySelectorAll("[data-lang]").forEach((b) => (b.onclick = () => { english = b.dataset.lang === "en"; look(); }));
+CinoTheme.onChange(look);
+CinoMaterial.onChange(look);
+look();
+</script>
+</body>
+</html>

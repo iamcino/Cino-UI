@@ -170,7 +170,7 @@ Use `SetupLayout`, see [Setup window](setup.en.md). One screen, the good choice 
 
 1. Read [the web guide](../web/README.md). Take `tokens.css`, `base.css` and the layer for the job: `components.css` for pages, `app.css` for app screens, `mobile.css` for phones.
 2. Start from the nearest file in `web/examples/` and change the words.
-3. On the web the material is a light accent, not a full painter, and there is no sound. The page works before any script has arrived.
+3. A web app can wear all seven materials, see [Materials on the web](web-materials.en.md). There is no sound on the web. The page works before any script has arrived.
 
 ### A landing page
 

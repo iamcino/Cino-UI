@@ -1,0 +1,175 @@
+/* cino-ui web: the materials (optional). Porcelain, glass, paper, ink, Christmas, Tết or
+   Cinder in place of flat colours, on the classes that app.css and components.css have.
+
+     <html data-cino-material="glass">
+     <link rel="stylesheet" href="cino-ui/tokens.css">
+     <link rel="stylesheet" href="cino-ui/base.css">
+     <link rel="stylesheet" href="cino-ui/app.css">            (or components.css, or both)
+     <link rel="stylesheet" href="cino-ui/materials/material.css">
+     <link rel="stylesheet" href="cino-ui/materials/glass.css">  (one for each material on offer)
+     <script src="cino-ui/materials/material.js" defer></script> (optional: the answer to a touch)
+
+   A browser downloads the pictures of the material in use and of no other. Without the
+   attribute, and in Windows contrast themes, nothing here applies.
+
+   For parts of your own: .cino-piece-card, -off, -key (chosen, or the main action), -well
+   (a field). .cino-floating marks a piece that lies over other words.
+   .cino-painting is the scene behind a page: an empty div, first in <body>. */
+
+@media not (forced-colors: active) {
+
+/* A piece is one picture cut in nine, so that it fits any size. Its shadow lies outside the box. */
+:root[data-cino-material] :where(
+  .cino-piece-card, .cino-piece-off, .cino-piece-key, .cino-piece-well,
+  .cino-card, .cino-group, .cino-download, .cino-notice,
+  .cino-button, .cino-btn, .cino-segmented, .cino-segmented > button,
+  .cino-input, .cino-select > select, .cino-number > input, .cino-switch
+) {
+  border: 1px solid transparent;
+  background: none;
+  box-shadow: none;
+}
+:root[data-cino-material] :is(.cino-piece-card, .cino-card, .cino-group, .cino-download, .cino-notice) {
+  border-image: var(--cino-piece-card) 128 fill / 64px / 23px;
+}
+:root[data-cino-material] :is(.cino-piece-off, .cino-button, .cino-btn) {
+  border-image: var(--cino-piece-off) 90 fill / 45px / 23px;
+}
+:root[data-cino-material] :is(
+  .cino-piece-well, .cino-segmented, .cino-input, .cino-select > select, .cino-number > input, .cino-switch
+) {
+  border-image: var(--cino-piece-well) 90 fill / 45px / 23px;
+}
+:root[data-cino-material] :is(
+  .cino-piece-key, .cino-button--primary, .cino-btn--primary, .cino-switch:checked,
+  .cino-segmented > [aria-pressed="true"], .cino-segmented > [aria-selected="true"]
+) {
+  border-image: var(--cino-piece-key) 90 fill / 45px / 23px;
+  color: var(--cino-on-accent);
+}
+:root[data-cino-material] :is(.cino-button--subtle, .cino-btn--subtle) { border-image: none; }
+:root[data-cino-material] :is(.cino-button--subtle, .cino-btn--subtle):hover { background: var(--cino-sidebar-hover); }
+
+/* A notice inside a card is a part of that card, not a second sheet on it. */
+:root[data-cino-material] :is(.cino-piece-card, .cino-card, .cino-group) .cino-notice.cino-notice {
+  border: 1px solid var(--cino-separator);
+  border-image: none;
+  border-radius: var(--cino-r-control);
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* A finger presses a piece in a little; it never springs back past its place. */
+:root[data-cino-material] :is(.cino-piece-off, .cino-piece-key, .cino-button, .cino-btn, .cino-segmented > button) {
+  position: relative;
+  isolation: isolate;
+  transition: transform 90ms ease-out;
+}
+:root[data-cino-material] :is(.cino-piece-off, .cino-piece-key, .cino-button, .cino-btn):active { transform: translateY(2px); }
+
+:root[data-cino-material] :is(.cino-input, .cino-select > select, .cino-number > input):focus,
+:root[data-cino-material] .cino-piece-well:focus-within {
+  border: 1px solid transparent;
+  padding-bottom: 0;
+  outline: 3px solid var(--cino-focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--cino-r-control);
+}
+:root[data-cino-material] .cino-input[aria-invalid="true"] {
+  outline: 2px solid var(--cino-danger-text);
+  outline-offset: 2px;
+  border-radius: var(--cino-r-control);
+}
+/* A field inside a piece of your own wears nothing itself. */
+:root[data-cino-material] .cino-piece-well > input { border: 0; outline: 0; background: none; color: inherit; font: inherit; }
+
+/* The scene behind everything, at the foot of the window. --cino-look moves the eye a little,
+   from -5 to 5, when the page goes from one thing to the next. */
+:root[data-cino-material] .cino-painting {
+  position: fixed;
+  z-index: -1;
+  left: 50%;
+  bottom: 0;
+  width: max(112vw, 165vh);
+  aspect-ratio: 760 / 780;
+  background: var(--cino-painting) 0 0 / 100% 100%;
+  transform: translateX(calc(-50% + var(--cino-look, 0) * 1vw));
+  transition: transform 1.4s cubic-bezier(0.3, 0.05, 0.2, 1);
+  pointer-events: none;
+}
+/* Words straight on the scene: high up, where its sky is. */
+:root[data-cino-material] .cino-on-painting { color: var(--cino-sky); }
+:root[data-cino-material] .cino-on-painting :is(p, small) { color: var(--cino-sky2); }
+
+/* The answer to a touch, one for each material. material.js puts it under the finger. */
+.cino-touch {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--cino-r-control);
+  pointer-events: none;
+}
+.cino-touch > i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  border-radius: 50%;
+  display: block;
+  animation-fill-mode: forwards !important;
+}
+
+/* The drop of glass, and the warmth of coal. */
+.cino-drop, .cino-warmth { position: fixed; z-index: 30; left: 0; top: 0; opacity: 0; pointer-events: none; }
+.cino-drop {
+  width: 132px;
+  height: 74px;
+  border-radius: 37px;
+  -webkit-backdrop-filter: blur(0.4px);
+  backdrop-filter: url(#cino-lens);
+  box-shadow:
+    inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 0.9),
+    inset -1px -1px 1.5px -0.5px rgb(255 255 255 / 0.69),
+    inset -7px -9px 14px -9px color-mix(in srgb, var(--cino-accent-text) 42%, #fff),
+    inset 0 0 0 0.75px color-mix(in srgb, var(--cino-label2) 26%, transparent),
+    0 9px 18px -7px rgb(10 26 74 / 0.35),
+    0 3px 12px -2px color-mix(in srgb, var(--cino-accent-fill) 26%, transparent);
+}
+.cino-warmth {
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--cino-hot), color-mix(in srgb, var(--cino-cooling) 34%, transparent) 55%, transparent);
+  mix-blend-mode: var(--cino-warm-blend);
+  transition: opacity 0.9s cubic-bezier(0.16, 0.7, 0.3, 1), transform 0.38s cubic-bezier(0.16, 0.7, 0.3, 1);
+}
+.cino-warmth[data-on] { opacity: 0.34; transition-duration: 0.26s, 0.38s; }
+
+/* A sample to choose a material by: <button class="cino-tile" data-cino-set-material="ink"><span>Ink</span></button> */
+.cino-tile {
+  display: inline-grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: var(--cino-target);
+  min-height: var(--cino-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cino-label);
+  font: inherit;
+  cursor: pointer;
+}
+.cino-tile::before { content: ""; width: 44px; height: 44px; background: var(--cino-tile) center / 146%; }
+.cino-tile[aria-pressed="true"] { color: var(--cino-accent-text); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-cino-material] :is(.cino-painting, .cino-piece-off, .cino-piece-key, .cino-button, .cino-btn, .cino-segmented > button) { transition: none; }
+  .cino-touch, .cino-drop, .cino-warmth { display: none; }
+}
+
+}

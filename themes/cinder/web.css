@@ -1,0 +1,24 @@
+/* Coal takes the whole touch in and warms evenly, then cools through the colours of its flame.
+   material.js adds the dim warmth that stays under a resting hand. */
+:root[data-cino-material="cinder"] .cino-touch > i {
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  background: var(--cino-hot);
+  animation: cino-cool 0.9s cubic-bezier(0.16, 0.7, 0.3, 1);
+}
+@keyframes cino-cool {
+  0% { background: var(--cino-cooling); opacity: 0; }
+  17% { background: var(--cino-hot); opacity: 0.55; }
+  30% { background: var(--cino-hot); opacity: 0.48; }
+  65% { background: var(--cino-cooling); opacity: 0.38; }
+  to { background: var(--cino-cooling); opacity: 0; }
+}
+/* A command that cannot be used yet is cold coal, not a faded flame. */
+:root[data-cino-material="cinder"] :is(.cino-piece-key, .cino-button--primary, .cino-btn--primary):is(:disabled, [aria-disabled="true"]) {
+  border-image-source: var(--cino-piece-off);
+  color: var(--cino-label2);
+  opacity: 1;
+}

@@ -1,0 +1,485 @@
+/* cino-ui web, the material Cinder. Written by tools/web_materials.py from
+   themes/cinder/theme.json and web.css: do not edit it here. Load it after material.css,
+   and turn it on with <html data-cino-material="cinder">. */
+
+@media not (forced-colors: active) {
+:root[data-cino-material="cinder"][data-cino-material] {
+  --cino-r-control: 8px;
+  --cino-r-group: 12px;
+  --cino-r-hero: 12px;
+  --cino-r-popup: 10px;
+}
+:root[data-cino-material="cinder"][data-cino-material] {
+  --cino-window-bg: #1e1a19;
+  --cino-sidebar-bg: #1e1a19;
+  --cino-group: #1e1a19;
+  --cino-group-alt: color-mix(in srgb, #f1ebe5 5%, #1e1a19);
+  --cino-label: #f1ebe5;
+  --cino-label2: #bfb4ab;
+  --cino-label3: #bfb4ab;
+  --cino-separator: color-mix(in srgb, #bfb4ab 26%, transparent);
+  --cino-control-off-ring: #bfb4ab;
+  --cino-sidebar-sel: color-mix(in srgb, #f0802a 14%, transparent);
+  --cino-sidebar-hover: color-mix(in srgb, #f1ebe5 7%, transparent);
+  --cino-accent: #f0802a;
+  --cino-accent-fill: #f0802a;
+  --cino-accent-text: #f49648;
+  --cino-on-accent: #170802;
+  --cino-pill-primary-bg: #f0802a;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #f49648;
+  --cino-pill-bg: #1e1a19;
+  --cino-pill-edge: color-mix(in srgb, #bfb4ab 26%, transparent);
+  --cino-sky: #f1ebe5;
+  --cino-sky2: #bfb4ab;
+  --cino-hot: #b8380a;
+  --cino-cooling: #4a1206;
+  --cino-heat-1: #4a1206;
+  --cino-heat-2: #b8380a;
+  --cino-heat-3: #f0802a;
+  --cino-heat-4: #ffd8a0;
+  --cino-warm-blend: screen;
+  --cino-piece-card: url("art/card-cinder-dark.webp");
+  --cino-piece-off: url("art/off-cinder-dark.webp");
+  --cino-piece-key: url("art/key-cinder-dark.webp");
+  --cino-piece-well: url("art/well-cinder-dark.webp");
+  --cino-painting: url("art/painting-cinder-dark.webp");
+  color-scheme: dark;
+}
+:root[data-cino-material="cinder"][data-cino-material][data-theme="light"] {
+  --cino-window-bg: #fcfaf7;
+  --cino-sidebar-bg: #fcfaf7;
+  --cino-group: #fcfaf7;
+  --cino-group-alt: color-mix(in srgb, #231c18 5%, #fcfaf7);
+  --cino-label: #231c18;
+  --cino-label2: #61564e;
+  --cino-label3: #61564e;
+  --cino-separator: color-mix(in srgb, #61564e 26%, transparent);
+  --cino-control-off-ring: #61564e;
+  --cino-sidebar-sel: color-mix(in srgb, #b8380a 14%, transparent);
+  --cino-sidebar-hover: color-mix(in srgb, #231c18 7%, transparent);
+  --cino-accent: #b8380a;
+  --cino-accent-fill: #b8380a;
+  --cino-accent-text: #b8380a;
+  --cino-on-accent: #ffffff;
+  --cino-pill-primary-bg: #b8380a;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #b8380a;
+  --cino-pill-bg: #fcfaf7;
+  --cino-pill-edge: color-mix(in srgb, #61564e 26%, transparent);
+  --cino-sky: #231c18;
+  --cino-sky2: #61564e;
+  --cino-hot: #f0802a;
+  --cino-cooling: #f7a85f;
+  --cino-heat-1: #4a1206;
+  --cino-heat-2: #b8380a;
+  --cino-heat-3: #f0802a;
+  --cino-heat-4: #ffd8a0;
+  --cino-warm-blend: multiply;
+  --cino-piece-card: url("art/card-cinder-light.webp");
+  --cino-piece-off: url("art/off-cinder-light.webp");
+  --cino-piece-key: url("art/key-cinder-light.webp");
+  --cino-piece-well: url("art/well-cinder-light.webp");
+  --cino-painting: url("art/painting-cinder-light.webp");
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-cino-material="cinder"][data-cino-material]:not([data-theme]) {
+    --cino-window-bg: #fcfaf7;
+    --cino-sidebar-bg: #fcfaf7;
+    --cino-group: #fcfaf7;
+    --cino-group-alt: color-mix(in srgb, #231c18 5%, #fcfaf7);
+    --cino-label: #231c18;
+    --cino-label2: #61564e;
+    --cino-label3: #61564e;
+    --cino-separator: color-mix(in srgb, #61564e 26%, transparent);
+    --cino-control-off-ring: #61564e;
+    --cino-sidebar-sel: color-mix(in srgb, #b8380a 14%, transparent);
+    --cino-sidebar-hover: color-mix(in srgb, #231c18 7%, transparent);
+    --cino-accent: #b8380a;
+    --cino-accent-fill: #b8380a;
+    --cino-accent-text: #b8380a;
+    --cino-on-accent: #ffffff;
+    --cino-pill-primary-bg: #b8380a;
+    --cino-sel-outline: transparent;
+    --cino-focus-ring: #b8380a;
+    --cino-pill-bg: #fcfaf7;
+    --cino-pill-edge: color-mix(in srgb, #61564e 26%, transparent);
+    --cino-sky: #231c18;
+    --cino-sky2: #61564e;
+    --cino-hot: #f0802a;
+    --cino-cooling: #f7a85f;
+    --cino-heat-1: #4a1206;
+    --cino-heat-2: #b8380a;
+    --cino-heat-3: #f0802a;
+    --cino-heat-4: #ffd8a0;
+    --cino-warm-blend: multiply;
+    --cino-piece-card: url("art/card-cinder-light.webp");
+    --cino-piece-off: url("art/off-cinder-light.webp");
+    --cino-piece-key: url("art/key-cinder-light.webp");
+    --cino-piece-well: url("art/well-cinder-light.webp");
+    --cino-painting: url("art/painting-cinder-light.webp");
+    color-scheme: light;
+  }
+}
+/* Red, strontium */
+:root[data-cino-material="cinder"][data-cino-material][data-accent="red"] {
+  --cino-accent: #ef6052;
+  --cino-accent-fill: #ef6052;
+  --cino-accent-text: #f37b6c;
+  --cino-on-accent: #170802;
+  --cino-pill-primary-bg: #ef6052;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #f37b6c;
+  --cino-hot: #a8141a;
+  --cino-cooling: #450a0c;
+  --cino-heat-1: #450a0c;
+  --cino-heat-2: #a8141a;
+  --cino-heat-3: #ef6052;
+  --cino-heat-4: #ffcbbb;
+  --cino-piece-key: url("art/key-cinder-red-dark.webp");
+  color-scheme: dark;
+}
+:root[data-cino-material="cinder"][data-cino-material][data-accent="red"][data-theme="light"] {
+  --cino-accent: #a8141a;
+  --cino-accent-fill: #a8141a;
+  --cino-accent-text: #a8141a;
+  --cino-on-accent: #ffffff;
+  --cino-pill-primary-bg: #a8141a;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #a8141a;
+  --cino-hot: #ef6052;
+  --cino-cooling: #f69081;
+  --cino-heat-1: #450a0c;
+  --cino-heat-2: #a8141a;
+  --cino-heat-3: #ef6052;
+  --cino-heat-4: #ffcbbb;
+  --cino-piece-key: url("art/key-cinder-red-light.webp");
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-cino-material="cinder"][data-cino-material][data-accent="red"]:not([data-theme]) {
+    --cino-accent: #a8141a;
+    --cino-accent-fill: #a8141a;
+    --cino-accent-text: #a8141a;
+    --cino-on-accent: #ffffff;
+    --cino-pill-primary-bg: #a8141a;
+    --cino-sel-outline: transparent;
+    --cino-focus-ring: #a8141a;
+    --cino-hot: #ef6052;
+    --cino-cooling: #f69081;
+    --cino-heat-1: #450a0c;
+    --cino-heat-2: #a8141a;
+    --cino-heat-3: #ef6052;
+    --cino-heat-4: #ffcbbb;
+    --cino-piece-key: url("art/key-cinder-red-light.webp");
+    color-scheme: light;
+  }
+}
+/* Red, strontium */
+:root[data-cino-material="cinder"][data-cino-material][data-accent="pink"] {
+  --cino-accent: #ef6052;
+  --cino-accent-fill: #ef6052;
+  --cino-accent-text: #f37b6c;
+  --cino-on-accent: #170802;
+  --cino-pill-primary-bg: #ef6052;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #f37b6c;
+  --cino-hot: #a8141a;
+  --cino-cooling: #450a0c;
+  --cino-heat-1: #450a0c;
+  --cino-heat-2: #a8141a;
+  --cino-heat-3: #ef6052;
+  --cino-heat-4: #ffcbbb;
+  --cino-piece-key: url("art/key-cinder-red-dark.webp");
+  color-scheme: dark;
+}
+:root[data-cino-material="cinder"][data-cino-material][data-accent="pink"][data-theme="light"] {
+  --cino-accent: #a8141a;
+  --cino-accent-fill: #a8141a;
+  --cino-accent-text: #a8141a;
+  --cino-on-accent: #ffffff;
+  --cino-pill-primary-bg: #a8141a;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #a8141a;
+  --cino-hot: #ef6052;
+  --cino-cooling: #f69081;
+  --cino-heat-1: #450a0c;
+  --cino-heat-2: #a8141a;
+  --cino-heat-3: #ef6052;
+  --cino-heat-4: #ffcbbb;
+  --cino-piece-key: url("art/key-cinder-red-light.webp");
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-cino-material="cinder"][data-cino-material][data-accent="pink"]:not([data-theme]) {
+    --cino-accent: #a8141a;
+    --cino-accent-fill: #a8141a;
+    --cino-accent-text: #a8141a;
+    --cino-on-accent: #ffffff;
+    --cino-pill-primary-bg: #a8141a;
+    --cino-sel-outline: transparent;
+    --cino-focus-ring: #a8141a;
+    --cino-hot: #ef6052;
+    --cino-cooling: #f69081;
+    --cino-heat-1: #450a0c;
+    --cino-heat-2: #a8141a;
+    --cino-heat-3: #ef6052;
+    --cino-heat-4: #ffcbbb;
+    --cino-piece-key: url("art/key-cinder-red-light.webp");
+    color-scheme: light;
+  }
+}
+/* Green, copper */
+:root[data-cino-material="cinder"][data-cino-material][data-accent="green"] {
+  --cino-accent: #35b880;
+  --cino-accent-fill: #35b880;
+  --cino-accent-text: #5ac796;
+  --cino-on-accent: #170802;
+  --cino-pill-primary-bg: #35b880;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #5ac796;
+  --cino-hot: #0d7048;
+  --cino-cooling: #06301f;
+  --cino-heat-1: #06301f;
+  --cino-heat-2: #0d7048;
+  --cino-heat-3: #35b880;
+  --cino-heat-4: #c8f5da;
+  --cino-piece-key: url("art/key-cinder-green-dark.webp");
+  color-scheme: dark;
+}
+:root[data-cino-material="cinder"][data-cino-material][data-accent="green"][data-theme="light"] {
+  --cino-accent: #0d7048;
+  --cino-accent-fill: #0d7048;
+  --cino-accent-text: #0d7048;
+  --cino-on-accent: #ffffff;
+  --cino-pill-primary-bg: #0d7048;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #0d7048;
+  --cino-hot: #35b880;
+  --cino-cooling: #77d3a8;
+  --cino-heat-1: #06301f;
+  --cino-heat-2: #0d7048;
+  --cino-heat-3: #35b880;
+  --cino-heat-4: #c8f5da;
+  --cino-piece-key: url("art/key-cinder-green-light.webp");
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-cino-material="cinder"][data-cino-material][data-accent="green"]:not([data-theme]) {
+    --cino-accent: #0d7048;
+    --cino-accent-fill: #0d7048;
+    --cino-accent-text: #0d7048;
+    --cino-on-accent: #ffffff;
+    --cino-pill-primary-bg: #0d7048;
+    --cino-sel-outline: transparent;
+    --cino-focus-ring: #0d7048;
+    --cino-hot: #35b880;
+    --cino-cooling: #77d3a8;
+    --cino-heat-1: #06301f;
+    --cino-heat-2: #0d7048;
+    --cino-heat-3: #35b880;
+    --cino-heat-4: #c8f5da;
+    --cino-piece-key: url("art/key-cinder-green-light.webp");
+    color-scheme: light;
+  }
+}
+/* Blue, burning gas */
+:root[data-cino-material="cinder"][data-cino-material][data-accent="blue"] {
+  --cino-accent: #649df6;
+  --cino-accent-fill: #649df6;
+  --cino-accent-text: #80b0f8;
+  --cino-on-accent: #170802;
+  --cino-pill-primary-bg: #649df6;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #80b0f8;
+  --cino-hot: #1c48b8;
+  --cino-cooling: #0a1c4c;
+  --cino-heat-1: #0a1c4c;
+  --cino-heat-2: #1c48b8;
+  --cino-heat-3: #649df6;
+  --cino-heat-4: #d6e7ff;
+  --cino-piece-key: url("art/key-cinder-blue-dark.webp");
+  color-scheme: dark;
+}
+:root[data-cino-material="cinder"][data-cino-material][data-accent="blue"][data-theme="light"] {
+  --cino-accent: #1c48b8;
+  --cino-accent-fill: #1c48b8;
+  --cino-accent-text: #1c48b8;
+  --cino-on-accent: #ffffff;
+  --cino-pill-primary-bg: #1c48b8;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #1c48b8;
+  --cino-hot: #649df6;
+  --cino-cooling: #97befa;
+  --cino-heat-1: #0a1c4c;
+  --cino-heat-2: #1c48b8;
+  --cino-heat-3: #649df6;
+  --cino-heat-4: #d6e7ff;
+  --cino-piece-key: url("art/key-cinder-blue-light.webp");
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-cino-material="cinder"][data-cino-material][data-accent="blue"]:not([data-theme]) {
+    --cino-accent: #1c48b8;
+    --cino-accent-fill: #1c48b8;
+    --cino-accent-text: #1c48b8;
+    --cino-on-accent: #ffffff;
+    --cino-pill-primary-bg: #1c48b8;
+    --cino-sel-outline: transparent;
+    --cino-focus-ring: #1c48b8;
+    --cino-hot: #649df6;
+    --cino-cooling: #97befa;
+    --cino-heat-1: #0a1c4c;
+    --cino-heat-2: #1c48b8;
+    --cino-heat-3: #649df6;
+    --cino-heat-4: #d6e7ff;
+    --cino-piece-key: url("art/key-cinder-blue-light.webp");
+    color-scheme: light;
+  }
+}
+/* Violet, potassium */
+:root[data-cino-material="cinder"][data-cino-material][data-accent="violet"] {
+  --cino-accent: #b590ec;
+  --cino-accent-fill: #b590ec;
+  --cino-accent-text: #c3a4f1;
+  --cino-on-accent: #170802;
+  --cino-pill-primary-bg: #b590ec;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #c3a4f1;
+  --cino-hot: #6a35a8;
+  --cino-cooling: #2a1048;
+  --cino-heat-1: #2a1048;
+  --cino-heat-2: #6a35a8;
+  --cino-heat-3: #b590ec;
+  --cino-heat-4: #eedfff;
+  --cino-piece-key: url("art/key-cinder-violet-dark.webp");
+  color-scheme: dark;
+}
+:root[data-cino-material="cinder"][data-cino-material][data-accent="violet"][data-theme="light"] {
+  --cino-accent: #6a35a8;
+  --cino-accent-fill: #6a35a8;
+  --cino-accent-text: #6a35a8;
+  --cino-on-accent: #ffffff;
+  --cino-pill-primary-bg: #6a35a8;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #6a35a8;
+  --cino-hot: #b590ec;
+  --cino-cooling: #cfb4f5;
+  --cino-heat-1: #2a1048;
+  --cino-heat-2: #6a35a8;
+  --cino-heat-3: #b590ec;
+  --cino-heat-4: #eedfff;
+  --cino-piece-key: url("art/key-cinder-violet-light.webp");
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-cino-material="cinder"][data-cino-material][data-accent="violet"]:not([data-theme]) {
+    --cino-accent: #6a35a8;
+    --cino-accent-fill: #6a35a8;
+    --cino-accent-text: #6a35a8;
+    --cino-on-accent: #ffffff;
+    --cino-pill-primary-bg: #6a35a8;
+    --cino-sel-outline: transparent;
+    --cino-focus-ring: #6a35a8;
+    --cino-hot: #b590ec;
+    --cino-cooling: #cfb4f5;
+    --cino-heat-1: #2a1048;
+    --cino-heat-2: #6a35a8;
+    --cino-heat-3: #b590ec;
+    --cino-heat-4: #eedfff;
+    --cino-piece-key: url("art/key-cinder-violet-light.webp");
+    color-scheme: light;
+  }
+}
+/* Violet, potassium */
+:root[data-cino-material="cinder"][data-cino-material][data-accent="purple"] {
+  --cino-accent: #b590ec;
+  --cino-accent-fill: #b590ec;
+  --cino-accent-text: #c3a4f1;
+  --cino-on-accent: #170802;
+  --cino-pill-primary-bg: #b590ec;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #c3a4f1;
+  --cino-hot: #6a35a8;
+  --cino-cooling: #2a1048;
+  --cino-heat-1: #2a1048;
+  --cino-heat-2: #6a35a8;
+  --cino-heat-3: #b590ec;
+  --cino-heat-4: #eedfff;
+  --cino-piece-key: url("art/key-cinder-violet-dark.webp");
+  color-scheme: dark;
+}
+:root[data-cino-material="cinder"][data-cino-material][data-accent="purple"][data-theme="light"] {
+  --cino-accent: #6a35a8;
+  --cino-accent-fill: #6a35a8;
+  --cino-accent-text: #6a35a8;
+  --cino-on-accent: #ffffff;
+  --cino-pill-primary-bg: #6a35a8;
+  --cino-sel-outline: transparent;
+  --cino-focus-ring: #6a35a8;
+  --cino-hot: #b590ec;
+  --cino-cooling: #cfb4f5;
+  --cino-heat-1: #2a1048;
+  --cino-heat-2: #6a35a8;
+  --cino-heat-3: #b590ec;
+  --cino-heat-4: #eedfff;
+  --cino-piece-key: url("art/key-cinder-violet-light.webp");
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-cino-material="cinder"][data-cino-material][data-accent="purple"]:not([data-theme]) {
+    --cino-accent: #6a35a8;
+    --cino-accent-fill: #6a35a8;
+    --cino-accent-text: #6a35a8;
+    --cino-on-accent: #ffffff;
+    --cino-pill-primary-bg: #6a35a8;
+    --cino-sel-outline: transparent;
+    --cino-focus-ring: #6a35a8;
+    --cino-hot: #b590ec;
+    --cino-cooling: #cfb4f5;
+    --cino-heat-1: #2a1048;
+    --cino-heat-2: #6a35a8;
+    --cino-heat-3: #b590ec;
+    --cino-heat-4: #eedfff;
+    --cino-piece-key: url("art/key-cinder-violet-light.webp");
+    color-scheme: light;
+  }
+}
+/* A small sample of it, whatever the page is made of. */
+.cino-tile[data-cino-set-material="cinder"] {
+  --cino-tile: url("art/tile-cinder-dark.webp");
+}
+:root[data-theme="light"] .cino-tile[data-cino-set-material="cinder"] {
+  --cino-tile: url("art/tile-cinder-light.webp");
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .cino-tile[data-cino-set-material="cinder"] {
+    --cino-tile: url("art/tile-cinder-light.webp");
+  }
+}
+/* Coal takes the whole touch in and warms evenly, then cools through the colours of its flame.
+   material.js adds the dim warmth that stays under a resting hand. */
+:root[data-cino-material="cinder"] .cino-touch > i {
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  background: var(--cino-hot);
+  animation: cino-cool 0.9s cubic-bezier(0.16, 0.7, 0.3, 1);
+}
+@keyframes cino-cool {
+  0% { background: var(--cino-cooling); opacity: 0; }
+  17% { background: var(--cino-hot); opacity: 0.55; }
+  30% { background: var(--cino-hot); opacity: 0.48; }
+  65% { background: var(--cino-cooling); opacity: 0.38; }
+  to { background: var(--cino-cooling); opacity: 0; }
+}
+/* A command that cannot be used yet is cold coal, not a faded flame. */
+:root[data-cino-material="cinder"] :is(.cino-piece-key, .cino-button--primary, .cino-btn--primary):is(:disabled, [aria-disabled="true"]) {
+  border-image-source: var(--cino-piece-off);
+  color: var(--cino-label2);
+  opacity: 1;
+}
+}

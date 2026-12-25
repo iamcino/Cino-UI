@@ -165,7 +165,7 @@ cargo run -p cino-ui-gallery
 | Use glass that shows the desktop | [Glass](docs/glass.en.md) |
 | Make an Android app | [Sample app](examples/mobile/README.md) |
 | Make a talk, PowerPoint and web | [Presentations](docs/slides.en.md) |
-| Make web pages, landing pages, email | [Web](web/README.md), [Email](web/email/README.md) |
+| Make web pages, landing pages, email | [Web](web/README.md), [Materials on the web](docs/web-materials.en.md), [Email](web/email/README.md) |
 | Move to a new version | [Upgrading](docs/UPGRADING.en.md) |
 | See why the kit is this way | [Design](docs/DESIGN.en.md), [design skills](tools/skills/README.md) |
 | Build, change, contribute | [Build](docs/BUILD.en.md), [Contributing](CONTRIBUTING.md) |
