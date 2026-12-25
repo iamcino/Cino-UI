@@ -49,10 +49,10 @@ const PAPER: Kind = 2;
 const INK: Kind = 3;
 const CHRISTMAS: Kind = 4;
 
-/// Columns a band is sampled at, and the most boxes, streams or hours of a picture.
+/// Columns a band is sampled at, and the most boxes or hours of a picture.
 pub(crate) const WIDE: usize = 256;
 pub(crate) const BANDS: usize = 8;
-pub(crate) const ROWS: usize = 7 + BANDS;
+pub(crate) const ROWS: usize = 5 + BANDS;
 /// Room around a picture for the shadows, in logical pixels.
 pub const MARGIN: f32 = 24.0;
 
@@ -78,7 +78,6 @@ pub struct Frame {
 pub enum What {
     Tiles(Vec<Tile>),
     Bands { values: Vec<Vec<f32>>, most: f32, current: i32 },
-    Flow { x: [f32; 2], streams: Vec<Stream>, ends: Vec<End>, live: bool },
     /// `hours` holds a tone per cell: 0 strong to 1 pale, 2 bare.
     Week { area: [f32; 4], hours: Vec<f32> },
 }
@@ -90,23 +89,6 @@ pub struct Tile {
     pub at: [f32; 4],
     pub tone: f32,
     pub chosen: bool,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Stream {
-    pub from: f32,
-    pub to: f32,
-    pub thick: f32,
-    /// Lands at an end that is marked.
-    pub marked: bool,
-    pub dim: bool,
-    pub raised: bool,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct End {
-    pub at: [f32; 4],
-    pub tone: f32,
 }
 
 /// A name for a tile that stays when others go.
@@ -214,12 +196,6 @@ impl TileNow {
     }
 }
 
-struct StreamNow {
-    y: [f32; 3],
-    seen: f32,
-    lift: Spring,
-}
-
 struct Hour {
     was: f32,
     now: f32,
@@ -251,7 +227,6 @@ pub(crate) struct Shown {
     pub frame: Frame,
     what: What,
     tiles: Vec<TileNow>,
-    streams: Vec<StreamNow>,
     hours: Vec<Hour>,
     run: Run,
     touches: Vec<([f32; 2], f32, f32)>,
@@ -272,7 +247,6 @@ impl Shown {
             frame,
             what: What::Tiles(Vec::new()),
             tiles: Vec::new(),
-            streams: Vec::new(),
             hours: Vec::new(),
             run: Run::default(),
             touches: Vec::new(),
@@ -306,13 +280,6 @@ impl Shown {
             match &what {
                 What::Tiles(tiles) => self.take_tiles(tiles, finger),
                 What::Bands { values, most, .. } => self.run.take(values, *most),
-                What::Flow { streams, .. } => {
-                    self.streams.truncate(streams.len());
-                    for s in &streams[self.streams.len()..] {
-                        let seen = if s.dim { DIM } else { 1.0 };
-                        self.streams.push(StreamNow { y: [s.from, s.to, s.thick], seen, lift: Spring::default() });
-                    }
-                }
                 What::Week { area, hours } => {
                     if self.hours.len() != hours.len() {
                         self.hours = hours.iter().map(|&h| Hour { was: h, now: h, t: 1.0, from: [0.0; 2] }).collect();
@@ -404,16 +371,6 @@ impl Shown {
         }
         match &self.what {
             What::Bands { current, .. } => moves |= self.run.step(dt, *current, &b),
-            What::Flow { streams, live, .. } => {
-                for (now, s) in self.streams.iter_mut().zip(streams) {
-                    for (y, to) in now.y.iter_mut().zip([s.from, s.to, s.thick]) {
-                        moves |= toward(y, to, ease(9.0), 0.05);
-                    }
-                    moves |= toward(&mut now.seen, if s.dim { DIM } else { 1.0 }, ease(9.0), 0.004);
-                    moves |= now.lift.step(if s.raised { 0.9 } else { 0.15 }, dt.min(1.0), &b);
-                }
-                moves |= *live && !f.still;
-            }
             What::Week { .. } => {
                 for h in &mut self.hours {
                     h.t = (h.t + dt / b.run / 0.8).min(1.0);
@@ -429,25 +386,19 @@ impl Shown {
     pub fn page(&self) -> u8 {
         match self.what {
             What::Bands { .. } => 0,
-            What::Flow { .. } => 1,
-            What::Tiles(_) => 2,
-            What::Week { .. } => 3,
+            What::Tiles(_) => 1,
+            What::Week { .. } => 2,
         }
     }
 
-    /// Boxes, streams, bands.
-    pub fn counts(&self) -> [i32; 3] {
-        let boxes = if let What::Flow { ends, .. } = &self.what { ends.len() } else { self.tiles.len() };
-        [boxes.min(WIDE), self.streams.len().min(WIDE), self.run.lines.len().min(BANDS)].map(|n| n as i32)
+    /// Boxes and bands.
+    pub fn counts(&self) -> [i32; 2] {
+        [self.tiles.len().min(WIDE), self.run.lines.len().min(BANDS)].map(|n| n as i32)
     }
 
-    /// The area of a week, or the middle of a flow with 1 last when it runs.
+    /// The area of a week.
     pub fn area(&self) -> [f32; 4] {
-        match &self.what {
-            What::Flow { x, live, .. } => [x[0], 0.0, x[1] - x[0], f32::from(*live && !self.frame.still)],
-            What::Week { area, .. } => *area,
-            _ => [0.0; 4],
-        }
+        if let What::Week { area, .. } = &self.what { *area } else { [0.0; 4] }
     }
 
     /// x, y, seconds ago, strength.
@@ -478,38 +429,21 @@ impl Shown {
                     for i in 0..WIDE {
                         // The first shadow and gloss need a few pixels above the highest value.
                         let top = self.frame.size[1] - (column[i] / self.run.most.max(f32::EPSILON)).min(1.0) * (self.frame.size[1] - 8.0);
-                        data[WIDE * (7 + b) + i] = [top, foot[i], tone, self.run.lift[b].at];
+                        data[WIDE * (5 + b) + i] = [top, foot[i], tone, self.run.lift[b].at];
                         foot[i] = top;
                     }
                 }
             }
-            What::Flow { streams, ends, .. } => {
-                for (i, e) in ends.iter().take(WIDE).enumerate() {
-                    data[i] = e.at;
-                    data[WIDE + i] = [e.tone, 0.0, i as f32 * 1.9, 0.0];
-                    data[WIDE * 2 + i] = [0.0, 0.0, 0.0, 3.0];
-                }
-                // Those that are marked lie on top: they are what the picture is about.
-                let all = || self.streams.iter().zip(streams).take(WIDE);
-                for (i, (now, s)) in all().filter(|(_, s)| !s.marked).chain(all().filter(|(_, s)| s.marked)).enumerate() {
-                    data[WIDE * 3 + i] = [now.y[0], now.y[1], now.y[2].max(1.6), 0.0];
-                    let pale = if kind == INK { 0.86 } else { 0.93 };
-                    data[WIDE * 4 + i] = [if s.marked { 0.0 } else { pale }, now.seen, now.lift.at, f32::from(s.marked)];
-                }
-            }
             What::Week { .. } => {
                 for (i, h) in self.hours.iter().take(WIDE).enumerate() {
-                    data[WIDE * 5 + i] = [h.was, h.now, ran(h.t), 0.0];
-                    data[WIDE * 6 + i] = [h.from[0], h.from[1], 0.12, 0.0];
+                    data[WIDE * 3 + i] = [h.was, h.now, ran(h.t), 0.0];
+                    data[WIDE * 4 + i] = [h.from[0], h.from[1], 0.12, 0.0];
                 }
             }
             What::Tiles(_) => {}
         }
     }
 }
-
-/// How much is left of a stream that another end was chosen over.
-const DIM: f32 = 0.13;
 
 impl Run {
     fn take(&mut self, values: &[Vec<f32>], most: f32) {

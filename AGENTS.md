@@ -82,7 +82,8 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `ui/haptics.slint` | `Haptics` global; `src/haptics.rs` plays it on Android (feature `android`) |
 | `ui/material.slint`, `ui/material-parts.slint` | The four materials: `Material` global, surfaces, keys, buttons; `KeyPicker`, `MaterialRow`, `TrayPanel`, `UpdateBlock` |
 | `ui/setup.slint` | `SetupLayout`, `SetupState`, and the `SetupStage` global between it and the scenes in Rust |
-| `ui/chart.slint` | `BandChart`, `FlowMap`, `TileMap`, `WeekPainter` and the `Charts` global |
+| `ui/chart.slint` | `BandChart`, `TileMap`, `WeekPainter` and the `Charts` global |
+| `ui/stats.slint` | `StatRows`: numbers side by side as grooves, abacus rods or two sides |
 | `ui/live.slint` | `StateCard`, `RollingNumber`, `SplitBar`, `TickMeter` |
 | `ui/navigation.slint` | `Sidebar`, `Page`, `NavigationView`, `Splitter`, `Pane`, `PageHeader`, `Breakpoints` |
 | `ui/chrome.slint` | Frameless window chrome |

@@ -1,7 +1,7 @@
 //! The charts work from the keyboard and with the pointer, and screen readers get
 //! every number. The test window has no graphics card, so they are flat here.
 
-use crate::{Band, ChartFrame, Charts, FlowEnd, FlowStream, GalleryWindow, Lang, Tile};
+use crate::{Band, ChartFrame, Charts, GalleryWindow, Lang};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, SharedString};
@@ -71,16 +71,40 @@ fn a_band_is_named_and_answers_a_click() {
 }
 
 #[test]
-fn an_end_of_a_flow_is_chosen_by_click_and_by_key() {
+fn a_row_of_numbers_opens_by_click_and_by_key_and_says_its_parts() {
     let (ui, _charts) = page();
-    let end = |label| first(&ui, AccessibleRole::ListItem, label);
-    click(&ui, place(&end("Windows, 1488"), 0.5, 0.5));
-    assert_eq!(ui.get_status(), "flow-1");
-    assert_eq!(end("Windows").accessible_item_selected(), Some(true));
-    click(&ui, place(&end("Windows"), 0.5, 0.5));
-    assert_eq!(ui.get_status(), "flow--1", "a second click shows all of them again");
-    end("Steam").invoke_accessible_default_action();
-    assert_eq!(ui.get_status(), "flow-2");
+    let row = |label| first(&ui, AccessibleRole::ListItem, label);
+    assert_eq!(row("Chrome").accessible_label().as_deref(), Some("Chrome, 714 of 3,794, Ads 470 430, Tracker 540 284"));
+    assert_eq!(row("Chrome").accessible_expanded(), Some(true));
+    let closed = row("Windows").size().height;
+    click(&ui, place(&row("Windows"), 0.5, 0.5));
+    assert_eq!(ui.get_status(), "stat-1");
+    assert_eq!(row("Windows").accessible_expanded(), Some(true));
+    assert_eq!(row("Chrome").accessible_expanded(), Some(false), "one at a time");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    assert!(row("Windows").size().height > closed + 40.);
+    // The keyboard goes on from the click.
+    press(&ui, Key::Space);
+    assert_eq!(ui.get_status(), "stat--1");
+    row("Chrome").invoke_accessible_default_action();
+    assert_eq!(ui.get_status(), "stat-0");
+    // A row with nothing behind it is no button.
+    click(&ui, place(&row("Steam"), 0.5, 0.5));
+    assert_eq!(ui.get_status(), "stat-0");
+    assert_eq!(row("Steam").accessible_expandable(), Some(false));
+}
+
+#[test]
+fn a_bead_stands_for_a_round_amount_that_follows_the_width() {
+    let (ui, _charts) = page();
+    let bead = |width: f32| {
+        ui.window().set_size(slint::LogicalSize::new(width, 3000.));
+        slint::platform::update_timers_and_animations();
+        let all = ElementQuery::from_root(&ui).match_descendants().match_accessible_role(AccessibleRole::Text).find_all();
+        let text = all.into_iter().filter_map(|e| e.accessible_label()).find(|l| l.starts_with("Each bead is"));
+        text.expect("the note names the bead").to_string()
+    };
+    assert_eq!([bead(1100.), bead(820.), bead(560.)], ["Each bead is 20 GB", "Each bead is 50 GB", "Each bead is 100 GB"]);
 }
 
 #[test]

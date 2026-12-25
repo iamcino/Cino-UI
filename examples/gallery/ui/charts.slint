@@ -2,7 +2,7 @@
 
 import {
     Theme, Lang, Page, GroupBox, Segmented, Material, MaterialGround, SmoothRect,
-    Charts, Band, BandChart, FlowMap, TileMap, WeekPainter,
+    Charts, Band, BandChart, TileMap, WeekPainter, StatRows, StatStyle,
 } from "@cino-ui";
 
 component Title inherits Text {
@@ -42,20 +42,51 @@ export component ChartsPage inherits Page {
                     Text { text: f.text; font-size: Theme.fs-body; color: Material.ink2; }
                 }
             }
-            Title { text: Lang.t("1.284 lượt bị chặn hôm nay", "1,284 blocked today"); }
-            FlowMap {
-                height: 300px;
-                live: true;
-                label: Lang.t("Kết nối hôm nay", "Connections today");
-                from: [{ label: "Chrome", text: "3794" }, { label: "Windows", text: "1488" }, { label: "Steam", text: "718" }];
-                to: [{ label: Lang.t("Cho qua", "Allowed"), text: "4990" }, { label: Lang.t("Quảng cáo", "Ads"), text: "470", marked: true }, { label: "Tracker", text: "540", marked: true }];
-                flows: [
-                    { from: 0, to: 0, value: 3080 }, { from: 0, to: 1, value: 430 }, { from: 0, to: 2, value: 284 },
-                    { from: 1, to: 0, value: 1270 }, { from: 1, to: 2, value: 218 },
-                    { from: 2, to: 0, value: 640 }, { from: 2, to: 1, value: 40 }, { from: 2, to: 2, value: 38 },
+            StatRows {
+                total: Lang.t("1.010", "1,010");
+                title: Lang.t("lượt bị chặn hôm nay", "blocked today");
+                subtitle: Lang.t("trên 6.000 kết nối", "of 6,000 connections");
+                names: [Lang.t("Quảng cáo 470", "Ads 470"), "Tracker 540"];
+                most: 714;
+                current: 0;
+                rows: [
+                    { label: "Chrome", text: "714", note: Lang.t("trên 3.794", "of 3,794"), parts: [430, 284], texts: ["430", "284"], details: [{ label: "doubleclick.net", text: "212", part: 1 }, { label: "google-analytics.com", text: "141", part: 0.67 }, { label: "adnxs.com", text: "96", part: 0.45 }] },
+                    { label: "Windows", text: "218", note: Lang.t("trên 1.488", "of 1,488"), parts: [0, 218], texts: ["", "218"], details: [{ label: "telemetry.microsoft.com", text: "180", part: 1 }, { label: "watson.microsoft.com", text: "38", part: 0.21 }] },
+                    { label: "Steam", text: "78", note: Lang.t("trên 718", "of 718"), parts: [40, 38], texts: ["40", "38"] },
                 ];
-                selected(i) => { root.status("flow-" + i); }
+                selected(i) => { root.status("stat-" + i); }
             }
+            Rectangle { height: 6px; }
+            disks := StatRows {
+                kind: StatStyle.abacus;
+                total: "640 GB";
+                title: Lang.t("đã dùng trên ba ổ", "used on three drives");
+                subtitle: Lang.t("còn trống 872 GB", "872 GB free");
+                names: [Lang.t("Phim", "Films"), "Game", Lang.t("Ảnh", "Photos")];
+                note: Lang.t("Mỗi hạt là ", "Each bead is ") + disks.bead + " GB";
+                most: 512;
+                rows: [
+                    { label: Lang.t("Ổ D", "Drive D"), text: "340 GB", note: Lang.t("trên 500", "of 500"), parts: [140, 120, 80], texts: ["140 GB", "120 GB", "80 GB"] },
+                    { label: Lang.t("Ổ C", "Drive C"), text: "200 GB", note: Lang.t("trên 512", "of 512"), parts: [44, 150, 6], texts: ["44 GB", "150 GB", "6 GB"] },
+                    { label: Lang.t("Thẻ nhớ", "Memory card"), text: "100 GB", note: Lang.t("trên 500", "of 500"), parts: [40, 0, 60], texts: ["40 GB", "", "60 GB"] },
+                ];
+            }
+            Rectangle { height: 6px; }
+            StatRows {
+                kind: StatStyle.sides;
+                total: Lang.t("+21,4 tr", "+21.4 m");
+                title: Lang.t("để dành bốn tháng qua", "saved in four months");
+                subtitle: Lang.t("thu 96,2 tr, chi 74,8 tr", "96.2 m in, 74.8 m out");
+                names: [Lang.t("Thu", "In"), Lang.t("Chi", "Out")];
+                most: 28;
+                rows: [
+                    { label: Lang.t("Tháng 9", "Sept"), text: Lang.t("+4,1 tr", "+4.1 m"), parts: [22.4, 18.3], texts: [Lang.t("22,4", "22.4"), Lang.t("18,3", "18.3")] },
+                    { label: Lang.t("Tháng 10", "Oct"), text: Lang.t("+6,9 tr", "+6.9 m"), parts: [23.0, 16.1], texts: [Lang.t("23,0", "23.0"), Lang.t("16,1", "16.1")] },
+                    { label: Lang.t("Tháng 11", "Nov"), text: Lang.t("+7,6 tr", "+7.6 m"), parts: [22.8, 15.2], texts: [Lang.t("22,8", "22.8"), Lang.t("15,2", "15.2")] },
+                    { label: Lang.t("Tháng 12", "Dec"), text: Lang.t("+2,8 tr", "+2.8 m"), parts: [28.0, 25.2], texts: [Lang.t("28,0", "28.0"), Lang.t("25,2", "25.2")] },
+                ];
+            }
+            Rectangle { height: 6px; }
             Title { text: Lang.t("Chọn thứ muốn bỏ", "Pick what can go"); }
             TileMap {
                 height: 260px;

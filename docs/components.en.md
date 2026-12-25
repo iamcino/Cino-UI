@@ -224,7 +224,7 @@ This page says what each component is for. The full list of properties is at the
 | Name | What it does |
 |---|---|
 | `BandChart`, `Band` | Bands on top of each other over time; `current` is the one pointed at, to share with a list, `clicked(i)` for a click |
-| `FlowMap`, `FlowEnd`, `FlowStream` | What goes from the left to the right, each stream as wide as its value. A click on a left end keeps only its streams; `live: true` lets them run |
+| `StatRows`, `StatRow`, `StatDetail`, `StatStyle` | A few numbers side by side and what each is made of, in real pieces of the material. `kind` picks grooves, an abacus or two sides; a row with `details` opens on a click, `selected(i)`. In `ui/stats.slint`, nothing to connect in Rust |
 | `TileMap`, `Tile` | Tiles as large as their value, for choosing what to take or drop; `toggled(i)` |
 | `WeekPainter` | Seven days of 24 hours painted by dragging; `hours` holds one brush per cell, `now` marks the hour it is |
 | `Charts` | Global: the three tones of the material (`strong`, `middle`, `pale`) and `tone(i, n)` for the swatch beside a row |

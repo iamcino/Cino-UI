@@ -49,6 +49,13 @@ LINE_RULES = (
     ),
     (
         "ERROR",
+        "flow-map",
+        re.compile(r"\bFlow(Map|End|Stream)\b"),
+        ".slint",
+        "FlowMap became StatRows in 0.19: a row for each end on the left, its streams as parts, see docs/UPGRADING.md.",
+    ),
+    (
+        "ERROR",
         "icons-renamed",
         re.compile(r"(?<![\w-])Icons\.(?=[a-z])"),
         ".slint",
@@ -189,6 +196,7 @@ SAMPLES = {
         "component E { ProgressBar { glass-droplet: false; } Rectangle { background: Theme.glass-popup; visible: Material.ember; } }\n"
     ),
     "ui/clash.slint": (
+        'import { FlowMap } from "@cino-ui";\n'
         'import { ComboBox } from "@cino-ui";\n'
         'import { ComboBox } from "std-widgets.slint";\n'
     ),
@@ -222,7 +230,7 @@ def selftest() -> int:
         _write(good, CLEAN)
         found = {line.split()[1] for line in check(bad)}
         want = {"glass-fill-gradient", "raw-accent-paint", "label3-text", "context-menu-esc",
-                "bootstrap-export:", "icons-renamed", "icons-import", "name-clash", "liquid-glass", "liquid-glass-rust", "ember-renamed"}
+                "bootstrap-export:", "icons-renamed", "icons-import", "name-clash", "liquid-glass", "liquid-glass-rust", "ember-renamed", "flow-map"}
         missing = want - found
         if missing:
             print(f"selftest failed: missing {sorted(missing)} in {sorted(found)}")

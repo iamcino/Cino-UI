@@ -251,6 +251,10 @@ export component MaterialSurface inherits Rectangle {
     // A card of coal takes the warmth of the pointer. Turn it on where nothing below the
     // card waits for the pointer: it has to feel it itself.
     in property <bool> warms: false;
+    // A key whose width runs from one number to another is painted once, as wide as it will
+    // be, and stretched on the way there.
+    in property <bool> steady: false;
+    in property <length> end-width: root.width;
 
     if root.part == MaterialPart.card && Material.clear && Material.card-cover > 0: SmoothRect {
         width: root.width;
@@ -259,7 +263,7 @@ export component MaterialSurface inherits Rectangle {
         fill: Material.veil.with-alpha(Material.card-cover);
     }
     // A key is small and changes under the finger: always drawn as it is.
-    if Material.drawn && root.part == MaterialPart.key: Image {
+    if Material.drawn && root.part == MaterialPart.key && !root.steady: Image {
         x: -24px;
         y: -24px;
         width: root.width + 48px;
@@ -268,14 +272,14 @@ export component MaterialSurface inherits Rectangle {
         source: Material.surface(Material.kind, 0, root.width, root.height, root.radius, Theme.dark, Material.fill,
             root.on, root.press, root.glow, root.touch-x, root.touch-y, root.seed, 1px / 1phx);
     }
-    if Material.drawn && root.part != MaterialPart.key: SteadyImage {
+    if Material.drawn && (root.part != MaterialPart.key || root.steady): SteadyImage {
         x: -24px;
         y: -24px;
         width: root.width + 48px;
         height: root.height + 48px;
-        wide: root.width;
+        wide: root.end-width;
         tall: root.height;
-        source: Material.surface(Material.kind, root.part == MaterialPart.card ? 1 : root.part == MaterialPart.well ? 2 : root.part == MaterialPart.scene ? 3 : 4,
+        source: Material.surface(Material.kind, root.part == MaterialPart.key ? 0 : root.part == MaterialPart.card ? 1 : root.part == MaterialPart.well ? 2 : root.part == MaterialPart.scene ? 3 : 4,
             self.paint-width, self.paint-height, root.radius, Theme.dark, Material.fill, root.on, root.press, root.glow, root.touch-x, root.touch-y, root.seed, 1px / 1phx);
     }
     if root.warms && Material.cinder: Warmth { width: root.width; height: root.height; radius: root.radius; }

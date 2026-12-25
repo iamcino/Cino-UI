@@ -21,6 +21,7 @@ Phải sửa:
 - `AppearanceGroup` bỏ `show-family`, `family-changed`, `glass-style-changed`, `glass-icon-style-changed`, `glass-opacity-changed`. Thanh độ trong mới báo qua `clarity-changed`.
 - Bỏ `ThemeSwitch`, thuộc tính `glass-droplet`, `GlassSurface.blur` và `StatTile.blur`.
 - `Material.ember` thành `Material.cinder`, `Material.ember-name` thành `Material.cinder-name`, `Kind::Ember` thành `Kind::Cinder` (tên cũ bên Rust còn chạy, có cảnh báo). Số vẫn là 6, nên lựa chọn đã lưu giữ nguyên.
+- `FlowMap`, `FlowEnd`, `FlowStream` nhường chỗ cho `StatRows`: mỗi đầu bên trái thành một hàng, các dòng của nó thành `parts`. Xem [Biểu đồ](charts.md). Bên Rust, `cino_ui::chart::flow` cũng không còn.
 - Bỏ feature `glass-optics` và module `cino_ui::glass`.
 - `prefs::Appearance`: `family`, `glass_style`, `glass_opacity`, `glass_icon_style` nhường chỗ cho `material` và `clarity`. Người từng chọn Liquid Glass sẽ mở app ở Kính. App không dùng chất liệu thì mở ở Cinder.
 

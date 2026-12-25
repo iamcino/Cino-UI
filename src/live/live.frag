@@ -1,16 +1,16 @@
 // The charts of `ui/chart.slint` as things made of a material: each one answers light
 // and touch in its own way. gpu.rs puts the version and two numbers in front: M, the
-// material, and P, what is drawn (0 bands, 1 a flow, 2 tiles, 3 a week). A small
+// material, and P, what is drawn (0 bands, 1 tiles, 2 a week). A small
 // program for each pair compiles at once where one for everything would stall.
 out vec4 o;
 uniform vec2 R;       // the picture without its margin, in logical pixels
 uniform vec4 D;       // pixel ratio, seconds, 1 for dark, margin
-uniform ivec3 N;      // how many boxes, streams, bands
+uniform ivec2 N;      // how many boxes and bands
 uniform vec4 U;       // pointer: x, y, how much it is there, how much it pushes
 uniform vec4 X[5];    // touches: x, y, seconds ago, strength
-uniform vec4 G;       // where the flow or the week is
+uniform vec4 G;       // where the week is
 uniform vec3 C[3];    // strong, middle and pale tone
-uniform sampler2D S;  // rows: 0-2 boxes, 3-4 streams, 5-6 hours, 7 and on bands
+uniform sampler2D S;  // rows: 0-2 boxes, 3-4 hours, 5 and on bands
 
 const vec2 LIGHT = vec2(-0.6, -0.8);
 // Taken off a box of wool, so that one whole stitch of ground stays beside it.
@@ -305,8 +305,8 @@ void bands(inout vec4 c, vec2 p) {
     float x = p.x / R.x * 255.0, w = R.x / 255.0;
     int i = min(int(x), 254);
     float f = x - float(i);
-    for (int b = N.z - 1; b >= 0; b--) {
-        vec4 a = at(i, 7 + b), e = at(i + 1, 7 + b);
+    for (int b = N.y - 1; b >= 0; b--) {
+        vec4 a = at(i, 5 + b), e = at(i + 1, 5 + b);
         float top = mix(a.x, e.x, f), foot = mix(a.y, e.y, f), k = (e.x - a.x) / w, co = 1.0 / sqrt(1.0 + k * k);
         if (foot - top < 0.4) continue;
         Piece s;
@@ -334,64 +334,10 @@ void bands(inout vec4 c, vec2 p) {
 }
 #endif
 
-#if P == 1
-void flow(inout vec4 c, vec2 p) {
-    if (p.x < G.x || p.x > G.x + G.z) return;
-    // The curve of `chart::flow`: solve its x for t, then take its y.
-    float x = (p.x - G.x) / G.z, t = x;
-    for (int i = 0; i < 4; i++) t -= (1.5 * t - 1.5 * t * t + t * t * t - x) / (1.5 - 3.0 * t + 3.0 * t * t);
-    float y = t * t * (3.0 - 2.0 * t), dy = 6.0 * t * (1.0 - t) / (1.5 - 3.0 * t + 3.0 * t * t) / G.z;
-    for (int i = 0; i < N.y; i++) {
-        vec4 a = at(i, 3), b = at(i, 4);
-        if (a.z <= 0.0) continue;
-        float thick = a.z * 0.5, middle = G.y + mix(a.x, a.y, y) + thick, k = (a.y - a.x) * dy, co = 1.0 / sqrt(1.0 + k * k), v = p.y - middle;
-#if M == 4
-        thick = max(thick, 3.7 + 0.6 / co);  // at least one stitch
-#endif
-        Piece s;
-        s.d = (thick - abs(v)) * co;
-        if (s.d < -30.0) continue;
-        s.n = vec2(-k, 1.0) * co * sign(v);
-        s.tone = b.x;
-        s.on = 0.0;
-        s.lift = b.z;
-        s.seed = float(i) * 2.3;
-        s.q = vec2(p.x, v);
-        s.deep = max(1.0, thick);
-        // What travels: the middle runs ahead of the sides, as in any stream, and what
-        // is stopped fades before it lands.
-        float z = v / thick, go = 0.0;
-        if (G.w > 0.0) go = pow(0.5 + 0.5 * cos(6.2832 * (x * G.z / 210.0 + z * z * min(thick / 90.0, 0.32) - D.y * 0.34 + s.seed)), 7.0) * max(0.0, 1.0 - 0.55 * z * z);
-#if M == 2
-        if (s.deep > 3.0) s.lift += go * 0.3;
-#endif
-        vec4 was = c;
-        lay(c, p, s);
-#if M == 0
-        vec3 gleam = vec3(mix(0.10, 0.14, K()));
-#elif M == 1
-        vec3 gleam = vec3(0.15, 0.17, 0.20);
-#elif M == 2
-        vec3 gleam = vec3(0.05, 0.035, 0.02);
-#elif M == 3
-        vec3 gleam = vec3(mix(-0.10, 0.14, K()));
-#elif M == 5
-        vec3 gleam = vec3(0.16, 0.11, 0.04);
-#elif M == 6
-        vec3 gleam = mix(vec3(0.10), C[1] * 0.42, K());
-#else
-        vec3 gleam = vec3(0.10);
-#endif
-        c.rgb = clamp(c.rgb + smoothstep(0.0, 2.0, s.d) * go * mix(1.0, smoothstep(0.98, 0.55, x), b.w) * gleam, 0.0, 1.0);
-        c = mix(was, c, b.y);
-    }
-}
-#endif
-
 #if M == 4
 // How large a stitch is. A week is worked in a finer wool, a whole number to an hour.
 vec2 stitch() {
-#if P == 3
+#if P == 2
     vec2 cell = G.zw / vec2(24.0, 7.0);
     float x = cell.x / max(3.0, round(cell.x / 6.5));
     return vec2(x, cell.y / max(3.0, round(cell.y / (x * 0.8))));
@@ -401,7 +347,7 @@ vec2 stitch() {
 }
 #endif
 
-#if P == 3
+#if P == 2
 void week(inout vec4 c, vec2 p) {
     vec2 cell = G.zw / vec2(24.0, 7.0), q = (p - G.xy) / cell;
     ivec2 here = ivec2(floor(q));
@@ -409,7 +355,7 @@ void week(inout vec4 c, vec2 p) {
         ivec2 k = here + ivec2(ox, oy);
         if (k.x < 0 || k.y < 0 || k.x > 23 || k.y > 6) continue;
         int i = k.y * 24 + k.x;
-        vec4 a = at(i, 5), b = at(i, 6), r = vec4(G.xy + vec2(k) * cell, cell - 3.0);
+        vec4 a = at(i, 3), b = at(i, 4), r = vec4(G.xy + vec2(k) * cell, cell - 3.0);
 #if M == 4
         r = vec4(r.xy + (stitch() - 3.0) * 0.5, cell - stitch());
 #endif
@@ -477,9 +423,7 @@ vec4 scene(vec2 p) {
     vec4 c = vec4(0.0);
 #if P == 0
     bands(c, p);
-#elif P == 1
-    flow(c, p);
-#elif P == 3
+#elif P == 2
     week(c, p);
 #endif
     boxes(c, p);
@@ -491,7 +435,7 @@ void main() {
 #if M == 4
     // Knitted: the picture is worked stitch by stitch, in the stitches of wool.rs.
     vec2 size = stitch(), first = vec2(0.0);
-#if P == 3
+#if P == 2
     first = G.xy + (size - 3.0) * 0.5;
 #endif
     vec2 q = (p - first) / size;

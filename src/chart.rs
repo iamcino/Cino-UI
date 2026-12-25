@@ -1,5 +1,5 @@
-//! Shapes for the pictures in `ui/chart.slint`: stacked bands, a flow between two
-//! sides, and tiles whose area is their value. Pure sums; bind them with
+//! Shapes for the pictures in `ui/chart.slint`: stacked bands, and tiles whose
+//! area is their value. Pure sums; bind them with
 //! [`bind_charts!`](crate::bind_charts).
 
 use std::fmt::Write;
@@ -53,87 +53,6 @@ pub fn bands(series: &[Vec<f32>], most: f32, w: f32, h: f32) -> Vec<String> {
     }
     fills.append(&mut edges);
     fills
-}
-
-/// One stream from an end on the left to an end on the right.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Stream {
-    pub from: usize,
-    pub to: usize,
-    pub value: f32,
-}
-
-/// Where the ends of a flow stand and the shape of each stream.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Flow {
-    /// Top and height of every end.
-    pub left: Vec<[f32; 2]>,
-    pub right: Vec<[f32; 2]>,
-    /// One closed path per stream, in the order given.
-    pub paths: Vec<String>,
-    /// For each stream, its top on the left, on the right, and how wide it is.
-    pub places: Vec<[f32; 3]>,
-}
-
-/// Ends share the height by what passes through them, `gap` apart.
-pub fn flow(streams: &[Stream], sides: [usize; 2], w: f32, h: f32, gap: f32) -> Flow {
-    let sum = |side: usize, i: usize| -> f32 {
-        let at = |s: &&Stream| if side == 0 { s.from == i } else { s.to == i };
-        streams.iter().filter(at).map(|s| s.value.max(0.0)).sum()
-    };
-    let total: f32 = streams.iter().map(|s| s.value.max(0.0)).sum();
-    if total <= 0.0 || w <= 0.0 || h <= 0.0 {
-        return Flow { paths: vec![String::new(); streams.len()], places: vec![[0.0; 3]; streams.len()], ..Flow::default() };
-    }
-    // One scale for both sides, so a stream is as wide where it lands as where it left.
-    let gaps = (sides[0].max(sides[1]).max(1) - 1) as f32 * gap;
-    let scale = (h - gaps).max(1.0) / total;
-    let ends = |side: usize| -> Vec<[f32; 2]> {
-        let n = sides[side];
-        let gap = if n > 1 { (h - total * scale) / (n - 1) as f32 } else { 0.0 };
-        let mut y = if n > 1 { 0.0 } else { (h - total * scale) / 2.0 };
-        (0..n)
-            .map(|i| {
-                let tall = sum(side, i) * scale;
-                let end = [y, tall];
-                y += tall + gap;
-                end
-            })
-            .collect()
-    };
-    let (left, right) = (ends(0), ends(1));
-    let mut used = [vec![0.0f32; sides[0]], vec![0.0f32; sides[1]]];
-    // Streams leave an end in the order of where they go, and the other way round,
-    // so that two streams of one end do not cross.
-    let mut offset = vec![[0.0f32; 2]; streams.len()];
-    for side in 0..2 {
-        let mut order: Vec<usize> = (0..streams.len()).collect();
-        order.sort_by_key(|&i| if side == 0 { (streams[i].from, streams[i].to) } else { (streams[i].to, streams[i].from) });
-        for i in order {
-            let end = if side == 0 { streams[i].from } else { streams[i].to };
-            if end < sides[side] {
-                offset[i][side] = used[side][end];
-                used[side][end] += streams[i].value.max(0.0) * scale;
-            }
-        }
-    }
-    let place = |(s, [out, into]): (&Stream, &[f32; 2])| match (left.get(s.from), right.get(s.to)) {
-        (Some(a), Some(b)) => [a[0] + out, b[0] + into, s.value.max(0.0) * scale],
-        _ => [0.0; 3],
-    };
-    let places: Vec<[f32; 3]> = streams.iter().zip(&offset).map(place).collect();
-    let path = |&[a, b, t]: &[f32; 3]| {
-        if t <= 0.0 {
-            return String::new();
-        }
-        let m = w / 2.0;
-        format!(
-            "M0 {a:.1}C{m:.1} {a:.1} {m:.1} {b:.1} {w:.1} {b:.1}L{w:.1} {:.1}C{m:.1} {:.1} {m:.1} {:.1} 0 {:.1}Z",
-            b + t, b + t, a + t, a + t
-        )
-    };
-    let paths = places.iter().map(path).collect();
-    Flow { left, right, paths, places }
 }
 
 /// Tiles that fill `w` by `h`, each as large as its value, as near to squares as they
@@ -221,7 +140,7 @@ macro_rules! bind_charts {
     ($ui:expr, $charts:ident) => {{
         use ::slint::{ComponentHandle as _, Model as _};
         use ::std::rc::Rc;
-        use $crate::live::{Board, End, Frame, Stream, Tell, Tile as LiveTile, What};
+        use $crate::live::{Board, Frame, Tell, Tile as LiveTile, What};
         let ui = &$ui;
         let (tell, window) = (ui.as_weak(), ui.as_weak());
         let board = Rc::new(Board::new(
@@ -248,18 +167,6 @@ macro_rules! bind_charts {
         };
         c.on_bands(move |series, most, w, h| words($crate::chart::bands(&values(&series), most, w, h)));
         c.on_band_at(move |series, most, w, h, x, y| $crate::chart::band_at(&values(&series), most, w, h, [x, y]));
-        let flow = |streams: &::slint::ModelRc<_>, left: i32, right: i32, w: f32, h: f32, gap: f32| {
-            let streams: Vec<_> = streams
-                .iter()
-                .map(|s: FlowStream| $crate::chart::Stream { from: s.from as usize, to: s.to as usize, value: s.value })
-                .collect();
-            $crate::chart::flow(&streams, [left as usize, right as usize], w, h, gap)
-        };
-        c.on_streams(move |streams, left, right, w, h, gap| words(flow(&streams, left, right, w, h, gap).paths));
-        c.on_ends(move |streams, left, right, h, gap, to| {
-            let flow = flow(&streams, left, right, 1.0, h, gap);
-            list(if to { flow.right } else { flow.left }.concat())
-        });
         c.on_tiles(|values, w, h| {
             let values: Vec<f32> = values.iter().map(|v| v.value).collect();
             list($crate::chart::tiles(&values, w, h).concat())
@@ -303,27 +210,6 @@ macro_rules! bind_charts {
             to.show(frame(f), What::Tiles(tiles.collect()))
         });
         let to = board.clone();
-        c.on_flow_picture(move |f, _, streams, from, ends, gap, x0, x1, current, live| {
-            let shape = flow(&streams, from.row_count() as i32, ends.row_count() as i32, x1 - x0, f.height, gap);
-            let streams = streams.iter().zip(&shape.places).map(|(s, &[from, to, thick])| Stream {
-                from,
-                to,
-                thick,
-                marked: ends.row_data(s.to as usize).is_some_and(|e| e.marked),
-                dim: current >= 0 && current != s.from,
-                raised: current == s.from,
-            });
-            let mark = |x: f32, list: &[[f32; 2]], tone: &dyn Fn(usize) -> f32| -> Vec<End> {
-                list.iter().enumerate().map(|(i, e)| End { at: [x, e[0], 6.0, e[1].max(2.0)], tone: tone(i) }).collect()
-            };
-            let mut bars = mark(x0 - 5.0, &shape.left, &|_| 0.0);
-            bars.extend(mark(x1 - 1.0, &shape.right, &|i| {
-                if ends.row_data(i).is_some_and(|e: FlowEnd| e.marked) { 0.0 } else { 0.62 }
-            }));
-            let what = What::Flow { x: [x0, x1], streams: streams.collect(), ends: bars, live };
-            to.show(frame(f), what)
-        });
-        let to = board.clone();
         c.on_week_picture(move |f, _, hours, brushes, x0, h| {
             let n = brushes - 1;
             let tone = |b: i32| if b >= n { 2.0 } else if n < 2 { 0.0 } else { b as f32 / n as f32 * 1.24 };
@@ -347,17 +233,6 @@ mod tests {
         assert_eq!(p[3], "M0 0.0C33.3 0.0 66.7 25.0 100.0 25.0");
         assert!(p[1].ends_with("0.0 25.0Z"));
         assert_eq!(bands(&[vec![1.0]], 1.0, 10.0, 10.0), ["", ""]);
-    }
-
-    #[test]
-    fn a_flow_keeps_its_width_and_fills_the_height() {
-        let s = |from, to, value| Stream { from, to, value };
-        let f = flow(&[s(0, 0, 3.0), s(0, 1, 1.0), s(1, 0, 1.0)], [2, 2], 100.0, 60.0, 10.0);
-        assert_eq!(f.left, [[0.0, 40.0], [50.0, 10.0]]);
-        assert_eq!(f.right, [[0.0, 40.0], [50.0, 10.0]]);
-        // the stream of the second end lands under the one from the first
-        assert!(f.paths[2].contains("100.0 30.0L100.0 40.0"));
-        assert_eq!(flow(&[], [0, 0], 1.0, 1.0, 0.0).paths.len(), 0);
     }
 
     #[test]

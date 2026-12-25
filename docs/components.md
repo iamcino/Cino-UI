@@ -224,7 +224,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | Tên | Dùng để làm gì |
 |---|---|
 | `BandChart`, `Band` | Các dải chồng lên nhau theo thời gian; `current` là dải đang được trỏ vào, dùng chung với một danh sách, `clicked(i)` khi bấm |
-| `FlowMap`, `FlowEnd`, `FlowStream` | Thứ gì đi từ trái sang phải, dòng rộng theo giá trị. Bấm một đầu bên trái thì chỉ còn các dòng của nó; `live: true` cho dòng chảy |
+| `StatRows`, `StatRow`, `StatDetail`, `StatStyle` | Vài con số cạnh nhau và mỗi số gồm những gì, bằng miếng chất liệu thật. `kind` chọn rãnh, bàn tính hoặc hai phía; hàng có `details` thì bấm để mở, `selected(i)`. Ở `ui/stats.slint`, không cần nối bên Rust |
 | `TileMap`, `Tile` | Các ô to theo giá trị, để chọn thứ muốn lấy hoặc bỏ; `toggled(i)` |
 | `WeekPainter` | Bảy ngày, mỗi ngày 24 giờ, kéo chuột để tô; `hours` giữ một brush cho mỗi ô, `now` đánh dấu giờ hiện tại |
 | `Charts` | Global: ba sắc độ của material (`strong`, `middle`, `pale`) và `tone(i, n)` cho ô màu cạnh một hàng |

@@ -1,5 +1,5 @@
-// Pictures that are the interface: a chart whose bands are the list, a flow from
-// one side to the other, tiles as large as what they hold, a week to paint on.
+// Pictures that are the interface: a chart whose bands are the list, tiles as large
+// as what they hold, a week to paint on. Numbers side by side are in stats.slint.
 // The shapes are computed in Rust; connect once after the window is made:
 //
 //     let _charts = cino_ui::bind_charts!(ui, Charts);
@@ -25,19 +25,6 @@ export struct Band {
     text: string,
     // From the oldest to the newest.
     values: [float],
-}
-
-export struct FlowEnd {
-    label: string,
-    text: string,
-    // Streams that land here take the accent.
-    marked: bool,
-}
-
-export struct FlowStream {
-    from: int,
-    to: int,
-    value: float,
 }
 
 export struct Tile {
@@ -70,8 +57,6 @@ export struct ChartFrame {
 export global Charts {
     pure callback bands([Band], float, float, float) -> [string];
     pure callback band-at([Band], float, float, float, float, float) -> int;
-    pure callback streams([FlowStream], int, int, float, float, float) -> [string];
-    pure callback ends([FlowStream], int, int, float, float, bool) -> [float];
     pure callback tiles([Tile], float, float) -> [float];
     pure callback box-at([float], float, float) -> int;
 
@@ -82,7 +67,6 @@ export global Charts {
     pure callback join() -> int;
     pure callback band-picture(ChartFrame, int, [Band], float, int) -> image;
     pure callback tile-picture(ChartFrame, int, [Tile], [float], float) -> image;
-    pure callback flow-picture(ChartFrame, int, [FlowStream], [FlowEnd], [FlowEnd], float, float, float, int, bool) -> image;
     pure callback week-picture(ChartFrame, int, [int], int, float, float) -> image;
     // True when charts are drawn as pieces of the material.
     out property <bool> drawn: root.lit && Material.drawn;
@@ -188,157 +172,6 @@ export component BandChart {
         changed has-hover => { root.current = self.has-hover ? self.here() : -1; }
         mouse-cursor: root.current >= 0 ? pointer : default;
         clicked => { if (self.here() >= 0) { root.clicked(self.here()); } }
-    }
-}
-
-component Stream inherits Path {
-    in property <bool> marked;
-    in property <bool> dim;
-    viewbox-width: self.width / 1px;
-    viewbox-height: self.height / 1px;
-    fill: root.marked ? Charts.strong : Material.drawn ? Charts.middle : Material.ink;
-    opacity: (root.marked ? 0.62 : Material.drawn ? 0.34 : Theme.dark ? 0.16 : 0.10) * (root.dim ? 0.2 : 1);
-    animate opacity { duration: Motion.base; easing: Curves.standard; }
-}
-
-component End {
-    in property <FlowEnd> end;
-    in property <bool> right;
-    in property <bool> chosen;
-    in property <bool> dim;
-    in property <bool> selectable;
-    // The bar is in the picture of the material.
-    in property <bool> bare;
-    in property <int> index;
-    in property <int> count;
-    callback clicked();
-    accessible-role: list-item;
-    accessible-label: root.end.label + ", " + root.end.text;
-    accessible-item-index: root.index;
-    accessible-item-count: root.count;
-    accessible-item-selected: root.chosen;
-    accessible-action-default => { root.clicked(); }
-    if !root.bare: SmoothRect {
-        x: root.right ? 0px : parent.width - self.width;
-        width: 4px;
-        height: max(2px, parent.height);
-        radius: 2px;
-        fill: root.end.marked ? Charts.strong : Material.ink;
-    }
-    words := VerticalLayout {
-        x: root.right ? 16px : 0px;
-        y: (parent.height - self.preferred-height) / 2;
-        width: parent.width - 20px;
-        height: self.preferred-height;
-        opacity: root.dim ? 0.45 : 1;
-        animate opacity { duration: Motion.base; easing: Curves.standard; }
-        Text { text: root.end.label; font-size: Theme.fs-body; font-weight: 600; color: Material.ink; overflow: elide; horizontal-alignment: root.right ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; }
-        Text { text: root.end.text; font-size: Theme.fs-sub; color: Material.ink2; overflow: elide; horizontal-alignment: root.right ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; }
-    }
-    if root.selectable: fs := FocusScope {
-        key-pressed(e) => {
-            if (e.text == Key.Space || e.text == Key.Return) { root.clicked(); return accept; }
-            reject
-        }
-        focus-gained(r) => { if (r == FocusReason.tab-navigation) { InputModality.tab(); } }
-        FocusRing { focused: fs.has-focus; x: words.x - 6px; y: words.y - 4px; width: words.width + 12px; height: words.height + 8px; }
-    }
-    if root.selectable: TouchArea {
-        y: min(0px, words.y);
-        height: max(parent.height, words.height);
-        mouse-cursor: pointer;
-        clicked => { InputModality.pointer(); root.clicked(); }
-    }
-}
-
-// What goes from the ends on the left to the ends on the right. A click on a left
-// end shows its streams alone; a second click shows all of them again.
-export component FlowMap {
-    in property <[FlowEnd]> from;
-    in property <[FlowEnd]> to;
-    in property <[FlowStream]> flows;
-    in property <string> label;
-    in property <length> gap: 30px;
-    in property <length> from-width: 128px;
-    in property <length> to-width: 128px;
-    in-out property <int> current: -1;
-    // What flows now: the streams run while it is true. Leave it off for a day that is over.
-    in property <bool> live: false;
-    callback selected(int);
-    function choose(i: int) {
-        root.current = root.current == i ? -1 : i;
-        Material.touched(root.current < 0 ? 3 : 4);
-        root.selected(root.current);
-    }
-    property <length> middle: max(1px, root.width - root.from-width - root.to-width);
-    // A chart in high contrast stays flat, with the colours of the system.
-    property <bool> drawn: Charts.drawn && !Theme.high-contrast && root.id > 0;
-    property <int> id: Charts.lit ? Charts.join() : 0;
-    property <ChartFrame> frame: {
-        id: root.id,
-        width: root.width / 1px,
-        height: root.height / 1px,
-        scale: 1px / 1phx,
-        material: Material.kind,
-        dark: Theme.dark,
-        still: Motion.reduced,
-        strong: Charts.strong,
-        middle: Charts.middle,
-        pale: Charts.pale,
-        x: ta.mouse-x / 1px,
-        y: ta.mouse-y / 1px,
-        over: ta.has-hover,
-        down: ta.pressed,
-    };
-    property <[string]> paths: Charts.streams(root.flows, root.from.length, root.to.length, root.middle / 1px, root.height / 1px, root.gap / 1px);
-    property <[float]> left: Charts.ends(root.flows, root.from.length, root.to.length, root.height / 1px, root.gap / 1px, false);
-    property <[float]> right: Charts.ends(root.flows, root.from.length, root.to.length, root.height / 1px, root.gap / 1px, true);
-    horizontal-stretch: 1;
-    vertical-stretch: 1;
-    min-height: 160px;
-    accessible-role: list;
-    accessible-label: root.label;
-    if root.drawn: Picture {
-        across: root.width;
-        down: root.height;
-        source: Charts.flow-picture(root.frame, Charts.turn, root.flows, root.from, root.to, root.gap / 1px, root.from-width / 1px, (root.width - root.to-width) / 1px, root.current, root.live);
-    }
-    // Only to know where the light is.
-    ta := TouchArea { }
-    if !root.drawn: Rectangle {
-        for f[i] in root.flows: Stream {
-            x: root.from-width;
-            width: root.middle;
-            height: root.height;
-            commands: root.paths[i];
-            marked: root.to[f.to].marked;
-            dim: root.current >= 0 && root.current != f.from;
-        }
-    }
-    for e[i] in root.from: End {
-        x: 0px;
-        y: root.left[i * 2] * 1px;
-        width: root.from-width;
-        height: root.left[i * 2 + 1] * 1px;
-        end: e;
-        index: i;
-        count: root.from.length;
-        selectable: true;
-        chosen: root.current == i;
-        dim: root.current >= 0 && root.current != i;
-        bare: root.drawn;
-        clicked => { root.choose(i); }
-    }
-    for e[i] in root.to: End {
-        x: root.width - self.width;
-        y: root.right[i * 2] * 1px;
-        width: root.to-width;
-        height: root.right[i * 2 + 1] * 1px;
-        end: e;
-        right: true;
-        bare: root.drawn;
-        index: i;
-        count: root.to.length;
     }
 }
 

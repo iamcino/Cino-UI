@@ -202,12 +202,12 @@ impl Card {
                 glow::PixelUnpackData::Slice(Some(bytes(self.data.as_flattened()))),
             );
             let at = |name| gl.get_uniform_location(program, name);
-            let [boxes, streams, bands] = shown.counts();
+            let [boxes, bands] = shown.counts();
             let [gx, gy, gw, gh] = shown.area();
             gl.uniform_1_i32(at("S").as_ref(), 0);
             gl.uniform_2_f32(at("R").as_ref(), f.size[0], f.size[1]);
             gl.uniform_4_f32(at("D").as_ref(), f.scale, shown.time, f32::from(f.dark), MARGIN);
-            gl.uniform_3_i32(at("N").as_ref(), boxes, streams, bands);
+            gl.uniform_2_i32(at("N").as_ref(), boxes, bands);
             gl.uniform_4_f32(at("U").as_ref(), f.pointer[0], f.pointer[1], shown.hover, shown.press);
             gl.uniform_4_f32_slice(at("X").as_ref(), &shown.touched());
             gl.uniform_4_f32(at("G").as_ref(), gx, gy, gw, gh);

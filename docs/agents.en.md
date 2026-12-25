@@ -105,7 +105,8 @@ Code that compiles is not a design that works. Draw the picture, open it and loo
 | Set once, then forget | small window: `ModeCard` or `StateCard`, `MaterialRow`, `TrayPanel` |
 | One thing among many, with places | `ThreeColumns` |
 | Many things, act on several at once | `DataTable` with `selectable`, and `SelectionBar` |
-| Watch something run | `BandChart` or `FlowMap`, the list below |
+| Watch something run | `BandChart`, the list below |
+| Compare a few numbers and what each is made of | `StatRows` |
 | Know the command already | `CommandPalette` |
 | Settings that change how it looks | `PreviewStage` with `PreviewRow` |
 | Few places, no sidebar | `PageTabs` |

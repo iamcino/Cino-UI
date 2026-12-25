@@ -105,7 +105,8 @@ Code biên dịch được chưa phải là thiết kế dùng được. Dựng 
 | Chỉnh một lần rồi quên | cửa sổ nhỏ: `ModeCard` hoặc `StateCard`, `MaterialRow`, `TrayPanel` |
 | Một thứ giữa nhiều thứ, có nhiều nơi | `ThreeColumns` |
 | Nhiều thứ, xử lý vài cái một lúc | `DataTable` với `selectable`, cùng `SelectionBar` |
-| Theo dõi thứ đang chạy | `BandChart` hoặc `FlowMap`, danh sách ở dưới |
+| Theo dõi thứ đang chạy | `BandChart`, danh sách ở dưới |
+| So sánh vài con số, xem mỗi số gồm những gì | `StatRows` |
 | Đã biết lệnh cần gõ | `CommandPalette` |
 | Cài đặt làm đổi giao diện | `PreviewStage` với `PreviewRow` |
 | Ít nơi, không cần sidebar | `PageTabs` |

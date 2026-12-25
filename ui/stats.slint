@@ -1,0 +1,384 @@
+// Numbers side by side, in pieces of the window's material: how much each row has, and
+// what it is made of. One component, three ways to show the same rows. No picture is
+// drawn that the numbers do not stand on, and nothing has to be connected in Rust.
+
+import { Theme } from "theme.slint";
+import { Motion, Curves } from "motion.slint";
+import { SmoothRect } from "smooth.slint";
+import { InputModality, FocusRing } from "focus.slint";
+import { Icon } from "icons.slint";
+import { Fluent } from "fluent.slint";
+import { Material, MaterialSurface, MaterialPart, MaterialBar } from "material.slint";
+
+export enum StatStyle {
+    // Pieces in a groove, each as long as its number, which stands on it.
+    groove,
+    // Beads on a rod, a round amount each: for amounts out of a whole.
+    abacus,
+    // Two numbers that face each other: in and out, before and after.
+    sides,
+}
+
+// What a row opens to.
+export struct StatDetail {
+    label: string,
+    text: string,
+    // 0 to 1.
+    part: float,
+}
+
+export struct StatRow {
+    label: string,
+    // The number of the row in words.
+    text: string,
+    // Quiet words after it, "of 500".
+    note: string,
+    // Up to three; more are not told apart, so put the rest together.
+    parts: [float],
+    // The parts in words.
+    texts: [string],
+    // With some, a click on the row shows them.
+    details: [StatDetail],
+}
+
+// One piece. `tone` 0 is the material switched on, 1 its middle tone, 2 the plain piece.
+component Piece inherits Rectangle {
+    in property <int> tone;
+    in property <string> text;
+    in property <int> seed: 3;
+    in property <length> radius: max(1px, Material.r-key - 3px);
+    in property <bool> down;
+    in property <bool> hover;
+    in property <length> touch-x: root.width / 2;
+    in property <length> touch-y: root.height / 2;
+    in property <length> end-width: root.width;
+    property <bool> system: Theme.high-contrast;
+    // The picture is painted once: a piece as wide as the window cannot be painted anew at
+    // every step of a touch. What answers the finger lies over it.
+    if !root.system: MaterialSurface {
+        width: 100%;
+        height: 100%;
+        part: MaterialPart.key;
+        on: root.tone == 0 ? 1 : 0;
+        steady: true;
+        end-width: root.end-width;
+        radius: root.radius;
+        seed: root.seed;
+    }
+    // By night a plain coal sinks into its groove, and without a material so does any plain piece.
+    if !root.system && root.tone == 2 && (!Material.drawn || (Material.cinder && Theme.dark)): SmoothRect { width: 100%; height: 100%; radius: root.radius; fill: Material.ink.with-alpha(Material.drawn ? 0.24 : 0.18); }
+    if !root.system && root.tone == 1: SmoothRect {
+        x: 2px;
+        y: 2px;
+        width: parent.width - 4px;
+        height: parent.height - 4px;
+        radius: max(1px, root.radius - 2px);
+        fill: Material.drawn ? Material.middle.with-alpha(0.84) : Theme.accent.mix(Theme.dark ? #17181b : #ffffff, 0.45);
+    }
+    // Glass and coal light up from the finger, the others go down into their shadow.
+    property <bool> lit: Material.glass || Material.cinder;
+    property <float> felt: root.down ? 1 : root.hover && root.lit ? 0.5 : 0;
+    animate felt { duration: root.down || root.hover ? Material.press-time : Material.off-time; easing: ease-out; }
+    if root.felt > 0 && !root.system: Rectangle {
+        clip: true;
+        border-radius: root.radius;
+        background: root.lit ? transparent : Theme.dark ? #000000.with-alpha(0.16 * root.felt) : Material.ink.with-alpha(0.10 * root.felt);
+        if root.lit: Rectangle {
+            x: root.touch-x - self.width / 2;
+            y: root.touch-y - self.height / 2;
+            width: 180px;
+            height: 180px;
+            opacity: root.felt;
+            property <color> light: Material.glass ? #ffffff : Material.middle;
+            background: @radial-gradient(circle, self.light.with-alpha(0.42) 0%, self.light.with-alpha(0.16) 40%, self.light.with-alpha(0) 70%);
+        }
+    }
+    // Only the colours of the system: filled, a thick line, a thin line.
+    if root.system: SmoothRect {
+        width: 100%;
+        height: 100%;
+        radius: root.radius;
+        fill: root.tone == 0 ? Theme.accent-fill : Theme.window-bg;
+        stroke: Theme.label;
+        stroke-width: root.tone == 1 ? 3px : 1px;
+    }
+    if root.text != "": Text {
+        width: 100%;
+        height: 100%;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        text: root.text;
+        font-size: Theme.fs-body;
+        font-weight: 600;
+        color: root.tone != 0 ? Material.ink : Material.drawn ? Material.on-fill : Theme.on-accent;
+    }
+}
+
+export component StatRows inherits VerticalLayout {
+    in property <StatStyle> kind: StatStyle.groove;
+    in property <[StatRow]> rows;
+    // What the parts are, in their order. With one kind of part leave it empty.
+    in property <[string]> names;
+    // The number a full row stands for: the largest row, or the whole they are out of.
+    in property <float> most: 100;
+    // The number it is all about, large above the rows, and what it counts.
+    in property <string> total;
+    in property <string> title;
+    in property <string> subtitle;
+    // Quiet words beside the names of the parts, such as what one bead stands for.
+    in property <string> note;
+    // For screen readers; the title when empty.
+    in property <string> label;
+    // The row that is open.
+    in-out property <int> current: -1;
+    callback selected(int);
+
+    // What one bead stands for: a round 1, 2 or 5 with zeros, so that a full rod fits.
+    out property <float> bead: {
+        let raw = max(0.000001, root.most / root.fit);
+        let ten = Math.pow(10, Math.floor(Math.log(raw, 10) + 0.0001));
+        let lead = raw / ten;
+        lead <= 1.001 ? ten : lead <= 2.001 ? ten * 2 : lead <= 5.001 ? ten * 5 : ten * 10
+    }
+    // A full rod is as wide as the rows, so beads grow until twice as many would fit.
+    property <length> pitch: max(12px, Math.floor((root.width - 14px) / max(1, Math.ceil(root.most / root.bead - 0.001)) / 1px) * 1px);
+    property <int> fit: max(5, Math.floor((root.width - 14px) / 21px));
+
+    // Parts are told apart by the strongest and the plain piece first, the middle tone last.
+    pure function tone(i: int, n: int) -> int { return n == 2 && i == 1 ? 2 : min(i, 2); }
+    pure function beads(v: float) -> int { return v > 0 ? max(1, Math.round(v / root.bead)) : 0; }
+    pure function said(r: StatRow, i: int) -> string {
+        return i < r.parts.length && r.parts[i] > 0 ? ", " + (i < root.names.length ? root.names[i] + " " : "") + r.texts[i] : "";
+    }
+    function choose(i: int) {
+        root.current = root.current == i ? -1 : i;
+        Material.touched(root.current < 0 ? 3 : 4);
+        root.selected(root.current);
+    }
+
+    spacing: 14px;
+    accessible-role: list;
+    accessible-label: root.label != "" ? root.label : root.total + " " + root.title;
+
+    if root.total != "": HorizontalLayout {
+        spacing: 12px;
+        Text { text: root.total; font-size: min(Theme.fs-title * 2.5, 60px); font-weight: 500; color: Material.ink; vertical-alignment: center; }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Text { text: root.title; font-size: Theme.fs-body; font-weight: 600; color: Material.ink; wrap: word-wrap; }
+            if root.subtitle != "": Text { text: root.subtitle; font-size: Theme.fs-sub; color: Material.ink2; wrap: word-wrap; }
+        }
+    }
+    if root.kind != StatStyle.sides && root.names.length > 0: HorizontalLayout {
+        spacing: 18px;
+        for n[i] in root.names: HorizontalLayout {
+            spacing: 8px;
+            horizontal-stretch: 0;
+            VerticalLayout {
+                alignment: center;
+                Piece { tone: root.tone(i, root.names.length); width: 18px; height: 18px; radius: Material.paper ? 2px : 6px; }
+            }
+            Text { text: n; font-size: Theme.fs-sub; color: Material.ink; vertical-alignment: center; overflow: elide; }
+        }
+        Text { horizontal-stretch: 1; min-width: 0px; text: root.note; font-size: Theme.fs-sub; color: Material.ink2; vertical-alignment: center; wrap: word-wrap; }
+    }
+    if root.kind == StatStyle.sides: Rectangle {
+        height: Theme.fs-body * 1.5;
+        property <length> mid: Theme.fs-body * 6.6;
+        for n[i] in root.names: Text {
+            x: i == 0 ? 0px : (parent.width + parent.mid) / 2 + 6px;
+            width: (parent.width - parent.mid) / 2 - 6px;
+            height: 100%;
+            vertical-alignment: center;
+            horizontal-alignment: i == 0 ? right : left;
+            text: n;
+            font-size: Theme.fs-body;
+            font-weight: 600;
+            color: Material.ink;
+            overflow: elide;
+        }
+    }
+
+    for r[i] in root.rows: line := Rectangle {
+        property <bool> opens: r.details.length > 0;
+        property <bool> open: self.opens && root.current == i;
+        property <bool> down: ta.pressed;
+        property <bool> hover: ta.has-hover;
+        property <int> n: r.parts.length;
+        accessible-role: list-item;
+        accessible-label: (root.kind == StatStyle.sides ? r.label + (r.text != "" ? ", " + r.text : "") : r.label + ", " + r.text + (r.note != "" ? " " + r.note : ""))
+            + root.said(r, 0) + root.said(r, 1) + root.said(r, 2);
+        accessible-item-index: i;
+        accessible-item-count: root.rows.length;
+        accessible-item-selected: self.open;
+        accessible-expandable: self.opens;
+        accessible-expanded: self.open;
+        accessible-action-default => { if (self.opens) { root.choose(i); } }
+        accessible-action-expand => { if (self.opens) { root.choose(i); } }
+        height: whole.preferred-height;
+
+        whole := VerticalLayout {
+            width: 100%;
+            height: self.preferred-height;
+            face := VerticalLayout {
+                spacing: 7px;
+                if root.kind != StatStyle.sides: HorizontalLayout {
+                    spacing: 6px;
+                    Text { text: r.label; font-size: Theme.fs-body; font-weight: 600; color: Material.ink; vertical-alignment: center; overflow: elide; }
+                    if line.opens: VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 0;
+                        Icon { icon: line.open ? Fluent.chevron-up : Fluent.chevron-down; width: 14px; height: 14px; color: Material.ink2; }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Text { text: r.text; font-size: Theme.fs-title; font-weight: 500; color: Material.ink; vertical-alignment: center; }
+                    if r.note != "": Text { text: r.note; font-size: Theme.fs-sub; color: Material.ink2; vertical-alignment: center; min-width: Theme.fs-sub * 6; horizontal-alignment: right; }
+                }
+                if root.kind == StatStyle.groove: well := Rectangle {
+                    height: max(44px, Theme.fs-body * 2.6);
+                    MaterialSurface { width: 100%; height: 100%; part: MaterialPart.well; radius: Material.r-key; seed: 6; }
+                    HorizontalLayout {
+                        padding: 4px;
+                        padding-right: 0px;
+                        alignment: start;
+                        for k in 3: Rectangle {
+                            property <float> v: k < line.n ? r.parts[k] : 0;
+                            property <length> end: self.v > 0 ? max(38px, min(1, self.v / root.most) * (well.width - 8px - 4px * (line.n - 1))) + 4px : 0px;
+                            property <length> way: self.end;
+                            animate way { duration: Motion.slow; easing: Curves.decelerate; }
+                            // The number always has room; the long pieces give way.
+                            min-width: self.v > 0 ? words.preferred-width + 16px : 0px;
+                            preferred-width: max(self.min-width, self.way);
+                            // Only to know how wide the number is.
+                            words := Text { visible: false; text: k < r.texts.length ? r.texts[k] : ""; font-size: Theme.fs-body; font-weight: 600; }
+                            if self.v > 0: Piece {
+                                x: 0px;
+                                width: parent.width - 4px;
+                                height: 100%;
+                                end-width: abs(parent.way - parent.end) < 0.5px ? self.width : max(parent.min-width, parent.end) - 4px;
+                                tone: root.tone(k, line.n);
+                                text: words.text;
+                                seed: 3 + k;
+                                down: line.down;
+                                hover: line.hover;
+                                touch-x: ta.mouse-x - self.absolute-position.x + line.absolute-position.x;
+                                touch-y: ta.mouse-y - self.absolute-position.y + line.absolute-position.y;
+                            }
+                        }
+                    }
+                }
+                if root.kind == StatStyle.abacus: rod := Rectangle {
+                    property <int> a: line.n > 0 ? root.beads(r.parts[0]) : 0;
+                    property <int> b: self.a + (line.n > 1 ? root.beads(r.parts[1]) : 0);
+                    property <int> c: self.b + (line.n > 2 ? root.beads(r.parts[2]) : 0);
+                    height: 46px;
+                    Rectangle { x: 0px; y: 22px; width: 100%; height: 3px; border-radius: 1.5px; background: Material.ink.with-alpha(Theme.high-contrast ? 1 : 0.28); }
+                    for k in root.fit: Piece {
+                        property <int> which: k < rod.a ? 0 : k < rod.b ? 1 : 2;
+                        property <bool> there: k < rod.c;
+                        // Less than half of what a bead stands for: a smaller one.
+                        property <bool> small: self.there && self.which < line.n && r.parts[self.which] < root.bead / 2;
+                        x: k * root.pitch + (self.which > 0 && rod.a > 0 ? 6px : 0px) + (self.which > 1 && rod.b > rod.a ? 6px : 0px) + (self.there ? 0px : 28px) + (root.pitch - 2px - self.width) / 2;
+                        animate x { duration: Motion.slow; easing: Curves.decelerate; }
+                        y: (parent.height - self.height) / 2;
+                        width: self.small ? round((root.pitch - 2px) * 0.65 / 1px) * 1px : root.pitch - 2px;
+                        height: self.small ? 24px : 40px;
+                        opacity: self.there ? 1 : 0;
+                        animate opacity { duration: Motion.base; easing: Curves.standard; }
+                        visible: self.opacity > 0;
+                        radius: Material.paper ? 2px : Material.tet ? 5px : min(8px, self.width / 2);
+                        tone: root.tone(self.which, line.n);
+                        seed: Math.mod(k, 5) + 1;
+                        down: line.down;
+                    }
+                }
+                if root.kind == StatStyle.sides: pair := Rectangle {
+                    height: max(46px, middle.preferred-height);
+                    property <length> mid: Theme.fs-body * 6.6;
+                    property <length> side: max(0px, (self.width - self.mid) / 2);
+                    for k in 2: Rectangle {
+                        property <float> v: k < line.n ? r.parts[k] : 0;
+                        x: k == 0 ? 0px : pair.width - self.width;
+                        y: 1px;
+                        width: pair.side;
+                        height: parent.height - 2px;
+                        MaterialSurface { width: 100%; height: 100%; part: MaterialPart.well; radius: Material.r-key; seed: 6 + i + 3 * k; }
+                        if self.v > 0: Piece {
+                            property <length> room: parent.width - 8px;
+                            property <length> end: min(self.room, max(words2.preferred-width + 16px, min(1, parent.v / root.most) * self.room));
+                            property <length> way: self.end;
+                            width: self.way;
+                            end-width: self.end;
+                            animate way { duration: Motion.slow; easing: Curves.decelerate; }
+                            x: k == 0 ? parent.width - self.width - 4px : 4px;
+                            y: 4px;
+                            height: parent.height - 8px;
+                            tone: k * 2;
+                            text: words2.text;
+                            seed: 3 + i + 2 * k;
+                            down: line.down;
+                            hover: line.hover;
+                            touch-x: ta.mouse-x - self.absolute-position.x + line.absolute-position.x;
+                            touch-y: ta.mouse-y - self.absolute-position.y + line.absolute-position.y;
+                        }
+                        words2 := Text { visible: false; text: k < r.texts.length ? r.texts[k] : ""; font-size: Theme.fs-body; font-weight: 600; }
+                    }
+                    middle := VerticalLayout {
+                        x: pair.side + 4px;
+                        width: pair.mid - 8px;
+                        alignment: center;
+                        Text { text: r.label; horizontal-alignment: center; font-size: Theme.fs-body; font-weight: 600; color: Material.ink; overflow: elide; }
+                        if r.text != "": Text { text: r.text; horizontal-alignment: center; font-size: Theme.fs-sub; color: Material.ink2; overflow: elide; }
+                    }
+                }
+            }
+            if line.opens: Rectangle {
+                visible: self.height > 0px;
+                height: line.open ? inner.preferred-height : 0px;
+                animate height { duration: Motion.base; easing: line.open ? Curves.decelerate : Curves.accelerate; }
+                clip: true;
+                inner := VerticalLayout {
+                    y: 0px;
+                    width: 100%;
+                    height: self.preferred-height;
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    padding-top: 8px;
+                    padding-bottom: 4px;
+                    for d in r.details: HorizontalLayout {
+                        spacing: 14px;
+                        height: max(28px, Theme.fs-body * 1.9);
+                        Text { width: parent.width * 38%; text: d.label; font-size: Theme.fs-body; color: Material.ink; vertical-alignment: center; overflow: elide; }
+                        VerticalLayout { alignment: center; horizontal-stretch: 1; MaterialBar { height: 6px; part: d.part; groove: false; } }
+                        Text { min-width: Theme.fs-body * 3.4; text: d.text; font-size: Theme.fs-body; font-weight: 500; color: Material.ink; vertical-alignment: center; horizontal-alignment: right; }
+                    }
+                }
+            }
+        }
+        fs := FocusScope {
+            enabled: line.opens;
+            x: 0px;
+            y: 0px;
+            width: 100%;
+            height: face.height;
+            key-pressed(e) => {
+                if (e.text == Key.Space || e.text == Key.Return) { root.choose(i); return accept; }
+                reject
+            }
+            focus-gained(reason) => {
+                if (reason == FocusReason.tab-navigation) { InputModality.tab(); }
+                if (reason == FocusReason.pointer-click) { InputModality.pointer(); }
+            }
+            FocusRing { focused: fs.has-focus; x: -5px; y: -5px; width: parent.width + 10px; height: parent.height + 10px; }
+        }
+        ta := TouchArea {
+            enabled: line.opens;
+            y: 0px;
+            width: 100%;
+            height: face.height;
+            mouse-cursor: line.opens ? pointer : default;
+            clicked => { InputModality.pointer(); fs.focus(); root.choose(i); }
+        }
+    }
+}
