@@ -44,8 +44,12 @@ def make_repo():
     return tmp
 
 
-def guard(cwd, range_expr):
-    return subprocess.run([sys.executable, SCRIPT, range_expr], cwd=cwd,
+def guard(cwd, range_expr, strict=False):
+    args = [sys.executable, SCRIPT]
+    if strict:
+        args.append("--strict-identity")
+    args.append(range_expr)
+    return subprocess.run(args, cwd=cwd,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
 
@@ -128,6 +132,41 @@ class TestAssertMainAuthors(unittest.TestCase):
                 commit_as(repo, "Cino", email, "owner email leg")
                 proc = guard(repo, "%s..HEAD" % sha_of(repo, "HEAD~1"))
                 self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_merge_introducing_foreign_author_exits_1_naming_sha(self):
+        repo = make_repo()
+        base = sha_of(repo, "HEAD")
+        git(repo, "checkout", "-q", "-b", "side")
+        bad = commit_as(repo, "Agent", "agent@example.com", "foreign side")
+        git(repo, "checkout", "-q", "master")
+        commit_as(repo, *CINO, "main work")
+        proc = git(repo, "-c", "user.name=Cino",
+                   "-c", "user.email=%s" % CINO[1],
+                   "-c", "commit.gpgsign=false",
+                   "merge", "-q", "--no-ff", "side", "-m", "merge side")
+        assert proc.returncode == 0, proc.stderr.decode("utf-8", errors="replace")
+        proc = guard(repo, "%s..HEAD" % base)
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn(bad.encode("utf-8"), proc.stdout)
+
+    def test_strict_wrong_committer_exits_1_naming_sha(self):
+        repo = make_repo()
+        bad = commit_as(repo, *CINO, "owner author, foreign committer",
+                        committer=("Agent", "agent@example.com"))
+        proc = guard(repo, "%s..HEAD" % sha_of(repo, "HEAD~1"), strict=True)
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn(bad.encode("utf-8"), proc.stdout)
+
+    def test_strict_owner_and_web_flow_exit_0(self):
+        repo = make_repo()
+        commit_as(repo, *CINO, "owner both")
+        proc = guard(repo, "%s..HEAD" % sha_of(repo, "HEAD~1"), strict=True)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        repo = make_repo()
+        commit_as(repo, "iamcino", "iamcino@yahoo.com", "web squash",
+                  committer=("GitHub", "noreply@github.com"))
+        proc = guard(repo, "%s..HEAD" % sha_of(repo, "HEAD~1"), strict=True)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

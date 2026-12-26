@@ -152,6 +152,28 @@ jobs:
         if: runner.os == 'Linux'
         run: cargo check --lib --no-default-features --features draw-gpu
 
+  author-guard-pr:
+    name: Author guard (pull request)
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+      - name: Author guard fixture tests
+        run: python tools/test_assert_main_authors.py
+      - name: Assert the pull request range is Cino-authored and committed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test -f tools/assert_main_authors.py || { echo "tools/assert_main_authors.py is missing"; exit 2; }
+          python tools/assert_main_authors.py --strict-identity "$BASE..$HEAD_SHA"
+
   author-guard:
     name: Author guard (main pushes)
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
