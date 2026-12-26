@@ -121,6 +121,19 @@ class TestAssertMainAuthors(unittest.TestCase):
         self.assertEqual(proc.returncode, 2)
 
 
+    def test_range_with_a_missing_end_exits_2(self):
+        # git would read the missing end as HEAD, check nothing and pass.
+        repo = make_repo()
+        commit_as(repo, "Agent", "agent@example.com", "agent work")
+        for range_expr in ("..HEAD", "HEAD..", "..", "HEAD~1...HEAD", "--all"):
+            with self.subTest(range_expr=range_expr):
+                self.assertEqual(guard(repo, range_expr).returncode, 2)
+
+    def test_empty_range_prints_the_count(self):
+        proc = guard(make_repo(), "HEAD..HEAD")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn(b"0 commit(s)", proc.stdout)
+
     def test_each_owner_email_exits_0(self):
         # Six-email ruling 2026-12-11: Cino under each of his six
         # emails (author and committer) passes the guard.

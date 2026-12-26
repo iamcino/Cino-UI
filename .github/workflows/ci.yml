@@ -81,7 +81,9 @@ jobs:
           python-version: '3.x'
       - uses: dtolnay/rust-toolchain@stable
       - name: Author guard fixture tests
-        run: python tools/test_assert_main_authors.py
+        run: |
+          python tools/test_assert_main_authors.py
+          python tools/test_author_pre_push.py
       - name: Version sync guard
         run: python -m unittest tools.test_version_sync
       - name: Compile Python gallery helpers
@@ -164,7 +166,9 @@ jobs:
         with:
           python-version: '3.x'
       - name: Author guard fixture tests
-        run: python tools/test_assert_main_authors.py
+        run: |
+          python tools/test_assert_main_authors.py
+          python tools/test_author_pre_push.py
       - name: Assert the pull request range is Cino-authored and committed
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -186,8 +190,10 @@ jobs:
         with:
           python-version: '3.x'
       - name: Author guard fixture tests
-        run: python tools/test_assert_main_authors.py
-      - name: Assert the pushed range is Cino-authored
+        run: |
+          python tools/test_assert_main_authors.py
+          python tools/test_author_pre_push.py
+      - name: Assert the pushed range is Cino-authored and committed
         env:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
@@ -196,9 +202,9 @@ jobs:
           test -f tools/assert_main_authors.py || { echo "tools/assert_main_authors.py is missing"; exit 2; }
           test -f tools/author_guard_anchor.txt || { echo "tools/author_guard_anchor.txt is missing"; exit 2; }
           if [ -n "$BEFORE" ] && ! printf '%s' "$BEFORE" | grep -Eq '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            python tools/assert_main_authors.py "$BEFORE..$AFTER"
+            python tools/assert_main_authors.py --strict-identity "$BEFORE..$AFTER"
           else
-            python tools/assert_main_authors.py "$AFTER"
+            python tools/assert_main_authors.py --strict-identity "$AFTER"
           fi
 
   # RustSec advisories against Cargo.lock (Cino 2026-12-16). Fails on known
