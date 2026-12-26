@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-27
+
 ### Added
 
 - Phần vẽ của kit (chất liệu, cảnh, biểu đồ, giọt kính, âm thanh) dùng được mà không cần Slint: `cino_ui::draw` với feature `draw`, thêm `draw-gpu` để vẽ trên card đồ hoạ. App dùng Slint không phải sửa gì, hình giống hệt. Xem `docs/core.md`. / What the kit draws (materials, scenes, charts, the drop of glass, sounds) can be used without Slint: `cino_ui::draw` with the feature `draw`, and `draw-gpu` for the graphics card. An app with Slint changes nothing and looks exactly the same. See `docs/core.en.md`.
@@ -13,7 +15,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ### Changed
 
-- Cinder trên web đẹp và ấm hơn. Nút chính, công tắc bật và mục đang chọn là hòn than hồng màu cam, chữ sẫm, sáng dần xuống chân, thay cho mảng đỏ gạch ban ngày và quầng sáng ban đêm. Nền landing là tro ấm thay cho xám, than cháy đều. Ấm nước vẽ lại thành ấm gang có núm nổi, vòi thon, quai quấn mây, đáy bắt lửa, đặt trên kiềng hở và bốc hơi khi bếp đỏ. Hơi ấm nằm gọn trong miếng đang chạm, không lem ra chữ xung quanh. App Slint không đổi. / Cinder on the web is warmer. Main buttons, switches that are on and chosen segments are an orange ember with dark words, brighter towards its foot, in place of a flat brick by day and a halo at night. The ground of a landing page is warm ash and not grey, and the coals burn evenly. The kettle is drawn anew: cast iron with rows of small nails, a tapering spout and a handle wound with rattan, its foot in the light of the fire, on an open trivet, with steam once the coal is hot. Warmth stays inside the piece under the hand and off the words around it. Apps on Slint are unchanged.
+- Cinder trên web đẹp và ấm hơn. Nút chính, công tắc bật và mục đang chọn là hòn than hồng màu cam, chữ sẫm, sáng dần xuống chân, thay cho mảng đỏ gạch ban ngày và quầng sáng ban đêm. Nền landing là tro ấm thay cho xám, than cháy đều. Ấm nước vẽ lại thành ấm gang có núm nổi, vòi thon, quai quấn mây, đáy bắt lửa, đặt trên kiềng hở và bốc hơi khi bếp đỏ. Hơi ấm nằm gọn trong miếng đang chạm, không lem ra chữ xung quanh. Cửa sổ cài đặt trong app cũng có ấm mới; các phần Slint khác không đổi. / Cinder on the web is warmer. Main buttons, switches that are on and chosen segments are an orange ember with dark words, brighter towards its foot, in place of a flat brick by day and a halo at night. The ground of a landing page is warm ash and not grey, and the coals burn evenly. The kettle is drawn anew: cast iron with rows of small nails, a tapering spout and a handle wound with rattan, its foot in the light of the fire, on an open trivet, with steam once the coal is hot. Warmth stays inside the piece under the hand and off the words around it. The setup window in an app has the new kettle too; the other Slint parts are unchanged.
 
 ### Fixed
 
@@ -918,7 +920,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.20.1...HEAD
+[0.20.1]: https://github.com/iamcino/Cino-UI/compare/v0.20.0...v0.20.1
 [0.20.0]: https://github.com/iamcino/Cino-UI/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/iamcino/Cino-UI/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/iamcino/Cino-UI/compare/v0.17.0...v0.18.0
