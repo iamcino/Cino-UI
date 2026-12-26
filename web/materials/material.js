@@ -174,12 +174,22 @@
 
   // ---- Cinder ------------------------------------------------------------
   let cooling = 0;
+  let warmed = null;
   function rest(e) {
     if (get() !== "cinder" || still.matches) return;
     const on = e.target.closest?.(WARM);
     if (!on && !warmth) return;
     warmth ??= part("cino-warmth");
-    warmth.style.transform = `translate(${e.clientX - 170}px, ${e.clientY - 170}px)`;
+    if (on) {
+      const r = on.getBoundingClientRect();
+      const at = `${e.clientX - r.left - 170}px ${e.clientY - r.top - 170}px`;
+      Object.assign(warmth.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, backgroundPosition: at });
+      if (on !== warmed) {  // from one piece to the next it does not travel over what lies between
+        warmed = on;
+        warmth.style.borderRadius = getComputedStyle(on).borderRadius;
+        for (const a of warmth.getAnimations()) if (a.transitionProperty?.startsWith("background-position")) a.finish();
+      }
+    }
     warmth.toggleAttribute("data-on", Boolean(on));
     clearTimeout(cooling);
     cooling = setTimeout(() => warmth.removeAttribute("data-on"), e.pointerType === "mouse" ? 1600 : 260);
@@ -214,6 +224,11 @@
     if (get() === "glass" && piece.closest("[data-cino-drop]")) hold(piece);
   });
   addEventListener("pointermove", rest, { passive: true });
+  // A piece that went away with its page takes its warmth along.
+  addEventListener("click", () => requestAnimationFrame(() => {
+    if (warmed && !warmed.getClientRects().length) warmth.style.width = "0";
+  }));
+  addEventListener("scroll", () => warmth?.removeAttribute("data-on"), { passive: true, capture: true });
   for (const name of ["pointerup", "pointercancel", "blur"]) addEventListener(name, release);
 
   document.addEventListener("click", (e) => {

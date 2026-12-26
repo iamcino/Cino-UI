@@ -4,9 +4,9 @@
      bare (only the hearth, no ash behind it), empty (only the ash). See theory.md. -->
 <style>
 svg {
-  --hill: #dedbd5; --hill-low: #ebe8e2; --ground: #f8f6f2; --iron: #2a2827; --iron-face: #3a3735; --iron-top: #4a4643; --coal: #2c2927; --coal-top: #413d3a; --fan: #c9ae86; --fan-weave: #b3966c; --fan-rim: #8e7550; --ash: #fffdf9; --shadow: #8d857b; --fire-edge: #6b2414; --fire-low: #a8351a; --fire: #e0602a; --fire-core: #ff9a55; --glow: #ff8a3c; --shade: 0.28; --glow-core: 0.34; --glow-mid: 0.13; }
+  --hill: #f0d9bd; --hill-low: #f5e2ca; --ground: #f7e6d0; --iron: #2e211c; --iron-face: #443129; --iron-top: #5a4337; --coal: #35271f; --coal-top: #4d3a30; --fan: #c9ae86; --fan-weave: #b3966c; --fan-rim: #8e7550; --ash: #fffaf1; --shadow: #9a7a5c; --fire-edge: #7a2c14; --fire-low: #d9592a; --fire: #f07a28; --fire-core: #ffb95c; --glow: #ff8a3c; --shade: 0.28; --glow-core: 0.34; --glow-mid: 0.13; }
 svg.dark {
-  --hill: #33302d; --hill-low: #2b2725; --ground: #1f1c1b; --iron: #0c0b0b; --iron-face: #161413; --iron-top: #3a3531; --coal: #100f0f; --coal-top: #1c1a19; --fan: #4b4138; --fan-weave: #3b332c; --fan-rim: #2c2622; --ash: #46413d; --shadow: #080707; --fire-edge: #4a130b; --fire-low: #8f2410; --fire: #d9501a; --fire-core: #ff8a3c; --glow: #ff5a1c; --shade: 0.58; --glow-core: 0.55; --glow-mid: 0.21; }
+  --hill: #3c2a22; --hill-low: #33231d; --ground: #241915; --iron: #0f0a08; --iron-face: #1d1410; --iron-top: #50392d; --coal: #150e0b; --coal-top: #291c16; --fan: #4b4138; --fan-weave: #3b332c; --fan-rim: #2c2622; --ash: #55433a; --shadow: #0a0605; --fire-edge: #5a1a0c; --fire-low: #c94a20; --fire: #ec7024; --fire-core: #ffb95c; --glow: #ff5a1c; --shade: 0.58; --glow-core: 0.55; --glow-mid: 0.21; }
 .coal { fill: var(--coal); stroke: var(--coal); }
 .coal.top { fill: var(--coal-top); stroke: none; }
 .lit .coal { fill: url(#heat); stroke: url(#heat); }
@@ -18,7 +18,7 @@ svg:not(.lit) .lit { display: none; }
 .bare :is(#ground, #loose), .empty #ground ~ *, .empty > :is(path, ellipse), .empty > g:not(:has(#ground)) { display: none; }
 </style>
 <defs>
-<filter id="g" x="0" y="0" width="1" height="1">
+<filter id="g" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
 <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/>
 <feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.1 -.42"/>
 <feComposite in2="SourceGraphic" operator="in"/>
@@ -35,11 +35,11 @@ svg:not(.lit) .lit { display: none; }
 <stop offset=".45" style="stop-color:var(--glow);stop-opacity:var(--glow-mid)"/>
 <stop offset="1" stop-opacity="0" style="stop-color:var(--glow)"/>
 </radialGradient>
-<radialGradient id="heat" gradientUnits="userSpaceOnUse" cx="1090" cy="816" r="215" gradientTransform="translate(0 367.2) scale(1 .55)">
-<stop offset="0" style="stop-color:var(--fire-core)"/>
-<stop offset=".45" style="stop-color:var(--fire)"/>
-<stop offset="1" style="stop-color:var(--fire-low)"/>
-</radialGradient>
+<linearGradient id="heat" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--fire-low)"/>
+<stop offset=".5" style="stop-color:var(--fire)"/>
+<stop offset="1" style="stop-color:var(--fire-core)"/>
+</linearGradient>
 <filter id="soft" x="-.1" y="-.3" width="1.2" height="1.6">
 <feGaussianBlur stdDeviation="5"/>
 </filter>

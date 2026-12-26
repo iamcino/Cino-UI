@@ -148,12 +148,10 @@
     0 3px 12px -2px color-mix(in srgb, var(--cino-accent-fill) 26%, transparent);
 }
 .cino-warmth {
-  width: 340px;
-  height: 340px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--cino-hot), color-mix(in srgb, var(--cino-cooling) 34%, transparent) 55%, transparent);
+  /* material.js lays it over the piece under the hand, and no further: the words around stay as they are. */
+  background: radial-gradient(closest-side, var(--cino-hot), color-mix(in srgb, var(--cino-cooling) 34%, transparent) 55%, transparent) 0 0 / 340px 340px no-repeat;
   mix-blend-mode: var(--cino-warm-blend);
-  transition: opacity 0.9s cubic-bezier(0.16, 0.7, 0.3, 1), transform 0.38s cubic-bezier(0.16, 0.7, 0.3, 1);
+  transition: opacity 0.9s cubic-bezier(0.16, 0.7, 0.3, 1), background-position 0.38s cubic-bezier(0.16, 0.7, 0.3, 1);
 }
 .cino-warmth[data-on] { opacity: 0.34; transition-duration: 0.26s, 0.38s; }
 

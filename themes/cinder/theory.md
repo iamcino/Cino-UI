@@ -16,7 +16,7 @@ A fire banked for the night. The window is cold ash and dark coal, and nothing i
 
 ## What it does under a hand
 
-- Rest on it: one even, dim warmth around the pointer. It follows slowly and leaves a trail that cools.
+- Rest on it: one even, dim warmth around the pointer. It follows slowly and leaves a trail that cools. It stays inside the piece; the words around do not change.
 - Press: a short stop, and the heat rises one step.
 - Chosen: the piece glows evenly right through, words on it stay readable.
 - Let go: it cools through orange, red and dark red to black. Half a second, not longer.
@@ -27,7 +27,7 @@ A fire banked for the night. The window is cold ash and dark coal, and nothing i
 - Coal reflects nothing: no rim, no gloss, no highlight. Form comes from darker and lighter faces, a cut edge one step lighter, and a soft shadow.
 - All bright colour is heat. How bright says how hot; what is cold has no accent at all.
 - Five flames: orange (coal, the default), red (strontium), green (copper), blue (burning gas), violet (potassium). The accent of Windows goes to the nearest flame.
-- Light mode is white ash by daylight. A fire is hard to see by day, so what is chosen is a solid ember with white words, and warmth shows as a soft tint of the ash.
+- Light mode is white ash by daylight. A fire is hard to see by day, so what is chosen is a solid ember, and warmth shows as a soft tint of the ash. In windows the ember is deep and its words are white; on web pages it is orange, warmest at its foot, with dark words.
 
 ## Never
 
@@ -41,4 +41,5 @@ A fire banked for the night. The window is cold ash and dark coal, and nothing i
 
 - 25 December 2026, the owner, about Ember: bright here and black there, like lava that did not get there. Hence one even field.
 - The same day: coal takes light in and hardly bends or mirrors any. Hence no rims at all.
-- The same day: the accent should be a true colour of fire, and what does not fit goes. Hence five flames.
+- 26 December 2026, the owner, about the first landing page in Cinder: ugly. The ash was a dirty grey, the button a flat brick by day with a halo at night, and warmth spilled over the words around it. Hence ash with some of the fire in it, a button that is an ember, coals of one even heat, and warmth that stays in its piece.
+- 25 December 2026: the accent should be a true colour of fire, and what does not fit goes. Hence five flames.

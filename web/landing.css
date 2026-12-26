@@ -356,7 +356,7 @@
 :is(.cino-lp[data-cino-material="glass"], [data-cino-material="glass"] .cino-lp) { --cino-tone-h: 264; --cino-tone-c: 0.6; }
 :is(.cino-lp[data-cino-material="paper"], [data-cino-material="paper"] .cino-lp) { --cino-tone-h: 62; --cino-tone-c: 0.55; }
 :is(.cino-lp[data-cino-material="ink"], [data-cino-material="ink"] .cino-lp) { --cino-tone-h: 95; --cino-tone-c: 0.12; }
-:is(.cino-lp[data-cino-material="cinder"], [data-cino-material="cinder"] .cino-lp) { --cino-tone-h: 60; --cino-tone-c: 0.08; }
+:is(.cino-lp[data-cino-material="cinder"], [data-cino-material="cinder"] .cino-lp) { --cino-tone-h: 60; --cino-tone-c: 0.3; }
 /* The empty sky of the scene goes up behind the button, more of it where the scene is low */
 .cino-lp-close > .cino-lp-wrap:has(+ .cino-lp-scene) { position: relative; z-index: 1; }
 .cino-lp-close > .cino-lp-scene { margin-top: -3%; }
@@ -391,12 +391,12 @@
 .cino-lp-scene img { width: 100%; height: 100%; }
 .cino-lp-scene[data-cino-scene="glass"] img { -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); }
 
-/* 25. Cinder: a kettle over banked coal (themes/cinder/hearth.svg). The ground is ash without a tone,
-   only fire has a colour. A second picture, .cino-lp-lit, is the same hearth when hot: the reader
+/* 25. Cinder: a kettle over banked coal (themes/cinder/hearth.svg). The ground is ash with the
+   warmth of the fire in it: light from above, warmer where the fire is. A second picture, .cino-lp-lit, is the same hearth when hot: the reader
    who comes near stokes it. In the hero the hearth is a part of its own, in front of the window. */
-:root:not([data-cino-season="christmas"], [data-cino-season="tet"]) .cino-lp :is(.cino-lp-stage, .cino-lp-close):has([data-cino-scene="cinder"]) { --ash: #e9e6e0; --ash-low: #f8f6f2; background: var(--ash); }
-:root:not([data-cino-season="christmas"], [data-cino-season="tet"])[data-theme="dark"] .cino-lp :is(.cino-lp-stage, .cino-lp-close):has([data-cino-scene="cinder"]) { --ash: #262221; --ash-low: #1c1a19; }
-@media (prefers-color-scheme: dark) { :root:not([data-cino-season="christmas"], [data-cino-season="tet"]):not([data-theme]) .cino-lp :is(.cino-lp-stage, .cino-lp-close):has([data-cino-scene="cinder"]) { --ash: #262221; --ash-low: #1c1a19; } }
+:root:not([data-cino-season="christmas"], [data-cino-season="tet"]) .cino-lp :is(.cino-lp-stage, .cino-lp-close):has([data-cino-scene="cinder"]) { --ash: #fdf5ea; --ash-far: #fcedd8; --ash-low: #f7e6d0; background: linear-gradient(var(--ash), var(--ash-far)); }
+:root:not([data-cino-season="christmas"], [data-cino-season="tet"])[data-theme="dark"] .cino-lp :is(.cino-lp-stage, .cino-lp-close):has([data-cino-scene="cinder"]) { --ash: #241b18; --ash-far: #2b1e19; --ash-low: #241915; }
+@media (prefers-color-scheme: dark) { :root:not([data-cino-season="christmas"], [data-cino-season="tet"]):not([data-theme]) .cino-lp :is(.cino-lp-stage, .cino-lp-close):has([data-cino-scene="cinder"]) { --ash: #241b18; --ash-far: #2b1e19; --ash-low: #241915; } }
 .cino-lp-close > .cino-lp-scene[data-cino-scene="cinder"] { position: relative; }
 .cino-lp .cino-lp-scene[data-cino-scene="cinder"] > img { -webkit-mask-image: none; mask-image: none; }
 .cino-lp-lit { position: absolute; inset: 0; }
@@ -429,8 +429,8 @@
 }
 
 /* A download button made of the material: add cino-piece-key and load materials/material.css */
-:root[data-cino-material] .cino-lp .cino-lp-cta.cino-piece-key { padding-inline: 28px; border-radius: 0; background: var(--cino-piece-under); box-shadow: none; color: var(--cino-on-accent); white-space: nowrap; }
-:root[data-cino-material] .cino-lp-cta.cino-piece-key .cino-lp-cta__file { color: inherit; opacity: 0.85; }
+:root[data-cino-material] .cino-lp .cino-lp-cta.cino-piece-key { padding-inline: 28px; border-radius: var(--cino-piece-round, 0); background: var(--cino-piece-under); box-shadow: var(--cino-piece-lift, none); color: var(--cino-on-accent); white-space: nowrap; }
+:root[data-cino-material] .cino-lp-cta.cino-piece-key .cino-lp-cta__file { color: inherit; opacity: var(--cino-piece-quiet, 0.85); }
 :root[data-cino-season="tet"][data-cino-material="tet"] .cino-lp :is(.cino-lp-stage, .cino-lp-close) .cino-lp-cta.cino-piece-key { border-image-source: url("materials/art/key-tet-dark.webp"); --cino-piece-fill: #e2a745; color: #2a0d06; }
 @media (max-width: 40rem) { :root[data-cino-material] .cino-lp .cino-lp-cta.cino-piece-key { padding-inline: 20px; gap: 8px; } }
 

@@ -23,3 +23,43 @@
   color: var(--cino-label2);
   opacity: 1;
 }
+
+/* An ember, warmest at its foot, with dark words by day too. Drawn here and not with a picture:
+   the picture was one flat colour by day and had a halo at night. */
+:root[data-cino-material="cinder"] :is(
+  .cino-piece-key, .cino-button--primary, .cino-btn--primary, .cino-switch:checked,
+  .cino-segmented > [aria-pressed="true"], .cino-segmented > [aria-selected="true"]
+):not(button:disabled, [aria-disabled="true"]),
+:root[data-cino-material="cinder"][data-cino-material] :is(.cino-m-fab, .cino-m-toolbar, .cino-m-chip[aria-pressed="true"]),
+:root[data-cino-material="cinder"][data-cino-material] .cino-m-nav__item:is([aria-selected="true"], [aria-current="page"]) .cino-m-nav__pill {
+  --cino-on-accent: var(--cino-heat-1);
+  --cino-piece-fill: var(--cino-heat-3);
+  --cino-piece-under: linear-gradient(var(--cino-heat-3), color-mix(in oklab, var(--cino-heat-4) 44%, var(--cino-heat-3))) border-box;
+  --cino-piece-round: var(--cino-r-control);
+  --cino-piece-quiet: 1;
+  --cino-piece-lift:
+    0 1px 2px color-mix(in srgb, var(--cino-heat-1) 34%, transparent),
+    0 8px 18px -10px color-mix(in srgb, var(--cino-heat-2) 62%, transparent);
+  border-image: none;
+  border-radius: var(--cino-piece-round);
+  background: var(--cino-piece-under);
+  box-shadow: var(--cino-piece-lift);
+  color: var(--cino-on-accent);
+}
+/* What is on lies in a tray: a cut edge sets the ember off from the ash. */
+:root[data-cino-material="cinder"] .cino-segmented > :is([aria-pressed="true"], [aria-selected="true"]):not(button:disabled, [aria-disabled="true"]) {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--cino-heat-2) 72%, var(--cino-heat-3));
+}
+/* As large as the tray of a switch that is off, which reaches 5px out of its box. */
+:root[data-cino-material="cinder"] .cino-switch:checked:not(button:disabled, [aria-disabled="true"]) {
+  border-radius: 3px;
+  background: var(--cino-heat-3);
+  box-shadow: 0 0 0 4px var(--cino-heat-3), 0 0 0 5px color-mix(in oklab, var(--cino-heat-2) 72%, var(--cino-heat-3));
+}
+@media (hover: hover) {
+  :root[data-cino-material="cinder"] :is(.cino-piece-key, .cino-button--primary, .cino-btn--primary):not(:disabled, [aria-disabled="true"]):hover {
+    --cino-piece-under: linear-gradient(color-mix(in oklab, var(--cino-heat-4) 22%, var(--cino-heat-3)), color-mix(in oklab, var(--cino-heat-4) 62%, var(--cino-heat-3))) border-box;
+  }
+}
+/* The sample of it is the same ember, also while the page is made of something else. */
+.cino-tile[data-cino-set-material="cinder"]::before { border-radius: 8px; background: linear-gradient(#f0802a, #f7a75f); }

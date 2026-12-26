@@ -235,6 +235,9 @@ def faults(themes: dict) -> list[str]:
     if days("src/draw/season.rs", r"\((\d+), (\d+)\)") != days("web/season.js", r"(\d+)-(\d+)"):
         out.append("web/season.js and src/draw/season.rs do not agree on the first days of Tết")
     for theme_id, theme in themes.items():
+        for name, flame in theme.get("flames", {}).items():  # words on an ember, see themes/cinder/web.css
+            if (ratio := system.contrast(flame["heat"][0], flame["heat"][2])) < system.CONTRAST:
+                out.append(f"{theme_id}: words on a {name} ember are {ratio:.2f}:1")
         for mode in MODES:
             sheet = theme["colours"][mode]["sheet"]
             for colour in STATUS[mode]:
