@@ -13,6 +13,7 @@ import unittest
 
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                       "assert_main_authors.py")
+LAND = os.path.join(os.path.dirname(SCRIPT), "land_main.py")
 CINO = ("Cino", "duongtheson@proton.me")
 
 
@@ -167,6 +168,38 @@ class TestAssertMainAuthors(unittest.TestCase):
                   committer=("GitHub", "noreply@github.com"))
         proc = guard(repo, "%s..HEAD" % sha_of(repo, "HEAD~1"), strict=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+class TestLandMain(unittest.TestCase):
+    """tools/land_main.py pushes only what the guard passes."""
+
+    def land(self, author, *args):
+        repo = make_repo()
+        host = tempfile.mkdtemp(prefix="guard-host-")
+        git(host, "init", "--bare", "-q")
+        git(repo, "push", "-q", host, "HEAD:refs/heads/main")
+        before = sha_of(host, "refs/heads/main")
+        after = commit_as(repo, *author, "to land")
+        env = dict(os.environ, CINO_UI_GITHUB_REMOTE=host,
+                   CINO_UI_GITLAB_REMOTE="", CINO_UI_GITEA_REMOTE="")
+        proc = subprocess.run([sys.executable, LAND, *args], cwd=repo, env=env,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        return proc, before, after, sha_of(host, "refs/heads/main")
+
+    def test_owner_range_is_pushed(self):
+        proc, _, after, tip = self.land(CINO)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(tip, after)
+
+    def test_foreign_author_is_not_pushed(self):
+        proc, before, _, tip = self.land(("Agent", "agent@example.com"))
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertEqual(tip, before)
+
+    def test_dry_run_pushes_nothing(self):
+        proc, before, _, tip = self.land(CINO, "--dry-run")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(tip, before)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

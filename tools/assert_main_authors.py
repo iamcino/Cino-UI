@@ -28,11 +28,9 @@ committer identity normally, author is the invariant.
 
 With --strict-identity (v4, author_guard_discipline v4), the committer
 is checked too, name and email both: an owner identity, or the GitHub
-web-flow committer of a squash-merge whose author already passed. Strict mode is used where a
-foreign committer is itself the defect shape: the PR-range CI check
-(every commit a PR introduces must be owner-authored AND
-owner-committed before merge) and the land automation assert. The
-main-push backstop keeps the default author invariant.
+web-flow committer of a squash-merge whose author already passed. CI
+uses it for pull requests and for pushes to main, and
+tools/land_main.py before every push.
 """
 
 import os
