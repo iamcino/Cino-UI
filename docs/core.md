@@ -90,6 +90,7 @@ if painter.ready(Kind::Glass) == Some(true) {
 - `Ground::Clear` để desktop hiện qua Kính, và cần cửa sổ trong suốt. Desktop hiện thẳng, không bị bẻ cong, vì Windows không đưa hình của nó cho app.
 - Chỉ gọi `draw` khi có gì đó đổi. Texture trả về là cùng một cái cho tới khi đổi cỡ.
 - Gọi `ready` trước lúc đổi chất liệu để shader kịp build. Không có card thì vẽ từng bề mặt bằng `material::surface`.
+- Ô nhập là `Part::Well`. Ở Mực nó là một nét bút ở chân ô, không có khung; đưa `on` từ 0 tới 1 khi ô nhận focus thì nét bút đậm chạy từ trái sang.
 
 ## Có gì trong lõi
 

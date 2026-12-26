@@ -90,6 +90,7 @@ if painter.ready(Kind::Glass) == Some(true) {
 - `Ground::Clear` lets the desktop show through Glass, and needs a see-through window. The desktop shows straight, not bent, because Windows does not give its picture to an app.
 - Call `draw` only when something changed. The texture is the same one until the size changes.
 - Call `ready` ahead of a change of material, so the shaders are built in time. Without a card, draw each surface with `material::surface`.
+- A field is a `Part::Well`. In ink it is one stroke of the brush at its foot, with no box; take `on` from 0 to 1 when the field gets the focus and a wetter stroke runs over it from the left.
 
 ## What is in the core
 

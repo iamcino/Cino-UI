@@ -274,7 +274,8 @@ export component MaterialSurface inherits Rectangle {
         source: Material.surface(Material.kind, 0, root.width, root.height, root.radius, Theme.dark, Material.fill,
             root.on, root.press, root.glow, root.touch-x, root.touch-y, root.seed, 1px / 1phx);
     }
-    if Material.drawn && (root.part != MaterialPart.key || root.steady): SteadyImage {
+    // Ink has no wells here: MaterialField draws the line one writes on, with the brush in motion.
+    if Material.drawn && (root.part != MaterialPart.key || root.steady) && !(Material.ink-kind && root.part == MaterialPart.well): SteadyImage {
         x: -24px;
         y: -24px;
         width: root.width + 48px;

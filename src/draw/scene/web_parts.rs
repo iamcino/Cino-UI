@@ -14,7 +14,7 @@ fn piece(folder: &str, line: &str) {
     let number = |i: usize| f[i].parse::<f32>().unwrap();
     let accent = u32::from_str_radix(f[8], 16).unwrap();
     let (width, height) = (number(4), number(5));
-    let picture = surface::<Pixels>(
+    let mut picture = surface::<Pixels>(
         &Surface {
             kind: Kind::from_index(number(1) as i32),
             part: match f[3] {
@@ -36,6 +36,9 @@ fn piece(folder: &str, line: &str) {
         SCALE,
     );
     let out = format!("{folder}/{}.{}x{}.rgba", f[0], picture.width, picture.height);
+    if Kind::from_index(number(1) as i32) == Kind::Ink && f[3] == "well" {
+        picture.data.fill([0; 4]); // web.css of the theme draws the line of a field
+    }
     std::fs::write(out, picture.data.as_flattened()).unwrap();
 }
 

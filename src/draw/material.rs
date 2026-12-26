@@ -57,7 +57,8 @@ pub enum Part {
     Key,
     /// A card or panel that holds content.
     Card,
-    /// A sunk place: the tray under the keys, the row that is chosen.
+    /// A sunk place: a field, the tray under the keys, the row that is chosen. In ink it is a
+    /// line to write on, and `on` is the brush going over it.
     Well,
     /// The painting on the top card: waves under porcelain glaze, hills in ink wash.
     /// With no corner radius the waves fade at the foot. `on` shows it half made and
@@ -835,7 +836,25 @@ fn surface_at(q: &Surface, fib: &Fibre, s: f32, sx: f32, sy: f32) -> Px {
             let cloud = noise(gx * 0.008, gy * 0.011, q.seed + 72) - 0.5;
             p.over(ink, body * (0.036 + 0.016 * cloud) + dried * if dark { 0.13 } else { 0.15 });
         }
-        (Kind::Ink, _) => {}
+        // Ink boxes nothing in: what can be written in is one stroke along the foot. A wetter
+        // brush goes over it from the left while it is `on`.
+        (Kind::Ink, Part::Well) => {
+            let from_foot = q.height - y;
+            if !(0. ..7.).contains(&from_foot) || !(0. ..q.width).contains(&x) {
+                return p;
+            }
+            let u = x / q.width;
+            let sway = (noise(gx * 0.012, 0., q.seed + 80) - 0.5) * 1.1;
+            let bristle = noise(gx * 0.06, gy * 0.5, q.seed + 81);
+            let ends = sm(0., 5., x) * sm(0., 9., q.width - x);
+            let stroke = |wide: f32| cov((from_foot - 3. + sway).abs() - wide * (0.45 + 0.1 * bristle) * mix(0.5, 1., ends));
+            let ink: V = if dark { [0.93, 0.935, 0.945] } else { [0.075, 0.08, 0.095] };
+            p.over(ink, stroke(mix(2., 1.6, u)) * mix(0.8, 0.7, u) * mix(0.8, 1., bristle));
+            if on > 0. {
+                let wet = 1. - sm(-6., 0., x - (q.width + 6.) * on);
+                p.over(ink, stroke(2.8) * wet * 0.95);
+            }
+        }
     }
     p
 }
@@ -1151,6 +1170,22 @@ mod tests {
             let (middle, edge) = (row[row.len() / 2][3], row[..40].iter().map(|p| p[3]).max().unwrap());
             assert!((4..=16).contains(&middle), "words need a quiet ground: {middle}");
             assert!(edge > middle * 2, "{edge} at the edge, {middle} inside");
+        }
+    }
+    #[test]
+    fn a_field_in_ink_is_a_line_one_can_see() {
+        for dark in [false, true] {
+            let paint = |on: f32| surface::<Pixels>(&Surface { part: Part::Well, width: 180., height: 36., radius: 0., dark, ..key(Kind::Ink, on) }, 1.);
+            // The strongest pixel of each column, in the upper part and at the foot.
+            let most = |b: &Pixels, rows: std::ops::Range<u32>, x: u32| rows.map(|y| b.data[(y * b.width + x) as usize][3]).max().unwrap();
+            let (pad, rest, on) = (PAD as u32, paint(0.), paint(1.));
+            let foot = pad + 28..pad + 36;
+            for x in pad + 12..pad + 168 {
+                assert_eq!(most(&rest, 0..pad + 28, x), 0, "nothing where the words are");
+                // 3:1 against the ground needs a little less than half the ink.
+                assert!(most(&rest, foot.clone(), x) >= 125, "dark {dark}, {x}: {}", most(&rest, foot.clone(), x));
+                assert!(most(&on, foot.clone(), x) > 210, "dark {dark}, {x}");
+            }
         }
     }
     #[test]
