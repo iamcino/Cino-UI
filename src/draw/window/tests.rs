@@ -149,13 +149,17 @@ fn a_clear_window_stays_clear_under_the_glass() {
 
 #[test]
 fn a_window_without_a_ground_is_empty_beside_its_items() {
-    let Some((card, mut painter)) = painter(Kind::Glass) else { return };
-    let items = [put([60., 40.], part(Kind::Glass, true, Part::Key, [60., 40.], 12.))];
-    let window = Window { kind: Kind::Glass, dark: true, width: 200., height: 120., scale: 1., ground: Ground::None, items: &items };
-    for _ in 0..2 {
-        let all = read(&card, &painter.draw(&window).unwrap());
-        assert_eq!(all[0], [0; 4]);
-        assert!(all[60 * 200 + 90][3] > 20);
+    // Each from a new painter: nothing may count on a ground that was drawn before.
+    for kind in [Kind::Glass, Kind::Paper, Kind::Porcelain, Kind::Ink] {
+        let Some((card, mut painter)) = painter(kind) else { return };
+        let items = [put([60., 40.], part(kind, true, Part::Key, [60., 40.], 12.))];
+        let window = Window { kind, dark: true, width: 200., height: 120., scale: 1., ground: Ground::None, items: &items };
+        for _ in 0..2 {
+            let all = read(&card, &painter.draw(&window).unwrap());
+            assert_eq!(all[0], [0; 4]);
+            assert!(all[60 * 200 + 90][3] > 20, "{kind:?}");
+            painter.forget();
+        }
     }
 }
 

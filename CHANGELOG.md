@@ -13,6 +13,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ### Fixed
 
+- `draw::window`: Giấy vẽ được cả khi cửa sổ không có nền của kit (`Ground::None`). Trước đây wgpu báo lỗi `create_bind_group` và app dừng. / `draw::window`: Paper can be drawn without the ground of the kit (`Ground::None`). Before, wgpu raised an error in `create_bind_group` and the app stopped.
 - Lõi vẽ: ô nhập (`Part::Well`) của Mực là một nét bút ở chân ô. Trước đây nó không vẽ gì, nên lớp vỏ khác Slint có ô nhập vô hình. Component Slint và web của kit không đổi. / The drawing core: a field (`Part::Well`) in ink is one stroke of the brush at its foot. It used to draw nothing, so a shell other than Slint had fields nobody could see. The Slint components and the web kit look the same.
 - Hướng dẫn cho app nằm ở khay nói thêm: với `windows::graphics_when_shown()`, chỉ tạo component khi cửa sổ được mở lần đầu. Component tạo lúc khởi động mở card ngay, dù cửa sổ đang ẩn, nên không có mức 13 MB. / The guide for an app that rests in the tray now says so: with `windows::graphics_when_shown()`, create the component when its window is first opened. One created at start opens the card at once, hidden or not, and the 13 MB are not reached.
 - `PageHeader` không còn làm Slint báo binding loop; hình không đổi. / `PageHeader` no longer makes Slint report a binding loop; it looks the same.

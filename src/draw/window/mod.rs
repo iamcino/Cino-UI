@@ -171,6 +171,10 @@ impl Painter {
         let [target, behind] = self.target.clone()?;
         self.turn += 1;
         let own = source(window.kind).is_some();
+        // Here and not with the ground, for a window without one has paper to draw too.
+        if self.fibres.is_none() && window.kind == Kind::Paper {
+            self.fibres = Some(self.fibres());
+        }
 
         // First what the card has to be told: the numbers of its own pieces, and pictures.
         let mut pieces: Vec<f32> = Vec::new();
@@ -300,9 +304,6 @@ impl Painter {
             let to = self.card.picture(size)?;
             let how = self.card.numbers(&how(window, s, size), BufferUsages::UNIFORM);
             let none = self.card.numbers(&[0.; PIECE], BufferUsages::STORAGE);
-            if self.fibres.is_none() && window.kind == Kind::Paper {
-                self.fibres = Some(self.fibres());
-            }
             let program = program.get()??;
             // It looks at nothing, but its program has a place for that.
             let [_, behind] = self.target.as_ref()?;
