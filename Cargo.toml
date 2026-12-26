@@ -54,7 +54,7 @@ gl = ["gpu"]
 [dependencies]
 slint = { version = "1.19.1", optional = true, default-features = false, features = ["std", "compat-1-2"] }
 # The version Slint hands out in `slint::wgpu_30`.
-wgpu = { version = "30", optional = true }
+wgpu = { version = "30.0.2", optional = true }
 raw-window-handle = { version = "0.6.2", optional = true }
 # PNG encoder for `render` (already in Slint's own dependency tree).
 png = { version = "0.18.1", optional = true }
