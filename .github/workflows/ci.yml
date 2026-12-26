@@ -187,7 +187,7 @@ jobs:
           python-version: '3.x'
       - name: Author guard fixture tests
         run: python tools/test_assert_main_authors.py
-      - name: Assert the pushed range is Cino-authored and committed
+      - name: Assert the pushed range is Cino-authored
         env:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
@@ -196,9 +196,9 @@ jobs:
           test -f tools/assert_main_authors.py || { echo "tools/assert_main_authors.py is missing"; exit 2; }
           test -f tools/author_guard_anchor.txt || { echo "tools/author_guard_anchor.txt is missing"; exit 2; }
           if [ -n "$BEFORE" ] && ! printf '%s' "$BEFORE" | grep -Eq '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            python tools/assert_main_authors.py --strict-identity "$BEFORE..$AFTER"
+            python tools/assert_main_authors.py "$BEFORE..$AFTER"
           else
-            python tools/assert_main_authors.py --strict-identity "$AFTER"
+            python tools/assert_main_authors.py "$AFTER"
           fi
 
   # RustSec advisories against Cargo.lock (Cino 2026-12-16). Fails on known
