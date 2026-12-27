@@ -6,6 +6,10 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Fixed
+
+- Web: nút tải bằng Kính trên landing page (`.cino-lp-cta.cino-piece-key`) không còn góc vuông xanh lộ ra dưới góc bo. / Web: a Glass download button on a landing page (`.cino-lp-cta.cino-piece-key`) no longer shows square blue corners under its rounded ones.
+
 ## [0.20.4] - 2026-12-27
 
 ### Fixed

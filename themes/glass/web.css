@@ -38,5 +38,6 @@
   .cino-segmented > [aria-pressed="true"], .cino-segmented > [aria-selected="true"]
 ) {
   --cino-piece-under: var(--cino-piece-fill) border-box;
-  border-radius: 14px;
+  --cino-piece-round: 14px;
+  border-radius: var(--cino-piece-round);
 }
