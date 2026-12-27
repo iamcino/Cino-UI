@@ -6,6 +6,14 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- Design system có luật cho lúc hai chất gặp nhau: sinh, khắc, vòng ba chất, năm trạng thái, cầu nối, và hình tượng nạp âm. Dữ liệu ở `system/relations.json`, hỏi bằng `theme.py meet`, giải thích ở `docs/design-system.md`. Giao diện không đổi. / The design system has rules for what happens when two things meet: feeding, holding, loops of three, five standings, the bridge, and the nayin images. The data is in `system/relations.json`, `theme.py meet` answers questions, `docs/design-system.en.md` explains. Nothing looks different.
+
+### Changed
+
+- Một theme được mượn nhiều hơn hai hành, miễn mỗi hành góp một nét thấy được. / A theme may borrow from more than two elements, as long as each gives one trait that can be seen.
+
 ## [0.20.1] - 2026-12-27
 
 ### Added

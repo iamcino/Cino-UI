@@ -12,6 +12,7 @@
     "metal"
   ],
   "own": "A touch does not press, it polishes: the coats below come out in rings.",
+  "image": { "is": "gold-leaf", "why": "leaf lies under the lacquer" },
   "sound": "wood",
   "times": {
     "press": {

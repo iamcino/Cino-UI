@@ -23,6 +23,7 @@
     "fire"
   ],
   "own": "The face takes light in: where a hand rests, warmth spreads evenly through it and cools by itself.",
+  "image": { "is": "furnace-fire", "why": "the coal keeps its fire inside" },
   "sound": "fire",
   "times": {
     "press": {

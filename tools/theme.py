@@ -5,6 +5,7 @@
     python tools/theme.py next [<id>]   # what is the next step, for one theme or all
     python tools/theme.py sync          # write ui/theme-data.slint from themes/*/theme.json
     python tools/theme.py check         # the gate: exit 1 on any fault (CI runs it)
+    python tools/theme.py meet <a> <b>  # what happens when two elements or images meet
     python tools/theme.py speed         # paint times against the limits (release build)
     python tools/theme.py --selftest
 
@@ -22,6 +23,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+STANDINGS = ("leading", "next", "resting", "held", "silent")
 MOMENTS = ("press", "on", "off", "linger")
 CORNERS = ("card", "well", "key", "small")
 COLOURS = ("fill", "on-fill", "ink", "ink2", "words", "sheet", "strong", "middle", "pale", "on-strong")
@@ -89,6 +91,92 @@ def load(root: pathlib.Path):
     return elements, themes
 
 
+def load_relations(root: pathlib.Path) -> dict:
+    return json.loads((root / "system" / "relations.json").read_text(encoding="utf-8"))
+
+
+def feeds(order: list[str], element: str) -> str:
+    return order[(order.index(element) + 1) % 5]
+
+
+def holds(order: list[str], element: str) -> str:
+    return order[(order.index(element) + 2) % 5]
+
+
+def standing(order: list[str], element: str, leader: str) -> str:
+    """Where an element stands while `leader` is in charge."""
+    return ("leading", "next", "silent", "held", "resting")[(order.index(element) - order.index(leader)) % 5]
+
+
+def loop(order: list[str], result: str) -> tuple[str, str, str]:
+    """The smallest whole: a source feeds the result, the result holds the brake, the brake holds the source."""
+    at = order.index(result)
+    return order[at - 1], result, order[(at + 2) % 5]
+
+
+def relation_faults(elements: dict, relations: dict) -> list[str]:
+    order = relations.get("order", [])
+    if sorted(order) != sorted(elements):
+        return ["relations: order must name each of the five elements once"]
+    faults = []
+    if tuple(relations.get("standings", {})) != STANDINGS:
+        faults.append(f"relations: standings must be {', '.join(STANDINGS)}")
+    for element in order:
+        if set(relations.get("too-much", {}).get(element, {})) != {"source", "result", "brake"}:
+            faults.append(f"relations: too-much.{element} needs source, result and brake")
+    images = relations.get("images", {})
+    for name, image in images.items():
+        if name in elements or image.get("element") not in elements or not (image.get("vi") and image.get("is")):
+            faults.append(f"relations: image {name} needs an element, vi and is, and a name of its own")
+    for meeting in relations.get("meetings", []):
+        of = meeting.get("of", [])
+        known = [images.get(n, {}).get("element", n) for n in of]
+        if len(of) != 2 or any(e not in elements for e in known):
+            faults.append(f"relations: a meeting names an unknown side: {of}")
+        elif known[1] != holds(order, known[0]) and known[0] != holds(order, known[1]):
+            faults.append(f"relations: {of[0]} and {of[1]} do not hold one another")
+        if not isinstance(meeting.get("good"), bool) or not meeting.get("ends"):
+            faults.append(f"relations: the meeting of {' and '.join(of)} needs good and ends")
+    return faults
+
+
+def image_faults(relations: dict, theme: dict) -> list[str]:
+    """A theme says which image of one of its elements it is, or that it is a special material without one."""
+    image = theme.get("image", {})
+    if "is" not in image or not image.get("why"):
+        return ["image needs is (null for a special material) and why"]
+    if image["is"] is None:
+        return []
+    known = relations["images"].get(image.get("is"))
+    if known is None:
+        return [f"image {image.get('is')} is not in system/relations.json"]
+    if known["element"] not in theme.get("elements", []):
+        return [f"image {image['is']} is {known['element']}, which is not one of its elements"]
+    return []
+
+
+def meet(relations: dict, a: str, b: str) -> list[str]:
+    """What the theory says of two elements, or two images of them, side by side."""
+    order, images = relations["order"], relations["images"]
+    one, two = (images[n]["element"] if n in images else n for n in (a, b))
+    if one == two:
+        say = [f"both are {one}: they strengthen each other, unless there is too much"]
+    elif two == feeds(order, one):
+        say = [f"{one} feeds {two}: {two} grows, {one} is spent"]
+    elif one == feeds(order, two):
+        say = [f"{two} feeds {one}: {one} grows, {two} is spent"]
+    else:
+        strong, weak = (one, two) if two == holds(order, one) else (two, one)
+        bridge = feeds(order, strong)
+        say = [f"{strong} holds {weak}: a brake, and it costs {strong} strength too",
+               f"bridge: {bridge}. {strong} feeds {bridge}, {bridge} feeds {weak}"]
+    for meeting in relations["meetings"]:
+        sides = [{n, images[n]["element"]} if n in images else {n} for n in meeting["of"]]
+        if (a in sides[0] and b in sides[1]) or (b in sides[0] and a in sides[1]):
+            say.append(f"{'good' if meeting['good'] else 'bad'}: {meeting['of'][0]} and {meeting['of'][1]}, {meeting['ends']}")
+    return say
+
+
 def read(path: pathlib.Path) -> str:
     return path.read_text(encoding="utf-8") if path.is_file() else ""
 
@@ -144,9 +232,11 @@ def number_faults(elements: dict, theme: dict) -> list[str]:
     """Faults in the numbers of a theme: elements, times, corners, colours."""
     faults = []
     own = theme.get("elements", [])
-    if not 1 <= len(own) <= 2 or any(e not in elements for e in own):
-        faults.append(f"elements must be one or two of {', '.join(elements)}")
+    if not own or len(set(own)) != len(own) or any(e not in elements for e in own):
+        faults.append(f"elements must be one or more of {', '.join(elements)}, the leading one first")
         return faults
+    lends = theme.get("lends", {})
+    faults += [f"lends names {e}, which is not one of its elements" for e in lends if e not in own]
     used = {theme.get("sound")}
     if theme.get("sound") not in own:
         faults.append("sound must come from one of its elements")
@@ -160,8 +250,8 @@ def number_faults(elements: dict, theme: dict) -> list[str]:
         if time.get("ms", 0) > 1500 or (moment == "press" and time.get("ms", 0) > 120):
             faults.append(f"times.{moment} keeps the person waiting")
     for e in own:
-        if e not in used:
-            faults.append(f"{e} is named but answers nothing")
+        if e not in used and not lends.get(e):
+            faults.append(f"{e} is named but answers nothing: give it a time or the sound, or say in lends which trait one sees")
     for corner in CORNERS:
         if not isinstance(theme.get("corners", {}).get(corner), (int, float)):
             faults.append(f"corners.{corner} is missing")
@@ -206,7 +296,10 @@ def next_step(root: pathlib.Path, elements: dict, theme_id: str, theme: dict) ->
 
 def check(root: pathlib.Path) -> list[str]:
     elements, themes = load(root)
-    faults, kinds, owns = [], {}, {}
+    relations = load_relations(root)
+    faults, kinds, owns = relation_faults(elements, relations), {}, {}
+    if faults:
+        return faults
     for theme_id, theme in themes.items():
         if not re.fullmatch(r"[a-z][a-z0-9-]*", theme_id):
             faults.append(f"{theme_id}: a theme's folder is lower case, a word or words with hyphens")
@@ -218,7 +311,7 @@ def check(root: pathlib.Path) -> list[str]:
         owns[say] = theme_id
         if theme.get("state") != "done":
             continue
-        faults += [f"{theme_id}: {f}" for f in number_faults(elements, theme)]
+        faults += [f"{theme_id}: {f}" for f in number_faults(elements, theme) + image_faults(relations, theme)]
         painter = read(root / "src" / "draw" / f"{theme_id}.rs")
         for name, flame in theme.get("flames", {}).items():
             row = ", ".join(f"hex(0x{c[1:]})" for c in flame["heat"])
@@ -374,9 +467,37 @@ def selftest() -> int:
     broken(lambda t: t["times"]["on"].pop("why"), "without saying why")
     broken(lambda t: t["times"].update(on={"from": "fire"}), "one of its elements")
     broken(lambda t: t["times"].update(press={"from": "water", "ms": 300, "why": "slow"}), "waiting")
-    broken(lambda t: t.update(elements=["water", "metal", "fire"]), "one or two")
+    broken(lambda t: t.update(elements=[]), "one or more")
+    broken(lambda t: t.update(elements=["water", "metal", "water"]), "one or more")
+    broken(lambda t: t.update(elements=["water", "metal", "fire"]), "fire is named but answers nothing")
+    broken(lambda t: t.update(lends={"earth": "weight"}), "lends names earth")
+    three = json.loads(json.dumps(glass))
+    three.update(elements=["water", "metal", "fire"], lends={"fire": "a glow at the edge"})
+    assert not number_faults(elements, three)
     broken(lambda t: t["corners"].pop("key"), "corners.key")
     broken(lambda t: t["colours"]["dark"].pop("sheet"), "sheet")
+    relations = load_relations(ROOT)
+    order = relations["order"]
+    assert not relation_faults(elements, relations)
+    assert [holds(order, e) for e in ("wood", "earth", "water", "fire", "metal")] == ["earth", "water", "fire", "metal", "wood"]
+    assert loop(order, "wood") == ("water", "wood", "earth")
+    for e in order:  # each loop closes, and a brake is bridged by what it feeds
+        source, result, brake = loop(order, e)
+        assert feeds(order, source) == result and holds(order, result) == brake and holds(order, brake) == source
+        assert feeds(order, feeds(order, e)) == holds(order, e)
+    # Winter: water leads, wood is next, metal rests, earth is held, fire is silent.
+    assert {s: e for e in order for s in [standing(order, e, "water")]} == {
+        "leading": "water", "next": "wood", "resting": "metal", "held": "earth", "silent": "fire"}
+    assert any("bridge: wood" in line for line in meet(relations, "fire", "water"))
+    assert any(line.startswith("bad: sea-gold") for line in meet(relations, "sea-gold", "field-plants"))
+    assert not any("sword-steel" in line for line in meet(relations, "sea-gold", "field-plants"))
+    wrong = json.loads(json.dumps(relations))
+    wrong["meetings"][0]["of"] = ["rain", "field-plants"]
+    assert any("do not hold" in f for f in relation_faults(elements, wrong))
+    assert not image_faults(relations, glass)
+    assert not image_faults(relations, themes["christmas"])  # wool: a special material
+    assert image_faults(relations, {"elements": ["wood"]})
+    assert image_faults(relations, glass | {"image": {"is": "pine", "why": "x"}})
     draft = {"name": {"vi": "", "en": ""}, "state": "draft", "brief": {}, "material": "none"}
     assert next_step(ROOT, elements, "none", draft)[0] == 1
     draft["brief"] = {q: "x" for q in QUESTIONS}
@@ -414,6 +535,14 @@ def main(argv: list[str]) -> int:
         faults = check(ROOT)
         print("\n".join(f"FAIL {f}" for f in faults) or "theme pass")
         return 1 if faults else 0
+    if len(argv) == 3 and argv[0] == "meet":
+        elements, relations = load(ROOT)[0], load_relations(ROOT)
+        unknown = [n for n in argv[1:] if n not in elements and n not in relations["images"]]
+        if unknown:
+            print(f"unknown: {', '.join(unknown)}. Elements: {', '.join(elements)}. Images: {', '.join(relations['images'])}")
+            return 2
+        print("\n".join(meet(relations, *argv[1:])))
+        return 0
     if argv == ["speed"]:
         return speed(ROOT)
     print(__doc__)

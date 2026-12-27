@@ -1,0 +1,43 @@
+{
+  "about": "How the five elements act on one another. Traditional symbols used as a language for design, not as a claim about nature or people. The order gives everything else: each element feeds the next one and holds the one after that. A thing seen on a screen is judged by its image, not by the name of its element, and too much of anything turns the relation round.",
+  "order": ["wood", "fire", "earth", "metal", "water"],
+  "standings": {
+    "leading": { "vi": "Vượng", "is": "in charge now", "for": "the one thing to do now; the only filled button" },
+    "next": { "vi": "Tướng", "is": "fed by the one in charge", "for": "the step that follows, ready" },
+    "resting": { "vi": "Hưu", "is": "has fed the one in charge", "for": "the step just done, with a tick" },
+    "held": { "vi": "Tù", "is": "would hold the one in charge", "for": "locked for now, with a lock and the reason" },
+    "silent": { "vi": "Tử", "is": "held by the one in charge", "for": "not to be used now, quiet" }
+  },
+  "too-much": {
+    "wood": { "source": "much water, the plant floats away", "result": "many plants, the water runs dry", "brake": "deep earth, the plant breaks" },
+    "fire": { "source": "much wood, the fire chokes", "result": "a great fire, the wood is gone", "brake": "much metal, the fire goes out" },
+    "earth": { "source": "a great fire, the earth is scorched", "result": "much earth, the fire grows dim", "brake": "much water, the earth is washed away" },
+    "metal": { "source": "deep earth, the metal is buried", "result": "much metal, the earth is spent", "brake": "hard wood, the blade chips" },
+    "water": { "source": "much metal, the water turns cloudy", "result": "much water, the metal sinks", "brake": "a fierce fire, the water boils away" }
+  },
+  "images": {
+    "sword-steel": { "vi": "Kiếm Phong Kim", "element": "metal", "is": "steel of a sword's edge" },
+    "sea-gold": { "vi": "Hải Trung Kim", "element": "metal", "is": "gold on the sea bed" },
+    "gold-leaf": { "vi": "Kim Bạc Kim", "element": "metal", "is": "gold beaten to leaf" },
+    "old-forest": { "vi": "Đại Lâm Mộc", "element": "wood", "is": "trees of an old forest" },
+    "field-plants": { "vi": "Bình Địa Mộc", "element": "wood", "is": "plants of the plain" },
+    "pine": { "vi": "Tùng Bách Mộc", "element": "wood", "is": "pine and cypress" },
+    "mulberry": { "vi": "Tang Đố Mộc", "element": "wood", "is": "mulberry" },
+    "ravine-water": { "vi": "Giản Hạ Thủy", "element": "water", "is": "water in a ravine" },
+    "spring-water": { "vi": "Tuyền Trung Thủy", "element": "water", "is": "water of a spring" },
+    "rain": { "vi": "Thiên Hà Thủy", "element": "water", "is": "rain from the sky" },
+    "furnace-fire": { "vi": "Lư Trung Hỏa", "element": "fire", "is": "fire in a furnace" },
+    "lamp-fire": { "vi": "Phú Đăng Hỏa", "element": "fire", "is": "the flame of a lamp" },
+    "wide-field": { "vi": "Đại Dịch Thổ", "element": "earth", "is": "earth of wide fields" },
+    "roof-tile": { "vi": "Ốc Thượng Thổ", "element": "earth", "is": "earth of roof tiles" },
+    "wall-earth": { "vi": "Bích Thượng Thổ", "element": "earth", "is": "earth of a wall" }
+  },
+  "meetings": [
+    { "of": ["sword-steel", "field-plants"], "good": true, "ends": "the steel works the plant into things of use" },
+    { "of": ["sea-gold", "field-plants"], "good": false, "ends": "nothing is made and the plant withers" },
+    { "of": ["fire", "sword-steel"], "good": true, "ends": "the steel is tempered and turns blue" },
+    { "of": ["fire", "gold-leaf"], "good": false, "ends": "the leaf is too thin: it scorches and flakes" },
+    { "of": ["wide-field", "rain"], "good": true, "ends": "the earth loosens and seedlings come up" },
+    { "of": ["wall-earth", "rain"], "good": false, "ends": "the wall soaks and falls to mud" }
+  ]
+}

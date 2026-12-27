@@ -10,7 +10,7 @@ The owner says what they want and decides. The system suggests, looks things up,
 
 | Layer | The question it answers | Where |
 |---|---|---|
-| Element | What does it behave like: heavy, hot, flowing, grown or sharp? | `system/elements.json` |
+| Element | What does it behave like: heavy, hot, flowing, grown or sharp? | `system/elements.json`, `system/relations.json` |
 | Material | What does the real thing do with light, force, heat and sound? | `themes/materials/` |
 | Theme | Which story does it tell, with which objects, and what is forbidden? | `themes/<id>/` |
 
@@ -26,9 +26,51 @@ Where layers disagree, physics wins over an element. Speed, lightness and ease o
 | Wood | light, with a grain, bending | gives way and comes back |
 | Metal | bright, sharp at the edge, mirroring | answers at once, then rings |
 
-A theme borrows from one or two, by how its material **behaves** and not by what it was made from. Glass is like water and metal. Coal is like earth and fire. An element brings times and curves of motion. A theme that departs from them has to say why.
+A theme has one leading element, named first, and may borrow from several others. Each has to give one trait that can be seen: a time, the sound, or a line in `lends`. Choose by how the material **behaves** and not by what it was made from. Glass is like water and metal. Coal is like earth and fire. An element brings times and curves of motion. A theme that departs from them has to say why.
 
 An element is only the start. Each theme also needs one reaction that no other theme has.
+
+## When two things meet
+
+The five elements are a language of images for design here. They are not science and not for telling fortunes. The rules are in `system/relations.json`. To ask them:
+
+```bash
+python tools/theme.py meet water fire
+```
+
+Go through three levels. A later one may change what an earlier one said:
+
+1. **Element.** Each element feeds the next and holds the one after that: wood, fire, earth, metal, water. The one that feeds is spent, and the one that holds pays for it too.
+2. **Image.** What happens when these two real things meet? Steel of a sword works a plant into things of use, gold from the sea bed only makes it wither, though both are metal. The names come from the traditional nayin. A theme writes its own in `image`. A special material such as wool is not forced into one: write `null` and the reason.
+3. **Amount.** Too much turns the roles round: water feeds a plant, but a flood carries it away. Every effect has a ceiling.
+
+### A loop of three
+
+The smallest whole is three things and not two. Water feeds the seedling, earth holds the water, roots hold the earth. A task on a screen has three parts as well: what feeds it, the result, and the brake.
+
+To hold is to brake, not to delete. A Stop button keeps what is already done.
+
+### Five standings
+
+One thing leads at a time. The other four find their place by themselves:
+
+| Standing | Meaning | On a screen |
+|---|---|---|
+| Leading | in charge now | what to do now, the only filled button |
+| Next | about to have its turn | the step that follows, ready |
+| Resting | has just finished | the step that is done, with a tick |
+| Held | kept back | locked for now, with a lock and the reason |
+| Silent | gone quiet | not to be used now, faded |
+
+### The bridge
+
+Two that hold each other back can stand side by side when a third stands between: water feeds the tree, the tree feeds the fire. Two opposite states need a step between them too, such as Running, Stopping, Stopped.
+
+### Yin and yang
+
+Light mode and dark mode are two sides of one thing, by day and by night. Change the lamp, do not invert the colours. Neither side is ever gone: a dark ground is not pure black, and a light one keeps its shadows.
+
+Sources: [Wuxing](https://iep.utm.edu/wuxing/) and [Yinyang](https://iep.utm.edu/yinyang/) in the Internet Encyclopedia of Philosophy. The images follow folk books, which do not always agree. What it means for a screen is Cino UI's own.
 
 ## Eight steps
 
@@ -55,6 +97,8 @@ python tools/theme.py next cinder
 - text does not reach 4.5:1 in light or in dark
 - a time keeps people waiting, or leaves its element without a reason
 - two themes share their own reaction, or a theme has none
+- an element is named and gives nothing, or `image` belongs to none of the theme's elements
+- the rules in `relations.json` contradict themselves
 - a part is missing and `gaps` gives no reason
 - facts have no sources, or a theory lacks a section
 

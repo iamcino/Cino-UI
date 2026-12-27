@@ -12,6 +12,7 @@
     "metal"
   ],
   "own": "Colour lies under the glaze and stops before the edge.",
+  "image": { "is": "roof-tile", "why": "both are earth that has been through fire" },
   "sound": "metal",
   "times": {
     "press": {
