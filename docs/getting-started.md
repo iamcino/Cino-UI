@@ -15,11 +15,11 @@ Trang này đưa bạn từ thư mục trống tới một app chạy được, 
 ```toml
 [dependencies]
 slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg-wgpu", "renderer-software", "accessibility", "compat-1-2"] }
-cino-ui = { version = "0.20.1", features = ["windows", "renderer-femtovg-wgpu"] }
+cino-ui = { version = "0.20.2", features = ["windows", "renderer-femtovg-wgpu"] }
 
 [build-dependencies]
 slint-build = "1.19.1"
-cino-ui = { version = "0.20.1", default-features = false }
+cino-ui = { version = "0.20.2", default-features = false }
 ```
 
 `cino-ui` có mặt hai lần: một lần cho app, một lần cho `build.rs` để tìm file `.slint`. Hai chỗ phải cùng phiên bản. App phát hành cho người dùng nên ghim chính xác (`"=x.y.z"`) để mỗi lần build ra cùng một giao diện.

@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.20.2] - 2026-12-27
+
 ### Added
 
 - Component các bước cho việc cập nhật, cài đặt, xử lý nối nhau: `StepFlow` trong Slint, `steps.css` và `steps.js` trên web. Mỗi bước mang một trong năm trạng thái của design system, chỉ một bước là ô đặc màu, bước bị khóa ghi rõ lý do. Dừng hay lỗi vẫn giữ phần đã làm. Đường nối vẽ bằng chất liệu đang dùng. Chỗ hẹp thì danh sách đứng dọc. Ví dụ: `web/examples/steps.html`, trang **Phần nhỏ** của gallery. / Steps for updates, installations and other work in a row: `StepFlow` in Slint, `steps.css` and `steps.js` on the web. Every step has one of the five standings of the design system, only one is a filled mark, a locked one says why. Stopping or failing keeps what was done. The line is made of the material. With little width the list stands upright. Examples: `web/examples/steps.html` and the parts page of the gallery.
@@ -931,7 +933,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.20.1...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.20.2...HEAD
+[0.20.2]: https://github.com/iamcino/Cino-UI/compare/v0.20.1...v0.20.2
 [0.20.1]: https://github.com/iamcino/Cino-UI/compare/v0.20.0...v0.20.1
 [0.20.0]: https://github.com/iamcino/Cino-UI/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/iamcino/Cino-UI/compare/v0.18.0...v0.19.0
