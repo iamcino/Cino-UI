@@ -1,6 +1,7 @@
 // Two gallery pages: the large windows of group two, and the small parts that the apps
 // drew first.
 
+import { StepsDemo } from "steps.slint";
 import {
     Theme, Lang, Page, GroupBox, Slider, Segmented, Switch, DataTable, SortOrder, RowSeparator, SelectorBar,
     Material, MaterialGround, MaterialButton, MaterialBar, Glyphs,
@@ -191,6 +192,8 @@ export component PartsPage inherits Page {
                 current <=> root.tab;
                 selected(i) => { root.status("tab-" + i); }
             }
+            Title { text: Lang.t("Các bước: StepFlow, và một dòng: WizardSteps", "Steps: StepFlow, and in one line: WizardSteps"); }
+            StepsDemo { }
             Title { text: Lang.t("Icon theo chất liệu: MaterialIcon", "Icons in the material: MaterialIcon"); }
             for line in [
                 [Glyphs.all-downloads, Glyphs.search, Glyphs.settings, Glyphs.trash, Glyphs.images, Glyphs.videos, Glyphs.music, Glyphs.documents, Glyphs.archives, Glyphs.programs, Glyphs.folder, Glyphs.link],

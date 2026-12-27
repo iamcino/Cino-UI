@@ -71,6 +71,7 @@ Slint library under `ui/`. Entry and export list: `ui/index.slint`
 | `ui/widgets.slint` | Settings controls |
 | `ui/controls.slint` | Phase D controls (0.12): `Checkbox`, `ComboBox`, `SearchBox`, `NumberBox`, `TooltipBubble`, `Expander`, `SelectorBar`, `Breadcrumb`, `CommandBar`, `EmptyState`, `Skeleton`, `Avatar` |
 | `ui/layouts.slint` | Layout blocks (0.12): `SidePane`, `WizardSteps`, `ActionBar`, `CompactShell` |
+| `ui/steps.slint` | `StepFlow`, `StepItem`, `StepLine`: work in steps with the five standings; web twin `web/steps.css`, `web/steps.js` |
 | `ui/table.slint` | `DataTable`, `TableColumn`, `SortOrder` (0.13) |
 | `ui/windows.slint` | Large windows, group two: `ThreeColumns`, `SelectionBar`, `PreviewStage`, `PreviewRow`, `CommandPalette`, `KeyCap` |
 | `ui/extras.slint` | Small parts gathered from the apps: `MaterialIcon`, `IconKey`, `WordButton`, `SecretField`, `TextArea`, `Countdown`, `ValueLine`, `HotkeyField`, `PageTabs` |

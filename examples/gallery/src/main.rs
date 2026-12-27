@@ -27,6 +27,8 @@ mod windows_tests;
 #[cfg(test)]
 mod data_parts_tests;
 #[cfg(test)]
+mod steps_tests;
+#[cfg(test)]
 mod mobile_parts_tests;
 #[cfg(test)]
 mod mobile_tests;
@@ -1069,6 +1071,27 @@ fn render_pages(args: &[String], dir: &Path) -> Result<(), slint::PlatformError>
     // --material 0..6 dresses every page, --text 1.0..2.25 is the text
     // size, --flame 0..4 what burns in Cinder.
     let dressed: Option<i32> = arg_value(args, "--material").and_then(|v| v.parse().ok());
+    // StepFlow in a window of its own, as wide as --size says.
+    if pages == "steps" {
+        for v in cino_ui::render::VARIANTS {
+            let ui = StepsProbe::new()?;
+            ui.global::<Theme>().set_dark(v.dark);
+            ui.global::<Lang>().set_english(v.english);
+            ui.global::<Motion>().set_reduced(true);
+            cino_ui::bind_materials!(ui.global::<Material>());
+            ui.global::<Material>().set_kind(dressed.unwrap_or(0));
+            ui.global::<Material>().set_bound(dressed.is_some());
+            ui.set_fault(has_flag(args, "--fault"));
+            ui.show()?;
+            let path = dir.join(v.file_name("steps"));
+            let mut m = meta.with(v, width, height, scale);
+            m.screen = "steps".into();
+            cino_ui::render::save(ui.window(), &path, &m).map_err(|e| slint::PlatformError::Other(e.to_string()))?;
+            println!("{}", path.display());
+            ui.hide()?;
+        }
+        return Ok(());
+    }
     for page in pages.split(',') {
         for v in cino_ui::render::VARIANTS {
             let ui = GalleryWindow::new()?;

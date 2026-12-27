@@ -1,0 +1,104 @@
+// StepFlow and WizardSteps in the material: an update that can be stopped, fail and go on.
+import { Theme, Lang, Material, MaterialGround, MaterialSurface, MaterialButton, StepFlow, StepItem, WizardSteps } from "@cino-ui";
+
+export component StepsDemo inherits Rectangle {
+    in-out property <int> current: 1;
+    in-out property <float> progress: 0.42;
+    in-out property <bool> running: false;
+    in-out property <bool> fault: false;
+    in property <bool> stacked: flow.width < 640px;
+    property <int> percent: floor(root.progress * 100);
+    property <[StepItem]> steps: [
+        { name: Lang.t("Tải về", "Download"), done: "48 MB", need: "" },
+        { name: Lang.t("Kiểm tra", "Check"), done: Lang.t("Đúng bản gốc", "Matches the original"), need: Lang.t("Chờ tải xong", "Waiting for the download") },
+        { name: Lang.t("Đóng ứng dụng", "Close the app"), done: Lang.t("Đã đóng", "Closed"), need: Lang.t("Chờ kiểm tra xong", "Waiting for the check") },
+        { name: Lang.t("Cài đặt", "Install"), done: Lang.t("Bản 2.2.0", "Version 2.2.0"), need: Lang.t("Chờ đóng ứng dụng", "Waiting for the app to close") },
+        { name: Lang.t("Mở lại", "Open again"), done: Lang.t("Sẵn sàng dùng", "Ready to use"), need: Lang.t("Chờ cài đặt xong", "Waiting for the installation") },
+    ];
+    property <bool> finished: root.current >= root.steps.length;
+    property <string> note: root.fault ? Lang.t("Mất mạng ở " + root.percent + "%, phần đã làm vẫn còn", "Connection lost at " + root.percent + "%, nothing done is lost")
+        : root.running ? root.percent + "%"
+        : root.progress > 0 ? Lang.t("Đã dừng ở " + root.percent + "%, phần đã làm vẫn còn", "Paused at " + root.percent + "%, nothing done is lost")
+        : root.current == 2 ? Lang.t("Lưu việc đang làm trước đã", "Save your work first") : Lang.t("Sẵn sàng", "Ready");
+    height: body.preferred-height;
+
+    Timer {
+        interval: 50ms;
+        running: root.running;
+        triggered => {
+            root.progress = min(1, root.progress + 0.02);
+            if (root.progress >= 1) {
+                root.progress = 0;
+                root.current += 1;
+                // The third step asks the user first.
+                root.running = root.current < root.steps.length && root.current != 2;
+            }
+        }
+    }
+    body := VerticalLayout {
+        width: 100%;
+        height: self.preferred-height;
+        MaterialSurface {
+            VerticalLayout {
+                padding: 24px;
+                spacing: 22px;
+                flow := StepFlow {
+                    steps: root.steps;
+                    current: root.current;
+                    progress: root.progress;
+                    note: root.note;
+                    fault: root.fault;
+                    stacked: root.stacked;
+                }
+                HorizontalLayout {
+                    spacing: 12px;
+                    alignment: end;
+                    if root.running: MaterialButton { text: Lang.t("Mất mạng", "Lose the connection"); clicked => { root.running = false; root.fault = true; } }
+                    MaterialButton {
+                        text: root.finished ? Lang.t("Chạy lại mẫu", "Run it again") : root.running ? Lang.t("Dừng", "Stop") : root.fault ? Lang.t("Thử lại", "Try again") : Lang.t("Tiếp tục", "Continue");
+                        primary: !root.running && !root.finished;
+                        clicked => {
+                            if (root.finished) { root.current = 0; root.progress = 0; root.running = true; }
+                            else { root.fault = false; root.running = !root.running; }
+                        }
+                    }
+                }
+                if !root.finished: WizardSteps {
+                    steps: [root.steps[0].name, root.steps[1].name, root.steps[2].name, root.steps[3].name, root.steps[4].name];
+                    current: root.current;
+                    progress: root.progress;
+                    note: root.fault ? Lang.t("Mất mạng", "No connection") : !root.running && root.progress > 0 ? Lang.t("Đã dừng", "Paused") : "";
+                }
+            }
+        }
+    }
+}
+
+// For src/steps_tests.rs and `--render <dir> --pages steps`: the demo at the width of the window.
+export component StepsProbe inherits Window {
+    preferred-width: 900px;
+    preferred-height: 700px;
+    in-out property <int> current <=> demo.current;
+    in-out property <float> progress <=> demo.progress;
+    in-out property <bool> running <=> demo.running;
+    in-out property <bool> fault <=> demo.fault;
+    out property <length> demo-height: demo.height;
+    MaterialGround { x: 0px; y: 0px; width: root.width; height: root.height; }
+    VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        padding: 20px;
+        alignment: start;
+        demo := StepsDemo { }
+    }
+}
+
+// The list as an app puts it into a window, which takes its size from it.
+export component StepsPlainProbe inherits Window {
+    VerticalLayout {
+        padding: 16px;
+        alignment: start;
+        StepFlow { steps: [{ name: "One", done: "1", need: "" }, { name: "Two", done: "2", need: "" }, { name: "Three", done: "3", need: "a reason of some length" }]; current: 0; note: "Ready"; }
+    }
+}

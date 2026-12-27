@@ -17,6 +17,7 @@ import { InputModality, FocusRing } from "focus.slint";
 import { Icon, IconData } from "icons.slint";
 import { Fluent } from "fluent.slint";
 import { Lang } from "lang.slint";
+import { StepLine } from "steps.slint";
 
 // Small square icon button (close, settings) for the pane and shell headers.
 component HeaderButton {
@@ -173,6 +174,10 @@ export component SidePane inherits Rectangle {
 export component WizardSteps {
     in property <[string]> steps;
     in property <int> current: 0;
+    // 0 to 1 of the current step, for work that runs. The pages of a form leave it out.
+    in property <float> progress: 1;
+    // In place of "Step 2/4", for example "Paused".
+    in property <string> note;
     property <int> count: max(1, root.steps.length);
     vertical-stretch: 0;
     accessible-role: progress-indicator;
@@ -195,22 +200,23 @@ export component WizardSteps {
                 overflow: elide;
             }
             Text {
-                text: Lang.t("Bước ", "Step ") + (root.current + 1) + "/" + root.count;
+                text: root.note != "" ? root.note : Lang.t("Bước ", "Step ") + min(root.current + 1, root.count) + "/" + root.count;
                 color: Material.ink2;
                 font-size: Theme.fs-sub;
                 vertical-alignment: center;
             }
         }
         bar := Rectangle {
-            height: 4px;
-            property <length> gap: 4px;
+            height: 6px;
+            property <length> gap: 6px;
             property <length> seg: (self.width - (root.count - 1) * self.gap) / root.count;
-            for s[i] in root.steps: Rectangle {
+            for s[i] in root.steps: StepLine {
                 x: i * (bar.seg + bar.gap);
+                y: 0px;
                 width: bar.seg;
-                border-radius: 2px;
-                background: i <= root.current ? Material.fill : Material.groove;
-                animate background { duration: Motion.base; easing: Curves.standard; }
+                height: 6px;
+                part: i < root.current ? 1 : i == root.current ? root.progress : 0;
+                cooled: i < root.current;
             }
         }
     }

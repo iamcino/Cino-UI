@@ -173,7 +173,9 @@ This page says what each component is for. The full list of properties is at the
 | Name | What it does |
 |---|---|
 | `SidePane` | Property pane on the right (layout 5): beside the content from `dock-from` (1008px), floating over it with a shadow when narrower; Esc or the close button call `closed`; scrolls on its own |
-| `WizardSteps` | Step name, "Step 2 of 4" and a segmented bar under a wizard's title (layout 6) |
+| `WizardSteps` | Step name, "Step 2 of 4" and a segmented bar under a wizard's title (layout 6). For work that runs, `progress` is how much of the current step is done and `note` stands in place of "Step 2 of 4" |
+| `StepFlow`, `StepItem` | Things that follow one another, such as an update or an installation. Every step has one standing: done (a tick and the result), the one to do now (the only filled mark), next, locked (with the reason), not yet. `current`, `progress` (0 to 1), `note`, `fault`: a fault stays at its step and what was done is kept. Under 640px, as on a phone, the list stands upright by itself |
+| `StepLine` | The line of `StepFlow`, made of the material, for use on its own |
 | `ActionBar` | Fixed bottom bar: a note on the left, buttons on the right (Back, Cancel, then the primary) |
 | `CompactShell` | Compact utility or tray popover, about 320x480 (layout 7): header with name and settings button, scrolling body, status line |
 

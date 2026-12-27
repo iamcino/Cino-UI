@@ -1,0 +1,356 @@
+// Steps: what has to happen one after another, such as an update or an installation.
+//
+//   StepFlow   the whole list: a mark, a name and a note for every step. It lies in a row,
+//              or stands upright where there is little width.
+//   StepLine   the line between two marks, made of the material. No input of its own.
+//
+// For one line in a tray panel or under the title of a wizard, use WizardSteps
+// (layouts.slint).
+//
+// A step has one of five standings, and exactly one step leads: done (a tick and what came
+// of it), leading (the one thing to do now, the only filled mark), next (ready), locked
+// (with the reason in words), not yet. A step that goes wrong stays where it is and keeps
+// what was done. Nothing moves unless the progress does.
+
+import { Material, KeyFace, DropSpot } from "material.slint";
+import { Theme } from "theme.slint";
+import { SmoothRect } from "smooth.slint";
+import { Motion, Curves } from "motion.slint";
+import { Icon, Cino } from "icons.slint";
+import { Fluent } from "fluent.slint";
+import { Lang } from "lang.slint";
+
+export struct StepItem {
+    name: string,
+    // What a finished step says: "48 MB".
+    done: string,
+    // Why it is locked, while it is: "Waiting for the check".
+    need: string,
+}
+
+// ---------------------------------------------------------------------------
+// StepLine: a groove with cobalt in it, a tube of light, a strip of paper on a fold, a
+// brush stroke, a running stitch, gold leaf, coal burning along a bed of ash.
+export component StepLine inherits Rectangle {
+    // 0 to 1.
+    in property <float> part;
+    in property <bool> upright: false;
+    // Not to be thought of yet: the bed is fainter.
+    in property <bool> faint: false;
+    // The fire has passed and cools. Only Cinder shows it.
+    in property <bool> cooled: false;
+    min-width: root.upright ? 6px : 0px;
+    min-height: root.upright ? 0px : 6px;
+
+    property <length> long: root.upright ? root.height : root.width;
+    // Whole pixels, so a slow line does not draw a new picture for nothing.
+    property <length> run: round(root.long * clamp(root.part, 0, 1) / 1px) * 1px;
+    property <angle> across: root.upright ? 90deg : 180deg;
+    property <angle> along: root.upright ? 180deg : 90deg;
+    property <float> bed: root.faint ? 0.55 : 1;
+    property <bool> plain: !(Material.paper || Material.ink-kind || Material.christmas);
+
+    // The bed.
+    if root.plain: SmoothRect {
+        width: 100%;
+        height: 100%;
+        radius: 3px;
+        fill: !Material.drawn ? Theme.control-off.with-alpha(Theme.control-off.alpha / 255 * root.bed)
+            : Material.ink2.with-alpha((Material.glass ? 0.12 : Material.tet ? 0.36 : Material.porcelain ? 0.22 : 0.32) * root.bed);
+        stroke: Material.ink2.with-alpha(0.45 * root.bed);
+        stroke-width: Material.glass ? 1px : 0px;
+    }
+    // Paper: a fold, dark on one side of the crease and light on the other.
+    if Material.paper: Rectangle {
+        x: root.upright ? 2px : 0px;
+        y: root.upright ? 0px : 2px;
+        width: root.upright ? 1px : root.width;
+        height: root.upright ? root.height : 1px;
+        background: Material.ink.with-alpha(0.42 * root.bed);
+    }
+    if Material.paper: Rectangle {
+        x: root.upright ? 3px : 0px;
+        y: root.upright ? 0px : 3px;
+        width: root.upright ? 1px : root.width;
+        height: root.upright ? root.height : 1px;
+        background: #ffffff.with-alpha(Theme.dark ? 0.08 : 0.55);
+    }
+    if Material.ink-kind: Rectangle {
+        x: root.upright ? 2.5px : 0px;
+        y: root.upright ? 0px : 2.5px;
+        width: root.upright ? 1px : root.width;
+        height: root.upright ? root.height : 1px;
+        background: Material.ink2.with-alpha(0.6 * root.bed);
+    }
+    // Wool: colour goes from stitch to stitch, never through one.
+    if Material.christmas: Rectangle {
+        property <int> stitches: max(0, ceil((root.long - 2px) / 14px));
+        for i in self.stitches: Rectangle {
+            property <length> at: i * 14px;
+            property <length> size: min(9px, root.long - self.at);
+            property <bool> sewn: root.part >= 1 || (root.run > 0px && root.run + 2px >= self.at + self.size);
+            x: root.upright ? 0px : self.at;
+            y: root.upright ? self.at : 0px;
+            width: root.upright ? 6px : self.size;
+            height: root.upright ? self.size : 6px;
+            border-radius: 1.5px;
+            background: self.sewn ? @linear-gradient(root.across, Material.fill.brighter(28%) 0%, Material.fill 45%, Material.fill.darker(18%) 100%)
+                : Material.ink2.with-alpha(0.55 * root.bed);
+        }
+    }
+
+    // What has run.
+    if root.run > 0px && !Material.christmas: Rectangle {
+        x: 0px;
+        y: 0px;
+        width: root.upright ? root.width : root.run;
+        height: root.upright ? root.run : root.height;
+        clip: Material.ink-kind;
+        if !Material.drawn || Material.porcelain: SmoothRect {
+            width: 100%;
+            height: 100%;
+            radius: min(3px, root.run / 2);
+            fill: Material.fill;
+        }
+        // The light of the glaze.
+        if Material.porcelain: Rectangle {
+            x: root.upright ? 1px : 3px;
+            y: root.upright ? 3px : 1px;
+            width: root.upright ? 1px : max(0px, parent.width - 6px);
+            height: root.upright ? max(0px, parent.height - 6px) : 1px;
+            background: #ffffff.with-alpha(0.42);
+        }
+        if Material.glass: Rectangle {
+            x: 1.5px;
+            y: 1.5px;
+            width: max(0px, parent.width - 3px);
+            height: max(0px, parent.height - 3px);
+            border-radius: 1.5px;
+            background: @linear-gradient(root.across, Material.fill.mix(#ffffff, 0.45) 0%, Material.fill 50%, Material.fill 100%);
+        }
+        // A strip of coloured paper, laid on the fold.
+        if Material.paper: Rectangle {
+            background: Material.fill;
+            drop-shadow-blur: 1.5px;
+            drop-shadow-offset-y: 1px;
+            drop-shadow-color: #000000.with-alpha(0.27);
+        }
+        // Gold leaf in a groove of the lacquer, worn here and there.
+        if Material.tet: Rectangle {
+            border-radius: min(3px, root.run / 2);
+            clip: true;
+            background: @linear-gradient(root.across, #f7d88c 0%, #d69a35 50%, #a96a17 100%);
+            for i in ceil(root.long / 34px): Rectangle {
+                property <length> at: i * 34px + mod(i * 13, 23) * 1px;
+                property <length> off: mod(i * 7, 5) * 1px;
+                x: root.upright ? self.off : self.at;
+                y: root.upright ? self.at : self.off;
+                width: root.upright ? 1px : 2px + mod(i, 3) * 1px;
+                height: root.upright ? 2px + mod(i, 3) * 1px : 1px;
+                background: #6d1208.with-alpha(0.55);
+            }
+        }
+        // Heat walks along the ash, brightest at its head.
+        if Material.cinder: Rectangle {
+            property <color> ember: Theme.dark ? Material.middle : Material.strong;
+            property <color> glow: Theme.dark ? Material.strong : Material.middle;
+            border-radius: min(3px, root.run / 2);
+            background: root.cooled ? self.ember.mix(Material.ink2, 0.8)
+                : @linear-gradient(root.along, self.ember 0%, self.glow.mix(self.ember, 0.8) 70%, self.glow 92%, self.glow.mix(#fff0c8, 0.4) 100%);
+        }
+        // One stroke of a loaded brush, whose edge is never straight.
+        if Material.ink-kind: Path {
+            // A short stroke has no room to shake.
+            property <float> shake: min(1, root.long / 90px);
+            pure function at(a: float, b: float) -> string {
+                return root.upright ? self.edge(b) + " " + a * root.long / 1px : a * root.long / 1px + " " + self.edge(b);
+            }
+            pure function edge(b: float) -> float {
+                return b < 2 ? 0.7 + (b - 0.7) * self.shake : b > 4.4 ? 5.2 + (b - 5.2) * self.shake : b;
+            }
+            x: 0px;
+            y: 0px;
+            width: root.width;
+            height: root.height;
+            viewbox-width: root.width / 1px;
+            viewbox-height: root.height / 1px;
+            commands: "M" + self.at(0, 2.2) + "L" + self.at(0.025, 0.7) + "L" + self.at(0.09, 0.2) + "L" + self.at(0.17, 1)
+                + "L" + self.at(0.28, 0.4) + "L" + self.at(0.36, 0.9) + "L" + self.at(0.47, 0.3) + "L" + self.at(0.59, 0.8) + "L" + self.at(0.68, 0.2)
+                + "L" + self.at(0.79, 1.1) + "L" + self.at(0.9, 0.6) + "L" + self.at(0.98, 1.2) + "L" + self.at(1, 2.6) + "L" + self.at(0.99, 4.2)
+                + "L" + self.at(0.93, 4.9) + "L" + self.at(0.84, 4.5) + "L" + self.at(0.73, 5.3) + "L" + self.at(0.62, 4.7) + "L" + self.at(0.52, 5.6)
+                + "L" + self.at(0.41, 5) + "L" + self.at(0.3, 5.7) + "L" + self.at(0.2, 5.1) + "L" + self.at(0.1, 5.8) + "L" + self.at(0.03, 5) + "L" + self.at(0, 3.6) + "Z";
+            fill: Material.fill;
+        }
+    }
+}
+
+// One step: its mark, the line that leaves it and its words.
+component StepCell inherits Rectangle {
+    in property <StepItem> item;
+    in property <int> index;
+    in property <int> count;
+    in property <int> current;
+    in property <float> progress;
+    in property <string> note;
+    in property <bool> fault;
+    in property <bool> stacked;
+
+    property <int> at: root.index - root.current;
+    property <bool> leads: root.at == 0;
+    property <bool> failed: root.leads && root.fault;
+    property <bool> last: root.index == root.count - 1;
+    property <length> mark: 44px;
+    property <string> says: root.at < 0 ? root.item.done : root.leads ? root.note : root.at == 1 ? Lang.t("Kế tiếp", "Next") : root.at == 2 ? root.item.need : "";
+    property <string> standing: root.at < 0 ? Lang.t("đã xong", "done") : root.failed ? Lang.t("bị lỗi", "failed") : root.leads ? Lang.t("đang ở bước này", "current")
+        : root.at == 1 ? Lang.t("kế tiếp", "next") : root.at == 2 ? Lang.t("đang khóa", "locked") : Lang.t("chưa tới", "not yet");
+
+    min-width: root.stacked ? 180px : 96px;
+    // The same for every step, so they share the width evenly.
+    preferred-width: 160px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    // Two lines of note have room from the start, so the page does not jump as the words change.
+    min-height: root.stacked ? (root.last ? max(root.mark, words.preferred-height) : max(root.mark + 34px, words.preferred-height + 16px))
+        : root.mark + 12px + max(words.preferred-height, name.preferred-height + 2 * two.preferred-height);
+    accessible-role: list-item;
+    accessible-label: Lang.t("Bước ", "Step ") + (root.index + 1) + ", " + root.standing + ": " + root.item.name;
+    accessible-description: root.at == 1 ? "" : root.says;
+    accessible-item-index: root.index;
+    accessible-item-selected: root.leads;
+
+    KeyFace {
+        x: 0px;
+        y: 0px;
+        width: root.mark;
+        height: root.mark;
+        on: root.leads && !root.fault;
+        bare: !(root.leads || root.at == 1);
+        latches: false;
+        radius: min(Material.r-key, 14px);
+        seed: 3 + root.index;
+        touch-x: 0px;
+    }
+    if root.at < 0 || root.at == 2: Icon {
+        x: (root.mark - self.width) / 2;
+        y: (root.mark - self.height) / 2;
+        width: 20px;
+        height: 20px;
+        icon: root.at < 0 ? Cino.check : Fluent.lock;
+        color: root.at < 0 ? Material.words : Material.ink2;
+        stroke-width: 2px;
+    }
+    if root.at == 0 || root.at == 1 || root.at > 2: Text {
+        x: 0px;
+        y: 0px;
+        width: root.mark;
+        height: root.mark;
+        text: root.failed ? "!" : root.index + 1;
+        color: root.failed ? Theme.danger-text : root.leads ? Material.on-fill : root.at == 1 ? Material.ink : Material.ink2;
+        font-size: Theme.fs-heading;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    if !(root.stacked && root.last): StepLine {
+        x: root.stacked ? (root.mark - 6px) / 2 : root.mark + 9px;
+        y: root.stacked ? root.mark + 6px : (root.mark - 6px) / 2;
+        width: root.stacked ? 6px : max(0px, root.width - root.mark - 18px);
+        height: root.stacked ? max(0px, root.height - root.mark - 12px) : 6px;
+        upright: root.stacked;
+        part: root.at < 0 ? 1 : root.leads ? root.progress : 0;
+        faint: root.at > 2;
+        cooled: root.at < 0;
+    }
+    two := Text { visible: false; width: 0px; height: 0px; text: "Ấg"; font-size: Theme.fs-sub; }
+    words := VerticalLayout {
+        x: root.stacked ? root.mark + 14px : 0px;
+        y: root.stacked ? 2px : root.mark + 12px;
+        width: max(0px, root.width - self.x - (root.stacked ? 0px : 14px));
+        height: self.preferred-height;
+        spacing: 2px;
+        name := Text {
+            text: root.item.name;
+            color: root.at > 2 ? Material.ink2 : Material.ink;
+            font-size: Theme.fs-heading;
+            font-weight: root.leads ? 600 : 500;
+            wrap: word-wrap;
+        }
+        if root.says != "": Text {
+            text: root.says;
+            color: root.failed ? Theme.danger-text : root.leads ? Material.ink : Material.ink2;
+            font-size: Theme.fs-sub;
+            wrap: word-wrap;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// StepFlow: put one filled button beside it, for the step that leads.
+export component StepFlow {
+    in property <[StepItem]> steps;
+    // The step that leads, from 0; `steps.length` when all are done.
+    in property <int> current: 0;
+    // 0 to 1 of that step.
+    in property <float> progress: 0;
+    // What it says now: how far it is, or what it asks for.
+    in property <string> note;
+    // It went wrong here. The step and its progress stay; let the user try that step again.
+    in property <bool> fault: false;
+    in property <bool> stacked: root.width < 640px;
+
+    // Not from the steps: whether they stand upright depends on the width.
+    min-width: 180px;
+    preferred-width: 640px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    accessible-role: list;
+    accessible-label: Lang.t("Các bước", "Steps");
+    accessible-item-count: root.steps.length;
+
+    property <int> before: -1;
+    property <string> said;
+    function tell() {
+        root.said = root.current >= root.steps.length ? Lang.t("Đã xong tất cả", "All done")
+            : Lang.t("Bước ", "Step ") + (root.current + 1) + Lang.t(" trên ", " of ") + root.steps.length + (root.fault ? Lang.t(" bị lỗi", " failed") : "") + ", " + root.steps[root.current].name + ". " + root.note;
+    }
+    init => { root.before = root.current; }
+    changed current => {
+        root.tell();
+        // Glass: a drop runs from the step that finished to the one that begins.
+        if (!root.stacked && root.before >= 0 && root.before < root.current && root.current < root.steps.length) {
+            drop.go(root.before * root.width / max(1, root.steps.length), drop.width, false);
+        }
+        root.before = root.current;
+    }
+    changed fault => { root.tell(); }
+
+    // Read out when the step changes or fails, not at every percent.
+    Rectangle {
+        width: 0px;
+        height: 0px;
+        accessible-role: text;
+        accessible-label: root.said;
+        accessible-live-region: polite;
+    }
+    if !root.stacked: HorizontalLayout {
+        for step[i] in root.steps: StepCell {
+            item: step; index: i; count: root.steps.length;
+            current: root.current; progress: root.progress; note: root.note; fault: root.fault;
+        }
+    }
+    if root.stacked: VerticalLayout {
+        alignment: start;
+        for step[i] in root.steps: StepCell {
+            stacked: true;
+            item: step; index: i; count: root.steps.length;
+            current: root.current; progress: root.progress; note: root.note; fault: root.fault;
+        }
+    }
+    drop := DropSpot {
+        x: root.current * root.width / max(1, root.steps.length);
+        y: 0px;
+        width: 44px;
+        height: 44px;
+        radius: 14px;
+    }
+}

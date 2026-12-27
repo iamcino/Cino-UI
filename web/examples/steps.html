@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi" data-font="be-vietnam-pro" data-cino-material="porcelain">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Các bước - Cino UI web</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="../steps.css">
+<link rel="stylesheet" href="../materials/material.css">
+<link rel="stylesheet" href="../materials/porcelain.css">
+<link rel="stylesheet" href="../materials/glass.css">
+<link rel="stylesheet" href="../materials/paper.css">
+<link rel="stylesheet" href="../materials/ink.css">
+<link rel="stylesheet" href="../materials/christmas.css">
+<link rel="stylesheet" href="../materials/tet.css">
+<link rel="stylesheet" href="../materials/cinder.css">
+<script src="../theme.js"></script>
+<script src="../materials/material.js" defer></script>
+<script src="../steps.js" defer></script>
+<style>
+  [hidden] { display: none !important; }
+  .page { max-width: 932px; margin: auto; padding: 24px 16px 64px; display: grid; gap: 28px; }
+  .page > * { min-width: 0; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .bar .cino-segmented { margin-left: auto; }
+  .page > .cino-group { padding: 26px 24px 22px; gap: 24px; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: 24px; } h2 { font-size: 17px; }
+  header p, .tray span { color: var(--cino-label2); }
+  .page > .tray { width: 100%; max-width: 400px; justify-self: center; gap: 14px; }
+  .tray p { display: flex; justify-content: space-between; gap: 12px; }
+  .tray b { font-weight: 600; }
+</style>
+</head>
+<body class="cino-app">
+<div class="cino-painting"></div>
+<main class="page">
+  <div class="cino-group"><div class="bar">
+    <button class="cino-tile" type="button" data-cino-set-material="porcelain"><span>Sứ</span></button>
+    <button class="cino-tile" type="button" data-cino-set-material="glass"><span>Kính</span></button>
+    <button class="cino-tile" type="button" data-cino-set-material="paper"><span>Giấy</span></button>
+    <button class="cino-tile" type="button" data-cino-set-material="ink"><span>Mực</span></button>
+    <button class="cino-tile" type="button" data-cino-set-material="christmas"><span>Noel</span></button>
+    <button class="cino-tile" type="button" data-cino-set-material="tet"><span>Tết</span></button>
+    <button class="cino-tile" type="button" data-cino-set-material="cinder"><span>Cinder</span></button>
+    <div class="cino-segmented" role="group" aria-label="Sáng tối"><button type="button" data-mode="auto">Tự động</button><button type="button" data-mode="light">Sáng</button><button type="button" data-mode="dark">Tối</button></div>
+  </div></div>
+
+  <section class="cino-group" aria-labelledby="title">
+    <header><h1 id="title">Cập nhật ứng dụng</h1><p id="sum"></p></header>
+    <ol class="cino-steps" id="steps">
+      <li data-done="48 MB">Tải về</li>
+      <li data-done="Đúng bản gốc">Kiểm tra</li>
+      <li data-done="Đã đóng" data-need="Chờ kiểm tra xong">Đóng ứng dụng</li>
+      <li data-done="Bản 2.2.0" data-need="Chờ đóng ứng dụng">Cài đặt</li>
+      <li data-done="Sẵn sàng dùng" data-need="Chờ cài đặt xong">Mở lại</li>
+    </ol>
+    <div class="cino-action-bar"><button class="cino-btn" type="button" id="later">Để sau</button><button class="cino-btn cino-btn--primary" type="button" id="main"></button></div>
+  </section>
+
+  <section class="cino-group tray" aria-label="Bản thu gọn">
+    <p aria-hidden="true"><b id="tray-name"></b><span id="tray-state"></span></p>
+    <ol class="cino-steps cino-steps--compact" id="tray"><li>Tải về</li><li>Kiểm tra</li><li>Đóng ứng dụng</li><li>Cài đặt</li><li>Mở lại</li></ol>
+  </section>
+
+  <section class="cino-group" aria-labelledby="try"><div class="bar"><h2 id="try">Thử tình huống</h2><button class="cino-btn" type="button" id="cut">Mất mạng giữa chừng</button><button class="cino-btn" type="button" id="again">Chạy lại từ đầu</button></div></section>
+</main>
+<script>
+// The progress here is made up. An app calls CinoSteps.set with its own.
+addEventListener("DOMContentLoaded", () => {
+  const $ = (id) => document.getElementById(id);
+  const percent = () => Math.round(part * 100) + "%";
+  const STEPS = [
+    { go: "Tải về", ms: 5200, now: () => `${Math.round(part * 48)} trên 48 MB` },
+    { go: "Kiểm tra", ms: 2600, now: () => "Đang đối chiếu, " + percent() },
+    { go: "Đóng và cài đặt", ms: 900, now: () => "Đang đóng", asks: "Lưu việc đang làm trước đã" },
+    { go: "Cài đặt", ms: 4200, now: () => "Đang chép tệp, " + percent() },
+    { go: "Mở lại", ms: 1100, now: () => "Đang mở" },
+  ];
+  let at = 1, part = 0.42, running = false, fault = false, last = 0;
+
+  function show() {
+    const step = STEPS[at];
+    const note = !step ? "" : fault ? `Mất mạng ở ${percent()}, phần đã làm vẫn còn` : running ? step.now() : part > 0 ? `Đã dừng ở ${percent()}, phần đã làm vẫn còn` : step.asks || "Sẵn sàng";
+    CinoSteps.set($("steps"), { current: at, progress: part, note, fault });
+    CinoSteps.set($("tray"), { current: at, progress: part, note, fault, quiet: true });
+    $("tray-name").textContent = step ? $("steps").children[at].querySelector(".cino-step__name").textContent : "Đã xong";
+    $("tray-state").textContent = !step ? "Bản 2.2.0" : fault ? "Mất mạng" : !running && part > 0 ? "Đã dừng" : `Bước ${at + 1} trên ${STEPS.length}`;
+  }
+  function buttons() {
+    const step = STEPS[at];
+    $("main").textContent = !step ? "Chạy lại mẫu" : running ? "Dừng" : fault ? "Thử lại" : part > 0 ? step.go + " tiếp" : step.go;
+    $("main").classList.toggle("cino-btn--primary", !running && !!step);
+    $("later").hidden = running || !step;
+    $("cut").disabled = !running;
+    $("sum").textContent = step ? "Từ bản 2.1.1 lên 2.2.0." : "Đã lên bản 2.2.0.";
+    show();
+  }
+  function frame(now) {
+    if (!running) return;
+    part = Math.min(1, part + Math.min(now - (last || now), 64) / STEPS[at].ms);
+    last = now;
+    if (part < 1) show();
+    else { at += 1; part = 0; running = !!STEPS[at] && !STEPS[at].asks; buttons(); }
+    requestAnimationFrame(frame);
+  }
+  function run() { running = true; fault = false; last = 0; buttons(); requestAnimationFrame(frame); }
+  $("main").onclick = () => { if (!STEPS[at]) { at = 0; part = 0; run(); } else if (running) { running = false; buttons(); } else run(); };
+  $("later").onclick = () => { $("sum").textContent = "Giữ nguyên phần đã làm. Mở lại lúc nào cũng tiếp được."; };
+  $("cut").onclick = () => { running = false; fault = true; buttons(); };
+  $("again").onclick = () => { const was = running; at = 0; part = 0; if (was) buttons(); else run(); };
+
+  const modes = document.querySelectorAll("[data-mode]");
+  const mode = () => modes.forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === CinoTheme.get()));
+  modes.forEach((b) => { b.onclick = () => CinoTheme.set(b.dataset.mode); });
+  CinoTheme.onChange(mode);
+  mode();
+  buttons();
+});
+</script>
+</body>
+</html>

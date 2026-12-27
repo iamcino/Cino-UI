@@ -173,7 +173,9 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | Tên | Công dụng |
 |---|---|
 | `SidePane` | Bảng thuộc tính bên phải (bố cục 5): nằm cạnh nội dung từ `dock-from` (1008px), hẹp hơn thì nổi lên trên có bóng; Esc hoặc nút đóng gọi `closed`; nội dung tự cuộn |
-| `WizardSteps` | Tên bước, "Bước 2/4" và thanh chia đoạn dưới tiêu đề trình hướng dẫn (bố cục 6) |
+| `WizardSteps` | Tên bước, "Bước 2/4" và thanh chia đoạn dưới tiêu đề trình hướng dẫn (bố cục 6). Với việc đang chạy, `progress` là phần đã xong của bước hiện tại và `note` thay chữ "Bước 2/4" |
+| `StepFlow`, `StepItem` | Các việc nối nhau, như cập nhật hay cài đặt. Mỗi bước mang một trạng thái: đã xong (dấu tick và kết quả), đang làm (ô đặc màu duy nhất), kế tiếp, đang khóa (kèm lý do), chưa tới. `current`, `progress` (0 đến 1), `note`, `fault`: lỗi đứng yên ở bước của nó, phần đã làm vẫn còn. Dưới 640px, như trên điện thoại, danh sách tự đứng dọc |
+| `StepLine` | Đường nối của `StepFlow`, vẽ bằng chất liệu, để dùng riêng |
 | `ActionBar` | Thanh nút dưới cùng đứng yên: ghi chú trái, nút phải (Quay lại, Huỷ, rồi nút chính) |
 | `CompactShell` | Tiện ích gọn hoặc bảng khay khoảng 320x480 (bố cục 7): đầu có tên và nút cài đặt, thân cuộn, dòng trạng thái dưới |
 

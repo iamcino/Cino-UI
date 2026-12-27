@@ -17,6 +17,8 @@ Plain CSS, no build step, for web pages that should look like the Slint kit
 | `carousel.js` | 0.14.1, optional: the `cino-carousel` showcase (one slide at a time). Without it every slide shows, stacked. |
 | `mobile.css` | 0.14.2: phone web apps and PWAs, the web twin of the Slint mobile parts: bottom tab bar (docked or a floating capsule that shrinks while the page scrolls down, search apart), rail from 600px and open rail from 840px, top app bar with a large title, lists, FAB, floating toolbar, bottom sheet. 44px controls and the safe area. Load it after `app.css`. |
 | `mobile.js` | 0.14.2, optional: the scroll-aware bars, the search button, swipe between tabs, the bottom sheet (scrim, grabber drag, Esc), folding the rail. Uses `app.js` for the tabs. |
+| `steps.css` | Steps that follow one another, such as an update or an installation: done, the one to do now, the next, locked with its reason, not yet. In every material, lying or upright by its own width, or as one line (`cino-steps--compact`). See "Steps" below and `examples/steps.html`. |
+| `steps.js` | Optional: `CinoSteps.set(list, { current, progress, note, fault })` moves such a list and tells a screen reader. |
 | `landing.css` | Landing pages for one app, 24 blocks `cino-lp-*` (see "Landing pages" below). Set the tone of the page with `--cino-tone-h` (hue) and `--cino-tone-c` (0 to 1); grounds, text, buttons and keys follow in light and dark. Load it after `components.css`. See `examples/landing.html`. |
 | `landing.js` | Optional: the tabs that choose the picture (`data-cino-tour`, arrow keys), words that explain themselves (`cino-lp-term`), the bench (`data-cino-bench`), and the mark that glides along `cino-lp-bar` to the section being read; the bar leaves while the reader goes down and comes back at the first move up. Without it the page still reads; hide nothing important behind it. |
 | `season.js` | Optional: the season of a landing page. By the reader's calendar it puts `data-cino-season` on `<html>`: `christmas` from 1 December to 6 January, `tet` from two weeks before the first day of Tết to a week after, nothing on other days. Load it in `<head>`. Stores and sends nothing. |
@@ -247,6 +249,36 @@ picture, font and style the page loads is saved as it goes.
 
 `examples/mobile.html` has no horizontal scroll at 390, 700 and 1100px, in
 light, dark and forced colours; tabs, bar buttons and rows are 44px or taller.
+
+## Steps
+
+For things that happen one after another and take a while. Exactly one step
+leads, and it is the only filled mark. A step that is locked says why.
+
+```html
+<link rel="stylesheet" href="cino-ui/steps.css">      <!-- after app.css or components.css -->
+<script src="cino-ui/steps.js" defer></script>
+
+<ol class="cino-steps" id="update">
+  <li data-done="48 MB">Download</li>
+  <li data-done="Matches the original" data-need="Waiting for the download">Check</li>
+  <li data-done="Version 2.2.0" data-need="Waiting for the check">Install</li>
+</ol>
+<script>
+  CinoSteps.set(document.getElementById("update"), { current: 1, progress: 0.42, note: "Checking, 42%" });
+</script>
+```
+
+- `data-done` is the result a finished step shows, `data-need` the reason a later
+  one is locked. Say what is true: how much, how far, waiting for what.
+- `fault: true` keeps the step and its progress where they are. Offer to try that
+  step again, not the whole list.
+- One filled button beside it, for the step that leads. Stop is a brake: what was
+  done stays.
+- It is a list with `aria-current="step"`; changes of step and faults are read out
+  once, progress is not. Nothing moves unless the progress does.
+- A server can write the markup of `steps.js` itself; the script is then not needed.
+- For the pages of a form use the same list with `progress: 0`.
 
 ## Landing pages
 

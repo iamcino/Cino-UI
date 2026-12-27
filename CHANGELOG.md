@@ -8,10 +8,13 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ### Added
 
+- Component các bước cho việc cập nhật, cài đặt, xử lý nối nhau: `StepFlow` trong Slint, `steps.css` và `steps.js` trên web. Mỗi bước mang một trong năm trạng thái của design system, chỉ một bước là ô đặc màu, bước bị khóa ghi rõ lý do. Dừng hay lỗi vẫn giữ phần đã làm. Đường nối vẽ bằng chất liệu đang dùng. Chỗ hẹp thì danh sách đứng dọc. Ví dụ: `web/examples/steps.html`, trang **Phần nhỏ** của gallery. / Steps for updates, installations and other work in a row: `StepFlow` in Slint, `steps.css` and `steps.js` on the web. Every step has one of the five standings of the design system, only one is a filled mark, a locked one says why. Stopping or failing keeps what was done. The line is made of the material. With little width the list stands upright. Examples: `web/examples/steps.html` and the parts page of the gallery.
+- `WizardSteps` có thêm `progress` và `note` cho việc đang chạy. / `WizardSteps` has `progress` and `note` for work that runs.
 - Design system có luật cho lúc hai chất gặp nhau: sinh, khắc, vòng ba chất, năm trạng thái, cầu nối, và hình tượng nạp âm. Dữ liệu ở `system/relations.json`, hỏi bằng `theme.py meet`, giải thích ở `docs/design-system.md`. Len là vật liệu đặc thù, có luật riêng khi gặp nước, lửa và nước nóng trong `themes/materials/wool.md`. Giao diện không đổi. / The design system has rules for what happens when two things meet: feeding, holding, loops of three, five standings, the bridge, and the nayin images. The data is in `system/relations.json`, `theme.py meet` answers questions, `docs/design-system.en.md` explains. Wool is a special material with its own rules for water, fire and hot water, in `themes/materials/wool.md`. Nothing looks different.
 
 ### Changed
 
+- Thanh chia đoạn của `WizardSteps` vẽ bằng chất liệu đang dùng và dày 6px, trước là 4px. / The segments of `WizardSteps` are made of the material and 6px thick, 4px before.
 - Một theme được mượn nhiều hơn hai hành, miễn mỗi hành góp một nét thấy được. / A theme may borrow from more than two elements, as long as each gives one trait that can be seen.
 
 ## [0.20.1] - 2026-12-27
