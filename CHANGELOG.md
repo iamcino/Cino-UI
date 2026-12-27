@@ -6,6 +6,10 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Fixed
+
+- Web: ở bản tối, mục đang chọn của `.cino-segmented` nổi rõ trên rãnh. `textarea.cino-input` không co lại và không cắt chữ khi được focus. / Web: in dark mode the chosen button of `.cino-segmented` stands out from its track. A `textarea.cino-input` no longer shrinks and cuts its text on focus.
+
 ## [0.20.3] - 2026-12-27
 
 ### Fixed

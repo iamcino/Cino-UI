@@ -267,7 +267,8 @@
 }
 .cino-segmented > button:hover { color: var(--cino-label); }
 .cino-segmented > [aria-pressed="true"], .cino-segmented > [aria-selected="true"] {
-  background: var(--cino-group-alt);
+  /* Lifted off its track by day and by night, where the two greys are nearly the same. */
+  background: color-mix(in srgb, #fff 12%, var(--cino-group-alt));
   color: var(--cino-label);
   font-weight: 600;
   box-shadow: 0 1px 2px var(--cino-shadow);
@@ -316,6 +317,8 @@ textarea.cino-input { min-height: 96px; padding: var(--cino-sp-2) var(--cino-sp-
   padding-bottom: 0;
 }
 .cino-input[aria-invalid="true"] { border-bottom: 2px solid var(--cino-danger); }
+/* Several lines of text keep their room: only the thicker line is taken off. */
+textarea.cino-input:focus, textarea.cino-input[aria-invalid="true"] { padding-bottom: calc(var(--cino-sp-2) - 1px); }
 .cino-input:disabled, .cino-select > select:disabled { opacity: 0.5; }
 
 .cino-select { position: relative; display: block; }
