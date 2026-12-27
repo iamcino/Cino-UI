@@ -6,6 +6,12 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.20.3] - 2026-12-27
+
+### Fixed
+
+- `StepFlow` trong Slint tự báo đúng chiều cao. Ở 0.20.2 nó báo bằng 0 khi nằm trong layout, nên phần bên dưới đè lên nó. Bản web không bị. / `StepFlow` in Slint has a height of its own. In 0.20.2 it was 0 inside a layout, and what came below lay on top of it. The web version was never affected.
+
 ## [0.20.2] - 2026-12-27
 
 ### Added
@@ -933,7 +939,8 @@ Bản đầu, tách từ Yeager (master 7962d1e) và skill ui-theme-accent (Easy
 - `tools/make_icons.py` có tham số (`--svg --out --name --logo-id`).
 - Gallery `examples/gallery`.
 
-[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.20.2...HEAD
+[Unreleased]: https://github.com/iamcino/Cino-UI/compare/v0.20.3...HEAD
+[0.20.3]: https://github.com/iamcino/Cino-UI/compare/v0.20.2...v0.20.3
 [0.20.2]: https://github.com/iamcino/Cino-UI/compare/v0.20.1...v0.20.2
 [0.20.1]: https://github.com/iamcino/Cino-UI/compare/v0.20.0...v0.20.1
 [0.20.0]: https://github.com/iamcino/Cino-UI/compare/v0.19.0...v0.20.0

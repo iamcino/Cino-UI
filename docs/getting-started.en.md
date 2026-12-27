@@ -15,11 +15,11 @@ This page takes you from an empty folder to a running app, then explains the cho
 ```toml
 [dependencies]
 slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg-wgpu", "renderer-software", "accessibility", "compat-1-2"] }
-cino-ui = { version = "0.20.2", features = ["windows", "renderer-femtovg-wgpu"] }
+cino-ui = { version = "0.20.3", features = ["windows", "renderer-femtovg-wgpu"] }
 
 [build-dependencies]
 slint-build = "1.19.1"
-cino-ui = { version = "0.20.2", default-features = false }
+cino-ui = { version = "0.20.3", default-features = false }
 ```
 
 `cino-ui` appears twice: once for the app, once for `build.rs`, which needs to find the `.slint` files. Both must be the same version. An app you ship should pin it exactly (`"=x.y.z"`), so every build draws the same interface.

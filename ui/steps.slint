@@ -332,18 +332,27 @@ export component StepFlow {
         accessible-label: root.said;
         accessible-live-region: polite;
     }
-    if !root.stacked: HorizontalLayout {
-        for step[i] in root.steps: StepCell {
-            item: step; index: i; count: root.steps.length;
-            current: root.current; progress: root.progress; note: root.note; fault: root.fault;
+    // The height is named: a layout behind an `if` gives its component none. With x and y the
+    // width of the list does not come from its steps, which depend on that width.
+    min-height: body.preferred-height;
+    preferred-height: body.preferred-height;
+    body := VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        if !root.stacked: HorizontalLayout {
+            for step[i] in root.steps: StepCell {
+                item: step; index: i; count: root.steps.length;
+                current: root.current; progress: root.progress; note: root.note; fault: root.fault;
+            }
         }
-    }
-    if root.stacked: VerticalLayout {
-        alignment: start;
-        for step[i] in root.steps: StepCell {
-            stacked: true;
-            item: step; index: i; count: root.steps.length;
-            current: root.current; progress: root.progress; note: root.note; fault: root.fault;
+        if root.stacked: VerticalLayout {
+            alignment: start;
+            for step[i] in root.steps: StepCell {
+                stacked: true;
+                item: step; index: i; count: root.steps.length;
+                current: root.current; progress: root.progress; note: root.note; fault: root.fault;
+            }
         }
     }
     drop := DropSpot {

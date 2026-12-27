@@ -115,6 +115,22 @@ fn a_window_can_be_as_wide_as_the_list_wants() {
     assert_eq!(row[0].absolute_position().y, row[2].absolute_position().y);
 }
 
+/// What an app puts below the list stands below it, side by side and upright.
+#[test]
+fn the_list_takes_its_own_height() {
+    i_slint_backend_testing::init_no_event_loop();
+    let ui = StepsPlainProbe::new().unwrap();
+    ui.show().unwrap();
+    for (width, least) in [(900., 90.), (360., 190.)] {
+        ui.window().set_size(slint::LogicalSize::new(width, 900.));
+        mock_elapsed_time(Duration::from_millis(20));
+        let last = steps(&ui).pop().unwrap();
+        let end = last.absolute_position().y + last.size().height - 16.;
+        assert!(ui.get_flow_height() >= least, "{width}: {} high", ui.get_flow_height());
+        assert!(ui.get_below() >= end, "{width}: the next part begins at {}, the steps end at {end}", ui.get_below());
+    }
+}
+
 #[test]
 fn the_page_does_not_jump_when_a_note_grows() {
     let ui = probe(1000.);

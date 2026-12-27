@@ -96,9 +96,12 @@ export component StepsProbe inherits Window {
 
 // The list as an app puts it into a window, which takes its size from it.
 export component StepsPlainProbe inherits Window {
+    out property <length> flow-height: flow.height;
+    out property <length> below: after.absolute-position.y - flow.absolute-position.y;
     VerticalLayout {
         padding: 16px;
         alignment: start;
-        StepFlow { steps: [{ name: "One", done: "1", need: "" }, { name: "Two", done: "2", need: "" }, { name: "Three", done: "3", need: "a reason of some length" }]; current: 0; note: "Ready"; }
+        flow := StepFlow { steps: [{ name: "One", done: "1", need: "" }, { name: "Two", done: "2", need: "" }, { name: "Three", done: "3", need: "a reason of some length" }]; current: 0; note: "Ready"; }
+        after := Rectangle { height: 10px; }
     }
 }
