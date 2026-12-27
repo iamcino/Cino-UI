@@ -41,7 +41,7 @@ python tools/theme.py meet water fire
 Go through three levels. A later one may change what an earlier one said:
 
 1. **Element.** Each element feeds the next and holds the one after that: wood, fire, earth, metal, water. The one that feeds is spent, and the one that holds pays for it too.
-2. **Image.** What happens when these two real things meet? Steel of a sword works a plant into things of use, gold from the sea bed only makes it wither, though both are metal. The names come from the traditional nayin. A theme writes its own in `image`. A special material such as wool is not forced into one: write `null` and the reason.
+2. **Image.** What happens when these two real things meet? Steel of a sword works a plant into things of use, gold from the sea bed only makes it wither, though both are metal. The names come from the traditional nayin. A theme writes its own in `image`. A special material such as wool is not forced into one: write `null` and the reason, and put its own rules in `themes/materials/`, as for wool with water, fire and hot water.
 3. **Amount.** Too much turns the roles round: water feeds a plant, but a flood carries it away. Every effect has a ceiling.
 
 ### A loop of three

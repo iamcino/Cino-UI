@@ -19,6 +19,15 @@ Christmas Eve at home: a knitted jumper with firs and reindeer, and outside, Fat
 - Chosen: colour jumps from stitch to stitch outward from the touch. It never cuts through a stitch.
 - Let go: the stitches go back one after another.
 
+## What it does when something goes wrong
+
+Wool is a special material and follows its own rules, from [wool](../materials/wool.md):
+
+- Just started: it can still be shaken off, so offer a way back.
+- Under way: it looks heavy, and recovers by itself.
+- A fault: it stays where it happened and stops with its cause. Only that part is replaced.
+- Cannot be undone: ask first, and show no undo after it.
+
 ## Light and colour
 
 - Matt all over. Relief comes from the threads.
@@ -30,6 +39,7 @@ Christmas Eve at home: a knitted jumper with firs and reindeer, and outside, Fat
 - No pattern under words. Motifs stay at the foot of a scene, whole.
 - No half fir at an edge, no half stitch.
 - No snow over text.
+- No fire, soaking or felt as decoration.
 - No theme left on after the season without the person choosing it.
 
 ## Lessons

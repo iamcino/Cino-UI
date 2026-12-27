@@ -8,7 +8,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ### Added
 
-- Design system có luật cho lúc hai chất gặp nhau: sinh, khắc, vòng ba chất, năm trạng thái, cầu nối, và hình tượng nạp âm. Dữ liệu ở `system/relations.json`, hỏi bằng `theme.py meet`, giải thích ở `docs/design-system.md`. Giao diện không đổi. / The design system has rules for what happens when two things meet: feeding, holding, loops of three, five standings, the bridge, and the nayin images. The data is in `system/relations.json`, `theme.py meet` answers questions, `docs/design-system.en.md` explains. Nothing looks different.
+- Design system có luật cho lúc hai chất gặp nhau: sinh, khắc, vòng ba chất, năm trạng thái, cầu nối, và hình tượng nạp âm. Dữ liệu ở `system/relations.json`, hỏi bằng `theme.py meet`, giải thích ở `docs/design-system.md`. Len là vật liệu đặc thù, có luật riêng khi gặp nước, lửa và nước nóng trong `themes/materials/wool.md`. Giao diện không đổi. / The design system has rules for what happens when two things meet: feeding, holding, loops of three, five standings, the bridge, and the nayin images. The data is in `system/relations.json`, `theme.py meet` answers questions, `docs/design-system.en.md` explains. Wool is a special material with its own rules for water, fire and hot water, in `themes/materials/wool.md`. Nothing looks different.
 
 ### Changed
 

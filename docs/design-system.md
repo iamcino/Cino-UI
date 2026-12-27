@@ -41,7 +41,7 @@ python tools/theme.py meet water fire
 Đi qua ba cấp, cấp sau được sửa kết quả của cấp trước:
 
 1. **Hành.** Mỗi hành sinh hành kế tiếp và khắc hành sau đó nữa: Mộc, Hỏa, Thổ, Kim, Thủy. Bên sinh thì hao, bên khắc cũng tốn lực.
-2. **Hình tượng.** Hai vật cụ thể này gặp nhau thì chuyện gì xảy ra? Thép mũi kiếm đẽo cây thành đồ dùng, vàng đáy biển chỉ làm cây tàn, dù cả hai đều là Kim. Tên gọi lấy từ nạp âm. Theme ghi hình tượng của mình vào `image`. Vật liệu đặc thù như Len không ép vào hình tượng nào: ghi `null` kèm lý do.
+2. **Hình tượng.** Hai vật cụ thể này gặp nhau thì chuyện gì xảy ra? Thép mũi kiếm đẽo cây thành đồ dùng, vàng đáy biển chỉ làm cây tàn, dù cả hai đều là Kim. Tên gọi lấy từ nạp âm. Theme ghi hình tượng của mình vào `image`. Vật liệu đặc thù như Len không ép vào hình tượng nào: ghi `null` kèm lý do, và viết luật riêng của nó trong `themes/materials/`, như Len gặp nước, lửa và nước nóng.
 3. **Lượng.** Nhiều quá thì vai đảo ngược: nước nuôi cây, nhưng nước lớn thì cây trôi. Hiệu ứng nào cũng có mức trần.
 
 ### Vòng ba chất
