@@ -1,10 +1,13 @@
 ---
 name: cino-ui-material
 description: How porcelain, glass, paper and ink are drawn, touched and used. Read before using the Material parts, changing src/draw/material.rs or adding a material.
-version: 4
+version: 5
 ---
 
 # Materials
+
+Paths in this file are those of the kit: https://github.com/iamcino/Cino-UI. An app that
+has the crate finds `src/`, `ui/` and `tools/` in it too; read the rest there.
 
 A theme is a material, not a colour. Each one is worked out from how the real
 thing treats light and a finger. Code: `src/draw/material.rs` (painter),

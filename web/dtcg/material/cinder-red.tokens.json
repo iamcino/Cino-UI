@@ -1,0 +1,61 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "$description": "Cinder, Red, strontium. The face takes light in: where a hand rests, warmth spreads evenly through it and cools by itself.",
+  "palette": {
+    "$type": "color",
+    "light": {
+      "fill": {"$value": {"colorSpace": "srgb", "components": [0.6588, 0.0784, 0.102], "hex": "#a8141a"}},
+      "on-fill": {"$value": {"colorSpace": "srgb", "components": [1.0, 1.0, 1.0], "hex": "#ffffff"}},
+      "ink": {"$value": {"colorSpace": "srgb", "components": [0.1373, 0.1098, 0.0941], "hex": "#231c18"}},
+      "ink2": {"$value": {"colorSpace": "srgb", "components": [0.3804, 0.3373, 0.3059], "hex": "#61564e"}},
+      "words": {"$value": {"colorSpace": "srgb", "components": [0.6588, 0.0784, 0.102], "hex": "#a8141a"}},
+      "sheet": {"$value": {"colorSpace": "srgb", "components": [0.9882, 0.9804, 0.9686], "hex": "#fcfaf7"}},
+      "strong": {"$value": {"colorSpace": "srgb", "components": [0.6588, 0.0784, 0.102], "hex": "#a8141a"}},
+      "middle": {"$value": {"colorSpace": "srgb", "components": [0.9373, 0.3765, 0.3216], "hex": "#ef6052"}},
+      "pale": {"$value": {"colorSpace": "srgb", "components": [0.9765, 0.6275, 0.5686], "hex": "#f9a091"}},
+      "on-strong": {"$value": {"colorSpace": "srgb", "components": [1.0, 1.0, 1.0], "hex": "#ffffff"}}
+    },
+    "dark": {
+      "fill": {"$value": {"colorSpace": "srgb", "components": [0.9373, 0.3765, 0.3216], "hex": "#ef6052"}},
+      "on-fill": {"$value": {"colorSpace": "srgb", "components": [0.0902, 0.0314, 0.0078], "hex": "#170802"}},
+      "ink": {"$value": {"colorSpace": "srgb", "components": [0.9451, 0.9216, 0.898], "hex": "#f1ebe5"}},
+      "ink2": {"$value": {"colorSpace": "srgb", "components": [0.749, 0.7059, 0.6706], "hex": "#bfb4ab"}},
+      "words": {"$value": {"colorSpace": "srgb", "components": [0.9529, 0.4824, 0.4235], "hex": "#f37b6c"}},
+      "sheet": {"$value": {"colorSpace": "srgb", "components": [0.1176, 0.102, 0.098], "hex": "#1e1a19"}},
+      "strong": {"$value": {"colorSpace": "srgb", "components": [0.9373, 0.3765, 0.3216], "hex": "#ef6052"}},
+      "middle": {"$value": {"colorSpace": "srgb", "components": [0.7569, 0.1843, 0.1804], "hex": "#c12f2e"}},
+      "pale": {"$value": {"colorSpace": "srgb", "components": [0.5412, 0.0667, 0.0863], "hex": "#8a1116"}},
+      "on-strong": {"$value": {"colorSpace": "srgb", "components": [0.0902, 0.0314, 0.0078], "hex": "#170802"}}
+    }
+  },
+  "corner": {
+    "$type": "dimension",
+    "card": {"$value": {"value": 12, "unit": "px"}},
+    "well": {"$value": {"value": 10, "unit": "px"}},
+    "key": {"$value": {"value": 8, "unit": "px"}},
+    "small": {"$value": {"value": 7, "unit": "px"}}
+  },
+  "touch": {
+    "$description": "How the material answers a hand; all 0 with less motion",
+    "press": {
+      "$description": "A finger goes down",
+      "duration": {"$type": "duration", "$value": {"value": 60, "unit": "ms"}},
+      "curve": {"$type": "cubicBezier", "$value": [0.1, 0.9, 0.2, 1]}
+    },
+    "on": {
+      "$description": "Something turns on or is chosen",
+      "duration": {"$type": "duration", "$value": {"value": 260, "unit": "ms"}},
+      "curve": {"$type": "cubicBezier", "$value": [0.16, 0.7, 0.3, 1]}
+    },
+    "off": {
+      "$description": "Something turns off",
+      "duration": {"$type": "duration", "$value": {"value": 520, "unit": "ms"}},
+      "curve": {"$type": "cubicBezier", "$value": [0.16, 0.7, 0.3, 1]}
+    },
+    "linger": {
+      "$description": "What is left of a touch fades",
+      "duration": {"$type": "duration", "$value": {"value": 900, "unit": "ms"}},
+      "curve": {"$type": "cubicBezier", "$value": [0.16, 0.7, 0.3, 1]}
+    }
+  }
+}

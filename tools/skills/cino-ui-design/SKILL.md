@@ -1,10 +1,13 @@
 ---
 name: cino-ui-design
 description: Craft rules for any screen, component or illustration in the Cino UI look. Read before drawing, redoing or reviewing one, also when only asked to "make it prettier".
-version: 3
+version: 4
 ---
 
 # Design in the Cino UI look
+
+Paths in this file are those of the kit: https://github.com/iamcino/Cino-UI. An app that
+has the crate finds `src/`, `ui/` and `tools/` in it too; read the rest there.
 
 Distilled from about 950 published designs and filmed interactions, a study of
 real materials, and the attempts that were turned down. The aim: easy to understand, explicit,

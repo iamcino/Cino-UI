@@ -1,0 +1,16 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "color": {
+    "$type": "color",
+    "fill": {"$value": "{palette.dark.fill}", "$description": "Accent as a surface: the key that is on, the main button"},
+    "on-fill": {"$value": "{palette.dark.on-fill}", "$description": "Text and icons on fill"},
+    "ink": {"$value": "{palette.dark.ink}", "$description": "Text"},
+    "ink2": {"$value": "{palette.dark.ink2}", "$description": "Text of the second rank"},
+    "words": {"$value": "{palette.dark.words}", "$description": "Accent as text"},
+    "sheet": {"$value": "{palette.dark.sheet}", "$description": "The surface text lies on"},
+    "strong": {"$value": "{palette.dark.strong}", "$description": "Charts: the part that matters"},
+    "middle": {"$value": "{palette.dark.middle}", "$description": "Charts: the part between"},
+    "pale": {"$value": "{palette.dark.pale}", "$description": "Charts: the part in the background"},
+    "on-strong": {"$value": "{palette.dark.on-strong}", "$description": "Text on strong"}
+  }
+}

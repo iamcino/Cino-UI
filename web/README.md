@@ -22,6 +22,7 @@ Plain CSS, no build step, for web pages that should look like the Slint kit
 | `landing.css` | Landing pages for one app, 24 blocks `cino-lp-*` (see "Landing pages" below). Set the tone of the page with `--cino-tone-h` (hue) and `--cino-tone-c` (0 to 1); grounds, text, buttons and keys follow in light and dark. Load it after `components.css`. See `examples/landing.html`. |
 | `landing.js` | Optional: the tabs that choose the picture (`data-cino-tour`, arrow keys), words that explain themselves (`cino-lp-term`), the bench (`data-cino-bench`), and the mark that glides along `cino-lp-bar` to the section being read; the bar leaves while the reader goes down and comes back at the first move up. Without it the page still reads; hide nothing important behind it. |
 | `season.js` | Optional: the season of a landing page. By the reader's calendar it puts `data-cino-season` on `<html>`: `christmas` from 1 December to 6 January, `tet` from two weeks before the first day of Tết to a week after, nothing on other days. Load it in `<head>`. Stores and sends nothing. |
+| `dtcg/` | The seven materials as design tokens in the DTCG format, for Figma and token tools. See "Design tokens" below. |
 | `scenes/` | The scenes of the materials for landing pages, light and dark, AVIF of 3 to 92 KB. `tools/web_scenes.py` draws them. |
 | `materials/` | The seven materials on the classes of `app.css` and `components.css`, turned on with `<html data-cino-material="glass">`: `material.css`, one `<id>.css` for each, `material.js` (touch, optional) and `holders.js` (`<cino-holder>`, optional). Generated in part by `tools/web_materials.py`. See [Materials on the web](../docs/web-materials.en.md) and `examples/budget.html`, `examples/materials.html`. |
 | `sw.js` | 0.14.2, optional: service worker, so a web app opens offline. Copy it to the root of the app. |
@@ -44,6 +45,30 @@ Plain CSS, no build step, for web pages that should look like the Slint kit
 - Windows contrast themes (`forced-colors: active`) switch every token to system colours.
 
 Copy the whole `web/` folder at a release tag and keep its path in `fonts.css` (`fonts/...`) relative. The files are under the kit's PolyForm Shield licence (fonts: OFL); see [COMMERCIAL.md](../COMMERCIAL.md).
+
+## Design tokens for other tools
+
+`dtcg/` holds the kit's numbers in the format of the Design Tokens Community
+Group, [2025.10](https://www.designtokens.org/tr/2025.10/). `tools/dtcg.py`
+writes it from the themes; do not edit it.
+
+| File | What it is |
+|---|---|
+| `cino-ui.resolver.json` | Start here if the tool knows resolvers. Two choices: `material` and `mode` |
+| `base.tokens.json` | Sizes, type, times and curves that every material shares |
+| `material/<id>.tokens.json` | One material: colours for light and dark under `palette`, `corner`, and `touch` (how it answers a hand). Cinder has one file for each flame |
+| `mode/light.tokens.json`, `mode/dark.tokens.json` | `color.fill`, `color.ink` and the rest, pointing at the light or the dark `palette` |
+
+A tool without resolvers takes three files, in this order: base, one material,
+one mode. In Style Dictionary:
+
+```js
+source: ['dtcg/base.tokens.json', 'dtcg/material/glass.tokens.json', 'dtcg/mode/dark.tokens.json']
+```
+
+Use the names under `color`, never those under `palette`. Tokens hold colours
+and numbers only: the surface of a material, its grain and its light are in
+`materials/`.
 
 ## Components and layouts (0.12)
 

@@ -87,8 +87,9 @@ CI runs all of them on every pull request. Exit code 0 means pass.
 |---|---|
 | `python tools/contrast.py --theme ui/theme.slint` | Contrast of the real theme |
 | `python tools/a11y_check.py` | Every interactive component has a role and a name for screen readers, what can be dragged has another way, small web targets are far enough apart |
-| `python tools/docs_check.py` | Links, component names and `Theme` inputs in the docs match the source; both languages have the same structure |
+| `python tools/docs_check.py` | Links, component names and `Theme` inputs in the docs match the source; both languages have the same structure; the plugin offers every skill |
 | `python tools/web_tokens.py --check` | `web/tokens.css` matches the theme |
+| `python tools/dtcg.py --check` | The tokens in `web/dtcg/` match the materials |
 | `python tools/web_icons.py --check` | Web icons match the kit |
 | `python tools/line_svg.py --check` | Line icons match the parts of the glass icons |
 | `python tools/web_email.py --check` | Email templates match the theme and specs |

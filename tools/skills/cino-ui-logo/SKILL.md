@@ -1,10 +1,13 @@
 ---
 name: cino-ui-logo
 description: Drawing a logo, app icon or tray icon, in one or in all four materials. Read before drawing one or changing an icon at run time.
-version: 3
+version: 4
 ---
 
 # Logos and icons
+
+Paths in this file are those of the kit: https://github.com/iamcino/Cino-UI. An app that
+has the crate finds `src/`, `ui/` and `tools/` in it too; read the rest there.
 
 1. **One idea**, still there in a single colour. The best idea comes from what
    the app does: a letter whose tip is the accent it types.

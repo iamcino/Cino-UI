@@ -15,4 +15,12 @@ What was learned while building Cino UI, written for people and AI assistants th
 
 **Names.** `cino-ui-` and one English word for the subject, lower case, no version and no tool name. The folder and the `name` in the file are the same. A new lesson goes into the skill for its subject; a new skill is for a subject that has none.
 
-**Use one in Claude Code.** Copy its folder to `.claude/skills/` in your own project. That folder is not kept in this repository.
+**Use them in Claude Code.** One line installs all of them except `cino-ui-gates`, which is about this repository only:
+
+```
+/plugin install cino-ui --marketplace iamcino/Cino-UI
+```
+
+They follow the main branch of the kit. `claude plugin update cino-ui@cino-ui` in a terminal brings the newest. Claude Code before 2.1.275 needs two steps: `/plugin marketplace add iamcino/Cino-UI`, then `/plugin install cino-ui@cino-ui`.
+
+**With another assistant,** copy the folder of a skill to where it reads skills.

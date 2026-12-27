@@ -1,0 +1,30 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "name": "Cino UI",
+  "version": "2025.10",
+  "description": "Written by tools/dtcg.py: do not edit. Choose a material and a mode",
+  "sets": {"base": {"sources": [{"$ref": "base.tokens.json"}]}},
+  "modifiers": {
+    "material": {
+      "default": "porcelain",
+      "contexts": {
+        "porcelain": [{"$ref": "material/porcelain.tokens.json"}],
+        "glass": [{"$ref": "material/glass.tokens.json"}],
+        "paper": [{"$ref": "material/paper.tokens.json"}],
+        "ink": [{"$ref": "material/ink.tokens.json"}],
+        "christmas": [{"$ref": "material/christmas.tokens.json"}],
+        "tet": [{"$ref": "material/tet.tokens.json"}],
+        "cinder": [{"$ref": "material/cinder.tokens.json"}],
+        "cinder-red": [{"$ref": "material/cinder-red.tokens.json"}],
+        "cinder-green": [{"$ref": "material/cinder-green.tokens.json"}],
+        "cinder-blue": [{"$ref": "material/cinder-blue.tokens.json"}],
+        "cinder-violet": [{"$ref": "material/cinder-violet.tokens.json"}]
+      }
+    },
+    "mode": {
+      "default": "light",
+      "contexts": {"light": [{"$ref": "mode/light.tokens.json"}], "dark": [{"$ref": "mode/dark.tokens.json"}]}
+    }
+  },
+  "resolutionOrder": [{"$ref": "#/sets/base"}, {"$ref": "#/modifiers/material"}, {"$ref": "#/modifiers/mode"}]
+}

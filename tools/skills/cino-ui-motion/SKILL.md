@@ -1,10 +1,13 @@
 ---
 name: cino-ui-motion
 description: When things move in Cino UI, how fast, and how a material answers a finger. Read before adding or changing an animation.
-version: 3
+version: 4
 ---
 
 # Motion
+
+Paths in this file are those of the kit: https://github.com/iamcino/Cino-UI. An app that
+has the crate finds `src/`, `ui/` and `tools/` in it too; read the rest there.
 
 1. **Only what changed moves.** At rest nothing loops.
 2. **The more often, the less.** Something done by key dozens of times a day

@@ -211,6 +211,12 @@ Vẽ trong app. Giữ nguyên tắc của chất liệu và chuyển động, c�
 
 ## Đọc tiếp
 
+Dùng Claude Code thì cài cả bộ skill bên dưới vào dự án của mình bằng một lệnh:
+
+```
+/plugin install cino-ui --marketplace iamcino/Cino-UI
+```
+
 | Để | Đọc |
 |---|---|
 | Biết quy tắc nghề cho mọi màn hình | [cino-ui-design](../tools/skills/cino-ui-design/SKILL.md) |

@@ -1,0 +1,26 @@
+{
+  "name": "cino-ui",
+  "owner": {
+    "name": "Cino"
+  },
+  "description": "Design skills of the Cino UI kit",
+  "plugins": [
+    {
+      "name": "cino-ui",
+      "source": "./tools/skills",
+      "strict": false,
+      "description": "Design lessons of Cino UI: screens, layouts, materials, motion, sound, logos and emails",
+      "homepage": "https://github.com/iamcino/Cino-UI",
+      "repository": "https://github.com/iamcino/Cino-UI",
+      "skills": [
+        "./cino-ui-design",
+        "./cino-ui-layout",
+        "./cino-ui-material",
+        "./cino-ui-motion",
+        "./cino-ui-sound",
+        "./cino-ui-logo",
+        "./cino-ui-email"
+      ]
+    }
+  ]
+}

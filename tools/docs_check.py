@@ -10,10 +10,12 @@ Fails when, in README*, CONTRIBUTING, AGENTS or docs/*.md:
   that does not exist;
 - docs/theming(.en).md misses an input of `Theme`;
 - a page and its English twin have different heading levels or code blocks;
-- a page has an em dash.
+- a page has an em dash;
+- .claude-plugin/marketplace.json and the folders of tools/skills differ.
 
 docs/history, docs/pkg and docs/tooling are archives and are not checked.
 """
+import json
 import pathlib
 import re
 import sys
@@ -22,6 +24,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 FENCE = re.compile(r"^(```|~~~).*?^\1[ \t]*$", re.M | re.S)
 LINK = re.compile(r"\]\(([^)\s]+)\)|(?:src|srcset|href)=\"([^\"\s]+)\"")
 HEADING = re.compile(r"^(#{1,6}) +(.+?) *$", re.M)
+# About the kit's own CI, of no use in another project.
+KIT_ONLY = {"cino-ui-gates"}
 
 
 def pages(root):
@@ -105,10 +109,23 @@ def check_twins(path, root):
     return [] if same else [f"{path.relative_to(root)}: headings or code blocks differ from {twin.name}"]
 
 
+def check_skills(root):
+    """The plugin offers every skill under the name its folder has."""
+    market = root / ".claude-plugin/marketplace.json"
+    if not market.exists():
+        return []
+    plugin = json.loads(market.read_text(encoding="utf-8"))["plugins"][0]
+    listed = {pathlib.PurePosixPath(p).name for p in plugin["skills"]}
+    folders = {p.parent.name: p.read_text(encoding="utf-8") for p in (root / plugin["source"]).glob("*/SKILL.md")}
+    return [f"marketplace.json: skill {n} is not listed" for n in sorted(set(folders) - KIT_ONLY - listed)] + [
+        f"marketplace.json: {n} is no skill to offer" for n in sorted(listed - (set(folders) - KIT_ONLY))] + [
+        f"{n}: the name in SKILL.md is another" for n, t in sorted(folders.items()) if f"\nname: {n}\n" not in t]
+
+
 def run(root):
     index = (root / "ui/index.slint").read_text(encoding="utf-8")
     theme = (root / "ui/theme.slint").read_text(encoding="utf-8")
-    errors = []
+    errors = check_skills(root)
     for path in pages(root):
         text = path.read_text(encoding="utf-8")
         errors += check_links(path, root) + check_twins(path, root)
@@ -127,6 +144,7 @@ def selftest():
     index = "export { Alpha, B as Beta } from \"x.slint\";\n"
     theme = "export global Theme {\n    in-out property <bool> dark: true;\n    out property <int> x: 1;\n}\n"
     good = "# T\n\n## Một `hai`\n\n[a](#một-hai)\n\n| Name | Use |\n|---|---|\n| `Alpha`, `Beta` | x |\n| `dark` | x |\n"
+    market = '{"plugins": [{"source": "./s", "skills": ["./a"]}]}'
     cases = {
         "clean": ({}, 0),
         "dead link": ({"docs/components.md": good + "[x](none.md)\n"}, 1),
@@ -136,6 +154,10 @@ def selftest():
         "missing input": ({"docs/theming.md": good.replace("`dark`", "`light`")}, 1),
         "twins differ": ({"docs/theming.en.md": good + "## More\n"}, 1),
         "em dash": ({"README.md": "a \u2014 b\n"}, 1),
+        "skills in step": ({".claude-plugin/marketplace.json": market, "s/a/SKILL.md": "---\nname: a\n"}, 0),
+        "skill left out": ({".claude-plugin/marketplace.json": market, "s/a/SKILL.md": "---\nname: a\n",
+                            "s/b/SKILL.md": "---\nname: c\n"}, 2),
+        "skill gone": ({".claude-plugin/marketplace.json": market}, 1),
         "link in code": ({"README.md": "```\n[x](none.md)\n```\n"}, 0),
     }
     failed = 0

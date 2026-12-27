@@ -6,6 +6,11 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- Bảy skill thiết kế của kit cài được vào Claude Code bằng một lệnh: `/plugin install cino-ui --marketplace iamcino/Cino-UI`. / The kit's seven design skills install into Claude Code with one line: `/plugin install cino-ui --marketplace iamcino/Cino-UI`.
+- Bảy chất liệu có thêm bản design token theo chuẩn DTCG 2025.10 trong `web/dtcg/`, sáng và tối, để dùng với công cụ đọc được chuẩn này như Style Dictionary và Terrazzo. Xem `web/README.md`. / The seven materials also come as design tokens in the DTCG format 2025.10 in `web/dtcg/`, light and dark, for tools that read it, such as Style Dictionary and Terrazzo. See `web/README.md`.
+
 ### Fixed
 
 - Web: nút tải bằng Kính trên landing page (`.cino-lp-cta.cino-piece-key`) không còn góc vuông xanh lộ ra dưới góc bo. / Web: a Glass download button on a landing page (`.cino-lp-cta.cino-piece-key`) no longer shows square blue corners under its rounded ones.

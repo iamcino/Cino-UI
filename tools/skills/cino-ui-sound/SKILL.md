@@ -1,10 +1,13 @@
 ---
 name: cino-ui-sound
 description: Which events in Cino UI make a sound, what each sound means, and how the material gives it a voice. Read before adding or changing a sound.
-version: 2
+version: 3
 ---
 
 # Sound
+
+Paths in this file are those of the kit: https://github.com/iamcino/Cino-UI. An app that
+has the crate finds `src/`, `ui/` and `tools/` in it too; read the rest there.
 
 Code: `src/draw/sound.rs`. Nineteen cues in four materials, computed when first
 played. No audio files.

@@ -211,6 +211,12 @@ Draw it in the app. Keep the rules of the material and of motion, give it a name
 
 ## Read next
 
+In Claude Code, one line brings all the skills below to your own project:
+
+```
+/plugin install cino-ui --marketplace iamcino/Cino-UI
+```
+
 | For | Read |
 |---|---|
 | Craft rules for any screen | [cino-ui-design](../tools/skills/cino-ui-design/SKILL.md) |

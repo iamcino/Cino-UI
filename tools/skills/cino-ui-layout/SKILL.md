@@ -1,10 +1,13 @@
 ---
 name: cino-ui-layout
 description: What a window, tray panel, update notice, setup or landing page shows and in which order. Read before arranging a new screen or app.
-version: 2
+version: 3
 ---
 
 # Arranging a screen
+
+Paths in this file are those of the kit: https://github.com/iamcino/Cino-UI. An app that
+has the crate finds `src/`, `ui/` and `tools/` in it too; read the rest there.
 
 Frames, breakpoints and code are in `docs/layouts.en.md`. This page is about
 choosing.

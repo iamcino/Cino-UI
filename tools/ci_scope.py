@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 # Nothing the Rust build or its tests read.
-QUIET = re.compile(r"^(docs|web|themes|system|tools|\.gitlab|\.github)/|\.md$|^(LICENSE|\.git)[^/]*$")
+QUIET = re.compile(r"^(docs|web|themes|system|tools|\.claude-plugin|\.gitlab|\.github)/|\.md$|^(LICENSE|\.git)[^/]*$")
 LOCK = re.compile(r"(^|/)Cargo\.(toml|lock)$")
 CI = ".github/workflows/ci.yml"
 ANDROID = ".github/workflows/android.yml"

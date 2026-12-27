@@ -1,10 +1,13 @@
 ---
 name: cino-ui-email
 description: Write a marketing, advertising or survey email in the Cino UI look, or import one into Figma.
-version: 2
+version: 3
 ---
 
 # Email in the Cino UI look
+
+Paths in this file are those of the kit: https://github.com/iamcino/Cino-UI. An app that
+has the crate finds `src/`, `ui/` and `tools/` in it too; read the rest there.
 
 You write a short JSON file. `tools/web_email.py` makes the HTML, the plain
 text and the dark version. Never write or edit the HTML yourself: mail programs
