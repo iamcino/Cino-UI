@@ -9,6 +9,9 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 ### Fixed
 
 - Web: nút tải bằng Kính trên landing page (`.cino-lp-cta.cino-piece-key`) không còn góc vuông xanh lộ ra dưới góc bo. / Web: a Glass download button on a landing page (`.cino-lp-cta.cino-piece-key`) no longer shows square blue corners under its rounded ones.
+- Web: ở màn rộng 320px hoặc khi phóng to 400%, đoạn chữ và nút tải của `.cino-lp-stage` không còn bị cắt mất bên phải, và `.cino-carousel` không làm trang cuộn ngang. / Web: on a 320px screen or at 400% zoom the text and the download button of `.cino-lp-stage` are no longer cut off on the right, and `.cino-carousel` no longer makes the page scroll sideways.
+- Web: `.cino-compact__header` xuống hàng khi thiếu chỗ, trước đây các nút cuối bị che và không bấm được. Khi người đọc tự giãn chữ, thanh `.cino-lp-bar` và các hàng của `.cino-lp-bench` cũng xuống dòng ở màn hẹp. / Web: `.cino-compact__header` takes a second row when it runs out of room; its last buttons used to be hidden and out of reach. With wider text spacing set by the reader, `.cino-lp-bar` and the rows of `.cino-lp-bench` wrap on narrow screens too.
+- Web: các chấm màu trong `.cino-dense` cách nhau đủ 24px từ tâm đến tâm (WCAG 2.2, 2.5.8), trước thiếu 1px. / Web: the colour dots in `.cino-dense` are a full 24px apart from centre to centre (WCAG 2.2, 2.5.8), 1px more than before.
 
 ## [0.20.4] - 2026-12-27
 

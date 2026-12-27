@@ -107,7 +107,8 @@
   min-height: calc(var(--cino-app-h, 32px) + 2 * var(--cino-sp-2));
   padding: var(--cino-sp-2) var(--cino-app-pad);
   border-bottom: 1px solid var(--cino-separator);
-  overflow: hidden;
+  /* A second row when the controls no longer fit: hidden ones could not be reached. */
+  flex-wrap: wrap;
 }
 .cino-compact__header > * { flex-shrink: 0; }
 .cino-dense .cino-compact__header { gap: var(--cino-sp-1); }
@@ -470,10 +471,10 @@ textarea.cino-input:focus, textarea.cino-input[aria-invalid="true"] { padding-bo
 }
 .cino-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--cino-window-bg), 0 0 0 4px var(--swatch, var(--cino-accent)); }
 .cino-swatch:focus-visible { border-radius: 50%; }
-.cino-dense .cino-swatches { gap: 4px; padding: 0 var(--cino-sp-1); }
 .cino-dense .cino-segmented > button { padding: 0 var(--cino-sp-2); }
 .cino-dense .cino-swatch { width: 16px; height: 16px; }
-.cino-dense .cino-swatches { gap: 7px; }
+/* 16 + 8: every dot keeps a 24px circle of its own to be hit in (WCAG 2.5.8). */
+.cino-dense .cino-swatches { gap: 8px; }
 .cino-dense .cino-swatch[aria-pressed="true"] { box-shadow: 0 0 0 1.5px var(--cino-window-bg), 0 0 0 3px var(--swatch, var(--cino-accent)); }
 
 /* The preview surface: a dotted canvas. */

@@ -485,6 +485,11 @@
   touch-action: pan-y;
 }
 .cino-carousel[data-ready] .cino-carousel__slide { flex: 0 0 100%; }
+/* The page keeps 16px at its sides here, so more room than that would let it scroll sideways. */
+@media (max-width: 640px) {
+  .cino-carousel[data-ready] { margin-inline: calc(-1 * var(--cino-sp-4)); }
+  .cino-carousel[data-ready] .cino-carousel__slide { padding-inline: var(--cino-sp-4); }
+}
 .cino-carousel[data-dragging] .cino-carousel__track { transition: none; }
 
 .cino-carousel__controls {

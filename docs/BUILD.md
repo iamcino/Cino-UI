@@ -86,7 +86,7 @@ CI chạy tất cả ở mỗi pull request. Mã thoát 0 là đạt.
 | Lệnh | Kiểm tra gì |
 |---|---|
 | `python tools/contrast.py --theme ui/theme.slint` | Độ tương phản của theme thật |
-| `python tools/a11y_check.py` | Mỗi component bấm được có vai trò và tên cho trình đọc màn hình |
+| `python tools/a11y_check.py` | Mỗi component bấm được có vai trò và tên cho trình đọc màn hình, thứ kéo được có cách làm khác, chỗ bấm nhỏ trên web đủ khoảng cách |
 | `python tools/docs_check.py` | Link, tên component và đầu vào `Theme` trong tài liệu khớp mã nguồn; hai ngôn ngữ cùng cấu trúc |
 | `python tools/web_tokens.py --check` | `web/tokens.css` khớp theme |
 | `python tools/web_icons.py --check` | Icon web khớp icon của kit |

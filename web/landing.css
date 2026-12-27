@@ -123,6 +123,7 @@
 .cino-lp .cino-lp-ghost:hover { background: color-mix(in oklab, var(--lp-tone-ink) 8%, transparent); }
 :is(.cino-lp-cta, .cino-lp-ghost):active { scale: 0.97; }
 .cino-lp-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.cino-lp-actions > * { max-width: 100%; }
 
 /* 6. Facts: checkable product facts next to the button, never slogans */
 .cino-lp-facts { display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 0.9375rem; color: var(--lp-tone-ink2); margin-left: -22px !important; clip-path: inset(0 0 0 22px); }
@@ -132,7 +133,7 @@
 
 /* 7. Stage: the hero. Real windows stand on the field and leave it at the bottom */
 .cino-lp-stage { position: relative; margin: -56px 12px 0; padding-top: clamp(112px, 13vw, 168px); border-radius: var(--lp-r); overflow: clip; }
-.cino-lp-stage .cino-lp-head > div:last-child { display: grid; gap: 20px; }
+.cino-lp-stage .cino-lp-head > div:last-child { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .cino-lp-app { display: flex; align-items: center; gap: 12px; margin-bottom: 20px !important; font-weight: 600; font-size: 1.125rem; }
 .cino-lp-app img { width: 44px; height: 44px; }
 .cino-lp-windows { position: relative; display: grid; justify-items: center; align-items: start; height: clamp(220px, 48vw, 600px); margin-top: clamp(36px, 5vw, 64px) !important; }
@@ -268,7 +269,7 @@
 .cino-lp-bench__rows li[data-hot] button { background: var(--cino-label); color: var(--cino-window-bg); box-shadow: none; }
 .cino-lp-bench__note { margin-top: 16px !important; font-size: 0.9375rem; color: var(--cino-label2); max-width: 70ch; }
 @media (max-width: 56rem) { .cino-lp-bench { grid-template-columns: minmax(0, 1fr); } .cino-lp-bench__sums { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cino-lp-sum { min-height: 124px; padding: 16px; } }
-@media (max-width: 40rem) { .cino-lp .cino-lp-bench__rows { padding: 4px 14px; } .cino-lp-bench__rows li { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; } .cino-lp-bench__rows li > svg { display: none; } .cino-lp-bench__rows button { min-width: 92px; padding: 0 12px; } }
+@media (max-width: 40rem) { .cino-lp .cino-lp-bench__rows { padding: 4px 14px; } .cino-lp-bench__rows li { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; } .cino-lp-bench__rows strong { white-space: normal; } .cino-lp-bench__rows li > svg { display: none; } .cino-lp-bench__rows button { min-width: 92px; padding: 0 12px; } }
 
 /* 17. Bento: four tiles, 57:43 then 43:57, words at the foot. One night tile for what matters most */
 .cino-lp-bento { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; margin-top: clamp(28px, 4vw, 44px) !important; }
@@ -433,6 +434,12 @@
 :root[data-cino-material] .cino-lp-cta.cino-piece-key .cino-lp-cta__file { color: inherit; opacity: var(--cino-piece-quiet, 0.85); }
 :root[data-cino-season="tet"][data-cino-material="tet"] .cino-lp :is(.cino-lp-stage, .cino-lp-close) .cino-lp-cta.cino-piece-key { border-image-source: url("materials/art/key-tet-dark.webp"); --cino-piece-fill: #e2a745; color: #2a0d06; }
 @media (max-width: 40rem) { :root[data-cino-material] .cino-lp .cino-lp-cta.cino-piece-key { padding-inline: 20px; gap: 8px; } }
+/* At 320px the name of the file goes under the words: the stage would cut off its end. */
+@media (max-width: 24rem) {
+  .cino-lp .cino-lp-cta { flex-wrap: wrap; justify-content: center; row-gap: 0; padding-block: 8px; }
+  .cino-lp-cta__file::before { display: none; }
+  .cino-lp-bar :is(a, button) { min-width: 0; padding: 0 10px; line-height: 1.15; white-space: normal; }
+}
 
 /* A season is a fifth look. season.js puts data-cino-season on <html> while it lasts;
    a scene that names the season takes the place of the others until then. */
