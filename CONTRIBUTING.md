@@ -30,6 +30,16 @@ Trước khi chuyển một component từ app sang đây:
 - Ghi một dòng trong [docs/components.md](docs/components.md) và [docs/components.en.md](docs/components.en.md), và một mục trong [CHANGELOG.md](CHANGELOG.md).
 - SemVer, như CHANGELOG: thêm component hoặc thuộc tính thì tăng số cuối; đổi tên, xoá, hoặc đổi ý nghĩa thì tăng số giữa khi còn 0.x, và viết cách chuyển.
 
+## Giữ app khỏi phải chuyển đổi liên tục
+
+Dòng 0.20.x chỉ thêm và sửa. App nâng số cuối mà không phải sửa mã.
+
+- Cần đổi tên hay thay một thứ thì thêm cái mới, giữ cái cũ chạy như trước và đánh dấu là cũ. Rust dùng `#[deprecated(since = "...", note = "...")]`. Slint ghi `// Deprecated:` kèm tên cái thay thế ở ngay trên component hoặc thuộc tính.
+- Mỗi thứ bị đánh dấu có một dòng trong CHANGELOG, mục `### Deprecated`, nói dùng gì thay.
+- Không xoá trong 0.20.x. Mọi việc xoá và đổi nghĩa gom vào một bản 0.21.0 duy nhất, kèm một mục trong [docs/UPGRADING.md](docs/UPGRADING.md).
+- Thêm một giá trị vào enum công khai của Rust như `Kind` hay `Look` cũng là phá tương thích, vì `match` của app hỏng. Việc đó cũng đợi 0.21.0.
+- Ngoại lệ chỉ do chủ repo quyết, ví dụ một lỗi bảo mật không sửa được bằng cách khác.
+
 Kiểm tra trước khi xong:
 
 ```
@@ -74,6 +84,8 @@ Put shared controls, dialogs, layout, icons, and the Rust that serves the UI int
 Generalize before promoting: colors from `Theme` only (derived tokens; no new inputs without the owner's sign-off), strings through `Lang.t(vi, en)` as overridable properties, no dependency on app files, export from `ui/index.slint`.
 
 Every new component needs a gallery cell. Rust-side logic needs a characterization test. Add a row to both component pages in `docs/` and an entry in the CHANGELOG. SemVer as in CHANGELOG.
+
+No breaking change in 0.20.x: it only adds and fixes, so an app takes a new last number without touching its code. To rename or replace something, add the new one, keep the old one working and mark it: `#[deprecated(since = "...", note = "...")]` in Rust, a `// Deprecated:` comment naming the replacement above a Slint component or property, and a line under `### Deprecated` in the CHANGELOG. Removals and changes of meaning wait for one 0.21.0, with a section in [docs/UPGRADING.en.md](docs/UPGRADING.en.md). A new value in a public Rust enum such as `Kind` or `Look` breaks a `match` in an app, so it waits too. Only the owner grants an exception.
 
 Vendor-sync: never edit a vendored copy silently. The drift gate classifies the difference. Promote documented extensions upstream, then sync. Consumer apps (UDM, Yeager) declare a Cargo dependency on the published crates.io crate (current version 0.20.4); vendor-sync is the legacy workflow for vendored copies.
 

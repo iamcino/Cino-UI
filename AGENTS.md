@@ -181,6 +181,9 @@ Cargo example target named `gallery`. CI additionally runs
 - SemVer as in the CHANGELOG: adding a component or property bumps the last
   number; renaming, removing, or changing meaning bumps the middle number
   while 0.x, with migration notes.
+- 0.20.x only adds and fixes. Keep an old name working beside the new one and
+  mark it deprecated; removals wait for one 0.21.0. See
+  [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Consuming the kit
 
