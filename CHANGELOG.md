@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.20.5] - 2026-12-28
+
 ### Added
 
 - Bảy skill thiết kế của kit cài được vào Claude Code bằng một lệnh: `/plugin install cino-ui --marketplace iamcino/Cino-UI`. / The kit's seven design skills install into Claude Code with one line: `/plugin install cino-ui --marketplace iamcino/Cino-UI`.

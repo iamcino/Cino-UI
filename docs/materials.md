@@ -9,7 +9,7 @@ Chúng đứng cạnh Cinder và không thay đổi theme đó. App không bật
 ## Bật lên
 
 ```toml
-cino-ui = { version = "0.20.4", features = ["windows", "renderer-femtovg-wgpu", "materials"] }
+cino-ui = { version = "0.20.5", features = ["windows", "renderer-femtovg-wgpu", "materials"] }
 ```
 
 Export global từ file `.slint` chính của app:
