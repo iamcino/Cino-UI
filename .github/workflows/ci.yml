@@ -224,6 +224,4 @@ jobs:
         with:
           tool: cargo-audit
       - name: cargo audit
-        # RUSTSEC-2026-0724, zbus: the fix is in 6.9 and Slint 1.19 asks for ^5. Only on Linux,
-        # no Windows build holds it. Take this out when Cargo.lock has zbus 6.9 or newer.
-        run: cargo-audit audit --ignore RUSTSEC-2026-0724
+        run: cargo-audit audit
