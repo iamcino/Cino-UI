@@ -434,10 +434,13 @@
 :root[data-cino-material] .cino-lp-cta.cino-piece-key .cino-lp-cta__file { color: inherit; opacity: var(--cino-piece-quiet, 0.85); }
 :root[data-cino-season="tet"][data-cino-material="tet"] .cino-lp :is(.cino-lp-stage, .cino-lp-close) .cino-lp-cta.cino-piece-key { border-image-source: url("materials/art/key-tet-dark.webp"); --cino-piece-fill: #e2a745; color: #2a0d06; }
 @media (max-width: 40rem) { :root[data-cino-material] .cino-lp .cino-lp-cta.cino-piece-key { padding-inline: 20px; gap: 8px; } }
-/* At 320px the name of the file goes under the words: the stage would cut off its end. */
-@media (max-width: 24rem) {
+/* On a phone the name of the file goes under the words when both do not fit in one row. The line
+   between them goes away there, since it would stand at the start of the second row. */
+@media (max-width: 30rem) {
   .cino-lp .cino-lp-cta { flex-wrap: wrap; justify-content: center; row-gap: 0; padding-block: 8px; }
   .cino-lp-cta__file::before { display: none; }
+}
+@media (max-width: 24rem) {
   .cino-lp-bar :is(a, button) { min-width: 0; padding: 0 10px; line-height: 1.15; white-space: normal; }
 }
 

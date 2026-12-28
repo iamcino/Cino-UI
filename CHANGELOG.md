@@ -6,6 +6,10 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Fixed
+
+- Web: trên điện thoại, nút tải có nhãn dài của landing page (`.cino-lp-cta`) đưa tên file xuống hàng dưới, thay vì ép chữ sát hai mép. / Web: on a phone a landing page's download button with a long label (`.cino-lp-cta`) puts the name of the file on a second row, instead of pressing the words against its edges.
+
 ## [0.20.5] - 2026-12-28
 
 ### Added
