@@ -19,7 +19,7 @@ Kit vẽ toàn bộ khung, nhưng Windows vẫn hiểu đâu là thanh tiêu đ�
 cino_ui::windows::select_backend();
 ```
 
-Với `renderer-femtovg-wgpu`, hàm này mở card đồ hoạ qua Direct3D 12 trước khi có cửa sổ. Không có card hoặc driver không chạy được thì CPU vẽ, nên app cần cả `renderer-software`. App tự dùng `slint::BackendSelector` thì đưa kết quả của `windows::graphics()` vào `require_wgpu_30`, nhận `None` thì chọn renderer `software`.
+Với `renderer-femtovg-wgpu`, hàm này mở card đồ hoạ qua Direct3D 12 trước khi có cửa sổ. Không có card, driver không chạy được, hoặc driver Intel cũ vẽ cửa sổ bị ép hẹp thì CPU vẽ, nên app cần cả `renderer-software`. App tự dùng `slint::BackendSelector` thì đưa kết quả của `windows::graphics()` vào `require_wgpu_30`, nhận `None` thì chọn renderer `software`.
 
 App còn dùng OpenGL (`renderer-femtovg`) thì hàm chọn CPU trên Radeon 740M, 760M, 780M tích hợp, vì cửa sổ OpenGL trống ở đó; `BackendSelector` riêng thì hỏi `windows::safe_renderer()`.
 
@@ -36,6 +36,8 @@ slint::BackendSelector::new()
 // Sau khi ẩn cửa sổ:
 cino_ui::material::forget();
 ```
+
+Hỏi `windows::safe_renderer()` trước. Hàm trả về tên renderer nghĩa là card của máy vẽ sai: dùng `.renderer_name(name.into())` thay cho `require_wgpu_30`.
 
 Tạo component của cửa sổ (`MyWindow::new()`) khi nó được mở lần đầu, đừng tạo lúc app khởi động: event loop vừa chạy là Slint tạo cửa sổ thật cho mọi component đang có, kể cả cửa sổ ẩn, và việc đó mở card.
 

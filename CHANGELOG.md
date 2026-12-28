@@ -8,6 +8,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ### Fixed
 
+- Cửa sổ bị ép hẹp về bên trái, thừa dải trống bên phải, trên card Intel tích hợp có driver cũ hơn 31.0.101.3000 (bộ xử lý đời 10 trở về trước): nay CPU vẽ ở các máy đó. `windows::select_backend()` và `windows::graphics()` tự làm việc này; app dùng `graphics_when_shown()` thì hỏi `windows::safe_renderer()` trước. Suy ra từ ảnh chụp một máy. / A window squeezed to the left, with an empty strip at its right side, on built-in Intel graphics with a driver older than 31.0.101.3000 (processors up to the tenth generation): the CPU draws there now. `windows::select_backend()` and `windows::graphics()` do it by themselves; an app with `graphics_when_shown()` asks `windows::safe_renderer()` first. Worked out from a picture of one PC.
 - Web: trên điện thoại, nút tải có nhãn dài của landing page (`.cino-lp-cta`) đưa tên file xuống hàng dưới, thay vì ép chữ sát hai mép. / Web: on a phone a landing page's download button with a long label (`.cino-lp-cta`) puts the name of the file on a second row, instead of pressing the words against its edges.
 
 ## [0.20.5] - 2026-12-28

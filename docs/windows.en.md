@@ -19,7 +19,7 @@ The kit draws the whole frame, while Windows still knows where the title bar, bu
 cino_ui::windows::select_backend();
 ```
 
-With `renderer-femtovg-wgpu` it starts the graphics card through Direct3D 12 before there is a window. Without a card, or with a driver that does not start, the CPU draws, so the app needs `renderer-software` too. An app with its own `slint::BackendSelector` passes the result of `windows::graphics()` to `require_wgpu_30`, and picks the renderer `software` on `None`.
+With `renderer-femtovg-wgpu` it starts the graphics card through Direct3D 12 before there is a window. Without a card, with a driver that does not start, or with an old Intel driver that draws windows squeezed, the CPU draws, so the app needs `renderer-software` too. An app with its own `slint::BackendSelector` passes the result of `windows::graphics()` to `require_wgpu_30`, and picks the renderer `software` on `None`.
 
 In an app still on OpenGL (`renderer-femtovg`) it picks the CPU on built-in Radeon 740M, 760M and 780M graphics, because OpenGL windows stay empty there; with a `BackendSelector` of your own ask `windows::safe_renderer()`.
 
@@ -36,6 +36,8 @@ slint::BackendSelector::new()
 // After the window is hidden:
 cino_ui::material::forget();
 ```
+
+Ask `windows::safe_renderer()` first. If it names a renderer, the card of this PC draws wrong: use `.renderer_name(name.into())` in place of `require_wgpu_30`.
 
 Create the window's component (`MyWindow::new()`) the first time it is opened, not when the app starts: Slint makes the native window of every component that exists as soon as the event loop runs, hidden ones too, and that starts the card.
 

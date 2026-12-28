@@ -26,7 +26,7 @@ runtime = ["dep:slint"]
 # `renderer-femtovg` is the same on OpenGL, for systems older than Windows 11.
 winit = ["runtime", "slint/unstable-winit-030", "slint/raw-window-handle-06", "dep:raw-window-handle"]
 renderer-femtovg = ["slint/renderer-femtovg"]
-renderer-femtovg-wgpu = ["draw-gpu", "slint/renderer-femtovg-wgpu", "slint/unstable-wgpu-30"]
+renderer-femtovg-wgpu = ["draw-gpu", "dep:windows", "slint/renderer-femtovg-wgpu", "slint/unstable-wgpu-30"]
 renderer-skia = ["slint/renderer-skia"]
 renderer-software = ["slint/renderer-software"]
 # Headless renders of an app's screens to PNG + sidecar JSON (`cino_ui::render`),
@@ -65,6 +65,8 @@ jni = { version = "0.22.5", optional = true }
 ndk-context = { version = "0.1.1", optional = true }
 
 [target.'cfg(windows)'.dependencies]
+# DXGI, to ask for a card and its driver; the version wgpu and Slint bring already.
+windows = { version = "0.62.2", optional = true, default-features = false, features = ["Win32_Graphics_Dxgi"] }
 windows-sys = { version = "0.101", optional = true, features = [
     "Win32_Foundation",
     "Win32_Globalization",

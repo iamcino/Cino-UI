@@ -665,11 +665,14 @@ pub fn select_backend() {
 /// `require_wgpu_30`, and on `None` ask for the renderer `software`. [`select_backend`]
 /// does both. The card is asked for through Direct3D 12 unless `WGPU_BACKEND` names
 /// something else, and it has started when this returns, so a driver that cannot is
-/// known before the window opens. All windows share it, and it stays until the program
+/// known before the window opens. `None` also for a card named by [`safe_renderer`]. All windows share it, and it stays until the program
 /// ends. An app that rests in the tray takes [`graphics_when_shown`] instead.
 #[cfg(feature = "renderer-femtovg-wgpu")]
 pub fn graphics() -> Option<slint::wgpu_30::WGPUConfiguration> {
     use slint::wgpu_30::wgpu::Backends;
+    if safe_renderer().is_some() {
+        return None;
+    }
     crate::gpu::open(Backends::from_env().unwrap_or(Backends::DX12), std::env::var_os("SLINT_WGPU_CPU").is_some())
 }
 
@@ -678,7 +681,8 @@ pub fn graphics() -> Option<slint::wgpu_30::WGPUConfiguration> {
 /// component when its window is first opened: Slint makes the window of a hidden one too,
 /// as soon as the event loop runs, and the card starts with it. A driver that
 /// does not start is found out only then: showing the window or running the event loop
-/// returns an error. See the chapter on the tray in `docs/windows.en.md`.
+/// returns an error. Ask [`safe_renderer`] first: on a name, take that renderer instead.
+/// See the chapter on the tray in `docs/windows.en.md`.
 #[cfg(feature = "renderer-femtovg-wgpu")]
 pub fn graphics_when_shown() -> slint::wgpu_30::WGPUConfiguration {
     use slint::wgpu_30::{wgpu::Backends, WGPUConfiguration, WGPUSettings};
@@ -689,14 +693,20 @@ pub fn graphics_when_shown() -> slint::wgpu_30::WGPUConfiguration {
 
 /// The renderer to ask for on this PC, or `None` to leave the choice to Slint.
 ///
-/// `Some("software")` where a screen runs on the graphics of AMD's Phoenix and
-/// Hawk Point processors (Radeon 740M, 760M, 780M) and the app draws with OpenGL
-/// (`renderer-femtovg`). Such windows were seen to stay empty there (780M, Ryzen 7
-/// 7840HS), and no error says so, so Slint cannot fall back by itself. Other AMD
-/// graphics keep the GPU: the same is not known of them. The app needs Slint's
-/// `renderer-software`. Always `None` with `renderer-femtovg-wgpu`, because Direct3D 12
-/// and Vulkan do work there, and when `SLINT_BACKEND` is set: whoever names a renderer
-/// gets it.
+/// It names cards that draw wrong without an error, so that Slint cannot fall back by
+/// itself. The app needs Slint's `renderer-software`.
+///
+/// With `renderer-femtovg-wgpu`: `Some("software")` where the first card is Intel's with a
+/// driver older than 31.0.101.3000, as for the graphics up to the tenth generation of its
+/// processors. A window was seen squeezed to the left there, with an empty strip at its
+/// right side: 440 pixels drawn as if they were 512. `None` when `WGPU_BACKEND` is set.
+///
+/// With OpenGL (`renderer-femtovg`): `Some("software")` where a screen runs on the graphics of AMD's Phoenix and
+/// Hawk Point processors (Radeon 740M, 760M, 780M). Such windows were seen to stay empty
+/// there (780M, Ryzen 7 7840HS). Direct3D 12 and Vulkan do work on them, and of other AMD
+/// graphics the same is not known.
+///
+/// Always `None` when `SLINT_BACKEND` is set: whoever names a renderer gets it.
 ///
 /// [`select_backend`] asks this already. An app with a `BackendSelector` of its
 /// own passes the name to `renderer_name`.
@@ -704,8 +714,12 @@ pub fn safe_renderer() -> Option<&'static str> {
     use windows_sys::Win32::Graphics::Gdi::{
         EnumDisplayDevicesW, DISPLAY_DEVICEW, DISPLAY_DEVICE_ATTACHED_TO_DESKTOP,
     };
-    if cfg!(feature = "renderer-femtovg-wgpu") || std::env::var_os("SLINT_BACKEND").is_some() {
+    if std::env::var_os("SLINT_BACKEND").is_some() {
         return None;
+    }
+    if cfg!(feature = "renderer-femtovg-wgpu") {
+        let named = std::env::var_os("WGPU_BACKEND").is_some();
+        return (!named && first_card_squeezes()).then_some("software");
     }
     (0..)
         .map_while(|index| {
@@ -722,6 +736,35 @@ pub fn safe_renderer() -> Option<&'static str> {
             leaves_windows_empty(&String::from_utf16_lossy(&device.DeviceID))
         })
         .then_some("software")
+}
+
+/// Asks DXGI for the card Slint would take, without starting its driver.
+#[cfg(feature = "renderer-femtovg-wgpu")]
+fn first_card_squeezes() -> bool {
+    use ::windows::Win32::Graphics::Dxgi::{CreateDXGIFactory1, IDXGIDevice, IDXGIFactory1};
+    use ::windows::core::Interface;
+    // SAFETY: COM objects that count their owners, used on this thread only.
+    unsafe {
+        let Ok(adapter) = CreateDXGIFactory1::<IDXGIFactory1>().and_then(|dxgi| dxgi.EnumAdapters1(0)) else {
+            return false;
+        };
+        let driver = adapter.CheckInterfaceSupport(&IDXGIDevice::IID).ok();
+        adapter.GetDesc1().is_ok_and(|card| squeezes_windows(card.VendorId, driver))
+    }
+}
+
+#[cfg(not(feature = "renderer-femtovg-wgpu"))]
+fn first_card_squeezes() -> bool {
+    false
+}
+
+/// `driver` is a version of four numbers, 16 bits each. Intel's drivers for its older
+/// graphics end at 31.0.101.2xxx, those for the newer ones went on from 31.0.101.3xxx.
+#[cfg_attr(not(feature = "renderer-femtovg-wgpu"), allow(dead_code))]
+fn squeezes_windows(vendor: u32, driver: Option<i64>) -> bool {
+    const INTEL: u32 = 0x8086;
+    const FIRST_GOOD: i64 = 31 << 48 | 101 << 16 | 3000;
+    vendor == INTEL && driver.is_none_or(|driver| driver < FIRST_GOOD)
 }
 
 /// Phoenix 1 and 2, Hawk Point 1 and 2, by PCI id. The name would not do: some
@@ -2062,6 +2105,23 @@ mod tests {
         ] {
             assert_eq!(leaves_windows_empty(id), empty, "{id}");
         }
+    }
+
+    #[test]
+    fn older_drivers_of_intel_leave_the_drawing_to_the_cpu() {
+        const INTEL: u32 = 0x8086;
+        let version = |[a, b, c, d]: [i64; 4]| Some(a << 48 | b << 32 | c << 16 | d);
+        for old in [[20, 19, 15, 5171], [27, 20, 100, 9664], [31, 0, 101, 2141]] {
+            assert!(squeezes_windows(INTEL, version(old)), "{old:?}");
+        }
+        for new in [[31, 0, 101, 4953], [32, 0, 101, 6987]] {
+            assert!(!squeezes_windows(INTEL, version(new)), "{new:?}");
+        }
+        assert!(squeezes_windows(INTEL, None));
+        assert!(!squeezes_windows(0x1002, version([31, 0, 101, 2141])));
+        assert!(!squeezes_windows(0x10de, None));
+        // Whatever this machine has, asking for it must not fail.
+        println!("first card squeezes windows: {}", first_card_squeezes());
     }
 
     #[test]
