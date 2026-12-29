@@ -6,6 +6,12 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- Giao diện Classic, sáng và tối: nền sạch không chất liệu, nút nổi nhẹ, một màu nhấn đậm với chữ trắng, nút 28px và chữ 13px. App bật bằng `Theme.classic`; mặc định tắt nên app cũ không đổi. Bản web là `web/classic.css`. Xem `docs/theming.md`. / Classic, a look for light and dark: clean sheets without a material, keys raised a little, one deep accent under white words, 28px buttons and 13px text. An app turns it on with `Theme.classic`; it is off by default, so nothing changes in an app that does not. The web version is `web/classic.css`. See `docs/theming.en.md`.
+- `UpdateButton`: nút cập nhật ngay trong cửa sổ chính, tự tô dần khi tải và giữ nguyên bề rộng. Dùng được với mọi chất liệu. / `UpdateButton`: a button in the main window that updates at once, fills while it downloads and keeps its width. It works in every material.
+- `IconTile`: ô màu với icon trắng hoặc chữ cái, cho danh mục, dịch vụ, trang web. / `IconTile`: a coloured square with a white icon or letters, for a category, a service or a site.
+
 ### Fixed
 
 - Cửa sổ bị ép hẹp về bên trái, thừa dải trống bên phải, trên card Intel tích hợp có driver cũ hơn 31.0.101.3000 (bộ xử lý đời 10 trở về trước): nay CPU vẽ ở các máy đó. `windows::select_backend()` và `windows::graphics()` tự làm việc này; app dùng `graphics_when_shown()` thì hỏi `windows::safe_renderer()` trước. Suy ra từ ảnh chụp một máy. / A window squeezed to the left, with an empty strip at its right side, on built-in Intel graphics with a driver older than 31.0.101.3000 (processors up to the tenth generation): the CPU draws there now. `windows::select_backend()` and `windows::graphics()` do it by themselves; an app with `graphics_when_shown()` asks `windows::safe_renderer()` first. Worked out from a picture of one PC.

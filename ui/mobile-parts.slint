@@ -518,7 +518,7 @@ export component NowBar {
             if !Material.drawn: Rectangle {
                 border-radius: 1.5px;
                 background: Theme.separator;
-                Rectangle { x: 0px; width: parent.width * clamp(root.progress, 0, 1); border-radius: 1.5px; background: Theme.accent-fill; }
+                Rectangle { x: 0px; width: parent.width * clamp(root.progress, 0, 1); border-radius: 1.5px; background: Theme.accent-mark; }
             }
         }
     }
@@ -556,7 +556,7 @@ export component OtpField {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
-            fill: Theme.group-alt;
+            fill: Theme.field-bg;
             stroke: root.error ? Theme.danger-text : cell.here ? Theme.accent-text : Theme.control-off-ring;
             stroke-width: cell.here || root.error ? 2px : 1px;
         }
@@ -808,7 +808,7 @@ component TimeWheel {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-group;
-            fill: Theme.group-alt;
+            fill: Theme.field-bg;
             stroke: Theme.control-off-ring;
             stroke-width: 1px;
         }

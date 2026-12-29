@@ -217,12 +217,13 @@ export component GalleryWindow inherits Window {
                 ComboBox {
                     label: Lang.t("Chất liệu của cả thư viện", "Material of the whole gallery");
                     model: [Lang.t("Không chất liệu", "No material"), Material.names[0], Material.names[1], Material.names[2], Material.names[3],
-                        Lang.t("Noel", "Christmas"), "Tết", Material.cinder-name];
-                    current-index: Material.bound ? Material.kind + 1 : 0;
+                        Lang.t("Noel", "Christmas"), "Tết", Material.cinder-name, "Classic"];
+                    current-index: Theme.classic ? 8 : Material.bound ? Material.kind + 1 : 0;
                     selected(i, name) => {
-                        if (i > 0) { Material.kind = i - 1; }
+                        Theme.classic = i == 8;
+                        if (i > 0 && i < 8) { Material.kind = i - 1; }
                         Material.bound = i > 0 || root.page >= 8;
-                        self.current-index = Material.bound ? Material.kind + 1 : 0;
+                        self.current-index = Theme.classic ? 8 : Material.bound ? Material.kind + 1 : 0;
                     }
                 }
                 SidebarSection { text: Lang.t("Thành phần", "Components"); }

@@ -9,6 +9,7 @@ import { InputModality, FocusRing } from "focus.slint";
 import { Icon, IconData, Cino } from "icons.slint";
 import { Fluent } from "fluent.slint";
 import { SmoothRect } from "smooth.slint";
+import { ClassicKey, ClassicSwitch, ClassicKnob } from "classic.slint";
 import { Material, MaterialPart, MaterialSurface, MaterialRule, MaterialField, MaterialBar, KeyFace, SwitchFace, DropSpot } from "material.slint";
 
 // Apple-style sliding switch.
@@ -22,8 +23,8 @@ export component Switch {
         if (root.has-focus) { root.focus-noted(); }
     }
 
-    width: 44px;
-    height: 26px;
+    width: Theme.crafted && !Theme.touch ? 38px : 44px;
+    height: Theme.crafted && !Theme.touch ? 22px : 26px;
     accessible-role: switch;
     accessible-checkable: true;
     accessible-checked: root.checked;
@@ -53,8 +54,9 @@ export component Switch {
             touch-x: ta.has-hover ? ta.pressed-x : self.width / 2;
         }
 
+        if Theme.crafted: ClassicSwitch { width: 100%; height: 100%; on: root.checked; down: ta.pressed; }
         // Off: the ring carries the 3:1 edge the fill cannot (WCAG 1.4.11).
-        if !Material.drawn: SmoothRect {
+        if !Material.drawn && !Theme.crafted: SmoothRect {
             width: parent.width;
             height: parent.height;
             fill: root.checked ? Theme.switch-on-bg : Theme.control-off;
@@ -63,7 +65,7 @@ export component Switch {
             animate fill { duration: Motion.base; easing: ease-in-out; }
         }
 
-        if !Material.drawn: Rectangle {
+        if !Material.drawn && !Theme.crafted: Rectangle {
             x: root.checked
                 ? parent.width - self.width - 2.5px
                 : 2.5px;
@@ -204,7 +206,7 @@ export component ListRow {
             width: 3px;
             height: min(18px, parent.height - 12px);
             border-radius: 1.5px;
-            background: Material.fill;
+            background: Material.trace;
         }
     }
     if !root.last && !root.selected && !ta.has-hover: Rectangle {
@@ -407,7 +409,9 @@ export component Segmented {
             height: parent.height - 4px;
             animate x, width { duration: Motion.slow; easing: Curves.decelerate; }
 
-            SmoothRect {
+            // Classic fills the chosen one with the accent, so it is found at a glance.
+            if Theme.crafted: ClassicKey { width: 100%; height: 100%; radius: Theme.r-control - 2px; solid: root.enabled; }
+            if !Theme.crafted: SmoothRect {
                 width: parent.width;
                 height: parent.height;
                 radius: Theme.r-control - 2px;
@@ -470,7 +474,7 @@ export component Segmented {
                     touch-x: seg-ta.has-hover ? seg-ta.pressed-x : self.width / 2;
                     touch-y: seg-ta.has-hover ? seg-ta.pressed-y : self.height / 2;
                 }
-                property <color> words: Material.drawn ? Material.on-fill.mix(i == root.current && Material.glass ? Material.words : Material.ink, face.legend * clamp((spot.rest - 0.45) * 5, 0, 1)) : Material.ink;
+                property <color> words: Material.drawn ? Material.on-fill.mix(i == root.current && Material.glass ? Material.words : Material.ink, face.legend * clamp((spot.rest - 0.45) * 5, 0, 1)) : Theme.crafted && root.enabled && i == root.current ? Theme.on-accent : Material.ink;
                 if !Material.drawn || (i != root.current && seg-ta.has-hover): SmoothRect {
                     width: parent.width;
                     height: parent.height;
@@ -496,7 +500,7 @@ export component Segmented {
                         horizontal-alignment: center;
                         overflow: elide;
                         font-size: Theme.fs-heading;
-                        font-weight: i == root.current ? 600 : 400;
+                        font-weight: i == root.current ? (Theme.classic ? 500 : 600) : 400;
                         color: words;
                     }
                 }
@@ -582,7 +586,7 @@ component PillWords inherits Text {
     horizontal-alignment: center;
     font-size: Theme.fs-heading;
     line-height-factor: Theme.lh-sub;
-    font-weight: 600;
+    font-weight: Theme.classic ? 500 : 600;
     color: Material.ink;
 }
 
@@ -661,7 +665,9 @@ export component PillButton {
             touch-y: ta.has-hover ? ta.pressed-y : self.height / 2;
         }
         if Material.drawn && root.asking: SmoothRect { width: 100%; height: 100%; radius: Material.r-small + 2px; fill: transparent; stroke: Theme.danger-text; stroke-width: 1.5px; }
-        if !Material.drawn: SmoothRect {
+        if Theme.crafted: ClassicKey { width: 100%; height: 100%; solid: root.solid; hover: ta.has-hover; down: ta.pressed; }
+        if Theme.crafted && root.asking: SmoothRect { width: 100%; height: 100%; radius: Theme.r-control; fill: transparent; stroke: Theme.danger-text; stroke-width: 1.5px; }
+        if !Material.drawn && !Theme.crafted: SmoothRect {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
@@ -675,8 +681,8 @@ export component PillButton {
         }
 
         HorizontalLayout {
-            padding-left: 16px;
-            padding-right: 16px;
+            padding-left: Theme.classic ? 12px : 16px;
+            padding-right: Theme.classic ? 12px : 16px;
             spacing: 8px;
             alignment: center;
             if root.loading: VerticalLayout {
@@ -708,7 +714,8 @@ export component PillButton {
             height: parent.height;
             clip: true;
             if Material.drawn: MaterialSurface { x: 0px; y: 0px; width: root.width; height: root.height; part: MaterialPart.key; on: 1; radius: Material.r-small + 2px; seed: 21; }
-            if !Material.drawn: SmoothRect { x: 0px; y: 0px; width: root.width; height: root.height; radius: Theme.r-control; fill: Theme.pill-primary-bg; }
+            if Theme.crafted: ClassicKey { x: 0px; y: 0px; width: root.width; height: root.height; solid: true; }
+            if !Material.drawn && !Theme.crafted: SmoothRect { x: 0px; y: 0px; width: root.width; height: root.height; radius: Theme.r-control; fill: Theme.pill-primary-bg; }
             PillWords { x: 0px; y: 0px; width: root.width; height: root.height; text: root.words; color: Material.on-fill; }
         }
         fs := FocusScope {
@@ -864,12 +871,12 @@ export component RadioRow {
                             height: 18px;
                             background: root.selected
                                 ? @radial-gradient(circle,
-                                    Material.fill 0%,
-                                    Material.fill 33.0%,
+                                    Material.trace 0%,
+                                    Material.trace 33.0%,
                                     transparent 39.3%,
                                     transparent 51.1%,
-                                    Material.fill 57.4%,
-                                    Material.fill 64.4%,
+                                    Material.trace 57.4%,
+                                    Material.trace 64.4%,
                                     transparent 70.7%)
                                 : @radial-gradient(circle,
                                     transparent 0%,
@@ -1018,9 +1025,9 @@ export component TextField {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
-            fill: Theme.group-alt;
-            stroke: input.has-focus ? Material.fill : Theme.control-off-ring;
-            stroke-width: 1px;
+            fill: Theme.field-bg;
+            stroke: input.has-focus ? Material.trace : Theme.control-off-ring;
+            stroke-width: Theme.crafted && input.has-focus ? 2px : 1px;
         }
 
         FocusRing { focused: input.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
@@ -1523,7 +1530,7 @@ export component ProgressBar inherits Rectangle {
     property <color> ink: root.state == ProgressState.paused ? Theme.warning-text
         : root.state == ProgressState.error ? Theme.danger-text
         : root.state == ProgressState.success ? Theme.success-text
-        : Material.fill;
+        : Material.trace;
     property <bool> indeterminate: root.state == ProgressState.indeterminate;
     property <float> clamped: max(0, min(1, root.value));
     // What is drawn: follows the value in a short, even move.
@@ -2176,7 +2183,7 @@ export component Slider {
                 width: parent.width;
                 height: parent.height;
                 radius: 3px;
-                fill: Material.fill;
+                fill: Material.trace;
             }
         }
     }
@@ -2191,7 +2198,8 @@ export component Slider {
         opacity: root.enabled ? 1.0 : 0.6;
         animate width, height { duration: Motion.fast; easing: Curves.standard; }
 
-        SmoothRect {
+        if Theme.crafted: ClassicKnob { width: 100%; height: 100%; }
+        if !Theme.crafted: SmoothRect {
             width: parent.width;
             height: parent.height;
             fill: ta.pressed ? Theme.knob-pressed : Theme.slider-thumb;
@@ -2206,7 +2214,7 @@ export component Slider {
         }
 
         // WinUI thumb dot: carries the 3:1 the thumb needs on any card.
-        SmoothRect {
+        if !Theme.crafted: SmoothRect {
             x: (parent.width - self.width) / 2;
             y: (parent.height - self.height) / 2;
             width: 8px;

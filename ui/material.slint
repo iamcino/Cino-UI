@@ -16,6 +16,7 @@ import { Motion, Curves } from "motion.slint";
 import { Icon, IconData, Cino } from "icons.slint";
 import { FocusRing, InputModality } from "focus.slint";
 import { SmoothRect } from "smooth.slint";
+import { ClassicKey, ClassicSwitch } from "classic.slint";
 import { ThemeData, ThemeInk, ThemeShape, ElementCurves } from "theme-data.slint";
 
 export enum MaterialPart {
@@ -63,8 +64,8 @@ export global Material {
     }
     // Set by `bind_materials!`.
     in-out property <bool> bound: false;
-    // The painter is used. Off in a contrast theme, where parts are flat.
-    out property <bool> drawn: root.bound && !Theme.high-contrast;
+    // The painter is used. Off in a contrast theme, where parts are flat, and in Classic.
+    out property <bool> drawn: root.bound && !Theme.high-contrast && !Theme.classic;
 
     // Sounds. Notices are on, touch sounds are the user's choice.
     in-out property <bool> notice-sounds: true;
@@ -127,6 +128,8 @@ export global Material {
     private property <bool> own: root.drawn && (!root.theme-accent || root.kind == 6);
     // Colour of a key that is on, and the text on it.
     out property <color> fill: root.own ? root.set.fill : Theme.accent-fill;
+    // The same colour as a mark without words on it: a bar, a dot, the edge of a field in use.
+    out property <color> trace: root.own ? root.set.fill : Theme.accent-mark;
     out property <color> on-fill: root.own ? root.set.on-fill : Theme.on-accent;
     // Text, quiet text, and the accent as text on the ground.
     out property <color> ink: root.drawn ? root.set.ink : Theme.label;
@@ -159,20 +162,20 @@ export global Material {
 
     // Corners: hard glaze and glass are round, cut paper is nearly square,
     // a wash of ink has the corners the brush left.
-    out property <length> r-card: root.shape.card;
-    out property <length> r-well: root.shape.well;
-    out property <length> r-key: root.shape.key;
-    out property <length> r-small: root.shape.small;
+    out property <length> r-card: Theme.classic ? 10px : root.shape.card;
+    out property <length> r-well: Theme.classic ? 8px : root.shape.well;
+    out property <length> r-key: Theme.classic ? 7px : root.shape.key;
+    out property <length> r-small: Theme.classic ? 6px : root.shape.small;
 
     // How each material answers a finger. Glaze is hard: a short, dead stop.
     // Glass lights up from the touch. Paper is printed at once. Ink runs into
     // the fibres and slows as the root of time. Wool gives way softly, and its
     // colour runs from stitch to stitch. Lacquer does not move: a touch polishes
     // it, and the coats below come out in rings. Coal heats fast and cools slowly.
-    out property <duration> press-time: Motion.reduced ? 0ms : root.shape.press;
-    out property <duration> on-time: Motion.reduced ? 0ms : root.shape.on;
-    out property <duration> off-time: Motion.reduced ? 0ms : root.shape.off;
-    out property <duration> wet-time: Motion.reduced ? 0ms : root.shape.linger;
+    out property <duration> press-time: Motion.reduced ? 0ms : Theme.classic ? 110ms : root.shape.press;
+    out property <duration> on-time: Motion.reduced ? 0ms : Theme.classic ? 170ms : root.shape.on;
+    out property <duration> off-time: Motion.reduced ? 0ms : Theme.classic ? 170ms : root.shape.off;
+    out property <duration> wet-time: Motion.reduced ? 0ms : Theme.classic ? 240ms : root.shape.linger;
 }
 
 // A large painted picture. While its size keeps changing, as when a window is dragged by
@@ -287,7 +290,15 @@ export component MaterialSurface inherits Rectangle {
             root.part == MaterialPart.scene ? (root.stage == 1 ? 1 : 0) : root.on, root.part == MaterialPart.scene ? (root.stage == 0 ? 1 : 0) : root.press, root.glow, root.touch-x, root.touch-y, root.seed, 1px / 1phx);
     }
     if root.warms && Material.cinder: Warmth { width: root.width; height: root.height; radius: root.radius; }
-    if !Material.drawn && root.part != MaterialPart.scene && root.part != MaterialPart.frame: SmoothRect {
+    if Theme.crafted && root.part == MaterialPart.key: ClassicKey {
+        width: root.width;
+        height: root.height;
+        radius: root.radius;
+        solid: root.on > 0.5;
+        down: root.press > 0.5;
+        hover: root.glow > 0;
+    }
+    if !Material.drawn && root.part != MaterialPart.scene && root.part != MaterialPart.frame && !(Theme.crafted && root.part == MaterialPart.key): SmoothRect {
         width: root.width;
         height: root.height;
         radius: root.radius;
@@ -460,7 +471,7 @@ export component KeyFace inherits Rectangle {
     property <float> fade: root.on ? 1 : 0;
     // A glazed or paper key that is on stays pushed in.
     property <float> push: root.down || (root.on && root.latches && (Material.porcelain || Material.paper || Material.christmas || Material.tet)) ? 1 : 0;
-    property <float> light: (Material.glass || Material.cinder) && root.down ? (Material.drops && !root.bare ? 0.35 : 1) : Material.cinder && root.hover ? 0.6 : 0;
+    property <float> light: Theme.crafted ? (root.hover ? 1 : 0) : (Material.glass || Material.cinder) && root.down ? (Material.drops && !root.bare ? 0.35 : 1) : Material.cinder && root.hover ? 0.6 : 0;
     property <float> wet: root.on ? 0 : 1;
     animate spread { duration: root.on ? Material.on-time : 0ms; easing: ElementCurves.on; }
     animate fade { duration: root.on ? 0ms : Material.off-time; easing: ElementCurves.off; }
@@ -722,7 +733,7 @@ export component MaterialKey {
 
     property <bool> has-icon: root.icon.glyph != "" || root.icon.uses-asset || root.icon.stroke != "" || root.icon.parts.length > 0;
     min-width: max(self.min-height, legend.preferred-width + 24px);
-    min-height: 40px + Theme.line-grow;
+    min-height: (Theme.classic && !Theme.touch ? 32px : 40px) + Theme.line-grow;
     horizontal-stretch: 0;
     vertical-stretch: 0;
     accessible-role: button;
@@ -812,6 +823,8 @@ export component MaterialKey {
 export component MaterialButton {
     in property <string> text;
     in property <bool> primary: false;
+    // Classic only: a pale accent key for something good that waits, such as an update.
+    in property <bool> pale: false;
     in property <bool> enabled: true;
     // 0 to 1 while working, below 0 when idle. A working button takes no clicks.
     in property <float> progress: -1;
@@ -831,8 +844,9 @@ export component MaterialButton {
         root.clicked();
     }
 
-    min-width: label.preferred-width + 36px;
-    min-height: 36px + Theme.line-grow;
+    property <bool> faint: root.pale && Theme.crafted;
+    min-width: label.preferred-width + (Theme.classic ? 24px : 36px);
+    min-height: (Theme.classic ? Theme.h-control : 36px) + Theme.line-grow;
     horizontal-stretch: 0;
     vertical-stretch: 0;
     accessible-role: button;
@@ -848,6 +862,7 @@ export component MaterialButton {
         face := KeyFace {
             width: 100%;
             height: 100%;
+            visible: !root.faint;
             on: root.primary && !root.busy;
             latches: false;
             down: ta.pressed || fs.held;
@@ -857,12 +872,13 @@ export component MaterialButton {
             touch-x: fs.held ? self.width / 2 : ta.pressed-x;
             touch-y: fs.held ? self.height / 2 : ta.pressed-y;
         }
+        if root.faint: ClassicKey { width: 100%; height: 100%; pale: true; hover: ta.has-hover; down: ta.pressed || fs.held; }
         label := Text {
             y: face.sink;
             width: 100%;
             height: 100%;
             text: root.busy ? root.percent : root.text;
-            color: root.busy ? Material.ink : Material.on-fill.mix(Material.ink, face.legend);
+            color: root.faint ? Material.words : root.busy ? Material.ink : Material.on-fill.mix(Material.ink, face.legend);
             font-size: Theme.fs-body;
             font-weight: 500;
             horizontal-alignment: center;
@@ -960,8 +976,8 @@ export component MaterialSwitch {
     property <float> at: root.checked ? 1 : 0;
     animate at { duration: Motion.base; easing: Curves.decelerate; }
 
-    width: 46px;
-    height: 26px;
+    width: Theme.crafted && !Theme.touch ? 38px : 46px;
+    height: Theme.crafted && !Theme.touch ? 22px : 26px;
     horizontal-stretch: 0;
     vertical-stretch: 0;
     accessible-role: switch;
@@ -984,7 +1000,8 @@ export component MaterialSwitch {
             touch-x: ta.has-hover ? ta.pressed-x : self.width / 2;
         }
         // Off: the outline carries the 3:1 edge. On: the colour does.
-        if !Material.drawn: SmoothRect {
+        if Theme.crafted: ClassicSwitch { width: 100%; height: 100%; on: root.checked; down: ta.pressed; }
+        if !Material.drawn && !Theme.crafted: SmoothRect {
             width: 100%;
             height: 100%;
             radius: parent.height / 2;
@@ -992,7 +1009,7 @@ export component MaterialSwitch {
             stroke: root.checked ? Material.fill : Material.ink2;
             stroke-width: 1.5px;
         }
-        if !Material.drawn: SmoothRect {
+        if !Material.drawn && !Theme.crafted: SmoothRect {
             property <length> side: ta.pressed ? 18px : 16px;
             x: 5px + root.at * (parent.width - self.side - 10px);
             y: (parent.height - self.height) / 2;

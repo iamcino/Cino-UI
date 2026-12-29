@@ -80,11 +80,21 @@ export global Theme {
     // window on Windows 10, a VM or Classic corners.
     in-out property <bool> mica-active: false;
 
+    // Classic: the plain look finely made, for an app that wears no material. Off by
+    // default. White or charcoal sheets, raised keys with a light top edge, a deep accent
+    // under white words in both modes, 28px controls and 13px text. While it is on the
+    // materials rest (`Material.drawn` is false), so a user can go from one to the other.
+    in-out property <bool> classic: false;
+    // Its finish is drawn. A contrast theme takes it away and keeps the sizes.
+    out property <bool> crafted: classic && !high-contrast;
+
     // Curated accents: blue, green, orange, pink, purple. They are the
     // user's pick, shown as is on swatches; controls never paint them raw.
     // Fills and text take the derived `accent-fill` and `accent-text`,
     // which reach WCAG AA for these five and for any accent an app sets.
-    out property <[color]> accents: [#0a7aff, #34c759, #ff9500, #ff375f, #af52de];
+    // Classic has the same five hues in depths that carry white words.
+    out property <[color]> accents: classic ? [#1a66e0, #1a7741, #b54a08, #c62a62, #8044cf]
+        : [#0a7aff, #34c759, #ff9500, #ff375f, #af52de];
 
     // --- Accent, derived (WinUI's AccentFill / TextOnAccent / AccentText) ---
     // The accent keeps its hue and chroma; only its Oklch lightness moves
@@ -94,30 +104,57 @@ export global Theme {
     // fill >= 0.76 gives black text >= 4.5:1 and >= 3:1 against a dark
     // card; text <= 0.45 / >= 0.83 keeps 4.5:1 on cards and inset fills.
     // tools/contrast.py gates the curated accents and sweeps every hue.
+    // Classic keeps one deep fill in both modes, always under white words. Its bound follows
+    // the hue, because green and cyan look lighter than blue at the same lightness; it holds
+    // for the lighter top of a key (`accent-top`) too.
+    private property <float> accent-hue: accent.to-oklch().hue;
+    private property <float> accent-chroma: min(accent.to-oklch().chroma, accent-hue > 100 && accent-hue < 230 ? 0.13 : 0.21);
+    private property <float> accent-cap: accent-hue < 100 || accent-hue >= 255 ? 0.535
+        : accent-hue < 180 ? 0.535 - (accent-hue - 100) * 0.00075
+        : accent-hue < 205 ? 0.475
+        : 0.475 + (accent-hue - 205) * 0.0012;
+    private property <float> accent-depth: min(accent.to-oklch().lightness, accent-cap);
     // Buttons, the on switch, sliders, progress, selection marks.
     out property <color> accent-fill: hc ? sc.highlight
+        : classic ? oklch(accent-depth, accent-chroma, accent-hue)
         : dark
         ? oklch(max(accent.to-oklch().lightness, 0.76), accent.to-oklch().chroma, accent.to-oklch().hue)
         : oklch(min(accent.to-oklch().lightness, 0.47), accent.to-oklch().chroma, accent.to-oklch().hue);
     // Text and small glyphs in the accent: links, accent badges, deltas.
     out property <color> accent-text: hc ? sc.hotlight
+        : classic ? (dark ? oklch(0.80, accent-chroma * 0.75, accent-hue) : oklch(min(accent-depth, accent-cap - 0.045), accent-chroma, accent-hue))
         : dark
         ? oklch(max(accent.to-oklch().lightness, 0.83), accent.to-oklch().chroma, accent.to-oklch().hue)
         : oklch(min(accent.to-oklch().lightness, 0.45), accent.to-oklch().chroma, accent.to-oklch().hue);
 
+    // The accent as a mark without words on it: a bar, a dot, the edge of a field in use.
+    out property <color> accent-mark: classic && dark && !hc ? oklch(clamp(accent.to-oklch().lightness, 0.67, 0.73), accent-chroma, accent-hue)
+        : accent-fill;
+    // The lighter top of an accent key and the thin edge around it.
+    out property <color> accent-top: classic && !hc ? oklch(accent-depth + 0.028, accent-chroma, accent-hue) : accent-fill;
+    out property <color> accent-ring: classic && !hc ? oklch(accent-depth - 0.09, accent-chroma, accent-hue) : accent-fill;
+    // A key that waits with good news, such as an update: a pale fill under `accent-text`.
+    out property <color> accent-pale: hc ? sc.button-face
+        : dark ? oklch(0.33, min(accent-chroma, 0.06), accent-hue) : oklch(0.955, min(accent-chroma, 0.025), accent-hue);
+    out property <color> accent-pale-hover: hc ? sc.button-face
+        : dark ? oklch(0.37, min(accent-chroma, 0.07), accent-hue) : oklch(0.925, min(accent-chroma, 0.04), accent-hue);
+
     // --- Text ---
     out property <color> label: hc ? sc.window-text
+        : classic ? (dark ? #f0f0f2 : #1d1d20)
         : dark ? #ffffff : #1b1b1b;
     out property <color> label2: hc ? sc.window-text
+        : classic ? (dark ? #b9b9c1 : #5d5d66)
         : dark ? #ffffffc5 : #0000009e;
     // Tertiary text: chevrons, idle figures, sidebar group labels. About
     // 5.35:1 on group dark and 4:1 on group light, so never body copy.
     out property <color> label3: hc ? sc.window-text
+        : classic ? (dark ? #9c9ca5 : #6a6a73)
         : dark ? #ffffff8b : #00000080;
     // Text and glyphs on `accent-fill`: black on the lifted dark-mode fill,
     // white on the deepened light-mode fill.
     out property <color> on-accent: hc ? sc.highlight-text
-        : dark ? #000000 : #ffffff;
+        : dark && !classic ? #000000 : #ffffff;
 
     // Opaque surfaces: the OS asked for less transparency, or a contrast
     // theme is on (which never shows the wallpaper).
@@ -131,16 +168,16 @@ export global Theme {
     // a named alpha. With `frosted` (Mica) the window and sidebar go clear
     // and cards take WinUI CardBackgroundFillColorDefault / Secondary.
     private property <color> cinder-ink: dark ? #ffffff : #000000;
-    private property <color> cinder-base: dark ? #202020 : #f3f3f3;
-    private property <color> cinder-sidebar: dark ? #1c1c1c : #f9f9f9;
-    private property <color> cinder-card: dark ? #2b2b2b : #ffffff;
-    private property <color> cinder-alt: dark ? #323232 : #f5f5f5;
+    private property <color> cinder-base: classic ? (dark ? #1f1f21 : #ffffff) : dark ? #202020 : #f3f3f3;
+    private property <color> cinder-sidebar: classic ? (dark ? #28282b : #f3f3f5) : dark ? #1c1c1c : #f9f9f9;
+    private property <color> cinder-card: classic ? (dark ? #262629 : #f6f6f8) : dark ? #2b2b2b : #ffffff;
+    private property <color> cinder-alt: classic ? (dark ? #2f2f33 : #eeeef1) : dark ? #323232 : #f5f5f5;
     private property <color> cinder-mica-card: dark ? #ffffff0d : #ffffffb3;
     private property <color> cinder-mica-alt: dark ? #ffffff12 : #f6f6f680;
     private property <float> cinder-separator-alpha: 0.09;
-    private property <float> cinder-sel-alpha: dark ? 0.102 : 0.051;
-    private property <float> cinder-hover-alpha: dark ? 0.059 : 0.031;
-    private property <bool> cinder-mica: frosted && mica-active && !solid-surfaces;
+    private property <float> cinder-sel-alpha: classic ? (dark ? 0.12 : 0.085) : dark ? 0.102 : 0.051;
+    private property <float> cinder-hover-alpha: classic ? (dark ? 0.06 : 0.045) : dark ? 0.059 : 0.031;
+    private property <bool> cinder-mica: frosted && mica-active && !solid-surfaces && !classic;
 
     out property <color> window-bg: hc ? sc.window
         : cinder-mica ? transparent : cinder-base;
@@ -151,6 +188,7 @@ export global Theme {
     // What floats over a window (Dialog, ListSheet, ContextMenu, Flyout) stays solid,
     // also over Mica.
     out property <color> popup-bg: hc ? sc.window
+        : classic ? (dark ? #303034 : #ffffff)
         : cinder-card;
     out property <color> group-alt: hc ? sc.window
         : cinder-mica ? cinder-mica-alt : cinder-alt;
@@ -160,9 +198,17 @@ export global Theme {
     // Fill of an off switch track. Its 1px ring (control-off-ring) carries
     // the 3:1 non-text contrast the fill alone cannot reach.
     out property <color> control-off: hc ? sc.window
+        : classic ? (dark ? #3c3c41 : #e4e4e8)
         : dark ? #3d3d3d : #e5e5e5;
     out property <color> control-off-ring: hc ? sc.button-text
+        : classic ? (dark ? #7c7c85 : #86868f)
         : #8e8e93;
+    // The groove of an off switch in Classic: deep enough that the white knob tells its place.
+    out property <color> switch-off-bg: classic && !hc ? (dark ? #74747d : #8c8c95) : control-off;
+    // What is written in: a field is lighter than its sheet by day, deeper by night.
+    out property <color> field-bg: hc ? sc.window
+        : classic ? (dark ? #1a1a1c : #ffffff)
+        : group-alt;
     out property <color> sidebar-sel: hc ? transparent
         : cinder-ink.with-alpha(cinder-sel-alpha);
     // Sidebar row hover: a step below the selected/pressed fill, so
@@ -176,6 +222,7 @@ export global Theme {
     // Right edge of the sidebar pane: tone alone sets it apart, as Windows 11
     // Settings does.
     out property <color> sidebar-edge: hc ? sc.window-text
+        : classic ? (dark ? #0000008c : #00000021)
         : transparent;
     out property <color> scrim: hc ? transparent
         : #00000080;
@@ -186,10 +233,12 @@ export global Theme {
     // GroupBox and GlassSurface. A lit rim in WinUI's ControlElevationBorder shape:
     // a brighter top edge in dark mode, a deeper bottom edge in light mode.
     out property <brush> card-border: hc ? sc.window-text
+        : classic ? separator
         : dark
             ? @linear-gradient(180deg, #ffffff26 0%, #ffffff12 14%, #ffffff12 100%)
             : @linear-gradient(180deg, #0000000f 0%, #00000014 80%, #00000029 100%);
     out property <RimGradient> card-border-stops: hc ? { angle: 180deg, c0: sc.window-text, c1: sc.window-text, p1: 0.5, c2: sc.window-text, p2: 0.5, c3: sc.window-text }
+        : classic ? { angle: 180deg, c0: separator, c1: separator, p1: 0.5, c2: separator, p2: 0.5, c3: separator }
         : dark
             ? { angle: 180deg, c0: #ffffff26, c1: #ffffff12, p1: 0.14, c2: #ffffff12, p2: 1.0, c3: #ffffff12 }
             : { angle: 180deg, c0: #0000000f, c1: #00000014, p1: 0.8, c2: #00000014, p2: 0.8, c3: #00000029 };
@@ -198,11 +247,17 @@ export global Theme {
     out property <color> switch-on-bg: accent-fill;
     out property <color> pill-primary-bg: accent-fill;
     out property <color> pill-bg: hc ? sc.button-face
+        : classic ? (dark ? #47474c : #ffffff)
         : group-alt;
     // Hairline around a secondary button. In light Cinder its fill is only
     // 1.02:1 on the window, so the edge is what shows a button is there.
     out property <color> pill-edge: hc ? sc.button-text
+        : classic ? (dark ? #00000073 : #00000038)
         : dark ? #ffffff24 : #00000026;
+    // A raised key of Classic: under the pointer, the light on its top edge, its shadow.
+    out property <color> key-hover: hc ? sc.button-face : dark ? #515157 : #f6f6f8;
+    out property <color> key-top: hc ? transparent : dark ? #ffffff24 : #ffffff;
+    out property <color> key-drop: hc ? transparent : dark ? #00000066 : #0000002b;
     out property <color> knob: hc ? sc.button-text
         : #ffffff;
     // Knob of an on switch: it sits on `accent-fill`, so it takes the
@@ -213,7 +268,7 @@ export global Theme {
     // dot carries the 3:1 the thumb needs, so the disc is dark in dark
     // mode (the lifted accent would vanish on a white disc).
     out property <color> slider-thumb: hc ? sc.window
-        : dark ? #454545 : knob;
+        : dark && !classic ? #454545 : knob;
     out property <color> knob-pressed: hc ? sc.button-text
         : knob;
     out property <color> knob-shadow: hc ? transparent
@@ -221,6 +276,7 @@ export global Theme {
     out property <color> knob-ring: hc ? sc.button-text
         : #00000022;
     out property <color> segment-sel: hc ? sc.window
+        : classic ? pill-bg
         : group;
     out property <color> segment-shadow: hc ? transparent
         : #00000026;
@@ -252,14 +308,17 @@ export global Theme {
     // same rule as `accent-text`. The raw fills are too light for text on a
     // light surface (green 2.2:1, orange 2.1:1 on white).
     out property <color> success-text: hc ? sc.window-text
+        : classic ? (dark ? #74d897 : #1c7a3e)
         : dark
         ? oklch(max(success.to-oklch().lightness, 0.83), success.to-oklch().chroma, success.to-oklch().hue)
         : oklch(min(success.to-oklch().lightness, 0.45), success.to-oklch().chroma, success.to-oklch().hue);
     out property <color> warning-text: hc ? sc.window-text
+        : classic ? (dark ? #f3bd63 : #8a5300)
         : dark
         ? oklch(max(warning.to-oklch().lightness, 0.83), warning.to-oklch().chroma, warning.to-oklch().hue)
         : oklch(min(warning.to-oklch().lightness, 0.45), warning.to-oklch().chroma, warning.to-oklch().hue);
     out property <color> danger-text: hc ? sc.window-text
+        : classic ? (dark ? #ffa198 : #b3261e)
         : dark
         ? oklch(max(danger.to-oklch().lightness, 0.83), danger.to-oklch().chroma, danger.to-oklch().hue)
         : oklch(min(danger.to-oklch().lightness, 0.45), danger.to-oklch().chroma, danger.to-oklch().hue);
@@ -276,10 +335,10 @@ export global Theme {
     out property <length> r-window: 8px;
     out property <length> r-window-small: 4px;
     // Cards sit well inside DWM's 8px window corner.
-    out property <length> r-group: 12px;
+    out property <length> r-group: classic ? 10px : 12px;
     out property <length> r-hero: 14px;
-    out property <length> r-control: 8px;
-    out property <length> r-popup: 12px;
+    out property <length> r-control: classic ? 7px : 8px;
+    out property <length> r-popup: classic ? 10px : 12px;
 
     // --- Density (phase F) ---
     // `compact: true` takes 4px off every fixed control, item and bar
@@ -294,8 +353,9 @@ export global Theme {
     // and rows 56px (Apple HIG 44pt, Material 48dp targets). It wins over
     // `compact`. Mobile parts in mobile.slint use it; set it once at start
     // on touch-first devices (Android, small touch screens).
+    // Classic is always as dense as `compact`, unless `touch` is on.
     in-out property <bool> touch: false;
-    out property <length> density-cut: touch ? -12px : compact ? 4px : 0px;
+    out property <length> density-cut: touch ? -12px : compact || classic ? 4px : 0px;
     // Buttons, fields, combo boxes, search, number box (32 / 28 / 44px).
     out property <length> h-control: 32px - density-cut;
     // Sidebar items, list items, table rows (36 / 32 / 48px).
@@ -341,13 +401,13 @@ export global Theme {
     // (was 12.5; 12.5px blurred at 100% scaling).
     // Sizes at 100% text size; `text-scale` multiplies all of them.
     private property <float> ts: clamp(text-scale, 1.0, 2.25) * font-scale;
-    out property <length> fs-title-large: 40px * ts;
-    out property <length> fs-display: 28px * ts;
-    out property <length> fs-subtitle: 20px * ts;
-    out property <length> fs-page: 20px * ts;
-    out property <length> fs-title: 18px * ts;
-    out property <length> fs-body: 14px * ts;
-    out property <length> fs-heading: 14px * ts;
+    out property <length> fs-title-large: (classic ? 34px : 40px) * ts;
+    out property <length> fs-display: (classic ? 24px : 28px) * ts;
+    out property <length> fs-subtitle: (classic ? 17px : 20px) * ts;
+    out property <length> fs-page: (classic ? 17px : 20px) * ts;
+    out property <length> fs-title: (classic ? 15px : 18px) * ts;
+    out property <length> fs-body: (classic ? 13px : 14px) * ts;
+    out property <length> fs-heading: (classic ? 13px : 14px) * ts;
     out property <length> fs-sub: 12px * ts;
     out property <length> fs-caption: 12px * ts;
     // How much taller one line of body text gets at the current text size.

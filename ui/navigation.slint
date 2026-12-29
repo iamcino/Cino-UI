@@ -211,7 +211,7 @@ export component SidebarItem {
                 SmoothRect {
                     width: parent.width;
                     height: parent.height;
-                    fill: Material.fill;
+                    fill: Material.trace;
                 }
             }
         }
@@ -238,7 +238,7 @@ export component SidebarItem {
             if !root.compact: Text {
                 text: root.text;
                 font-size: Theme.fs-body;
-                font-weight: root.selected ? 600 : 400;
+                font-weight: root.selected ? (Theme.classic ? 500 : 600) : 400;
                 vertical-alignment: center;
                 color: Material.ink;
                 horizontal-stretch: 1;
@@ -247,7 +247,7 @@ export component SidebarItem {
             if !root.compact && root.badge != "": Text {
                 text: root.badge;
                 font-size: Theme.fs-sub;
-                font-weight: root.selected ? 600 : 400;
+                font-weight: root.selected ? (Theme.classic ? 500 : 600) : 400;
                 vertical-alignment: center;
                 horizontal-stretch: 0;
                 color: root.selected ? Material.ink : Material.ink2;
@@ -827,7 +827,7 @@ export component Splitter {
     Rectangle {
         x: (parent.width - self.width) / 2;
         width: fs.has-focus || ta.pressed ? 2px : 1px;
-        background: fs.has-focus || ta.pressed || ta.has-hover ? Material.fill : Theme.separator;
+        background: fs.has-focus || ta.pressed || ta.has-hover ? Material.trace : Theme.separator;
     }
     ta := TouchArea {
         mouse-cursor: ew-resize;

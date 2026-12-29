@@ -613,6 +613,38 @@ export enum UpdateState {
     failed,
 }
 
+// The one button that updates at once. Put it where the main window always shows it, only
+// while a version waits, and do the whole update from `update`: download, check, install.
+// It never opens a web page. It keeps its size from the first press to the end.
+export component UpdateButton {
+    in property <UpdateState> state: UpdateState.available;
+    in property <string> version;
+    // 0 to 1 while downloading.
+    in property <float> progress: 0;
+    in property <bool> enabled: true;
+    // Start, or try again.
+    callback update();
+    // The new version is on the disk: close and open it.
+    callback reopen();
+    out property <bool> has-focus: key.has-focus;
+    public function take-focus() { key.take-focus(); }
+    min-width: max(148px, key.min-width);
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    key := MaterialButton {
+        width: 100%;
+        height: 100%;
+        primary: true;
+        pale: true;
+        enabled: root.enabled;
+        text: root.state == UpdateState.ready ? Lang.t("Mở lại để dùng ", "Reopen in ") + root.version
+            : root.state == UpdateState.failed ? Lang.t("Thử cập nhật lại", "Try the update again")
+            : Lang.t("Cập nhật ", "Update to ") + root.version;
+        progress: root.state == UpdateState.downloading ? clamp(root.progress, 0, 1) : -1;
+        clicked => { if (root.state == UpdateState.ready) { root.reopen(); } else { root.update(); } }
+    }
+}
+
 // What to say when a new version is there. It lives inside a panel the user
 // opened; it never opens by itself. The words can be replaced.
 export component UpdateBlock {

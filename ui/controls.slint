@@ -10,6 +10,7 @@
 import { Material, MaterialPart, MaterialSurface, MaterialField, MaterialSheet, MaterialTick, KeyFace, DropSpot } from "material.slint";
 import { Theme } from "theme.slint";
 import { SmoothRect } from "smooth.slint";
+import { ClassicKey, ClassicArrows } from "classic.slint";
 import { Motion, Curves } from "motion.slint";
 import { InputModality, FocusRing } from "focus.slint";
 import { Icon, IconData, Cino } from "icons.slint";
@@ -66,7 +67,9 @@ export component Checkbox {
                     touch-y: clamp(ta.pressed-y - (root.height - self.height) / 2, 0px, self.height);
                 }
                 // Off: the outline carries the 3:1 edge (WCAG 1.4.11).
-                if !Material.drawn: SmoothRect {
+                if Theme.crafted && root.on: ClassicKey { x: 2px; y: 2px; width: 16px; height: 16px; radius: 4.5px; solid: true; down: ta.pressed; }
+                if Theme.crafted && !root.on: SmoothRect { x: 2px; y: 2px; width: 16px; height: 16px; radius: 4.5px; fill: Theme.field-bg; stroke: ta.has-hover ? Material.ink2 : Theme.control-off-ring; stroke-width: 1px; }
+                if !Material.drawn && !Theme.crafted: SmoothRect {
                     width: parent.width;
                     height: parent.height;
                     radius: 4px;
@@ -77,8 +80,8 @@ export component Checkbox {
                     animate fill { duration: Motion.fast; easing: Curves.standard; }
                 }
                 if root.on && !Material.drawn: Icon {
-                    width: 16px;
-                    height: 16px;
+                    width: Theme.crafted ? 13px : 16px;
+                    height: Theme.crafted ? 13px : 16px;
                     icon: root.indeterminate ? Cino.minus : Cino.check;
                     color: Material.on-fill;
                     stroke-width: 2px;
@@ -179,7 +182,8 @@ export component ComboBox {
         // It opens a list, so it is a key and not a field; in ink a line.
         if Material.drawn && !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.key; radius: Material.r-small + 2px; seed: 11; press: ta.pressed ? 1 : 0; }
         if Material.ink-kind: MaterialField { width: 100%; height: 100%; hover: ta.has-hover; }
-        if !Material.drawn: SmoothRect {
+        if Theme.crafted: ClassicKey { width: 100%; height: 100%; hover: ta.has-hover; down: ta.pressed || root.popup-focused; }
+        if !Material.drawn && !Theme.crafted: SmoothRect {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
@@ -189,7 +193,7 @@ export component ComboBox {
         }
         HorizontalLayout {
             padding-left: 10px;
-            padding-right: 8px;
+            padding-right: Theme.crafted ? 5px : 8px;
             spacing: Theme.sp-2;
             Text {
                 horizontal-stretch: 1;
@@ -202,7 +206,8 @@ export component ComboBox {
             }
             VerticalLayout {
                 alignment: center;
-                Icon { icon: Fluent.chevron-down; width: 16px; height: 16px; color: Material.ink2; }
+                if Theme.crafted: ClassicArrows { }
+                if !Theme.crafted: Icon { icon: Fluent.chevron-down; width: 16px; height: 16px; color: Material.ink2; }
             }
         }
     }
@@ -262,7 +267,7 @@ export component ComboBox {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-popup;
-            fill: Theme.toast-bg;
+            fill: Theme.crafted ? Theme.popup-bg : Theme.toast-bg;
             stroke: Theme.separator;
             stroke-width: 1px;
             shadow-blur: 16px;
@@ -336,7 +341,7 @@ export component ComboBox {
                     width: 3px;
                     height: 16px;
                     border-radius: 1.5px;
-                    background: Material.fill;
+                    background: Material.trace;
                 }
                 Text {
                     x: 12px;
@@ -392,9 +397,9 @@ export component SearchBox {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
-            fill: Theme.group-alt;
-            stroke: input.has-focus ? Material.fill : Theme.control-off-ring;
-            stroke-width: 1px;
+            fill: Theme.field-bg;
+            stroke: input.has-focus ? Material.trace : Theme.control-off-ring;
+            stroke-width: Theme.crafted && input.has-focus ? 2px : 1px;
         }
         FocusRing { focused: input.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
     }
@@ -733,7 +738,7 @@ export component SelectorBar {
             width: root.mark-width;
             height: 3px;
             border-radius: 1.5px;
-            background: Material.fill;
+            background: Material.trace;
             animate x, width { duration: root.glides ? Motion.slow : 0ms; easing: Curves.decelerate; }
         }
         spot := DropSpot {
@@ -884,9 +889,9 @@ export component NumberBox {
             width: parent.width;
             height: parent.height;
             radius: Theme.r-control;
-            fill: Theme.group-alt;
-            stroke: input.has-focus ? Material.fill : Theme.control-off-ring;
-            stroke-width: 1px;
+            fill: Theme.field-bg;
+            stroke: input.has-focus ? Material.trace : Theme.control-off-ring;
+            stroke-width: Theme.crafted && input.has-focus ? 2px : 1px;
         }
         FocusRing { focused: input.has-focus; x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; }
     }

@@ -24,6 +24,9 @@ import contrast  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 THEME = ROOT / "ui" / "theme.slint"
 OUT = ROOT / "web" / "tokens.css"
+# Classic (`Theme.classic`): the colours go between two marks, the rest is written by hand.
+CLASSIC = ROOT / "web" / "classic.css"
+CLASSIC_MARKS = ("/* tokens: written by tools/web_tokens.py from ui/theme.slint */", "/* end of tokens */")
 
 # Colour tokens a web page uses (the rest are Slint control internals).
 COLORS = [
@@ -51,6 +54,12 @@ LENGTHS = [
     "fs-title-large", "fs-display", "fs-subtitle", "fs-page", "fs-title",
     "fs-body", "fs-heading", "fs-sub", "fs-caption",
 ]
+CLASSIC_ACCENT = ACCENT_COLORS + ["accent-top", "accent-ring", "accent-mark", "accent-pale", "accent-pale-hover"]
+CLASSIC_COLORS = COLORS + CLASSIC_ACCENT[len(ACCENT_COLORS):] + [
+    "control-off", "field-bg", "popup-bg", "sidebar-edge", "switch-off-bg", "key-hover", "key-top", "key-drop",
+]
+# The five names keep their hue; Classic has them in depths that carry white words.
+CLASSIC_NAMES = ("blue", "green", "orange", "pink", "purple")
 FLOATS = ["lh-title", "lh-body", "lh-sub"]
 
 
@@ -65,8 +74,8 @@ def _num(v: float) -> str:
     return f"{v:g}"
 
 
-def scope(model, dark: bool, accent: str | None = None):
-    inputs = {"family": 0, "dark": dark}
+def scope(model, dark: bool, accent: str | None = None, classic: bool = False):
+    inputs = {"dark": dark, "classic": classic}
     if accent:
         inputs["accent"] = contrast.Color(*contrast.parse_hex(accent))
     return model.bind(**inputs)
@@ -138,6 +147,39 @@ def render(text: str) -> str:
     return "\n".join(out)
 
 
+def classic_tokens(text: str) -> str:
+    model = contrast.ThemeModel(text)
+    # Twice, so that it weighs as much as the accents of tokens.css, which it follows.
+    root = ':root[data-look="classic"][data-look]'
+    accents = [css_color(c) for c in scope(model, True, classic=True)["accents"]]
+    dark, light = (scope(model, d, accents[0], True) for d in (True, False))
+    out = [f"{root} {{"]
+    out += [f"  --cino-{n}: {_num(dark[n])}px;" for n in LENGTHS]
+    out += ["  color-scheme: dark;", "}"]
+    out += block(f'{root}, {root}[data-theme="dark"]', dark, CLASSIC_COLORS)
+    out += block(f'{root}[data-theme="light"]', light, CLASSIC_COLORS)
+    out[-1:-1] = ["  color-scheme: light;"]
+    out += ["@media (prefers-color-scheme: light) {"]
+    out += block(f"{root}:not([data-theme])", light, CLASSIC_COLORS, "  ")
+    out[-1:-1] = ["    color-scheme: light;"]
+    out += ["}"]
+    for name, accent in list(zip(CLASSIC_NAMES, accents))[1:]:
+        d, l = scope(model, True, accent, True), scope(model, False, accent, True)
+        at = f'{root}[data-accent="{name}"]'
+        out += block(f'{at}, {at}[data-theme="dark"]', d, CLASSIC_ACCENT)
+        out += block(f'{at}[data-theme="light"]', l, CLASSIC_ACCENT)
+        out += ["@media (prefers-color-scheme: light) {"]
+        out += block(f"{at}:not([data-theme])", l, CLASSIC_ACCENT, "  ")
+        out += ["}"]
+    return "\n".join(out)
+
+
+def with_classic(css: str, text: str) -> str:
+    start, end = CLASSIC_MARKS
+    head, rest = css.split(start, 1)
+    return f"{head}{start}\n{classic_tokens(text)}\n{end}{rest.split(end, 1)[1]}"
+
+
 def selftest() -> int:
     text = THEME.read_text(encoding="utf-8")
     css = render(text)
@@ -151,6 +193,9 @@ def selftest() -> int:
     for name in ACCENTS:
         if name != "blue":
             assert f'data-accent="{name}"' in css, name
+    classic = with_classic("a" + CLASSIC_MARKS[0] + "old" + CLASSIC_MARKS[1] + "b", text)
+    assert classic.startswith("a") and classic.endswith("b") and "old" not in classic
+    assert "--cino-accent: #1a66e0;" in classic and "--cino-key-top:" in classic
     print("web_tokens selftest PASS")
     return 0
 
@@ -159,8 +204,13 @@ def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if "--selftest" in argv:
         return selftest()
-    css = render(THEME.read_text(encoding="utf-8"))
+    text = THEME.read_text(encoding="utf-8")
+    css, old = render(text), CLASSIC.read_text(encoding="utf-8")
+    classic = with_classic(old, text)
     if "--check" in argv:
+        if old != classic:
+            print("web_tokens: web/classic.css is stale; run python tools/web_tokens.py", file=sys.stderr)
+            return 1
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != css:
             print("web_tokens: web/tokens.css is stale; run python tools/web_tokens.py", file=sys.stderr)
             return 1
@@ -168,6 +218,7 @@ def main(argv=None) -> int:
         return 0
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(css, encoding="utf-8", newline="\n")
+    CLASSIC.write_text(classic, encoding="utf-8", newline="\n")
     print(f"web_tokens: wrote {OUT.relative_to(ROOT)}")
     return 0
 

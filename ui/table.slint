@@ -67,7 +67,7 @@ component HeaderCell {
             text: root.column.title;
             color: root.order != SortOrder.none ? Material.ink : Material.ink2;
             font-size: Theme.fs-sub;
-            font-weight: 600;
+            font-weight: Theme.classic ? (root.order != SortOrder.none ? 500 : 400) : 600;
             vertical-alignment: center;
             overflow: elide;
         }
@@ -297,7 +297,7 @@ export component DataTable inherits Rectangle {
                         height: parent.height - 2px;
                         y: 1px;
                         border-radius: root.row-radius;
-                        background: i == root.current-row && !root.selectable ? Material.chosen
+                        background: i == root.current-row && !root.selectable ? (Theme.crafted ? Theme.accent-fill : Material.chosen)
                             : rta.has-hover ? Material.hover : transparent;
                         border-color: i == root.current-row ? Theme.sel-outline : transparent;
                         border-width: Theme.high-contrast ? 1px : 0px;
@@ -353,8 +353,9 @@ export component DataTable inherits Rectangle {
                                 height: parent.height;
                                 column: column;
                                 text: c < row.length ? row[c] : "";
-                                font-weight: c == 0 && i == root.current-row ? 600 : 400;
-                                color: c == 0 || c == root.weight-column ? Material.ink : Material.ink2;
+                                font-weight: c == 0 && i == root.current-row ? (Theme.classic ? 500 : 600) : 400;
+                                // Classic fills the current row with the accent.
+                                color: Theme.crafted && i == root.current-row && !root.selectable ? Theme.on-accent : c == 0 || c == root.weight-column ? Material.ink : Material.ink2;
                             }
                             if c == root.weight-column && i < root.weights.length: Rectangle {
                                 property <length> room: parent.width - 2 * Theme.sp-3;

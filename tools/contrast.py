@@ -32,6 +32,9 @@ Gates (exit 1 when any misses):
     dot on its thumb, status inks on the track, focus ring, 3:1.
   Sweep: every Oklch hue, chroma and lightness as the accent, Cinder roles
     on-accent / accent-fill / accent-text, so an app's own accent is safe.
+  Classic (`Theme.classic`): the same text and status roles, white on both ends of the
+    accent key, words on a pale key, marks and field edges 3:1, for its five accents
+    and for the sweep.
   Contrast themes (Windows High Contrast, Aquatic and Desert):
     every text role on every surface 4.5:1, edges, focus ring,
     selection outline and knobs 3:1, and every surface the system window
@@ -719,6 +722,49 @@ def check_accent_sweep(model, report):
             report.gate(f"sweep cinder {mode} {label} worst {accent!r}"[:-2], r, floor)
 
 
+def check_classic(model, report):
+    """Classic: the sheets, the keys and every accent, light and dark."""
+    curated = model.bind(classic=True)["accents"]
+    sweep = [from_oklch(light, chroma, hue) for hue in range(0, 360, 10)
+             for chroma in (0.0, 0.04, 0.12, 0.2, 0.3) for light in (0.3, 0.55, 0.7, 0.95)]
+    sheets = ("window-bg", "sidebar-bg", "group", "group-alt", "popup-bg", "field-bg", "pill-bg")
+    for dark in (True, False):
+        mode = "dark" if dark else "light"
+        scope = model.bind(classic=True, dark=dark)
+        page = scope["window-bg"].rgb
+        for bg in sheets:
+            under = _over(scope[bg], page)
+            for fg in ("label", "label2"):
+                report.gate(f"classic {mode} {fg} on {bg}", _on(scope, fg, under), AA_FLOOR)
+        for bg in ("window-bg", "group", "field-bg"):
+            report.gate(f"classic {mode} control-off-ring on {bg}",
+                        _on(scope, "control-off-ring", _over(scope[bg], page)), NON_TEXT_FLOOR)
+        report.gate(f"classic {mode} knob on switch-off-bg", _on(scope, "knob", scope["switch-off-bg"].rgb), NON_TEXT_FLOOR)
+        for ink in ("success-text", "warning-text", "danger-text"):
+            for bg in ("window-bg", "group", "popup-bg"):
+                report.gate(f"classic {mode} {ink} on {bg}", _on(scope, ink, _over(scope[bg], page)), AA_FLOOR)
+        report.info(f"classic {mode} pill-edge on window-bg", _on(scope, "pill-edge", page))
+        for tag, accents in (("accents", curated), ("sweep", sweep)):
+            worst = {}
+            for accent in accents:
+                s = model.bind(classic=True, dark=dark, accent=accent)
+                pairs = [("on-accent", "accent-fill", AA_FLOOR), ("on-accent", "accent-top", AA_FLOOR),
+                         ("accent-text", "accent-pale", AA_FLOOR), ("accent-text", "accent-pale-hover", AA_FLOOR)]
+                pairs += [("accent-text", bg, AA_FLOOR) for bg in ("window-bg", "sidebar-bg", "group", "group-alt", "popup-bg")]
+                pairs += [("accent-mark", bg, NON_TEXT_FLOOR) for bg in ("window-bg", "group", "field-bg", "control-off")]
+                for fg, bg, floor in pairs:
+                    r = _on(s, fg, _over(s[bg], page))
+                    if (fg, bg) not in worst or r < worst[fg, bg][0]:
+                        worst[fg, bg] = (r, floor, accent)
+                # The icon of a chosen row in the sidebar.
+                chosen = _over(s["sidebar-sel"], s["sidebar-bg"].rgb)
+                r = _on(s, "accent-text", chosen)
+                if ("accent-text", "a chosen row") not in worst or r < worst["accent-text", "a chosen row"][0]:
+                    worst["accent-text", "a chosen row"] = (r, AA_FLOOR, accent)
+            for (fg, bg), (r, floor, accent) in worst.items():
+                report.gate(f"classic {mode} {tag} {fg} on {bg} worst {accent!r}"[:-2], r, floor)
+
+
 def check_glass(text, report):
     """Glass that lets the desktop through: the ground, then a card on it, at every step
     of `Material.clarity` over every backdrop."""
@@ -796,6 +842,8 @@ def run_theme(text, material=None):
             check_glass(material, report)
         check_accent_roles(model, report)
         check_accent_sweep(model, report)
+        if "classic" in model.props:
+            check_classic(model, report)
         check_high_contrast(model, report)
     except (KeyError, ValueError, TypeError, AttributeError) as err:
         return 2, lines + [f"config: cannot evaluate theme: {err!r}"]

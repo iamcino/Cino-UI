@@ -205,6 +205,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `ModeCard` | Đầu cửa sổ nhỏ: chế độ bằng chữ lớn và `KeyPicker`; `note` nói điều đang cản trở, `scene: false` bỏ đường viền trang trí |
 | `MaterialRow`, `MaterialOption` | Hàng có icon, tên và giá trị; `glyph` nhận icon của `Glyphs`, ấm lên theo con trỏ; `expandable` mở các lựa chọn ngay tại chỗ, Esc đóng lại |
 | `TrayPanel` | Bảng nhỏ cạnh icon khay: trạng thái, các chế độ và hàng đặt bên trong; Esc gọi `dismissed` |
+| `UpdateButton` | Một nút cập nhật ngay: `version`, `state`, `progress`. Giữ nguyên bề rộng từ lúc bấm tới lúc xong; `update` tải và cài, `reopen` mở lại app. Chỉ hiện khi có bản mới |
 | `UpdateBlock`, `UpdateState` | Có bản mới: bản nào, nặng bao nhiêu, có gì mới, tiến trình trong nút, mở lại, hoặc vì sao lỗi. `failed-title` và `can-retry: false` dùng khi lỗi không phải do tải về |
 | `MaterialPicker`, `MaterialChoice` | Chọn chất liệu bằng cách nhìn logo của app trong từng loại |
 | `SetupLayout`, `SetupState`, `SetupStage` | Bộ cài một màn hình (760x500): cài, cập nhật, lỗi, gỡ, với cảnh lớn lên theo tiến trình. Nối bằng `bind_setup!`, xem [Bộ cài](setup.md) |
@@ -268,6 +269,8 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `AccentPicker` | Hàng ô chọn màu nhấn; có ô "Tự động" khi biết màu nhấn của hệ thống |
 | `AppearanceGroup` | Nhóm Giao diện: độ trong của kính (khi kính đang nhìn xuyên ra desktop), nền mờ (`show-frosted`), chế độ màu, màu nhấn, ngôn ngữ (mỗi mục có "Tự động" khi app cho kit biết giá trị của hệ thống, `bootstrap!` tự làm trên Windows) |
 | `AccentLogo` | Logo theo màu nhấn, ô nền tự đổi theo chủ đề; `follow-theme: false` giữ ô than cố định |
+| `IconTile` | Ô vuông màu với icon trắng hoặc một, hai chữ cái: `icon`, `letters`, `tone`, `size`. Chọn `tone` đậm để chữ trắng đọc được |
+| `ClassicKey`, `ClassicKnob`, `ClassicSwitch`, `ClassicArrows` | Các mảnh của Classic, dùng khi app tự viết control. Xem [Classic](theming.md#classic) |
 | `GlassSurface` | Nền thẻ dùng chung: làm bằng chất liệu đang dùng, hoặc thẻ đặc ở Cinder. `GroupBox`, `StatTile` và `SummaryCard` dựng trên nó |
 | `SmoothRect` | Hình tròn, viên thuốc hoặc chữ nhật bo góc có mép mịn trên mọi renderer. Có `fill`, `stroke`, `radius`, bóng (`shadow-*`) và viền chuyển màu (`rim-stops`). Đừng đặt vào từng dòng của danh sách dài, vì mỗi cái tạo nhiều phần tử con |
 | `AppearanceEvents` | Global nối `AppearanceGroup` với Rust: lựa chọn "Tự động", giá trị của hệ thống, và báo khi có thay đổi. `bootstrap!` dùng nó. Xem [Bắt đầu](getting-started.md) |

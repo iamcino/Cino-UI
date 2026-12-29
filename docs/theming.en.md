@@ -16,6 +16,7 @@ Every colour, type size and spacing lives in the `Theme` global. An app sets a f
 | `dark` | on/off | `true` | Dark mode |
 | `accent` | colour | `#0a7aff` | Accent colour |
 | `font` | text | `"Inter"` | Font family |
+| `classic` | on/off | `false` | The Classic look, without a material. See [Classic](#classic) |
 | `compact` | on/off | `false` | Compact density: 28px buttons |
 | `touch` | on/off | `false` | Density for fingers: 44px buttons. Wins over `compact` |
 | `frosted` | on/off | `false` | Frosted background: Mica of Windows 11 |
@@ -65,6 +66,24 @@ Three easy mistakes:
 - **Status colours come in two forms.** `success`, `warning` and `danger` are for surfaces; add `-text` for text.
 
 The kit has five accents in `Theme.accents`: `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`. In Rust they are `cino_ui::color::ACCENTS`.
+
+## Classic
+
+Classic is a clean look that wears no material: white or charcoal sheets, keys raised a little with a light top edge, one deep accent always under white words, 28px buttons and 13px text. One line turns it on:
+
+```rust
+ui.global::<Theme>().set_classic(true);
+```
+
+Every component changes by itself and the materials rest: `Material.drawn` is `false`, no scene and no drop of glass is painted. Turn it off and the app has its material back, so Classic can stand beside the materials where people choose a look. It is off by default.
+
+- **Accent:** `Theme.accents` turns into five deep colours `#1a66e0`, `#1a7741`, `#b54a08`, `#c62a62`, `#8044cf`. An app with another colour gets it darkened until white words can be read on it.
+- **Bars and dots** without words on them take `Theme.accent-mark`, lighter than `accent-fill` in the dark.
+- **Density:** always as dense as `compact`, unless `touch` is on.
+- **Components of your own:** draw a button with `ClassicKey`, and a coloured square for a category or a service with `IconTile`. `Theme.crafted` tells whether the raised finish is drawn; a Windows contrast theme turns it off.
+- **An update waits:** put `UpdateButton` where the main window always shows it. A press downloads and installs at once; it opens no web page.
+
+The web version is `web/classic.css`, turned on with `<html data-look="classic">`.
 
 ## Sizes, spacing and corners
 
@@ -156,6 +175,7 @@ ui.global::<Motion>().set_reduced(!cino_ui::windows::is_animation_enabled());
 
 - primary or secondary text in Cinder is under 4.5:1;
 - text on the accent is under 4.5:1, for the five built-in accents and for every other hue;
-- the edge of a control is under 3:1.
+- the edge of a control is under 3:1;
+- the same floors in Classic are missed, white words on the light end of an accent button included, for its five accents and for every other hue.
 
 With glass that shows the desktop, text on a card reaches 4.5:1 over any wallpaper at every step of `Material.clarity`, see [Glass](glass.en.md).

@@ -16,6 +16,7 @@ Mọi màu, cỡ chữ và khoảng cách nằm trong global `Theme`. App chỉ 
 | `dark` | bật/tắt | `true` | Chế độ tối |
 | `accent` | màu | `#0a7aff` | Màu nhấn |
 | `font` | chuỗi | `"Inter"` | Phông chữ |
+| `classic` | bật/tắt | `false` | Giao diện Classic, không dùng chất liệu. Xem [Classic](#classic) |
 | `compact` | bật/tắt | `false` | Mật độ gọn: nút 28px |
 | `touch` | bật/tắt | `false` | Mật độ cho ngón tay: nút 44px. Mạnh hơn `compact` |
 | `frosted` | bật/tắt | `false` | Nền mờ: Mica của Windows 11 |
@@ -65,6 +66,24 @@ Ba điều dễ nhầm:
 - **Màu trạng thái có hai bản.** `success`, `warning`, `danger` cho nền; thêm `-text` khi dùng cho chữ.
 
 Kit có sẵn năm màu nhấn trong `Theme.accents`: `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`. Bên Rust là `cino_ui::color::ACCENTS`.
+
+## Classic
+
+Classic là giao diện phẳng, sạch, không mang chất liệu: nền trắng hoặc than, nút nổi nhẹ có mép trên sáng, một màu nhấn đậm luôn đi với chữ trắng, nút cao 28px và chữ 13px. Bật bằng một dòng:
+
+```rust
+ui.global::<Theme>().set_classic(true);
+```
+
+Khi bật, mọi component tự đổi và chất liệu nghỉ: `Material.drawn` là `false`, cảnh và giọt kính không vẽ. Tắt đi thì app trở lại chất liệu cũ, nên có thể đặt Classic cạnh các chất liệu trong ô chọn giao diện. Mặc định là tắt.
+
+- **Màu nhấn:** `Theme.accents` đổi sang năm sắc đậm `#1a66e0`, `#1a7741`, `#b54a08`, `#c62a62`, `#8044cf`. App đặt màu khác thì kit tự hạ độ sáng cho chữ trắng đọc được.
+- **Vạch và chấm** không có chữ ở trên dùng `Theme.accent-mark`, sáng hơn `accent-fill` ở bản tối.
+- **Mật độ:** luôn gọn như `compact`, trừ khi bật `touch`.
+- **Component riêng của app:** vẽ nút bằng `ClassicKey`, ô màu cho danh mục hay dịch vụ bằng `IconTile`. Hỏi `Theme.crafted` để biết phần nổi có được vẽ không; nó tắt khi Windows bật tương phản cao.
+- **Có bản cập nhật:** đặt `UpdateButton` ở chỗ cửa sổ chính luôn thấy. Bấm là tải và cài ngay, không mở trang web.
+
+Bản web nằm ở `web/classic.css`, bật bằng `<html data-look="classic">`.
 
 ## Cỡ, khoảng cách và bo góc
 
@@ -156,6 +175,7 @@ ui.global::<Motion>().set_reduced(!cino_ui::windows::is_animation_enabled());
 
 - chữ chính và chữ phụ của Cinder dưới 4,5:1;
 - chữ trên nền nhấn dưới 4,5:1, với cả năm màu có sẵn và mọi sắc độ khác;
-- biên của control dưới 3:1.
+- biên của control dưới 3:1;
+- các mức trên của Classic, tính cả chữ trắng ở đầu sáng của nút nhấn, với năm màu có sẵn và mọi sắc độ khác.
 
 Với kính nhìn xuyên ra desktop, chữ trên thẻ đạt 4,5:1 trên mọi hình nền ở mọi mức `Material.clarity`, xem [Kính](glass.md).

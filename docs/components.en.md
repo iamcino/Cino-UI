@@ -205,6 +205,7 @@ This page says what each component is for. The full list of properties is at the
 | `ModeCard` | The top of a small window: the mode in large words and its `KeyPicker`; `note` says what stands in the way, `scene: false` leaves out the trim |
 | `MaterialRow`, `MaterialOption` | Row with icon, name and value; `glyph` takes an icon of `Glyphs` that warms with the pointer; `expandable` opens it in place onto its options, Esc shuts it |
 | `TrayPanel` | Panel beside the tray icon: state, modes, and rows put inside; `dismissed` on Esc |
+| `UpdateButton` | One button that updates at once: `version`, `state`, `progress`. It keeps its width from the press to the end; `update` downloads and installs, `reopen` opens the app again. Show it only while a version waits |
 | `UpdateBlock`, `UpdateState` | A new version: what, how large, what is new, progress in the button, reopen, or why it failed. `failed-title` and `can-retry: false` are for a failure that is not the download |
 | `MaterialPicker`, `MaterialChoice` | Choose the material by the app's mark in each |
 | `SetupLayout`, `SetupState`, `SetupStage` | A setup on one screen (760x500): install, update, failure, removal, with a scene that grows with the progress. Connected by `bind_setup!`, see [Setup window](setup.en.md) |
@@ -268,6 +269,8 @@ This page says what each component is for. The full list of properties is at the
 | `AccentPicker` | Row of accent swatches; starts with "Auto" when the system's accent is known |
 | `AppearanceGroup` | Appearance group: how clear the glass is (while it shows the desktop), frosted background (`show-frosted`), colour mode, accent, language (each with "Auto" when the app hands the kit the system's value; `bootstrap!` does so on Windows) |
 | `AccentLogo` | Logo in the accent colour on a tile that follows the theme; `follow-theme: false` keeps the graphite tile |
+| `IconTile` | A coloured square with a white icon or one or two letters: `icon`, `letters`, `tone`, `size`. Choose a deep `tone` so that white can be read on it |
+| `ClassicKey`, `ClassicKnob`, `ClassicSwitch`, `ClassicArrows` | The pieces of Classic, for a control of your own. See [Classic](theming.en.md#classic) |
 | `GlassSurface` | The shared card surface: made of the material in use, or a solid card in Cinder. `GroupBox`, `StatTile` and `SummaryCard` are built on it |
 | `SmoothRect` | Circle, pill or rounded rectangle with a smooth edge on every renderer. Has `fill`, `stroke`, `radius`, a shadow (`shadow-*`) and a gradient edge (`rim-stops`). Keep it out of the rows of a long list, because each one creates many child elements |
 | `AppearanceEvents` | Global between `AppearanceGroup` and Rust: the Auto choices, the system's values, and a call when something changes. `bootstrap!` uses it. See [Getting started](getting-started.en.md) |

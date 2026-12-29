@@ -1,0 +1,163 @@
+// cino-ui: the finish of Classic (`Theme.classic`): the raised key, the switch, the small
+// knob and the coloured tile. Every control draws itself with these while Classic is on;
+// an app needs them only for a part of its own.
+
+import { Theme } from "theme.slint";
+import { Motion, Curves } from "motion.slint";
+import { SmoothRect } from "smooth.slint";
+import { Icon, IconData } from "icons.slint";
+
+// A raised key. It takes the size it is given and has no input of its own.
+export component ClassicKey inherits Rectangle {
+    // The accent under white words. One in a view.
+    in property <bool> solid: false;
+    // A pale accent under accent words: something good waits here, such as an update.
+    in property <bool> pale: false;
+    in property <bool> hover: false;
+    in property <bool> down: false;
+    in property <length> radius: Theme.r-control;
+    property <length> inner: max(0px, root.radius - 1px);
+    if !root.pale: SmoothRect {
+        width: 100%;
+        height: 100%;
+        radius: root.radius;
+        fill: root.solid ? (root.down ? Theme.accent-ring.mix(Theme.accent-fill, 0.5) : Theme.accent-fill)
+            : root.down ? Theme.group-alt : root.hover ? Theme.key-hover : Theme.pill-bg;
+        stroke: root.solid ? Theme.accent-ring : Theme.pill-edge;
+        stroke-width: 1px;
+        shadow-blur: root.down ? 0px : 2px;
+        shadow-offset-y: root.down ? 0px : 1px;
+        shadow-color: Theme.key-drop;
+        animate fill { duration: Motion.fast; easing: Curves.standard; }
+    }
+    // The light comes from above: a lighter top on the accent, a lit edge on both.
+    if root.solid && !root.pale && !root.down: Rectangle {
+        x: 1px;
+        y: 1px;
+        width: root.width - 2px;
+        height: root.height - 2px;
+        border-radius: root.inner;
+        background: root.hover ? Theme.accent-top : @linear-gradient(180deg, Theme.accent-top 0%, Theme.accent-fill 100%);
+    }
+    if !root.pale && !root.down: Rectangle {
+        x: root.radius * 0.7;
+        y: 1px;
+        width: root.width - 2 * self.x;
+        height: 1px;
+        background: root.solid ? #ffffff40 : Theme.key-top;
+    }
+    if root.pale: SmoothRect {
+        width: 100%;
+        height: 100%;
+        radius: root.radius;
+        fill: root.hover || root.down ? Theme.accent-pale-hover : Theme.accent-pale;
+        stroke: Theme.accent-text.with-alpha(0.4);
+        stroke-width: 1px;
+        animate fill { duration: Motion.fast; easing: Curves.standard; }
+    }
+}
+
+// The white knob of a switch and of a slider.
+export component ClassicKnob inherits Rectangle {
+    SmoothRect {
+        width: 100%;
+        height: 100%;
+        fill: Theme.knob;
+        stroke: #00000024;
+        stroke-width: 1px;
+        shadow-blur: 3px;
+        shadow-offset-y: 1px;
+        shadow-color: #00000050;
+    }
+}
+
+// The moving part of a switch. No input of its own.
+export component ClassicSwitch inherits Rectangle {
+    in property <bool> on;
+    in property <bool> down;
+    property <float> at: root.on ? 1 : 0;
+    animate at { duration: Motion.slow; easing: Curves.decelerate; }
+    SmoothRect {
+        width: 100%;
+        height: 100%;
+        fill: root.on ? Theme.accent-top : Theme.switch-off-bg;
+        animate fill { duration: Motion.base; easing: Curves.standard; }
+    }
+    ClassicKnob {
+        x: 2px + root.at * (root.width - self.width - 4px);
+        y: 2px;
+        width: root.height - 4px + (root.down ? 3px : 0px);
+        height: root.height - 4px;
+        animate width { duration: Motion.base; easing: Curves.decelerate; }
+    }
+}
+
+// The two small arrows on the accent at the end of a key that opens a list.
+export component ClassicArrows inherits Rectangle {
+    width: 18px;
+    height: 18px;
+    ClassicKey { width: 100%; height: 100%; solid: true; radius: 5px; }
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 18;
+        viewbox-height: 18;
+        commands: "M 6 7.4 L 9 4.4 L 12 7.4 M 6 10.6 L 9 13.6 L 12 10.6";
+        stroke: Theme.on-accent;
+        stroke-width: 1.6px;
+        fill: transparent;
+        stroke-line-cap: round;
+    }
+}
+
+// A coloured tile with a white glyph or up to two letters: a category, a service, a site.
+// Its colour is the app's own and must carry white (4.5:1), so give it a deep one. In a
+// contrast theme it is a plain outlined square.
+export component IconTile {
+    in property <IconData> icon;
+    // Letters when there is no icon.
+    in property <string> letters;
+    in property <color> tone: Theme.accent-fill;
+    in property <length> size: 24px;
+    width: root.size;
+    height: root.size;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    property <length> corner: root.size * 0.26;
+    SmoothRect {
+        width: 100%;
+        height: 100%;
+        radius: root.corner;
+        fill: Theme.high-contrast ? Theme.group : root.tone;
+        stroke: Theme.high-contrast ? Theme.label : #00000024;
+        stroke-width: 1px;
+        shadow-blur: Theme.high-contrast ? 0px : 2px;
+        shadow-offset-y: Theme.high-contrast ? 0px : 1px;
+        shadow-color: Theme.key-drop;
+    }
+    if !Theme.high-contrast: Rectangle {
+        x: 1px;
+        y: 1px;
+        width: root.width - 2px;
+        height: root.height - 2px;
+        border-radius: root.corner - 1px;
+        background: @linear-gradient(170deg, #ffffff1f 0%, #ffffff00 70%);
+    }
+    if !Theme.high-contrast: Rectangle { x: root.corner * 0.8; y: 1px; width: root.width - 2 * self.x; height: 1px; background: #ffffff5a; }
+    if root.letters == "": Icon {
+        width: root.size * 0.62;
+        height: root.size * 0.62;
+        icon: root.icon;
+        color: Theme.high-contrast ? Theme.label : #ffffff;
+    }
+    if root.letters != "": Text {
+        width: 100%;
+        height: 100%;
+        text: root.letters;
+        color: Theme.high-contrast ? Theme.label : #ffffff;
+        font-size: root.size * 0.46;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}

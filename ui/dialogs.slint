@@ -207,7 +207,7 @@ component ListItem {
             fill: root.highlighted ? Material.fill.with-alpha(0.18)
                 : fs.has-focus ? Material.chosen
                 : ta.has-hover ? Material.chosen.with-alpha(0.5) : transparent;
-            stroke: Material.fill;
+            stroke: Material.trace;
             stroke-width: fs.has-focus ? 1px : 0px;
         }
     }
@@ -795,7 +795,7 @@ export component CountdownPill inherits Rectangle {
                             width: parent.width;
                             height: parent.height;
                             radius: 3px;
-                            fill: root.left-seconds <= 0 ? Theme.danger-text : Material.fill;
+                            fill: root.left-seconds <= 0 ? Theme.danger-text : Material.trace;
                         }
                     }
                 }

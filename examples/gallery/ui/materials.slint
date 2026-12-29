@@ -4,7 +4,7 @@
 import {
     Theme, Lang, Fluent, Page, GroupBox, Segmented, Switch, ToggleRow, PillButton, SelectorBar, ContextMenu,
     Material, MaterialGround, MaterialSurface, MaterialKey, MaterialButton, MaterialSwitch, Glyphs,
-    KeyPicker, ModeCard, MaterialRow, MaterialOption, TrayPanel, UpdateBlock, UpdateState,
+    KeyPicker, ModeCard, MaterialRow, MaterialOption, TrayPanel, UpdateBlock, UpdateButton, IconTile, UpdateState,
     DropArea, RollingNumber, SplitBar, TickMeter, StateCard,
 } from "@cino-ui";
 
@@ -103,6 +103,13 @@ export component MaterialsPage inherits Page {
                 VerticalLayout { alignment: center; MaterialButton { text: Lang.t("Lưu", "Save"); primary: true; clicked => { root.status("save"); } } }
                 VerticalLayout { alignment: center; MaterialButton { text: Lang.t("Đang lưu", "Saving"); primary: true; progress: 0.46; } }
                 VerticalLayout { alignment: center; MaterialButton { text: Lang.t("Hủy", "Cancel"); enabled: false; } }
+            }
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                VerticalLayout { alignment: center; UpdateButton { version: "1.2.3"; state: root.update; progress: root.done; update => { root.done = 0; root.update = UpdateState.downloading; } reopen => { root.update = UpdateState.available; } } }
+                VerticalLayout { alignment: center; IconTile { icon: Fluent.folder; tone: #1a7741; size: 28px; } }
+                VerticalLayout { alignment: center; IconTile { letters: "G"; tone: #b54a08; size: 28px; } }
             }
             HorizontalLayout {
                 alignment: start;
