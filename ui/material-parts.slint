@@ -824,28 +824,35 @@ export component MaterialPicker {
     }
     // Narrower cells let five choices share a small card.
     in property <length> cell: root.art-size + 40px;
-    width: root.choices.length * (root.cell + 8px) - 8px;
-    height: root.art-size + 50px + Theme.line-grow;
+    // How many stand in a row; 0 puts all in one. Many looks need two rows in a narrow sheet.
+    in property <int> columns: 0;
+    property <int> across: max(1, root.columns > 0 ? min(root.columns, root.choices.length) : root.choices.length);
+    property <length> tall: root.art-size + 50px + Theme.line-grow;
+    function column-of(i: int) -> int { return Math.mod(i, root.across); }
+    function row-of(i: int) -> int { return floor(i / root.across); }
+    width: root.across * (root.cell + 8px) - 8px;
+    height: ceil(max(1, root.choices.length) / root.across) * (root.tall + 8px) - 8px;
     opacity: root.enabled ? 1 : 0.45;
     animate opacity { duration: Motion.base; }
     accessible-role: radio-group;
     accessible-label: root.label;
     accessible-enabled: root.enabled;
     if root.choices.length > 0 && !Material.ink-kind: MaterialSurface {
-        x: root.current * (root.cell + 8px);
+        x: root.column-of(root.current) * (root.cell + 8px);
+        y: root.row-of(root.current) * (root.tall + 8px);
         width: root.cell;
-        height: root.height;
+        height: root.tall;
         part: MaterialPart.well;
         seed: 8;
-        animate x { duration: Motion.slow; easing: Curves.decelerate; }
+        animate x, y { duration: Motion.slow; easing: Curves.decelerate; }
     }
     // Ink has no boxes: a stroke under the name.
     if root.choices.length > 0 && Material.ink-kind: MaterialRule {
-        x: root.current * (root.cell + 8px) + 18px;
-        y: root.height - 8px;
+        x: root.column-of(root.current) * (root.cell + 8px) + 18px;
+        y: root.row-of(root.current) * (root.tall + 8px) + root.tall - 8px;
         width: root.cell - 36px;
         seed: 6;
-        animate x { duration: Motion.slow; easing: Curves.decelerate; }
+        animate x, y { duration: Motion.slow; easing: Curves.decelerate; }
     }
     fs := FocusScope {
         enabled: root.enabled;
@@ -854,14 +861,15 @@ export component MaterialPicker {
         width: parent.width;
         height: parent.height;
         key-pressed(event) => {
+            // Up and Down go to the row above and below when there is more than one.
             if (event.text == Key.LeftArrow || event.text == Key.UpArrow) {
                 InputModality.tab();
-                root.go(root.current - 1);
+                root.go(root.current - (event.text == Key.UpArrow && root.across < root.choices.length ? root.across : 1));
                 return accept;
             }
             if (event.text == Key.RightArrow || event.text == Key.DownArrow) {
                 InputModality.tab();
-                root.go(root.current + 1);
+                root.go(root.current + (event.text == Key.DownArrow && root.across < root.choices.length ? root.across : 1));
                 return accept;
             }
             reject
@@ -873,9 +881,10 @@ export component MaterialPicker {
     }
     for c[i] in root.choices: Rectangle {
         property <bool> on: i == root.current;
-        x: i * (root.cell + 8px);
+        x: root.column-of(i) * (root.cell + 8px);
+        y: root.row-of(i) * (root.tall + 8px);
         width: root.cell;
-        height: root.height;
+        height: root.tall;
         accessible-role: radio-button;
         accessible-label: c.name;
         accessible-checkable: true;
@@ -885,7 +894,7 @@ export component MaterialPicker {
         accessible-enabled: root.enabled;
         accessible-action-default => { root.go(i); }
         Image { x: (root.cell - root.art-size) / 2; y: 12px; width: root.art-size; height: root.art-size; source: c.art; }
-        Ink { y: root.art-size + 14px; width: 100%; height: root.height - self.y - 6px; text: c.name; horizontal-alignment: center; font-weight: parent.on ? 500 : 400; color: parent.on ? Material.ink : Material.ink2; }
+        Ink { y: root.art-size + 14px; width: 100%; height: root.tall - self.y - 6px; text: c.name; horizontal-alignment: center; font-weight: parent.on ? 500 : 400; color: parent.on ? Material.ink : Material.ink2; }
         FocusRing { focused: fs.has-focus && parent.on; radius: Material.r-well + 2px; x: -2px; y: -2px; width: parent.width + 4px; height: parent.height + 4px; }
         TouchArea {
             enabled: root.enabled;

@@ -207,7 +207,7 @@ Trang này cho biết mỗi component dùng để làm gì. Danh sách đầy đ
 | `TrayPanel` | Bảng nhỏ cạnh icon khay: trạng thái, các chế độ và hàng đặt bên trong; Esc gọi `dismissed` |
 | `UpdateButton` | Một nút cập nhật ngay: `version`, `state`, `progress`. Giữ nguyên bề rộng từ lúc bấm tới lúc xong; `update` tải và cài, `reopen` mở lại app. Chỉ hiện khi có bản mới |
 | `UpdateBlock`, `UpdateState` | Có bản mới: bản nào, nặng bao nhiêu, có gì mới, tiến trình trong nút, mở lại, hoặc vì sao lỗi. `failed-title` và `can-retry: false` dùng khi lỗi không phải do tải về |
-| `MaterialPicker`, `MaterialChoice` | Chọn chất liệu bằng cách nhìn logo của app trong từng loại |
+| `MaterialPicker`, `MaterialChoice` | Chọn chất liệu bằng cách nhìn logo của app trong từng loại. Nhiều lựa chọn thì đặt `columns` để xuống hàng |
 | `SetupLayout`, `SetupState`, `SetupStage` | Bộ cài một màn hình (760x500): cài, cập nhật, lỗi, gỡ, với cảnh lớn lên theo tiến trình. Nối bằng `bind_setup!`, xem [Bộ cài](setup.md) |
 
 ## Số liệu và trạng thái

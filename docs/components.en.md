@@ -207,7 +207,7 @@ This page says what each component is for. The full list of properties is at the
 | `TrayPanel` | Panel beside the tray icon: state, modes, and rows put inside; `dismissed` on Esc |
 | `UpdateButton` | One button that updates at once: `version`, `state`, `progress`. It keeps its width from the press to the end; `update` downloads and installs, `reopen` opens the app again. Show it only while a version waits |
 | `UpdateBlock`, `UpdateState` | A new version: what, how large, what is new, progress in the button, reopen, or why it failed. `failed-title` and `can-retry: false` are for a failure that is not the download |
-| `MaterialPicker`, `MaterialChoice` | Choose the material by the app's mark in each |
+| `MaterialPicker`, `MaterialChoice` | Choose the material by the app's mark in each. With many choices `columns` puts them in rows |
 | `SetupLayout`, `SetupState`, `SetupStage` | A setup on one screen (760x500): install, update, failure, removal, with a scene that grows with the progress. Connected by `bind_setup!`, see [Setup window](setup.en.md) |
 
 ## Numbers and state

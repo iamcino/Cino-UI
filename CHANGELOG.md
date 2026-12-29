@@ -6,11 +6,14 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.20.6] - 2026-12-29
+
 ### Added
 
 - Giao diện Classic, sáng và tối: nền sạch không chất liệu, nút nổi nhẹ, một màu nhấn đậm với chữ trắng, nút 28px và chữ 13px. App bật bằng `Theme.classic`; mặc định tắt nên app cũ không đổi. Bản web là `web/classic.css`. Xem `docs/theming.md`. / Classic, a look for light and dark: clean sheets without a material, keys raised a little, one deep accent under white words, 28px buttons and 13px text. An app turns it on with `Theme.classic`; it is off by default, so nothing changes in an app that does not. The web version is `web/classic.css`. See `docs/theming.en.md`.
 - `UpdateButton`: nút cập nhật ngay trong cửa sổ chính, tự tô dần khi tải và giữ nguyên bề rộng. Dùng được với mọi chất liệu. / `UpdateButton`: a button in the main window that updates at once, fills while it downloads and keeps its width. It works in every material.
 - `IconTile`: ô màu với icon trắng hoặc chữ cái, cho danh mục, dịch vụ, trang web. / `IconTile`: a coloured square with a white icon or letters, for a category, a service or a site.
+- `MaterialPicker` có `columns` để xếp nhiều lựa chọn thành vài hàng. Mặc định vẫn một hàng. / `MaterialPicker` has `columns`, which puts many choices in rows. It is one row by default.
 
 ### Fixed
 
