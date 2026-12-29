@@ -6,7 +6,7 @@ For people who change the kit. If you only use it in an app, see [Getting starte
 
 ## What you need
 
-- **Rust 1.95** or newer.
+- **Rust 1.101** or newer.
 - **Python 3.** The checks use only the standard library.
 - **Linux:** `libfontconfig1-dev`.
 - **Optional:** `Pillow` for `docs_images.py`; `Pillow`, `numpy` and `rsvg-convert` for `make_icons.py`; a C++ toolchain to build Skia.

@@ -7,7 +7,7 @@ Các biểu đồ chính là giao diện, không phải hình đặt bên cạnh
 ## Bật lên
 
 ```toml
-cino-ui = { version = "0.20.6", features = ["windows", "gpu", "renderer-software"] }
+cino-ui = { version = "0.20.7", features = ["windows", "gpu", "renderer-software"] }
 ```
 
 Export global và các struct từ file `.slint` chính của app:

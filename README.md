@@ -83,16 +83,16 @@ Không có bố cục nào bắt buộc. App tự chọn, tự thêm, tự kể 
 
 Chép thư mục [`examples/starter`](examples/starter) rồi sửa. Hoặc thêm vào app đang có, ở bốn chỗ:
 
-**`Cargo.toml`** (phiên bản hiện hành 0.20.6)
+**`Cargo.toml`** (phiên bản hiện hành 0.20.7)
 
 ```toml
 [dependencies]
 slint = { version = "1.19.1", default-features = false, features = ["std", "backend-default", "renderer-femtovg-wgpu", "renderer-software", "accessibility", "compat-1-2"] }
-cino-ui = { version = "0.20.6", features = ["windows", "renderer-femtovg-wgpu"] }
+cino-ui = { version = "0.20.7", features = ["windows", "renderer-femtovg-wgpu"] }
 
 [build-dependencies]
 slint-build = "1.19.1"
-cino-ui = { version = "0.20.6", default-features = false }
+cino-ui = { version = "0.20.7", default-features = false }
 ```
 
 **`build.rs`**
@@ -179,7 +179,7 @@ cargo run -p cino-ui-gallery
 | **Web** | CSS và JavaScript thuần trong `web/` |
 | **Linux** | CI build và test mỗi lần sửa. Không có khung cửa sổ và khay |
 
-Cần Rust 1.95 trở lên và Slint 1.19.1.
+Cần Rust 1.101 trở lên và Slint 1.19.1.
 
 ## Giấy phép
 

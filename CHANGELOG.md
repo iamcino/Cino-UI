@@ -6,9 +6,15 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.20.7] - 2026-12-29
+
 ### Added
 
 - `MaterialPicker` có `columns` để xếp nhiều lựa chọn thành vài hàng. Mặc định vẫn một hàng. / `MaterialPicker` has `columns`, which puts many choices in rows. It is one row by default.
+
+### Changed
+
+- Cần Rust 1.101 trở lên, trước là 1.95. / Rust 1.101 or later is needed, where 1.95 was enough before.
 
 ## [0.20.6] - 2026-12-29
 

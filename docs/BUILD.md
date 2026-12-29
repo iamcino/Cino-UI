@@ -6,7 +6,7 @@ Dành cho người sửa kit. Nếu bạn chỉ dùng kit trong app, xem [Bắt 
 
 ## Cần gì
 
-- **Rust 1.95** trở lên.
+- **Rust 1.101** trở lên.
 - **Python 3.** Các công cụ kiểm tra chỉ dùng thư viện chuẩn.
 - **Linux:** `libfontconfig1-dev`.
 - **Tùy chọn:** `Pillow` cho `docs_images.py`; `Pillow`, `numpy` và `rsvg-convert` cho `make_icons.py`; toolchain C++ khi build Skia.
