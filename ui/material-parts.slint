@@ -11,7 +11,7 @@ import { Glyph } from "glyphs.slint";
 import { MaterialIcon } from "extras.slint";
 import { FocusRing, InputModality } from "focus.slint";
 import { SmoothRect } from "smooth.slint";
-import { Material, MaterialPart, MaterialSurface, MaterialGround, MaterialRule, KeyFace, MaterialButton } from "material.slint";
+import { Material, MaterialPart, MaterialSurface, MaterialGround, MaterialSheet, MaterialRule, KeyFace, MaterialButton } from "material.slint";
 
 component Ink inherits Text {
     color: Material.ink;
@@ -37,10 +37,12 @@ export component KeyPicker {
     in property <bool> enabled: true;
     // The name of the group for screen readers.
     in property <string> label;
-    in property <length> key-width: 48px;
-    in property <length> key-height: 47px;
+    // Classic is slim: no big keys, short rows.
+    property <bool> slim: Theme.classic && !Theme.touch;
+    in property <length> key-width: root.slim ? 38px : 48px;
+    in property <length> key-height: root.slim ? 24px + Theme.line-grow : 47px;
     // Size of the text on the keys, before the user's text scale. Whole words want about 14px.
-    in property <length> legend-size: 17px;
+    in property <length> legend-size: root.slim ? 13px : 17px;
     // Touch sound of the first key; the next keys take the cues after it.
     // 8 gives Vietnamese, mixed, English. 4 is the plain one, for every key.
     in property <int> cue: 4;
@@ -54,8 +56,9 @@ export component KeyPicker {
         root.selected(i);
     }
 
-    width: root.choices.length * (root.key-width + 4px) + 10px;
-    height: root.key-height + 13px;
+    width: root.choices.length * (root.key-width + root.gap) + (root.slim ? 4px : 10px);
+    height: root.key-height + (root.slim ? 4px : 13px);
+    property <length> gap: root.slim ? 0px : 4px;
     accessible-role: radio-group;
     accessible-label: root.label;
     accessible-enabled: root.enabled;
@@ -64,7 +67,7 @@ export component KeyPicker {
     // root has it into every place that uses it.
     Rectangle {
         opacity: root.enabled ? 1 : 0.45;
-        if !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.well; radius: Material.r-key + 4px; seed: 2; }
+        if !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.well; radius: root.slim ? Material.r-key : Material.r-key + 4px; seed: 2; }
         fs := FocusScope {
             enabled: root.enabled;
             x: 0px;
@@ -96,8 +99,8 @@ export component KeyPicker {
         }
         for c[i] in root.choices: key := Rectangle {
             property <bool> on: i == root.current;
-            x: 7px + i * (root.key-width + 4px);
-            y: 6px;
+            x: (root.slim ? 2px : 7px) + i * (root.key-width + root.gap);
+            y: root.slim ? 2px : 6px;
             width: root.key-width;
             height: root.key-height;
             accessible-role: radio-button;
@@ -112,6 +115,8 @@ export component KeyPicker {
                 width: 100%;
                 height: 100%;
                 on: key.on;
+                bare: root.slim;
+                radius: root.slim ? Theme.r-control - 2px : Material.r-key;
                 down: ta.pressed;
                 hover: ta.has-hover;
                 seed: i + 3;
@@ -190,11 +195,14 @@ export component ModeCard inherits MaterialSurface {
     callback selected(int);
     // The line of trim at the foot of the card.
     in property <bool> scene: true;
+    // Classic is slim: no big keys, short rows.
+    property <bool> slim: Theme.classic && !Theme.touch;
     property <length> words: root.width - picker.width - 52px;
     // The name grows with the text size as far as the keys leave it room.
     property <float> grow: max(1.0, min(Theme.fs-body / 14px, root.words / 140px));
-    property <length> name-height: 38px * root.grow;
-    height: root.note == "" ? max(98px, root.name-height + 36px) : max(98px, 18px + root.name-height + said.preferred-height + 18px);
+    property <length> name-height: (root.slim ? 24px : 38px) * root.grow;
+    property <length> least: root.slim ? 60px : 98px;
+    height: root.note == "" ? max(root.least, root.name-height + 36px) : max(root.least, 18px + root.name-height + said.preferred-height + 18px);
     min-width: 40px + 150px + picker.width;
     if root.scene && Material.drawn: MaterialSurface {
         // Low, so that it is one line of trim and leaves the words alone.
@@ -211,9 +219,9 @@ export component ModeCard inherits MaterialSurface {
         opacity: i == root.current ? 1 : 0;
         text: c.name;
         color: Material.ink;
-        font-size: 27px * root.grow;
-        font-weight: 500;
-        letter-spacing: -1.2px;
+        font-size: (root.slim ? 17px : 27px) * root.grow;
+        font-weight: root.slim ? 600 : 500;
+        letter-spacing: root.slim ? 0px : -1.2px;
         overflow: elide;
         vertical-alignment: center;
         animate y { duration: Motion.slow; easing: Curves.decelerate; }
@@ -258,7 +266,9 @@ export component MaterialRow {
         }
         root.clicked();
     }
-    property <length> row-height: 44px + Theme.line-grow;
+    // Classic is slim: no big keys, short rows.
+    property <bool> slim: Theme.classic && !Theme.touch;
+    property <length> row-height: (root.slim ? 38px : 44px) + Theme.line-grow;
     property <bool> has-icon: root.icon.glyph != "" || root.icon.uses-asset || root.icon.stroke != "" || root.icon.parts.length > 0;
     property <bool> has-glyph: root.glyph.body != "" || root.glyph.piece != "" || root.glyph.shape != "";
     property <float> heat: ta.has-hover || (fs.has-focus && InputModality.keyboard) ? 1 : 0;
@@ -289,7 +299,7 @@ export component MaterialRow {
             y: 3px;
             width: parent.width - 10px;
             height: parent.height - 7px;
-            radius: Material.paper ? 3px : 11px;
+            radius: Theme.classic ? Theme.r-control : Material.paper ? 3px : 11px;
             fill: Material.ink.with-alpha(ta.pressed ? 0.09 : ta.has-hover ? 0.05 : 0.0);
             stroke: Theme.sel-outline;
             stroke-width: Theme.high-contrast && ta.has-hover ? 1px : 0px;
@@ -391,7 +401,7 @@ export component MaterialOption {
         Material.touched(4);
         root.clicked();
     }
-    height: 36px + Theme.line-grow;
+    height: (Theme.classic && !Theme.touch ? 30px : 36px) + Theme.line-grow;
     horizontal-stretch: 1;
     accessible-role: radio-button;
     accessible-label: root.text;
@@ -476,12 +486,15 @@ export component TrayPanel {
         Material.touched(root.cue == 4 ? 4 : root.cue + i);
         root.selected(i);
     }
-    property <length> line: 45px + Theme.line-grow;
+    // Classic is slim: no big keys, short rows.
+    property <bool> slim: Theme.classic && !Theme.touch;
+    property <length> line: (root.slim ? 29px : 45px) + Theme.line-grow;
     property <length> frame-radius: Material.ink-kind ? 14px : Material.r-card;
 
     width: 320px;
     height: body.preferred-height;
-    if !Material.glass && !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; seed: 7; }
+    if Theme.crafted: MaterialSheet { width: 100%; height: 100%; radius: root.frame-radius; }
+    if !Theme.crafted && !Material.glass && !Material.ink-kind: MaterialSurface { width: 100%; height: 100%; seed: 7; }
     if root.scene && !Material.glass && !Material.ink-kind: MaterialSurface { x: 0px; y: 0px; width: 100%; height: 75px; part: MaterialPart.scene; radius: 0px; opacity: root.note == "" ? 1 : 0.45; }
     if Material.glass || Material.ink-kind: MaterialSurface { width: 100%; height: 100%; part: MaterialPart.frame; radius: root.frame-radius; }
     if Material.glass || Material.ink-kind: Rectangle {
@@ -498,28 +511,28 @@ export component TrayPanel {
     body := VerticalLayout {
         padding-bottom: 8px;
         Rectangle {
-            height: root.note == "" ? 76px + Theme.line-grow : max(88px, said.y + said.height + 14px);
+            height: root.slim ? (root.note == "" ? 44px + Theme.line-grow : said.y + said.height + 10px) : root.note == "" ? 76px + Theme.line-grow : max(88px, said.y + said.height + 14px);
             Text {
                 x: 16px;
-                y: 20px;
-                height: 34px;
+                y: root.slim ? 8px : 20px;
+                height: root.slim ? 28px + Theme.line-grow : 34px;
                 text: root.title;
                 color: Material.ink;
-                font-size: 24px;
-                font-weight: 500;
-                letter-spacing: -1.1px;
+                font-size: root.slim ? Theme.fs-title : 24px;
+                font-weight: root.slim ? 600 : 500;
+                letter-spacing: root.slim ? 0px : -1.1px;
                 vertical-alignment: center;
             }
             // Below the keys, however large they are.
-            said := Quiet { visible: root.note != ""; x: 16px; y: root.keys.length > 0 ? max(54px, 41px + 13px * max(1, Theme.fs-body / 14px)) : 54px; height: max(20px, self.preferred-height); width: parent.width - 32px; text: root.note; wrap: word-wrap; accessible-role: text; accessible-label: root.note; accessible-live-region: polite; }
-            if root.keys.length > 0: KeyCaps { x: parent.width - self.preferred-width - 16px; y: 37px - self.height / 2; width: self.preferred-width; keys: root.keys; }
+            said := Quiet { visible: root.note != ""; x: 16px; y: root.slim ? 36px + Theme.line-grow : root.keys.length > 0 ? max(54px, 41px + 13px * max(1, Theme.fs-body / 14px)) : 54px; height: max(20px, self.preferred-height); width: parent.width - 32px; text: root.note; wrap: word-wrap; accessible-role: text; accessible-label: root.note; accessible-live-region: polite; }
+            if root.keys.length > 0: KeyCaps { x: parent.width - self.preferred-width - 16px; y: (root.slim ? 22px + Theme.line-grow / 2 : 37px) - self.height / 2; width: self.preferred-width; keys: root.keys; }
         }
         group := Rectangle {
             height: root.choices.length * root.line;
             accessible-role: radio-group;
             accessible-label: root.label;
             // The mark glides to the row that was chosen.
-            if root.choices.length > 0: MaterialSurface {
+            if root.choices.length > 0 && !root.slim: MaterialSurface {
                 x: 8px;
                 y: root.current * root.line;
                 width: parent.width - 16px;
@@ -574,10 +587,11 @@ export component TrayPanel {
                     radius: Material.r-well;
                     fill: Material.ink.with-alpha(!parent.on && mt.has-hover ? 0.05 : 0.0);
                 }
-                face := KeyFace { x: 10px; y: (parent.height - 32px) / 2; width: 36px; height: 32px; on: parent.on; down: mt.pressed; radius: Material.r-small + 1px; seed: i + 3; }
+                face := KeyFace { visible: !root.slim; x: 10px; y: (parent.height - 32px) / 2; width: 36px; height: 32px; on: parent.on; down: mt.pressed; radius: Material.r-small + 1px; seed: i + 3; }
                 Text {
                     x: face.x;
                     y: face.y + face.sink;
+                    visible: !root.slim;
                     width: face.width;
                     height: face.height;
                     text: c.key;
@@ -587,8 +601,8 @@ export component TrayPanel {
                     horizontal-alignment: center;
                     vertical-alignment: center;
                 }
-                Ink { x: 58px; height: 100%; width: parent.width - 96px; text: c.name; font-weight: parent.on ? 500 : 400; overflow: elide; }
-                if mode.on: Icon { x: parent.width - 32px; y: (parent.height - 16px) / 2; width: 16px; height: 16px; icon: Fluent.checkmark; color: Material.words; }
+                Ink { x: root.slim ? 30px : 58px; height: 100%; width: parent.width - self.x - (root.slim ? 8px : 38px); text: c.name; font-weight: parent.on ? 500 : 400; overflow: elide; }
+                if mode.on: Icon { x: root.slim ? 8px : parent.width - 32px; y: (parent.height - 16px) / 2; width: 16px; height: 16px; icon: Fluent.checkmark; color: Material.words; }
                 FocusRing { focused: fs.has-focus && parent.on; radius: Material.r-well; x: 0px; y: 0px; width: parent.width; height: parent.height; }
                 mt := TouchArea {
                     pointer-event(event) => {
