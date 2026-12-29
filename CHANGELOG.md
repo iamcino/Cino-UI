@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.20.6] - 2026-12-29
+
 ### Added
 
 - Giao diện Classic, sáng và tối: nền sạch không chất liệu, nút nổi nhẹ, một màu nhấn đậm với chữ trắng, nút 28px và chữ 13px. App bật bằng `Theme.classic`; mặc định tắt nên app cũ không đổi. Bản web là `web/classic.css`. Xem `docs/theming.md`. / Classic, a look for light and dark: clean sheets without a material, keys raised a little, one deep accent under white words, 28px buttons and 13px text. An app turns it on with `Theme.classic`; it is off by default, so nothing changes in an app that does not. The web version is `web/classic.css`. See `docs/theming.en.md`.
