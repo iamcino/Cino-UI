@@ -33,7 +33,7 @@ Gates (exit 1 when any misses):
   Sweep: every Oklch hue, chroma and lightness as the accent, Cinder roles
     on-accent / accent-fill / accent-text, so an app's own accent is safe.
   Classic (`Theme.classic`): the same text and status roles, white on both ends of the
-    accent key, words on a pale key, marks and field edges 3:1, for its five accents
+    accent key, words on a pale key, marks and field edges 3:1, for its own accents
     and for the sweep.
   Contrast themes (Windows High Contrast, Aquatic and Desert):
     every text role on every surface 4.5:1, edges, focus ring,
@@ -699,7 +699,7 @@ def check_accent_roles(model, report):
 
 
 def check_accent_sweep(model, report):
-    """Any accent an app sets, not only the curated five: sweep Oklch hue,
+    """Any accent an app sets, not only the curated ones: sweep Oklch hue,
     chroma and lightness and gate the Cinder roles that hold for every
     colour (text on the fill, the fill on a card, accent text on a card)."""
     sweep = [
@@ -751,6 +751,8 @@ def check_classic(model, report):
                 pairs = [("on-accent", "accent-fill", AA_FLOOR), ("on-accent", "accent-top", AA_FLOOR),
                          ("accent-text", "accent-pale", AA_FLOOR), ("accent-text", "accent-pale-hover", AA_FLOOR)]
                 pairs += [("accent-text", bg, AA_FLOOR) for bg in ("window-bg", "sidebar-bg", "group", "group-alt", "popup-bg")]
+                pairs += [("knob", "accent-track", NON_TEXT_FLOOR),
+                          ("knob", "accent-deep", AA_FLOOR)]
                 pairs += [("accent-mark", bg, NON_TEXT_FLOOR) for bg in ("window-bg", "group", "field-bg", "control-off")]
                 for fg, bg, floor in pairs:
                     r = _on(s, fg, _over(s[bg], page))

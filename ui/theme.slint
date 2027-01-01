@@ -88,13 +88,16 @@ export global Theme {
     // Its finish is drawn. A contrast theme takes it away and keeps the sizes.
     out property <bool> crafted: classic && !high-contrast;
 
-    // Curated accents: blue, green, orange, pink, purple. They are the
+    // Curated accents: blue, green, orange, pink, purple, aqua. They are the
     // user's pick, shown as is on swatches; controls never paint them raw.
     // Fills and text take the derived `accent-fill` and `accent-text`,
-    // which reach WCAG AA for these five and for any accent an app sets.
-    // Classic has the same five hues in depths that carry white words.
-    out property <[color]> accents: classic ? [#1a66e0, #1a7741, #b54a08, #c62a62, #8044cf]
-        : [#0a7aff, #34c759, #ff9500, #ff375f, #af52de];
+    // which reach WCAG AA for these six and for any accent an app sets.
+    // Classic has the first five in depths that carry white words, and aqua as it is.
+    // Apps keep an index into this list: new colours go at the end.
+    out property <[color]> accents: classic ? [#1a66e0, #1a7741, #b54a08, #c62a62, #8044cf, #85ced1]
+        : [#0a7aff, #34c759, #ff9500, #ff375f, #af52de, #85ced1];
+    // The one to start with, until the user picks: aqua in Classic, else blue.
+    out property <color> accent-first: classic ? #85ced1 : #0a7aff;
 
     // --- Accent, derived (WinUI's AccentFill / TextOnAccent / AccentText) ---
     // The accent keeps its hue and chroma; only its Oklch lightness moves
@@ -107,6 +110,9 @@ export global Theme {
     // Classic keeps one deep fill in both modes, always under white words. Its bound follows
     // the hue, because green and cyan look lighter than blue at the same lightness; it holds
     // for the lighter top of a key (`accent-top`) too.
+    // A light accent, such as aqua or yellow, would turn muddy that way. It keeps its own
+    // colour under dark words (`accent-bright`), and its edges, switches and marks on
+    // white take a deeper shade of it (`accent-track`).
     private property <float> accent-hue: accent.to-oklch().hue;
     private property <float> accent-chroma: min(accent.to-oklch().chroma, accent-hue > 100 && accent-hue < 230 ? 0.13 : 0.21);
     private property <float> accent-cap: accent-hue < 100 || accent-hue >= 255 ? 0.535
@@ -114,25 +120,38 @@ export global Theme {
         : accent-hue < 205 ? 0.475
         : 0.475 + (accent-hue - 205) * 0.0012;
     private property <float> accent-depth: min(accent.to-oklch().lightness, accent-cap);
+    out property <bool> accent-bright: accent.to-oklch().lightness >= 0.79 && !hc;
+    private property <bool> bright: classic && accent-bright;
+    private property <float> bright-light: min(accent.to-oklch().lightness, 0.88);
+    // A light accent made deep enough for a white knob on it and for a shape on a white
+    // or a dark sheet (3:1). Any other accent is that already, as `accent-top` in Classic.
+    out property <color> accent-track: !accent-bright ? accent-top
+        : oklch(min(accent.to-oklch().lightness, 0.58), min(accent-chroma * 1.3, accent-hue > 100 && accent-hue < 230 ? 0.13 : 0.21), accent-hue);
+    // Under white words in both modes, whatever the accent: a tile.
+    out property <color> accent-deep: hc ? sc.highlight : oklch(accent-depth, accent-chroma, accent-hue);
     // Buttons, the on switch, sliders, progress, selection marks.
     out property <color> accent-fill: hc ? sc.highlight
+        : bright ? oklch(bright-light, accent-chroma, accent-hue)
         : classic ? oklch(accent-depth, accent-chroma, accent-hue)
         : dark
         ? oklch(max(accent.to-oklch().lightness, 0.76), accent.to-oklch().chroma, accent.to-oklch().hue)
         : oklch(min(accent.to-oklch().lightness, 0.47), accent.to-oklch().chroma, accent.to-oklch().hue);
     // Text and small glyphs in the accent: links, accent badges, deltas.
     out property <color> accent-text: hc ? sc.hotlight
-        : classic ? (dark ? oklch(0.80, accent-chroma * 0.75, accent-hue) : oklch(min(accent-depth, accent-cap - 0.045), accent-chroma, accent-hue))
+        : classic ? (dark ? oklch(0.80, accent-chroma * (bright ? 1 : 0.75), accent-hue) : oklch(min(accent-depth, accent-cap - 0.045), accent-chroma, accent-hue))
         : dark
         ? oklch(max(accent.to-oklch().lightness, 0.83), accent.to-oklch().chroma, accent.to-oklch().hue)
         : oklch(min(accent.to-oklch().lightness, 0.45), accent.to-oklch().chroma, accent.to-oklch().hue);
 
     // The accent as a mark without words on it: a bar, a dot, the edge of a field in use.
-    out property <color> accent-mark: classic && dark && !hc ? oklch(clamp(accent.to-oklch().lightness, 0.67, 0.73), accent-chroma, accent-hue)
+    out property <color> accent-mark: bright ? (dark ? accent-fill : accent-track)
+        : classic && dark && !hc ? oklch(clamp(accent.to-oklch().lightness, 0.67, 0.73), accent-chroma, accent-hue)
         : accent-fill;
     // The lighter top of an accent key and the thin edge around it.
-    out property <color> accent-top: classic && !hc ? oklch(accent-depth + 0.028, accent-chroma, accent-hue) : accent-fill;
-    out property <color> accent-ring: classic && !hc ? oklch(accent-depth - 0.09, accent-chroma, accent-hue) : accent-fill;
+    out property <color> accent-top: bright ? oklch(bright-light + 0.035, accent-chroma, accent-hue)
+        : classic && !hc ? oklch(accent-depth + 0.028, accent-chroma, accent-hue) : accent-fill;
+    out property <color> accent-ring: bright ? accent-track
+        : classic && !hc ? oklch(accent-depth - 0.09, accent-chroma, accent-hue) : accent-fill;
     // A key that waits with good news, such as an update: a pale fill under `accent-text`.
     out property <color> accent-pale: hc ? sc.button-face
         : dark ? oklch(0.33, min(accent-chroma, 0.06), accent-hue) : oklch(0.955, min(accent-chroma, 0.025), accent-hue);
@@ -152,8 +171,9 @@ export global Theme {
         : classic ? (dark ? #9c9ca5 : #6a6a73)
         : dark ? #ffffff8b : #00000080;
     // Text and glyphs on `accent-fill`: black on the lifted dark-mode fill,
-    // white on the deepened light-mode fill.
+    // white on the deepened light-mode fill. A light accent in Classic has dark ones.
     out property <color> on-accent: hc ? sc.highlight-text
+        : bright ? oklch(0.26, min(accent-chroma, 0.045), accent-hue)
         : dark && !classic ? #000000 : #ffffff;
 
     // Opaque surfaces: the OS asked for less transparency, or a contrast

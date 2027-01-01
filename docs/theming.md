@@ -65,11 +65,11 @@ Ba điều dễ nhầm:
 - **`label3` không dùng cho chữ.** Nó chỉ đủ rõ cho mũi tên và icon phụ. Chữ phụ dùng `label2`.
 - **Màu trạng thái có hai bản.** `success`, `warning`, `danger` cho nền; thêm `-text` khi dùng cho chữ.
 
-Kit có sẵn năm màu nhấn trong `Theme.accents`: `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`. Bên Rust là `cino_ui::color::ACCENTS`.
+Kit có sẵn sáu màu nhấn trong `Theme.accents`: `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`, `#85ced1`. Bên Rust là `cino_ui::color::ACCENTS`.
 
 ## Classic
 
-Classic là giao diện phẳng, sạch, không mang chất liệu: nền trắng hoặc than, nút nổi nhẹ có mép trên sáng, một màu nhấn đậm luôn đi với chữ trắng, nút cao 28px và chữ 13px. Bật bằng một dòng:
+Classic là giao diện phẳng, sạch, không mang chất liệu: nền trắng hoặc than, nút nổi nhẹ có mép trên sáng, một màu nhấn đậm đi với chữ trắng hoặc một màu nhấn nhạt đi với chữ tối, nút cao 28px và chữ 13px. Bật bằng một dòng:
 
 ```rust
 ui.global::<Theme>().set_classic(true);
@@ -77,7 +77,8 @@ ui.global::<Theme>().set_classic(true);
 
 Khi bật, mọi component tự đổi và chất liệu nghỉ: `Material.drawn` là `false`, cảnh và giọt kính không vẽ. Tắt đi thì app trở lại chất liệu cũ, nên có thể đặt Classic cạnh các chất liệu trong ô chọn giao diện. Mặc định là tắt.
 
-- **Màu nhấn:** `Theme.accents` đổi sang năm sắc đậm `#1a66e0`, `#1a7741`, `#b54a08`, `#c62a62`, `#8044cf`. App đặt màu khác thì kit tự hạ độ sáng cho chữ trắng đọc được.
+- **Màu nhấn:** `Theme.accents` đổi sang năm sắc đậm `#1a66e0`, `#1a7741`, `#b54a08`, `#c62a62`, `#8044cf` và xanh nước `#85ced1`. Màu chính của Classic là xanh nước: lúc người dùng chưa chọn, app đặt `Theme.accent` bằng `Theme.accent-first`. App đặt màu khác thì kit tự hạ độ sáng cho chữ trắng đọc được.
+- **Màu nhấn nhạt** như xanh nước hay vàng giữ nguyên sắc và mang chữ tối (`Theme.accent-bright` là `true`). Viền, công tắc và vạch trên nền trắng dùng sắc đậm hơn của nó, `Theme.accent-track`. Nền cần chữ trắng thì dùng `Theme.accent-deep`.
 - **Vạch và chấm** không có chữ ở trên dùng `Theme.accent-mark`, sáng hơn `accent-fill` ở bản tối.
 - **Mật độ:** luôn gọn như `compact`, trừ khi bật `touch`.
 - **Component riêng của app:** vẽ nút bằng `ClassicKey`, ô màu cho danh mục hay dịch vụ bằng `IconTile`. Hỏi `Theme.crafted` để biết phần nổi có được vẽ không; nó tắt khi Windows bật tương phản cao.

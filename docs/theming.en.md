@@ -65,11 +65,11 @@ Three easy mistakes:
 - **`label3` is not for text.** It is only strong enough for chevrons and minor icons. Secondary text uses `label2`.
 - **Status colours come in two forms.** `success`, `warning` and `danger` are for surfaces; add `-text` for text.
 
-The kit has five accents in `Theme.accents`: `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`. In Rust they are `cino_ui::color::ACCENTS`.
+The kit has six accents in `Theme.accents`: `#0a7aff`, `#34c759`, `#ff9500`, `#ff375f`, `#af52de`, `#85ced1`. In Rust they are `cino_ui::color::ACCENTS`.
 
 ## Classic
 
-Classic is a clean look that wears no material: white or charcoal sheets, keys raised a little with a light top edge, one deep accent always under white words, 28px buttons and 13px text. One line turns it on:
+Classic is a clean look that wears no material: white or charcoal sheets, keys raised a little with a light top edge, one accent, deep under white words or light under dark ones, 28px buttons and 13px text. One line turns it on:
 
 ```rust
 ui.global::<Theme>().set_classic(true);
@@ -77,7 +77,8 @@ ui.global::<Theme>().set_classic(true);
 
 Every component changes by itself and the materials rest: `Material.drawn` is `false`, no scene and no drop of glass is painted. Turn it off and the app has its material back, so Classic can stand beside the materials where people choose a look. It is off by default.
 
-- **Accent:** `Theme.accents` turns into five deep colours `#1a66e0`, `#1a7741`, `#b54a08`, `#c62a62`, `#8044cf`. An app with another colour gets it darkened until white words can be read on it.
+- **Accent:** `Theme.accents` turns into five deep colours `#1a66e0`, `#1a7741`, `#b54a08`, `#c62a62`, `#8044cf` and aqua `#85ced1`. Aqua is the main colour of Classic: until the user picks one, set `Theme.accent` to `Theme.accent-first`. An app with another colour gets it darkened until white words can be read on it.
+- **A light accent** such as aqua or yellow keeps its colour and carries dark words (`Theme.accent-bright` is `true`). Edges, switches and bars on white take a deeper shade of it, `Theme.accent-track`. A surface that needs white words takes `Theme.accent-deep`.
 - **Bars and dots** without words on them take `Theme.accent-mark`, lighter than `accent-fill` in the dark.
 - **Density:** always as dense as `compact`, unless `touch` is on.
 - **Components of your own:** draw a button with `ClassicKey`, and a coloured square for a category or a service with `IconTile`. `Theme.crafted` tells whether the raised finish is drawn; a Windows contrast theme turns it off.
@@ -174,8 +175,8 @@ ui.global::<Motion>().set_reduced(!cino_ui::windows::is_animation_enabled());
 `tools/contrast.py` reads `ui/theme.slint` directly and runs in CI. It fails when:
 
 - primary or secondary text in Cinder is under 4.5:1;
-- text on the accent is under 4.5:1, for the five built-in accents and for every other hue;
+- text on the accent is under 4.5:1, for the six built-in accents and for every other hue;
 - the edge of a control is under 3:1;
-- the same floors in Classic are missed, white words on the light end of an accent button included, for its five accents and for every other hue.
+- the same floors in Classic are missed, white words on the light end of an accent button included, for its six accents and for every other hue.
 
 With glass that shows the desktop, text on a card reaches 4.5:1 over any wallpaper at every step of `Material.clarity`, see [Glass](glass.en.md).

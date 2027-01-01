@@ -1,7 +1,8 @@
 /* cino-ui web: Classic, the plain look finely made, as `Theme.classic` in the Slint kit.
    Load it last, after tokens.css, base.css and app.css or components.css, and turn it on
    with <html data-look="classic">. Do not turn on a material at the same time.
-   Light and dark follow data-theme or the system; data-accent works as before. It is dense
+   Light and dark follow data-theme or the system; the accent is aqua unless
+   data-accent says blue, green, orange, pink or purple. It is dense
    (28px controls, 13px text): for app screens on a computer, not for pages to read.
 
    New parts: .cino-btn--update (an update waits; --p from 0 to 1 fills it) and .cino-tile. */
@@ -45,13 +46,13 @@
   --cino-sidebar-sel: rgb(255 255 255 / 0.122);
   --cino-sidebar-hover: rgb(255 255 255 / 0.059);
   --cino-sel-outline: rgb(0 0 0 / 0.0);
-  --cino-accent: #1a66e0;
-  --cino-accent-fill: #1864de;
-  --cino-accent-text: #84bdff;
-  --cino-on-accent: #ffffff;
+  --cino-accent: #85ced1;
+  --cino-accent-fill: #85ced1;
+  --cino-accent-text: #84cccf;
+  --cino-on-accent: #002a2c;
   --cino-pill-bg: #47474c;
   --cino-pill-edge: rgb(0 0 0 / 0.451);
-  --cino-pill-primary-bg: #1864de;
+  --cino-pill-primary-bg: #85ced1;
   --cino-success: #34c759;
   --cino-success-text: #74d897;
   --cino-warning: #ff9500;
@@ -61,11 +62,13 @@
   --cino-scrim: rgb(0 0 0 / 0.502);
   --cino-shadow: rgb(0 0 0 / 0.251);
   --cino-focus-ring: #ffffff;
-  --cino-accent-top: #226de8;
-  --cino-accent-ring: #0047bf;
-  --cino-accent-mark: #4590ff;
-  --cino-accent-pale: #233554;
-  --cino-accent-pale-hover: #294065;
+  --cino-accent-top: #90d9dc;
+  --cino-accent-ring: #148b90;
+  --cino-accent-mark: #85ced1;
+  --cino-accent-pale: #003e41;
+  --cino-accent-pale-hover: #004a4e;
+  --cino-accent-track: #148b90;
+  --cino-accent-deep: #19686c;
   --cino-control-off: #3c3c41;
   --cino-field-bg: #1a1a1c;
   --cino-popup-bg: #303034;
@@ -88,13 +91,13 @@
   --cino-sidebar-sel: rgb(0 0 0 / 0.086);
   --cino-sidebar-hover: rgb(0 0 0 / 0.043);
   --cino-sel-outline: rgb(0 0 0 / 0.0);
-  --cino-accent: #1a66e0;
-  --cino-accent-fill: #1864de;
-  --cino-accent-text: #0256cf;
-  --cino-on-accent: #ffffff;
+  --cino-accent: #85ced1;
+  --cino-accent-fill: #85ced1;
+  --cino-accent-text: #015c5f;
+  --cino-on-accent: #002a2c;
   --cino-pill-bg: #ffffff;
   --cino-pill-edge: rgb(0 0 0 / 0.22);
-  --cino-pill-primary-bg: #1864de;
+  --cino-pill-primary-bg: #85ced1;
   --cino-success: #34c759;
   --cino-success-text: #1c7a3e;
   --cino-warning: #ff9500;
@@ -104,11 +107,13 @@
   --cino-scrim: rgb(0 0 0 / 0.502);
   --cino-shadow: rgb(0 0 0 / 0.251);
   --cino-focus-ring: #000000;
-  --cino-accent-top: #226de8;
-  --cino-accent-ring: #0047bf;
-  --cino-accent-mark: #1864de;
-  --cino-accent-pale: #e7f1ff;
-  --cino-accent-pale-hover: #d7e7ff;
+  --cino-accent-top: #90d9dc;
+  --cino-accent-ring: #148b90;
+  --cino-accent-mark: #148b90;
+  --cino-accent-pale: #def6f6;
+  --cino-accent-pale-hover: #c8eff0;
+  --cino-accent-track: #148b90;
+  --cino-accent-deep: #19686c;
   --cino-control-off: #e4e4e8;
   --cino-field-bg: #ffffff;
   --cino-popup-bg: #ffffff;
@@ -133,13 +138,13 @@
     --cino-sidebar-sel: rgb(0 0 0 / 0.086);
     --cino-sidebar-hover: rgb(0 0 0 / 0.043);
     --cino-sel-outline: rgb(0 0 0 / 0.0);
-    --cino-accent: #1a66e0;
-    --cino-accent-fill: #1864de;
-    --cino-accent-text: #0256cf;
-    --cino-on-accent: #ffffff;
+    --cino-accent: #85ced1;
+    --cino-accent-fill: #85ced1;
+    --cino-accent-text: #015c5f;
+    --cino-on-accent: #002a2c;
     --cino-pill-bg: #ffffff;
     --cino-pill-edge: rgb(0 0 0 / 0.22);
-    --cino-pill-primary-bg: #1864de;
+    --cino-pill-primary-bg: #85ced1;
     --cino-success: #34c759;
     --cino-success-text: #1c7a3e;
     --cino-warning: #ff9500;
@@ -149,11 +154,13 @@
     --cino-scrim: rgb(0 0 0 / 0.502);
     --cino-shadow: rgb(0 0 0 / 0.251);
     --cino-focus-ring: #000000;
-    --cino-accent-top: #226de8;
-    --cino-accent-ring: #0047bf;
-    --cino-accent-mark: #1864de;
-    --cino-accent-pale: #e7f1ff;
-    --cino-accent-pale-hover: #d7e7ff;
+    --cino-accent-top: #90d9dc;
+    --cino-accent-ring: #148b90;
+    --cino-accent-mark: #148b90;
+    --cino-accent-pale: #def6f6;
+    --cino-accent-pale-hover: #c8eff0;
+    --cino-accent-track: #148b90;
+    --cino-accent-deep: #19686c;
     --cino-control-off: #e4e4e8;
     --cino-field-bg: #ffffff;
     --cino-popup-bg: #ffffff;
@@ -163,6 +170,53 @@
     --cino-key-top: #ffffff;
     --cino-key-drop: rgb(0 0 0 / 0.169);
     color-scheme: light;
+  }
+}
+:root[data-look="classic"][data-look][data-accent="blue"], :root[data-look="classic"][data-look][data-accent="blue"][data-theme="dark"] {
+  --cino-accent: #1a66e0;
+  --cino-accent-fill: #1864de;
+  --cino-accent-text: #84bdff;
+  --cino-on-accent: #ffffff;
+  --cino-pill-primary-bg: #1864de;
+  --cino-sel-outline: rgb(0 0 0 / 0.0);
+  --cino-accent-top: #226de8;
+  --cino-accent-ring: #0047bf;
+  --cino-accent-mark: #4590ff;
+  --cino-accent-pale: #233554;
+  --cino-accent-pale-hover: #294065;
+  --cino-accent-track: #226de8;
+  --cino-accent-deep: #1864de;
+}
+:root[data-look="classic"][data-look][data-accent="blue"][data-theme="light"] {
+  --cino-accent: #1a66e0;
+  --cino-accent-fill: #1864de;
+  --cino-accent-text: #0256cf;
+  --cino-on-accent: #ffffff;
+  --cino-pill-primary-bg: #1864de;
+  --cino-sel-outline: rgb(0 0 0 / 0.0);
+  --cino-accent-top: #226de8;
+  --cino-accent-ring: #0047bf;
+  --cino-accent-mark: #1864de;
+  --cino-accent-pale: #e7f1ff;
+  --cino-accent-pale-hover: #d7e7ff;
+  --cino-accent-track: #226de8;
+  --cino-accent-deep: #1864de;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-look="classic"][data-look][data-accent="blue"]:not([data-theme]) {
+    --cino-accent: #1a66e0;
+    --cino-accent-fill: #1864de;
+    --cino-accent-text: #0256cf;
+    --cino-on-accent: #ffffff;
+    --cino-pill-primary-bg: #1864de;
+    --cino-sel-outline: rgb(0 0 0 / 0.0);
+    --cino-accent-top: #226de8;
+    --cino-accent-ring: #0047bf;
+    --cino-accent-mark: #1864de;
+    --cino-accent-pale: #e7f1ff;
+    --cino-accent-pale-hover: #d7e7ff;
+    --cino-accent-track: #226de8;
+    --cino-accent-deep: #1864de;
   }
 }
 :root[data-look="classic"][data-look][data-accent="green"], :root[data-look="classic"][data-look][data-accent="green"][data-theme="dark"] {
@@ -177,6 +231,8 @@
   --cino-accent-mark: #55aa71;
   --cino-accent-pale: #1a3e26;
   --cino-accent-pale-hover: #1e4a2d;
+  --cino-accent-track: #237d47;
+  --cino-accent-deep: #16753f;
 }
 :root[data-look="classic"][data-look][data-accent="green"][data-theme="light"] {
   --cino-accent: #1a7741;
@@ -190,6 +246,8 @@
   --cino-accent-mark: #16753f;
   --cino-accent-pale: #e4f5e8;
   --cino-accent-pale-hover: #d3eeda;
+  --cino-accent-track: #237d47;
+  --cino-accent-deep: #16753f;
 }
 @media (prefers-color-scheme: light) {
   :root[data-look="classic"][data-look][data-accent="green"]:not([data-theme]) {
@@ -204,6 +262,8 @@
     --cino-accent-mark: #16753f;
     --cino-accent-pale: #e4f5e8;
     --cino-accent-pale-hover: #d3eeda;
+    --cino-accent-track: #237d47;
+    --cino-accent-deep: #16753f;
   }
 }
 :root[data-look="classic"][data-look][data-accent="orange"], :root[data-look="classic"][data-look][data-accent="orange"][data-theme="dark"] {
@@ -218,6 +278,8 @@
   --cino-accent-mark: #e0713c;
   --cino-accent-pale: #4f2a1a;
   --cino-accent-pale-hover: #5e331f;
+  --cino-accent-track: #bc5014;
+  --cino-accent-deep: #b24702;
 }
 :root[data-look="classic"][data-look][data-accent="orange"][data-theme="light"] {
   --cino-accent: #b54a08;
@@ -231,6 +293,8 @@
   --cino-accent-mark: #b24702;
   --cino-accent-pale: #ffebe3;
   --cino-accent-pale-hover: #fedfd1;
+  --cino-accent-track: #bc5014;
+  --cino-accent-deep: #b24702;
 }
 @media (prefers-color-scheme: light) {
   :root[data-look="classic"][data-look][data-accent="orange"]:not([data-theme]) {
@@ -245,6 +309,8 @@
     --cino-accent-mark: #b24702;
     --cino-accent-pale: #ffebe3;
     --cino-accent-pale-hover: #fedfd1;
+    --cino-accent-track: #bc5014;
+    --cino-accent-deep: #b24702;
   }
 }
 :root[data-look="classic"][data-look][data-accent="pink"], :root[data-look="classic"][data-look][data-accent="pink"][data-theme="dark"] {
@@ -259,6 +325,8 @@
   --cino-accent-mark: #f15585;
   --cino-accent-pale: #4f2731;
   --cino-accent-pale-hover: #5e2f3a;
+  --cino-accent-track: #ca2f65;
+  --cino-accent-deep: #c0235d;
 }
 :root[data-look="classic"][data-look][data-accent="pink"][data-theme="light"] {
   --cino-accent: #c62a62;
@@ -272,6 +340,8 @@
   --cino-accent-mark: #c0235d;
   --cino-accent-pale: #ffeaee;
   --cino-accent-pale-hover: #ffdce2;
+  --cino-accent-track: #ca2f65;
+  --cino-accent-deep: #c0235d;
 }
 @media (prefers-color-scheme: light) {
   :root[data-look="classic"][data-look][data-accent="pink"]:not([data-theme]) {
@@ -286,6 +356,8 @@
     --cino-accent-mark: #c0235d;
     --cino-accent-pale: #ffeaee;
     --cino-accent-pale-hover: #ffdce2;
+    --cino-accent-track: #ca2f65;
+    --cino-accent-deep: #c0235d;
   }
 }
 :root[data-look="classic"][data-look][data-accent="purple"], :root[data-look="classic"][data-look][data-accent="purple"][data-theme="dark"] {
@@ -300,6 +372,8 @@
   --cino-accent-mark: #a971fe;
   --cino-accent-pale: #3a2e50;
   --cino-accent-pale-hover: #45375f;
+  --cino-accent-track: #884dd9;
+  --cino-accent-deep: #8044cf;
 }
 :root[data-look="classic"][data-look][data-accent="purple"][data-theme="light"] {
   --cino-accent: #8044cf;
@@ -313,6 +387,8 @@
   --cino-accent-mark: #8044cf;
   --cino-accent-pale: #f2edff;
   --cino-accent-pale-hover: #e9e1fe;
+  --cino-accent-track: #884dd9;
+  --cino-accent-deep: #8044cf;
 }
 @media (prefers-color-scheme: light) {
   :root[data-look="classic"][data-look][data-accent="purple"]:not([data-theme]) {
@@ -327,9 +403,15 @@
     --cino-accent-mark: #8044cf;
     --cino-accent-pale: #f2edff;
     --cino-accent-pale-hover: #e9e1fe;
+    --cino-accent-track: #884dd9;
+    --cino-accent-deep: #8044cf;
   }
 }
 /* end of tokens */
+
+/* The two arrows of a list key, in the ink that the accent takes: dark on aqua, else white. */
+[data-look="classic"] { --cino-arrows: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%2312282a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 7.4 3-3 3 3M6 10.6l3 3 3-3'/%3E%3C/svg%3E"); }
+[data-look="classic"][data-accent]:not([data-accent="aqua"]) { --cino-arrows: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 7.4 3-3 3 3M6 10.6l3 3 3-3'/%3E%3C/svg%3E"); }
 
 [data-look="classic"] .cino-app { --cino-app-h: 28px; }
 /* A finger needs more than a mouse. */
@@ -391,7 +473,7 @@
   background: linear-gradient(#ffffff, #f1f1f4);
   box-shadow: 0 1px 2.5px rgb(0 0 0 / 0.35);
 }
-[data-look="classic"] .cino-switch:checked { background: var(--cino-accent-top); }
+[data-look="classic"] .cino-switch:checked { background: var(--cino-accent-track); }
 [data-look="classic"] .cino-switch:checked::before { transform: translateX(16px); background: linear-gradient(#ffffff, #f1f1f4); }
 
 /* ---- Fields and lists ------------------------------------------------------ */
@@ -416,7 +498,7 @@
   height: 18px;
   margin-top: -9px;
   border-radius: 5px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 7.4 3-3 3 3M6 10.6l3 3 3-3'/%3E%3C/svg%3E"), linear-gradient(var(--cino-accent-top), var(--cino-accent-fill));
+  background: var(--cino-arrows), linear-gradient(var(--cino-accent-top), var(--cino-accent-fill));
   -webkit-mask: none;
   mask: none;
 }
@@ -427,7 +509,7 @@
    that carries white (4.5:1). --size is its side. */
 .cino-tile {
   --size: 24px;
-  --tone: var(--cino-accent-fill);
+  --tone: var(--cino-accent-deep);
   display: inline-grid;
   place-items: center;
   flex: none;
@@ -447,7 +529,7 @@
   :root[data-look="classic"][data-look][data-look] {
     --cino-window-bg: Canvas; --cino-sidebar-bg: Canvas; --cino-group: Canvas; --cino-group-alt: Canvas; --cino-popup-bg: Canvas;
     --cino-label: CanvasText; --cino-label2: CanvasText; --cino-label3: GrayText; --cino-separator: CanvasText;
-    --cino-accent-fill: Highlight; --cino-accent-top: Highlight; --cino-accent-ring: Highlight; --cino-accent-mark: Highlight;
+    --cino-accent-fill: Highlight; --cino-accent-top: Highlight; --cino-accent-ring: Highlight; --cino-accent-mark: Highlight; --cino-accent-track: Highlight; --cino-accent-deep: Highlight;
     --cino-accent-text: LinkText; --cino-on-accent: HighlightText; --cino-focus-ring: Highlight;
   }
   [data-look="classic"] :is(.cino-btn, .cino-button, .cino-segmented, .cino-select > select) { border: 1px solid ButtonText; }

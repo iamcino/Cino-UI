@@ -72,7 +72,7 @@ export global Charts {
     out property <bool> drawn: root.lit && Material.drawn;
 
     property <color> paper: Theme.dark ? #17181b : #ffffff;
-    property <color> accent: Theme.high-contrast ? Theme.label : Theme.dark ? Theme.accent-fill : Theme.accent;
+    property <color> accent: Theme.high-contrast ? Theme.label : Theme.dark ? Theme.accent-fill : Theme.accent-bright ? Theme.accent-track : Theme.accent;
     // Without a material, or with the app's own accent, the tones are the accent and two paler ones.
     property <bool> plain: !Material.drawn || Material.theme-accent;
     out property <color> strong: root.plain ? root.accent : Material.strong;

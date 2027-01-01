@@ -75,7 +75,7 @@ export global AppearanceEvents {
 export component AccentPicker {
     in property <[color]> accents: Theme.accents;
     // Names read by screen readers, in `accents` order. Left empty, the
-    // curated five are named by colour and any other swatch "Màu nhấn N".
+    // curated six are named by colour and any other swatch "Màu nhấn N".
     in property <[string]> names;
     callback picked(color);
     // Auto was chosen (Theme.accent already has the system's colour) or left
@@ -171,6 +171,7 @@ export component AccentPicker {
                     : c == #ff9500 ? Lang.t("Cam", "Orange")
                     : c == #ff375f ? Lang.t("Hồng", "Pink")
                     : c == #af52de ? Lang.t("Tím", "Purple")
+                    : c == #85ced1 ? Lang.t("Xanh nước", "Aqua")
                     : Lang.t("Màu nhấn " + (i + 1), "Accent " + (i + 1));
                 clicked => { root.choose(i); }
             }

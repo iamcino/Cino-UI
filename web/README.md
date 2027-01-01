@@ -41,7 +41,7 @@ Plain CSS, no build step, for web pages that should look like the Slint kit
 ```
 
 - `data-theme="light|dark"`: leave it out to follow the system (`prefers-color-scheme`).
-- `data-accent="green|orange|pink|purple"`: leave it out for the default blue `#0a7aff`. The accent-derived tokens (`--cino-accent-fill`, `--cino-accent-text`, `--cino-on-accent`) are the kit's, so text on them keeps WCAG AA.
+- `data-accent="green|orange|pink|purple|aqua"`: leave it out for the default blue `#0a7aff`. In Classic the default is aqua, and blue is `data-accent="blue"`. The accent-derived tokens (`--cino-accent-fill`, `--cino-accent-text`, `--cino-on-accent`) are the kit's, so text on them keeps WCAG AA.
 - `data-font="be-vietnam-pro"`: leave it out for Inter.
 - Windows contrast themes (`forced-colors: active`) switch every token to system colours.
 

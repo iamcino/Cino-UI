@@ -3,8 +3,8 @@
 //! Rule: a bad value in a config file keeps the default, it never panics.
 
 /// The curated accents, same order as `Theme.accents` in `ui/theme.slint`:
-/// blue, green, orange, pink, purple. Keep the two lists in step.
-pub const ACCENTS: [&str; 5] = ["#0a7aff", "#34c759", "#ff9500", "#ff375f", "#af52de"];
+/// blue, green, orange, pink, purple, aqua. Keep the two lists in step, and add at the end.
+pub const ACCENTS: [&str; 6] = ["#0a7aff", "#34c759", "#ff9500", "#ff375f", "#af52de", "#85ced1"];
 
 /// The default accent (blue).
 pub const DEFAULT_ACCENT: &str = ACCENTS[0];
@@ -45,6 +45,12 @@ pub fn slint_to_hex(c: slint::Color) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_theme_has_the_same_accents() {
+        let list = format!(": [{}];", ACCENTS.join(", "));
+        assert!(include_str!("../ui/theme.slint").contains(&list), "{list}");
+    }
 
     #[test]
     fn round_trip() {

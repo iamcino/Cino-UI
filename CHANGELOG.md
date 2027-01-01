@@ -6,6 +6,16 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+### Added
+
+- Màu nhấn thứ sáu, xanh nước `#85ced1`, ở cuối `Theme.accents` và `cino_ui::color::ACCENTS`; trên web là `data-accent="aqua"`. App có giới hạn số thứ tự màu ở 0 đến 4 cần nới thêm một. / A sixth accent, aqua `#85ced1`, at the end of `Theme.accents` and `cino_ui::color::ACCENTS`; `data-accent="aqua"` on the web. An app that limits the index of its accent to 0 to 4 needs one more.
+- `Theme.accent-first`: màu nên dùng khi người dùng chưa chọn, là xanh nước trong Classic và xanh dương ở nơi khác. Thêm `accent-bright`, `accent-track`, `accent-deep` cho phần app tự vẽ. / `Theme.accent-first`: the colour to start with until the user picks, aqua in Classic and blue elsewhere. Also `accent-bright`, `accent-track` and `accent-deep` for parts an app draws itself.
+
+### Changed
+
+- Classic: màu nhấn nhạt, như xanh nước hay vàng của Windows, giữ nguyên sắc và mang chữ tối, thay vì bị hạ thành màu đục. Các màu khác không đổi. / Classic: a light accent, such as aqua or the yellow of Windows, keeps its colour under dark words instead of being darkened until it turns muddy. Other accents look as before.
+- Web: Classic mặc định dùng xanh nước; đặt `data-accent="blue"` để giữ xanh dương. / Web: Classic is aqua by default; `data-accent="blue"` keeps the blue.
+
 ## [0.20.7] - 2026-12-29
 
 ### Added
