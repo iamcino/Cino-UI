@@ -6,6 +6,8 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi lại tro
 
 ## [Unreleased]
 
+## [0.20.8] - 2027-01-01
+
 ### Added
 
 - Màu nhấn thứ sáu, xanh nước `#85ced1`, ở cuối `Theme.accents` và `cino_ui::color::ACCENTS`; trên web là `data-accent="aqua"`. App có giới hạn số thứ tự màu ở 0 đến 4 cần nới thêm một. / A sixth accent, aqua `#85ced1`, at the end of `Theme.accents` and `cino_ui::color::ACCENTS`; `data-accent="aqua"` on the web. An app that limits the index of its accent to 0 to 4 needs one more.

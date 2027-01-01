@@ -53,7 +53,7 @@ cargo run -p cino-ui-gallery
 
 App không sửa bản vendor trong im lặng. Hash gate phân loại lệch giữa bản vendor và cây canonical. Phần mở rộng đã ghi tài liệu thì đưa lên thư viện này (promote upstream), rồi app sync lại. Bản vendor không phải nơi sửa nguồn.
 
-Ứng dụng tiêu thụ (UDM, Yeager) khai báo dependency Cargo tới crate đã phát hành trên crates.io (phiên bản hiện hành 0.20.7); vendor-sync là quy trình legacy cho bản sao được vendor hóa.
+Ứng dụng tiêu thụ (UDM, Yeager) khai báo dependency Cargo tới crate đã phát hành trên crates.io (phiên bản hiện hành 0.20.8); vendor-sync là quy trình legacy cho bản sao được vendor hóa.
 
 ## Hai máy chủ
 
@@ -87,7 +87,7 @@ Every new component needs a gallery cell. Rust-side logic needs a characterizati
 
 No breaking change in 0.20.x: it only adds and fixes, so an app takes a new last number without touching its code. To rename or replace something, add the new one, keep the old one working and mark it: `#[deprecated(since = "...", note = "...")]` in Rust, a `// Deprecated:` comment naming the replacement above a Slint component or property, and a line under `### Deprecated` in the CHANGELOG. Removals and changes of meaning wait for one 0.21.0, with a section in [docs/UPGRADING.en.md](docs/UPGRADING.en.md). A new value in a public Rust enum such as `Kind` or `Look` breaks a `match` in an app, so it waits too. Only the owner grants an exception.
 
-Vendor-sync: never edit a vendored copy silently. The drift gate classifies the difference. Promote documented extensions upstream, then sync. Consumer apps (UDM, Yeager) declare a Cargo dependency on the published crates.io crate (current version 0.20.7); vendor-sync is the legacy workflow for vendored copies.
+Vendor-sync: never edit a vendored copy silently. The drift gate classifies the difference. Promote documented extensions upstream, then sync. Consumer apps (UDM, Yeager) declare a Cargo dependency on the published crates.io crate (current version 0.20.8); vendor-sync is the legacy workflow for vendored copies.
 
 Dual-host: branch from `main`, push to `origin` and `gitlab`, and leave the merge to the owner.
 
